@@ -165,9 +165,17 @@ export const PLANNED_REEF = [
   q('akashimashirahige', 'アカシマシラヒゲエビ', 'Lysmata amboinensis', 'lobster', 0.06, 2, 3, 0xf0d040, 0xf8f0d0, 0xe8402a, 'diving', 'reef palau', '背中に赤と白の線が走る。魚の口の中まで掃除するクリーナーシュリンプ。'),
   q('furisodeebi', 'フリソデエビ', 'Hymenocera picta', 'lobster', 0.05, 3, 6, 0xf0ece4, 0xf8f4f0, 0x8a4ab8, 'diving', 'reef palau hawaii', '振袖のように平たいはさみを持つ。ヒトデだけを食べる。', { pat: 'spots', mark: 0xd85aa8 }),
   // 組み立ての体（creatureSlug.js）
-  q('hohobenimo', 'ホホベニモウミウシ', 'Costasiella kuroshimae', 'leafslug', 0.01, 3, 5, 0x5c9e30, 0xf4f2e4, 0xf07aa0, 'diving', 'reef palau', '黒島で見つかった1cmに満たないウミウシ。食べた海藻の葉緑体を背中の突起にためこみ、光合成に使う。', { mark: 0x2a2440, model: true }),
+  q('hohobenimo', 'ホホベニモウミウシ', 'Costasiella sp.', 'leafslug', 0.01, 3, 5, 0x5c9e30, 0xf4f2e4, 0xf07aa0, 'diving', 'reef palau', '黒島で見つかった1cmに満たないウミウシ。食べた海藻の葉緑体を背中の突起にためこみ、光合成に使う。', { mark: 0x2a2440, model: true }),
   q('gosikiebi', 'ゴシキエビ', 'Panulirus versicolor', 'lobster', 0.4, 3, 7, 0x4a6aa8, 0xd8e0f0, 0xf0f0f0, 'pots diving', 'reef palau', '青い体に白い線と黒い帯が並ぶ、五色に輝くイセエビの仲間。', { pat: 'bands', bands: 6, mark: 0xf0f0f0 }),
   q('kinchakugani', 'キンチャクガニ', 'Lybia tessellata', 'crab', 0.02, 3, 5, 0xe8b8a0, 0xf8e0d0, 0xd8a090, 'diving', 'reef palau', 'はさみに小さなイソギンチャクを持ち、ポンポンのように振って身を守る。'),
   q('monhanashako', 'モンハナシャコ', 'Odontodactylus scyllarus', 'lobster', 0.15, 3, 6, 0x3a8a4a, 0x8ac8a0, 0xe8402a, 'diving', 'reef palau gbr', 'こぶし状の脚で貝殻を割るほどのパンチを繰り出す。目は16種類の光を見分ける。'),
   q('jugon', 'ジュゴン', 'Dugong dugon', 'whale', 3.0, 4, 120, 0x9a8a7a, 0xc8b8a8, 0x8a7a6a, 'diving', 'palau redsea gbr', '海草だけを食べる海の哺乳類。人魚伝説のもとになったといわれる。'),
+  // ---- 和名だけの仮登録から追加（npm run species:add） ----
+  q('tosakaryugu', 'トサカリュウグウウミウシ', 'Nembrotha cristata', 'polycera', 0.05, 2, 4, 0x12161c, 0x1c262c, 0x4ec88c, 'diving', 'reef palau gbr', '黒い体に緑のいぼが並ぶ大型のウミウシ。背中の大きなえらを「とさか」に見立てた名で、ホヤを食べる。', { mark: 0x8fd8a8, model: true }),
+  q('mizoreumiushi', 'ミゾレウミウシ', 'Chromodoris willani', 'doris', 0.03, 2, 3, 0xcfe0f8, 0xf6f9ff, 0x14142c, 'diving', 'reef palau', '青白い体に黒い線が走る。触角とえらに白い点が散り、みぞれが降ったように見える。', { mark: 0xffffff, model: true }),
+  q('annaumiushi', 'アンナウミウシ', 'Chromodoris annae', 'doris', 0.04, 2, 3, 0x3f6fe0, 0xf6f6f0, 0xf2b01c, 'diving', 'reef palau', '青い背中を黒・白・黄色の帯がふち取る。背中の細かな黒い点が、よく似た種との見分けどころ。', { mark: 0x101018, model: true }),
+  q('tengumo', 'テングモウミウシ', 'Costasiella kuroshimae', 'leafslug', 0.005, 3, 5, 0x5c8c2c, 0xf4ead8, 0xf6d8a8, 'diving', 'reef palau', '緑の葉のような突起を背負う小さなウミウシ。食べた海藻の葉緑体を突起にためこむ。頭に黄色い線がある。', { mark: 0xb89880, model: true }),
+  q('pandatsuno', 'パンダツノウミウシ', 'Trapania naeva', 'polycera', 0.012, 3, 6, 0xf4f2ee, 0xffffff, 0x4a2420, 'diving', 'reef', '白い体に黒褐色の丸い斑が並び、パンダを思わせる。触角とえらのわきに、つののような突起がある。', { mark: 0x5a2a22, model: true }),
+  q('konshibori', 'コンシボリガイ', 'Micromelo guamensis', 'bubble', 0.025, 3, 5, 0xf0e2d0, 0xe8f0f4, 0x3a6ae8, 'diving', 'reef palau hawaii', '薄い殻に赤茶色の線が入り、白い斑のある体は青いふち取り。毒のあるゴカイ類を食べて自分の身を守る。', { mark: 0x7a2a1a, model: true }),
+  q('aomino', 'アオミノウミウシ', 'Glaucus atlanticus', 'glaucus', 0.03, 3, 8, 0x24348c, 0xc8d0dc, 0x4a6ae0, 'diving', 'ocean hawaii eastaus', '海面に腹を上にして浮かび、風まかせに漂う。カツオノエボシを食べ、その毒の刺胞を自分の武器にする。', { mark: 0xe8ecf0, model: true }),
 ];
