@@ -6,16 +6,17 @@
 | 分類 | 作り方 | Skill | 主なファイル |
 |---|---|---|---|
 | 魚類（＋ウミガメ・イルカなど輪郭をなぞる種） | 参考画像のトレース（Python の生成スクリプト） | `fish-model` | `src/expedition/creatureAnatomyPhotoNN.js` |
-| ウミウシ | 三角形での組み立て（面の数を抑える） | `slug-model` | `src/expedition/creatureSlug.js`（部品と嚢舌類）、`creatureSlugAeolid.js`・`creatureSlugDoris.js`・`creatureSlugWing.js` |
+| ウミウシ | 三角形での組み立て（面の数を抑える） | `slug-model` | `src/expedition/creatureSlug.js`（部品と嚢舌類）、`creatureSlugAeolid.js`・`creatureSlugDoris.js`・`creatureSlugPolycera.js`・`creatureSlugTritonia.js`・`creatureSlugShell.js`・`creatureSlugWing.js` |
 | それ以外（クラゲ・イカ・タコ・甲殻類・カブトガニなど） | 部品の組み立て | `creature-model` | `src/expedition/creatureSoft.js` |
 
 ## いまの状態
-- 本番の生き物は166種。追加予定でモデル待ちは418種（魚類 約320、海獣20、甲殻類21、ウミガメ12、両生類・爬虫類・鳥23、頭足類12、クラゲ5）。
+- 本番の生き物は175種。追加予定でモデル待ちは418種（魚類 約320、海獣20、甲殻類21、ウミガメ12、両生類・爬虫類・鳥23、頭足類12、クラゲ5）。
 - トレースの最新は第25弾（`creatureAnatomyPhoto25.js`、生成は `reference/fish/_gen/gen25.py`）。次は第26弾。
-- ウミウシは6種（三角形218〜522枚）。体形は5つ：`leafslug`（ホホベニモ）、`aeolid`（ムカデミノ・エムラミノ）、`doris`（サラサ）、`polycera`（ウデフリツノザヤ）、`batwing`（ムラサキウミコチョウ）。
-- ウミウシの高さの既定（次の同じ型はこの値から）：`aeolid` は高さ／幅 0.5、`doris` は 0.45、`polycera` は 0.85、`batwing` は高さ／長さ 0.3。
+- ウミウシは15種（三角形218〜532枚）。体形は8つ：`leafslug`（ホホベニモ・テングモ）、`aeolid`（ムカデミノ・エムラミノ）、`doris`（サラサ・ミゾレ・アンナ）、`polycera`（ウデフリツノザヤ・パンダツノ・トサカリュウグウ）、`batwing`（ムラサキウミコチョウ）、`tritonia`（シロホクヨウ）、`bubble`（ベニシボリ・コンシボリガイ）、`glaucus`（アオミノ。水面近くを漂う）。
+- ウミウシの高さの既定（次の同じ型はこの値から）：`aeolid` は高さ／幅 0.5、`doris` は 0.45、`polycera` は 0.85、`batwing` は高さ／長さ 0.3、`tritonia` は 0.5。`bubble` の殻は輪切りが丸く（高さ ≒ 幅）、殻の長さは体長に対してベニシボリ 0.6、コンシボリガイ 0.3。
 - 新しい体形の種は `npm run species:add` が通らない（Issue #118）。既存の体形で追記してから、データのファイルで体形名を直す。
-- 保留（ユーザーが解くまで作らない）：キタマクラ、キハダ、シノノメサカタザメ、セミエビ（トレースは `_gen/gen25_hold_semiebi.py`）、イイダコ。
+- 保留（ユーザーが解くまで作らない）：キタマクラ、キハダ、シノノメサカタザメ、セミエビ（トレースは `_gen/gen25_hold_semiebi.py`）、イイダコ、エンビノアルダガイ（未記載種 Noalda sp. 2。学名が決まらないので止めている）。
+- ホホベニモウミウシの学名は `Costasiella sp.` にしている（`Costasiella kuroshimae` はテングモウミウシの学名）。大きさの資料は未確認で、全長は 1cm のまま。
 - 参考画像の差し替え待ち：クエ（青く斜め）、ソラスズメダイ（別種に見える）、サザナミヤッコ（斜め）、アカククリ（ぼやけ・緑かぶり）、ヘコアユ（2匹重なり）。
 - リストに無い種は、管理者ツールの「モデル待ち」タブで和名だけで仮登録できる。`npm run species:pull` が「情報が未補完」と出すので、モデルの前に情報を調べて `npm run species:add` で追加予定種に加える（手順は `docs/species-add.md`）。
 - 参考画像の貼り付け登録（PR #97 の内容）は main に入っている。
@@ -38,6 +39,9 @@
 - 平たい種（アンコウ類）は上面図（`topView`）で作る。目は赤い縁取りより瞳の色（`eye.pupilHex`）で表す。
 - ウミウシの背の突起は、平たい葉ではなくふっくらした紡錘形が既定。ほほの斑のような模様は浮かせず体の面に貼る。面の数はできるだけ抑える。
 - ウミウシの参考画像は上か斜めからの1枚でよい（真横・後ろの図は手に入りにくい）。横の形は体のつくりの型と図鑑の記載で補い、後ろは左右対称から作る（2026-11-29）。
+- 特徴のはっきりした種（アオミノウミウシなど）は、面の目安を少し超えても、写真に近い形にする（体の断面、ミノの長短と流れ）。
+- 殻のある種は、殻の柄（線の本数・太さ・並び）を写真のとおりに描く。線は面の色分けではなく、面からわずかに浮かせた細い帯で描く。
+- 全長（`len`）は、図鑑や観察記録の「よく見る成体の大きさ」に合わせる（最大値にしない）。根拠を報告に書く（2026-11-29）。
 
 ## 関連ファイル
 - 種のデータ：`src/expedition/speciesRoster.js`（予定種）、`speciesPlannedJapan.js`・`speciesPlannedReef.js`・`speciesPlannedWorld.js`、`speciesReleases.js`（公開日）
