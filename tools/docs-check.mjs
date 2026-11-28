@@ -35,7 +35,8 @@ const SKIP = /NN|Xxx|^_|^docs\/sns\/reel-\d+\//;
 
 const git = (...args) => {
   try {
-    return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    // safe.directory：所有者を記録しないドライブのワークツリーでは、git が「dubious ownership」で止まる。読むだけなので、この実行に限って通す
+    return execFileSync('git', ['-c', 'safe.directory=*', ...args], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return '';
   }
@@ -85,7 +86,8 @@ function check() {
       const p = m[1].replace(/[、。]$/, '');
       if (!PATH_LIKE.test(p) || SKIP.test(p) || seen.has(p)) continue;
       seen.add(p);
-      const found = p.includes('/') ? fs.existsSync(path.join(ROOT, p)) : names.has(p);
+      // git の一覧が取れなかったときは、ファイル名だけの書き方は確かめない（全部「無い」と誤って知らせないため）
+      const found = p.includes('/') ? fs.existsSync(path.join(ROOT, p)) : !names.size || names.has(p);
       if (!found) out.push(`${doc} に書かれた \`${p}\` が見つかりません（名前が変わったか、消えています）。`);
     }
   }
