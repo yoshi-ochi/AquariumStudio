@@ -83,6 +83,9 @@ const FORM_BEH = {
   doris: B('walk', 0.06), // ドーリス類
   polycera: B('walk', 0.08), // フジタウミウシ類
   batwing: B('walk', 0.08), // ウミコチョウ類
+  tritonia: B('walk', 0.08), // ホクヨウウミウシ類
+  bubble: B('walk', 0.1), // 殻を背負う種（ベニシボリなど）
+  glaucus: B('wander', 0.12, { layer: [0.9, 0.98] }), // アオミノウミウシ：海面に浮かんで漂う
   turtle: B('cruise', 0.3, { layer: [0.2, 0.8], events: ['breathe', 'sleep'] }),
   whale: B('cruise', 1.0, { burst: 2.5, every: 40, layer: [0.3, 0.9], events: ['breathe'] }),
 };
@@ -230,5 +233,5 @@ export function behaviorOf(c) {
 }
 
 /** 体の中心から腹（接地面）までの高さ（全長比）。モデルの原点が底にある体形は 0 */
-export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, dumbo: 0.02, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
+export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, tritonia: 0, bubble: 0, dumbo: 0.02, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
 export const groundOf = (c, beh) => beh.ground ?? GROUND[c.form] ?? 0.09;

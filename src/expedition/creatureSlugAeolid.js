@@ -95,3 +95,46 @@ export function aeolid(c) {
   }
   return [tris(out)];
 }
+
+/**
+ * アオミノウミウシ（Glaucus atlanticus）：海面に腹を上にして浮かぶ。細く平たい体から3対の腕が出て、その先に指のようなミノが扇に開く。
+ * 上の面（腹）は濃い青に銀色の帯、下の面（背）は銀色。ミノは水平に広がる（浮くので、型の「背は低い」より更に平たい）。
+ * c.colors：body = 濃い青、belly = 下の面の銀色、fin = 腕と明るい青。c.mark = 腹の中央の銀色の帯
+ */
+export function glaucus(c) {
+  const { body: navy, belly: silver, fin: blue } = c.colors;
+  const stripe = c.mark ?? 0xe8ecf0;
+  const out = [];
+  const H = 0.03; // 体の厚みの半分
+  // 6角の輪：左・下2点・右・上2点
+  const rings = [[0.42, 0.045], [0.3, 0.06], [0.1, 0.055], [-0.1, 0.04], [-0.3, 0.02]].map(([x, w]) => {
+    const h = H * (w / 0.06);
+    return [V(x, H, -w), V(x, H - h, -w * 0.4), V(x, H - h, w * 0.4), V(x, H, w), V(x, H + h, w * 0.4), V(x, H + h, -w * 0.4)];
+  });
+  const all = [[V(0.48, H, 0)], ...rings, [V(-0.5, H, 0)]];
+  const hexes = [silver, silver, silver, navy, stripe, navy];
+  for (let i = 0; i < all.length - 1; i++) {
+    const [A, B] = [all[i], all[i + 1]];
+    for (let k = 0; k < 6; k++) {
+      const [a0, a1, b0, b1] = [A[k % A.length], A[(k + 1) % A.length], B[k % B.length], B[(k + 1) % B.length]];
+      if (A.length > 1) out.push([a0, a1, b0, hexes[k]]);
+      if (B.length > 1) out.push([a1, b1, b0, hexes[k]]);
+    }
+  }
+  // 腕：[x, 腕の長さ, ミノの数, いちばん長いミノ]。前の対ほど大きい
+  for (const [x, reach, n, len] of [[0.24, 0.13, 8, 0.36], [0.02, 0.09, 7, 0.24], [-0.17, 0.05, 5, 0.14]]) {
+    for (const s of [-1, 1]) {
+      const hub = V(x - 0.02, H, s * (0.05 + reach));
+      tube(out, [[V(x, H, s * 0.035), 0.024, blue], [hub, 0.022, mix(blue, silver, 0.25)]]);
+      for (let j = 0; j < n; j++) {
+        const v = j / (n - 1);
+        const psi = 1.15 - 2.75 * v; // 前向きから後ろ向きへ開く
+        const reachOf = len * (0.45 + 0.55 * Math.sin(Math.PI * (0.12 + 0.76 * v)));
+        const dir = V(Math.sin(psi), 0.06 * Math.sin(v * 9), s * Math.cos(psi));
+        tube(out, [[hub, 0.018, j % 2 ? navy : blue], [hub.clone().addScaledVector(dir, reachOf), 0, navy]]);
+      }
+    }
+  }
+  for (const s of [-1, 1]) tube(out, [[V(0.45, H, s * 0.02), 0.01, navy], [V(0.5, H, s * 0.055), 0, navy]]); // 口の触手
+  return [tris(out)];
+}
