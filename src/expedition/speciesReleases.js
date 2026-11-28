@@ -74,4 +74,10 @@ export const RELEASES = {
   akame: '2026-11-28',
   // 2026-11-28
   hohobenimo: '2026-11-28',
+  // 2026-11-29
+  mukademino: '2026-11-29',
+  sarasaumiushi: '2026-11-29',
+  emuramino: '2026-11-29',
+  murasakiumikocho: '2026-11-29',
+  udefuritsunozaya: '2026-11-29',
 };

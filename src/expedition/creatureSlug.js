@@ -4,10 +4,12 @@ import * as THREE from 'three';
  * 嚢舌類のウミウシ（葉っぱ形の突起を背負う種）。全長1に正規化、+X が頭、y=0 が底。
  * 面の数を抑えるため、球や円柱は使わず、突起1本を三角形16枚（ひし形断面の紡錘）で組む。全体で約530枚。
  */
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const V = (x, y, z) => new THREE.Vector3(x, y, z);
+/** 色 a に色 b を t だけ混ぜる */
+export const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
 
 /** 三角形の並び（頂点3つずつ）と色から、面ごとに塗り分けた形を作る */
-function tris(list) {
+export function tris(list) {
   const pos = [];
   const col = [];
   const c = new THREE.Color();
@@ -25,7 +27,7 @@ function tris(list) {
 }
 
 /** 輪 A と輪 B（同じ数の点）を帯でつなぐ。片方が1点なら錐になる */
-function band(out, A, B, hex) {
+export function band(out, A, B, hex) {
   const n = Math.max(A.length, B.length);
   for (let i = 0; i < n; i++) {
     const a0 = A[i % A.length], a1 = A[(i + 1) % A.length];
@@ -39,7 +41,7 @@ function band(out, A, B, hex) {
  * 背側突起（鰓突起）。base から dir へ len 伸びる、ふっくらした紡錘形（断面はひし形）。face は表（外）の向き。
  * 根元→最も太い輪（緑）→先の輪（緑）→先端（桃色）。厚みは幅の plump 倍（既定 0.7）
  */
-function leaf(out, base, dir, face, len, [green, light, tip], plump = 0.7) {
+export function leaf(out, base, dir, face, len, [green, light, tip], plump = 0.7) {
   const w = new THREE.Vector3().crossVectors(dir, face).normalize();
   const ring = (t, half) => {
     const o = base.clone().addScaledVector(dir, len * t);
@@ -58,7 +60,7 @@ function leaf(out, base, dir, face, len, [green, light, tip], plump = 0.7) {
 }
 
 /** 体の面（四角 a0-a1-b1-b0）に貼りつく斑。u は a0→a1、t は a→b の範囲。面からわずかに浮かせて重なりのちらつきを防ぐ */
-function patch(out, a0, a1, b0, b1, [u0, u1], [t0, t1], hex, lift = 0.0015) {
+export function patch(out, a0, a1, b0, b1, [u0, u1], [t0, t1], hex, lift = 0.0015) {
   const n = new THREE.Vector3().crossVectors(a1.clone().sub(a0), b0.clone().sub(a0)).normalize();
   if (n.z * a0.z < 0) n.negate(); // 体の外向き
   const at = (u, t) => a0.clone().lerp(a1, u).lerp(b0.clone().lerp(b1, u), t).addScaledVector(n, lift);
@@ -68,7 +70,7 @@ function patch(out, a0, a1, b0, b1, [u0, u1], [t0, t1], hex, lift = 0.0015) {
 }
 
 /** a から b へ細くなる四角錐（触角） */
-function spike(out, a, b, r, hex) {
+export function spike(out, a, b, r, hex) {
   const d = b.clone().sub(a).normalize();
   const u = new THREE.Vector3().crossVectors(d, V(0, 1, 0)).normalize();
   const v = new THREE.Vector3().crossVectors(d, u);
@@ -76,12 +78,39 @@ function spike(out, a, b, r, hex) {
 }
 
 /** 小さな八面体（目） */
-function gem(out, o, rx, ry, rz, hex) {
+export function gem(out, o, rx, ry, rz, hex) {
   const top = V(o.x, o.y + ry, o.z);
   const bot = V(o.x, o.y - ry, o.z);
   const mid = [V(o.x + rx, o.y, o.z), V(o.x, o.y, o.z + rz), V(o.x - rx, o.y, o.z), V(o.x, o.y, o.z - rz)];
   band(out, mid, [top], hex);
   band(out, [bot], mid, hex);
+}
+
+/**
+ * 節をつないだ管（n 角）。nodes = [[中心, 半径, 手前の節からの帯の色], …]。半径 0 の節は1点に閉じる。
+ * 三角形は帯1本で 2n 枚（1点に閉じる帯は n 枚）。触角・ミノ・こん棒形の突起に使う
+ */
+export function tube(out, nodes, n = 3) {
+  const axis = nodes[nodes.length - 1][0].clone().sub(nodes[0][0]).normalize();
+  const ref = Math.abs(axis.y) < 0.8 ? V(0, 1, 0) : V(1, 0, 0);
+  let prev = null;
+  nodes.forEach(([o, r, hex], i) => {
+    const d = nodes[Math.min(i + 1, nodes.length - 1)][0].clone().sub(nodes[Math.max(i - 1, 0)][0]).normalize();
+    const u = new THREE.Vector3().crossVectors(d, ref).normalize();
+    const v = new THREE.Vector3().crossVectors(d, u);
+    const ring = r > 0 ? Array.from({ length: n }, (_, k) => {
+      const a = (k / n) * Math.PI * 2;
+      return o.clone().addScaledVector(u, Math.cos(a) * r).addScaledVector(v, Math.sin(a) * r);
+    }) : [o];
+    if (prev) band(out, prev, ring, hex);
+    prev = ring;
+  });
+}
+
+/** base から dir へ len 伸びる突起。at の位置で最も太く（半径 r）、そこから先は tipHex。三角形 2n 枚 */
+export function club(out, base, dir, len, r, hex, tipHex = hex, at = 0.65, n = 3) {
+  const d = dir.clone().normalize();
+  tube(out, [[base, 0, hex], [base.clone().addScaledVector(d, len * at), r, hex], [base.clone().addScaledVector(d, len), 0, tipHex]], n);
 }
 
 /**
