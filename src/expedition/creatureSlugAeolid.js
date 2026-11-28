@@ -97,44 +97,55 @@ export function aeolid(c) {
 }
 
 /**
- * アオミノウミウシ（Glaucus atlanticus）：海面に腹を上にして浮かぶ。細く平たい体から3対の腕が出て、その先に指のようなミノが扇に開く。
- * 上の面（腹）は濃い青に銀色の帯、下の面（背）は銀色。ミノは水平に広がる（浮くので、型の「背は低い」より更に平たい）。
- * c.colors：body = 濃い青、belly = 下の面の銀色、fin = 腕と明るい青。c.mark = 腹の中央の銀色の帯
+ * アオミノウミウシ（Glaucus atlanticus）：海面に腹を上にして浮かぶ。頭が太く尾へ長く細くなる体から3対の腕が出て、
+ * その先に指のようなミノが1列の扇に開く（前の対ほど大きい。長いミノと短いミノが交互に並び、先は後ろへ流れる）。
+ * 上の面（腹）は濃い青のふちに銀色の帯、下の面（背）は丸く銀色。ミノは根元が明るい青で、先ほど濃い。
+ * ミノは水平に広がる（浮くので、型の「背は低い」より更に平たい）。
+ * c.colors：body = 濃い青、belly = 下の面の銀色、fin = 明るい青。c.mark = 腹の中央の銀色の帯
  */
 export function glaucus(c) {
   const { body: navy, belly: silver, fin: blue } = c.colors;
   const stripe = c.mark ?? 0xe8ecf0;
+  const pale = mix(blue, stripe, 0.4);
   const out = [];
-  const H = 0.03; // 体の厚みの半分
-  // 6角の輪：左・下2点・右・上2点
-  const rings = [[0.42, 0.045], [0.3, 0.06], [0.1, 0.055], [-0.1, 0.04], [-0.3, 0.02]].map(([x, w]) => {
-    const h = H * (w / 0.06);
-    return [V(x, H, -w), V(x, H - h, -w * 0.4), V(x, H - h, w * 0.4), V(x, H, w), V(x, H + h, w * 0.4), V(x, H + h, -w * 0.4)];
-  });
-  const all = [[V(0.48, H, 0)], ...rings, [V(-0.5, H, 0)]];
-  const hexes = [silver, silver, silver, navy, stripe, navy];
+  const H = 0.065; // 体の中心の高さ
+  // 体：8角の輪。上（腹）は平たく、下（背）は丸い。面は 左下2・底・右下2（銀）、右上（青）、上（銀の帯）、左上（青）
+  const rings = [[0.45, 0.032], [0.39, 0.052], [0.29, 0.064], [0.14, 0.06], [-0.01, 0.048], [-0.17, 0.034], [-0.33, 0.018]].map(([x, w]) => [
+    V(x, H, -w), V(x, H - w * 0.62, -w * 0.72), V(x, H - w * 0.9, -w * 0.3), V(x, H - w * 0.9, w * 0.3), V(x, H - w * 0.62, w * 0.72), V(x, H, w), V(x, H + w * 0.36, w * 0.5), V(x, H + w * 0.36, -w * 0.5),
+  ]);
+  const all = [[V(0.485, H, 0)], ...rings, [V(-0.5, H, 0)]];
+  const hexes = [silver, silver, silver, silver, silver, navy, stripe, navy];
   for (let i = 0; i < all.length - 1; i++) {
     const [A, B] = [all[i], all[i + 1]];
-    for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < 8; k++) {
+      const hex = i === 0 ? navy : hexes[k]; // 頭の先は濃い青
       const [a0, a1, b0, b1] = [A[k % A.length], A[(k + 1) % A.length], B[k % B.length], B[(k + 1) % B.length]];
-      if (A.length > 1) out.push([a0, a1, b0, hexes[k]]);
-      if (B.length > 1) out.push([a1, b1, b0, hexes[k]]);
+      if (A.length > 1) out.push([a0, a1, b0, hex]);
+      if (B.length > 1) out.push([a1, b1, b0, hex]);
     }
   }
-  // 腕：[x, 腕の長さ, ミノの数, いちばん長いミノ]。前の対ほど大きい
-  for (const [x, reach, n, len] of [[0.24, 0.13, 8, 0.36], [0.02, 0.09, 7, 0.24], [-0.17, 0.05, 5, 0.14]]) {
+  for (const s of [-1, 1]) {
+    tube(out, [[V(0.46, H, s * 0.02), 0.011, navy], [V(0.505, H - 0.005, s * 0.06), 0, navy]]); // 口の触手
+    tube(out, [[V(0.42, H + 0.012, s * 0.02), 0.009, navy], [V(0.44, H + 0.04, s * 0.035), 0, navy]]); // 触角
+  }
+  // 腕：[x, 前後のずれ, 腕の長さ, 太さ, ミノの数, いちばん長いミノ]
+  for (const [x, fwd, reach, r, n, len] of [[0.25, 0.02, 0.11, 0.036, 12, 0.42], [0.04, -0.02, 0.08, 0.03, 10, 0.28], [-0.15, -0.03, 0.045, 0.022, 7, 0.16]]) {
     for (const s of [-1, 1]) {
-      const hub = V(x - 0.02, H, s * (0.05 + reach));
-      tube(out, [[V(x, H, s * 0.035), 0.024, blue], [hub, 0.022, mix(blue, silver, 0.25)]]);
+      const hub = V(x + fwd, H, s * (0.05 + reach));
+      tube(out, [[V(x, H, s * 0.03), r * 1.15, pale], [hub, r * 0.85, mix(pale, blue, 0.4)], [hub.clone().add(V(0, 0, s * r)), 0, blue]]);
       for (let j = 0; j < n; j++) {
         const v = j / (n - 1);
-        const psi = 1.15 - 2.75 * v; // 前向きから後ろ向きへ開く
-        const reachOf = len * (0.45 + 0.55 * Math.sin(Math.PI * (0.12 + 0.76 * v)));
-        const dir = V(Math.sin(psi), 0.06 * Math.sin(v * 9), s * Math.cos(psi));
-        tube(out, [[hub, 0.018, j % 2 ? navy : blue], [hub.clone().addScaledVector(dir, reachOf), 0, navy]]);
+        const psi = 1.5 - 3.4 * v; // 前向きから後ろ向きへ開く
+        const long = j % 2 === 0;
+        const reachOf = len * (0.35 + 0.65 * Math.sin(Math.PI * (0.1 + 0.8 * v))) * (long ? 1 : 0.55);
+        const lift = 0.07 * Math.sin(j * 2.4);
+        const dir = (a) => V(Math.sin(a), lift, s * Math.cos(a)).normalize();
+        const mid = hub.clone().addScaledVector(dir(psi), reachOf * 0.55);
+        const end = mid.clone().addScaledVector(dir(psi - 0.3), reachOf * 0.45).add(V(0, -0.02 * reachOf, 0)); // 先は後ろへ流れる
+        if (long) tube(out, [[hub, r * 0.62, mix(blue, pale, j % 4 ? 0.1 : 0.4)], [mid, r * 0.46, blue], [end, 0, navy]]);
+        else tube(out, [[hub, r * 0.5, mix(blue, navy, 0.45)], [end, 0, navy]]);
       }
     }
   }
-  for (const s of [-1, 1]) tube(out, [[V(0.45, H, s * 0.02), 0.01, navy], [V(0.5, H, s * 0.055), 0, navy]]); // 口の触手
   return [tris(out)];
 }
