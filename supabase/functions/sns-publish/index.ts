@@ -35,8 +35,13 @@ async function allowed(sb: SupabaseClient, req: Request) {
   if (!jwt) return false;
   const { data } = await sb.auth.getUser(jwt);
   if (!data.user) return false;
-  const { data: admin } = await sb.from('admins').select('user_id').eq('user_id', data.user.id).maybeSingle();
-  return !!admin;
+  // 管理者かどうかは、ログインした本人の鍵で is_admin() を呼んで確かめる（admins 表は service_role に権限が無いことがあるため）
+  const asUser = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    auth: { persistSession: false },
+    global: { headers: { Authorization: `Bearer ${jwt}` } },
+  });
+  const { data: admin } = await asUser.rpc('is_admin');
+  return admin === true;
 }
 
 const postedIn24h = async (sb: SupabaseClient, p: meta.Platform) =>
