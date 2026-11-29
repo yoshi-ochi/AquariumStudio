@@ -4,6 +4,7 @@
   "webDir": "dist-app",
   "ios": {
     "contentInset": "never",
+    "backgroundColor": "#071630",
     "scheme": "Akusuta"
   }
 }

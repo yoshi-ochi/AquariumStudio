@@ -93,7 +93,6 @@ npm run app:ios        # Xcode が開く
 - 付与はすべてサーバー（RevenueCat の Webhook）で行う。端末の改造で有償ダイヤを増やすことはできない
 
 ## まだのこと
-- 起動画面（`ios/App/App/Assets.xcassets/Splash.imageset`。Capacitor の初期画像のまま）
 - プライバシーの申告（App Store Connect の「Appのプライバシー」）。`ios/App/App/PrivacyInfo.xcprivacy` と同じ内容にする
   - 追跡：しない
   - 連絡先情報 → メールアドレス／ID → ユーザID／ユーザコンテンツ → ゲームプレイコンテンツ／購入 → 購入履歴
