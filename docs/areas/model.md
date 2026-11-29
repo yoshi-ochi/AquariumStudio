@@ -6,7 +6,7 @@
 | 分類 | 作り方 | Skill | 主なファイル |
 |---|---|---|---|
 | 魚類（＋ウミガメ・イルカなど輪郭をなぞる種） | 参考画像のトレース（Python の生成スクリプト） | `fish-model` | `src/expedition/creatureAnatomyPhotoNN.js` |
-| ウミウシ | 三角形での組み立て（面の数を抑える） | `slug-model` | `src/expedition/creatureSlug.js`（部品と嚢舌類）、`creatureSlugCyerce.js`・`creatureSlugAeolid.js`・`creatureSlugDoris.js`・`creatureSlugPolycera.js`・`creatureSlugTritonia.js`・`creatureSlugShell.js`・`creatureSlugWing.js` |
+| ウミウシ | 三角形での組み立て（面の数を抑える） | `slug-model` | `src/expedition/creatureSlug.js`（部品と嚢舌類）、`creatureSlugCyerce.js`・`creatureSlugCeratosoma.js`・`creatureSlugAeolid.js`・`creatureSlugDoris.js`・`creatureSlugPolycera.js`・`creatureSlugTritonia.js`・`creatureSlugShell.js`・`creatureSlugWing.js` |
 | それ以外（クラゲ・イカ・タコ・甲殻類・カブトガニなど） | 部品の組み立て | `creature-model` | `src/expedition/creatureSoft.js` |
 
 ## いまの状態
@@ -15,8 +15,9 @@
 - ウミウシは200種に広げた（2026-11-29、ユーザーの指示）：本番23種＋モデル待ち177種（`src/expedition/speciesPlannedSlug.js`）。177種は、図鑑（世界のウミウシ seaslug.world）の地域ごとの人気順（静岡・沖縄・北海道）と人気投票から選び、学名・大きさ・分布も同じ図鑑に合わせた。海外の採取地の有名種も少し入れた（和名の無い種は、英名か学名のカタカナ読み）。Instagram はログインが要り、投稿数は数えていない。
 - モデル待ちのウミウシの `form` は、いまある体形のうち近いものを仮に入れてある（アメフラシ類・フシエラガイ類・タテジマウミウシ類・ハナデンシャは `doris`、ミドリガイ類は `leafslug`、キセワタ・ツバメガイ類は `bubble`、メリベ・ユビウミウシ・スギノハウミウシ類は `tritonia`、コヤナギウミウシ・マツカサウミウシ類は `aeolid`）。色（体・腹・ひれ・模様）も図鑑の記載からの仮の値。モデルを作るときに、参考画像を見て体形と色を決め直す。
 - 本番のウミウシ23種（三角形621〜1246枚。目安は 600〜1200 枚。既存22種は 2026-11-29 に作り込み直した）。体形は8つ：`leafslug`（ホホベニモ・テングモ・ハナビモ・ミナミアオモ・カノコウロコ。カノコウロコだけ作り方が別で `creatureSlugCyerce.js`）、`aeolid`（ムカデミノ・エムラミノ）、`doris`（サラサ・ミゾレ・アンナ・ボブサン・キャラメル・イチゴミルク）、`polycera`（ウデフリツノザヤ・パンダツノ・トサカリュウグウ・センヒメ）、`batwing`（ムラサキウミコチョウ）、`tritonia`（シロホクヨウ）、`bubble`（ベニシボリ・コンシボリガイ・エンビノアルダガイ）、`glaucus`（アオミノ。水面近くを漂う）。
-- ウミウシの高さの既定（次の同じ型はこの値から）：`aeolid` は高さ／幅 0.5、`doris` は 0.45（ボブサンは斜めの写真から 0.58）、`polycera` は 0.85、`batwing` は高さ／長さ 0.3、`tritonia` は 0.5。`bubble` の殻は輪切りが丸く（高さ ≒ 幅）、殻の長さは体長に対してベニシボリ 0.6、コンシボリガイ 0.3。
+- ウミウシの高さの既定（次の同じ型はこの値から）：`aeolid` は高さ／幅 0.5、`doris` は 0.45（ボブサンは斜めの写真から 0.58）、`polycera` は 0.85、`batwing` は高さ／長さ 0.3、`tritonia` は 0.5。ツノウミウシ類（`doris` のまま `creatureSlugCeratosoma.js` で作る。ニシキウミウシ）は背の高さ／長さ 0.15、角の先 0.36、尾は全長の半分。`bubble` の殻は輪切りが丸く（高さ ≒ 幅）、殻の長さは体長に対してベニシボリ 0.6、コンシボリガイ 0.3。
 - 新しい体形の種は `npm run species:add` が通らない（Issue #118）。既存の体形で追記してから、データのファイルで体形名を直す。
+- ニシキウミウシ（nishikiumiushi）は Opus 5.5 で作成し、ユーザーの確認待ち（ブランチ `fish/nishikiumiushi-opus`、Fable 5.2 との比較用。公開日はまだ記録していない）。
 - 保留（ユーザーが解くまで作らない）：キタマクラ、キハダ、シノノメサカタザメ、セミエビ（トレースは `_gen/gen25_hold_semiebi.py`）、イイダコ。
 - 和名のある未記載種の学名は、図鑑（世界のウミウシ seaslug.world）で通っている番号つきの形にする（ユーザーの指示、2026-11-29）：ホホベニモ `Costasiella sp. 3`、ハナビモ `Costasiella sp. 1`、ミナミアオモ `Costasiella sp. 5`、エンビノアルダガイ `Noalda sp. 2`。`species:add` は「属名 sp. 番号」を通す（番号なしの sp. は総称として通さない）。ホホベニモとミナミアオモの大きさの資料は未確認（全長 1cm・6mm は仮）。エンビノアルダガイは殻長 4mm 前後の記載から全長 8mm にしている。
 - 参考画像の差し替え待ち：クエ（青く斜め）、ソラスズメダイ（別種に見える）、サザナミヤッコ（斜め）、アカククリ（ぼやけ・緑かぶり）、ヘコアユ（2匹重なり）。

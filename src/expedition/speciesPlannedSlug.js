@@ -22,7 +22,7 @@ export const PLANNED_SLUG = [
   q('miamira', 'ミアミラウミウシ', 'Miamira flavicostata', 'doris', 0.06, 3, 6, 0x6a58c0, 0x8a6ad0, 0xf0c030, 'diving', 'iso reef palau gbr', '背に隆起が走り、紫・青・緑の体に黄色い斑が散る派手な種。色は個体ごとに大きく違う。', { mark: 0xf2d840 }),
   q('accordion', 'アコーディオンウミウシ', 'Miamira sinuata', 'doris', 0.04, 3, 5, 0x3a8a4a, 0x6ab07a, 0x3a8a4a, 'diving', 'reef palau gbr', '緑の体に青と黄の点が散り、背のひだがアコーディオンのじゃばらのように並ぶ。', { mark: 0x4a8ae0 }),
   q('futaironishiki', 'フタイロニシキウミウシ', 'Ceratosoma bicolor', 'doris', 0.06, 2, 4, 0xe8d8ee, 0xf4eef6, 0x7a3aa8, 'diving', 'iso', '淡い紫の体を濃い紫の線がふち取る。えらの後ろに角のような突起があり、相模湾や伊豆のやや深い岩場にすむ。', { mark: 0xe88a2a }),
-  q('nishikiumiushi', 'ニシキウミウシ', 'Ceratosoma trilobatum', 'doris', 0.1, 2, 5, 0xd88a4a, 0xe8b890, 0xc86a8a, 'diving', 'iso reef palau gbr redsea', '橙褐色の体に白や黄の点が散り、ふちは紫。えらの後ろに大きな角があり、10cmを超える。', { mark: 0xf4e0b0 }),
+  q('nishikiumiushi', 'ニシキウミウシ', 'Ceratosoma trilobatum', 'doris', 0.1, 2, 5, 0xe8894e, 0xf6d2bc, 0x6a30c8, 'diving', 'iso reef palau gbr redsea', '淡い桃色に橙のまだらの体に、白くふち取られた赤い点が散り、ふちは紫。左右に翼のような外套が張り出し、えらの後ろの角が反り上がる。10cmを超える。', { mark: 0xe0302a, model: true }),
   q('kiiroumiushi', 'キイロウミウシ', 'Doriprismatica atromarginata', 'doris', 0.06, 2, 3, 0xf0e2a8, 0xf6f0d0, 0x1a1a1a, 'diving', 'iso reef palau gbr maldives redsea', 'クリーム色の体のふちが細かく波打ち、黒い線でふち取られる。触角とえらも黒い。', { mark: 0x141414 }),
   q('colemani', 'コールマンウミウシ', 'Chromodoris colemani', 'doris', 0.02, 2, 4, 0xf4f2ea, 0xfaf8f2, 0xf2a020, 'diving', 'reef palau gbr', '白い体に黒い線と橙色の帯が交互に縦に走る。沖縄でいちばん多く写真に撮られている種のひとつ。', { mark: 0x1a1a1e }),
   q('kongasuri', 'コンガスリウミウシ', 'Chromodoris sp. 1', 'doris', 0.03, 3, 5, 0xf4f4f0, 0xfafaf6, 0xf0b020, 'diving', 'ocean', '白い体に紺色のかすり模様、ふちは橙黄色。伊豆諸島や小笠原で見られ、学名はまだ無い。', { mark: 0x1c2a7a }),

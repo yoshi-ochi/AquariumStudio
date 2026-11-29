@@ -3,6 +3,7 @@ import { leafSlug } from './creatureSlug.js';
 import { cyerce } from './creatureSlugCyerce.js';
 import { aeolid, glaucus } from './creatureSlugAeolid.js';
 import { doris } from './creatureSlugDoris.js';
+import { ceratosoma, CERATOSOMA } from './creatureSlugCeratosoma.js';
 import { polycera } from './creatureSlugPolycera.js';
 import { tritonia } from './creatureSlugTritonia.js';
 import { bubble } from './creatureSlugShell.js';
@@ -209,8 +210,9 @@ function horseshoe(c, { grid, solid }) {
 
 /** 嚢舌類：ウロコウミウシ類（うろこ形の大きな突起）は作り方が違うので、種で分ける */
 const sacoglossan = (c) => (c.id === 'kanokouroko' ? cyerce(c) : leafSlug(c));
+const dorid = (c) => (CERATOSOMA.has(c.id) ? ceratosoma(c) : doris(c)); // ツノウミウシ類は外套の形が別
 
-const BUILDERS = { crab, lobster, octopus, flat, seahorse, garden, cuttle, horseshoe, leafslug: sacoglossan, aeolid, doris, polycera, batwing, tritonia, bubble, glaucus };
+const BUILDERS = { crab, lobster, octopus, flat, seahorse, garden, cuttle, horseshoe, leafslug: sacoglossan, aeolid, doris: dorid, polycera, batwing, tritonia, bubble, glaucus };
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない） */
 export function extraSoftParts(c, helpers) {
