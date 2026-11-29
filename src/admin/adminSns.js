@@ -167,6 +167,19 @@ export class SnsTab {
     this.rerender();
   }
 
+  /** 確かめの2回押し（ブラウザによっては confirm が出ないため）。1回目はボタンの文字を変え、8秒以内の2回目で実行 */
+  _sure(root, act, text) {
+    if (this.armed?.act === act && this.armed.id === this.sel && Date.now() - this.armed.at < 8000) {
+      this.armed = null;
+      return true;
+    }
+    this.armed = { act, id: this.sel, at: Date.now() };
+    const b = root.querySelector(`[data-act="${act}"]`);
+    if (b) b.textContent = text;
+    setTimeout(() => this.armed?.act === act && ((this.armed = null), this.rerender()), 8000);
+    return false;
+  }
+
   async _act(act, root) {
     const x = this.rows.find((r) => r.id === this.sel);
     if (!x) return;
@@ -175,7 +188,7 @@ export class SnsTab {
       if (root.querySelector('#ad-stext').value !== x.caption || minute(root.querySelector('#ad-swhen').value) !== minute(x.scheduled_at)) {
         return toast('文面か時刻が変わっています。先に「保存」してから承認してください。', 'error');
       }
-      if (!confirm(`${when(x.scheduled_at)} に ${PLAT[x.platform]} へ、この内容で投稿します。承認しますか？`)) return;
+      if (!this._sure(root, 'approve', `${when(x.scheduled_at)} に ${PLAT[x.platform]} へ投稿します。もう一度押して承認`)) return;
       return this._update(x.id, { status: 'approved' }, '承認しました。予定の時刻に投稿されます。');
     }
     if (act === 'unapprove') return this._update(x.id, { status: 'draft' }, '承認を取り消しました。');
@@ -187,7 +200,7 @@ export class SnsTab {
       return this._update(x.id, { caption, scheduled_at: at.toISOString() }, x.status === 'approved' ? '保存しました。承認は外れました。' : '保存しました。');
     }
     if (act === 'delete') {
-      if (!confirm('この予約と素材を削除します。元に戻せません。よろしいですか？')) return;
+      if (!this._sure(root, 'delete', 'もう一度押して削除（元に戻せません）')) return;
       this.busy = true;
       const paths = [...x.media.map((m) => m.path), ...(x.cover_path ? [x.cover_path] : [])];
       if (paths.length) await this.sb.storage.from(BUCKET).remove(paths);
