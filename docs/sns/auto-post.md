@@ -24,9 +24,9 @@ Claude が素材と文面を「下書き」として入れ、ユーザーが管�
 鍵（トークン・秘密鍵）はチャットにも git にも入れない。Supabase の画面に自分で貼る。
 
 1. **Instagram をプロアカウントにする**：Instagram アプリ → プロフィール → メニュー → 「アカウントの種類とツール」→「プロアカウントに切り替える」（クリエイターかビジネス）。公開アカウントのままにする。
-2. **Meta for Developers でアプリを作る（Instagram 用）**：developers.facebook.com → 開発者登録 → 「アプリを作成」→ ユースケース「その他」→ タイプ「ビジネス」→ 名前と連絡先を入れて作成。
+2. **Meta for Developers でアプリを作る（Instagram 用）**：developers.facebook.com → 開発者登録 → 「アプリを作成」→ アプリの詳細 → ユースケースの左のフィルター「コンテンツ管理」→ Instagram の API のユースケース（「Instagramでメッセージとコンテンツを管理」など）にチェック → ビジネスは「今はリンクしない」でよい → 作成。「その他」の「他の」（古い作り方・廃止予定）は使わない。
 3. **Instagram をつなぐ**：アプリのダッシュボード →「Instagram」の「設定」→「InstagramログインによるAPI設定」→「アクセストークンを生成する」でアカウントを追加し、ログインして「トークンを生成」。出た鍵を控える（60日の鍵）。
-4. **Threads をつなぐ**：「アプリを作成」→ ユースケース「Threads APIにアクセス」で Threads 用のアプリを作る → ユースケースのカスタマイズで `threads_basic`・`threads_content_publish` を有効にする →「アプリの役割」→「役割」→「利用者を追加」で自分を Threads テスターに招待 → Threads の「設定」→「アカウント」→「ウェブサイトのアクセス許可」で招待を承認 → トークンを生成する（Graph API エクスプローラーで Threads を選んでもよい）。アプリの設定 →「ベーシック」の Threads app secret も控える（短い鍵を60日の鍵に替えるのに使う）。
+4. **Threads をつなぐ**：2 のユースケースで「Threads APIにアクセス」も一緒に選べればそれでよい。選べなければ、もう1つアプリを作ってそのユースケースを選ぶ → ユースケースのカスタマイズで `threads_basic`・`threads_content_publish` を有効にする →「アプリの役割」→「役割」→「利用者を追加」で自分を Threads テスターに招待 → Threads の「設定」→「アカウント」→「ウェブサイトのアクセス許可」で招待を承認 → トークンを生成する（Graph API エクスプローラーで Threads を選んでもよい）。アプリの設定 →「ベーシック」の Threads app secret も控える（短い鍵を60日の鍵に替えるのに使う）。
 5. **Supabase に SQL を入れる**：SQL Editor で `supabase/sns.sql` を Run。続けて、自分のプロジェクトの URL と、自分で決めた長い合言葉を Vault に入れる（合言葉は PowerShell の `-join (1..2 | % { [guid]::NewGuid().ToString('N') })` などで作る）：
    `select vault.create_secret('https://<プロジェクト>.supabase.co', 'sns_project_url');`
    `select vault.create_secret('<合言葉>', 'sns_cron_secret');`
