@@ -185,4 +185,5 @@ export const PLANNED_REEF = [
   q('hanabimo', 'ハナビモウミウシ', 'Costasiella sp. 1', 'leafslug', 0.008, 3, 6, 0xdfe8f6, 0xf6f6f2, 0xf4b81c, 'diving', 'reef ocean hawaii', '透きとおった突起の中に黒い筋が透け、黄色い斑と水色の先が花火のように見える。長い触角を立てて海藻の上を這う。学名はまだ無い。', { mark: 0x1c1a24, model: true }),
   q('minamiaomo', 'ミナミアオモウミウシ', 'Costasiella sp. 5', 'leafslug', 0.006, 3, 5, 0xf0cc20, 0xf2dc58, 0x3058c0, 'diving', 'reef palau', '黄色いふっくらした突起に青い帯が入り、触角は黒い。アオモウミウシと同じ種と思われていたが別の種と分かり、学名はまだ無い。', { mark: 0x16161e, model: true }),
   q('enbinoaruda', 'エンビノアルダガイ', 'Noalda sp. 2', 'bubble', 0.008, 3, 6, 0xc8922e, 0xf2f4fa, 0xdde5f6, 'diving', 'iso reef', '白く透きとおった体の後ろが、ツバメの尾のように2本に長く伸びる。背中の小さな窓から、茶色い線のある殻がのぞく。学名はまだ無い。', { mark: 0x3a1c12, model: true }),
+  q('kanokouroko', 'カノコウロコウミウシ', 'Cyerce kikutarobabai', 'leafslug', 0.009, 3, 7, 0x7a2438, 0xf4f0ea, 0xf0a020, 'diving', 'reef', '風船のようにふくらんだ突起を7対背負う。突起は赤紫に黄橙色の斑が鹿の子模様に散り、ふちも黄橙色。イワヅタの上で暮らす。', { mark: 0xc86a8c, model: true }),
 ];

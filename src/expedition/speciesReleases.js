@@ -100,4 +100,6 @@ export const RELEASES = {
   minamiaomo: '2026-11-29',
   // 2026-11-29
   enbinoaruda: '2026-11-29',
+  // 2026-11-29
+  kanokouroko: '2026-11-29',
 };

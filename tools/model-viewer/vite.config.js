@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
-import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { referenceDir } from '../species-lib.mjs'; // 参考画像の置き場（ワークツリーでは本体のフォルダ。git が使えなくても .git から探す）
 
 /**
  * 生成モデルの確認ビューア（開発用。本番には出さない）。
@@ -12,20 +12,6 @@ import path from 'node:path';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const IMAGE = /\.(png|jpe?g|webp|gif)$/i;
 const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
-
-/** 参考画像の置き場。ワークツリーには無いので、本体のフォルダのものを探す */
-function referenceDir() {
-  const local = path.join(ROOT, 'reference', 'fish');
-  if (fs.existsSync(local)) return local;
-  try {
-    const common = execSync('git rev-parse --path-format=absolute --git-common-dir', { cwd: ROOT, encoding: 'utf8' }).trim();
-    const main = path.join(path.dirname(common), 'reference', 'fish');
-    if (fs.existsSync(main)) return main;
-  } catch {
-    /* git が無い環境では参考画像なしで動かす */
-  }
-  return null;
-}
 
 /** 和名から参考画像の一覧を作る（メインが先頭）。フォルダの外は読まない */
 function listImages(dir, name) {

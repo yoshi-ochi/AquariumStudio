@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 /**
  * 嚢舌類のウミウシ（葉っぱ形の突起を背負う種）。全長1に正規化、+X が頭、y=0 が底。
- * 面の数を抑えるため、球や円柱は使わず、突起1本を三角形16枚（ひし形断面の紡錘）で組む。全体で約530枚。
+ * 球や円柱は使わず、三角形の組み立てで作る。面の数は1種で 600〜1200 枚が目安（突起1本は、ひし形断面の紡錘で三角形24枚）。
  */
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** 色 a に色 b を t だけ混ぜる */
@@ -39,7 +39,7 @@ export function band(out, A, B, hex) {
 
 /**
  * 背側突起（鰓突起）。base から dir へ len 伸びる、ふっくらした紡錘形（断面はひし形）。face は表（外）の向き。
- * 根元→最も太い輪（緑）→先の輪（緑）→先端（桃色）。厚みは幅の plump 倍（既定 0.7）
+ * 根元→ふくらむ輪→最も太い輪→先の輪（緑）→先端（桃色）。厚みは幅の plump 倍（既定 0.7）
  */
 export function leaf(out, base, dir, face, len, [green, light, tip], plump = 0.7) {
   const w = new THREE.Vector3().crossVectors(dir, face).normalize();
@@ -47,16 +47,17 @@ export function leaf(out, base, dir, face, len, [green, light, tip], plump = 0.7
     const o = base.clone().addScaledVector(dir, len * t);
     return [o.clone().addScaledVector(w, half), o.clone().addScaledVector(face, half * plump), o.clone().addScaledVector(w, -half), o.clone().addScaledVector(face, -half * plump)];
   };
-  const r1 = ring(0.42, len * 0.19);
-  const r2 = ring(0.8, len * 0.11);
-  band(out, [base], r1, green);
+  const rs = [ring(0.24, len * 0.15), ring(0.5, len * 0.19), ring(0.8, len * 0.11)];
+  band(out, [base], rs[0], green);
   // 表の2面は明るい緑（白い細かな斑点のかわり）、裏の2面は濃い緑
-  for (let i = 0; i < 4; i++) {
-    const j = (i + 1) % 4;
-    const hex = i < 2 ? light : green;
-    out.push([r1[i], r1[j], r2[i], hex], [r1[j], r2[j], r2[i], hex]);
+  for (let n = 0; n < 2; n++) {
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      const hex = i < 2 ? light : green;
+      out.push([rs[n][i], rs[n][j], rs[n + 1][i], hex], [rs[n][j], rs[n + 1][j], rs[n + 1][i], hex]);
+    }
   }
-  band(out, r2, [base.clone().addScaledVector(dir, len)], tip);
+  band(out, rs[2], [base.clone().addScaledVector(dir, len)], tip);
 }
 
 /**
@@ -97,14 +98,6 @@ export function patch(out, a0, a1, b0, b1, [u0, u1], [t0, t1], hex, lift = 0.001
   out.push([p, q, r, hex], [p, r, s, hex], [p, m, q, hex]);
 }
 
-/** a から b へ細くなる四角錐（触角） */
-export function spike(out, a, b, r, hex) {
-  const d = b.clone().sub(a).normalize();
-  const u = new THREE.Vector3().crossVectors(d, V(0, 1, 0)).normalize();
-  const v = new THREE.Vector3().crossVectors(d, u);
-  band(out, [1, 0, -1, 0].map((k, i) => a.clone().addScaledVector(u, k * r).addScaledVector(v, [0, 1, 0, -1][i] * r)), [b], hex);
-}
-
 /** 小さな八面体（目） */
 export function gem(out, o, rx, ry, rz, hex) {
   const top = V(o.x, o.y + ry, o.z);
@@ -135,12 +128,6 @@ export function tube(out, nodes, n = 3) {
   });
 }
 
-/** base から dir へ len 伸びる突起。at の位置で最も太く（半径 r）、そこから先は tipHex。三角形 2n 枚 */
-export function club(out, base, dir, len, r, hex, tipHex = hex, at = 0.65, n = 3) {
-  const d = dir.clone().normalize();
-  tube(out, [[base, 0, hex], [base.clone().addScaledVector(d, len * at), r, hex], [base.clone().addScaledVector(d, len), 0, tipHex]], n);
-}
-
 /**
  * ホホベニモウミウシ（Costasiella sp. 3）：白い頭に寄り目の黒い点、黒紫の触角、ほほの桃色の斑。
  * 背中に緑の葉っぱ形の突起が並び、先端は桃色。突起は真ん中ほど大きく、後ろほど寝る。
@@ -167,17 +154,17 @@ export function leafSlug(c) {
   const out = [];
   const clear = []; // 半透明で描く面（房のさや）
 
-  // 体：頭がふくらみ、尾へ細くなる。底は平ら（6角の輪を5つ）
+  // 体：頭がふくらみ、尾へ細くなる。底は平ら（8角の輪を9つ）
   const R = (v) => 0.125 * Math.pow(Math.sin(Math.PI * Math.pow(v, 0.55)), 0.6);
-  const ringAt = (v) => Array.from({ length: 6 }, (_, k) => {
-    const a = (k / 6) * Math.PI * 2;
+  const ringAt = (v) => Array.from({ length: 8 }, (_, k) => {
+    const a = (k / 8) * Math.PI * 2;
     return V(0.5 - v, R(v) * 0.9 * (Math.max(Math.cos(a), -0.3) + 0.3), Math.sin(a) * R(v));
   });
-  const stops = [0.07, 0.2, 0.36, 0.6, 0.85];
+  const stops = [0.05, 0.1, 0.17, 0.26, 0.36, 0.48, 0.6, 0.73, 0.86];
   const rings = stops.map(ringAt);
   const skin = new THREE.Color(white).lerp(new THREE.Color(green), 0.25).getHex(); // 突起の下の体は緑がかる
   band(out, [V(0.5, 0.03, 0)], rings[0], white);
-  for (let i = 0; i < rings.length - 1; i++) band(out, rings[i], rings[i + 1], i < 2 ? white : skin);
+  for (let i = 0; i < rings.length - 1; i++) band(out, rings[i], rings[i + 1], i < 4 ? white : skin);
   band(out, rings[rings.length - 1], [V(-0.5, 0.008, 0)], skin);
 
   // 突起：6列（4枚と5枚を交互に、計27枚）。φ は真上からの開き、β は後ろへの倒れ
@@ -205,11 +192,11 @@ export function leafSlug(c) {
   const hc = K.horn ?? [white, horn, mix(horn, 0x000000, 0.45)];
   const hr = K.hornR ?? 1;
   for (const s of [-1, 1]) {
-    if (long) tube(out, [[V(0.36, 0.1, s * 0.04), 0.02 * hr, hc[0]], [V(0.45, 0.2, s * 0.14), 0.016 * hr, hc[1]], [V(0.52, 0.3, s * 0.2), 0, hc[2]]]);
-    else spike(out, V(0.34, 0.1, s * 0.05), V(0.42, 0.17, s * 0.26), 0.024, horn); // 触角
+    if (long) tube(out, [[V(0.36, 0.1, s * 0.04), 0.02 * hr, hc[0]], [V(0.4, 0.15, s * 0.085), 0.019 * hr, hc[0]], [V(0.45, 0.2, s * 0.14), 0.016 * hr, hc[1]], [V(0.49, 0.255, s * 0.175), 0.011 * hr, hc[1]], [V(0.52, 0.3, s * 0.2), 0, hc[2]]], 4);
+    else tube(out, [[V(0.34, 0.1, s * 0.05), 0.024, horn], [V(0.37, 0.13, s * 0.13), 0.02, horn], [V(0.4, 0.155, s * 0.2), 0.013, horn], [V(0.42, 0.17, s * 0.26), 0, mix(horn, 0x000000, 0.3)]], 4); // 触角
     gem(out, V(0.385, 0.128, s * 0.013), 0.011, 0.009, 0.01, 0x0c1014); // 目（寄り目）
-    const k = s > 0 ? 1 : 4; // 体の側面（6角の輪の横の面）
-    if (!long) patch(out, rings[0][k], rings[0][k + 1], rings[1][k], rings[1][k + 1], s > 0 ? [0.2, 0.7] : [0.3, 0.8], [0.08, 0.5], cheek); // ほほの斑（体の面に貼りつく）
+    const k = s > 0 ? 1 : 6; // 体の側面（8角の輪の、横より少し上の面）
+    if (!long) patch(out, rings[1][k], rings[1][k + 1], rings[2][k], rings[2][k + 1], [0.15, 0.85], [0.0, 0.8], cheek); // ほほの斑（体の面に貼りつく）
   }
   if (!clear.length) return [tris(out)];
   const film = tris(clear);

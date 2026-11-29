@@ -1,8 +1,8 @@
-import { V, mix, tris, tube, club } from './creatureSlug.js';
+import { V, mix, tris, tube } from './creatureSlug.js';
 
 /**
  * ミノウミウシ類（背中にミノ＝鰓突起の束が並ぶ種）。全長1に正規化、+X が頭、y=0 が底。
- * 横から見た形は型の既定：細長く背は低い、尾は細く伸びる。ミノ1本は三角形3枚（先の色を変える種は6枚）。
+ * 横から見た形は型の既定：細長く背は低い、尾は細く伸びる。面の数は 800〜1000 枚（ミノ1本は、途中で曲がる管か、先の色が変わる紡錘形）。
  *
  * 種ごとの形（同じ関数を値で作り分ける）
  *   head：頭の先の x ／ w・h：体の半幅と高さ ／ sway・wave：体のうねり（幅と細かさ）／ stops：胴の輪の数
@@ -13,9 +13,9 @@ import { V, mix, tris, tube, club } from './creatureSlug.js';
  */
 const SPEC = {
   // ムカデミノウミウシ：ムカデのように細長く、ゆるくうねる。束は前ほど大きい
-  mukademino: { head: 0.4, w: 0.03, h: 0.03, sway: 0.04, wave: 6.2, stops: 8, clusters: 12, span: [0.33, -0.41], per: 5, len: 0.14, r: 0.012, fan: [0.35, 1.35], lean: 0.1, sweep: [0.4, -0.9], tipAt: 0, oral: 0.2, rhino: 0.09, banded: true },
+  mukademino: { head: 0.4, w: 0.03, h: 0.03, sway: 0.04, wave: 6.2, stops: 13, clusters: 12, span: [0.33, -0.41], per: 5, len: 0.14, r: 0.012, fan: [0.35, 1.35], lean: 0.1, sweep: [0.4, -0.9], tipAt: 0, oral: 0.2, rhino: 0.09, banded: true },
   // エムラミノウミウシ：幅のある体に、後ろへ寝た太いミノの束。尾は長くとがる
-  emuramino: { head: 0.36, w: 0.055, h: 0.06, sway: 0, wave: 0, stops: 8, clusters: 5, span: [0.17, -0.2], per: 6, len: 0.2, r: 0.019, fan: [0.15, 1.3], lean: 0.9, tipAt: 0.74, oral: 0.2, rhino: 0.13, stripe: true },
+  emuramino: { head: 0.36, w: 0.055, h: 0.06, sway: 0, wave: 0, stops: 10, clusters: 5, span: [0.17, -0.2], per: 6, len: 0.2, r: 0.019, fan: [0.15, 1.3], lean: 0.9, tipAt: 0.74, oral: 0.2, rhino: 0.13, stripe: true },
 };
 
 /** c.colors：body = ミノ、belly = 体、fin = 線や帯の色。c.mark = ミノの先（1色の種は触角の先） */
@@ -46,7 +46,7 @@ export function aeolid(c) {
     const hexAt = (i) => [skin, side, skin, i < 2 && S.stripe ? cer : line, skin, side][k]; // エムラミノは頭の線だけ橙色
     out.push([nose, rings[0][k], rings[0][j], hexAt(0)]);
     for (let i = 0; i < rings.length - 1; i++) out.push([rings[i][k], rings[i][j], rings[i + 1][k], hexAt(i + 1)], [rings[i][j], rings[i + 1][j], rings[i + 1][k], hexAt(i + 1)]);
-    out.push([rings[rings.length - 1][k], rings[rings.length - 1][j], tail, hexAt(9)]);
+    out.push([rings[rings.length - 1][k], rings[rings.length - 1][j], tail, hexAt(S.stops)]);
   }
 
   // ミノの束：左右に対で並ぶ。束の中は内側ほど立ち、外側ほど寝て短い
@@ -67,8 +67,12 @@ export function aeolid(c) {
         const dir = V(fwd * Math.cos(psi) + side2 * Math.sin(psi), Math.cos(th) * Math.cos(S.lean), s * (side2 * Math.cos(psi) - fwd * Math.sin(psi)));
         const len = S.len * size * (1 - 0.28 * v);
         const hex = (i + j) % 2 ? cer : S.tipAt ? deep : pale;
-        if (S.tipAt) club(out, base, dir, len, S.r * size, hex, tip, S.tipAt);
-        else tube(out, [[base, S.r * (0.6 + 0.4 * size), hex], [base.clone().addScaledVector(dir, len), 0, hex]]);
+        const p = (t) => base.clone().addScaledVector(dir, len * t);
+        const r = S.r * size;
+        // 先の色が変わる紡錘形（エムラミノ）／ 途中から後ろへ流れる管（ムカデミノ。束の外側の短いミノは、まっすぐな錐）
+        if (S.tipAt) tube(out, [[p(0), 0, hex], [p(0.45), r, hex], [p(S.tipAt), r * 0.72, mix(hex, deep, 0.5)], [p(1), 0, tip]]);
+        else if (j < 3) tube(out, [[base, S.r * (0.6 + 0.4 * size), hex], [p(0.55), S.r * (0.42 + 0.28 * size), hex], [p(1).add(V(-0.3 * len, 0.06 * len, 0)), 0, j % 2 ? deep : hex]]);
+        else tube(out, [[base, S.r * (0.6 + 0.4 * size), hex], [p(1), 0, hex]]);
       }
     }
   }
@@ -83,14 +87,14 @@ export function aeolid(c) {
     const at = (t) => mouth.clone().addScaledVector(reach, t);
     if (S.banded) {
       // 白い触手に紫の帯、触角は紫で先が白い
-      tube(out, [[horn, 0.011, accent], [horn.clone().lerp(hornTip, 0.6), 0.011, accent], [hornTip, 0, tip]]);
-      tube(out, [[at(0), 0.012, skin], [at(0.3), 0.011, skin], [at(0.5), 0.009, accent], [at(0.75), 0.007, skin], [at(1), 0, accent]]);
+      tube(out, [[horn, 0.011, accent], [horn.clone().lerp(hornTip, 0.35), 0.012, accent], [horn.clone().lerp(hornTip, 0.7), 0.009, accent], [hornTip, 0, tip]], 4);
+      tube(out, [[at(0), 0.012, skin], [at(0.2), 0.012, skin], [at(0.35), 0.011, accent], [at(0.5), 0.009, skin], [at(0.65), 0.008, accent], [at(0.8), 0.006, skin], [at(1), 0, accent]], 4);
     } else {
       // 青白い触角と触手、足の前の角も小さく伸びる
       const blue = mix(skin, accent, 0.22);
-      tube(out, [[horn, 0.013, skin], [horn.clone().lerp(hornTip, 0.45), 0.012, skin], [hornTip, 0, blue]]);
-      tube(out, [[at(0), 0.014, skin], [at(0.5), 0.01, blue], [at(1), 0, blue]]);
-      tube(out, [[V(S.head - 0.05, 0.012, s * S.w * 0.7), 0.01, skin], [V(S.head - 0.03, 0.006, s * (S.w + 0.07)), 0, blue]]);
+      tube(out, [[horn, 0.013, skin], [horn.clone().lerp(hornTip, 0.3), 0.014, skin], [horn.clone().lerp(hornTip, 0.65), 0.01, blue], [hornTip, 0, blue]], 4);
+      tube(out, [[at(0), 0.014, skin], [at(0.3), 0.013, skin], [at(0.6), 0.009, blue], [at(1), 0, blue]], 4);
+      tube(out, [[V(S.head - 0.05, 0.012, s * S.w * 0.7), 0.01, skin], [V(S.head - 0.04, 0.009, s * (S.w + 0.035)), 0.007, skin], [V(S.head - 0.03, 0.006, s * (S.w + 0.07)), 0, blue]]);
     }
   }
   return [tris(out)];
@@ -110,7 +114,7 @@ export function glaucus(c) {
   const out = [];
   const H = 0.065; // 体の中心の高さ
   // 体：8角の輪。上（腹）は平たく、下（背）は丸い。面は 左下2・底・右下2（銀）、右上（青）、上（銀の帯）、左上（青）
-  const rings = [[0.45, 0.032], [0.39, 0.052], [0.29, 0.064], [0.14, 0.06], [-0.01, 0.048], [-0.17, 0.034], [-0.33, 0.018]].map(([x, w]) => [
+  const rings = [[0.455, 0.03], [0.42, 0.045], [0.37, 0.056], [0.29, 0.064], [0.2, 0.063], [0.1, 0.057], [-0.01, 0.048], [-0.12, 0.039], [-0.23, 0.029], [-0.33, 0.018], [-0.42, 0.009]].map(([x, w]) => [
     V(x, H, -w), V(x, H - w * 0.62, -w * 0.72), V(x, H - w * 0.9, -w * 0.3), V(x, H - w * 0.9, w * 0.3), V(x, H - w * 0.62, w * 0.72), V(x, H, w), V(x, H + w * 0.36, w * 0.5), V(x, H + w * 0.36, -w * 0.5),
   ]);
   const all = [[V(0.485, H, 0)], ...rings, [V(-0.5, H, 0)]];
@@ -125,14 +129,14 @@ export function glaucus(c) {
     }
   }
   for (const s of [-1, 1]) {
-    tube(out, [[V(0.46, H, s * 0.02), 0.011, navy], [V(0.505, H - 0.005, s * 0.06), 0, navy]]); // 口の触手
-    tube(out, [[V(0.42, H + 0.012, s * 0.02), 0.009, navy], [V(0.44, H + 0.04, s * 0.035), 0, navy]]); // 触角
+    tube(out, [[V(0.46, H, s * 0.02), 0.011, navy], [V(0.485, H - 0.003, s * 0.042), 0.008, navy], [V(0.505, H - 0.005, s * 0.06), 0, navy]]); // 口の触手
+    tube(out, [[V(0.42, H + 0.012, s * 0.02), 0.009, navy], [V(0.43, H + 0.028, s * 0.028), 0.007, navy], [V(0.44, H + 0.04, s * 0.035), 0, navy]]); // 触角
   }
   // 腕：[x, 前後のずれ, 腕の長さ, 太さ, ミノの数, いちばん長いミノ]
   for (const [x, fwd, reach, r, n, len] of [[0.25, 0.02, 0.11, 0.036, 12, 0.42], [0.04, -0.02, 0.08, 0.03, 10, 0.28], [-0.15, -0.03, 0.045, 0.022, 7, 0.16]]) {
     for (const s of [-1, 1]) {
       const hub = V(x + fwd, H, s * (0.05 + reach));
-      tube(out, [[V(x, H, s * 0.03), r * 1.15, pale], [hub, r * 0.85, mix(pale, blue, 0.4)], [hub.clone().add(V(0, 0, s * r)), 0, blue]]);
+      tube(out, [[V(x, H, s * 0.03), r * 1.15, pale], [V(x, H, s * 0.03).lerp(hub, 0.5), r * 1.05, pale], [hub, r * 0.85, mix(pale, blue, 0.4)], [hub.clone().add(V(0, 0, s * r)), 0, blue]], 5);
       for (let j = 0; j < n; j++) {
         const v = j / (n - 1);
         const psi = 1.5 - 3.4 * v; // 前向きから後ろ向きへ開く
@@ -142,8 +146,9 @@ export function glaucus(c) {
         const dir = (a) => V(Math.sin(a), lift, s * Math.cos(a)).normalize();
         const mid = hub.clone().addScaledVector(dir(psi), reachOf * 0.55);
         const end = mid.clone().addScaledVector(dir(psi - 0.3), reachOf * 0.45).add(V(0, -0.02 * reachOf, 0)); // 先は後ろへ流れる
-        if (long) tube(out, [[hub, r * 0.62, mix(blue, pale, j % 4 ? 0.1 : 0.4)], [mid, r * 0.46, blue], [end, 0, navy]]);
-        else tube(out, [[hub, r * 0.5, mix(blue, navy, 0.45)], [end, 0, navy]]);
+        // 長いミノは根元の明るい青から、濃い青の先へ3段。短いミノは2段
+        if (long) tube(out, [[hub, r * 0.62, blue], [hub.clone().lerp(mid, 0.5), r * 0.56, mix(blue, pale, j % 4 ? 0.1 : 0.4)], [mid, r * 0.44, blue], [mid.clone().lerp(end, 0.55), r * 0.26, mix(blue, navy, 0.5)], [end, 0, navy]]);
+        else tube(out, [[hub, r * 0.5, mix(blue, navy, 0.3)], [hub.clone().lerp(end, 0.5), r * 0.36, mix(blue, navy, 0.45)], [end, 0, navy]]);
       }
     }
   }
