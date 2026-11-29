@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { QUALITY, isMobile, pixelRatio } from './quality.js';
+import { guardContext } from './contextGuard.js';
 
 const SKY = 0xbfe6ff;
 
@@ -18,18 +19,9 @@ export class SceneManager {
     this.shadowsLive = false; // true の間（物を動かしている間）は毎コマ影を計算する
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     container.appendChild(this.renderer.domElement);
-    // iPhone では裏に回している間に描画（WebGL）が切られることがある。戻ったときに真っ暗のままにならないよう、
-    // 切られたら復帰を待ち、戻ったら（または戻らなければ表に出たときに）読み込み直す。セーブは自動保存と端末内の控えで残る
-    const canvas = this.renderer.domElement;
-    let lost = false;
-    canvas.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault();
-      lost = true;
-    });
-    canvas.addEventListener('webglcontextrestored', () => location.reload());
-    document.addEventListener('visibilitychange', () => {
-      if (lost && document.visibilityState === 'visible') setTimeout(() => lost && location.reload(), 1500);
-    });
+    // 描画（WebGL）が切られたら読み込み直して復帰する（core/contextGuard.js）
+    this.onContextGiveUp = null; // 読み込み直しても戻らなかったときに呼ぶ（ui/renderSettings.js が知らせを出す）
+    guardContext(this.renderer.domElement, { onGiveUp: () => this.onContextGiveUp?.() });
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(SKY);
@@ -73,12 +65,20 @@ export class SceneManager {
     this.camera.updateProjectionMatrix();
   }
 
+  /** 画質の設定（core/quality.js）を変えたあと、画面の細かさを反映する */
+  applyQuality() {
+    this.renderer.setPixelRatio(pixelRatio());
+    this.resize();
+    this.refreshShadows();
+  }
+
   /** 次のコマで影を計算し直す（物を置いた・照明を変えたときなど） */
   refreshShadows() {
     this._shadowAt = -Infinity;
   }
 
   render() {
+    if (this.renderer.getContext().isContextLost()) return; // 切られている間は描かない（復帰は core/contextGuard.js）
     const now = performance.now() / 1000;
     if (this.shadowsLive || now - this._shadowAt >= QUALITY.shadowInterval) {
       this.renderer.shadowMap.needsUpdate = true;

@@ -343,11 +343,11 @@ body:not([data-mode=home]) #game-sheet { bottom: 0; padding-bottom: calc(12px + 
 #hud-save[data-state=saving] { background: var(--aqua); }
 #hud-save[data-state=error], #hud-save[data-state=conflict] { background: #ff5a5a; }
 body.editing #hud-save, body[data-mode=tank] #hud-save { left: 18px; top: 15px; width: 10px; height: 10px; }
-#save-conflict { position: fixed; left: 50%; top: calc(var(--hud-h) + 10px + var(--safe-top)); transform: translateX(-50%); z-index: 60; width: min(360px, calc(100vw - 20px)); padding: 12px; background: #fff; border: 2px solid #ff5a5a; border-radius: 12px; }
-#save-conflict[hidden] { display: none; }
-#save-conflict p { margin: 0 0 10px; }
-#save-conflict div { display: flex; gap: 8px; }
-#save-conflict button { flex: 1; }
+#save-conflict, #gl-lost { position: fixed; left: 50%; top: calc(var(--hud-h) + 10px + var(--safe-top)); transform: translateX(-50%); z-index: 60; width: min(360px, calc(100vw - 20px)); padding: 12px; background: #fff; border: 2px solid #ff5a5a; border-radius: 12px; }
+#save-conflict[hidden], #gl-lost[hidden] { display: none; }
+#save-conflict p, #gl-lost p { margin: 0 0 10px; }
+#save-conflict div, #gl-lost div { display: flex; gap: 8px; }
+#save-conflict button, #gl-lost button { flex: 1; }
 
 /* ---------- 掃除・スタッフ・店舗 ---------- */
 #side-actions { position: fixed; right: 8px; bottom: calc(var(--nav-h) + 56px + var(--safe-bottom)); z-index: 16; display: none; flex-direction: column; gap: 8px; }
