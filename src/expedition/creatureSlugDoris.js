@@ -78,10 +78,10 @@ export function doris(c) {
   // 背の地模様の色、触角（柄・こん棒。4色ならこん棒を3段に塗る）、えら（2色と先）、尾の先、腹部（わき・足のふち）
   const look = {
     sarasaumiushi: { net: [white, white, mix(white, body, 0.1)], horn: [white, mix(mark, body, 0.3), mark, mix(mark, 0x400020, 0.3)], gill: [mix(white, body, 0.18), mix(white, body, 0.32), mix(body, white, 0.25)], tail: white, foot: [white, white] },
-    mizoreumiushi: { net: [body, body, mix(body, white, 0.5)], horn: [body, grey, 0xffffff, grey], gill: [grey, mix(grey, white, 0.4), 0xffffff], tail: mix(body, white, 0.3), foot: [mix(body, 0x6a9cf0, 0.25), white] },
-    annaumiushi: { net: [body, body, mix(body, white, 0.16), mix(body, 0x000000, 0.12)], horn: [mix(fin, white, 0.35), fin], gill: [fin, mix(fin, white, 0.25), mix(fin, 0xe06010, 0.45)], tail: body, foot: [body, fin] },
+    mizoreumiushi: { net: [body, body, mix(body, white, 0.5)], horn: [body, grey, 0xffffff, grey], gill: [grey, mix(grey, white, 0.4), 0xffffff], tail: mix(body, white, 0.3), foot: [mix(body, white, 0.15), white] },
+    annaumiushi: { net: [body, body, body, mix(body, white, 0.07)], horn: [mix(fin, white, 0.35), fin], gill: [fin, mix(fin, white, 0.25), mix(fin, 0xe06010, 0.45)], tail: body, foot: [body, fin] },
     bobusan: { net: [body, body, mix(body, 0xf09a14, 0.25)], horn: [white, mix(white, mark, 0.5), mix(white, mark, 0.8), mark], gill: [mix(white, mark, 0.2), mix(white, mark, 0.45), mark], tail: mix(fin, mark, 0.25), foot: [mix(body, white, 0.4), fin] },
-    kyarameru: { net: [body, body, mix(body, mark, 0.1), mix(body, mark, 0.2)], horn: [mix(body, white, 0.55), mix(body, white, 0.25), mix(body, white, 0.6), mix(body, white, 0.25)], gill: [mix(body, white, 0.5), mix(body, white, 0.7), white], tail: mix(body, white, 0.5), foot: [mix(body, white, 0.25), white] },
+    kyarameru: { net: [body, body, body, mix(body, mark, 0.08)], horn: [mix(body, white, 0.55), mix(body, white, 0.25), mix(body, white, 0.6), mix(body, white, 0.25)], gill: [mix(body, white, 0.5), mix(body, white, 0.7), white], tail: mix(body, white, 0.5), foot: [mix(body, white, 0.25), white] },
     ichigomiruku: { net: [body], horn: [mix(body, 0xffffff, 0.3), mark, 0xffffff, mark], gill: [0xffffff, mix(0xffffff, mark, 0.35), mark], tail: col.rim, foot: [mix(body, 0xffffff, 0.45), 0xffffff] },
   }[id];
   const out = [];

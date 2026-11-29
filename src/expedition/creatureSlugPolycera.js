@@ -174,6 +174,7 @@ function aegires(c, out) {
   const top = mix(orange, pink, 0.25);
   const rings = body(out, stops, V(0.5, 0.04, 0), V(-0.5, 0.01, 0), (i, k) => {
     if (k === 0 || k === 1 || k === 7) return i > 5 ? mix(white, pink, 0.4) : white; // 足と、わきの下は白い
+    if (i > 5) return mix(pink, white, 0.35); // 尾は淡い桃色
     if (k >= 3 && k <= 5) return i % 2 ? top : pink; // 背と肩に橙の斑
     return i === 2 || i === 4 ? mix(pink, orange, 0.4) : pink;
   });
