@@ -48,7 +48,39 @@ function scale(out, clear, base, dir, face, len, R, [maroon, white, orange]) {
   out.push([edge[0].clone().add(s), edge[1].clone().add(s), edge[1].clone().sub(s), orange], [edge[0].clone().add(s), edge[1].clone().sub(s), edge[0].clone().sub(s), orange], [edge[1].clone().add(s), edge[2], edge[1].clone().sub(s), orange]);
 }
 
+/**
+ * クロスジウロコウミウシ（Cyerce nigra）の突起：平たい葉の形（4角）。黒と淡い色の横じまが先のふちと平行に並び、ふちは橙黄色。
+ * 表（前）の面はしまの淡い所が黄色い。透きとおらない
+ */
+function striped(out, base, dir, face, len, R, [black, cream, orange]) {
+  const d = dir.clone().normalize();
+  const w = new THREE.Vector3().crossVectors(d, face).normalize();
+  const f = new THREE.Vector3().crossVectors(w, d).normalize();
+  const ring = (t, r) => [w, f, w.clone().negate(), f.clone().negate()].map((v, k) => base.clone().addScaledVector(d, len * t).addScaledVector(v, r * (k % 2 ? 0.2 : 1)));
+  const rs = [[0.14, 0.5], [0.3, 0.84], [0.46, 1], [0.62, 0.96], [0.78, 0.76], [0.91, 0.46]].map(([t, r]) => ring(t, R * r));
+  const tip = base.clone().addScaledVector(d, len);
+  const yellow = mix(orange, 0xf6e060, 0.5);
+  band(out, [base], rs[0], black);
+  for (let i = 0; i < rs.length - 1; i++) {
+    for (let k = 0; k < 4; k++) {
+      const hex = i % 2 ? black : k < 2 ? yellow : cream;
+      out.push([rs[i][k], rs[i][(k + 1) % 4], rs[i + 1][k], hex], [rs[i][(k + 1) % 4], rs[i + 1][(k + 1) % 4], rs[i + 1][k], hex]);
+    }
+  }
+  band(out, rs[rs.length - 1], [tip], orange);
+  // 両わきのふちの橙黄色の線
+  for (const e of [0, 2]) {
+    const s = f.clone().multiplyScalar(R * 0.12);
+    const o = (e ? w.clone().negate() : w).multiplyScalar(0.004);
+    for (let i = 1; i < rs.length - 1; i++) {
+      const [a, b] = [rs[i][e].clone().add(o), rs[i + 1][e].clone().add(o)];
+      out.push([a.clone().add(s), b.clone().add(s), b.clone().sub(s), orange], [a.clone().add(s), b.clone().sub(s), a.clone().sub(s), orange]);
+    }
+  }
+}
+
 export function cyerce(c) {
+  const K = c.id === 'kurosujiuroko'; // 黒い体に黄色い足のふち、しま模様の葉。触角は黒く、先が白い
   const { body: maroon, belly: white, fin: orange } = c.colors;
   const pink = c.mark ?? 0xc86a8c;
   const out = [];
@@ -56,9 +88,11 @@ export function cyerce(c) {
   // 体：底の広い8角の輪（足は体より広い）。背は内臓が透けて灰緑色、頭は赤紫
   const stops = [[0.41, 0.035, 0.045], [0.35, 0.055, 0.07], [0.26, 0.062, 0.076], [0.12, 0.066, 0.072], [-0.05, 0.062, 0.062], [-0.22, 0.052, 0.048], [-0.36, 0.036, 0.032], [-0.45, 0.018, 0.016]];
   const rings = stops.map(([x, w, h]) => [V(x, 0, -w * 1.2), V(x, 0, w * 1.2), V(x, h * 0.45, w), V(x, h * 0.9, w * 0.6), V(x, h, w * 0.2), V(x, h, -w * 0.2), V(x, h * 0.9, -w * 0.6), V(x, h * 0.45, -w)]);
-  const back = mix(white, 0x8c9a78, 0.45);
-  const head = mix(pink, white, 0.25);
-  const hexOf = (i, k) => (i < 2 ? (k === 0 ? white : head) : k >= 3 && k <= 5 ? back : white);
+  const back = K ? maroon : mix(white, 0x8c9a78, 0.45);
+  const head = K ? maroon : mix(pink, white, 0.25);
+  const flank = K ? mix(maroon, orange, 0.25) : white;
+  const sole = K ? mix(orange, 0xf6e060, 0.4) : white;
+  const hexOf = (i, k) => (k === 0 || (K && (k === 1 || k === 7)) ? sole : i < 2 ? head : k >= 3 && k <= 5 ? back : flank);
   const all = [[V(0.46, 0.03, 0)], ...rings, [V(-0.5, 0.005, 0)]];
   for (let i = 0; i < all.length - 1; i++) {
     const [A, B] = [all[i], all[i + 1]];
@@ -80,12 +114,14 @@ export function cyerce(c) {
     for (const s of [-1, 1]) {
       const lean = 0.12 + 0.07 * i;
       // 広い面を前へ向け、外へ開いて立てる（左右の突起の内側のふちが、背の中央で寄り合う）
-      scale(out, clear, V(x, h * 0.8, s * w * 0.55), V(-lean, 1, s * (0.44 + 0.08 * (i % 2))), V(1, 0.15, 0), 0.42 * size, 0.115 * size, [maroon, white, orange]);
+      const args = [V(x, h * 0.8, s * w * 0.55), V(-lean, 1, s * (0.44 + 0.08 * (i % 2))), V(1, 0.15, 0)];
+      if (K) striped(out, ...args, 0.46 * size, 0.125 * size, [maroon, white, orange]);
+      else scale(out, clear, ...args, 0.42 * size, 0.115 * size, [maroon, white, orange]);
     }
   });
   for (const s of [-1, 1]) {
     // わきの低い所の小さな突起：赤紫に黄橙の帯
-    for (const x of [0.17, 0.04, -0.1, -0.24]) {
+    for (const x of K ? [] : [0.17, 0.04, -0.1, -0.24]) {
       const [w, h] = at(x);
       const p = (t) => V(x, h * 0.4, s * w * 1.02).add(V(-0.2, 0.55, s).normalize().multiplyScalar(0.085 * t));
       tube(out, [[p(0), 0, maroon], [p(0.4), 0.03, maroon], [p(0.7), 0.028, orange], [p(1), 0, maroon]], 4);
@@ -98,6 +134,7 @@ export function cyerce(c) {
     tube(out, [[V(0.42, 0.03, s * 0.025), 0.017, head], [V(0.48, 0.028, s * 0.07), 0.014, pink], [V(0.54, 0.024, s * 0.125), 0, mix(pink, white, 0.5)]], 4);
     gem(out, V(0.375, 0.073, s * 0.014), 0.009, 0.007, 0.008, 0x0c1014); // 目（寄り目）
   }
+  if (!clear.length) return [tris(out)];
   const film = tris(clear);
   film.userData.clear = true; // creatureBuilder が半透明（depthWrite: false）で描く
   return [tris(out), film];

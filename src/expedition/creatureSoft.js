@@ -209,10 +209,10 @@ function horseshoe(c, { grid, solid }) {
 }
 
 /** 嚢舌類：ウロコウミウシ類（うろこ形の大きな突起）は作り方が違うので、種で分ける */
-const sacoglossan = (c) => (c.id === 'kanokouroko' ? cyerce(c) : leafSlug(c));
+const sacoglossan = (c) => (c.id === 'kanokouroko' || c.id === 'kurosujiuroko' ? cyerce(c) : leafSlug(c));
 
 /** ドーリス類：ニシキウミウシ類（外套が翼と角になって張り出す）は作り方が違うので、種で分ける */
-const dorid = (c) => (c.id === 'nishikiumiushi' ? nishiki(c) : doris(c));
+const dorid = (c) => (c.id === 'nishikiumiushi' || c.id === 'futaironishiki' ? nishiki(c) : doris(c));
 
 const BUILDERS = { crab, lobster, octopus, flat, seahorse, garden, cuttle, horseshoe, leafslug: sacoglossan, aeolid, doris: dorid, polycera, batwing, tritonia, bubble, glaucus };
 

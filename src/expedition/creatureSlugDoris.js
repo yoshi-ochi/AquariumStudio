@@ -1,5 +1,6 @@
-import * as THREE from 'three';
 import { V, mix, tris, band, tube } from './creatureSlug.js';
+import { face, dab, line, marks } from './creatureSlugDorisMarks.js';
+import { DORIS_SPEC } from './creatureSlugDorisData.js';
 
 /**
  * ドーリス類（外套が体をおおい、背中に触角2本と花形のえらがある種）。全長1に正規化、+X が頭、y=0 が底。
@@ -17,7 +18,9 @@ import { V, mix, tris, band, tube } from './creatureSlug.js';
  *   外套のふち … yE：ふちの高さ ／ th：ふちの厚み ／ curl：ふちの上への反り ／ prof：背からふちへの下がり方 [p, q]（既定 [2.2, 0.75]）
  *   腹部 … bw：半幅 ／ bh：高さ（外套より狭いほど、外套が広く張り出す）
  */
+/** 第4弾からの種は creatureSlugDorisData.js（色も値で持つ。look：背の地模様・触角・えら・尾・腹部） */
 const SPEC = {
+  ...DORIS_SPEC,
   // サラサウミウシ：白地に赤い網目、ふちは黄色で内側に赤紫の点
   // 外套は広く薄く張り出し、ふちはゆるく波打つ。足は外套に隠れ、尾の先だけ出る
   sarasaumiushi: { hw: 0.21, H: 0.192, ks: [1, 0.965, 0.8, 0.63, 0.45, 0.25], bands: ['fin', 'belly'], dots: true, net: [2, 3, 4], gills: 10, prof: [1.7, 1.2], yE: 0.045, th: 0.01, wave: [6, 0.03, 0.01], bw: 0.125, bh: 0.1 },
@@ -40,32 +43,6 @@ const SPEC = {
 
 const rnd = (i, row) => (((Math.sin(i * 12.9898 + row * 78.233) * 43758.5453) % 1) + 1) % 1;
 
-/** 体の面（四角 A0-A1-B1-B0）の上の点を返す関数。u は A0→A1、t は A→B。面からわずかに浮かせる。.n は面の外向きの向き */
-function face([A0, A1, B0, B1]) {
-  const n = new THREE.Vector3().crossVectors(A1.clone().sub(A0), B0.clone().sub(A0)).normalize();
-  if (n.y < 0) n.negate();
-  const at = (u, t) => A0.clone().lerp(A1, u).lerp(B0.clone().lerp(B1, u), t).addScaledVector(n, 0.003);
-  at.n = n;
-  return at;
-}
-
-/** 体の面に貼る丸い斑（半径 r。面からはみ出すぶんは縮める）。sides = 6 で六角（三角形4枚）、4 でひし形（2枚） */
-function dab(out, q, u, t, r, hex, sides = 6) {
-  const at = face(q);
-  const du = Math.min(r / at(0, t).distanceTo(at(1, t)), u, 1 - u);
-  const dt = Math.min(r / at(u, 0).distanceTo(at(u, 1)), t, 1 - t);
-  const ring = Array.from({ length: sides }, (_, k) => at(u + Math.cos((k / sides) * Math.PI * 2) * du, t + Math.sin((k / sides) * Math.PI * 2) * dt));
-  for (let k = 1; k < sides - 1; k++) out.push([ring[0], ring[k], ring[k + 1], hex]);
-}
-
-/** 体の面に貼る細い線（面の中の2点を結ぶ。半幅 w） */
-function line(out, q, [u0, t0], [u1, t1], w, hex) {
-  const at = face(q);
-  const [a, b] = [at(u0, t0), at(u1, t1)];
-  const s = new THREE.Vector3().crossVectors(at.n, b.clone().sub(a)).normalize().multiplyScalar(w);
-  out.push([a.clone().add(s), b.clone().add(s), b.clone().sub(s), hex], [a.clone().add(s), b.clone().sub(s), a.clone().sub(s), hex]);
-}
-
 /** c.colors：body = 背の色（サラサは網目の赤）、belly = 白、fin = ふちや線の色。c.mark = 触角・点・帯の色 */
 export function doris(c) {
   const id = c.id in SPEC ? c.id : 'sarasaumiushi';
@@ -83,10 +60,12 @@ export function doris(c) {
     bobusan: { net: [body, body, mix(body, 0xf09a14, 0.25)], horn: [white, mix(white, mark, 0.5), mix(white, mark, 0.8), mark], gill: [mix(white, mark, 0.2), mix(white, mark, 0.45), mark], tail: mix(fin, mark, 0.25), foot: [mix(body, white, 0.4), fin] },
     kyarameru: { net: [body, body, body, mix(body, mark, 0.08)], horn: [mix(body, white, 0.55), mix(body, white, 0.25), mix(body, white, 0.6), mix(body, white, 0.25)], gill: [mix(body, white, 0.5), mix(body, white, 0.7), white], tail: mix(body, white, 0.5), foot: [mix(body, white, 0.25), white] },
     ichigomiruku: { net: [body], horn: [mix(body, 0xffffff, 0.3), mark, 0xffffff, mark], gill: [0xffffff, mix(0xffffff, mark, 0.35), mark], tail: col.rim, foot: [mix(body, 0xffffff, 0.45), 0xffffff] },
-  }[id];
+  }[id] ?? S.look;
+  const hexOf = (v) => (typeof v === 'number' ? v : col[v]);
   const out = [];
   const N = S.N ?? 28;
-  const CX = 0.04; // 外套の中心（後ろに足の先が出るぶん前へ寄せる）
+  const ML = S.ml ?? 0.46; // 外套の長さの半分（短いほど、尾が長く出る）
+  const CX = 0.5 - ML; // 外套の中心（後ろに足の先が出るぶん前へ寄せる）
   const [pp, pq] = S.prof ?? [2.2, 0.75];
   const yE = S.yE ?? 0.035;
   // 外套の高さ：背のてっぺんから、ふちへ下がる。curl があると、ふちの手前で下がりきって上へ反る
@@ -94,13 +73,13 @@ export function doris(c) {
   // 外套を上から見た輪郭：前がやや広い小判形。k は中心からの割合
   // ふちの波：外へ張り出した所は下がり、内へ寄った所は持ち上がる。内側の輪ほど弱くなる
   const [wn, wr, wy] = S.wave ?? [0, 0, 0];
-  const ring = (k) => Array.from({ length: N }, (_, i) => {
-    const a = (i / N) * Math.PI * 2;
+  const pt = (a, k) => {
     const g = wn ? Math.pow(Math.max(0, (k - 0.6) / 0.4), 1.5) : 0;
     const s = Math.sin(a * wn) * g;
     const lift = wn ? wy * (0.6 * g - s) : k === 1 ? 0.005 * Math.sin(a * 5) : 0;
-    return V(CX + 0.46 * Math.cos(a) * k * (1 + 0.35 * wr * s), yAt(k) + lift, S.hw * Math.sin(a) * (1 + 0.1 * Math.cos(a)) * k * (1 + wr * s));
-  });
+    return V(CX + ML * Math.cos(a) * k * (1 + 0.35 * wr * s), yAt(k) + lift, S.hw * Math.sin(a) * (1 + 0.1 * Math.cos(a)) * k * (1 + wr * s));
+  };
+  const ring = (k) => Array.from({ length: N }, (_, i) => pt((i / N) * Math.PI * 2, k));
   const levels = S.ks.map(ring);
   const rows = levels.length - 1;
   const top = V(CX, S.H, 0);
@@ -108,21 +87,21 @@ export function doris(c) {
   const net = (i, row) => look.net[Math.floor(rnd(i, row) * look.net.length)];
   for (let row = 0; row < rows; row++) {
     const [A, B] = [levels[row], levels[row + 1]];
-    const hex = S.bands[row] && col[S.bands[row]];
     for (let i = 0; i < N; i++) {
+      const hex = hexOf(S.paint?.(row, i, N) ?? S.bands[row]);
       const gap = S.broken === row && (i % 9 === 4 || i % N === 0); // とぎれた線：ところどころ地色を残す
-      const [h0, h1] = hex && !gap ? [hex, hex] : hex ? [col[S.bands[row - 1]], col[S.bands[row - 1]]] : [net(i * 2, row), net(i * 2 + 1, row)];
+      const [h0, h1] = hex && !gap ? [hex, hex] : hex ? [hexOf(S.bands[row - 1]), hexOf(S.bands[row - 1])] : [net(i * 2, row), net(i * 2 + 1, row)];
       out.push([A[i], A[(i + 1) % N], B[i], h0], [A[(i + 1) % N], B[(i + 1) % N], B[i], h1]);
     }
   }
   for (let i = 0; i < N; i++) out.push([levels[rows][i], levels[rows][(i + 1) % N], top, net(i, 9)]);
   // 外套のふちの厚みと、裏（ふちから腹部へ入りこむ面）
   const under = levels[0].map((p) => V(p.x * 0.985 + CX * 0.015, p.y - S.th, p.z * 0.985));
-  band(out, levels[0], under, col[S.bands[0]]);
+  band(out, levels[0], under, hexOf(S.bands[0]));
   band(out, under, ring(0.5).map((p) => p.setY(S.bh * 0.8)), mix(white, 0xb8c4d0, 0.2));
 
   // 腹部：外套の下の、足のある細長い体。前は外套に隠れ、後ろは尾になって外套から出る。8角の輪（底・足のふち・わき・背）
-  const xF = CX + 0.46 * 0.8;
+  const xF = CX + ML * 0.8;
   const loaf = [[0, 0.5, 0.6], [0.1, 0.86, 0.9], [0.3, 1, 1], [0.55, 1, 1], [0.74, 0.82, 0.85], [0.86, 0.55, 0.6], [0.95, 0.28, 0.32]].map(([t, wf, hf]) => {
     const [x, w, h] = [xF + (-0.5 - xF) * t, S.bw * wf, S.bh * hf];
     return [V(x, 0, -w * 1.1), V(x, 0, w * 1.1), V(x, h * 0.2, w * 1.04), V(x, h * 0.65, w * 0.94), V(x, h, w * 0.5), V(x, h, -w * 0.5), V(x, h * 0.65, -w * 0.94), V(x, h * 0.2, -w * 1.04)];
@@ -142,19 +121,20 @@ export function doris(c) {
   if (S.dots) for (let i = 0; i < N; i += 2) dab(out, quad(1, i), 0.5, 0.42 + 0.2 * rnd(i, 3), 0.011, mark);
   // 網目：輪ごとに、ゆらぐ線が背を一周し、輪と輪のあいだを互い違いの線がつなぐ
   if (S.net) {
-    const W = 0.0045;
+    const W = S.netW ?? 0.0045;
+    const netHex = S.netHex ?? body;
     const tOf = (row, i) => 0.3 + 0.4 * rnd(i % N, row + 20);
     const uOf = (row, i) => 0.3 + 0.4 * rnd(i, row + 40);
     const mid = (row, i) => tOf(row, i) + (tOf(row, i + 1) - tOf(row, i)) * uOf(row, i); // 線の上の、つなぎ目の位置
     S.net.forEach((row, n) => {
       for (let i = 0; i < N; i++) {
-        line(out, quad(row, i), [0, tOf(row, i)], [1, tOf(row, i + 1)], W, body);
+        line(out, quad(row, i), [0, tOf(row, i)], [1, tOf(row, i + 1)], W, netHex);
         if ((i + n) % 2) continue;
         const u = uOf(row, i);
-        line(out, quad(row, i), [u, mid(row, i)], [u, 1], W, body); // 内へ
-        if (row < rows - 1) line(out, quad(row + 1, i), [u, 0], [uOf(row + 1, i), mid(row + 1, i)], W, body);
-        else if (i % 4 === 0) line(out, quad(rows, i), [u, 0], [0.5, 0.85], W, body); // いちばん内の線から、てっぺんへ
-        if (n === 0 && i % 4 === 0) line(out, quad(row, i), [u, mid(row, i)], [u, 0], W, body); // いちばん外の線から、ふちの点へ
+        line(out, quad(row, i), [u, mid(row, i)], [u, 1], W, netHex); // 内へ
+        if (row < rows - 1) line(out, quad(row + 1, i), [u, 0], [uOf(row + 1, i), mid(row + 1, i)], W, netHex);
+        else if (i % 4 === 0) line(out, quad(rows, i), [u, 0], [0.5, 0.85], W, netHex); // いちばん内の線から、てっぺんへ
+        if (n === 0 && i % 4 === 0) line(out, quad(row, i), [u, mid(row, i)], [u, 0], W, netHex); // いちばん外の線から、ふちの点へ
       }
     });
   }
@@ -190,7 +170,7 @@ export function doris(c) {
     }
   }
   // 背の中央の帯（白くふち取る。面からわずかに浮かせる）
-  const ridge = (x, z) => V(x, yAt(Math.abs(x - CX) / 0.46) + 0.003, z);
+  const ridge = (x, z) => V(x, yAt(Math.abs(x - CX) / ML) + 0.003, z);
   if (S.strip) {
     const [x0, x1, w] = S.strip;
     const at = (t, z) => ridge(x0 + (x1 - x0) * t, z);
@@ -212,7 +192,7 @@ export function doris(c) {
   // 触角：柄の先が、ひだのあるこん棒形にふくらむ（5角。こん棒の中ほどを2か所くびれさせる）
   const h = look.horn.length > 2 ? look.horn : [look.horn[0], look.horn[1], look.horn[1], look.horn[1]];
   for (const s of [-1, 1]) {
-    const base = V(0.31, yAt(0.59) - 0.006, s * S.hw * 0.31);
+    const base = V(CX + ML * 0.587, yAt(0.59) - 0.006, s * S.hw * 0.31);
     const at = (t) => base.clone().add(V(0.035 * t, (S.hornLen ?? 0.15) * t, s * 0.03 * t));
     tube(out, [[at(0), 0.011, h[0]], [at(0.3), 0.012, h[0]], [at(0.46), 0.024, h[1]], [at(0.58), 0.019, h[1]], [at(0.68), 0.023, h[2]], [at(0.8), 0.015, h[2]], [at(0.88), 0.017, h[3]], [at(1), 0, h[3]]], 5);
   }
@@ -221,10 +201,13 @@ export function doris(c) {
   for (let i = 0; i < G; i++) {
     const a = ((i * 2) / (G - 1) - 1) * 2.2; // 前の中央を空けた輪
     const r = V(-Math.cos(a), 0, Math.sin(a));
-    const base = V(-0.25, yAt(0.63) - 0.01, 0).addScaledVector(r, 0.018 + 0.0015 * G); // 枚数の多い種ほど、輪が大きい
-    const mid = base.clone().addScaledVector(r, 0.038).add(V(-0.03, 0.07, 0));
-    const tip = base.clone().addScaledVector(r, 0.03).add(V(-0.055, 0.125, 0));
-    tube(out, [[base, 0.008, look.gill[i % 2]], [mid, 0.016, look.gill[i % 2]], [tip, 0, look.gill[2]]]);
+    const gl = S.gillLen ?? 1;
+    const base = V(CX - ML * 0.63, yAt(0.63) - 0.01, 0).addScaledVector(r, 0.018 + 0.0015 * G); // 枚数の多い種ほど、輪が大きい
+    const mid = base.clone().addScaledVector(r, 0.038 * gl).add(V(-0.03 * gl, 0.07 * gl, 0));
+    const tip = base.clone().addScaledVector(r, 0.03 * gl).add(V(-0.055 * gl, 0.125 * gl, 0));
+    const low = base.clone().lerp(mid, 0.4);
+    tube(out, [[base, 0.008, look.gill[i % 2]], ...(S.gillBase ? [[low, 0.011, S.gillBase]] : []), [mid, 0.016, look.gill[i % 2]], [tip, 0, look.gill[2]]]);
   }
+  marks(out, S, pt); // 線と斑（第4弾からの種）
   return [tris(out)];
 }
