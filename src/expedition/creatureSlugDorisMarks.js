@@ -92,7 +92,7 @@ export function marks(out, S, P) {
       }), w, hex, o.dash);
     }
   }
-  for (const d of S.dots ?? []) {
+  for (const d of Array.isArray(S.dots) ? S.dots : []) { // サラサウミウシの dots: true は creatureSlugDoris.js の点（別物）
     const [k0, k1] = d.k ?? [0.12, 0.8];
     for (let j = 0; j < d.n; j++) {
       const k = Math.sqrt(k0 * k0 + ((k1 * k1 - k0 * k0) * (j + 0.5)) / d.n);
