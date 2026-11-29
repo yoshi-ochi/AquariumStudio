@@ -1,10 +1,10 @@
 // Meta の鍵の管理。最初の鍵はユーザーが Secrets（IG_ACCESS_TOKEN・THREADS_ACCESS_TOKEN）に入れる。
-// 以後は表 sns_tokens に置き、週1回の更新で書き戻す（60日で切れるため）。Secrets の鍵を入れ替えたら、指紋の違いで気づいて取り込み直す。
+// Instagram は統合ログインのシステムユーザーの鍵（期限は設定で「なし」を選ぶ。更新しない）。
+// Threads は表 sns_tokens に置き、週1回の更新で書き戻す（60日で切れるため）。Secrets の鍵を入れ替えたら、指紋の違いで気づいて取り込み直す。
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { exchange, refresh, whoAmI, type Platform } from './meta.ts';
 
 const SEED = { instagram: 'IG_ACCESS_TOKEN', threads: 'THREADS_ACCESS_TOKEN' };
-const APP_SECRET = { instagram: 'IG_APP_SECRET', threads: 'THREADS_APP_SECRET' };
 
 export type Token = { platform: Platform; access_token: string; account_id: string; username: string; expires_at: string | null };
 
@@ -25,10 +25,10 @@ export async function getToken(sb: SupabaseClient, p: Platform): Promise<Token |
   // Secrets に新しい鍵が入った：短期の鍵なら60日の鍵に替え（アプリの秘密鍵があるとき）、持ち主を調べて保存する
   let token = seed;
   let expires_at: string | null = null;
-  const secret = Deno.env.get(APP_SECRET[p]);
+  const secret = p === 'threads' ? Deno.env.get('THREADS_APP_SECRET') : null;
   if (secret) {
     try {
-      const r = await exchange(p, seed, secret);
+      const r = await exchange(seed, secret);
       token = r.access_token;
       expires_at = expiry(r.expires_in);
     } catch {
@@ -42,17 +42,17 @@ export async function getToken(sb: SupabaseClient, p: Platform): Promise<Token |
   return next;
 }
 
-/** 週1回：鍵を更新して書き戻す。結果を SNS ごとに返す */
+/** 週1回：Threads の鍵を更新して書き戻す。結果を SNS ごとに返す */
 export async function refreshAll(sb: SupabaseClient) {
-  const out: Record<string, string> = {};
-  for (const p of ['instagram', 'threads'] as Platform[]) {
+  const out: Record<string, string> = { instagram: 'システムユーザーの鍵なので更新しない' };
+  for (const p of ['threads'] as Platform[]) {
     try {
       const t = await getToken(sb, p);
       if (!t) {
         out[p] = '未設定';
         continue;
       }
-      const r = await refresh(p, t.access_token);
+      const r = await refresh(t.access_token);
       const res = await sb.from('sns_tokens').update({ access_token: r.access_token, expires_at: expiry(r.expires_in), refreshed_at: new Date().toISOString() }).eq('platform', p);
       if (res.error) throw new Error(res.error.message);
       out[p] = `更新しました（期限 ${expiry(r.expires_in) ?? '不明'}）`;

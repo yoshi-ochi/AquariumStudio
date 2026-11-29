@@ -1,9 +1,9 @@
-// Instagram（Instagram ログインの API）と Threads API の呼び出し。仕様は Meta の公式ページ（docs/sns/auto-post.md に一覧）。
+// Instagram（統合ログイン＝Unified Login の API。graph.facebook.com とシステムユーザーの鍵）と Threads API の呼び出し。仕様は Meta の公式ページ（docs/sns/auto-post.md に一覧）。
 // 投稿は「コンテナを作る → 処理が終わるのを待つ → 公開する」の3段階。カルーセルは子のコンテナが先。
 
-const IG = `https://graph.instagram.com/${Deno.env.get('IG_API_VERSION') ?? 'v27.0'}`;
+const IG = `https://graph.facebook.com/${Deno.env.get('IG_API_VERSION') ?? 'v27.0'}`;
 const TH = `https://graph.threads.net/${Deno.env.get('THREADS_API_VERSION') ?? 'v1.0'}`;
-export const HOSTS = { instagram: 'https://graph.instagram.com', threads: 'https://graph.threads.net' };
+const TH_HOST = 'https://graph.threads.net';
 
 export type Platform = 'instagram' | 'threads';
 export type Media = { path: string; type: 'image' | 'video'; url?: string };
@@ -33,28 +33,31 @@ async function call(method: 'GET' | 'POST', url: string, token: string, params: 
   return body;
 }
 
-/** 鍵の持ち主（Instagram はプロアカウントの ID、Threads はユーザー ID） */
+/** 鍵の持ち主（Instagram はプロアカウントの ID、Threads はユーザー ID）。
+ * 統合ログインの鍵では /me はシステムユーザーなので、共有された Instagram アカウントを /me/assigned_instagram_accounts で引く。
+ * 複数あるときは Secrets の IG_ACCOUNT_ID（または @ユーザー名 IG_USERNAME）で選ぶ */
 export async function whoAmI(p: Platform, token: string) {
   if (p === 'instagram') {
-    const r = await call('GET', `${IG}/me`, token, { fields: 'user_id,username' });
-    return { id: String(r.user_id ?? r.id), username: String(r.username ?? '') };
+    const r = await call('GET', `${IG}/me/assigned_instagram_accounts`, token, { fields: 'id,username' });
+    const list = (r.data ?? []) as { id: string; username?: string }[];
+    const want = Deno.env.get('IG_ACCOUNT_ID');
+    const name = Deno.env.get('IG_USERNAME')?.replace(/^@/, '');
+    const a = list.find((x) => x.id === want || (name && x.username === name)) ?? (list.length === 1 ? list[0] : null);
+    if (!a) throw new Error(list.length ? `Instagram アカウントが${list.length}件あります。Secrets に IG_USERNAME を入れてください` : '鍵に Instagram アカウントが共有されていません');
+    return { id: String(a.id), username: String(a.username ?? '') };
   }
   const r = await call('GET', `${TH}/me`, token, { fields: 'id,username' });
   return { id: String(r.id), username: String(r.username ?? '') };
 }
 
-/** 短期の鍵を60日の鍵に替える（アプリの秘密鍵が Secrets にあるときだけ。すでに長期なら失敗するので呼び出し側で無視する） */
-export async function exchange(p: Platform, token: string, secret: string) {
-  const url = p === 'instagram' ? `${HOSTS.instagram}/access_token` : `${HOSTS.threads}/access_token`;
-  const grant = p === 'instagram' ? 'ig_exchange_token' : 'th_exchange_token';
-  return await call('GET', url, token, { grant_type: grant, client_secret: secret }) as { access_token: string; expires_in?: number };
+/** Threads：短期の鍵を60日の鍵に替える（Threads アプリの秘密鍵が Secrets にあるときだけ。すでに長期なら失敗するので呼び出し側で無視する） */
+export async function exchange(token: string, secret: string) {
+  return await call('GET', `${TH_HOST}/access_token`, token, { grant_type: 'th_exchange_token', client_secret: secret }) as { access_token: string; expires_in?: number };
 }
 
-/** 60日の鍵を更新する（発行から24時間以上・期限前であること） */
-export async function refresh(p: Platform, token: string) {
-  const url = p === 'instagram' ? `${HOSTS.instagram}/refresh_access_token` : `${HOSTS.threads}/refresh_access_token`;
-  const grant = p === 'instagram' ? 'ig_refresh_token' : 'th_refresh_token';
-  return await call('GET', url, token, { grant_type: grant }) as { access_token: string; expires_in?: number };
+/** Threads：60日の鍵を更新する（発行から24時間以上・期限前であること）。Instagram のシステムユーザーの鍵は更新しない（期限は設定で決まる） */
+export async function refresh(token: string) {
+  return await call('GET', `${TH_HOST}/refresh_access_token`, token, { grant_type: 'th_refresh_token' }) as { access_token: string; expires_in?: number };
 }
 
 /** Meta 側の24時間の投稿数（Instagram 100件・Threads 250件） */
