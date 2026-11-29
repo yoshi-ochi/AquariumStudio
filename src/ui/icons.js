@@ -24,5 +24,15 @@ const P = {
   zukan: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2H6"/><path d="M9 9c2-2.5 5-2.5 7 0-2 2.5-5 2.5-7 0z"/>',
   account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.5 4-7 8-7s7.2 2.5 8 7"/>',
 };
+/**
+ * 面のある塗りのアイコン（色は固定。コインとダイヤはアプリ全体でこの1種類にそろえる）。
+ * ダイヤは上の面3つ・下の面3つを濃淡で塗り分ける。
+ */
+const F = {
+  coin: '<circle cx="12" cy="12" r="10.5" fill="#e9a400"/><circle cx="12" cy="12" r="7.8" fill="#ffd447"/><path d="M8.300 12c1.300-1.900 4.100-1.900 5.400 0-1.300 1.900-4.100 1.900-5.400 0zM13.200 12l2.500-1.700v3.400z" fill="#c98a00"/><path d="M5.600 8.600A7.600 7.600 0 0 1 10.300 4.700" fill="none" stroke="#fff3b8" stroke-width="1.5" stroke-linecap="round"/>',
+  gem: '<path d="M7 3.500h10l4.800 6L12 21.500 2.200 9.500z" fill="#49b6ee"/><path d="M7 3.500L2.200 9.500h6.300z" fill="#8fe3ff"/><path d="M7 3.500h10l-1.500 6h-7z" fill="#d3f6ff"/><path d="M17 3.500l4.800 6h-6.300z" fill="#5cc8f5"/><path d="M8.500 9.500h7L12 21.500z" fill="#7fd6fb"/><path d="M15.500 9.500h6.300L12 21.500z" fill="#2f95d8"/>',
+};
 export const icon = (name, size = 22) =>
-  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name]}</svg>`;
+  F[name]
+    ? `<svg class="ic-fill" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${F[name]}</svg>`
+    : `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name]}</svg>`;

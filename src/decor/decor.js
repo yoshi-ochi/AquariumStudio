@@ -4,7 +4,7 @@ import { SKINS, SKIN_KINDS, GACHA_OBJECTS, DUP_COINS, BIGWOOD_DIA, skinKey, objK
 
 /** 内装ガチャに入っている景品 [{ key, rarity, name }] */
 export const DECOR_POOL = [
-  ...Object.entries(SKINS).flatMap(([kind, list]) => list.filter((s) => !s.free).map((s) => ({ key: skinKey(kind, s.id), rarity: s.rarity, name: `${SKIN_KINDS[kind]}：${s.name}` }))),
+  ...Object.entries(SKINS).flatMap(([kind, list]) => list.filter((s) => !s.free).map((s) => ({ key: skinKey(kind, s.id), rarity: s.rarity, name: `${SKIN_KINDS[kind]}：${s.name}`, chip: s.chip }))),
   ...GACHA_OBJECTS.map((o) => ({ key: objKey(o.id), rarity: o.rarity, name: getDef(o.id).name })),
 ];
 

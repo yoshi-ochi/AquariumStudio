@@ -14,6 +14,7 @@ import { dia } from '../ui/currency.js';
 import { Mailbox } from './mailbox.js';
 import { Monthly } from './monthly.js';
 import { coin as yen, coinText } from '../ui/currency.js';
+import { gain } from '../ui/rewardReveal.js';
 
 const emptyState = () => ({ goals: [], flags: {}, zukan: [], event: null, cooldown: {}, monthly: null, badges: [] });
 
@@ -74,6 +75,7 @@ export class LifeSystems {
       const yen = DISCOVERY_REWARD[c?.rarity] ?? 0;
       if (!c || !yen) continue;
       this.economy.earn(yen);
+      gain([{ kind: 'coin', n: yen }]);
       const gem = c.gacha ? 0 : EARN.discovery[c.rarity] ?? 0; // ガチャ限定種は発見のダイヤなし
       if (gem) this.wallet?.grant(gem, `新種発見：${c.name}`);
       this.mail.add({ key: `discovery:${id}`, kind: 'discovery', title: `新種発見：${c.name}`, body: `図鑑に${c.name}（レア度 ${RARITY_NAME[c.rarity]}）が載りました。発見の報酬 ${coinText(yen)}${gem ? `と${gem}ダイヤ` : ''} を受け取りました。`, data: { id, yen, dia: gem } });
@@ -186,9 +188,7 @@ export class LifeSystems {
     this.economy.earn(g.reward);
     const gem = EARN.goal[g.chapter] ?? 0;
     if (gem) this.wallet?.grant(gem, '目標達成');
-    const next = this._goal;
-    const chapterDone = !next || next.chapter !== g.chapter;
-    this.toast(chapterDone ? `第${g.chapter}章「${CHAPTERS[g.chapter - 1]}」クリア！ ${coinText(g.reward)} を獲得${next ? ` ・ 次は第${next.chapter}章「${CHAPTERS[next.chapter - 1]}」` : ''}` : `目標達成！ ${coinText(g.reward)} を獲得`, { duration: chapterDone ? 4000 : 2400 });
+    gain([{ kind: 'coin', n: g.reward }]); // ダイヤは wallet の 'granted' から同じ一覧に入る
     this._goalKey = null;
   }
 

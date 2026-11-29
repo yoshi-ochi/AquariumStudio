@@ -28,6 +28,7 @@ import { Catalog } from './ui/catalog.js';
 import { AppShell } from './ui/shell.js';
 import { RoomPanel } from './ui/roomPanel.js';
 import { toast } from './ui/toast.js';
+import { gain, setRewardPreviews } from './ui/rewardReveal.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
 import { loadCached, saveCached, loadShipped } from './water/waveCache.js';
 import { setWaveData, updateWater } from './water/waterSurface.js';
@@ -157,7 +158,7 @@ async function boot() {
   const decor = new Decor({ economy, wallet }); // 内装ガチャのデザイン・館内オブジェと大型流木
   const reserve = new Reserve({ economy, wallet }); // Lv6 の環境保護区
   expeditions.getBonusTeams = () => wallet.extraTeams();
-  wallet.addEventListener('granted', (e) => toast(`💎 +${e.detail.n}ダイヤ（${e.detail.reason}）`));
+  wallet.addEventListener('granted', (e) => gain([{ kind: 'dia', n: e.detail.n, note: e.detail.reason }]));
   let home = null; // 自分の立地 { lat, lon }
   const manager = new TankManager(sceneMgr.scene);
   const room = new Room(sceneMgr.scene, sceneMgr);
@@ -173,6 +174,7 @@ async function boot() {
   const fishThumbs = splitThumbs('c', CREATURES, manifest);
   const previews = objThumbs.urls;
   for (const [id, url] of fishThumbs.urls) previews.set(`creature:${id}`, url);
+  setRewardPreviews(previews);
   // 配信画像が無い物は、前に端末で撮って保存した画像を使う（2回目からの起動を速くする）
   const objLocal = await takeCachedShots('d', objThumbs.missing);
   const fishLocal = await takeCachedShots('c', fishThumbs.missing);

@@ -1,5 +1,6 @@
 import { tutorialSteps, goalSteps } from './guideSteps.js';
-import { coin as yen, coinText } from './currency.js';
+import { coin as yen } from './currency.js';
+import { gain } from './rewardReveal.js';
 
 /**
  * はじめての人向けのチュートリアルと、目標の進め方の案内。どちらも guide.js（押す場所を指のマークで示す）で出す。
@@ -52,7 +53,7 @@ export class Tutorial {
     if (completed && first) {
       this.flags.tutorialPaid = true;
       this.economy.earn(REWARD);
-      this.toast(`チュートリアル完了！ ${coinText(REWARD)} を獲得しました`);
+      gain([{ kind: 'coin', n: REWARD }]);
     }
   }
 

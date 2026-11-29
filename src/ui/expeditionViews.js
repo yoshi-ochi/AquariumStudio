@@ -9,6 +9,7 @@ import { tankCapacity, usedCapacity, syncLife } from '../expedition/tankLife.js'
 import { getMethod, methodsAt, waterOf } from '../expedition/fishingData.js';
 import { coin as yen, coinText } from './currency.js';
 import { pickBoost, pickCatchMult } from './boostPicker.js';
+import { gain, creatureGains } from './rewardReveal.js';
 
 export const fmtTime = (s) => (s >= 60 ? `${Math.floor(s / 60)}分${s % 60 ? `${s % 60}秒` : ''}` : `${s}秒`);
 const until = (t) => `<span data-until="${t}">${fmtTime(Math.max(0, Math.ceil((t - Date.now()) / 1000)))}</span>`;
@@ -124,6 +125,7 @@ export class ExpeditionView {
     const i = ex.trips.indexOf(trip);
     if (!mult || i < 0) return this.onChange?.();
     const caught = ex.claim(i, Date.now(), mult);
+    gain([...creatureGains(caught), ...creatureGains(ex.released, true)]); // 採取の様子の再生が終わってから出る
     const released = ex.released.length ? `／満杯のため放流：${label(ex.released)}` : '';
     const text = `${label(caught) || '持ち帰れる生き物はいませんでした'}${released}`;
     if (trip.method) this.fishing.play(trip.method, text, waterOf(getDestination(trip.dest)));

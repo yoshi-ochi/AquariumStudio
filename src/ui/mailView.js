@@ -7,6 +7,7 @@ import { icon } from './icons.js';
 import { catchBlocks, countIds } from './catchBlocks.js';
 import { TAB_OF, gradeOf } from '../game/mailbox.js';
 import { coin as yen, coinText } from './currency.js';
+import { gain, creatureGains } from './rewardReveal.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const num = (n) => Math.floor(n).toLocaleString('ja-JP');
@@ -103,6 +104,7 @@ export class MailView {
         this.mailbox.finish(mail.id, got.length || released.length ? '受け取りました' : '持ち帰れる生き物はいませんでした');
       }
     }
+    gain([...creatureGains(all.got), ...creatureGains(all.released, true)]);
     return { got: countIds(all.got), released: countIds(all.released), trips: all.trips };
   }
 
@@ -270,6 +272,7 @@ export class MailView {
       mb.remove(m.id);
     } else if (act === 'mail-take') {
       this.economy.earn(m.data.net);
+      gain([{ kind: 'coin', n: m.data.net }]);
       mb.finish(m.id, `${coinText(m.data.net)} を受け取りました`);
     } else if (act === 'mail-claim') {
       if (!this.claimTrips([m.data.seed]).trips) mb.finish(m.id, '受け取り済みです');
