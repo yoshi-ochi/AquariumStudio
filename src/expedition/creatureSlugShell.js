@@ -1,4 +1,4 @@
-import { V, mix, tris, band } from './creatureSlug.js';
+import { V, mix, tris, band, tube } from './creatureSlug.js';
 
 /**
  * 殻を背負う種（ベニシボリ・コンシボリガイなど。薄い卵形の殻と、殻より大きい平たい体）。全長1に正規化、+X が頭、y=0 が底。
@@ -24,8 +24,42 @@ const SPEC = {
   },
 };
 
+/**
+ * エンビノアルダガイ（Noalda sp. 2）：白く透きとおった細い体。頭に耳のような突起が2つ立ち、背中のふくらみ（外套）の窓から
+ * 茶色い線にはさまれた黄褐色の殻が帯のようにのぞく。体の後ろは二またに分かれて、長くとがった尾になる。
+ * 横から見た形：背中のふくらみがいちばん高く（高さ ≒ 幅）、尾は低く伸びる。
+ * c.colors：body = 殻の黄褐色、belly = 体の白、fin = 尾や陰の青みのある白。c.mark = 殻の線
+ */
+function noalda(c) {
+  const { body: shell, belly: white, fin: pale } = c.colors;
+  const line = c.mark ?? 0x3a1c12;
+  const out = [];
+  // 体：底の平たい6角の輪（底2点・わき2点・背2点）。頭から背中のふくらみの下まで
+  const stops = [[0.44, 0.065, 0.055], [0.33, 0.1, 0.085], [0.18, 0.1, 0.09], [0.02, 0.085, 0.08], [-0.06, 0.06, 0.065]];
+  const rings = stops.map(([x, w, h]) => [V(x, 0, -w), V(x, 0, w), V(x, h * 0.5, w * 1.05), V(x, h, w * 0.5), V(x, h, -w * 0.5), V(x, h * 0.5, -w * 1.05)]);
+  band(out, [V(0.5, 0.025, 0)], rings[0], white);
+  for (let i = 0; i < rings.length - 1; i++) band(out, rings[i], rings[i + 1], white);
+  band(out, rings[rings.length - 1], [V(-0.1, 0.03, 0)], pale);
+  // 背中のふくらみ：卵形。後ろ寄りに、線にはさまれた殻の帯
+  const hump = (x, r, hex) => [V(x, 0.115, 0), r, hex];
+  tube(out, [hump(0.27, 0), hump(0.23, 0.07, white), hump(0.15, 0.105, white), hump(0.085, 0.107, white), hump(0.07, 0.106, line), hump(0.025, 0.098, shell), hump(0.01, 0.093, line), hump(-0.06, 0, white)], 8);
+  for (const s of [-1, 1]) {
+    // 尾：二またに分かれ、長くとがる
+    tube(out, [[V(-0.03, 0.05, s * 0.035), 0.045, white], [V(-0.2, 0.04, s * 0.06), 0.034, white], [V(-0.37, 0.03, s * 0.085), 0.02, white], [V(-0.5, 0.02, s * 0.1), 0, mix(white, pale, 0.5)]], 4);
+    // 頭の耳のような突起：外へ開いて立つ
+    tube(out, [[V(0.37, 0.07, s * 0.05), 0.04, white], [V(0.35, 0.16, s * 0.09), 0.034, white], [V(0.31, 0.25, s * 0.115), 0, pale]]);
+    // 体のわきのひだ（側足）：背中のふくらみに沿って立ち上がる
+    out.push([V(0.27, 0.04, s * 0.105), V(0.02, 0.04, s * 0.09), V(0.14, 0.14, s * 0.125), white]);
+    // 目
+    const eye = V(0.41, 0.066, s * 0.022);
+    out.push([eye.clone().add(V(0.008, 0, 0)), eye.clone().add(V(-0.006, 0.002, 0.007)), eye.clone().add(V(-0.006, 0.002, -0.007)), 0x101014]);
+  }
+  return [tris(out)];
+}
+
 /** c.colors：body = 殻の地色、belly = 体、fin = 体のふち。c.mark = 殻の線 */
 export function bubble(c) {
+  if (c.id === 'enbinoaruda') return noalda(c);
   const S = SPEC[c.id] ?? SPEC.benishibori;
   const { body: shell, belly: flesh, fin: rim } = c.colors;
   const line = c.mark ?? 0xd83a3a;

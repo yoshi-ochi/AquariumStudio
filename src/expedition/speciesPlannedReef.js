@@ -184,4 +184,5 @@ export const PLANNED_REEF = [
   q('senhime', 'センヒメウミウシ', 'Aegires villosus', 'polycera', 0.01, 3, 5, 0xf6aac6, 0xf8f4ee, 0xe0288c, 'diving', 'reef palau gbr', '桃色の体に、先が赤紫にふくらんだこん棒形の突起が並ぶ。体の表面に細かな骨片があり、毛羽立って見える。', { mark: 0xf29a2a, model: true }),
   q('hanabimo', 'ハナビモウミウシ', 'Costasiella sp. 1', 'leafslug', 0.008, 3, 6, 0xdfe8f6, 0xf6f6f2, 0xf4b81c, 'diving', 'reef ocean hawaii', '透きとおった突起の中に黒い筋が透け、黄色い斑と水色の先が花火のように見える。長い触角を立てて海藻の上を這う。学名はまだ無い。', { mark: 0x1c1a24, model: true }),
   q('minamiaomo', 'ミナミアオモウミウシ', 'Costasiella sp. 5', 'leafslug', 0.006, 3, 5, 0xf0cc20, 0xf2dc58, 0x3058c0, 'diving', 'reef palau', '黄色いふっくらした突起に青い帯が入り、触角は黒い。アオモウミウシと同じ種と思われていたが別の種と分かり、学名はまだ無い。', { mark: 0x16161e, model: true }),
+  q('enbinoaruda', 'エンビノアルダガイ', 'Noalda sp. 2', 'bubble', 0.008, 3, 6, 0xc8922e, 0xf2f4fa, 0xdde5f6, 'diving', 'iso reef', '白く透きとおった体の後ろが、ツバメの尾のように2本に長く伸びる。背中の小さな窓から、茶色い線のある殻がのぞく。学名はまだ無い。', { mark: 0x3a1c12, model: true }),
 ];

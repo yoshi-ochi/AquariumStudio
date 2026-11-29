@@ -39,25 +39,52 @@ export function band(out, A, B, hex) {
 
 /**
  * 背側突起（鰓突起）。base から dir へ len 伸びる、ふっくらした紡錘形（断面はひし形）。face は表（外）の向き。
- * 根元→最も太い輪（緑）→先の輪（緑）→先端（桃色）。厚みは幅の plump 倍（既定 0.7）、幅は wide 倍。
- * 色は [根元と裏, 表, 先端, 中ほどの裏（省くと根元と同じ）]。表を4色の並びにすると、中ほどの4面を1面ずつ塗り分ける
+ * 根元→最も太い輪（緑）→先の輪（緑）→先端（桃色）。厚みは幅の plump 倍（既定 0.7）
  */
-export function leaf(out, base, dir, face, len, [green, light, tip, back = green], plump = 0.7, wide = 1) {
+export function leaf(out, base, dir, face, len, [green, light, tip], plump = 0.7) {
   const w = new THREE.Vector3().crossVectors(dir, face).normalize();
   const ring = (t, half) => {
     const o = base.clone().addScaledVector(dir, len * t);
     return [o.clone().addScaledVector(w, half), o.clone().addScaledVector(face, half * plump), o.clone().addScaledVector(w, -half), o.clone().addScaledVector(face, -half * plump)];
   };
-  const r1 = ring(0.42, len * 0.19 * wide);
-  const r2 = ring(0.8, len * 0.11 * wide);
+  const r1 = ring(0.42, len * 0.19);
+  const r2 = ring(0.8, len * 0.11);
   band(out, [base], r1, green);
   // 表の2面は明るい緑（白い細かな斑点のかわり）、裏の2面は濃い緑
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
-    const hex = Array.isArray(light) ? light[i] : i < 2 ? light : back;
+    const hex = i < 2 ? light : green;
     out.push([r1[i], r1[j], r2[i], hex], [r1[j], r2[j], r2[i], hex]);
   }
   band(out, r2, [base.clone().addScaledVector(dir, len)], tip);
+}
+
+/**
+ * 透きとおった房（ハナビモウミウシの背側突起）。半透明のさや（clear に入れる）の中に、黒い筋と黄色い斑が前からも後ろからも透けて見える。
+ * 先は水色と白の細かな点でおおわれる（不透明）。色は [さや, 黒, 黄, 水色, 白]。small は黄色い斑を1つにする
+ */
+export function sac(out, clear, base, dir, face, len, [sheath, black, yellow, blue, white], small) {
+  const w = new THREE.Vector3().crossVectors(dir, face).normalize();
+  const p = (t, a = 0, b = 0) => base.clone().addScaledVector(dir, len * t).addScaledVector(w, len * a).addScaledVector(face, len * b);
+  const ring = (t, half) => [p(t, half), p(t, 0, half * 0.8), p(t, -half), p(t, 0, -half * 0.8)];
+  const [r1, r2] = [ring(0.42, 0.2), ring(0.8, 0.125)];
+  band(clear, [base], r1, sheath);
+  band(clear, r1, r2, sheath);
+  for (let i = 0; i < 4; i++) out.push([r2[i], r2[(i + 1) % 4], p(1), i % 2 ? white : blue]);
+  tube(out, [[p(0.14), 0, black], [p(0.45), len * 0.09, black], [p(0.74), 0, black]]); // 中の黒い筋
+  // 黄色い斑：黒い筋のわきに、互い違いの高さで（小さな四面体）
+  for (const [t, a, b] of small ? [[0.5, 0.1, 0.03]] : [[0.38, 0.115, 0.03], [0.61, -0.09, -0.05]]) {
+    const q = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map(([i, j, k]) => p(t + 0.07 * i, a + 0.065 * j, b + 0.065 * k));
+    out.push([q[0], q[1], q[2], yellow], [q[0], q[1], q[3], yellow], [q[0], q[2], q[3], yellow], [q[1], q[2], q[3], yellow]);
+  }
+}
+
+/** 帯のある円錐形の突起（ミナミアオモウミウシ）：黄色い根元 → 黒い筋 → 青い帯 → 黒い筋 → 黄色い先。n は輪の角の数 */
+export function banded(out, base, dir, len, [yellow, black, blue], n) {
+  const d = dir.clone().normalize();
+  const p = (t) => base.clone().addScaledVector(d, len * t);
+  const r = len * 0.27;
+  tube(out, [[p(0), 0, yellow], [p(0.36), r, yellow], [p(0.42), r, black], [p(0.7), r * 0.72, blue], [p(0.76), r * 0.66, black], [p(1), 0, yellow]], n);
 }
 
 /** 体の面（四角 a0-a1-b1-b0）に貼りつく斑。u は a0→a1、t は a→b の範囲。面からわずかに浮かせて重なりのちらつきを防ぐ */
@@ -120,8 +147,9 @@ export function club(out, base, dir, len, r, hex, tipHex = hex, at = 0.65, n = 3
  * c.colors：body = 突起の緑、belly = 頭と体の白、fin = 突起の先とほほの桃色。c.mark = 触角
  *
  * 同じ属の別種は KIND の値で作り分ける
- *   long：長い触角 ／ line：頭の線の色 ／ cheek：ほほの斑 ／ leaf：突起の色 [根元, 表, 先端, 裏]（突起の番号から決める関数でもよい）
- *   size：突起の [長さ, 幅, 厚み] の倍率 ／ horn：触角の色 [根元, 中, 先] ／ hornR：触角の太さの倍率
+ *   long：長い触角 ／ line：頭の線の色 ／ cheek：ほほの斑 ／ len：突起の長さの倍率
+ *   sac：透きとおった房の色（sac を使う）／ banded：帯のある突起の色（banded を使う）
+ *   horn：触角の色 [根元, 中, 先] ／ hornR：触角の太さの倍率
  */
 export function leafSlug(c) {
   const { body: green, belly: white, fin: pink } = c.colors;
@@ -131,14 +159,13 @@ export function leafSlug(c) {
   const K = {
     // テングモウミウシ：触角が長く先が濃い。ほほの斑が無く、頭に黄色い線がある
     tengumo: { long: true, line: 0xf0c428 },
-    // ハナビモウミウシ：透きとおった突起の中ほどに黒い筋と黄色い斑が入り（突起ごとに表と裏を入れ替える）、先は水色。触角は太く長く、水色の点におおわれる
-    hanabimo: { long: true, leaf: (n) => [green, n % 2 ? [pink, green, horn, green] : [horn, green, pink, green], mix(green, 0x3a6ef0, 0.6)], size: [1, 1.15, 0.8], horn: [white, mix(green, 0x6a9cf4, 0.45), mix(green, 0x6a9cf4, 0.75)], hornR: 1.5 },
-    // ミナミアオモウミウシ：黄色い短くふっくらした突起の表に青い斑。触角は黒く長い。頭の内側は青い
-    minamiaomo: { long: true, line: pink, leaf: [green, pink, green], size: [0.72, 1.5, 1], horn: [green, horn, horn] },
+    // ハナビモウミウシ：透きとおった房の中に黒い筋と黄色い斑が透け、先は水色と白。触角は太く長く、水色の点におおわれる
+    hanabimo: { long: true, sac: [mix(green, 0x7aa0e8, 0.45), horn, pink, mix(green, 0x3a6ef0, 0.65), 0xffffff], horn: [white, mix(green, 0x6a9cf4, 0.45), mix(green, 0x6a9cf4, 0.75)], hornR: 1.5 },
+    // ミナミアオモウミウシ：黄色い短い円錐形の突起に青い帯。帯の上下に黒い筋。触角は黒く長い。頭の内側は青い
+    minamiaomo: { long: true, line: pink, banded: [green, horn, pink], len: 0.72, horn: [green, horn, horn] },
   }[c.id] ?? { cheek: true };
-  const [kLen, kWide, kPlump] = K.size ?? [1, 1, 0.7];
-  let n = 0;
   const out = [];
+  const clear = []; // 半透明で描く面（房のさや）
 
   // 体：頭がふくらみ、尾へ細くなる。底は平ら（6角の輪を5つ）
   const R = (v) => 0.125 * Math.pow(Math.sin(Math.PI * Math.pow(v, 0.55)), 0.6);
@@ -162,7 +189,11 @@ export function leafSlug(c) {
       const dir = r.clone().multiplyScalar(Math.cos(beta)).add(V(-Math.sin(beta), 0, 0));
       const face = r.clone().multiplyScalar(Math.sin(beta)).add(V(Math.cos(beta), 0, 0));
       const base = V(x, R(v) * 0.9 * (Math.cos(phi) + 0.3) * 0.85, Math.sin(phi) * R(v) * 0.85);
-      leaf(out, base, dir, face, len * kLen * (Math.abs(phi) > 0.7 ? 0.8 : 1), typeof K.leaf === 'function' ? K.leaf(n++) : K.leaf ?? [green, light, pink], kPlump, kWide);
+      const small = Math.abs(phi) > 0.7;
+      const l = len * (K.len ?? 1) * (small ? 0.8 : 1);
+      if (K.sac) sac(out, clear, base, dir, face, l, K.sac, small);
+      else if (K.banded) banded(out, base, dir, l, K.banded, small ? 3 : 4);
+      else leaf(out, base, dir, face, l, [green, light, pink]);
     }
   });
 
@@ -180,5 +211,8 @@ export function leafSlug(c) {
     const k = s > 0 ? 1 : 4; // 体の側面（6角の輪の横の面）
     if (!long) patch(out, rings[0][k], rings[0][k + 1], rings[1][k], rings[1][k + 1], s > 0 ? [0.2, 0.7] : [0.3, 0.8], [0.08, 0.5], cheek); // ほほの斑（体の面に貼りつく）
   }
-  return [tris(out)];
+  if (!clear.length) return [tris(out)];
+  const film = tris(clear);
+  film.userData.clear = true; // creatureBuilder が半透明（depthWrite: false）で描く
+  return [tris(out), film];
 }
