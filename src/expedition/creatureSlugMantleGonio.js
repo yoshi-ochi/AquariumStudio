@@ -7,12 +7,12 @@ import { mixHex } from './creatureSlugMantleChromo.js';
  */
 export const GONIO = {
   // フジナミウミウシ（Goniobranchus fidelis）：クリーム色の背を、幅広い赤橙色の帯がふち取る。帯の内側の境は大きな波形で、
-  // 白い所が丸い舌のように帯へ垂れ、そのあいだへ橙色が山になって上がる（片側に4〜5つ。うち2つは背の中央近くまで深く入る）。境に赤紫の細い線。触角とえらは青みのある黒灰色で、触角は前へ長く倒れる
+  // 白い所が丸い舌のように帯へ垂れ、そのあいだへ橙色が山になって上がる（左右対称に片側5つ。うち2つは背の中央近くまで深く入る）。境に赤紫の細い線。触角とえらは青みのある黒灰色で、触角は前へ長く倒れる
   fujinami: {
     x1: -0.4, hw: 0.14, out: [[0, 1], [0.5, 1.04], [1, 0.9]], cap: [0.2, 0.22], H: [[0, 0.15], [0.4, 0.2], [0.75, 0.22], [1, 0.17]], E: 0.045, dome: [2.2, 0.95], wave: [3, 0.04, 0.01], th: 0.01, n: 35,
     rim: [[0.02, 0xf0581a], [0.004, 0x8a1a40]], lanes: [0.45], under: 0xf2f0f0,
-    // 橙色の帯の内側の波：写真（main）の見える側は、白い舌が5つ・橙色の山が4つ。反対側は山が5つで、そのうち2つが背の中央近くまで深く入りこむ
-    rimScale: (t, s) => 1 + (s > 0 ? [[0.27, 0.065, 1.6], [0.46, 0.065, 1.8], [0.62, 0.06, 1.6], [0.76, 0.055, 1.5]] : [[0.19, 0.055, 1.3], [0.36, 0.085, 4.7], [0.58, 0.085, 4.3], [0.74, 0.05, 1.4], [0.86, 0.045, 1.2]]).reduce((m, [c, w, a]) => Math.max(m, Math.abs(t - c) < w ? a * Math.cos(((t - c) / w) * Math.PI * 0.5) ** 0.8 : 0), 0),
+    // 橙色の帯の内側の波：左右対称。片側に山が5つで、そのうち2つが背の中央近くまで深く入りこむ（[位置, 幅, 高さ]）
+    rimScale: (t) => 1 + [[0.19, 0.055, 1.3], [0.36, 0.085, 4.7], [0.58, 0.085, 4.3], [0.74, 0.05, 1.4], [0.86, 0.045, 1.2]].reduce((m, [c, w, a]) => Math.max(m, Math.abs(t - c) < w ? a * Math.cos(((t - c) / w) * Math.PI * 0.5) ** 0.8 : 0), 0),
     paint: (q) => (q.rim === 0 ? mixHex(0xf46a1e, 0xea4c14, q.r) : q.rim === 1 ? 0x8a1a40 : q.lane ? mixHex(0xfaf8ec, 0xf6f2dc, q.r) : mixHex(0xf4f0c8, 0xf0eab8, q.r)),
     bw: 0.095, foot: 1.12,
     body: (q) => (q.k === 0 ? 0xf0eeee : mixHex(0xf6f4f2, 0xeceaec, q.r)),
@@ -31,13 +31,21 @@ export const GONIO = {
         const k = Math.sqrt((j + 0.5) / 30) * 0.8;
         const a = j * 2.39996 + 0.4;
         const r = 0.027 + 0.012 * rnd(j, 3);
-        blob(0.5 + 0.44 * k * Math.cos(a), 0.92 * k * Math.sin(a), r, mixHex(0xcfbfe2, 0xbfaed6, rnd(j, 4)), { sides: 6, jag: 0.14, seed: j, rot: rnd(j, 9) * 3, raise: r * 0.45, cap: 0.6, top: mixHex(0xf2ebf8, 0xe6daf0, rnd(j, 6)), lift: 0.002 });
+        blob(0.5 + 0.44 * k * Math.cos(a), 0.92 * k * Math.sin(a), r, mixHex(0xcfbfe2, 0xbfaed6, rnd(j, 4)), { sides: 5, jag: 0.14, seed: j, rot: rnd(j, 9) * 3, raise: r * 0.45, cap: 0.6, top: mixHex(0xf2ebf8, 0xe6daf0, rnd(j, 6)), lift: 0.002 });
       }
       for (let j = 0; j < 52; j++) {
         const k = Math.sqrt((j + 0.5) / 52) * 0.88;
         const a = j * 2.39996 + 2.1;
         blob(0.5 + 0.45 * k * Math.cos(a), 0.94 * k * Math.sin(a), 0.01 + 0.006 * rnd(j, 7), mixHex(0xe4d8f0, 0xd2c2e4, rnd(j, 8)), { sides: 4, rot: rnd(j, 5) * 3, seed: j + 60, raise: 0.006, lift: 0.0022 });
       }
+      // 触角より前と、えらより後ろにも並ぶ
+      [[0.065, 0.02], [0.1, 0.34], [0.1, -0.3], [0.9, 0.06], [0.87, -0.36], [0.88, 0.38], [0.94, -0.04]].forEach(([t, v], j) => {
+        const r = 0.02 + 0.006 * rnd(j, 13);
+        blob(t, v, r, mixHex(0xcfbfe2, 0xbfaed6, rnd(j, 14)), { sides: 5, jag: 0.14, seed: j + 100, raise: r * 0.45, cap: 0.6, top: mixHex(0xf2ebf8, 0xe6daf0, rnd(j, 16)), lift: 0.002 });
+      });
+      [[0.045, 0.3], [0.045, -0.26], [0.13, 0.04], [0.135, 0.62], [0.13, -0.6], [0.085, 0.62], [0.08, -0.58], [0.845, 0.12], [0.84, 0.64], [0.85, -0.62], [0.92, 0.32], [0.925, -0.34], [0.965, 0.1], [0.96, -0.2]].forEach(([t, v], j) => {
+        blob(t, v, 0.009 + 0.005 * rnd(j, 17), mixHex(0xe4d8f0, 0xd2c2e4, rnd(j, 18)), { sides: 4, rot: rnd(j, 15) * 3, seed: j + 120, raise: 0.006, lift: 0.0022 });
+      });
     },
     bw: 0.09, foot: 1.12,
     body: (q) => (q.k === 0 ? 0xf2eef4 : mixHex(0xf4f0f8, 0xe6dcee, q.r)),

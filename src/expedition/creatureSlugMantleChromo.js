@@ -11,15 +11,17 @@ const DOME = [3, 1.4];
 
 export const CHROMO = {
   // シライトウミウシ（Chromodoris magnifica）：ごく薄い水色の背に、太い黒い線が3本（中央と左右）。左右の線は頭の前と、えらの後ろでつながる。
+  // 頭部では、中央の線が左右の線より太い。
   // 黒い線のきわは青く、あいだの帯の芯は白い。ふちは外から、細い白・橙黄色（外が黄色く内が濃い）・白。足は橙色。触角とえらは橙色
   shiraito: {
     x1: -0.45, hw: 0.158, out: [[0, 1], [0.3, 1.05], [0.62, 0.97], [1, 0.86]], cap: [0.17, 0.2], H: [[0, 0.21], [0.3, 0.245], [0.72, 0.265], [1, 0.22]], E: 0.056, dome: DOME, wave: [3.4, 0.07, 0.014], th: 0.01,
     rim: [[0.004, 0xfaf8f2], [0.011, 0xf6bc30], [0.011, 0xf09a1c], [0.019, 0xf6f7fb]], under: 0xf0a428,
     // 背の帯：中央の黒 → 青いきわ → 白い芯 → 青いきわ → 左右の黒（白い帯に接する）。中央の黒は、触角の手前とえらの手前で細くなって終わる
     lanes: (t, s) => {
-      const mid = Math.min(1, Math.max(0, (t - 0.13) / 0.08), Math.max(0, (0.84 - t) / 0.08)) ** 0.6;
-      const m = (0.165 + 0.02 * Math.sin(t * 9 + s)) * mid;
-      const a = 0.67 + 0.025 * s + 0.03 * Math.sin(t * 7 + 2 * s);
+      const mid = Math.min(1, Math.max(0, (t - 0.085) / 0.05), Math.max(0, (0.84 - t) / 0.08)) ** 0.6;
+      const head = Math.exp(-(((t - 0.2) / 0.1) ** 2)); // 頭部（触角のあたり）：中央の黒が太く、左右の黒は細い
+      const m = (0.165 + 0.15 * head + 0.02 * Math.sin(t * 9 + s)) * mid;
+      const a = 0.67 + 0.11 * head + 0.025 * s + 0.03 * Math.sin(t * 7 + 2 * s);
       return [m, m + 0.07 + 0.05 * (1 - mid), a - 0.08, a];
     },
     paint: (q) => (q.rim >= 0 ? [0xfaf8f2, mixHex(0xf6bc30, 0xf4ae28, q.r), mixHex(0xf09a1c, 0xee8e18, q.r), mixHex(0xf6f7fb, 0xeaf0fa, q.r * 0.7)][q.rim] : q.lane === 2 ? mixHex(0xe2eefc, 0xf2f7fe, q.r) : q.lane === 1 || q.lane === 3 ? mixHex(0x9cc0f2, 0xbcd6f8, q.r) : mixHex(0x12122a, 0x1c1c40, q.r * 0.7)),
