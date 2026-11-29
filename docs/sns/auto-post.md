@@ -1,0 +1,42 @@
+# 承認制の予約投稿（Instagram・Threads）
+
+Claude が素材と文面を「下書き」として入れ、ユーザーが管理者ツールで1件ずつ承認したものだけが、予定の時刻に投稿される。
+
+## 流れ
+1. Claude：台本と素材を作り、`docs/sns/posts/<名前>.json` に投稿を書く → `npm run sns:add -- docs/sns/posts/<名前>.json`（点検 → 素材を非公開ストレージ `sns-media` に上げる → 下書き）。
+2. ユーザー：管理者ツール（本番 `/admin/` か `npm run admin`）の「SNS予約」で、動画・画像・文面・時刻を見て「この内容で承認」。
+3. 仕組み：毎分の `sns_tick`（pg_cron）が、承認済みで時刻が来た予約があるときだけ Edge Function `sns-publish` を呼ぶ → 投稿 → 素材を削除。結果は同じタブと `npm run sns:add -- --list` で見られる。
+
+## 守り
+- 承認できるのは、管理者ツールにログインした管理者本人の操作だけ（`supabase/sns.sql` のトリガー。service_role の鍵や `sns:add` では承認できない）。Claude は承認の画面を操作しない。
+- 承認したあとに文面・素材・時刻が変わると、承認は外れる（もう一度承認が要る）。
+- Function が投稿するのは `approved` で承認の記録がある行だけ。`approved → processing → posted` の順にしか進まない。公開済みのコンテナは二重に公開しない。
+- 24時間の上限は、仕組み側で Instagram 5件・Threads 10件（Secrets の `SNS_DAILY_CAP_INSTAGRAM`・`SNS_DAILY_CAP_THREADS` で変えられる）。投稿の前に Meta 側の残りも確かめ、超えていたら1時間後に回す。
+
+## Meta の上限と仕様（2026-11-29 に公式ページで確認）
+- Instagram：API の投稿は24時間で100件（カルーセルは1件。カルーセルの項だけ50件の記載あり）。画像は JPEG だけ。カルーセルは20枚まで。キャプション2200文字・ハッシュタグ30個まで。
+- Threads：24時間で250件（カルーセルは1件）。本文500文字（絵文字は UTF-8 のバイト数で数える）。リンク5つまで。画像は JPEG・PNG で8MB まで。動画は MP4・MOV（moov が先頭：ffmpeg の `-movflags +faststart`）で5分・1GB まで。カルーセルは2〜20枚。
+- Instagram は統合ログイン（Unified Login）の API。鍵はビジネスポートフォリオのシステムユーザーの鍵で、期限は設定で決まる（「なし」を選ぶ）。API の送り先は graph.facebook.com、アカウントは `/me/assigned_instagram_accounts` で引く。
+- Threads の鍵は60日。発行から24時間以降に更新できる。週1回（月曜 12:00 JST）に Function が更新して表 `sns_tokens` に書き戻す。
+- 自分のアカウントだけで使うので、Meta の審査（App Review）は要らない。審査が要る機能（ハッシュタグ検索・キーワード検索など）とコメントの返信は入れていない。
+- 出典：developers.facebook.com の Instagram Platform「Content Publishing」「Unified Loginを利用したInstagram API」（スタートガイド・認証とアクセストークン）、Threads API「Overview」「Posts」「Long-lived tokens」。
+
+## 最初に1回だけやること（ユーザー）
+鍵（トークン・秘密鍵）はチャットにも git にも入れない。Supabase の画面に自分で貼る。
+
+1. **Instagram をプロアカウントにする**：Instagram アプリ → プロフィール → メニュー → 「アカウントの種類とツール」→「プロアカウントに切り替える」（クリエイターかビジネス）。公開アカウントのままにする。
+2. **Meta for Developers でアプリを作る（Instagram 用）**：developers.facebook.com → 開発者登録 → 「アプリを作成」→ アプリの詳細 → ユースケースの左のフィルター「コンテンツ管理」→ Instagram の API のユースケース（「Instagramでメッセージとコンテンツを管理」など）にチェック → ビジネスは「今はリンクしない」でよい → 作成。「その他」の「他の」（古い作り方・廃止予定）は使わない。
+3. **Instagram をつなぐ（統合ログイン）**：ユースケース「Instagram API」→「カスタマイズ」→「API setup with Unified login」→「Business portfolio」でビジネスポートフォリオを作ってリンク（無料。Instagram アカウントもそのポートフォリオに入れる）→「新しい設定を作成」→ アクセス許可は `instagram_basic`・`instagram_content_publish` だけ残し、広告アカウントは外す → 鍵の期限は「なし」→「この設定を使用」（リダイレクト URL は求められたら `https://yoshi-ochi.github.io/AquariumStudio/` でよい。使わない）→「アクセストークンを生成」→「アカウントを追加」で自分の Instagram を招待 → Instagram（Web）の 設定 → ウェブサイトのアクセス許可 → アプリとウェブサイト → テスターの招待 で承認 →「トークンを生成」で出た鍵を控える（一度しか表示されない）。
+4. **Threads をつなぐ**：2 のユースケースで「Threads APIにアクセス」も一緒に選べればそれでよい。選べなければ、もう1つアプリを作ってそのユースケースを選ぶ → ユースケースのカスタマイズで `threads_basic`・`threads_content_publish` を有効にする →「アプリの役割」→「役割」→「利用者を追加」で自分を Threads テスターに招待 → Threads の「設定」→「アカウント」→「ウェブサイトのアクセス許可」で招待を承認 → トークンを生成する（Graph API エクスプローラーで Threads を選んでもよい）。アプリの設定 →「ベーシック」の Threads app secret も控える（短い鍵を60日の鍵に替えるのに使う）。
+5. **Supabase に SQL を入れる**：SQL Editor で `supabase/sns.sql` を Run。続けて、自分のプロジェクトの URL と、自分で決めた長い合言葉を Vault に入れる（合言葉は PowerShell の `-join (1..2 | % { [guid]::NewGuid().ToString('N') })` などで作る）：
+   `select vault.create_secret('https://<プロジェクト>.supabase.co', 'sns_project_url');`
+   `select vault.create_secret('<合言葉>', 'sns_cron_secret');`
+6. **Edge Function を置く**：`npx supabase login` → `npx supabase functions deploy sns-publish --no-verify-jwt --project-ref <プロジェクト>`（ダッシュボードで作る場合は名前 `sns-publish`、`supabase/functions/sns-publish/` の3つのファイルを貼り、「Verify JWT」をオフ）。
+7. **Secrets に鍵を入れる**：Supabase → Edge Functions → Secrets に `IG_ACCESS_TOKEN`（3 の鍵）・`THREADS_ACCESS_TOKEN`（4 の鍵）・`SNS_CRON_SECRET`（5 の合言葉と同じ値）。あれば `THREADS_APP_SECRET` も（Threads の短い鍵を自動で60日の鍵に替える）。Instagram のアカウントが複数共有されたときだけ `IG_USERNAME` も。
+8. **確かめる**：管理者ツールの「SNS予約」→「確かめる」で、両方に @アカウント名と期限が出れば完了（投稿はしない）。
+9. **テストの投稿**：Claude が下書きを1件入れ、ユーザーが承認して時刻どおりに出るかを見る。開発モードのアプリからの投稿がほかの人にも見えるかも、ここで確かめる。
+
+## 困ったとき
+- 「失敗」：理由は同じタブに出る。文面や時刻を直して保存し、もう一度承認すればやり直す（素材は失敗のときは残る）。
+- 鍵が切れた・アカウントを替えた（Instagram はポートフォリオからアプリを外すと鍵が無効になる）：新しい鍵を Secrets に入れ直すと、次の実行で取り込み直す。
+- 投稿されない：Vault の2つ・Secrets の `SNS_CRON_SECRET` が同じ値か、Function が置かれているか。`select * from cron.job_run_details order by start_time desc limit 5;` で定期実行の結果が見られる。
