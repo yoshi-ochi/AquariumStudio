@@ -92,9 +92,60 @@ npm run app:ios        # Xcode が開く
 - ショップは App Store の値段を表示し、「購入を復元」ボタンを出す
 - 付与はすべてサーバー（RevenueCat の Webhook）で行う。端末の改造で有償ダイヤを増やすことはできない
 
+## 5. 審査に出す（デモアカウントと審査メモ）
+ログインしないと遊べないアプリなので、審査の人が入れるアカウントを渡す（審査ガイドライン 2.1）。
+
+### デモアカウントを作る（ユーザーの作業）
+1. 公開版（https://yoshi-ochi.github.io/AquariumStudio/）で「新規登録」する。メールアドレスは自分で受け取れるもの（Gmail なら `自分の名前+review@gmail.com` の形でも届く）
+2. 届いた確認メールのリンクを開き、ログインできることを確かめる
+3. チュートリアルを最後まで進め、水槽を2〜3基置いておく（入ってすぐ中身が見えるように）
+4. App Store Connect → アプリ → 配信 → 「App Reviewに関する情報」
+   - 「サインインが必要です」にチェックし、ユーザ名（メールアドレス）とパスワードを入れる
+   - パスワードはこの欄にだけ入れる（チャット・資料・リポジトリには書かない）
+   - 連絡先情報（名前・電話番号・メールアドレス）も入れる
+5. 審査のたびに、提出の前にこのアカウントでログインできることを確かめる（審査の人がアカウント削除を試して消えていることがある）
+
+### 審査メモ（「メモ」の欄に貼る。英語）
+```
+Aquarium Studio ("Akusuta") is a 3D aquarium building and management game.
+
+SIGN-IN
+- An account is required because save data, friends, alliances and purchases are stored on our server.
+- Use the demo account in the Sign-In Information above (email and password, no two-factor authentication).
+- New accounts can also be created in the app with an email address and a password.
+
+IN-APP PURCHASES
+- Tap the diamond counter at the top right to open the shop.
+- "ダイヤを買う" (Buy diamonds): consumable diamond packs.
+- "館長パス" (Director Pass, 30 days), "調査隊の永久解放" (extra survey team, permanent) and "大型流木セット" (large driftwood set) are below the diamond packs.
+- "購入を復元" (Restore Purchases) is at the end of the diamond pack list.
+- Purchases are granted by our server a few seconds after the payment completes.
+
+RANDOM ITEMS (GACHA)
+- Tap "ガチャ" on the right side of the main screen.
+- Tap "出る確率" on each machine to see the odds of every item before purchasing.
+
+ACCOUNT DELETION
+- Tap the profile icon at the top left, then "フレンド・クラウド" > "アカウント設定" > "アカウント削除".
+- Please do not delete the demo account. To test deletion, create a new account in the app.
+```
+
+### 出す前の点検（2026-11-29 にコードで確かめた結果）
+- アプリの中からアカウントを消せる：あり（`src/ui/accountView.js` の「アカウント削除」）
+- ガチャの提供割合を買う前に見られる：あり（`src/ui/gachaView.js` の「出る確率」。卵ガチャ・内装ガチャ）
+- 外部ログインを出さない：アプリでは出ない（`src/ui/loginGate.js`）
+- 「購入を復元」：あり（`src/ui/storeView.js`）
+- アプリ内から外部の課金へ誘導しない：誘導なし（「購入はiPhoneアプリ版で」は公開版にだけ出る）
+
+### 審査で指摘されるかもしれない点（ユーザーの判断が要る）
+- **ログインの必須**：ガイドライン 5.1.1(v) は、アカウントが要る機能が大きくないアプリはログインなしで使えるようにする、としている。このアプリはセーブ・フレンド・同盟・課金がアカウント前提なので必須にしているが、指摘されたら「ログインなしで始める」を足すことになる（`dev-offline` で動くゲストの仕組みはある）
+- **館長パス（30日）が消耗型**：期間で切れる商品を消耗型で出すと、非更新サブスクリプションにするよう求められることがある（未確認。商品の種類は後から変えられないので、指摘されたら新しい ID で作り直す）
+- **プライバシーポリシー**：購入履歴と RevenueCat の記載が足りない（Issue #123）。提出の前に直す
+
 ## まだのこと
 - プライバシーの申告（App Store Connect の「Appのプライバシー」）。`ios/App/App/PrivacyInfo.xcprivacy` と同じ内容にする
   - 追跡：しない
   - 連絡先情報 → メールアドレス／ID → ユーザID／ユーザコンテンツ → ゲームプレイコンテンツ／購入 → 購入履歴
   - どれも「ユーザに関連付けられる」、用途は「アプリの機能」。購入履歴は RevenueCat の案内に従い「アナリティクス」も選ぶ
-- 審査用のデモアカウント
+- 審査用のデモアカウントを作り、審査メモを貼る（手順5。ユーザーの作業）
+- プライバシーポリシーの更新（Issue #123）
