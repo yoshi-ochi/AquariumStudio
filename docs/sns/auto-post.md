@@ -31,6 +31,7 @@ Claude が素材と文面を「下書き」として入れ、ユーザーが管�
 5. **Supabase に SQL を入れる**：SQL Editor で `supabase/sns.sql` を Run。続けて、自分のプロジェクトの URL と、自分で決めた長い合言葉を Vault に入れる（合言葉は PowerShell の `-join (1..2 | % { [guid]::NewGuid().ToString('N') })` などで作る）：
    `select vault.create_secret('https://<プロジェクト>.supabase.co', 'sns_project_url');`
    `select vault.create_secret('<合言葉>', 'sns_cron_secret');`
+   `select vault.create_secret('<anon の公開キー>', 'sns_anon_key');`（`.env.local` の `VITE_SUPABASE_ANON_KEY`。無いと Supabase の入口で 401 になる）
 6. **Edge Function を置く**：`npx supabase login` → `npx supabase functions deploy sns-publish --no-verify-jwt --project-ref <プロジェクト>`（ダッシュボードで作る場合は名前 `sns-publish`、`supabase/functions/sns-publish/` の3つのファイルを貼り、「Verify JWT」をオフ）。
 7. **Secrets に鍵を入れる**：Supabase → Edge Functions → Secrets に `IG_ACCESS_TOKEN`（3 の鍵）・`THREADS_ACCESS_TOKEN`（4 の鍵）・`SNS_CRON_SECRET`（5 の合言葉と同じ値）。あれば `THREADS_APP_SECRET` も（Threads の短い鍵を自動で60日の鍵に替える）。Instagram のアカウントが複数共有されたときだけ `IG_USERNAME` も。
 8. **確かめる**：管理者ツールの「SNS予約」→「確かめる」で、両方に @アカウント名と期限が出れば完了（投稿はしない）。

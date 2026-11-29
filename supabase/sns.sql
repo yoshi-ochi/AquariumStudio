@@ -145,6 +145,7 @@ create policy "sns-media admin delete" on storage.objects for delete to authenti
 -- 定期実行。Edge Function の URL と合言葉は Vault に入れる（docs/sns/auto-post.md の手順。値は git に入れない）：
 --   select vault.create_secret('https://<プロジェクト>.supabase.co', 'sns_project_url');
 --   select vault.create_secret('<合言葉>', 'sns_cron_secret');   -- Edge Functions の Secrets の SNS_CRON_SECRET と同じ値
+--   select vault.create_secret('<anon の公開キー>', 'sns_anon_key'); -- .env.local の VITE_SUPABASE_ANON_KEY と同じ値
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
@@ -153,6 +154,8 @@ language plpgsql security definer set search_path = public as $$
 declare
   base text := (select decrypted_secret from vault.decrypted_secrets where name = 'sns_project_url');
   secret text := (select decrypted_secret from vault.decrypted_secrets where name = 'sns_cron_secret');
+  -- 公開キー（anon）。Supabase の入口が apikey ヘッダーを求めるため付ける（秘密ではない）
+  anon text := (select decrypted_secret from vault.decrypted_secrets where name = 'sns_anon_key');
 begin
   if base is null or secret is null then
     raise warning 'Vault に sns_project_url と sns_cron_secret がありません（docs/sns/auto-post.md）';
@@ -160,7 +163,7 @@ begin
   end if;
   perform net.http_post(
     url := base || '/functions/v1/sns-publish',
-    headers := jsonb_build_object('Content-Type', 'application/json', 'x-sns-secret', secret),
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-sns-secret', secret) || coalesce(jsonb_build_object('apikey', anon), '{}'::jsonb),
     body := jsonb_build_object('mode', mode),
     timeout_milliseconds := 60000
   );
