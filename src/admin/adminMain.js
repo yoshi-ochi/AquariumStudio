@@ -6,6 +6,7 @@ import { SpeciesTab } from './adminSpecies.js';
 import { PlacesTab } from './adminPlaces.js';
 import { GrowthTab } from './adminGrowth.js';
 import { ModelingTab } from './adminModeling.js';
+import { SnsTab } from './adminSns.js';
 import { esc, toast } from './adminUi.js';
 
 /**
@@ -37,6 +38,7 @@ const tabs = {
   places: ['採取地', new PlacesTab(state, changed)],
   growth: ['レア度・成長', new GrowthTab(state, changed)],
   modeling: ['モデル待ち', new ModelingTab(sb, () => render())],
+  sns: ['SNS予約', new SnsTab(sb, () => render())],
   audit: ['点検', { html: () => auditHtml(), bind() {} }],
 };
 

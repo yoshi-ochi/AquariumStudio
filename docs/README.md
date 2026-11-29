@@ -18,7 +18,7 @@
 | モデル作成 | `docs/areas/model.md` | `fish-model`（魚類）・`slug-model`（ウミウシ）・`creature-model`（それ以外） |
 | SNS | `docs/areas/sns.md` | `sns-post` |
 
-そのほか：`admin/README.md`（管理者ツール）、`tools/fish-intake/README.md`（魚種追加ツール）、`worker/README.md`（共有 URL の Worker）、`docs/sns/`（SNS の素材と台本）。
+そのほか：`admin/README.md`（管理者ツール）、`tools/fish-intake/README.md`（魚種追加ツール）、`worker/README.md`（共有 URL の Worker）、`docs/sns/`（SNS の素材と台本）、`docs/sns/auto-post.md`（承認制の予約投稿）。
 
 ## セッション構成
 | セッション | 作業フォルダ | 主に使うプレビュー |

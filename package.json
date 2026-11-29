@@ -15,6 +15,7 @@
     "species:release": "node tools/species-release.mjs",
     "species:pull": "node tools/species-pull.mjs",
     "species:add": "node tools/species-add.mjs",
+    "sns:add": "node tools/sns/add.mjs",
     "share:deploy": "node tools/share-deploy.mjs",
     "app:build": "vite build --mode app && cap sync ios",
     "app:ios": "cap open ios",
