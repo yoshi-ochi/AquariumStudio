@@ -1,7 +1,7 @@
 /**
  * 生成モデルの確認ビューア（開発用）。ゲームと同じ buildCreature で作った形を、全角度から見る。
  *   ?id=<種のid> で直接開ける。src/ のファイルを保存すると画面が読み直され、同じ種が出る。
- *   分類のタブ（魚類・ウミウシ・クラゲ…）は categories.js。?cat=<分類のキー> で開くタブを指定できる。
+ *   分類のタブ（魚類・ウミウシ・クラゲ…）は src/expedition/speciesCategories.js（管理者ツールと共有）。?cat=<分類のキー> で開くタブを指定できる。
  *   コンソール／Claude からは window.__viewer.show(id)・view(name)・tab(key)・info() が使える。
  */
 import * as THREE from 'three';
@@ -10,7 +10,7 @@ import { CREATURES } from '../../src/expedition/creatureData.js';
 import { PLANNED } from '../../src/expedition/speciesRoster.js';
 import { ANATOMY } from '../../src/expedition/creatureAnatomy.js';
 import { buildCreature } from '../../src/expedition/creatureBuilder.js';
-import { CATEGORIES, categoryOf, categoryName } from './categories.js';
+import { CATEGORIES, categoryOf, categoryName } from '../../src/expedition/speciesCategories.js';
 
 const $ = (id) => document.getElementById(id);
 const VIEWS = { side: [0, 0, 1], front: [1, 0, 0], back: [-1, 0, 0], top: [0, 1, 0.001], bottom: [0, -1, 0.001], quarter: [1, 0.4, 0.6] };

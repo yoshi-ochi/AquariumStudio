@@ -6,24 +6,28 @@ import { baseCreature } from '../expedition/creatureConfig.js';
 import { speciesEntry, allPools, setInPool, validId, idTaken, pruneConfig } from './adminState.js';
 import { esc, hex, unhex, field, select, checks, readFields, readChecks, toast } from './adminUi.js';
 import { swimHtml, bindSwim, readSwim } from './adminSwim.js';
+import { categoryOf } from '../expedition/speciesCategories.js';
+import { categoryTabsHtml, inCategory, bindCategoryTabs } from './categoryTabs.js';
 
 const FORMS = () => [...new Set(CREATURES.map((c) => c.form))].sort();
 const PATTERNS = [['', 'なし'], ['spots', '斑点'], ['bands', '横帯'], ['stripes', '縦じま'], ['mottle', 'まだら'], ['mask', '目の帯'], ['lateral', '側線'], ['clown', 'クマノミ'], ['palette', 'ナンヨウハギ']];
 const ZONES = [['', '自動（採取地から）'], ...Object.entries(WATER).map(([k, v]) => [k, v.label])];
 
-/** 魚種タブ：一覧（検索・採取地で絞り込み）と、選んだ魚種の編集 */
+/** 魚種タブ：一覧（検索・採取地・分類で絞り込み）と、選んだ魚種の編集 */
 export class SpeciesTab {
   constructor(state, changed) {
     Object.assign(this, { state, changed });
     this.q = '';
     this.pool = '';
+    this.cat = 'all'; // 分類のタブ（speciesCategories.js のキー）
     this.sel = null;
   }
 
   html() {
     const pools = allPools();
     const q = this.q.trim();
-    const list = CREATURES.filter((c) => (!q || c.name.includes(q) || c.id.includes(q)) && (!this.pool || pools.find((p) => p.id === this.pool)?.pool.includes(c.id)));
+    const found = CREATURES.filter((c) => (!q || c.name.includes(q) || c.id.includes(q)) && (!this.pool || pools.find((p) => p.id === this.pool)?.pool.includes(c.id)));
+    const list = found.filter((c) => inCategory(categoryOf(c), this.cat));
     const rows = list.map((c) => {
       const at = pools.filter((p) => p.pool.includes(c.id)).map((p) => p.name).join('・') || '—';
       const season = c.seasons?.length ? c.seasons.map((i) => SEASONS[i]).join('') : '通年';
@@ -32,7 +36,7 @@ export class SpeciesTab {
     }).join('');
     const filter = `<div class="ad-bar"><input id="ad-q" placeholder="名前・id で検索" value="${esc(this.q)}">
       <select id="ad-pool"><option value="">すべての採取地</option>${pools.map((p) => `<option value="${p.id}" ${p.id === this.pool ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
-      <span>${list.length}種</span><button id="ad-new">＋ 魚種を追加</button></div>`;
+      <span>${list.length}種</span><button id="ad-new">＋ 魚種を追加</button></div>${categoryTabsHtml(found.map(categoryOf), this.cat)}`;
     const editor = this.sel && getCreature(this.sel) ? this._editor(getCreature(this.sel)) : '<p class="ad-note">一覧の行を選ぶと編集できます。</p>';
     return `<div class="ad-split"><section class="ad-card">${filter}<div class="ad-scroll"><table class="ad-table"><thead><tr><th>名前</th><th>レア度</th><th>体長</th><th>季節</th><th>生息環境</th><th>採取地</th></tr></thead><tbody>${rows}</tbody></table></div></section>
       <section class="ad-card ad-edit">${editor}</section></div>`;
@@ -79,6 +83,7 @@ export class SpeciesTab {
       this.pool = e.target.value;
       this.changed();
     };
+    bindCategoryTabs(root, (key) => ((this.cat = key), this.changed()));
     root.querySelector('tbody').onclick = (e) => {
       const tr = e.target.closest('tr[data-id]');
       if (!tr) return;
@@ -139,6 +144,7 @@ export class SpeciesTab {
     this.sel = id;
     this.q = '';
     this.pool = '';
+    this.cat = 'all';
     this.changed();
   }
 }

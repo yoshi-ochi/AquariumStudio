@@ -10,9 +10,9 @@
  *     "colors": { "body": "#b8a890", "belly": "#e8e0d0", "fin": "#a89880" }, "methods": ["setnet", "pole"], "at": ["iso", "oki"],
  *     "seasons": [0, 1], "note": "図鑑の解説", "extra": { "pat": "spots", "mark": "#6a5a48", "school": true },
  *     "behavior": { "mode": "wander", "cruise": 0.6, "opts": { "burst": 4, "every": 35 } }, "file": "japan" }
- *   seasons（0春〜3冬。通年なら書かない）・extra・behavior（体形の既定で足りなければ）・file（japan / reef / world。無ければ採取地から決める）は省ける。
+ *   seasons（0春〜3冬。通年なら書かない）・extra・behavior（体形の既定で足りなければ）・file（japan / reef / world / slug。無ければウミウシは slug、ほかは採取地から決める）は省ける。
  *
- * 書き込む先：src/expedition/speciesPlannedJapan.js・speciesPlannedReef.js・speciesPlannedWorld.js の末尾（学名は項目の sci）、行動は behaviorData.js の ID_BEH。
+ * 書き込む先：src/expedition/speciesPlannedJapan.js・speciesPlannedReef.js・speciesPlannedWorld.js・speciesPlannedSlug.js（ウミウシ）の末尾（学名は項目の sci）、行動は behaviorData.js の ID_BEH。
  * モデル（ANATOMY[id] または model: true）が無いので、追記しただけでは本番に出ない。
  */
 import fs from 'node:fs';
@@ -24,7 +24,7 @@ import { normalizeName, validName, isGenericName, validSci } from '../src/admin/
 
 const SELF = fileURLToPath(import.meta.url);
 const EXP = path.join(ROOT, 'src', 'expedition');
-const FILES = { japan: 'speciesPlannedJapan.js', reef: 'speciesPlannedReef.js', world: 'speciesPlannedWorld.js' };
+const FILES = { japan: 'speciesPlannedJapan.js', reef: 'speciesPlannedReef.js', world: 'speciesPlannedWorld.js', slug: 'speciesPlannedSlug.js' };
 const BEH_FILE = path.join(EXP, 'behaviorData.js');
 const HEADER = '  // ---- 和名だけの仮登録から追加（npm run species:add） ----';
 const args = process.argv.slice(2);
@@ -39,6 +39,7 @@ const { METHODS } = await import('../src/expedition/fishingData.js');
 const { SCI } = await import('../src/expedition/speciesSci.js');
 const { ANATOMY } = await import('../src/expedition/creatureAnatomy.js');
 const { MODE_NAMES, baseBehaviorOf } = await import('../src/expedition/behaviorData.js');
+const { categoryOf } = await import('../src/expedition/speciesCategories.js');
 
 const ALL = [...CREATURES, ...PLANNED.filter((p) => !CREATURES.some((c) => c.id === p.id))];
 const PLACES = [...DESTINATIONS, ...HIDDEN_PLACES];
@@ -125,11 +126,11 @@ function validate(e, batch) {
     }
   }
 
-  // 書き込む先：指定が無ければ、同じ採取地の種がいちばん多いファイル
+  // 書き込む先：指定が無ければ、ウミウシは専用のファイル、ほかは同じ採取地の種がいちばん多いファイル
   const count = (list) => list.filter((p) => p.at?.includes(e.at?.[0])).length;
   const tally = { japan: count(PLANNED_JAPAN), reef: count(PLANNED_REEF), world: count(PLANNED_WORLD) };
-  const file = e.file ?? Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
-  if (!FILES[file]) errors.push('file：japan / reef / world のどれか');
+  const file = e.file ?? (categoryOf(e) === 'slug' ? 'slug' : Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0]);
+  if (!FILES[file]) errors.push('file：japan / reef / world / slug のどれか');
   return { errors, warns, file };
 }
 
