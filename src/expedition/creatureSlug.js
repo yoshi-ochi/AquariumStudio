@@ -120,7 +120,7 @@ export function club(out, base, dir, len, r, hex, tipHex = hex, at = 0.65, n = 3
  * c.colors：body = 突起の緑、belly = 頭と体の白、fin = 突起の先とほほの桃色。c.mark = 触角
  *
  * 同じ属の別種は KIND の値で作り分ける
- *   long：長い触角 ／ line：頭の線の色 ／ cheek：ほほの斑 ／ leaf：突起の色 [根元, 表, 先端, 裏]
+ *   long：長い触角 ／ line：頭の線の色 ／ cheek：ほほの斑 ／ leaf：突起の色 [根元, 表, 先端, 裏]（突起の番号から決める関数でもよい）
  *   size：突起の [長さ, 幅, 厚み] の倍率 ／ horn：触角の色 [根元, 中, 先] ／ hornR：触角の太さの倍率
  */
 export function leafSlug(c) {
@@ -131,12 +131,13 @@ export function leafSlug(c) {
   const K = {
     // テングモウミウシ：触角が長く先が濃い。ほほの斑が無く、頭に黄色い線がある
     tengumo: { long: true, line: 0xf0c428 },
-    // ハナビモウミウシ：透きとおった突起の中ほどに黒い筋と黄色い斑が1面ずつ入り、先は水色。触角は太く長く、水色の点におおわれる
-    hanabimo: { long: true, leaf: [green, [horn, pink, green, green], mix(green, 0x3a6ef0, 0.6)], size: [1, 1.15, 0.8], horn: [white, mix(green, 0x6a9cf4, 0.45), mix(green, 0x6a9cf4, 0.75)], hornR: 1.5 },
+    // ハナビモウミウシ：透きとおった突起の中ほどに黒い筋と黄色い斑が入り（突起ごとに表と裏を入れ替える）、先は水色。触角は太く長く、水色の点におおわれる
+    hanabimo: { long: true, leaf: (n) => [green, n % 2 ? [pink, green, horn, green] : [horn, green, pink, green], mix(green, 0x3a6ef0, 0.6)], size: [1, 1.15, 0.8], horn: [white, mix(green, 0x6a9cf4, 0.45), mix(green, 0x6a9cf4, 0.75)], hornR: 1.5 },
     // ミナミアオモウミウシ：黄色い短くふっくらした突起の表に青い斑。触角は黒く長い。頭の内側は青い
     minamiaomo: { long: true, line: pink, leaf: [green, pink, green], size: [0.72, 1.5, 1], horn: [green, horn, horn] },
   }[c.id] ?? { cheek: true };
   const [kLen, kWide, kPlump] = K.size ?? [1, 1, 0.7];
+  let n = 0;
   const out = [];
 
   // 体：頭がふくらみ、尾へ細くなる。底は平ら（6角の輪を5つ）
@@ -161,7 +162,7 @@ export function leafSlug(c) {
       const dir = r.clone().multiplyScalar(Math.cos(beta)).add(V(-Math.sin(beta), 0, 0));
       const face = r.clone().multiplyScalar(Math.sin(beta)).add(V(Math.cos(beta), 0, 0));
       const base = V(x, R(v) * 0.9 * (Math.cos(phi) + 0.3) * 0.85, Math.sin(phi) * R(v) * 0.85);
-      leaf(out, base, dir, face, len * kLen * (Math.abs(phi) > 0.7 ? 0.8 : 1), K.leaf ?? [green, light, pink], kPlump, kWide);
+      leaf(out, base, dir, face, len * kLen * (Math.abs(phi) > 0.7 ? 0.8 : 1), typeof K.leaf === 'function' ? K.leaf(n++) : K.leaf ?? [green, light, pink], kPlump, kWide);
     }
   });
 
