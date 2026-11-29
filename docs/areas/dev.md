@@ -11,6 +11,7 @@
 - `dev-offline`（5174）がほかのセッションで使われているときは `dev-offline-alt`（5176）で起動する。
 - 管理者ツール「モデル待ち」タブ：リストに無い種を和名だけで仮登録できる（入力のたびに、既存の種・追加予定種・仮登録との重複を知らせる。#115 でマージ済み）。SQL の変更は無い。情報の補完は `docs/species-add.md`（`npm run species:add`）。
 - 学名の形のチェック（`src/admin/intakeNames.js` の `validSci`）は、和名のある未記載種を番号つきの形（`Costasiella sp. 5` など）で通す。番号なしの sp. は総称として通さない。
+- 画質の設定（メニュー → 画質。標準／省エネ、端末ごとに覚える）と、描画（WebGL）が切られたときの復帰がある（`src/core/quality.js`・`src/core/contextGuard.js`・`src/ui/renderSettings.js`）。iPhone 実機は未確認。
 
 ## 次にやること
 - 獲得アイテム一覧の PR を確認してマージする。対象外にした通知（食堂での提供の売上、設定の知らせ、エラーや操作の結果のトースト）をどうするかは、ユーザーに確認する。

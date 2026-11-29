@@ -84,6 +84,10 @@
         <button id="btn-visitors" class="primary" aria-pressed="true">来館者：表示中</button>
         <button id="btn-tutorial">チュートリアル</button>
       </div>
+      <div class="menu-row">
+        <span>画質</span>
+        <button id="btn-quality" class="primary" aria-pressed="false">標準</button>
+      </div>
     </div>
 
     <!-- 選択オブジェ上のギズモ -->
@@ -127,6 +131,12 @@
     <div id="save-conflict" role="alertdialog" hidden>
       <p>別の端末でデータが更新されました。自動保存を止めています。</p>
       <div><button id="btn-conflict-load" class="primary">最新を読み込む</button><button id="btn-conflict-keep">この端末で上書き</button></div>
+    </div>
+
+    <!-- 描画（WebGL）が切られ、読み込み直しても戻らなかったとき -->
+    <div id="gl-lost" role="alertdialog" hidden>
+      <p>画面の描画を再開できませんでした。ほかのアプリを閉じてから、読み込み直してください。</p>
+      <div><button id="btn-gl-reload" class="primary">読み込み直す</button></div>
     </div>
 
     <div id="view-rail" aria-label="表示の切り替え"></div>
