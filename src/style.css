@@ -654,6 +654,22 @@ body.sheet-full #view-rail, body.sheet-full #side-actions, body.sheet-full #goal
 /* ---- 小さな通知バッジ（数は出さず点だけ。数は読み上げ用に残す） ---- */
 .sa-badge, #clean-badge { top: 3px; right: 3px; min-width: 0; width: 10px; height: 10px; padding: 0; border-width: 1.5px; border-radius: 50%; font-size: 0; line-height: 0; }
 .zk-up { position: absolute; right: 4px; bottom: 22px; width: 9px; height: 9px; border: 1.5px solid #fff; border-radius: 50%; background: #ef3b3b; }
+/* 図鑑のジャンルのタブ（代表の生き物の絵） */
+.zk-genres { flex: none; display: flex; gap: 6px; margin-bottom: 6px; padding: 2px 2px 4px; overflow-x: auto; scrollbar-width: none; }
+.zk-genres::-webkit-scrollbar { display: none; }
+.zk-genre { position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 46px; min-height: 0; padding: 3px; background: #fff; border: 2px solid var(--border); border-radius: 12px; }
+.zk-genre img { width: 100%; height: 100%; object-fit: contain; }
+.zk-genre.active { background: #e3f3ff; border-color: #2f8fd0; }
+.zk-dot { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border: 1.5px solid #fff; border-radius: 50%; background: #ef3b3b; }
+.zk-head b { color: var(--text); }
+/* 一覧の外にあるバッジの方向（badgeHint.js）。影は使わない */
+.bh { position: absolute; left: 50%; z-index: 2; display: flex; align-items: center; gap: 2px; height: 34px; min-height: 0; margin-left: -26px; padding: 0 10px 0 8px; color: #fff; background: #ef3b3b; border: 2px solid #fff; border-radius: 17px; font: inherit; cursor: pointer; animation: bh-bob 1.2s ease-in-out infinite; }
+.bh[hidden] { display: none; }
+.bh b { display: grid; place-items: center; width: 18px; font-size: 18px; line-height: 1; }
+.bh i { font-size: 10px; font-style: normal; }
+@keyframes bh-bob { 50% { transform: translateY(var(--bob, 3px)); } }
+.bh-up { --bob: -3px; }
+@media (prefers-reduced-motion: reduce) { .bh { animation: none; } }
 
 /* 長押しで連続タップするボタン（holdRepeat.js） */
 button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
@@ -773,8 +789,6 @@ body.editing #hud .hud-stat.money, body[data-mode=tank] #hud .hud-stat.money { g
 .bd-job { color: #e0a000; }
 /* 卵ガチャ */
 .gc-egg { display: inline-block; flex: none; width: 22px; height: 28px; vertical-align: middle; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; background: var(--egg); border: 3px solid var(--ring); }
-.gc-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
-.gc-got { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; }
 .gc-machine .st-head b { display: inline-flex; align-items: center; gap: 6px; }
 .gc-odds { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
 .gc-odds th { text-align: left; padding: 4px 2px 2px; border-bottom: 1px solid var(--border, #d5dfe8); }
@@ -791,7 +805,11 @@ body.editing #hud .hud-stat.money, body[data-mode=tank] #hud .hud-stat.money { g
 .br-road li { opacity: .7; }
 .br-road li.ok { opacity: 1; color: #2a7a3a; }
 .br-hours { display: block; margin-top: 4px; }
-.dc-got { margin: 6px 0 0; padding-left: 0; list-style: none; font-size: 12px; }
+/* オス・メスの記号（breedData.js の sexLabel）。絵文字にせず、行の高さに収める */
+.sex { white-space: nowrap; }
+.sex i { display: inline-block; margin-right: 1px; font-family: "Hiragino Sans", "Yu Gothic UI", Meiryo, "Segoe UI Symbol", sans-serif; font-style: normal; font-weight: 700; line-height: 1; vertical-align: -0.05em; }
+.sex-m { color: #2f7fd0; }
+.sex-f { color: #d8507a; }
 .seg.wrap { flex-wrap: wrap; }
 .card.dia-locked img { opacity: .55; }
 /* 環境保護区の地図 */

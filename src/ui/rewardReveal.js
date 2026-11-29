@@ -1,8 +1,6 @@
 import './reward.css';
 import { blockHtml, detailHtml, keyOf, targetOf } from './rewardBlocks.js';
 
-export { creatureGains } from './rewardBlocks.js';
-
 /**
  * 獲得アイテム一覧。受け取った物・ガチャで出た物を、画面中央にブロックで並べる。
  *   gain([{ kind: 'coin', n: 5000 }, …])   書き方は rewardBlocks.js
@@ -75,8 +73,10 @@ function flush() {
 
 function render() {
   const { el, list, pick } = open;
-  el.querySelector('.rw-grid').innerHTML = list.map((e, i) => blockHtml(e, i, previews)).join('');
-  el.querySelector('.rw-grid').classList.toggle('many', list.length > 12);
+  const grid = el.querySelector('.rw-grid');
+  grid.innerHTML = list.map((e, i) => blockHtml(e, i, previews)).join('');
+  grid.classList.toggle('many', list.length > 12);
+  grid.style.setProperty('--n', Math.min(list.length, 5));
   showDetail(pick);
 }
 

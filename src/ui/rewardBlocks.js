@@ -26,13 +26,17 @@ const ITEM_ICON = {
   nurse: () => svg('<circle cx="12" cy="12" r="10.5" fill="#ff8fa8"/><path d="M12 18s-5.500-3.400-5.500-7.400a3.100 3.100 0 0 1 5.500-1.900 3.100 3.100 0 0 1 5.500 1.900c0 4-5.500 7.400-5.500 7.400z" fill="#fff"/>'),
   event: () => svg('<rect x="2.500" y="5" width="19" height="14" rx="3" fill="#8f6be8"/><path d="M12 7.600l1.400 2.900 3.100.4-2.300 2.200.6 3.100-2.800-1.500-2.800 1.500.6-3.100-2.300-2.200 3.100-.4z" fill="#ffe27a"/>'),
 };
+/** 内装ガチャのデザイン（水槽台・説明プレート・天井照明）：その物の形を、デザインの色で塗る */
+const SKIN_ICON = {
+  stand: (c) => svg(`<rect x="4" y="3.500" width="16" height="7" rx="1" fill="#bfe6f5" stroke="#6aa9c6" stroke-width=".8"/><rect x="3" y="11" width="18" height="2.500" rx=".8" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><path d="M4.500 13.500h3v7h-3zM16.500 13.500h3v7h-3z" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>`),
+  plate: (c) => svg(`<rect x="3" y="6" width="18" height="12" rx="1.800" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/><path d="M6 10h8M6 13h12M6 15.500h9" stroke="rgba(120,120,120,.75)" stroke-width="1.100" stroke-linecap="round"/>`),
+  light: (c) => svg(`<path d="M12 2v6" stroke="#6b7680" stroke-width="1.200"/><path d="M5 15a7 7 0 0 1 14 0z" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/><path d="M8 17.500h8l-1.500 3h-5z" fill="#fff4b0"/>`),
+};
+const skinKind = (key) => (key?.startsWith('skin:') ? key.split(':')[1] : null);
 const BADGE = svg('<path d="M8 2.500h8l-2.500 7h-3z" fill="#e05656"/><circle cx="12" cy="14.500" r="6.500" fill="#f5b921"/><circle cx="12" cy="14.500" r="3.800" fill="#ffe27a"/>');
 const BOX = svg('<path d="M3 8l9-5 9 5v8l-9 5-9-5z" fill="#c9a06a"/><path d="M3 8l9 5 9-5-9-5z" fill="#e3c08c"/><path d="M12 13v8l9-5V8z" fill="#a9824f"/>');
 /** 加速・保育管理は時間だけを小さく添える（アイコンが同じなので） */
 const itemCap = (it) => (it.kind === 'boost' || it.kind === 'nurse' ? it.name.replace(/^(加速 |保育管理 )/, '') : '');
-
-/** 生き物の id の並び → entry の並び（同じ種は一覧の側で数を足す。削除した魚種は出さない） */
-export const creatureGains = (ids, gone = false) => ids.filter((id) => getCreature(id)).map((id) => ({ kind: 'creature', id, gone }));
 
 /** 同じ物をまとめるためのキー */
 export function keyOf(e) {
@@ -56,7 +60,8 @@ function picture(e, previews) {
   if (e.kind === 'decor') {
     const url = e.key?.startsWith('obj:') ? previews.get(e.key.slice(4)) : null;
     if (url) return `<img class="rw-img" src="${url}" alt="">`;
-    return e.chip ? `<i class="rw-chip" style="background:${e.chip}"></i>` : BOX;
+    const skin = SKIN_ICON[skinKind(e.key)];
+    return skin ? skin(e.chip ?? '#ccc') : BOX;
   }
   return BOX;
 }
@@ -67,13 +72,24 @@ function rarityOf(e) {
   return e.rarity ?? 0;
 }
 
+/**
+ * 画面の中に置く結果のブロック（ガチャの結果など）。左詰めで並べ、タップで下に詳細。
+ * act：タップを受ける data-act（data-id はブロックの番号）。pick：詳細を出しているブロック
+ */
+export function resultGrid(entries, previews, { act, pick = -1, pop = false } = {}) {
+  const blocks = entries.map((e, i) => blockHtml(e, i, previews, act).replace('class="rw-block', `class="rw-block${i === pick ? ' on' : ''}`)).join('');
+  const detail = entries[pick] ? `<div class="rw-detail rw-inline">${detailHtml(entries[pick])}</div>` : '';
+  return `<div class="rw-grid rw-inline${pop ? ' rw-pop' : ''}">${blocks}</div>${detail}`;
+}
+
 /** ブロック1つ：絵と、右下の ×数（コイン・ダイヤは常に、ほかは2個以上のとき） */
-export function blockHtml(e, i, previews) {
+export function blockHtml(e, i, previews, act = '') {
   const many = e.kind === 'coin' || e.kind === 'dia' || e.n > 1;
   const it = e.kind === 'item' ? getItem(e.id) : null;
   const cap = it ? itemCap(it) : '';
   const tag = e.gone ? '放流' : e.isNew ? 'NEW' : '';
-  return `<button type="button" class="rw-block rw-${e.kind} r${rarityOf(e)}${e.gone ? ' gone' : ''}" data-i="${i}" style="--i:${Math.min(i, 14)}" aria-label="${esc(nameOf(e))}${many ? ` ×${num(e.n)}` : ''}">
+  const tap = act ? ` data-act="${act}" data-id="${i}"` : '';
+  return `<button type="button" class="rw-block rw-${e.kind} r${rarityOf(e)}${e.gone ? ' gone' : ''}" data-i="${i}"${tap} style="--i:${Math.min(i, 14)}" aria-label="${esc(nameOf(e))}${many ? ` ×${num(e.n)}` : ''}">
     <span class="rw-pic">${picture(e, previews)}</span>${cap ? `<i class="rw-cap">${esc(cap)}</i>` : ''}${tag ? `<i class="rw-tag">${tag}</i>` : ''}${many ? `<b class="rw-n">×${shortNum(e.n)}</b>` : ''}</button>`;
 }
 
@@ -95,6 +111,7 @@ export function detailHtml(e) {
   else if (e.kind === 'creature') sub = `レア度 ${RARITY_NAME[r]}${e.gone ? ' ・ 保持枠がいっぱいのため放流' : ''}`;
   else if (e.kind === 'egg') sub = `レア度 ${RARITY_NAME[r]} ・ 中身はかえるまでのお楽しみ`;
   else if (e.kind === 'item') sub = getItem(e.id)?.text ?? '';
-  else if (e.kind === 'decor') sub = `レア度 ${RARITY_NAME[r] ?? ''} ・ 内装ガチャ`;
+  else if (e.kind === 'decor') sub = `レア度 ${RARITY_NAME[r] ?? ''}`;
+  else if (e.kind === 'coin') sub = (e.notes ?? []).join(' ・ ');
   return `<b>${esc(nameOf(e))} <span>×${num(e.n)}</span></b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
 }

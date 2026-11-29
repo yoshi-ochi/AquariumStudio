@@ -119,9 +119,10 @@ export function hasPair(id, n) {
   return m >= 1 && f >= 1;
 }
 
+/** HTML 用。♂♀は文字の形（︎）で出し、記号と数を1かたまりにする（iPhone で絵文字になって切れないように） */
 export function sexLabel(id, n) {
   const sc = sexChangeOf(id);
   if (sc) return `性転換する種（${sc === 'protandry' ? 'オス→メス' : 'メス→オス'}）・${n}匹`;
   const { m, f } = sexCount(id, n);
-  return `♂${m} ♀${f}`;
+  return `<span class="sex"><i class="sex-m">♂︎</i>${m}</span> <span class="sex"><i class="sex-f">♀︎</i>${f}</span>`;
 }
