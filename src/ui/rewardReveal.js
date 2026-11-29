@@ -1,6 +1,8 @@
 import './reward.css';
 import { blockHtml, detailHtml, keyOf, targetOf } from './rewardBlocks.js';
 
+export { creatureGains } from './rewardBlocks.js';
+
 /**
  * 獲得アイテム一覧。受け取った物・ガチャで出た物を、画面中央にブロックで並べる。
  *   gain([{ kind: 'coin', n: 5000 }, …])   書き方は rewardBlocks.js
@@ -38,6 +40,7 @@ function merge(list, entries) {
 
 /** 受け取った物を一覧に出す */
 export function gain(entries) {
+  if (open && !open.el.isConnected) open = null; // ほかの処理で外された一覧は閉じたものとする
   if (open) {
     merge(open.list, entries);
     return render();
@@ -49,9 +52,9 @@ export function gain(entries) {
 
 function flush() {
   if (!pending.length || open) return;
-  // 起動画面・起動時の案内・採取の様子の再生（成果の文字を自分で出す）が終わるまで待つ
+  // 起動画面・起動時の案内・採取の様子の再生・ガチャの開封の演出が終わるまで待つ
   const splash = document.getElementById('splash');
-  const busy = (splash && !splash.hidden && getComputedStyle(splash).display !== 'none') || document.querySelector('#fishing-scene:not([hidden]), #new-species, #layout-picker:not([hidden])');
+  const busy = (splash && !splash.hidden && getComputedStyle(splash).display !== 'none') || document.querySelector('#fishing-scene:not([hidden]), #new-species, #layout-picker:not([hidden]), #gacha-motion');
   if (busy) {
     timer = setTimeout(flush, 400);
     return;

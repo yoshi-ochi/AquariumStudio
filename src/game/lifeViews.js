@@ -123,17 +123,19 @@ export class ZukanView {
     const all = mode === 'star' ? this.starGroups : mode === 'grow' ? this.growGroups : this.groups;
     // 選んだジャンルの種だけにする（地域の達成は、その地域の全ジャンルがそろったかで決める）
     const list = all.map((g) => ({ ...g, all: g.ids, ids: g.ids.filter(inGenre) })).filter((g) => g.ids.length || mode === 'grow');
-    let opened = false; // 同じ魚種が複数の地域にあっても、カードは最初の1か所だけ
+    // 詳細のカードは、タップした地域の所に1つだけ出す（その地域が今の一覧に無ければ最初の1か所）
+    const home = list.some((g) => g.id === this.pickGroup && g.ids.includes(this.pick)) ? this.pickGroup : null;
+    let opened = false;
     const sections = list.map((g) => {
       const got = g.ids.filter(seen).length;
       const done = mode === 'area' && g.all.every(seen);
       const claimed = this.state.zukan.includes(g.id);
-      const at = opened ? -1 : g.ids.indexOf(this.pick);
+      const at = opened || (home && g.id !== home) ? -1 : g.ids.indexOf(this.pick);
       if (at >= 0) opened = true;
       const rowEnd = at >= 0 ? Math.min(g.ids.length - 1, Math.floor(at / 4) * 4 + 3) : -1;
       const cells = g.ids.map((id, i) => {
         const cell = seen(id)
-          ? `<button class="zk-cell ${this.pick === id ? 'sel' : ''}" data-act="zk-pick" data-id="${id}">${creatureThumb(this.previews, id, `<i class="oct-badge">${octagrams(ex.pieces(id), { mini: true })}</i>`)}${ex.canLevelUp(id, shownCount(this.manager, id)) ? '<i class="zk-up" aria-label="成長できます"></i>' : ''}<small>${getCreature(id).name}</small></button>`
+          ? `<button class="zk-cell ${this.pick === id && (!home || g.id === home) ? 'sel' : ''}" data-act="zk-pick" data-id="${g.id}|${id}">${creatureThumb(this.previews, id, `<i class="oct-badge">${octagrams(ex.pieces(id), { mini: true })}</i>`)}${ex.canLevelUp(id, shownCount(this.manager, id)) ? '<i class="zk-up" aria-label="成長できます"></i>' : ''}<small>${getCreature(id).name}</small></button>`
           : '<div class="zk-cell unknown"><span>？</span><small>未発見</small></div>';
         return i === rowEnd ? cell + this._pop(this.pick, at % 4) : cell;
       }).join('');
@@ -156,7 +158,10 @@ export class ZukanView {
 
   act(act, id) {
     if (act === 'zk-pick') {
-      this.pick = this.pick === id ? null : id;
+      const [group, cid] = id.includes('|') ? id.split('|') : [null, id];
+      const same = this.pick === cid && this.pickGroup === group;
+      this.pick = same ? null : cid;
+      this.pickGroup = group;
       this.qty = 1;
     } else if (act === 'zk-mode') this.mode = ['star', 'grow'].includes(id) ? id : 'area';
     else if (act === 'zk-genre') {

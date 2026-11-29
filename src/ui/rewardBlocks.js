@@ -72,24 +72,16 @@ function rarityOf(e) {
   return e.rarity ?? 0;
 }
 
-/**
- * 画面の中に置く結果のブロック（ガチャの結果など）。左詰めで並べ、タップで下に詳細。
- * act：タップを受ける data-act（data-id はブロックの番号）。pick：詳細を出しているブロック
- */
-export function resultGrid(entries, previews, { act, pick = -1, pop = false } = {}) {
-  const blocks = entries.map((e, i) => blockHtml(e, i, previews, act).replace('class="rw-block', `class="rw-block${i === pick ? ' on' : ''}`)).join('');
-  const detail = entries[pick] ? `<div class="rw-detail rw-inline">${detailHtml(entries[pick])}</div>` : '';
-  return `<div class="rw-grid rw-inline${pop ? ' rw-pop' : ''}">${blocks}</div>${detail}`;
-}
+/** 生き物の id の並び → entry の並び（同じ種は一覧の側で数を足す。削除した魚種は出さない） */
+export const creatureGains = (ids, gone = false) => ids.filter((id) => getCreature(id)).map((id) => ({ kind: 'creature', id, gone }));
 
 /** ブロック1つ：絵と、右下の ×数（コイン・ダイヤは常に、ほかは2個以上のとき） */
-export function blockHtml(e, i, previews, act = '') {
+export function blockHtml(e, i, previews) {
   const many = e.kind === 'coin' || e.kind === 'dia' || e.n > 1;
   const it = e.kind === 'item' ? getItem(e.id) : null;
   const cap = it ? itemCap(it) : '';
   const tag = e.gone ? '放流' : e.isNew ? 'NEW' : '';
-  const tap = act ? ` data-act="${act}" data-id="${i}"` : '';
-  return `<button type="button" class="rw-block rw-${e.kind} r${rarityOf(e)}${e.gone ? ' gone' : ''}" data-i="${i}"${tap} style="--i:${Math.min(i, 14)}" aria-label="${esc(nameOf(e))}${many ? ` ×${num(e.n)}` : ''}">
+  return `<button type="button" class="rw-block rw-${e.kind} r${rarityOf(e)}${e.gone ? ' gone' : ''}" data-i="${i}" style="--i:${Math.min(i, 14)}" aria-label="${esc(nameOf(e))}${many ? ` ×${num(e.n)}` : ''}">
     <span class="rw-pic">${picture(e, previews)}</span>${cap ? `<i class="rw-cap">${esc(cap)}</i>` : ''}${tag ? `<i class="rw-tag">${tag}</i>` : ''}${many ? `<b class="rw-n">×${shortNum(e.n)}</b>` : ''}</button>`;
 }
 
