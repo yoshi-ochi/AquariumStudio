@@ -7,34 +7,36 @@ import { mixHex } from './creatureSlugMantleChromo.js';
  */
 export const GONIO = {
   // フジナミウミウシ（Goniobranchus fidelis）：クリーム色の背を、幅広い赤橙色の帯がふち取る。帯の内側の境は大きな波形で、
-  // 白い所が丸い舌のように帯へ垂れ、そのあいだへ橙色がとがって上がる（片側に4〜5つ）。境に赤紫の細い線。触角とえらは青みのある黒灰色で、触角は前へ長く倒れる
+  // 白い所が丸い舌のように帯へ垂れ、そのあいだへ橙色が山になって上がる（片側に4〜5つ。うち2つは背の中央近くまで深く入る）。境に赤紫の細い線。触角とえらは青みのある黒灰色で、触角は前へ長く倒れる
   fujinami: {
-    x1: -0.4, hw: 0.14, out: [[0, 1], [0.5, 1.04], [1, 0.9]], cap: [0.2, 0.22], H: [[0, 0.15], [0.4, 0.2], [0.75, 0.22], [1, 0.17]], E: 0.045, dome: [2.2, 0.95], wave: [3, 0.04, 0.01], th: 0.01, n: 27,
-    rim: [[0.027, 0xf0581a], [0.0045, 0x8a1a40]], lanes: [0.45], under: 0xf2f0f0,
-    rimScale: (t, s) => 1 + 1.5 * Math.pow(Math.max(0, Math.sin(Math.PI * 2 * (4.4 * t + (s > 0 ? 0.08 : 0.42)))), 1.5) * Math.min(1, t / 0.1, (1 - t) / 0.1),
+    x1: -0.4, hw: 0.14, out: [[0, 1], [0.5, 1.04], [1, 0.9]], cap: [0.2, 0.22], H: [[0, 0.15], [0.4, 0.2], [0.75, 0.22], [1, 0.17]], E: 0.045, dome: [2.2, 0.95], wave: [3, 0.04, 0.01], th: 0.01, n: 35,
+    rim: [[0.02, 0xf0581a], [0.004, 0x8a1a40]], lanes: [0.45], under: 0xf2f0f0,
+    // 橙色の帯の内側の波：写真（main）の見える側は、白い舌が5つ・橙色の山が4つ。反対側は山が5つで、そのうち2つが背の中央近くまで深く入りこむ
+    rimScale: (t, s) => 1 + (s > 0 ? [[0.27, 0.065, 1.6], [0.46, 0.065, 1.8], [0.62, 0.06, 1.6], [0.76, 0.055, 1.5]] : [[0.19, 0.055, 1.3], [0.36, 0.085, 4.7], [0.58, 0.085, 4.3], [0.74, 0.05, 1.4], [0.86, 0.045, 1.2]]).reduce((m, [c, w, a]) => Math.max(m, Math.abs(t - c) < w ? a * Math.cos(((t - c) / w) * Math.PI * 0.5) ** 0.8 : 0), 0),
     paint: (q) => (q.rim === 0 ? mixHex(0xf46a1e, 0xea4c14, q.r) : q.rim === 1 ? 0x8a1a40 : q.lane ? mixHex(0xfaf8ec, 0xf6f2dc, q.r) : mixHex(0xf4f0c8, 0xf0eab8, q.r)),
     bw: 0.095, foot: 1.12,
     body: (q) => (q.k === 0 ? 0xf0eeee : mixHex(0xf6f4f2, 0xeceaec, q.r)),
     horn: { t: 0.14, v: 0.36, len: 0.2, cols: [0xb8c0cc, 0x2c3444, 0x3c4658, 0x242a38], fx: 0.75, out: 0.25, fat: 1.1 },
     gill: { t: 0.8, n: 5, r: 0.022, len: 0.14, back: 0.7, open: 1.6, splay: 0.3, fat: 1.7, fine: true, cols: [0x4a5460, 0x6a7480, 0x2c3444] },
   },
-  // キカモヨウウミウシ（Goniobranchus geometricus）：黒紫の地に、白く盛り上がった丸いいぼがすき間なく並び、黒い所は網目に残る。ふちは白く幅広い。
+  // キカモヨウウミウシ（Goniobranchus geometricus）：黒紫の地に、薄紫の盛り上がった丸いいぼが大小たくさん、すき間なく並び、黒い所は網目に残る。ふちは白く幅広い。
   // 触角は白い柄に黄緑色のこん棒、えらは白く先が黄緑色
   kikamoyo: {
     x1: -0.42, hw: 0.13, out: [[0, 1], [0.5, 1.03], [1, 0.9]], cap: [0.2, 0.22], H: [[0, 0.11], [0.5, 0.14], [0.8, 0.15], [1, 0.12]], E: 0.04, dome: [2.4, 1.1], wave: [3, 0.05, 0.01], th: 0.01,
     rim: [[0.017, 0xf6f2fa], [0.007, 0xcdbfdc]], lanes: [0.5], under: 0xf2eef6,
     paint: (q) => (q.rim === 0 ? mixHex(0xf8f4fb, 0xeee8f4, q.r) : q.rim === 1 ? mixHex(0xcdbfdc, 0x9a86ac, q.r) : mixHex(0x2a1430, 0x44203a, q.r)),
     draw: ({ blob, rnd }) => {
-      const wart = (t, v, r, j) => blob(t, v, r, mixHex(0xddd0e6, 0xcfc0dc, rnd(j, 4)), { sides: 8, jag: 0.12, seed: j, rot: rnd(j, 9) * 3, sx: 0.9 + 0.3 * rnd(j, 5), raise: r * 0.45, cap: 0.62, top: 0xfbf9fd, lift: 0.002 });
-      let j = 0;
-      for (let i = 0; i < 9; i++) {
-        const t = 0.11 + 0.097 * i;
-        for (const v of i % 2 ? [-0.3, 0.26] : [-0.5, -0.02, 0.48]) wart(t + 0.05 * (rnd(j, 1) - 0.5), v + 0.16 * (rnd(j, 2) - 0.5), 0.036 + 0.014 * rnd(j, 3), j++);
+      // 薄紫のいぼ：中くらいの丸いいぼをすき間なく並べ、そのあいだを小さないぼで埋める（黒い地は細い網目に残る）
+      for (let j = 0; j < 30; j++) {
+        const k = Math.sqrt((j + 0.5) / 30) * 0.8;
+        const a = j * 2.39996 + 0.4;
+        const r = 0.027 + 0.012 * rnd(j, 3);
+        blob(0.5 + 0.44 * k * Math.cos(a), 0.92 * k * Math.sin(a), r, mixHex(0xcfbfe2, 0xbfaed6, rnd(j, 4)), { sides: 6, jag: 0.14, seed: j, rot: rnd(j, 9) * 3, raise: r * 0.45, cap: 0.6, top: mixHex(0xf2ebf8, 0xe6daf0, rnd(j, 6)), lift: 0.002 });
       }
-      // すき間の小さないぼ
-      for (let i = 0; i < 16; i++) {
-        const t = 0.1 + 0.052 * i;
-        blob(t, (i % 2 ? 1 : -1) * (0.66 - 0.5 * (i % 4 > 1)) + 0.06 * (rnd(i, 7) - 0.5), 0.011 + 0.004 * rnd(i, 8), 0xf2ecf6, { sides: 5, seed: i + 60, raise: 0.006, lift: 0.002 });
+      for (let j = 0; j < 52; j++) {
+        const k = Math.sqrt((j + 0.5) / 52) * 0.88;
+        const a = j * 2.39996 + 2.1;
+        blob(0.5 + 0.45 * k * Math.cos(a), 0.94 * k * Math.sin(a), 0.01 + 0.006 * rnd(j, 7), mixHex(0xe4d8f0, 0xd2c2e4, rnd(j, 8)), { sides: 4, rot: rnd(j, 5) * 3, seed: j + 60, raise: 0.006, lift: 0.0022 });
       }
     },
     bw: 0.09, foot: 1.12,
