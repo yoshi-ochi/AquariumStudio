@@ -3,9 +3,10 @@ import { MAX_ORDERS, outsourceCost, outsourceSeconds } from '../management/inven
 import { icon } from './icons.js';
 import { coin as yen } from './currency.js';
 import { fmtLeft } from '../management/buildTimes.js';
+import { updateBadgeHint } from './badgeHint.js';
 
 const time = (s) => (s >= 60 ? `${Math.floor(s / 60)}分${s % 60 ? `${s % 60}秒` : ''}` : `${s}秒`);
-const TAB_ACT = /^(tab|[a-z]+-tab|zk-mode)$/;
+const TAB_ACT = /^(tab|[a-z]+-tab|zk-mode|zk-genre)$/;
 const TABS = [['stock', '所持品'], ['creatures', '生物'], ['supplier', '取引先'], ['outsource', '外注']];
 
 /** 今後追加する機能の案内 */
@@ -91,6 +92,7 @@ export class GameSheet {
     this._render();
     const list = this.el.querySelector('.gs-list');
     if (list) list.scrollTop = scroll;
+    updateBadgeHint(this.el); // 一覧の外にあるバッジの方向に「！」
   }
 
   _render() {

@@ -1382,7 +1382,7 @@ async function boot() {
       staff: { title: 'スタッフ', live: true, view: new StaffView({ ops }) },
       shop: { title: '店舗運営', live: true, view: new ShopView({ ops, economy, inventory, onPlace: (id) => { gameSheet.close(); mapPage.close(); if (mode !== 'hall-edit') enterHallEdit(); hall.startPlacement(id); } }) },
       ...life.panels,
-      gacha: { title: '卵ガチャ', live: true, view: new GachaView({ gacha, decor, wallet, items, purchases, toast, onChange: () => gameSheet.view === 'gacha' && gameSheet.render() }) },
+      gacha: { title: '卵ガチャ', live: true, view: new GachaView({ gacha, decor, wallet, items, purchases, previews, toast, onChange: () => gameSheet.view === 'gacha' && gameSheet.render() }) },
       store: { title: 'ショップ', live: true, view: new StoreView({ wallet, items, daily, purchases, builder, toast, onChange: () => gameSheet.view && gameSheet.render() }) },
       mail: { title: 'メール', live: true, view: mailView },
       pool: { title: 'イルカプール', view: new PoolView({ pool, expeditions, previews, toast }) },

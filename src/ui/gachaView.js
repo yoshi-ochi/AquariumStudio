@@ -4,7 +4,19 @@ import { fmtLeft } from '../management/buildTimes.js';
 import { pickBoost } from './boostPicker.js';
 import { dia, diaBtn } from './currency.js';
 import { decorOdds } from '../decor/decor.js';
-import { gain } from './rewardReveal.js';
+import { resultGrid, keyOf } from './rewardBlocks.js';
+import { playGacha } from './gachaMotion.js';
+
+/** 同じ物をまとめて数を足す（並び順は最初に出た順） */
+const merge = (entries) => {
+  const out = [];
+  for (const e of entries) {
+    const hit = out.find((x) => keyOf(x) === keyOf(e));
+    if (hit) hit.n += 1;
+    else out.push({ ...e, n: 1 });
+  }
+  return out;
+};
 
 const RARITY_COLOR = { 1: '#5cb85c', 2: '#3a8ad8', 3: '#9a5ad0', 4: '#d8a400' };
 const egg = (cat, rarity) => `<i class="gc-egg" style="--egg:${CATS[cat].egg};--ring:${RARITY_COLOR[rarity] ?? '#9aa'}"></i>`;
@@ -15,21 +27,37 @@ const pct = (n) => `${n >= 1 ? n.toFixed(1) : n.toFixed(2)}%`;
  * 卵のレア度は引いたときに分かり、中身（種）はかえるまで分からない。
  */
 export class GachaView {
-  constructor({ gacha, decor, wallet, items, purchases, toast, onChange }) {
-    Object.assign(this, { gacha, decor, wallet, items, purchases, toast, onChange });
-    this.decorLast = null; // 直前に内装ガチャで出た物
+  constructor({ gacha, decor, wallet, items, purchases, previews, toast, onChange }) {
+    Object.assign(this, { gacha, decor, wallet, items, purchases, previews, toast, onChange });
     this.odds = null; // 確率を開いている区分
-    this.last = null; // 直前に引いた卵
+    this.result = null; // 直前の結果 { where: 'egg' | 'decor', entries }（演出のあとにブロックで出す）
+    this.pick = -1; // 詳細を出している結果のブロック
     this.busy = false;
+  }
+
+  /** 結果のブロック（演出のあと、引いた所のすぐ下に出す） */
+  _result(where) {
+    if (this.result?.where !== where) return '';
+    const pop = this.result.fresh;
+    this.result.fresh = false; // 弾ませるのは出た直後の1回だけ
+    return `<div class="st-sum gc-result">${resultGrid(this.result.entries, this.previews, { act: 'gc-res', pick: this.pick, pop })}</div>`;
+  }
+
+  /** 演出を見せてから結果をブロックで出し、そこまでスクロールする */
+  async _show(motion, where, entries) {
+    this.result = null;
+    this.onChange?.();
+    await playGacha(motion);
+    this.result = { where, entries, fresh: true };
+    this.pick = -1;
+    this.onChange?.();
+    document.querySelector('.gc-result')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   html() {
     const now = Date.now();
     const machines = machinesAt(now).map(({ cat, until }) => this._machine(cat, until, now)).join('');
-    const last = this.last?.length
-      ? `<div class="st-sum"><b>引いた卵</b><div class="gc-row">${this.last.map((e) => `<span class="gc-got">${egg(e.cat, e.rarity)}<small>${RARITY_NAME[e.rarity]}</small></span>`).join('')}</div><small>卵の中身はかえるまでのお楽しみ。下の「ふ化中の卵」から加速できます。</small></div>`
-      : '';
-    return `<p class="gs-empty">卵ガチャでしか手に入らない生き物がいます。2台のうち1台が3日ごとに入れ替わります。</p>${machines}${last}${this._eggs(now)}${this.decor ? this._decor() : ''}`;
+    return `<p class="gs-empty">卵ガチャでしか手に入らない生き物がいます。2台のうち1台が3日ごとに入れ替わります。</p>${machines}${this._result('egg')}${this._eggs(now)}${this.decor ? this._decor() : ''}`;
   }
 
   _machine(cat, until, now) {
@@ -70,10 +98,9 @@ export class GachaView {
     const w = this.wallet;
     const btn = (count, price) => `<button ${diaBtn(w, price, 'dc-pull', count, { busy: this.busy })}>${count === 10 ? '10連' : '1回'} ${dia(price)}</button>`;
     const odds = this.odds === 'decor' ? `<table class="gc-odds">${decorOdds().map((t) => `<tr><th colspan="2">${RARITY_NAME[t.rarity]} ${pct(t.rate)}</th></tr>${t.items.map((s) => `<tr><td>${s.name}</td><td>${pct(s.rate)}</td></tr>`).join('')}`).join('')}</table>` : '';
-    const got = this.decorLast?.length ? `<ul class="dc-got">${this.decorLast.map((p) => `<li><b style="color:${RARITY_COLOR[p.rarity]}">${RARITY_NAME[p.rarity]}</b> ${p.name}${p.dup ? `（持っているので ${p.coins.toLocaleString('ja-JP')}コインに）` : ' NEW'}</li>`).join('')}</ul>` : '';
     return `<h4 class="gs-sub">内装ガチャ（いつでも）</h4><div class="st-sum gc-machine"><small>水槽台・説明プレート・天井照明のデザインと、観葉植物・和風の館内オブジェが出ます。出た物は何個でも使えます（置くときはコイン）。持っている物が出たらコインに替わります。</small>
       <small>10連は${RARITY_NAME[3]}以上が1つ確定 ・ ${RARITY_NAME[4]}が出ずに${PITY}回で${RARITY_NAME[4]}が確定（あと${this.decor.pityLeft}回）</small>
-      <div class="gs-btns">${btn(1, PRICE.one)}${btn(10, PRICE.ten)}<button data-act="gc-odds" data-id="decor">${this.odds === 'decor' ? '確率を閉じる' : '出る確率'}</button></div>${odds}${got}</div>`;
+      <div class="gs-btns">${btn(1, PRICE.one)}${btn(10, PRICE.ten)}<button data-act="gc-odds" data-id="decor">${this.odds === 'decor' ? '確率を閉じる' : '出る確率'}</button></div>${odds}</div>${this._result('decor')}`;
   }
 
   async _decorPull(count) {
@@ -81,25 +108,31 @@ export class GachaView {
     const price = count === 10 ? PRICE.ten : PRICE.one;
     if (!this.wallet.canAfford(price)) return this.toast('ダイヤが足りません', { error: true });
     this.busy = true;
+    let got = null;
     try {
       const paidPart = Math.max(0, price - this.wallet.free);
       const { rand, serverPaid } = await this.purchases.gachaRandom('decor', count, paidPart);
       if (!this.wallet.spend(price, 'gacha:decor', { remote: !serverPaid })) throw new Error('ダイヤが足りません');
-      this.decorLast = this.decor.pull(count, rand);
-      // 新しい物はブロックで、持っている物はコインにまとめて見せる
-      const coins = this.decorLast.reduce((s, p) => s + (p.dup ? p.coins : 0), 0);
-      gain([...this.decorLast.filter((p) => !p.dup).map((p) => ({ kind: 'decor', key: p.key, name: p.name, rarity: p.rarity, chip: p.chip, isNew: true })), { kind: 'coin', n: coins }]);
+      got = this.decor.pull(count, rand);
     } catch (err) {
       this.toast(err.message, { error: true });
     } finally {
       this.busy = false;
       this.onChange?.();
     }
+    if (!got?.length) return;
+    // 新しい物はブロックで（レア度の高い順）、持っていた物はコインにまとめる
+    const fresh = got.filter((p) => !p.dup).sort((a, b) => b.rarity - a.rarity).map((p) => ({ kind: 'decor', key: p.key, name: p.name, rarity: p.rarity, chip: p.chip, isNew: true, n: 1 }));
+    const coins = got.reduce((s, p) => s + (p.dup ? p.coins : 0), 0);
+    const dups = got.filter((p) => p.dup).length;
+    const entries = [...fresh, ...(coins ? [{ kind: 'coin', n: coins, notes: [`持っていた${dups}個をコインに`] }] : [])];
+    this._show({ kind: 'decor', rarity: Math.max(...got.map((p) => p.rarity)), count }, 'decor', entries);
   }
 
   act(act, id) {
     if (act === 'dc-pull') return this._decorPull(+id), true;
-    if (act === 'gc-odds') this.odds = this.odds === id ? null : id;
+    if (act === 'gc-res') this.pick = this.pick === +id ? -1 : +id;
+    else if (act === 'gc-odds') this.odds = this.odds === id ? null : id;
     else if (act === 'gc-pull') {
       const [cat, n] = id.split(':');
       this._pull(cat, +n);
@@ -120,23 +153,29 @@ export class GachaView {
     const price = count === 10 ? PRICE.ten : PRICE.one;
     if (!this.wallet.canAfford(price)) return this.toast('ダイヤが足りません', { error: true });
     this.busy = true;
+    let eggs = null;
     try {
       const paidPart = Math.max(0, price - this.wallet.free);
       const { rand, serverPaid } = await this.purchases.gachaRandom(cat, count, paidPart);
       if (!this.wallet.spend(price, `gacha:${cat}`, { remote: !serverPaid })) throw new Error('ダイヤが足りません');
-      this.last = this.gacha.pull(cat, count, rand);
-      gain(this.last.map((e) => ({ kind: 'egg', cat: e.cat, rarity: e.rarity })).sort((a, b) => b.rarity - a.rarity));
+      eggs = this.gacha.pull(cat, count, rand);
     } catch (err) {
       this.toast(err.message, { error: true });
     } finally {
       this.busy = false;
       this.onChange?.();
     }
+    if (!eggs?.length) return;
+    const entries = merge(eggs.map((e) => ({ kind: 'egg', cat: e.cat, rarity: e.rarity })).sort((a, b) => b.rarity - a.rarity));
+    this._show({ kind: 'egg', color: CATS[cat].egg, rarity: Math.max(...eggs.map((e) => e.rarity)), count }, 'egg', entries);
   }
 
   _hatch(seqs) {
-    const got = seqs.map((s) => this.gacha.hatch(s)).filter(Boolean);
-    gain(got.filter((id) => getCreature(id)).map((id) => ({ kind: 'creature', id })));
-    this.last = null;
+    const eggs = seqs.map((s) => this.gacha.eggs.find((e) => e.seq === s)).filter(Boolean);
+    const got = seqs.map((s) => this.gacha.hatch(s)).filter((id) => getCreature(id));
+    if (!got.length) return;
+    const entries = merge(got.map((id) => ({ kind: 'creature', id })).sort((a, b) => getCreature(b.id).rarity - getCreature(a.id).rarity));
+    const cat = eggs[0]?.cat;
+    this._show({ kind: 'hatch', color: CATS[cat]?.egg, rarity: Math.max(...got.map((id) => getCreature(id).rarity)), count: got.length }, 'egg', entries);
   }
 }

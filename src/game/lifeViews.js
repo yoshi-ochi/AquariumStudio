@@ -13,6 +13,7 @@ import { coin as yen, dia } from '../ui/currency.js';
 import { gain } from '../ui/rewardReveal.js';
 import { EARN, cardFor } from '../management/walletData.js';
 import { roadmapHtml, stageHoursText } from '../breeding/breedView.js';
+import { zukanGenres, genreTabs, genreOf } from './zukanGenres.js';
 
 const span = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}時間${Math.floor((s % 3600) / 60)}分` : `${Math.max(1, Math.ceil(s / 60))}分`);
 
@@ -105,16 +106,27 @@ export class ZukanView {
   html() {
     const ex = this.expeditions;
     const seen = (id) => ex.seenCount(id) > 0;
-    const total = CREATURES.filter((c) => seen(c.id) && !c.retired && !c.gacha).length; // 発見数にガチャ限定種は数えない
+    const counted = (c) => !c.retired && !c.gacha; // 発見数にガチャ限定種は数えない
+    const total = CREATURES.filter((c) => seen(c.id) && counted(c)).length;
     if (this.pick && !seen(this.pick)) this.pick = null;
+    // ジャンルのタブ（成長できる種・受け取れる達成報酬があるジャンルに赤い点）
+    const genres = zukanGenres((c) => !c.retired || seen(c.id));
+    if (!genres.some((g) => g.key === this.genre)) this.genre = genres[0]?.key;
+    const canUp = (id) => seen(id) && ex.canLevelUp(id, shownCount(this.manager, id));
+    const claimable = this.groups.filter((g) => g.reward && !this.state.zukan.includes(g.id) && g.ids.every(seen));
+    const dots = new Set(genres.filter((g) => g.ids.some(canUp) || claimable.some((c) => c.ids.some((id) => genreOf(id) === g.key))).map((g) => g.key));
+    const genre = genres.find((g) => g.key === this.genre);
+    const inGenre = (id) => genreOf(id) === this.genre;
     const mode = this.mode;
     const tab = (id, label) => `<button data-act="zk-mode" data-id="${id}" class="${mode === id ? 'active' : ''}">${label}</button>`;
-    const tabs = `<div class="sp-seg zk-mode">${tab('area', '地域別')}${tab('star', 'レア度別')}${tab('grow', '育成')}</div>`;
-    const list = mode === 'star' ? this.starGroups : mode === 'grow' ? this.growGroups : this.groups;
+    const tabs = `${genreTabs(genres, this.genre, this.previews, dots)}<div class="sp-seg zk-mode">${tab('area', '地域別')}${tab('star', 'レア度別')}${tab('grow', '育成')}</div>`;
+    const all = mode === 'star' ? this.starGroups : mode === 'grow' ? this.growGroups : this.groups;
+    // 選んだジャンルの種だけにする（地域の達成は、その地域の全ジャンルがそろったかで決める）
+    const list = all.map((g) => ({ ...g, all: g.ids, ids: g.ids.filter(inGenre) })).filter((g) => g.ids.length || mode === 'grow');
     let opened = false; // 同じ魚種が複数の地域にあっても、カードは最初の1か所だけ
     const sections = list.map((g) => {
       const got = g.ids.filter(seen).length;
-      const done = mode === 'area' && got === g.ids.length;
+      const done = mode === 'area' && g.all.every(seen);
       const claimed = this.state.zukan.includes(g.id);
       const at = opened ? -1 : g.ids.indexOf(this.pick);
       if (at >= 0) opened = true;
@@ -131,7 +143,10 @@ export class ZukanView {
     });
     const hint = '<p class="gs-empty">魚種をタップすると、在庫の同じ魚種を使って育てられます。育つほど体が大きくなり、集客とランキングの点数が上がります。</p>';
     const reward = [...RARITY_LIST].reverse().map((r) => `${RARITY_NAME[r]} ${yen(DISCOVERY_REWARD[r])}`).join(' ・ ');
-    return `<p class="gs-empty">発見 ${total}/${CREATURES.filter((c) => !c.retired && !c.gacha).length}種 ・ 新種を発見すると報酬（${reward}）</p>${tabs}${mode === 'grow' ? hint : ''}${sections.join('')}`;
+    const gGot = genre ? genre.ids.filter((id) => seen(id) && counted(getCreature(id))).length : 0;
+    const gAll = genre ? genre.ids.filter((id) => counted(getCreature(id))).length : 0;
+    const head = `<p class="gs-empty zk-head"><b>${genre?.name ?? ''} ${gGot}/${gAll}種</b> ・ 全体 ${total}/${CREATURES.filter(counted).length}種 ・ 新種の報酬（${reward}）</p>`;
+    return `${tabs}${head}${mode === 'grow' ? hint : ''}${sections.join('')}`;
   }
 
   /** 数のスライダー（再描画しない） */
@@ -144,6 +159,10 @@ export class ZukanView {
       this.pick = this.pick === id ? null : id;
       this.qty = 1;
     } else if (act === 'zk-mode') this.mode = ['star', 'grow'].includes(id) ? id : 'area';
+    else if (act === 'zk-genre') {
+      this.genre = id;
+      this.pick = null;
+    }
     else if (act === 'cg-qty') this.qty = +id;
     else if (act === 'zk-grow') {
       if (growSpecies(this, id)) this.qty = 1;

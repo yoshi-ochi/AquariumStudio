@@ -1,0 +1,46 @@
+/* ガチャの演出（gachaMotion.js）。影は使わない */
+#gacha-motion { --drop: 380ms; --crack: 260ms; position: fixed; inset: 0; z-index: 2550; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; overflow: hidden; background: radial-gradient(circle at 50% 46%, #17496e, #06192a 70%); cursor: pointer; user-select: none; -webkit-user-select: none; }
+#gacha-motion.gm-out { opacity: 0; transition: opacity .18s; }
+.gm-stage { position: relative; display: grid; place-items: center; width: 220px; height: 240px; }
+
+/* 本体：卵（上下2つに割れる）・内装ガチャは箱（ふたが飛ぶ） */
+.gm-obj { position: relative; width: 120px; height: 150px; animation: gm-drop var(--drop) cubic-bezier(.3, 1.5, .5, 1) both, gm-shake var(--shake) ease-in-out var(--drop) forwards; transform-origin: 50% 100%; }
+.gm-top, .gm-bottom { position: absolute; inset: 0; background: var(--egg); }
+.gm-egg .gm-top, .gm-egg .gm-bottom { border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .85) 0 9%, transparent 10%), var(--egg); border: 4px solid rgba(255, 255, 255, .75); }
+.gm-egg .gm-top { clip-path: polygon(0 0, 100% 0, 100% 53%, 86% 47%, 74% 56%, 62% 46%, 50% 57%, 38% 47%, 26% 56%, 14% 46%, 0 52%); }
+.gm-egg .gm-bottom { clip-path: polygon(0 52%, 14% 46%, 26% 56%, 38% 47%, 50% 57%, 62% 46%, 74% 56%, 86% 47%, 100% 53%, 100% 100%, 0 100%); }
+.gm-box .gm-obj { height: 120px; }
+.gm-box .gm-bottom { top: 34px; border-radius: 10px; background: linear-gradient(90deg, transparent 43%, #ffd36b 43% 57%, transparent 57%), #e05a7a; }
+.gm-box .gm-top { bottom: auto; height: 36px; left: -8px; right: -8px; border-radius: 8px; background: linear-gradient(90deg, transparent 43%, #ffd36b 43% 57%, transparent 57%), #f07a95; }
+.gm-box .gm-top::before { content: ''; position: absolute; left: 50%; top: -22px; width: 44px; height: 26px; margin-left: -22px; border: 7px solid #ffd36b; border-bottom: 0; border-radius: 22px 22px 0 0; }
+.gm-crack { position: absolute; left: 6%; right: 6%; top: 44%; width: 88%; height: 14%; fill: none; stroke: #3b2a12; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 140; stroke-dashoffset: 140; animation: gm-draw var(--crack) linear calc(var(--drop) + var(--shake)) forwards; }
+.gm-box .gm-crack { display: none; }
+
+/* 割れる：上は跳ね上がって回り、下は沈む */
+.gm-top { animation: gm-pop-top .6s cubic-bezier(.2, .8, .4, 1) calc(var(--drop) + var(--shake) + var(--crack)) forwards; }
+.gm-bottom { animation: gm-pop-bottom .6s ease-in calc(var(--drop) + var(--shake) + var(--crack)) forwards; }
+.gm-box .gm-bottom { animation-name: gm-fade; }
+
+/* 光：レア度の色（--glow）。最高レア度は光の筋が回る */
+.gm-flash { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: radial-gradient(circle, #fff 0 25%, var(--glow) 55%, transparent 72%); opacity: 0; animation: gm-flash .9s ease-out calc(var(--drop) + var(--shake) + var(--crack)) forwards; }
+.gm-sparks i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 2px; background: var(--glow); opacity: 0; transform: rotate(var(--a)); animation: gm-spark .8s ease-out calc(var(--drop) + var(--shake) + var(--crack) + 60ms) forwards; }
+.gm-rays { position: absolute; left: 50%; top: 46%; width: 900px; height: 900px; margin: -450px; opacity: 0; background: repeating-conic-gradient(from 0deg, var(--glow) 0 7deg, transparent 7deg 22deg); -webkit-mask: radial-gradient(circle, #000 0 18%, transparent 58%); mask: radial-gradient(circle, #000 0 18%, transparent 58%); animation: gm-rays 1.4s linear calc(var(--drop) + var(--shake) + var(--crack)) forwards; }
+.gm-r1 .gm-rays, .gm-r2 .gm-rays { display: none; }
+.gm-count { color: #fff; font-size: 22px; font-variant-numeric: tabular-nums; animation: gm-fade-in .3s ease-out var(--drop) both; }
+.gm-skip { position: absolute; bottom: calc(24px + var(--safe-bottom, 0px)); color: rgba(255, 255, 255, .6); font-size: 12px; }
+
+@keyframes gm-drop { from { transform: translateY(-70vh) scale(.8); } }
+@keyframes gm-shake {
+  0%, 100% { transform: rotate(0); }
+  10% { transform: rotate(-7deg); } 20% { transform: rotate(6deg); } 30% { transform: rotate(0); }
+  45% { transform: rotate(-10deg); } 55% { transform: rotate(9deg); } 65% { transform: rotate(0); }
+  75% { transform: rotate(-13deg) scale(1.03); } 85% { transform: rotate(12deg) scale(1.05); } 95% { transform: rotate(-4deg) scale(1.06); }
+}
+@keyframes gm-draw { to { stroke-dashoffset: 0; } }
+@keyframes gm-pop-top { to { transform: translate(26px, -120px) rotate(38deg); opacity: 0; } }
+@keyframes gm-pop-bottom { to { transform: translateY(40px); opacity: 0; } }
+@keyframes gm-fade { to { opacity: 0; } }
+@keyframes gm-fade-in { from { opacity: 0; } }
+@keyframes gm-flash { 0% { opacity: 1; transform: scale(.4); } 40% { opacity: 1; transform: scale(5); } 100% { opacity: 0; transform: scale(7); } }
+@keyframes gm-spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1.6)) scale(.4); } }
+@keyframes gm-rays { 0% { opacity: 0; transform: rotate(0); } 25% { opacity: .55; } 100% { opacity: .25; transform: rotate(40deg); } }
