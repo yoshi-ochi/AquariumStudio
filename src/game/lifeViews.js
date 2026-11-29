@@ -9,7 +9,8 @@ import { EVENTS } from './gameData.js';
 import { monthEnd } from './monthly.js';
 import { growPanel, growSpecies, shownCount } from '../ui/growPanel.js';
 import { updateQty } from '../ui/creatureGrid.js';
-import { coin as yen, coinText, dia } from '../ui/currency.js';
+import { coin as yen, dia } from '../ui/currency.js';
+import { gain } from '../ui/rewardReveal.js';
 import { EARN, cardFor } from '../management/walletData.js';
 import { roadmapHtml, stageHoursText } from '../breeding/breedView.js';
 
@@ -152,7 +153,7 @@ export class ZukanView {
         this.state.zukan.push(id);
         this.economy.earn(g.reward);
         this.wallet?.grant(EARN.place, `${g.name} の図鑑を達成`);
-        this.toast(`${g.name} の図鑑を達成！ ${coinText(g.reward)} と${EARN.place}ダイヤを獲得`);
+        gain([{ kind: 'coin', n: g.reward }]); // ダイヤは wallet の 'granted' から同じ一覧に入る
       }
     } else return false;
     return true;
@@ -233,7 +234,7 @@ export class EventView {
       if (got) {
         this.economy.earn(got.money);
         this.items.add(cardFor('feeding').id); // 特集のミッションでイベントカードももらえる
-        this.toast(got.badge ? `ミッション達成！ ${coinText(got.money)}・イベントカードと記念バッジ「${got.badge}」を獲得` : `ミッション達成！ ${coinText(got.money)} とイベントカード（餌やりショー）を獲得`);
+        gain([{ kind: 'coin', n: got.money }, { kind: 'item', id: cardFor('feeding').id }, got.badge && { kind: 'badge', name: got.badge }]);
       }
       return true;
     }

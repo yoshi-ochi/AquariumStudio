@@ -1,9 +1,10 @@
-import { ITEMS, PACKS, PASS, TEAM_UNLOCK, EXCHANGE, EARN, getItem } from '../management/walletData.js';
+import { ITEMS, PACKS, PASS, TEAM_UNLOCK, EXCHANGE, EARN } from '../management/walletData.js';
 import { jobHtml, boostButton } from '../building/builder.js';
 import { coin, dia, diaBtn } from './currency.js';
 import { BIGWOOD_SET } from '../decor/decorData.js';
 import { INTERIOR_DEFS } from '../tanks/tankData.js';
 import { icon } from './icons.js';
+import { gain } from './rewardReveal.js';
 
 const date = (t) => new Date(t).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const kindName = { catch: '採取倍', boost: '加速', nurse: '保育管理', event: 'イベントカード' };
@@ -71,10 +72,9 @@ export class StoreView {
 
   act(act, id) {
     if (act === 'st-exchange') {
-      if (this.wallet.exchange(+id)) this.toast(`${(EXCHANGE.coin * id).toLocaleString('ja-JP')}コインに両替しました`);
+      if (this.wallet.exchange(+id)) gain([{ kind: 'coin', n: EXCHANGE.coin * id }]);
     } else if (act === 'st-item') {
-      const it = getItem(id);
-      if (this.items.buy(id)) this.toast(`${it.name} を買いました（所持 ${this.items.count(id)}）`);
+      if (this.items.buy(id)) gain([{ kind: 'item', id }]);
       else this.toast('ダイヤが足りません', { error: true });
     } else if (act === 'build-boost') {
       const [kind, jid] = id.split('|');
@@ -90,7 +90,11 @@ export class StoreView {
       if (this.purchases.mode === 'store') this.toast('App Store に接続しています…');
       this.purchases.buy(id).finally(() => (this.busy = false)).then((ok) => {
         if (ok === false) return this.onChange?.(); // やめた
-        this.toast('購入しました');
+        // 見せるだけ（ダイヤやアイテムの付与はサーバー側・purchases.js で済んでいる）
+        const pack = PACKS.find((p) => p.id === id);
+        if (pack) gain([{ kind: 'dia', n: pack.dia }]);
+        else if (id === PASS.id) gain([{ kind: 'dia', n: PASS.dia }, { kind: 'item', id: 'catchX2', n: PASS.catchCards }]);
+        else this.toast('購入しました');
         this.onChange?.();
       }, (err) => {
         // 原因が読めるように長めに出し、ボタンを押せる状態に戻す

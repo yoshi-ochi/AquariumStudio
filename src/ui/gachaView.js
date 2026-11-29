@@ -4,6 +4,7 @@ import { fmtLeft } from '../management/buildTimes.js';
 import { pickBoost } from './boostPicker.js';
 import { dia, diaBtn } from './currency.js';
 import { decorOdds } from '../decor/decor.js';
+import { gain } from './rewardReveal.js';
 
 const RARITY_COLOR = { 1: '#5cb85c', 2: '#3a8ad8', 3: '#9a5ad0', 4: '#d8a400' };
 const egg = (cat, rarity) => `<i class="gc-egg" style="--egg:${CATS[cat].egg};--ring:${RARITY_COLOR[rarity] ?? '#9aa'}"></i>`;
@@ -85,8 +86,9 @@ export class GachaView {
       const { rand, serverPaid } = await this.purchases.gachaRandom('decor', count, paidPart);
       if (!this.wallet.spend(price, 'gacha:decor', { remote: !serverPaid })) throw new Error('ダイヤが足りません');
       this.decorLast = this.decor.pull(count, rand);
-      const fresh = this.decorLast.filter((p) => !p.dup).length;
-      this.toast(`内装ガチャ：新しく${fresh}個手に入れました`);
+      // 新しい物はブロックで、持っている物はコインにまとめて見せる
+      const coins = this.decorLast.reduce((s, p) => s + (p.dup ? p.coins : 0), 0);
+      gain([...this.decorLast.filter((p) => !p.dup).map((p) => ({ kind: 'decor', key: p.key, name: p.name, rarity: p.rarity, chip: p.chip, isNew: true })), { kind: 'coin', n: coins }]);
     } catch (err) {
       this.toast(err.message, { error: true });
     } finally {
@@ -123,8 +125,7 @@ export class GachaView {
       const { rand, serverPaid } = await this.purchases.gachaRandom(cat, count, paidPart);
       if (!this.wallet.spend(price, `gacha:${cat}`, { remote: !serverPaid })) throw new Error('ダイヤが足りません');
       this.last = this.gacha.pull(cat, count, rand);
-      const best = Math.max(...this.last.map((e) => e.rarity));
-      this.toast(`${CATS[cat].name}の卵を${count}個手に入れました（最高 ${RARITY_NAME[best]}）`);
+      gain(this.last.map((e) => ({ kind: 'egg', cat: e.cat, rarity: e.rarity })).sort((a, b) => b.rarity - a.rarity));
     } catch (err) {
       this.toast(err.message, { error: true });
     } finally {
@@ -135,7 +136,7 @@ export class GachaView {
 
   _hatch(seqs) {
     const got = seqs.map((s) => this.gacha.hatch(s)).filter(Boolean);
-    if (got.length) this.toast(`${got.map((id) => getCreature(id)?.name).join('、')} がかえりました！`, { duration: 4000 });
+    gain(got.filter((id) => getCreature(id)).map((id) => ({ kind: 'creature', id })));
     this.last = null;
   }
 }

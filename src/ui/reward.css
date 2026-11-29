@@ -1,0 +1,45 @@
+/* 獲得アイテム一覧（rewardReveal.js）。影は使わない */
+#reward-reveal { position: fixed; inset: 0; z-index: 2500; display: flex; align-items: center; justify-content: center; padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom)); background: rgba(6, 22, 36, 0.78); outline: none; cursor: pointer; user-select: none; -webkit-user-select: none; animation: rw-fade .16s ease-out; }
+.rw-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(440px, 100%); max-height: 100%; }
+.rw-title { margin: 0; color: #fff; font-size: 16px; letter-spacing: .08em; }
+.rw-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; }
+.rw-grid.many { max-height: 56dvh; overflow-y: auto; padding: 2px 0; }
+
+.rw-block { position: relative; flex: none; display: grid; place-items: center; width: 78px; height: 78px; margin: 0; padding: 0; min-height: 0; color: var(--text); background: #fff; border: 3px solid #d5e2ec; border-radius: 16px; font: inherit; cursor: pointer; animation: rw-pop .28s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.rw-block.r1 { border-color: #7cc97f; }
+.rw-block.r2 { border-color: #5f9fe6; }
+.rw-block.r3 { border-color: #9a6ae0; }
+.rw-block.r4 { border-color: #e3a92b; }
+.rw-block.rw-coin { background: #fff7dc; border-color: #f0c64a; }
+.rw-block.rw-dia { background: #e8f7ff; border-color: #7cc9f2; }
+.rw-block.on { outline: 3px solid #fff; outline-offset: 2px; }
+.rw-block.gone { opacity: .5; }
+.rw-pic { display: grid; place-items: center; width: 62px; height: 62px; line-height: 0; }
+.rw-pic svg { display: block; }
+.rw-pic .cthumb, .rw-pic .cthumb > img { width: 62px; }
+.rw-pic .cthumb > img { height: 50px; object-fit: contain; }
+.rw-pic .cthumb { border-radius: 10px; }
+.rw-img { width: 60px; height: 60px; object-fit: contain; }
+.rw-chip { display: block; width: 40px; height: 40px; border: 2px solid rgba(30, 60, 90, .25); border-radius: 10px; }
+.rw-eggpic { display: block; width: 36px; height: 46px; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; background: var(--egg); border: 3px solid rgba(30, 60, 90, .18); }
+.rw-n { position: absolute; right: 3px; bottom: 2px; padding: 0 5px; border-radius: 8px; color: #fff; background: rgba(15, 53, 80, .88); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.rw-cap, .rw-tag { position: absolute; top: 2px; left: 3px; padding: 0 5px; border-radius: 7px; font-size: 10px; font-style: normal; font-weight: 700; line-height: 1.6; }
+.rw-cap { color: #1d3446; background: rgba(255, 255, 255, .92); border: 1px solid var(--border); }
+.rw-tag { color: #fff; background: #e05656; }
+.rw-block.gone .rw-tag { background: #7a8690; }
+
+.rw-detail { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 100%; padding: 8px 14px; color: #fff; background: rgba(15, 53, 80, .92); border: 1px solid var(--bar-line, #2f7aa3); border-radius: 12px; text-align: center; }
+.rw-detail[hidden] { display: none; }
+.rw-detail b { font-size: 14px; }
+.rw-detail b span { color: var(--gold, #ffd36b); font-variant-numeric: tabular-nums; }
+.rw-detail small { font-size: 12px; opacity: .9; text-wrap: balance; }
+.rw-hint { color: rgba(255, 255, 255, .7); font-size: 11px; }
+
+/* 閉じたあとに資産・アイテムへ入っていくブロック（rewardReveal.js が位置と動きを付ける） */
+.rw-fly { position: fixed; z-index: 2600; margin: 0; pointer-events: none; animation: none; }
+
+@keyframes rw-fade { from { opacity: 0; } }
+@keyframes rw-pop { from { opacity: 0; transform: scale(.6); } }
+@media (prefers-reduced-motion: reduce) {
+  #reward-reveal, .rw-block { animation: none; }
+}
