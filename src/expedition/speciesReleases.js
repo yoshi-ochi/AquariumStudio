@@ -90,4 +90,16 @@ export const RELEASES = {
   pandatsuno: '2026-11-29',
   konshibori: '2026-11-29',
   aomino: '2026-11-29',
+  // 2026-11-29
+  bobusan: '2026-11-29',
+  kyarameru: '2026-11-29',
+  ichigomiruku: '2026-11-29',
+  senhime: '2026-11-29',
+  // 2026-11-29
+  hanabimo: '2026-11-29',
+  minamiaomo: '2026-11-29',
+  // 2026-11-29
+  enbinoaruda: '2026-11-29',
+  // 2026-11-29
+  kanokouroko: '2026-11-29',
 };

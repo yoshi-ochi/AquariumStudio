@@ -91,7 +91,7 @@ function validate(e, batch) {
   if (typeof e.id !== 'string' || !/^[a-z][a-z0-9]{2,19}$/.test(e.id)) errors.push('id：英小文字で始まる英数字3〜20文字（ローマ字の短い名前）');
   else if (others.some((c) => c.id === e.id) || PLACES.some((d) => d.id === e.id) || ANATOMY[e.id]) errors.push(`id：「${e.id}」は使われている`);
 
-  if (!validSci(e.sci)) errors.push('sci：学名は「属名 種小名」（sp.・属名だけは総称なので作らない）');
+  if (!validSci(e.sci)) errors.push('sci：学名は「属名 種小名」（sp.・属名だけは総称なので作らない。和名のある未記載種は「属名 sp. 番号」）');
   else if (others.some((c) => sciOf(c) === e.sci)) errors.push(`sci：同じ学名の種がすでにいる（${others.find((c) => sciOf(c) === e.sci).name}）。別名の同じ種ではないか確かめる`);
 
   if (!FORMS.includes(e.form)) errors.push(`form：体形は ${FORMS.join(' / ')} のどれか`);

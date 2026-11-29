@@ -523,13 +523,14 @@ function shapeOf(c, variant = null) {
       geo.userData.shared = true;
       return geo;
     };
-    const clear = parts.filter((g) => g.userData.clear); // ひれの透ける膜
+    const clear = parts.filter((g) => g.userData.clear); // ひれの透ける膜（userData.opacity で透け具合を変えられる。既定 0.38）
+    const clearAlpha = clear.find((g) => g.userData.opacity)?.userData.opacity ?? 0.38;
     const glow = parts.filter((g) => g.userData.glow); // 発光器
     const geo = merge(parts.filter((g) => !g.userData.clear && !g.userData.glow));
     const clearGeo = clear.length ? merge(clear) : null;
     const glowGeo = glow.length ? merge(glow) : null;
     parts.forEach((g) => g.dispose());
-    return { geo, clearGeo, glowGeo, mode, opacity };
+    return { geo, clearGeo, clearAlpha, glowGeo, mode, opacity };
   };
   s = make(ANATOMY[c.id]);
   const lite = ANATOMY[`${c.id}__lite`];
@@ -571,9 +572,9 @@ export function buildCreature(c, variant = null) {
     const near = new THREE.Group();
     const far = new THREE.Group();
     addMesh(geo, opacity, near);
-    if (clearGeo) addMesh(clearGeo, 0.38, near);
+    if (clearGeo) addMesh(clearGeo, shape.clearAlpha, near);
     addMesh(shape.lite.geo, shape.lite.opacity, far);
-    if (shape.lite.clearGeo) addMesh(shape.lite.clearGeo, 0.38, far);
+    if (shape.lite.clearGeo) addMesh(shape.lite.clearGeo, shape.lite.clearAlpha, far);
     const lod = new THREE.LOD();
     lod.addLevel(near, 0);
     lod.addLevel(far, c.len * DETAIL_RANGE);
@@ -582,7 +583,7 @@ export function buildCreature(c, variant = null) {
     root.userData.lod = lod;
   } else {
     addMesh(geo, opacity);
-    if (clearGeo) addMesh(clearGeo, 0.38);
+    if (clearGeo) addMesh(clearGeo, shape.clearAlpha);
   }
   if (glowGeo) {
     // 発光器：体と一緒に泳ぎ（同じ頂点シェーダー）、色を足して光らせる。uGlow（0〜1）で明るさを変える
