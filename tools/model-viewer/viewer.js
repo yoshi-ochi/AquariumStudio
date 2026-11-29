@@ -1,7 +1,8 @@
 /**
  * 生成モデルの確認ビューア（開発用）。ゲームと同じ buildCreature で作った形を、全角度から見る。
  *   ?id=<種のid> で直接開ける。src/ のファイルを保存すると画面が読み直され、同じ種が出る。
- *   コンソール／Claude からは window.__viewer.show(id)・view(name)・info() が使える。
+ *   分類のタブ（魚類・ウミウシ・クラゲ…）は categories.js。?cat=<分類のキー> で開くタブを指定できる。
+ *   コンソール／Claude からは window.__viewer.show(id)・view(name)・tab(key)・info() が使える。
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -9,6 +10,7 @@ import { CREATURES } from '../../src/expedition/creatureData.js';
 import { PLANNED } from '../../src/expedition/speciesRoster.js';
 import { ANATOMY } from '../../src/expedition/creatureAnatomy.js';
 import { buildCreature } from '../../src/expedition/creatureBuilder.js';
+import { CATEGORIES, categoryOf, categoryName } from './categories.js';
 
 const $ = (id) => document.getElementById(id);
 const VIEWS = { side: [0, 0, 1], front: [1, 0, 0], back: [-1, 0, 0], top: [0, 1, 0.001], bottom: [0, -1, 0.001], quarter: [1, 0.4, 0.6] };
@@ -18,7 +20,7 @@ const made = new Set(CREATURES.map((c) => c.id));
 const SPECIES = [
   ...CREATURES.map((c) => ({ def: c, made: true, assembled: !ANATOMY[c.id] })),
   ...PLANNED.filter((p) => !made.has(p.id)).map((p) => ({ def: p, made: false, assembled: false })),
-];
+].map((s) => ({ ...s, cat: categoryOf(s.def) }));
 const byId = new Map(SPECIES.map((s) => [s.def.id, s]));
 
 // ---- 3D ----
@@ -35,7 +37,7 @@ controls.autoRotateSpeed = 2.4;
 const holder = new THREE.Group();
 scene.add(holder);
 
-const state = { id: null, obj: null, center: new THREE.Vector3(), radius: 1, swim: false, wire: false, time: 0, visible: [] };
+const state = { id: null, obj: null, center: new THREE.Vector3(), radius: 1, swim: false, wire: false, time: 0, visible: [], cat: 'all' };
 
 function resize() {
   const el = $('mv-canvas');
@@ -79,6 +81,9 @@ function triangles(obj) {
   return Math.round(n);
 }
 
+/** いまの種とタブを URL に残す（ファイルを保存して読み直されても、同じ種・同じタブが出る） */
+const syncUrl = () => state.id && history.replaceState(null, '', `?id=${encodeURIComponent(state.id)}${state.cat === 'all' ? '' : `&cat=${state.cat}`}`);
+
 function show(id, { keepView = false } = {}) {
   const s = byId.get(id);
   if (!s) return false;
@@ -98,9 +103,9 @@ function show(id, { keepView = false } = {}) {
 
   const mm = (v) => (v * 1000 >= 100 ? `${(v * 100).toFixed(0)}cm` : `${(v * 1000).toFixed(1)}mm`);
   const kind = !s.made ? 'モデル待ち（体形からの仮の形）' : s.assembled ? '組み立て' : 'トレース';
-  $('mv-info').textContent = `${s.def.name}（${id}）｜${kind}｜体形 ${s.def.form}｜全長 ${mm(s.def.len)}｜三角形 ${triangles(obj).toLocaleString()} 枚｜大きさ ${mm(size.x)} × ${mm(size.y)} × ${mm(size.z)}`;
+  $('mv-info').textContent = `${s.def.name}（${id}）｜${categoryName(s.cat)}｜${kind}｜体形 ${s.def.form}｜全長 ${mm(s.def.len)}｜三角形 ${triangles(obj).toLocaleString()} 枚｜大きさ ${mm(size.x)} × ${mm(size.y)} × ${mm(size.z)}`;
   document.title = `${s.def.name}｜モデル確認`;
-  history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
+  syncUrl();
   for (const li of $('mv-list').children) li.classList.toggle('on', li.dataset.id === id);
   $('mv-list').querySelector('.on')?.scrollIntoView({ block: 'nearest' });
   loadRefs(s.def.name);
@@ -131,10 +136,44 @@ async function loadRefs(name) {
 }
 
 // ---- 一覧 ----
+const byFilter = (filter) => SPECIES.filter((s) => (filter === 'all' ? true : filter === 'wait' ? !s.made : filter === 'assembled' ? s.made && s.assembled : s.made));
+
+/** 分類のタブ。数は、いまの絞り込み（モデルあり・モデル待ちなど）に当たる種の数 */
+function renderTabs(pool) {
+  const frag = document.createDocumentFragment();
+  for (const c of CATEGORIES) {
+    const n = c.key === 'all' ? pool.length : pool.filter((s) => s.cat === c.key).length;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.role = 'tab';
+    b.dataset.cat = c.key;
+    b.setAttribute('aria-selected', String(c.key === state.cat));
+    b.disabled = !n && c.key !== state.cat;
+    b.textContent = c.name;
+    const small = document.createElement('small');
+    small.textContent = n;
+    b.append(small);
+    frag.append(b);
+  }
+  $('mv-tabs').replaceChildren(frag);
+}
+
+function setTab(key) {
+  if (!CATEGORIES.some((c) => c.key === key)) return false;
+  state.cat = key;
+  renderList();
+  // いま見ている種がそのタブに無ければ、タブの先頭の種を出す
+  if (!state.visible.includes(state.id) && state.visible[0]) show(state.visible[0]);
+  else syncUrl();
+  return true;
+}
+
 function renderList() {
   const q = $('mv-search').value.trim().toLowerCase();
   const filter = $('mv-filter').value;
-  let rows = SPECIES.filter((s) => (filter === 'all' ? true : filter === 'wait' ? !s.made : filter === 'assembled' ? s.made && s.assembled : s.made));
+  const pool = byFilter(filter);
+  renderTabs(pool);
+  let rows = state.cat === 'all' ? pool : pool.filter((s) => s.cat === state.cat);
   if (q) rows = rows.filter((s) => s.def.name.toLowerCase().includes(q) || s.def.id.toLowerCase().includes(q));
   // 公開日の新しい順（最初から居る種は後ろ）
   if (filter === 'made') rows = [...rows].sort((a, b) => (b.def.released ?? '').localeCompare(a.def.released ?? ''));
@@ -163,6 +202,10 @@ function step(d) {
 $('mv-list').addEventListener('click', (e) => {
   const li = e.target.closest('li');
   if (li) show(li.dataset.id, { keepView: true });
+});
+$('mv-tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) setTab(b.dataset.cat);
 });
 $('mv-search').addEventListener('input', renderList);
 $('mv-filter').addEventListener('change', renderList);
@@ -206,15 +249,17 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
+const params = new URLSearchParams(location.search);
+if (CATEGORIES.some((c) => c.key === params.get('cat'))) state.cat = params.get('cat');
 renderList();
 resize();
-const first = new URLSearchParams(location.search).get('id');
-if (!show(first)) show(state.visible[0]);
+if (!show(params.get('id'))) show(state.visible[0]);
 requestAnimationFrame(loop);
 
 window.__viewer = {
   show,
   view: setView,
+  tab: setTab,
   info: () => $('mv-info').textContent,
   ids: () => SPECIES.map((s) => s.def.id),
 };

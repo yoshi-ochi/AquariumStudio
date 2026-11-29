@@ -16,5 +16,8 @@ export const isGenericName = (n) => /(の仲間|のなかま|の一種|類|属|�
 /** 仮登録の種の id（species_intake.id）。情報を補うまでの仮の id で、c_ で始まる */
 export const isProvisionalId = (id) => /^c_/.test(id);
 
-/** 学名が「属名 種小名（＋亜種名）」の形か。sp.・spp. や属名だけは総称なので通さない */
-export const validSci = (s) => typeof s === 'string' && /^[A-Z][a-z]+ [a-z][a-z-]+( [a-z][a-z-]+)?$/.test(s) && !/ (sp|spp|cf|aff)$/.test(s);
+/**
+ * 学名が「属名 種小名（＋亜種名）」の形か。sp.・spp. や属名だけは総称なので通さない。
+ * 和名のある未記載種は、図鑑で通っている番号つきの形（Costasiella sp. 5 など）で通す
+ */
+export const validSci = (s) => typeof s === 'string' && (/^[A-Z][a-z]+ sp\. \d+$/.test(s) || (/^[A-Z][a-z]+ [a-z][a-z-]+( [a-z][a-z-]+)?$/.test(s) && !/ (sp|spp|cf|aff)$/.test(s)));

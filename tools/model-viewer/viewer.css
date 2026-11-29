@@ -51,6 +51,31 @@ button[aria-pressed='true'] {
   border-right: 1px solid var(--line);
   min-height: 0;
 }
+#mv-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#mv-tabs button {
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+#mv-tabs button[aria-selected='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06222d;
+}
+#mv-tabs button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#mv-tabs small {
+  margin-left: 4px;
+  color: var(--dim);
+}
+#mv-tabs button[aria-selected='true'] small {
+  color: #06222d;
+}
 #mv-list {
   list-style: none;
   margin: 0;
