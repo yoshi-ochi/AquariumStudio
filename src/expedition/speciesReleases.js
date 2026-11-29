@@ -95,4 +95,7 @@ export const RELEASES = {
   kyarameru: '2026-11-29',
   ichigomiruku: '2026-11-29',
   senhime: '2026-11-29',
+  // 2026-11-29
+  hanabimo: '2026-11-29',
+  minamiaomo: '2026-11-29',
 };

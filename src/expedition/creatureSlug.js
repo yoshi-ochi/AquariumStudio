@@ -39,21 +39,22 @@ export function band(out, A, B, hex) {
 
 /**
  * 背側突起（鰓突起）。base から dir へ len 伸びる、ふっくらした紡錘形（断面はひし形）。face は表（外）の向き。
- * 根元→最も太い輪（緑）→先の輪（緑）→先端（桃色）。厚みは幅の plump 倍（既定 0.7）
+ * 根元→最も太い輪（緑）→先の輪（緑）→先端（桃色）。厚みは幅の plump 倍（既定 0.7）、幅は wide 倍。
+ * 色は [根元と裏, 表, 先端, 中ほどの裏（省くと根元と同じ）]。表を4色の並びにすると、中ほどの4面を1面ずつ塗り分ける
  */
-export function leaf(out, base, dir, face, len, [green, light, tip], plump = 0.7) {
+export function leaf(out, base, dir, face, len, [green, light, tip, back = green], plump = 0.7, wide = 1) {
   const w = new THREE.Vector3().crossVectors(dir, face).normalize();
   const ring = (t, half) => {
     const o = base.clone().addScaledVector(dir, len * t);
     return [o.clone().addScaledVector(w, half), o.clone().addScaledVector(face, half * plump), o.clone().addScaledVector(w, -half), o.clone().addScaledVector(face, -half * plump)];
   };
-  const r1 = ring(0.42, len * 0.19);
-  const r2 = ring(0.8, len * 0.11);
+  const r1 = ring(0.42, len * 0.19 * wide);
+  const r2 = ring(0.8, len * 0.11 * wide);
   band(out, [base], r1, green);
   // 表の2面は明るい緑（白い細かな斑点のかわり）、裏の2面は濃い緑
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
-    const hex = i < 2 ? light : green;
+    const hex = Array.isArray(light) ? light[i] : i < 2 ? light : back;
     out.push([r1[i], r1[j], r2[i], hex], [r1[j], r2[j], r2[i], hex]);
   }
   band(out, r2, [base.clone().addScaledVector(dir, len)], tip);
@@ -114,15 +115,28 @@ export function club(out, base, dir, len, r, hex, tipHex = hex, at = 0.65, n = 3
 }
 
 /**
- * ホホベニモウミウシ（Costasiella kuroshimae）：白い頭に寄り目の黒い点、黒紫の触角、ほほの桃色の斑。
+ * ホホベニモウミウシ（Costasiella sp. 3）：白い頭に寄り目の黒い点、黒紫の触角、ほほの桃色の斑。
  * 背中に緑の葉っぱ形の突起が並び、先端は桃色。突起は真ん中ほど大きく、後ろほど寝る。
  * c.colors：body = 突起の緑、belly = 頭と体の白、fin = 突起の先とほほの桃色。c.mark = 触角
+ *
+ * 同じ属の別種は KIND の値で作り分ける
+ *   long：長い触角 ／ line：頭の線の色 ／ cheek：ほほの斑 ／ leaf：突起の色 [根元, 表, 先端, 裏]
+ *   size：突起の [長さ, 幅, 厚み] の倍率 ／ horn：触角の色 [根元, 中, 先] ／ hornR：触角の太さの倍率
  */
 export function leafSlug(c) {
   const { body: green, belly: white, fin: pink } = c.colors;
   const light = new THREE.Color(green).lerp(new THREE.Color(0xf2f6c8), 0.12).getHex();
   const horn = c.mark ?? 0x2a2440;
   const cheek = new THREE.Color(pink).lerp(new THREE.Color(0xffffff), 0.5).getHex(); // 下向きの面は陰で濃く見えるので淡くしておく
+  const K = {
+    // テングモウミウシ：触角が長く先が濃い。ほほの斑が無く、頭に黄色い線がある
+    tengumo: { long: true, line: 0xf0c428 },
+    // ハナビモウミウシ：透きとおった突起の中ほどに黒い筋と黄色い斑が1面ずつ入り、先は水色。触角は太く長く、水色の点におおわれる
+    hanabimo: { long: true, leaf: [green, [horn, pink, green, green], mix(green, 0x3a6ef0, 0.6)], size: [1, 1.15, 0.8], horn: [white, mix(green, 0x6a9cf4, 0.45), mix(green, 0x6a9cf4, 0.75)], hornR: 1.5 },
+    // ミナミアオモウミウシ：黄色い短くふっくらした突起の表に青い斑。触角は黒く長い。頭の内側は青い
+    minamiaomo: { long: true, line: pink, leaf: [green, pink, green], size: [0.72, 1.5, 1], horn: [green, horn, horn] },
+  }[c.id] ?? { cheek: true };
+  const [kLen, kWide, kPlump] = K.size ?? [1, 1, 0.7];
   const out = [];
 
   // 体：頭がふくらみ、尾へ細くなる。底は平ら（6角の輪を5つ）
@@ -147,17 +161,19 @@ export function leafSlug(c) {
       const dir = r.clone().multiplyScalar(Math.cos(beta)).add(V(-Math.sin(beta), 0, 0));
       const face = r.clone().multiplyScalar(Math.sin(beta)).add(V(Math.cos(beta), 0, 0));
       const base = V(x, R(v) * 0.9 * (Math.cos(phi) + 0.3) * 0.85, Math.sin(phi) * R(v) * 0.85);
-      leaf(out, base, dir, face, len * (Math.abs(phi) > 0.7 ? 0.8 : 1), [green, light, pink]);
+      leaf(out, base, dir, face, len * kLen * (Math.abs(phi) > 0.7 ? 0.8 : 1), K.leaf ?? [green, light, pink], kPlump, kWide);
     }
   });
 
-  const long = c.id === 'tengumo'; // テングモウミウシ：触角が長く先が濃い。ほほの斑が無く、頭に黄色い線がある
-  if (long) {
+  const long = K.long;
+  if (K.line) {
     const at = (x, z) => V(x, 0.118 + (0.43 - x) * 0.23 + 0.003, z);
-    out.push([at(0.44, 0), at(0.37, 0.013), at(0.3, 0), 0xf0c428], [at(0.44, 0), at(0.3, 0), at(0.37, -0.013), 0xf0c428]);
+    out.push([at(0.44, 0), at(0.37, 0.013), at(0.3, 0), K.line], [at(0.44, 0), at(0.3, 0), at(0.37, -0.013), K.line]);
   }
+  const hc = K.horn ?? [white, horn, mix(horn, 0x000000, 0.45)];
+  const hr = K.hornR ?? 1;
   for (const s of [-1, 1]) {
-    if (long) tube(out, [[V(0.36, 0.1, s * 0.04), 0.02, white], [V(0.45, 0.2, s * 0.14), 0.016, horn], [V(0.52, 0.3, s * 0.2), 0, mix(horn, 0x000000, 0.45)]]);
+    if (long) tube(out, [[V(0.36, 0.1, s * 0.04), 0.02 * hr, hc[0]], [V(0.45, 0.2, s * 0.14), 0.016 * hr, hc[1]], [V(0.52, 0.3, s * 0.2), 0, hc[2]]]);
     else spike(out, V(0.34, 0.1, s * 0.05), V(0.42, 0.17, s * 0.26), 0.024, horn); // 触角
     gem(out, V(0.385, 0.128, s * 0.013), 0.011, 0.009, 0.01, 0x0c1014); // 目（寄り目）
     const k = s > 0 ? 1 : 4; // 体の側面（6角の輪の横の面）
