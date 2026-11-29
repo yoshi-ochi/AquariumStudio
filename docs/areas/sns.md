@@ -7,10 +7,11 @@
 - 表示名「アクスタ｜水族館づくりゲーム」。アイコンは夜の紺の円形水槽（`docs/sns/headers/profile_icon_1024.png`）。設定の文面は `docs/sns/profiles.md`。
 - 最初のリール「空っぽの水槽に、3匹がやってくる」は台本（`docs/sns/reel-01.md`）と動画・表紙（`docs/sns/reel-01/`、git 管理外）まで出来ている。投稿したかどうかは未確認。
 - リールのコマは `tools/reel/reel01.js` で作る（開発サーバーのブラウザで撮り、ffmpeg で MP4 にする）。
-- 承認制の予約投稿を作った（#132。仕組みと最初の設定は `docs/sns/auto-post.md`）。Claude が `npm run sns:add` で下書きを入れ、ユーザーが管理者ツールの「SNS予約」で承認したものだけが Supabase（pg_cron + Edge Function `sns-publish`）から投稿される。SQL の適用・Function の配置・Meta のアプリと鍵の設定はまだ（ユーザー）。実際の投稿は未確認。
+- 承認制の予約投稿を作った（#132。仕組みと最初の設定は `docs/sns/auto-post.md`）。Claude が `npm run sns:add` で下書きを入れ、ユーザーが管理者ツールの「SNS予約」で承認したものだけが Supabase（pg_cron + Edge Function `sns-publish`）から投稿される。本番の Supabase に SQL・Vault・Function・Secrets を入れ、Instagram（統合ログイン）と Threads の両方につながった（2026-11-29、@aqu.sta_aquarium）。Threads のテスト投稿を1件承認済みで、投稿の結果はまだ確かめていない。
 
 ## 次にやること
-- ユーザーが `docs/sns/auto-post.md` の「最初に1回だけやること」を済ませる → 「確かめる」で接続を見る → テストの投稿を1件（ユーザーの承認で）。
+- テスト投稿（Threads・11/29 21:19）が「投稿済み」になったか確かめ、Threads アプリで消す。失敗なら理由を見て直す。Instagram のリールは本番の1本目で確かめる。
+- Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
 - PR #110（岩の切り口）は本番に入ったので、リールを撮り直す（岩の切り口がきれいになる）。
 - 撮り直したリールと同じ日の Threads を `docs/sns/posts/` に書いて予約に入れる（文面は `docs/sns/reel-01.md`）。
 - 2本目以降のリールの企画（新種の紹介・癒しの水槽）。
