@@ -10,9 +10,11 @@
 | それ以外（クラゲ・イカ・タコ・甲殻類・カブトガニなど） | 部品の組み立て | `creature-model` | `src/expedition/creatureSoft.js` |
 
 ## いまの状態
-- 本番の生き物は183種。追加予定でモデル待ちは418種（魚類 約320、海獣20、甲殻類21、ウミガメ12、両生類・爬虫類・鳥23、頭足類12、クラゲ5）。
+- 本番の生き物は183種。追加予定でモデル待ちは595種（魚類 約320、ウミウシ177、海獣20、甲殻類21、ウミガメ12、両生類・爬虫類・鳥23、頭足類12、クラゲ5）。
 - トレースの最新は第25弾（`creatureAnatomyPhoto25.js`、生成は `reference/fish/_gen/gen25.py`）。次は第26弾。
-- ウミウシは23種（三角形621〜1246枚。目安は 600〜1200 枚。既存22種は 2026-11-29 に作り込み直した）。体形は8つ：`leafslug`（ホホベニモ・テングモ・ハナビモ・ミナミアオモ・カノコウロコ。カノコウロコだけ作り方が別で `creatureSlugCyerce.js`）、`aeolid`（ムカデミノ・エムラミノ）、`doris`（サラサ・ミゾレ・アンナ・ボブサン・キャラメル・イチゴミルク）、`polycera`（ウデフリツノザヤ・パンダツノ・トサカリュウグウ・センヒメ）、`batwing`（ムラサキウミコチョウ）、`tritonia`（シロホクヨウ）、`bubble`（ベニシボリ・コンシボリガイ・エンビノアルダガイ）、`glaucus`（アオミノ。水面近くを漂う）。
+- ウミウシは200種に広げた（2026-11-29、ユーザーの指示）：本番23種＋モデル待ち177種（`src/expedition/speciesPlannedSlug.js`）。177種は、図鑑（世界のウミウシ seaslug.world）の地域ごとの人気順（静岡・沖縄・北海道）と人気投票から選び、学名・大きさ・分布も同じ図鑑に合わせた。海外の採取地の有名種も少し入れた（和名の無い種は、英名か学名のカタカナ読み）。Instagram はログインが要り、投稿数は数えていない。
+- モデル待ちのウミウシの `form` は、いまある体形のうち近いものを仮に入れてある（アメフラシ類・フシエラガイ類・タテジマウミウシ類・ハナデンシャは `doris`、ミドリガイ類は `leafslug`、キセワタ・ツバメガイ類は `bubble`、メリベ・ユビウミウシ・スギノハウミウシ類は `tritonia`、コヤナギウミウシ・マツカサウミウシ類は `aeolid`）。色（体・腹・ひれ・模様）も図鑑の記載からの仮の値。モデルを作るときに、参考画像を見て体形と色を決め直す。
+- 本番のウミウシ23種（三角形621〜1246枚。目安は 600〜1200 枚。既存22種は 2026-11-29 に作り込み直した）。体形は8つ：`leafslug`（ホホベニモ・テングモ・ハナビモ・ミナミアオモ・カノコウロコ。カノコウロコだけ作り方が別で `creatureSlugCyerce.js`）、`aeolid`（ムカデミノ・エムラミノ）、`doris`（サラサ・ミゾレ・アンナ・ボブサン・キャラメル・イチゴミルク）、`polycera`（ウデフリツノザヤ・パンダツノ・トサカリュウグウ・センヒメ）、`batwing`（ムラサキウミコチョウ）、`tritonia`（シロホクヨウ）、`bubble`（ベニシボリ・コンシボリガイ・エンビノアルダガイ）、`glaucus`（アオミノ。水面近くを漂う）。
 - ウミウシの高さの既定（次の同じ型はこの値から）：`aeolid` は高さ／幅 0.5、`doris` は 0.45（ボブサンは斜めの写真から 0.58）、`polycera` は 0.85、`batwing` は高さ／長さ 0.3、`tritonia` は 0.5。`bubble` の殻は輪切りが丸く（高さ ≒ 幅）、殻の長さは体長に対してベニシボリ 0.6、コンシボリガイ 0.3。
 - 新しい体形の種は `npm run species:add` が通らない（Issue #118）。既存の体形で追記してから、データのファイルで体形名を直す。
 - 保留（ユーザーが解くまで作らない）：キタマクラ、キハダ、シノノメサカタザメ、セミエビ（トレースは `_gen/gen25_hold_semiebi.py`）、イイダコ。
@@ -50,8 +52,8 @@
 - 全長（`len`）は、図鑑や観察記録の「よく見る成体の大きさ」に合わせる（最大値にしない）。根拠を報告に書く（2026-11-29）。
 
 ## 関連ファイル
-- 種のデータ：`src/expedition/speciesRoster.js`（予定種）、`speciesPlannedJapan.js`・`speciesPlannedReef.js`・`speciesPlannedWorld.js`、`speciesReleases.js`（公開日）
+- 種のデータ：`src/expedition/speciesRoster.js`（予定種）、`speciesPlannedJapan.js`・`speciesPlannedReef.js`・`speciesPlannedWorld.js`・`speciesPlannedSlug.js`（ウミウシ）、`speciesReleases.js`（公開日）
 - 組み立ての入口：`src/expedition/creatureBuilder.js`、行動は `behaviorData.js`
 - 取り込み：`tools/species-pull.mjs`、`tools/fish-intake/README.md`、管理者ツールの「モデル待ち」タブ（`src/admin/adminModeling.js`・`src/admin/modelingAdd.js`）
 - 和名だけの種の補完：`docs/species-add.md`、`tools/species-add.mjs`（検証と追記）、`tools/species-lib.mjs`、`src/admin/intakeNames.js`
-- 確認：`tools/model-viewer/`（`npm run viewer`、起動名 `model-viewer`）。参考画像はワークツリーでも本体のフォルダから出る（`tools/species-lib.mjs` の `referenceDir`）。一覧は分類のタブ（魚類・ウミウシ・クラゲ・イカ・タコ・エビ・カニ・海獣・鳥類・両生類・爬虫類）で分かれる。分類は体形から決め、定義は `tools/model-viewer/categories.js`（体形と分類が合わない種は和名で指定）
+- 確認：`tools/model-viewer/`（`npm run viewer`、起動名 `model-viewer`）。参考画像はワークツリーでも本体のフォルダから出る（`tools/species-lib.mjs` の `referenceDir`）。一覧は分類のタブ（魚類・ウミウシ・クラゲ・イカ・タコ・エビ・カニ・海獣・鳥類・両生類・爬虫類）で分かれる。分類は体形から決め、定義は `src/expedition/speciesCategories.js`（体形と分類が合わない種は和名で指定）。管理者ツールの「魚種」「モデル待ち」タブも同じ定義の分類タブで絞り込める（`src/admin/categoryTabs.js`）

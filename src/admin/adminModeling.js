@@ -4,6 +4,8 @@ import { isModeled } from '../expedition/speciesRelease.js';
 import { RELEASES } from '../expedition/speciesReleases.js';
 import { esc, toast } from './adminUi.js';
 import { addFormHtml, bindAddForm } from './modelingAdd.js';
+import { categoryOf } from '../expedition/speciesCategories.js';
+import { categoryTabsHtml, inCategory, bindCategoryTabs } from './categoryTabs.js';
 
 const GACHA_CAT = { fish: '魚類・古代魚', amphibian: '両生類', reptile: '爬虫類', bird: '鳥類' };
 
@@ -58,6 +60,7 @@ export class ModelingTab {
     this.urls = new Map(); // path → 署名付き URL
     this.sel = null;
     this.filter = 'todo';
+    this.cat = 'all'; // 分類のタブ（speciesCategories.js のキー）
     this.q = '';
     this.busy = false;
     this.error = '';
@@ -114,6 +117,7 @@ export class ModelingTab {
     for (const x of out) {
       x.row ??= rows[x.id];
       const side = x.row?.images.some((i) => i.kind === 'side');
+      x.cat = x.planned ? categoryOf(x.planned) : null; // 和名だけの仮登録は体形が未定なので「すべて」にだけ出る
       x.state = x.planned && RELEASES[x.id] ? 'released' : x.planned && isModeled(x.planned) ? 'modeled' : x.row?.status === 'hold' ? 'hold' : x.row?.status === 'modeling' ? 'modeling' : x.row?.status === 'requested' ? 'requested' : side ? 'ready' : 'wait';
     }
     return out;
@@ -127,8 +131,9 @@ export class ModelingTab {
     const all = this._list();
     const cls = (x) => STATES[x.state][1];
     const q = this.q.trim();
-    const shown = all.filter((x) => !q || x.name.includes(q) || x.id.includes(q) || x.planned?.sci?.toLowerCase().includes(q.toLowerCase())).filter((x) => inFilter(x, this.filter));
-    const count = (f) => all.filter((x) => inFilter(x, f)).length;
+    const shown = all.filter((x) => !q || x.name.includes(q) || x.id.includes(q) || x.planned?.sci?.toLowerCase().includes(q.toLowerCase())).filter((x) => inFilter(x, this.filter) && inCategory(x.cat, this.cat));
+    const count = (f) => all.filter((x) => inFilter(x, f) && inCategory(x.cat, this.cat)).length;
+    const cats = categoryTabsHtml(all.filter((x) => inFilter(x, this.filter)).map((x) => x.cat), this.cat);
     const chips = FILTERS.map(([f, t]) => `<button data-filter="${f}" class="${this.filter === f ? 'active' : ''}">${t} ${count(f)}</button>`).join('');
     const items = shown.map((x) => {
       const side = x.row?.images.find((i) => i.kind === 'side');
@@ -142,7 +147,7 @@ export class ModelingTab {
     return `<div class="ad-split"><section class="ad-card"><h3>モデル待ちの魚種</h3>
       <p class="ad-note">参考画像を登録して「モデル制作へ」を押すと、制作の対象になります。モデルが出来た種は、次の公開で自動的にゲームへ加わります。</p>
       ${addFormHtml(this)}
-      <div class="ad-bar"><input id="ad-mq" placeholder="和名・学名で検索" value="${esc(this.q)}"><span>${shown.length}種</span></div><div class="ad-chips">${chips}</div><ul class="ad-mlist">${items || '<p class="ad-note">該当する種はありません。</p>'}</ul></section>
+      <div class="ad-bar"><input id="ad-mq" placeholder="和名・学名で検索" value="${esc(this.q)}"><span>${shown.length}種</span></div>${cats}<div class="ad-chips" id="ad-mfilters">${chips}</div><ul class="ad-mlist">${items || '<p class="ad-note">該当する種はありません。</p>'}</ul></section>
       <section class="ad-card ad-edit">${cur ? this._editor(cur) : '<p class="ad-note">一覧の種を選ぶと、画像を登録できます。</p>'}</section></div>`;
   }
 
@@ -176,7 +181,8 @@ export class ModelingTab {
   }
 
   bind(root) {
-    root.querySelector('.ad-chips')?.addEventListener('click', (e) => {
+    bindCategoryTabs(root, (key) => ((this.cat = key), this.rerender()));
+    root.querySelector('#ad-mfilters')?.addEventListener('click', (e) => {
       const b = e.target.closest('[data-filter]');
       if (b) (this.filter = b.dataset.filter), this.rerender();
     });
@@ -195,7 +201,7 @@ export class ModelingTab {
       el.focus();
       el.setSelectionRange(el.value.length, el.value.length);
     };
-    bindAddForm(root, this, { list: () => this._list(), add: (name) => this._addCustom(name), open: (id) => ((this.sel = id), (this.filter = 'all'), this.rerender()) });
+    bindAddForm(root, this, { list: () => this._list(), add: (name) => this._addCustom(name), open: (id) => ((this.sel = id), (this.filter = 'all'), (this.cat = 'all'), this.rerender()) });
     const edit = root.querySelector('.ad-edit');
     const x = this._list().find((i) => i.id === this.sel);
     if (!edit || !x) return;

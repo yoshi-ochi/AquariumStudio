@@ -33,7 +33,7 @@ ID・学名・体形・採取地などは、モデルを作るセッションが
 | `behavior` | 体形の既定（`src/expedition/behaviorData.js` の `FORM_BEH`）で足りないときだけ |
 
 5. `npm run species:add -- <種.json> --dry` で確かめる。「誤り」は直し、「注意」（相場から外れているなど）は理由があるときだけ残す。
-6. `--dry` を外して追記する。書き込む先は `speciesPlannedJapan.js`・`speciesPlannedReef.js`・`speciesPlannedWorld.js` のどれか（採取地から決まる）の末尾。
+6. `--dry` を外して追記する。書き込む先は、ウミウシなら `speciesPlannedSlug.js`、ほかは `speciesPlannedJapan.js`・`speciesPlannedReef.js`・`speciesPlannedWorld.js` のどれか（採取地から決まる）の末尾。
 7. **スクリプトが出した一覧（○×つき）を、そのまま報告に載せる。** ユーザーが直せるようにするため。
    - ○：公開後に管理者ツールの「魚種」タブで直せる（全長・レア度・集客力・季節・漁法・採取地・解説・行動）。
    - ×：データのファイルを直す（id・学名・体形・色・模様）。id は公開後に変えない（プレイヤーの在庫が id で残る）。
