@@ -48,7 +48,8 @@ function spot(out, A, B, k, u, t, r, hex) {
 }
 
 /**
- * ウデフリツノザヤウミウシ（Thecacera pacifica）：橙色の体。触角の先・頭の両わきの腕・えらの後ろの2本の太い突起・尾の先が黒く、その先が青い。
+ * ウデフリツノザヤウミウシ（Thecacera pacifica）：橙色の体。触角は先が黒く、根元を包む鞘の鍔（つば）が三日月形に張り出して、黒と青白色に色づく。
+ * 顎（頭の前のふち）は、両端に黒い斑があるだけ。えらの後ろの2本の太い突起と尾の先は黒く、その先が青い。
  * c.colors：body = 体の橙、belly = 腹の淡い橙、fin = 先端の青。c.mark = 黒
  */
 function thecacera(c, out) {
@@ -59,18 +60,30 @@ function thecacera(c, out) {
   const stops = [[0.44, 0.08, 0.13], [0.3, 0.115, 0.195], [0.1, 0.12, 0.2], [-0.1, 0.1, 0.165], [-0.27, 0.065, 0.11], [-0.39, 0.038, 0.06], [-0.45, 0.022, 0.034]];
   body(out, stops, V(0.5, 0.045, 0), V(-0.5, 0.012, 0), (i, k) => (i === 7 ? blue : i === 6 ? black : k === 0 ? light : k === 4 ? mix(orange, 0xffe08a, 0.18) : orange)); // 尾の先は黒から青へ
   for (const s of [-1, 1]) {
-    // 触角：橙色で先が黒い。その外側に、鞘の黒と青の突起
-    const at = (t) => V(0.36 + 0.03 * t, 0.17 + 0.18 * t, s * (0.055 + 0.03 * t));
-    tube(out, [[at(0), 0.022, orange], [at(0.4), 0.028, orange], [at(0.62), 0.027, mix(orange, black, 0.5)], [at(0.85), 0.018, black], [at(1), 0, black]], 5);
-    tube(out, [[V(0.345, 0.15, s * 0.09), 0.018, orange], [V(0.335, 0.19, s * 0.13), 0.024, black], [V(0.33, 0.23, s * 0.16), 0.019, blue], [V(0.328, 0.248, s * 0.172), 0, glow]], 5);
-    // 頭の両わきの腕：外へ伸びて前へ曲がる
-    tube(out, [[V(0.42, 0.07, s * 0.075), 0.019, orange], [V(0.44, 0.075, s * 0.13), 0.018, orange], [V(0.475, 0.08, s * 0.17), 0.016, black], [V(0.505, 0.083, s * 0.18), 0.012, blue], [V(0.53, 0.085, s * 0.185), 0, glow]], 5);
+    // 触角：橙色の太い柄に、ひだのある黒い先。根元を鞘（さや）が包む
+    const root = V(0.36, 0.165, s * 0.058);
+    const at = (t) => root.clone().add(V(0.03 * t, 0.2 * t, s * 0.035 * t));
+    tube(out, [[at(0), 0.024, orange], [at(0.35), 0.029, orange], [at(0.58), 0.03, orange], [at(0.66), 0.03, black], [at(0.78), 0.024, black], [at(0.86), 0.026, black], [at(1), 0, black]], 6);
+    tube(out, [[root.clone().add(V(0, -0.02, 0)), 0.03, orange], [root.clone().add(V(0.003, 0.03, s * 0.004)), 0.041, orange]], 6);
+    // 鞘の鍔（つば）：鞘の外側のふちが、三日月形に張り出す。内側は黒、外側は青白い
+    const lip = Array.from({ length: 7 }, (_, n) => {
+      const phi = ((n - 3) / 3) * 1.75; // 前（+）から外を回って後ろ（−）へ
+      const d = V(Math.sin(phi), 0, s * Math.cos(phi));
+      const w = 0.062 * Math.cos(phi * 0.82);
+      const p = (r, y) => root.clone().add(V(0.003, y, s * 0.004)).addScaledVector(d, r);
+      return [p(0.038, 0.03), p(0.038 + w * 0.5, 0.028), p(0.038 + w, 0.014), p(0.04 + w * 0.6, 0.004)];
+    });
+    for (let n = 0; n < 6; n++) {
+      const [A, B] = [lip[n], lip[n + 1]];
+      const hexes = [black, n === 2 || n === 3 ? glow : blue, mix(blue, black, 0.55)]; // 上の内側・上の外側・裏
+      for (let k = 0; k < 3; k++) out.push([A[k], A[k + 1], B[k], hexes[k]], [A[k + 1], B[k + 1], B[k], hexes[k]]);
+    }
+    // 顎（頭の前のふち）の端：短い丸いふくらみの先に、黒い斑
+    tube(out, [[V(0.435, 0.05, s * 0.065), 0.024, orange], [V(0.462, 0.046, s * 0.098), 0.022, orange], [V(0.482, 0.043, s * 0.12), 0.017, black], [V(0.494, 0.041, s * 0.132), 0, mix(black, 0xffffff, 0.3)]], 5);
     // えらの後ろの太い突起：橙の柄 → 黒い帯 → 青い丸い先
     const d = V(-0.35, 1, s * 0.6).normalize();
     const knob = (t) => V(-0.07, 0.16, s * 0.065).addScaledVector(d, 0.27 * t);
     tube(out, [[knob(0), 0.036, orange], [knob(0.25), 0.04, orange], [knob(0.45), 0.048, orange], [knob(0.62), 0.058, black], [knob(0.8), 0.054, blue], [knob(0.93), 0.034, blue], [knob(1), 0, glow]], 6);
-    // 足の前の角
-    tube(out, [[V(0.44, 0.015, s * 0.06), 0.014, light], [V(0.47, 0.01, s * 0.12), 0, orange]]);
   }
   // えら：背の中央に小さく5枚。橙に黒い筋
   for (let i = 0; i < 5; i++) {

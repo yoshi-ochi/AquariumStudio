@@ -4,6 +4,7 @@ import { V, mix, tris, band, tube, gem } from './creatureSlug.js';
 /**
  * ウロコウミウシ類（嚢舌類。風船のようにふくらんだ、うろこ形の大きな背側突起を背負う種）。全長1に正規化、+X が頭、y=0 が底。
  * 横から見た形：体は細長く平たい。突起は体より高く立ち、外と後ろへ傾く。面の数は約1200枚（模様の細かい種）。
+ * 突起は前後に平たく、幅の広い向きが体の軸と直角になる（広い面が前と後ろを向き、左右の突起が花びらのように開く）。
  *
  * カノコウロコウミウシ（Cyerce kikutarobabai）：淡い黄白色の体に、卵形の突起が7対。突起は根元側が透きとおり（白い斑がある）、
  * 先側は濃い赤紫で、黄橙色の斑が鹿の子模様に散る。ふちに黄橙色の線。頭・触角・口の触手は赤紫を帯び、触角は長く、先半分が二またに分かれる。
@@ -12,14 +13,14 @@ import { V, mix, tris, band, tube, gem } from './creatureSlug.js';
  */
 
 /**
- * うろこ形の突起。base から dir へ len 伸びる卵形（幅 2R、厚みはその 0.6 倍の6角）。face は表（広い面）の向き。
- * 根元側は半透明（clear に入れる）で白い斑、先側は赤紫に黄橙の斑。後ろのふちに黄橙の線
+ * うろこ形の突起。base から dir へ len 伸びる卵形（幅 2R、厚みはその 0.45 倍の6角）。face は表（広い面）の向き。
+ * 根元側は半透明（clear に入れる）で白い斑、先側は赤紫に黄橙の斑。外側のふちに黄橙の線
  */
 function scale(out, clear, base, dir, face, len, R, [maroon, white, orange]) {
   const d = dir.clone().normalize();
   const w = new THREE.Vector3().crossVectors(d, face).normalize();
   const f = new THREE.Vector3().crossVectors(w, d).normalize();
-  const ring = (t, r) => Array.from({ length: 6 }, (_, k) => base.clone().addScaledVector(d, len * t).addScaledVector(w, r * Math.cos(k * 1.0472)).addScaledVector(f, r * 0.6 * Math.sin(k * 1.0472)));
+  const ring = (t, r) => Array.from({ length: 6 }, (_, k) => base.clone().addScaledVector(d, len * t).addScaledVector(w, r * Math.cos(k * 1.0472)).addScaledVector(f, r * 0.45 * Math.sin(k * 1.0472)));
   const [r1, r2, r3] = [ring(0.25, R * 0.72), ring(0.55, R), ring(0.83, R * 0.7)];
   const tip = base.clone().addScaledVector(d, len);
   band(clear, [base], r1, white);
@@ -40,8 +41,8 @@ function scale(out, clear, base, dir, face, len, R, [maroon, white, orange]) {
   spot(r3, [tip], 1, 0.4, 0.5, orange);
   spot(r3, [tip], 4, 0.4, 0.5, orange);
   for (const k of [1, 4]) spot(r1, r2, k, 0.5, 0.8, 0xffffff); // 透きとおった所の白い斑
-  // 後ろのふちの線（面からわずかに浮かせる）
-  const e = w.x > 0 ? 3 : 0;
+  // 外側のふちの線（面からわずかに浮かせる）
+  const e = w.z * base.z > 0 ? 0 : 3;
   const edge = [r2[e], r3[e], tip].map((p) => p.clone().addScaledVector(w, e ? -0.004 : 0.004));
   const s = f.clone().multiplyScalar(R * 0.16);
   out.push([edge[0].clone().add(s), edge[1].clone().add(s), edge[1].clone().sub(s), orange], [edge[0].clone().add(s), edge[1].clone().sub(s), edge[0].clone().sub(s), orange], [edge[1].clone().add(s), edge[2], edge[1].clone().sub(s), orange]);
@@ -77,8 +78,9 @@ export function cyerce(c) {
     const x = 0.22 - 0.094 * i;
     const [w, h] = at(x);
     for (const s of [-1, 1]) {
-      const lean = 0.08 + 0.06 * i;
-      scale(out, clear, V(x, h * 0.8, s * w * 0.6), V(-lean, 1, s * (0.36 + 0.06 * (i % 2))), V(0.25, 0.25, s), 0.43 * size, 0.108 * size, [maroon, white, orange]);
+      const lean = 0.12 + 0.07 * i;
+      // 広い面を前へ向け、外へ開いて立てる（左右の突起の内側のふちが、背の中央で寄り合う）
+      scale(out, clear, V(x, h * 0.8, s * w * 0.55), V(-lean, 1, s * (0.44 + 0.08 * (i % 2))), V(1, 0.15, 0), 0.42 * size, 0.115 * size, [maroon, white, orange]);
     }
   });
   for (const s of [-1, 1]) {

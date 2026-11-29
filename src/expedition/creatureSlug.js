@@ -72,7 +72,7 @@ export function sac(out, clear, base, dir, face, len, [sheath, black, yellow, bl
   band(clear, [base], r1, sheath);
   band(clear, r1, r2, sheath);
   for (let i = 0; i < 4; i++) out.push([r2[i], r2[(i + 1) % 4], p(1), i % 2 ? white : blue]);
-  tube(out, [[p(0.14), 0, black], [p(0.45), len * 0.09, black], [p(0.74), 0, black]]); // 中の黒い筋
+  tube(out, [[p(0.1), 0, black], [p(0.3), len * 0.075, black], [p(0.5), len * 0.095, black], [p(0.78), 0, black]]); // 中の黒い筋（根元から先へ、中ほどが太い）
   // 黄色い斑：黒い筋のわきに、互い違いの高さで（小さな四面体）
   for (const [t, a, b] of small ? [[0.5, 0.1, 0.03]] : [[0.38, 0.115, 0.03], [0.61, -0.09, -0.05]]) {
     const q = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map(([i, j, k]) => p(t + 0.07 * i, a + 0.065 * j, b + 0.065 * k));
@@ -135,7 +135,7 @@ export function tube(out, nodes, n = 3) {
  *
  * 同じ属の別種は KIND の値で作り分ける
  *   long：長い触角 ／ line：頭の線の色 ／ cheek：ほほの斑 ／ len：突起の長さの倍率
- *   sac：透きとおった房の色（sac を使う）／ banded：帯のある突起の色（banded を使う）
+ *   sac：透きとおった房の色（sac を使う）／ clearAlpha：房の透け具合（小さいほど透ける）／ banded：帯のある突起の色（banded を使う）
  *   horn：触角の色 [根元, 中, 先] ／ hornR：触角の太さの倍率
  */
 export function leafSlug(c) {
@@ -147,7 +147,7 @@ export function leafSlug(c) {
     // テングモウミウシ：触角が長く先が濃い。ほほの斑が無く、頭に黄色い線がある
     tengumo: { long: true, line: 0xf0c428 },
     // ハナビモウミウシ：透きとおった房の中に黒い筋と黄色い斑が透け、先は水色と白。触角は太く長く、水色の点におおわれる
-    hanabimo: { long: true, sac: [mix(green, 0x7aa0e8, 0.45), horn, pink, mix(green, 0x3a6ef0, 0.65), 0xffffff], horn: [white, mix(green, 0x6a9cf4, 0.45), mix(green, 0x6a9cf4, 0.75)], hornR: 1.5 },
+    hanabimo: { long: true, clearAlpha: 0.17, sac: [mix(green, 0xffffff, 0.5), horn, pink, mix(green, 0x3a6ef0, 0.65), 0xffffff], horn: [white, mix(green, 0x6a9cf4, 0.45), mix(green, 0x6a9cf4, 0.75)], hornR: 1.5 },
     // ミナミアオモウミウシ：黄色い短い円錐形の突起に青い帯。帯の上下に黒い筋。触角は黒く長い。頭の内側は青い
     minamiaomo: { long: true, line: pink, banded: [green, horn, pink], len: 0.72, horn: [green, horn, horn] },
   }[c.id] ?? { cheek: true };
@@ -201,5 +201,6 @@ export function leafSlug(c) {
   if (!clear.length) return [tris(out)];
   const film = tris(clear);
   film.userData.clear = true; // creatureBuilder が半透明（depthWrite: false）で描く
+  if (K.clearAlpha) film.userData.opacity = K.clearAlpha; // 既定より透きとおらせる
   return [tris(out), film];
 }
