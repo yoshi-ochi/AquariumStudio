@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { leafSlug } from './creatureSlug.js';
 import { cyerce } from './creatureSlugCyerce.js';
+import { cyerceNigra } from './creatureSlugCyerceNigra.js';
 import { aeolid, glaucus } from './creatureSlugAeolid.js';
 import { doris } from './creatureSlugDoris.js';
 import { nishiki } from './creatureSlugNishiki.js';
+import { mantleSlug } from './creatureSlugMantle.js';
+import { MANTLE_SPEC } from './creatureSlugMantleSpecs.js';
 import { polycera } from './creatureSlugPolycera.js';
 import { tritonia } from './creatureSlugTritonia.js';
 import { bubble } from './creatureSlugShell.js';
@@ -209,10 +212,10 @@ function horseshoe(c, { grid, solid }) {
 }
 
 /** 嚢舌類：ウロコウミウシ類（うろこ形の大きな突起）は作り方が違うので、種で分ける */
-const sacoglossan = (c) => (c.id === 'kanokouroko' ? cyerce(c) : leafSlug(c));
+const sacoglossan = (c) => (c.id === 'kurosujiuroko' ? cyerceNigra(c) : c.id === 'kanokouroko' ? cyerce(c) : leafSlug(c));
 
-/** ドーリス類：ニシキウミウシ類（外套が翼と角になって張り出す）は作り方が違うので、種で分ける */
-const dorid = (c) => (c.id === 'nishikiumiushi' ? nishiki(c) : doris(c));
+/** ドーリス類：ニシキウミウシ類（外套が翼と角になって張り出す）と、輪切り式で作る種（MANTLE_SPEC）は作り方が違うので、種で分ける */
+const dorid = (c) => (c.id === 'nishikiumiushi' || c.id === 'futaironishiki' ? nishiki(c) : MANTLE_SPEC[c.id] ? mantleSlug(MANTLE_SPEC[c.id]) : doris(c));
 
 const BUILDERS = { crab, lobster, octopus, flat, seahorse, garden, cuttle, horseshoe, leafslug: sacoglossan, aeolid, doris: dorid, polycera, batwing, tritonia, bubble, glaucus };
 

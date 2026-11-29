@@ -101,17 +101,22 @@ const mSpot = (i, k) => {
 const tSpot = (i, k) => (i < 4 && [[0, 6], [1, 7], [8, 2], [7, 1]][i % 4].includes(k) ? 1 : 0);
 const hSpot = (i, k) => (i < 4 && (i % 2 ? [0] : [2, 5]).includes(k) ? 1 : 0);
 
+/**
+ * フタイロニシキウミウシ（Ceratosoma bicolor）は同じ体のつくりで、色だけ違う（plain）：薄紫の体の背の中央に橙色の斑が連なり、点は無い。触角とえらは橙色。角は短い。
+ * c.colors：body = 薄紫、belly = 淡い薄紫、fin = ふちの紫。c.mark = 橙
+ */
 export function nishiki(c) {
+  const plain = c.id === 'futaironishiki';
   const { body, belly: cream, fin: purple } = c.colors;
   const red = c.mark ?? 0xd81c2c;
   const white = 0xfafafa; // 点のふち取りと尾の先（彩度を抜いておくと、陰の面でも白いまま）
-  const deep = mix(body, 0xd2461a, 0.45); // 濃い橙のまだら
-  const pale = mix(body, cream, 0.62); // 点のまわりの淡いまだら
-  const top = [body, body, deep, mix(body, cream, 0.3)]; // 背と外套の上の面
+  const deep = plain ? red : mix(body, 0xd2461a, 0.45); // 濃い橙のまだら
+  const pale = plain ? body : mix(body, cream, 0.62); // 点のまわりの淡いまだら
+  const top = plain ? [body, body, mix(body, cream, 0.35)] : [body, body, deep, mix(body, cream, 0.3)]; // 背と外套の上の面
   // わき：陰の面は、彩度のある淡い色が濃い橙に変わる（creatureFacet.js）。白に近い黄みの色にしておくと、淡い橙に落ち着く
-  const side = [0xf8efe6, 0xf8efe6, 0xf6e6da];
-  const sideHalo = 0xfaf4ee;
-  const under = 0xf8efe6; // 外套の裏と足の裏
+  const side = plain ? [mix(body, cream, 0.5), mix(body, cream, 0.7)] : [0xf8efe6, 0xf8efe6, 0xf6e6da];
+  const sideHalo = plain ? side[0] : 0xfaf4ee;
+  const under = plain ? cream : 0xf8efe6; // 外套の裏と足の裏
   const pick = (list, i, k) => list[Math.floor(rnd(i * 3 + k, k + 1) * list.length)];
   const out = [];
 
@@ -120,6 +125,7 @@ export function nishiki(c) {
   const mRings = MANTLE.map(mantleRing);
   const paintM = (i) => (k, j) => {
     const [type, n] = [typeM(k), mSpot(i, k)];
+    if (plain && type === 0 && i >= 1 && i <= 11 && i % 4 !== 3) return deep; // 背の中央の橙色の斑（とぎれる）
     if (type <= 1) return n > 1 || (n && (type === 0 || j === 0)) ? pale : pick(top, i + 1, k * 2 + j);
     return type === 2 || type === 3 || type === 6 ? purple : type === 5 ? (n ? sideHalo : pick(side, i + 1, k)) : under;
   };
@@ -140,9 +146,11 @@ export function nishiki(c) {
 
   // 角（外套の後ろの葉）：太い舌の形（8角）。紫の線（外套のふち）は両わきの後ろ寄りを通り、先まで続く。線より前（えらの側）が背の面
   const hq = [];
-  const hRings = HORN.map(([x, y, w, tf, tb], i) => {
+  const hs = plain ? 0.55 : 1; // 角の高さの倍率
+  const hRings = HORN.map(([x, y0, w, tf, tb], i) => {
+    const y = 0.19 + (y0 - 0.19) * hs;
     const [p, q] = [HORN[Math.max(i - 1, 0)], HORN[Math.min(i + 1, HORN.length - 1)]];
-    const d = V(q[0] - p[0], q[1] - p[1], 0).normalize();
+    const d = V(q[0] - p[0], (q[1] - p[1]) * hs, 0).normalize();
     const f = V(d.y, -d.x, 0); // えらのある側（前 → 先では下）
     const at = (z, n) => V(x, y, z).addScaledVector(f, n);
     const e = 0.004;
@@ -150,10 +158,10 @@ export function nishiki(c) {
   });
   const paintH = (i) => (k, j) => (k === 3 || k === 7 ? purple : hSpot(i, k) ? pale : pick(top, i + 40, k * 2 + j));
   for (let i = 0; i < hRings.length - 1; i++) skin(out, hRings[i], hRings[i + 1], paintH(i), hq);
-  skin(out, hRings[hRings.length - 1], [V(0.024, 0.44, 0)], paintH(9));
+  skin(out, hRings[hRings.length - 1], [V(0.024, 0.19 + 0.25 * hs, 0)], paintH(9));
 
   // 赤い点：背・外套の上・わき・尾・角に散らす（左右で位置をずらす）
-  const dot = (q, seed, r = 0.008 + 0.003 * rnd(seed, 3), u = 0.3 + 0.4 * rnd(seed, 1), mid) => spot(out, q, u, 0.3 + 0.4 * rnd(seed, 2), r, white, red, mid);
+  const dot = (q, seed, r = 0.008 + 0.003 * rnd(seed, 3), u = 0.3 + 0.4 * rnd(seed, 1), mid) => !plain && spot(out, q, u, 0.3 + 0.4 * rnd(seed, 2), r, white, red, mid);
   mq.forEach((row, i) => row.forEach((q, k) => {
     const [n, seed] = [mSpot(i, k), i * 15 + k];
     if (typeM(k) === 1 && i >= 7) {
@@ -166,16 +174,17 @@ export function nishiki(c) {
 
   // 触角：紫でふち取られた低いさやから立つ、ひだのあるこん棒（5角）。先は紫がかる
   const hornStalk = mix(body, cream, 0.3);
-  const hornTip = mix(body, purple, 0.55);
+  const hornTip = plain ? mix(red, 0xd03a10, 0.4) : mix(body, purple, 0.55);
+  const club = plain ? red : body;
   for (const s of [-1, 1]) {
     const base = V(0.372, 0.099, s * 0.046);
     const at = (t) => base.clone().add(V(-0.012 * t, 0.115 * t, s * 0.03 * t));
     tube(out, [[at(-0.03), 0.016, hornStalk], [at(0.1), 0.0185, purple]], 5);
-    tube(out, [[at(0.05), 0.01, hornStalk], [at(0.3), 0.011, hornStalk], [at(0.46), 0.021, body], [at(0.6), 0.016, deep], [at(0.72), 0.019, body], [at(0.86), 0.013, hornTip], [at(1), 0, hornTip]], 5);
+    tube(out, [[at(0.05), 0.01, hornStalk], [at(0.3), 0.011, hornStalk], [at(0.46), 0.021, club], [at(0.6), 0.016, deep], [at(0.72), 0.019, club], [at(0.86), 0.013, hornTip], [at(1), 0, hornTip]], 5);
   }
 
   // えら：角のすぐ前に、後ろを空けた輪で立つ。外へ開いて伸び、先は内へ曲がる。淡い桃色で、軸の色を1本おきに変える
-  const gill = [mix(body, 0xffffff, 0.38), mix(body, 0xffffff, 0.55), mix(cream, 0xffffff, 0.5)];
+  const gill = plain ? [red, mix(red, 0xffd070, 0.35), mix(red, 0xd03a10, 0.3)] : [mix(body, 0xffffff, 0.38), mix(body, 0xffffff, 0.55), mix(cream, 0xffffff, 0.5)];
   const G = 10;
   for (let i = 0; i < G; i++) {
     const a = ((i * 2) / (G - 1) - 1) * 2.25; // 前を 0 として左右へ

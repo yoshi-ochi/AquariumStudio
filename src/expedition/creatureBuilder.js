@@ -519,7 +519,7 @@ function shapeOf(c, variant = null) {
         g.deleteAttribute('normal');
         return ensureFinAttrs(g);
       }), false);
-      bakeFacets(geo, Boolean(a?.cells));
+      bakeFacets(geo, Boolean(a?.cells) || list.some((g) => g.userData.photo)); // photo：写真から決めた色の部品（輪切り式のウミウシ）は色相を動かさない
       geo.userData.shared = true;
       return geo;
     };
