@@ -126,7 +126,73 @@ function nembrotha(c, out) {
   }
 }
 
-const KIND = { udefuritsunozaya: thecacera, pandatsuno: trapania, tosakaryugu: nembrotha };
+/**
+ * センヒメウミウシ（Aegires villosus）：桃色の硬い体に、先が赤紫にふくらんだこん棒形の突起が並ぶ。突起の柄は橙色。
+ * 触角は長くなめらかで、まわりを3本の突起が囲む。えらの前とわきには、ひときわ長い突起がまとまる。わきに赤紫の線が走り、足は白い。
+ * c.colors：body = 体の桃色、belly = 足とわきの白、fin = 突起の先の赤紫。c.mark = 突起の柄と背の橙
+ */
+function aegires(c, out) {
+  const { body: pink, belly: white, fin: tip } = c.colors;
+  const orange = c.mark ?? 0xf29a2a;
+  // 高さ／幅 ≒ 0.75（斜めの写真から）
+  const stops = [[0.44, 0.07, 0.1], [0.3, 0.1, 0.15], [0.1, 0.105, 0.16], [-0.1, 0.09, 0.14], [-0.27, 0.06, 0.1], [-0.39, 0.035, 0.055], [-0.45, 0.02, 0.03]];
+  const top = mix(orange, pink, 0.25);
+  const rings = body(out, stops, V(0.5, 0.04, 0), V(-0.5, 0.01, 0), (i, k) => {
+    if (k === 0 || k === 1 || k === 5) return i > 5 ? mix(white, pink, 0.4) : white; // 足と、わきの下半分は白い
+    if (k === 3) return i % 2 ? top : pink; // 背に橙の斑
+    return i === 2 || i === 4 ? mix(pink, orange, 0.4) : pink;
+  });
+  // 足は体より少し広く張り出す（わきの白い面が上を向き、陰で濃く見えない）
+  for (const r of rings) for (const p of [r[0], r[1]]) p.z *= 1.55;
+  // 体の表面の位置：f は中心から左右への割合（±0.45 までが背、±1 がわき）
+  const at = (x, f) => {
+    const j = Math.max(1, stops.findIndex((p) => p[0] <= x));
+    const [a, b] = [stops[j - 1], stops[j]];
+    const t = (a[0] - x) / (a[0] - b[0]);
+    const [w, h] = [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    return V(x, h * (1 - 0.55 * Math.max(0, (Math.abs(f) - 0.45) / 0.55)) - 0.004, w * f);
+  };
+  // こん棒形の突起：橙の柄 → 赤紫の丸い先（三角形15枚）。小さい突起は柄を省き、赤紫の粒にする（9枚）
+  const knob = (base, dir, len, r, big) => {
+    const d = dir.clone().normalize();
+    const p = (t) => base.clone().addScaledVector(d, len * t);
+    tube(out, big ? [[p(0), r * 0.55, orange], [p(0.6), r * 0.5, orange], [p(0.88), r, tip], [p(1), 0, tip]] : [[p(0), r * 0.5, tip], [p(0.82), r, tip], [p(1), 0, tip]]);
+  };
+  const dark = mix(tip, 0x3a0a2a, 0.45);
+  for (const s of [-1, 1]) {
+    // 頭の前の突起
+    knob(at(0.455, s * 0.35), V(0.8, 0.5, s * 0.3), 0.07, 0.015);
+    knob(at(0.43, s * 0.9), V(0.5, 0.3, s * 0.9), 0.06, 0.014);
+    // 触角：橙の根元から赤紫へ。まわりを3本の突起が囲む
+    const horn = (t) => V(0.33 + 0.05 * t, 0.14 + 0.25 * t, s * (0.04 + 0.035 * t));
+    tube(out, [[horn(0), 0.018, orange], [horn(0.4), 0.019, orange], [horn(1), 0, tip]]);
+    for (const [dx, dz] of [[0.55, 0.45], [0, 0.9], [-0.55, 0.45]]) knob(V(0.325 + dx * 0.04, 0.135, s * (0.06 + dz * 0.025)), V(dx, 0.75, s * dz), 0.09, 0.016);
+    // 背のわきの列と、背の列
+    for (const [x, len, big] of [[0.2, 0.1, true], [0.06, 0.11, true], [-0.2, 0.09], [-0.32, 0.07]]) knob(at(x, s * 0.8), V(-0.1, 0.8, s * 0.6), len, big ? 0.023 : 0.017, big);
+    for (const [x, len] of [[0.16, 0.085], [0.03, 0.1]]) knob(at(x, s * 0.3), V(0, 1, s * 0.25), len, 0.022, true);
+    knob(at(-0.25, s * 0.3), V(-0.25, 1, s * 0.2), 0.075, 0.016);
+    // えらを囲む長い突起
+    knob(at(-0.03, s * 0.5), V(0.05, 1, s * 0.4), 0.16, 0.027, true);
+    knob(at(-0.11, s * 0.75), V(-0.25, 0.9, s * 0.6), 0.14, 0.023, true);
+    // わきの低い所の小さな突起
+    for (const x of [0.28, 0.1, -0.12]) knob(at(x, s).setY(0.05), V(0, 0.25, s), 0.05, 0.013);
+    // わきの赤紫の線（とぎれた線）と、突起のあいだの濃い斑
+    const k = s > 0 ? 2 : 4;
+    for (let i = 1; i < 5; i++) {
+      const [a, b, up] = [rings[i][s > 0 ? 2 : 5], rings[i + 1][s > 0 ? 2 : 5], rings[i][s > 0 ? 3 : 4]];
+      const [p0, p1] = [a.clone().lerp(b, 0.12), a.clone().lerp(b, i % 2 ? 0.6 : 0.88)].map((q) => q.add(V(0, 0, s * 0.003)));
+      const w = up.clone().sub(a).multiplyScalar(0.14);
+      out.push([p0, p1, p1.clone().add(w), tip], [p0, p1.clone().add(w), p0.clone().add(w), tip]);
+    }
+    spot(out, rings[1], rings[2], k, 0.6, 0.35, 0.16, dark);
+    spot(out, rings[3], rings[4], k, 0.55, 0.3, 0.16, dark);
+  }
+  knob(at(-0.37, 0), V(-0.3, 1, 0), 0.06, 0.014); // 尾の上の突起
+  // えら：3枚。淡い桃色で小さい
+  for (const dz of [-0.03, 0, 0.03]) tube(out, [[V(-0.055, 0.14, dz), 0.013, white], [V(-0.075, 0.185, dz * 1.5), 0.013, mix(white, pink, 0.5)], [V(-0.1, 0.225, dz * 2), 0, pink]]);
+}
+
+const KIND = { udefuritsunozaya: thecacera, pandatsuno: trapania, tosakaryugu: nembrotha, senhime: aegires };
 
 export function polycera(c) {
   const out = [];

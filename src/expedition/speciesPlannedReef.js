@@ -178,4 +178,8 @@ export const PLANNED_REEF = [
   q('pandatsuno', 'パンダツノウミウシ', 'Trapania naeva', 'polycera', 0.012, 3, 6, 0xf4f2ee, 0xffffff, 0x4a2420, 'diving', 'reef', '白い体に黒褐色の丸い斑が並び、パンダを思わせる。触角とえらのわきに、つののような突起がある。', { mark: 0x5a2a22, model: true }),
   q('konshibori', 'コンシボリガイ', 'Micromelo guamensis', 'bubble', 0.025, 3, 5, 0xf0e2d0, 0xe8f0f4, 0x3a6ae8, 'diving', 'reef palau hawaii', '薄い殻に赤茶色の線が入り、白い斑のある体は青いふち取り。毒のあるゴカイ類を食べて自分の身を守る。', { mark: 0x7a2a1a, model: true }),
   q('aomino', 'アオミノウミウシ', 'Glaucus atlanticus', 'glaucus', 0.03, 3, 8, 0x24348c, 0xc8d0dc, 0x4a6ae0, 'diving', 'ocean hawaii eastaus', '海面に腹を上にして浮かび、風まかせに漂う。カツオノエボシを食べ、その毒の刺胞を自分の武器にする。', { mark: 0xe8ecf0, model: true }),
+  q('bobusan', 'ボブサンウミウシ', 'Goniobranchus roboi', 'doris', 0.03, 3, 6, 0xf2c01c, 0xe4ecfa, 0xa9c9fb, 'diving', 'reef eastaus', '黄色い背に水色の斑が散り、ふちは水色と濃い紫のしま模様。沖縄で採集したボブ・ボーランド氏にちなむ名で、やや深い岩礁にすむ。', { mark: 0x3a1c5c, model: true }),
+  q('kyarameru', 'キャラメルウミウシ', 'Glossodoris rufomarginata', 'doris', 0.035, 2, 3, 0xc47a3c, 0xf8f4ea, 0xe08a2c, 'diving', 'reef palau gbr hawaii', 'キャラメル色の背を白い帯と赤茶色の線がふち取る。外套のふちを大きく波打たせて這い、黒い海綿を食べる。', { mark: 0xf4e2c8, model: true }),
+  q('ichigomiruku', 'イチゴミルクウミウシ', 'Mexichromis aurora', 'doris', 0.01, 3, 5, 0xf4d4e2, 0xfbf2e0, 0x9a3cc8, 'diving', 'reef', '淡い桃色の体に3本の白い帯と紫の点が入る、1cmほどの小さな種。触角とえらは橙色で、中ほどに白い帯がある。', { mark: 0xe8682a, model: true }),
+  q('senhime', 'センヒメウミウシ', 'Aegires villosus', 'polycera', 0.01, 3, 5, 0xf6aac6, 0xf8f4ee, 0xe0288c, 'diving', 'reef palau gbr', '桃色の体に、先が赤紫にふくらんだこん棒形の突起が並ぶ。体の表面に細かな骨片があり、毛羽立って見える。', { mark: 0xf29a2a, model: true }),
 ];
