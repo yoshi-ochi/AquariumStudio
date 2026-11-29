@@ -17,7 +17,8 @@
     "species:add": "node tools/species-add.mjs",
     "share:deploy": "node tools/share-deploy.mjs",
     "app:build": "vite build --mode app && cap sync ios",
-    "app:ios": "cap open ios"
+    "app:ios": "cap open ios",
+    "app:splash": "node tools/ios-splash.mjs"
   },
   "dependencies": {
     "@capacitor/app": "8.1.2",

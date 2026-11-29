@@ -5,13 +5,12 @@
 ## いまの状態
 - コード側は入っている：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）、RevenueCat の購入（`src/online/purchases.js`）、付与のサーバー処理（`supabase/iap.sql`、`supabase/functions/revenuecat`）。
 - Windows だけでビルドできるよう、Codemagic の設定（`codemagic.yaml`、ワークフロー「iOS TestFlight」）がある。
-- アイコンは専用の絵（1024px）が入っている。起動画面は Capacitor の初期画像のまま。
+- アイコンは専用の絵（1024px）が入っている。起動画面は、アプリの最初の画面（`#splash`）と同じ紺のグラデーション（`tools/ios-splash.mjs` で生成、画面いっぱいに引き伸ばす）。WebView の地の色も同じ紺（`capacitor.config.json` の `backgroundColor`）。実機ではまだ確かめていない。
 - プライバシーマニフェスト（`ios/App/App/PrivacyInfo.xcprivacy`）がある。申告は、追跡なし／集めるデータ＝メールアドレス・ユーザーID（表示名・フレンドコード）・ゲームの進行・購入履歴（どれも本人にひも付く・用途はアプリの機能）／UserDefaults（CA92.1）。Codemagic のビルドではまだ確かめていない。
 - 外部サービス（2026-11-29 時点）：Apple Developer Program は加入済み。有料アプリ契約は銀行口座の処理と納税フォームの提出待ちで、有効になるまで課金は Sandbox でも試せない。App Store Connect のアプリ登録・RevenueCat・Codemagic の連携はユーザーが設定済み（TestFlight にビルドが届いたかは未確認）。
 
 ## 次にやること（`docs/iphone-release.md` の「まだのこと」）
-- Codemagic でビルドし、`PrivacyInfo.xcprivacy` の登録（`project.pbxproj` を手で編集した）が通ることを確かめる
-- 起動画面（`ios/App/App/Assets.xcassets/Splash.imageset`）
+- Codemagic でビルドし、手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通ることを確かめる。実機で、起動から最初の画面まで白く光らずにつながるかを見る
 - プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする）
 - 審査用のデモアカウント
 - WebGL の描画が切れたときの復帰と、画質を下げる設定
@@ -24,12 +23,13 @@
 - 共有の閲覧ページ（`share.html`）はアプリに入れない（`vite.config.js` の `--mode app`）。
 - Mac が無いので、ビルドの失敗は Codemagic のログを見て直す。鍵や証明書の値はチャットに書かない。
 - Xcode に入れるファイルを足すときは `ios/App/App.xcodeproj/project.pbxproj` を手で編集する（`cap sync` はこのファイルを書き換えない）。
+- `src/style.css` の `#splash` の背景を変えたら、`tools/ios-splash.mjs` の色を合わせて `npm run app:splash` を実行し、`LaunchScreen.storyboard` と `capacitor.config.json` の地の色も合わせる。
 - 集めるデータを変えたら、`PrivacyInfo.xcprivacy`・App Store Connect の申告・`public/privacy.html` の3つをそろえる。同盟の立地は利用者が地図で選ぶ場所で、端末の位置情報ではないので「ゲームの進行」に入れている。
 
 ## 関連ファイル
 - 手順書：`docs/iphone-release.md`
 - 課金の設計：`docs/monetization.md`（段階7）
-- ビルド：`package.json` の `app:build`・`app:ios`、`codemagic.yaml`、`ios/`
+- ビルド：`package.json` の `app:build`・`app:ios`・`app:splash`、`codemagic.yaml`、`ios/`
 
 ## 起動
 - `npx vite build --mode app` のあと `app-preview`（5177）で、アプリ用ビルドをブラウザで確かめる。
