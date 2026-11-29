@@ -28,6 +28,7 @@ import { Catalog } from './ui/catalog.js';
 import { AppShell } from './ui/shell.js';
 import { RoomPanel } from './ui/roomPanel.js';
 import { toast } from './ui/toast.js';
+import { setupRenderSettings } from './ui/renderSettings.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
 import { loadCached, saveCached, loadShipped } from './water/waveCache.js';
 import { setWaveData, updateWater } from './water/waterSurface.js';
@@ -1264,6 +1265,7 @@ async function boot() {
     try { localStorage.setItem('aq.visitors', showVisitors ? 'on' : 'off'); } catch { /* 保存できない環境 */ }
     syncVisitorsBtn();
   });
+  setupRenderSettings({ sceneMgr, button: $('btn-quality'), lostBox: $('gl-lost'), reloadButton: $('btn-gl-reload') });
   const allianceApi = new AllianceApi(online);
   const fishingScene = new FishingScene($('fishing-scene')); // 漁法と合同調査の採取の再現（全画面）
   const allianceView = new AllianceView({
