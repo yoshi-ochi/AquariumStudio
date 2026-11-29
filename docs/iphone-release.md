@@ -93,7 +93,10 @@ npm run app:ios        # Xcode が開く
 - 付与はすべてサーバー（RevenueCat の Webhook）で行う。端末の改造で有償ダイヤを増やすことはできない
 
 ## まだのこと
-- アプリのアイコンと起動画面（`ios/App/App/Assets.xcassets`）
-- プライバシーの申告（App Store Connect の「Appのプライバシー」）と、プライバシーマニフェスト（`PrivacyInfo.xcprivacy`）
+- 起動画面（`ios/App/App/Assets.xcassets/Splash.imageset`。Capacitor の初期画像のまま）
+- プライバシーの申告（App Store Connect の「Appのプライバシー」）。`ios/App/App/PrivacyInfo.xcprivacy` と同じ内容にする
+  - 追跡：しない
+  - 連絡先情報 → メールアドレス／ID → ユーザID／ユーザコンテンツ → ゲームプレイコンテンツ／購入 → 購入履歴
+  - どれも「ユーザに関連付けられる」、用途は「アプリの機能」。購入履歴は RevenueCat の案内に従い「アナリティクス」も選ぶ
 - 審査用のデモアカウント
 - WebGL の描画が切れたときの復帰と、画質を下げる設定（最初の評価で挙げた課題）
