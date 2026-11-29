@@ -4,7 +4,8 @@ import { fmtLeft } from '../management/buildTimes.js';
 import { pickBoost } from './boostPicker.js';
 import { dia, diaBtn } from './currency.js';
 import { decorOdds } from '../decor/decor.js';
-import { resultGrid, keyOf } from './rewardBlocks.js';
+import { keyOf } from './rewardBlocks.js';
+import { gain } from './rewardReveal.js';
 import { playGacha } from './gachaMotion.js';
 
 /** 同じ物をまとめて数を足す（並び順は最初に出た順） */
@@ -30,34 +31,19 @@ export class GachaView {
   constructor({ gacha, decor, wallet, items, purchases, previews, toast, onChange }) {
     Object.assign(this, { gacha, decor, wallet, items, purchases, previews, toast, onChange });
     this.odds = null; // 確率を開いている区分
-    this.result = null; // 直前の結果 { where: 'egg' | 'decor', entries }（演出のあとにブロックで出す）
-    this.pick = -1; // 詳細を出している結果のブロック
     this.busy = false;
   }
 
-  /** 結果のブロック（演出のあと、引いた所のすぐ下に出す） */
-  _result(where) {
-    if (this.result?.where !== where) return '';
-    const pop = this.result.fresh;
-    this.result.fresh = false; // 弾ませるのは出た直後の1回だけ
-    return `<div class="st-sum gc-result">${resultGrid(this.result.entries, this.previews, { act: 'gc-res', pick: this.pick, pop })}</div>`;
-  }
-
-  /** 演出を見せてから結果をブロックで出し、そこまでスクロールする */
-  async _show(motion, where, entries) {
-    this.result = null;
-    this.onChange?.();
+  /** 開封の演出を見せてから、結果を獲得アイテム一覧で出す（ガチャの画面には結果を出さない） */
+  async _show(motion, entries) {
     await playGacha(motion);
-    this.result = { where, entries, fresh: true };
-    this.pick = -1;
-    this.onChange?.();
-    document.querySelector('.gc-result')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    gain(entries);
   }
 
   html() {
     const now = Date.now();
     const machines = machinesAt(now).map(({ cat, until }) => this._machine(cat, until, now)).join('');
-    return `<p class="gs-empty">卵ガチャでしか手に入らない生き物がいます。2台のうち1台が3日ごとに入れ替わります。</p>${machines}${this._result('egg')}${this._eggs(now)}${this.decor ? this._decor() : ''}`;
+    return `<p class="gs-empty">卵ガチャでしか手に入らない生き物がいます。2台のうち1台が3日ごとに入れ替わります。</p>${machines}${this._eggs(now)}${this.decor ? this._decor() : ''}`;
   }
 
   _machine(cat, until, now) {
@@ -100,7 +86,7 @@ export class GachaView {
     const odds = this.odds === 'decor' ? `<table class="gc-odds">${decorOdds().map((t) => `<tr><th colspan="2">${RARITY_NAME[t.rarity]} ${pct(t.rate)}</th></tr>${t.items.map((s) => `<tr><td>${s.name}</td><td>${pct(s.rate)}</td></tr>`).join('')}`).join('')}</table>` : '';
     return `<h4 class="gs-sub">内装ガチャ（いつでも）</h4><div class="st-sum gc-machine"><small>水槽台・説明プレート・天井照明のデザインと、観葉植物・和風の館内オブジェが出ます。出た物は何個でも使えます（置くときはコイン）。持っている物が出たらコインに替わります。</small>
       <small>10連は${RARITY_NAME[3]}以上が1つ確定 ・ ${RARITY_NAME[4]}が出ずに${PITY}回で${RARITY_NAME[4]}が確定（あと${this.decor.pityLeft}回）</small>
-      <div class="gs-btns">${btn(1, PRICE.one)}${btn(10, PRICE.ten)}<button data-act="gc-odds" data-id="decor">${this.odds === 'decor' ? '確率を閉じる' : '出る確率'}</button></div>${odds}</div>${this._result('decor')}`;
+      <div class="gs-btns">${btn(1, PRICE.one)}${btn(10, PRICE.ten)}<button data-act="gc-odds" data-id="decor">${this.odds === 'decor' ? '確率を閉じる' : '出る確率'}</button></div>${odds}</div>`;
   }
 
   async _decorPull(count) {
@@ -125,14 +111,13 @@ export class GachaView {
     const fresh = got.filter((p) => !p.dup).sort((a, b) => b.rarity - a.rarity).map((p) => ({ kind: 'decor', key: p.key, name: p.name, rarity: p.rarity, chip: p.chip, isNew: true, n: 1 }));
     const coins = got.reduce((s, p) => s + (p.dup ? p.coins : 0), 0);
     const dups = got.filter((p) => p.dup).length;
-    const entries = [...fresh, ...(coins ? [{ kind: 'coin', n: coins, notes: [`持っていた${dups}個をコインに`] }] : [])];
-    this._show({ kind: 'decor', rarity: Math.max(...got.map((p) => p.rarity)), count }, 'decor', entries);
+    const entries = [...fresh, ...(coins ? [{ kind: 'coin', n: coins, note: `持っていた${dups}個をコインに` }] : [])];
+    this._show({ kind: 'decor', rarity: Math.max(...got.map((p) => p.rarity)), count }, entries);
   }
 
   act(act, id) {
     if (act === 'dc-pull') return this._decorPull(+id), true;
-    if (act === 'gc-res') this.pick = this.pick === +id ? -1 : +id;
-    else if (act === 'gc-odds') this.odds = this.odds === id ? null : id;
+    if (act === 'gc-odds') this.odds = this.odds === id ? null : id;
     else if (act === 'gc-pull') {
       const [cat, n] = id.split(':');
       this._pull(cat, +n);
@@ -167,7 +152,7 @@ export class GachaView {
     }
     if (!eggs?.length) return;
     const entries = merge(eggs.map((e) => ({ kind: 'egg', cat: e.cat, rarity: e.rarity })).sort((a, b) => b.rarity - a.rarity));
-    this._show({ kind: 'egg', color: CATS[cat].egg, rarity: Math.max(...eggs.map((e) => e.rarity)), count }, 'egg', entries);
+    this._show({ kind: 'egg', color: CATS[cat].egg, rarity: Math.max(...eggs.map((e) => e.rarity)), count }, entries);
   }
 
   _hatch(seqs) {
@@ -176,6 +161,6 @@ export class GachaView {
     if (!got.length) return;
     const entries = merge(got.map((id) => ({ kind: 'creature', id })).sort((a, b) => getCreature(b.id).rarity - getCreature(a.id).rarity));
     const cat = eggs[0]?.cat;
-    this._show({ kind: 'hatch', color: CATS[cat]?.egg, rarity: Math.max(...got.map((id) => getCreature(id).rarity)), count: got.length }, 'egg', entries);
+    this._show({ kind: 'hatch', color: CATS[cat]?.egg, rarity: Math.max(...got.map((id) => getCreature(id).rarity)), count: got.length }, entries);
   }
 }

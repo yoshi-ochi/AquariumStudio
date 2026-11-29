@@ -3,6 +3,7 @@ import { mulberry32 } from '../tanks/random.js';
 import { countIds } from './catchBlocks.js';
 import { artIcon } from './artIcons.js';
 import { coin as yen } from './currency.js';
+import { gain, creatureGains } from './rewardReveal.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const FUND_STEPS = [100000, 1000000, 10000000];
@@ -89,6 +90,7 @@ export class AllianceView {
     const project = JOINT_PROJECTS.find((p) => p.id === pid);
     const got = rollReward(project, runId, this.online.user.id);
     got.forEach((c) => this.expeditions.discover(c));
+    gain(creatureGains(got)); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
     const mail = this.mailbox?.items.find((m) => m.key === `allyrun:${runId}`);
     if (mail) {
       mail.data.got = countIds(got);

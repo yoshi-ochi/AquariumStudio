@@ -3,7 +3,7 @@ import { CATEGORIES, categoryOf } from '../expedition/speciesCategories.js';
 
 /**
  * 図鑑のジャンル（魚類・ウミウシ・クラゲ…）。分類はモデル確認ビューアと同じ（体形から決める）。
- * タブはジャンルの代表の生き物のサムネイルで示す（名前は aria-label と見出しに出す）。
+ * タブはジャンルの代表の生き物の灰色のシルエットで示す（名前は aria-label と見出しに出す）。
  */
 const REP = { fish: 'カクレクマノミ', slug: 'サラサウミウシ', jelly: 'ミズクラゲ', cephalopod: 'マダコ', crustacean: 'イセエビ', mammal: 'バンドウイルカ', bird: 'コウテイペンギン', amphibian: 'オオサンショウウオ', reptile: 'アオウミガメ' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -26,8 +26,10 @@ export function zukanGenres(visible) {
 /** ジャンルのタブ。dots：バッジ（成長できる・達成報酬）があるジャンルのキー */
 export function genreTabs(genres, active, previews, dots) {
   const tabs = genres.map((g) => {
+    // 代表の生き物の絵を形だけ使い、灰色のシルエットにする（選んでいるタブは青）
     const img = previews.get(`creature:${g.rep}`) ?? '';
-    return `<button data-act="zk-genre" data-id="${g.key}" class="zk-genre ${g.key === active ? 'active' : ''}" role="tab" aria-selected="${g.key === active}" aria-label="${esc(g.name)}" title="${esc(g.name)}"><img src="${img}" alt="">${dots.has(g.key) ? '<i class="zk-dot" aria-label="お知らせあり"></i>' : ''}</button>`;
+    const sil = img ? `<i class="zk-sil" style="--img:url('${img}')"></i>` : `<b class="zk-sil-text">${esc(g.name.slice(0, 2))}</b>`;
+    return `<button data-act="zk-genre" data-id="${g.key}" class="zk-genre ${g.key === active ? 'active' : ''}" role="tab" aria-selected="${g.key === active}" aria-label="${esc(g.name)}" title="${esc(g.name)}">${sil}${dots.has(g.key) ? '<i class="zk-dot" aria-label="お知らせあり"></i>' : ''}</button>`;
   }).join('');
   return `<div class="zk-genres" role="tablist">${tabs}</div>`;
 }

@@ -4,10 +4,10 @@ import { isHungry, feedCost, hasLife } from '../expedition/husbandry.js';
 import { cleanSpec, isCleaning, needsCleaning, dirtLevel } from '../tanks/tankCleaning.js';
 import { tankLabel } from '../tanks/tankLabel.js';
 import { icon } from './icons.js';
-import { catchBlocks, countIds } from './catchBlocks.js';
+import { countIds } from './catchBlocks.js';
 import { TAB_OF, gradeOf } from '../game/mailbox.js';
 import { coin as yen, coinText } from './currency.js';
-import { gain } from './rewardReveal.js';
+import { gain, creatureGains } from './rewardReveal.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const num = (n) => Math.floor(n).toLocaleString('ja-JP');
@@ -32,15 +32,11 @@ export class MailView {
     Object.assign(this, { mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding });
     this.open = null;
     this.tab = 'system';
-    this.last = null; // 報告タブで直前に受け取った結果 { got, released, trips }
-    this.lastAlly = null; // 同盟タブで直前にまとめて受け取った結果 { got, runs }
     this.busy = false;
   }
 
-  /** シートを開き直したとき：未読のあるタブを開き、前回の受け取り結果は消す */
+  /** シートを開き直したとき：未読のあるタブを開く */
   reset() {
-    this.last = null;
-    this.lastAlly = null;
     this.open = null;
     const unread = TABS.find(([id]) => this.mailbox.items.some((m) => !m.read && TAB_OF(m.kind) === id));
     if (unread) this.tab = unread[0];
@@ -104,6 +100,7 @@ export class MailView {
         this.mailbox.finish(mail.id, got.length || released.length ? '受け取りました' : '持ち帰れる生き物はいませんでした');
       }
     }
+    gain([...creatureGains(all.got), ...creatureGains(all.released, true)]); // 受け取った物は獲得アイテム一覧で見せる
     return { got: countIds(all.got), released: countIds(all.released), trips: all.trips };
   }
 
@@ -132,13 +129,12 @@ export class MailView {
     return `<div class="gs-tabs ml-tabs">${tabs}</div>${top}${tools}${rows || (this.tab === 'report' && this.readyTrips.length ? '' : `<p class="gs-empty">${empty}</p>`)}`;
   }
 
-  /** 報告タブの上部：受け取れる採取結果（プレゼント）と、直前に受け取った結果 */
+  /** 報告タブの上部：受け取れる採取結果（プレゼント） */
   _gift() {
     const ready = this.readyTrips;
-    const result = this.last ? `<div class="st-sum gf-result"><b>🎁 ${this.last.trips}隊分を受け取りました</b>${catchBlocks(this.previews, this.last.got, this.last.released)}</div>` : '';
-    if (!ready.length) return result;
+    if (!ready.length) return '';
     const names = ready.map((t) => getDestination(t.dest).name).join('・');
-    return `${result}<div class="st-sum gf-ready"><b>🎁 受け取れる採取結果 ${ready.length}件</b><small>${esc(names)}</small><button data-act="mail-gift-all" class="primary tv-wide">すべて受け取る</button></div>`;
+    return `<div class="st-sum gf-ready"><b>🎁 受け取れる採取結果 ${ready.length}件</b><small>${esc(names)}</small><button data-act="mail-gift-all" class="primary tv-wide">すべて受け取る</button></div>`;
   }
 
   /** 受け取り待ちの合同調査のメール */
@@ -146,13 +142,12 @@ export class MailView {
     return this.mailbox.items.filter((m) => m.kind === 'allyrun' && m.actionable && !m.done);
   }
 
-  /** 同盟タブの上部：受け取れる合同調査の成果と、直前にまとめて受け取った結果 */
+  /** 同盟タブの上部：受け取れる合同調査の成果（受け取った物は allianceView が獲得アイテム一覧で見せる） */
   _allyGift() {
     const runs = this.pendingRuns;
-    const result = this.lastAlly ? `<div class="st-sum gf-result"><b>🎁 合同調査 ${this.lastAlly.runs}件分を受け取りました</b>${catchBlocks(this.previews, this.lastAlly.got)}</div>` : '';
-    if (!runs.length) return result;
+    if (!runs.length) return '';
     const names = [...new Set(runs.map((m) => m.title.replace(/^合同調査「(.+)」.*$/, '$1')))].join('・');
-    return `${result}<div class="st-sum gf-ready"><b>🎁 受け取れる合同調査の成果 ${runs.length}件</b><small>${esc(names)}</small><button data-act="mail-ally-all" class="primary tv-wide" ${this.busy ? 'disabled' : ''}>${this.busy ? '受け取り中…' : 'すべて受け取る'}</button></div>`;
+    return `<div class="st-sum gf-ready"><b>🎁 受け取れる合同調査の成果 ${runs.length}件</b><small>${esc(names)}</small><button data-act="mail-ally-all" class="primary tv-wide" ${this.busy ? 'disabled' : ''}>${this.busy ? '受け取り中…' : 'すべて受け取る'}</button></div>`;
   }
 
   /** 合同調査の成果をまとめて受け取る（サーバーへ数件ずつ並行で確認し、最後に1回だけ読み直す） */
@@ -160,23 +155,18 @@ export class MailView {
     if (this.busy) return;
     this.busy = true;
     rerender?.();
-    const got = [];
-    let runs = 0;
     const mails = this.pendingRuns;
     try {
       const lists = await this.allianceView.claimMany(mails.map((m) => m.data));
       lists.forEach((list, i) => {
         if (!list) return;
-        if (!list.length) return this.mailbox.finish(mails[i].id, '受け取り済みです');
-        got.push(...list);
-        runs++;
+        if (!list.length) this.mailbox.finish(mails[i].id, '受け取り済みです');
       });
     } catch (err) {
       this.toast(err.message, { error: true });
     } finally {
       this.busy = false;
     }
-    if (runs) this.lastAlly = { got: countIds(got), runs };
     rerender?.();
   }
 
@@ -197,15 +187,15 @@ export class MailView {
     if (m.kind === 'daily') return `総合評価 ${gradeOf(d)} ・ 収入 ${coinText(d.income)} ・ 来館者 最大${num(d.peak)}人`;
     if (m.kind === 'offline') return `受け取り ${coinText(d.net)}（来館者 ${num(d.visitors)}人）${m.done ? ' ・ 受け取り済み' : ''}`;
     if ((m.kind === 'trip' || m.kind === 'allyrun') && d.got) {
-      const all = Object.entries(d.got).filter(([id]) => getCreature(id)).map(([id, n]) => `${getCreature(id).name}×${n}`).join('、'); // 削除した魚種は出さない
-      return all || '持ち帰れる生き物はいませんでした';
+      // 受け取った物は獲得アイテム一覧で見せたので、ここは数だけ（削除した魚種は数えない）
+      const known = Object.entries(d.got).filter(([id]) => getCreature(id));
+      return known.length ? `${known.length}種 ${known.reduce((s, [, n]) => s + n, 0)}匹` : '持ち帰れる生き物はいませんでした';
     }
     return null;
   }
 
   _detail(m) {
     const d = m.data;
-    if ((m.kind === 'trip' || m.kind === 'allyrun') && d.got) return catchBlocks(this.previews, d.got, d.released);
     if (m.kind === 'daily') {
       const sat = d.satN ? Math.round(d.satSum / d.satN) : null;
       return `<div class="ml-grade"><b>${gradeOf(d)}</b><small>総合評価</small></div>
@@ -252,7 +242,7 @@ export class MailView {
     if (act === 'mail-tab') return (this.tab = id), (this.open = null), true;
     if (act === 'mail-read-all') return mb.items.forEach((m) => TAB_OF(m.kind) === this.tab && mb.read(m.id)), true;
     if (act === 'mail-clear') return mb.clearDone((m) => TAB_OF(m.kind) === this.tab), (this.open = null), true;
-    if (act === 'mail-gift-all') return (this.last = this.claimTrips(this.readyTrips.map((t) => t.seed))), true;
+    if (act === 'mail-gift-all') return this.claimTrips(this.readyTrips.map((t) => t.seed)), true;
     if (act === 'mail-ally-all') return this.claimAllRuns(rerender), true;
     const m = mb.get(+id);
     if (!m) return true;
