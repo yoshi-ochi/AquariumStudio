@@ -92,6 +92,15 @@
       "port": 5182
     },
     {
+      "name": "moss-lab",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "moss-lab"
+      ],
+      "port": 5183
+    },
+    {
       "name": "prod-web",
       "url": "https://yoshi-ochi.github.io/AquariumStudio/"
     },

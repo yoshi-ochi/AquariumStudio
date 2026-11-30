@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>苔の殻の試作</title>
+    <link rel="stylesheet" href="./lab.css" />
+  </head>
+  <body>
+    <aside id="ml-side">
+      <h1>苔の殻の試作（開発用）</h1>
+
+      <section>
+        <h2>層の数</h2>
+        <div class="ml-row" id="ml-layers">
+          <button data-layers="auto">自動</button>
+          <button data-layers="0">0</button>
+          <button data-layers="4">4</button>
+          <button data-layers="8">8</button>
+          <button data-layers="16">16</button>
+          <button data-layers="32">32</button>
+        </div>
+        <label>自動のときの上限（画質の設定のつもり）
+          <select data-key="max">
+            <option value="32">32（パソコン）</option>
+            <option value="16">16（スマホの案）</option>
+            <option value="8">8</option>
+            <option value="0">0（省エネ：殻なし）</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h2>苔</h2>
+        <label>厚み <output></output><input type="range" data-key="thickness" min="2" max="40" step="1" data-unit="mm" /></label>
+        <label>量 <output></output><input type="range" data-key="amount" min="0" max="1" step="0.01" /></label>
+        <label>粒の大きさ（断面 1 枚の幅） <output></output><input type="range" data-key="tile" min="10" max="120" step="1" data-unit="mm" /></label>
+        <label>風 <output></output><input type="range" data-key="wind" min="0" max="1" step="0.01" /></label>
+        <label>根元の影 <output></output><input type="range" data-key="root" min="0" max="0.9" step="0.01" /></label>
+      </section>
+
+      <section>
+        <h2>岩</h2>
+        <label>種類 <select data-key="rock"></select></label>
+        <label>形 <select data-key="shape"></select></label>
+        <label>数
+          <select data-key="count">
+            <option value="1">1 個</option>
+            <option value="9">9 個（負荷を見る）</option>
+          </select>
+        </label>
+        <div class="ml-row">
+          <button id="ml-clip" aria-pressed="false">水槽の壁で切る</button>
+          <button id="ml-spin" aria-pressed="false">回す</button>
+        </div>
+        <div class="ml-row" id="ml-bg">
+          <button data-bg="#9db4c0" title="明るい">■</button>
+          <button data-bg="#3d5a4a" title="緑">■</button>
+          <button data-bg="#10161c" title="暗い">■</button>
+          <button data-bg="#f2f4f5" title="白">■</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>断面の確認</h2>
+        <label>層 <output></output><input type="range" data-key="slice" min="1" max="32" step="1" /></label>
+        <div id="ml-slice"></div>
+      </section>
+
+      <section>
+        <h2>負荷</h2>
+        <button id="ml-bench">いまの視点で測る</button>
+        <table id="ml-result"></table>
+        <p id="ml-gpu"></p>
+      </section>
+    </aside>
+    <main id="ml-main">
+      <div id="ml-canvas"></div>
+      <div id="ml-info">ドラッグで回転、ホイールで拡大、右ドラッグで移動</div>
+    </main>
+    <script type="module" src="./lab.js"></script>
+  </body>
+</html>

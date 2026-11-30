@@ -41,6 +41,7 @@
 | `dev-offline` | Web アプリ（Supabase なし） | 5174 |
 | `admin` | 管理者ツール（要：管理者アカウントでログイン） | 5181 |
 | `model-viewer` | 生成モデルの確認（全角度ドラッグ・参考画像と並べる） | 5182 |
+| `moss-lab` | 苔の殻（シェルテクスチャ）の試作。層の数・厚み・風の切り替えと負荷の計測 | 5183 |
 | `fish-intake` | 魚種追加ツール（参考画像の登録） | 5180 |
 | `app-preview` | iPhone アプリ用ビルドの確認（先に `npx vite build --mode app`） | 5177 |
 | `prod-web` / `prod-admin` | 本番の Web アプリ / 管理者ツール | — |
