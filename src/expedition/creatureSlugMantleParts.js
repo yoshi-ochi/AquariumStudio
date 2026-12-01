@@ -107,3 +107,18 @@ export function gills(out, center, { n = 8, r = 0.028, len = 0.12, back = 0.45, 
     tube(out, [[p(0.45, 0), 0.007 * fat, c], ...(base != null ? [[p(0.8, 0.22), 0.011 * fat, base]] : []), [p(1.25, 0.5), 0.016 * fat, c], ...(fine ? [[p(1.15, 0.8), 0.011 * fat, cols[(i + 1) % 2]]] : []), [p(0.75, 1), 0, cols[2]]]);
   }
 }
+
+/**
+ * ひだの目立つ触角：柄の上に、dark と light の輪が交互に重なるこん棒（ひだ1枚ごとにふくらむ）。cols = [柄, ひだ, ひだのあいだ, 先]。
+ * r はいちばん太い所の半径、n はひだの数、stem は柄の長さの割合、taper は先への細り方（1 に近いほど先がとがる）
+ */
+export function ridged(out, base, dir, len, r, [stalk, dark, light, tip = dark], { n = 5, sides = 4, stem = 0.3, taper = 0.5 } = {}) {
+  const at = (t) => base.clone().addScaledVector(dir, len * t);
+  const nodes = [[at(0), r * 0.55, stalk], [at(stem), r * 0.6, stalk]];
+  for (let i = 0; i < n; i++) {
+    const k = 1 - taper * (i / n) ** 1.5; // 先ほど細い
+    nodes.push([at(stem + ((1 - stem) * (i + 0.5)) / (n + 0.6)), r * k, dark], [at(stem + ((1 - stem) * (i + 1)) / (n + 0.6)), r * k * 0.7, light]);
+  }
+  nodes.push([at(1), 0, tip]);
+  tube(out, nodes, sides);
+}
