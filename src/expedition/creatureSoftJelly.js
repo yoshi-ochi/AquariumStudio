@@ -8,7 +8,7 @@ import { at, tube, mix, smooth, lump } from './creatureKit.js';
  *   cassiopea サカサクラゲ：傘を下にして、枝分かれした口腕を上へ広げる
  */
 
-/** 参考画像の比率：浮き袋の長さに対して帆を含む高さ 0.37、個虫の房の深さ 0.55、いちばん長い触手は 1.7 倍 */
+/** 参考画像の比率：浮き袋の長さに対して帆を含む高さ 0.37、個虫の房の深さ 0.55、いちばん長い触手は 1.7 倍。付け根は後ろから 38% の所 */
 function physalia(c, { grid, solid }) {
   const { body, belly, fin } = c.colors;
   const crestHex = c.mark ?? 0xd88ac8;
@@ -30,28 +30,34 @@ function physalia(c, { grid, solid }) {
   float.userData.clear = true;
   float.userData.opacity = 0.55;
   parts.push(float);
-  // 浮き袋の下の濃い青の付け根
-  parts.push(solid(new THREE.SphereGeometry(0.1, 8, 6).scale(1.5, 0.5, 0.7), fin, at(-0.07, Y0 - 0.09, 0)));
-  // 個虫の房（栄養体・生殖体）：ちぢれた短い触手。先が黄色いものが混じる
+  // 浮き袋の下の細い付け根（後ろ寄り）。横から見ると、浮き袋が付け根の両側へ張り出してT字になる
+  const NX = -0.09;
+  parts.push(tube(grid, (v) => [NX, Y0 - 0.07 - v * 0.13, 0], (v) => 0.05 + 0.02 * v, (v) => mix(fin, body, v), 6, 3));
+  // 個虫の房（栄養体・生殖体）：ちぢれた短い触手。付け根から下へ広がり、先が黄色いものが混じる
   for (let i = 0; i < 40; i++) {
-    const x0 = -0.2 + ((i * 0.618) % 1) * 0.3;
-    const z0 = (((i * 0.377) % 1) - 0.5) * 0.11;
-    const len = 0.1 + ((i * 0.71) % 1) * 0.22;
+    const dx = (((i * 0.618) % 1) - 0.5) * 0.1;
+    const z0 = (((i * 0.377) % 1) - 0.5) * 0.09;
+    const len = 0.1 + ((i * 0.71) % 1) * 0.24;
     const tip = i % 3 === 0 ? 0xe8d060 : mix(body, 0xffffff, 0.3);
     const hue = [fin, body, 0x4aa8d8, mix(fin, body, 0.5)][i % 4];
-    parts.push(tube(grid, (v) => [x0 + Math.sin(v * 11 + i) * 0.04 * v, Y0 - 0.1 - v * len, z0 + Math.cos(v * 10 + i * 2) * 0.04 * v], (v) => 0.017 * (1 - v * 0.6), (v) => (v > 0.8 ? tip : hue), 3, 8));
+    parts.push(tube(grid, (v) => [NX + dx * (1 + v * 2.2) + Math.sin(v * 11 + i) * 0.04 * v, Y0 - 0.17 - v * len, z0 * (1 + v * 1.2) + Math.cos(v * 10 + i * 2) * 0.04 * v], (v) => 0.017 * (1 - v * 0.6), (v) => (v > 0.8 ? tip : hue), 3, 8));
   }
   // 長い触手：太い1本（数珠のようにちぢれる）と細い3本
-  const long = (x0, z0, len, r, twist) => tube(grid, (v) => [x0 + Math.sin(v * twist) * 0.035 * (0.3 + v), Y0 - 0.2 - v * len, z0 + Math.cos(v * twist) * 0.035 * (0.3 + v)], (v) => r * (1 - v * 0.6), (v) => (Math.round(v * 22) % 2 ? mix(body, 0xffffff, 0.3 + v * 0.5) : mix(body, fin, 1 - v)), 4, 36);
-  parts.push(long(-0.06, 0, 0.95, 0.024, 16));
-  parts.push(long(-0.14, 0.03, 0.55, 0.009, 11), long(0.0, -0.03, 0.7, 0.009, 13), long(-0.1, -0.02, 0.4, 0.008, 9));
+  const long = (x0, z0, len, r, twist) => tube(grid, (v) => [x0 + Math.sin(v * twist) * 0.035 * (0.3 + v), Y0 - 0.24 - v * len, z0 + Math.cos(v * twist) * 0.035 * (0.3 + v)], (v) => r * (1 - v * 0.6), (v) => (Math.round(v * 22) % 2 ? mix(body, 0xffffff, 0.3 + v * 0.5) : mix(body, fin, 1 - v)), 4, 36);
+  parts.push(long(NX, 0, 0.95, 0.024, 16));
+  parts.push(long(NX - 0.06, 0.03, 0.55, 0.009, 11), long(NX + 0.06, -0.03, 0.7, 0.009, 13), long(NX - 0.02, -0.02, 0.4, 0.008, 9));
   return { parts, mode: 3 };
 }
 
-/** 参考画像の比率：全体の直径に対して円盤 0.34、青い外套のふちまで 0.43。触手は長短が交互 */
+/**
+ * 参考画像の比率：全体の直径に対して円盤 0.34、青い外套のふちまで 0.43。
+ * 円盤は平ら。触手は円盤の下から数層に分かれて出て、外の層ほど水平に近く、内の層ほど深く垂れる。
+ * どの層も、下がってから外へ流れる逆アーチ（下にふくらむ弧）を描く
+ */
 function porpita(c, { grid, solid }) {
   const { body, belly, fin } = c.colors;
   const R = 0.17;
+  const TOP = 0.012;
   const parts = [];
   // 円盤（キチン質の浮き）：同心円と放射の筋。中心と外周は白っぽい
   parts.push(grid(39, 10, (u, v) => {
@@ -60,45 +66,48 @@ function porpita(c, { grid, solid }) {
     const ray = Math.round(u * 24) % 2;
     const pale = Math.max(1 - v * 3, smooth(0.8, 1, v) * 0.7);
     const hex = mix(mix(body, 0x6a4a2a, ring ? 0.25 : 0), 0xf4ead8, Math.min(1, pale + (ray ? 0.22 : 0)));
-    return [Math.cos(a) * R * v, 0.035 * (1 - v * v), Math.sin(a) * R * v, hex];
+    return [Math.cos(a) * R * v, TOP, Math.sin(a) * R * v, hex];
   }));
   // 青い外套（円盤のふちを囲む）と、下面
   parts.push(grid(39, 3, (u, v) => {
     const a = u * Math.PI * 2;
     const r = R * (0.98 + v * 0.3);
-    return [Math.cos(a) * r, -0.004 - v * 0.022, Math.sin(a) * r, mix(belly, 0x0e3a9a, v * 0.7)];
+    return [Math.cos(a) * r, TOP - v * 0.012, Math.sin(a) * r, mix(belly, 0x0e3a9a, v * 0.7)];
   }));
   parts.push(grid(19, 3, (u, v) => {
     const a = u * Math.PI * 2;
     const r = R * 1.28 * (1 - v);
-    return [Math.cos(a) * r, -0.026 - v * 0.03, Math.sin(a) * r, mix(belly, 0x0e3a9a, 0.7 - v * 0.5)];
+    return [Math.cos(a) * r, -0.004 - v * 0.03, Math.sin(a) * r, mix(belly, 0x0e3a9a, 0.7 - v * 0.5)];
   }));
-  parts.push(solid(new THREE.ConeGeometry(0.03, 0.07, 6), mix(belly, 0xffffff, 0.4), at(0, -0.08, 0, Math.PI)));
-  // 触手：外套のふちから放射状に。先へ向かってゆるく垂れ、白い刺胞のこぶが並ぶ
-  const N = 44;
-  for (let i = 0; i < N; i++) {
-    const a = (i / N) * Math.PI * 2;
-    const reach = i % 2 ? 0.5 : 0.39 + ((i * 0.37) % 1) * 0.05;
-    const droop = 0.1 + ((i * 0.618) % 1) * 0.08;
-    const t = tube(grid, (v) => {
-      const r = R * 1.2 + (reach - R * 1.2) * v;
-      const bend = Math.sin(v * 3 + i) * 0.012 * v;
-      return [Math.cos(a) * r - Math.sin(a) * bend, -0.02 - droop * v * v, Math.sin(a) * r + Math.cos(a) * bend];
-    }, (v) => 0.0075 * (1 - v * 0.45), (v) => (v > 0.3 && Math.round(v * 10) % 2 ? 0xf2f6fa : mix(fin, belly, 1 - v)), 3, 16);
-    t.userData.clear = true;
-    t.userData.opacity = 0.78;
-    parts.push(t);
-  }
+  parts.push(solid(new THREE.ConeGeometry(0.03, 0.07, 6), mix(belly, 0xffffff, 0.4), at(0, -0.06, 0, Math.PI)));
+  // 触手の層：[本数, 付け根の半径, 届く半径, 垂れる深さ, 先の反り]
+  const TIERS = [[20, R * 1.22, 0.5, 0.035, 0.03], [18, R * 1.0, 0.46, 0.13, 0.02], [14, R * 0.72, 0.36, 0.24, 0.01], [10, R * 0.42, 0.22, 0.33, 0]];
+  TIERS.forEach(([n, r0, reach, depth, lift], k) => {
+    for (let i = 0; i < n; i++) {
+      const a = ((i + (k % 2) * 0.5) / n) * Math.PI * 2;
+      const far = reach * (0.9 + ((i * 0.618 + k * 0.3) % 1) * 0.14);
+      const t = tube(grid, (v) => {
+        const r = r0 + (far - r0) * v;
+        const bend = Math.sin(v * 3 + i + k) * 0.01 * v;
+        // 逆アーチ：はじめに下がり、先へ向かって水平に（外の層は先がわずかに反る）
+        const y = -0.006 - depth * (1 - (1 - v) ** 2.2) + lift * v * v;
+        return [Math.cos(a) * r - Math.sin(a) * bend, y, Math.sin(a) * r + Math.cos(a) * bend];
+      }, (v) => 0.0075 * (1 - v * 0.45), (v) => (v > 0.3 && Math.round(v * 6) % 2 ? 0xf2f6fa : mix(fin, belly, 0.55 - v * 0.55)), 3, 10);
+      t.userData.clear = true;
+      t.userData.opacity = 0.78;
+      parts.push(t);
+    }
+  });
   return { parts, mode: 3 };
 }
 
-/** 参考画像の比率：傘の直径に対して傘の厚み 0.12、口腕の高さ 0.55。口腕は8本で、先が内へ巻く */
+/** 参考画像の比率：傘の直径に対して傘の厚み 0.13、口腕の高さ 0.55。口腕は8本で、先が内へ巻く */
 function cassiopea(c, { grid, solid }) {
   const { body, belly, fin } = c.colors;
   const W = 0xf4f4f2; // 口腕の白（彩度が無いので陰影で色が付かない）
   const parts = [];
-  // 傘（下が外傘。皿のように平たく、ふちがわずかに反る）：底の中心 → ふち → 上面の中心
-  const prof = [[0, -0.17], [0.3, -0.175], [0.46, -0.15], [0.5, -0.1], [0.44, -0.075], [0.2, -0.06], [0, -0.05]];
+  // 傘（下が外傘）：ふちが上へ反り返ったお盆の形。底の中心 → 反ったふち → お盆の内側の中心
+  const prof = [[0, -0.17], [0.32, -0.17], [0.45, -0.145], [0.5, -0.07], [0.5, -0.035], [0.465, -0.04], [0.42, -0.1], [0.2, -0.095], [0, -0.09]];
   const NP = prof.length - 1;
   parts.push(grid(39, Math.ceil(NP / 0.62), (u, v) => {
     const k = Math.min(NP - 1e-6, v * NP);
@@ -108,11 +117,11 @@ function cassiopea(c, { grid, solid }) {
     const y = prof[i][1] + (prof[i + 1][1] - prof[i][1]) * f;
     const a = u * Math.PI * 2;
     const ray = Math.round(u * 24) % 2;
-    const rim = r > 0.43;
-    const hex = rim ? mix(body, W, ray ? 0.6 : 0.2) : v > 0.6 ? mix(body, W, ray ? 0.35 : 0.22) : ray ? mix(body, W, 0.12) : body;
+    const rim = r > 0.455;
+    const hex = rim ? mix(body, W, ray ? 0.6 : 0.2) : v > 0.7 ? mix(body, W, ray ? 0.35 : 0.22) : ray ? mix(body, W, 0.12) : body;
     return [Math.cos(a) * r, y, Math.sin(a) * r, hex];
   }));
-  parts.push(solid(new THREE.SphereGeometry(0.11, 8, 6).scale(1, 0.55, 1), W, at(0, -0.03, 0)));
+  parts.push(solid(new THREE.SphereGeometry(0.11, 8, 6).scale(1, 0.55, 1), W, at(0, -0.06, 0)));
   // 口腕：外へ広がりながら立ち上がり、先は内へ巻く。脇の枝と、褐虫藻で茶色い房がつく
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.2;
@@ -121,9 +130,10 @@ function cassiopea(c, { grid, solid }) {
     const P = (t) => {
       const r = 0.05 + 0.31 * Math.sin(t * 2.1) + (i % 2) * 0.03 * t;
       const aa = a + lean * t;
-      return [Math.cos(aa) * r, -0.04 + h * Math.pow(t, 0.9), Math.sin(aa) * r];
+      return [Math.cos(aa) * r, -0.07 + h * Math.pow(t, 0.9), Math.sin(aa) * r];
     };
     parts.push(tube(grid, P, (t) => 0.06 * (1 - t * 0.72), () => W, 6, 11));
+    parts.push(lump(solid, 0.034, W, at(...P(1), i, 0, 0, 1, 1.5, 1))); // 腕の先の白いへら状の付属器
     for (let k = 0; k < 7; k++) {
       const t = 0.3 + k * 0.105;
       const [x, y, z] = P(t);
