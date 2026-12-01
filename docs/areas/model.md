@@ -21,7 +21,7 @@
   - 輪切り式（`creatureSlugMantle.js`。値は `creatureSlugMantleChromo.js`・`creatureSlugMantleHypselo.js`・`creatureSlugMantleGonio.js`、部品は `creatureSlugMantleParts.js`）の14種：シライト・クアドリカラー・エリザベス・コールマン・コンガスリ／シンデレラ・ゾウゲイロ・マダライロ・センテンイロ・セリスイロ／フジナミ・キカモヨウ・チリメン・ミアミラ。三角形 882〜1,613 枚。初版（中心から輪を広げる `doris`）をユーザーの指示で作り直し、さらに9種を指摘に合わせて直した（シライトは薄い水色に黒い線3本、フジナミは波の数を写真どおり、など）。
   - 初版のまま（`doris` の値違い。`creatureSlugDorisData.js`）の8種：アオ・シロ・ホシゾラ・リュウモンイロ・ベネッティ・キイロ・オトヒメ・アコーディオン。フタイロニシキは `creatureSlugNishiki.js` の色違い。
   - クロスジウロコは `creatureSlugCyerceNigra.js`（うちわ形の葉を、体の軸と直角な横の列に並べて前から後ろへ重ねる。体は短く詰め、葉のかたまりの高さが体長の半分を超える。1,436枚）。
-- ウミウシ第5弾（2026-12-02、ブランチ `fish/umiushi-batch5`、7種。ユーザーの確認待ち・未マージ）。三角形 1,061〜1,668 枚。
+- ウミウシ第5弾（2026-12-02、ブランチ `fish/umiushi-batch5`、PR #151、7種。ユーザーの確認待ち・未マージ）。三角形 1,061〜1,668 枚。
   - 輪切り式の5種：シラヒメ・シラナミイロ・コモン（値は `creatureSlugMantleGonio2.js`）、ゴマフビロード・インターネット（`creatureSlugMantleDisco.js`。外套が腹部をすっかり覆う。黒い突起の束・背の山・羽のえらは `draw` で作る）。
   - フジエラミノは `creatureSlugTenellia.js`（体形は `aeolid` のまま id で振り分ける。透きとおったさやの中に青い組織、先は白。さやの透け具合は 0.2）。ヒロは `creatureSlugPolycera.js` の `okenia`。
   - 輪切り式に足した項目：`cuts`（模様の山と谷に合わせて輪切りを足す。シラナミイロの波形の線）、`horn.ridged`（ひだの色が交互に変わる触角。部品は `creatureSlugMantleParts.js` の `ridged`）、`gill: false`（えらを `draw` で作る）。
