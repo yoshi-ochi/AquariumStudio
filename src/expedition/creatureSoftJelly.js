@@ -8,7 +8,11 @@ import { at, tube, mix, smooth, lump } from './creatureKit.js';
  *   cassiopea サカサクラゲ：傘を下にして、枝分かれした口腕を上へ広げる
  */
 
-/** 参考画像の比率：浮き袋の長さに対して帆を含む高さ 0.37、個虫の房の深さ 0.55、いちばん長い触手は 1.7 倍。付け根は後ろから 38% の所 */
+/**
+ * 参考画像の比率：浮き袋の長さに対して帆を含む高さ 0.37、個虫の房の深さ 0.55、いちばん長い触手は 1.7 倍。
+ * 上から見ると T 字：後ろ（-X）の端は丸く太く、左右へ少し張り出す。前の端は細くなって下へ曲がる。
+ * 個虫の房は浮き袋の下面の後ろ半分にじかに付く（あいだに柄は無い）
+ */
 function physalia(c, { grid, solid }) {
   const { body, belly, fin } = c.colors;
   const crestHex = c.mark ?? 0xd88ac8;
@@ -18,8 +22,10 @@ function physalia(c, { grid, solid }) {
   const float = grid(11, 26, (u, v) => {
     const a = u * Math.PI * 2;
     const j = Math.round(v * NV);
-    const env = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, v))), 0.55);
-    const rz = 0.095 * env * (0.55 + 0.45 * smooth(0, 0.45, v));
+    const vv = Math.min(1, Math.max(0, v));
+    const env = Math.pow(Math.sin(Math.PI * vv), vv > 0.5 ? 0.25 : 0.55); // 後ろの端は丸く切れる
+    const bar = 1 + 1.0 * Math.exp(-(((vv - 0.91) / 0.065) ** 2)); // 後ろの端の左右の張り出し（T 字の横棒）
+    const rz = 0.095 * env * (0.55 + 0.45 * smooth(0, 0.45, v)) * bar;
     const ry = 0.095 * env * (0.6 + 0.4 * smooth(0, 0.4, v));
     const cy = Y0 - 0.075 * (1 - smooth(0, 0.22, v)); // 前の端は細くなって下へ曲がる
     const sail = Math.pow(Math.max(0, Math.cos(a)), 6);
@@ -30,21 +36,21 @@ function physalia(c, { grid, solid }) {
   float.userData.clear = true;
   float.userData.opacity = 0.55;
   parts.push(float);
-  // 浮き袋の下の細い付け根（後ろ寄り）。横から見ると、浮き袋が付け根の両側へ張り出してT字になる
-  const NX = -0.09;
-  parts.push(tube(grid, (v) => [NX, Y0 - 0.07 - v * 0.13, 0], (v) => 0.05 + 0.02 * v, (v) => mix(fin, body, v), 6, 3));
-  // 個虫の房（栄養体・生殖体）：ちぢれた短い触手。付け根から下へ広がり、先が黄色いものが混じる
-  for (let i = 0; i < 40; i++) {
-    const dx = (((i * 0.618) % 1) - 0.5) * 0.1;
+  // 個虫の房（栄養体・生殖体）：浮き袋の下面の後ろ半分から、ちぢれた短い触手が下がる。先が黄色いものが混じる
+  const NX = -0.1;
+  const UNDER = Y0 - 0.075; // 浮き袋の下面
+  parts.push(solid(new THREE.SphereGeometry(1, 8, 5).scale(0.17, 0.035, 0.06), mix(fin, body, 0.5), at(NX, UNDER + 0.01, 0)));
+  for (let i = 0; i < 44; i++) {
+    const dx = (((i * 0.618) % 1) - 0.5) * 0.3;
     const z0 = (((i * 0.377) % 1) - 0.5) * 0.09;
-    const len = 0.1 + ((i * 0.71) % 1) * 0.24;
+    const len = 0.1 + ((i * 0.71) % 1) * 0.22;
     const tip = i % 3 === 0 ? 0xe8d060 : mix(body, 0xffffff, 0.3);
     const hue = [fin, body, 0x4aa8d8, mix(fin, body, 0.5)][i % 4];
-    parts.push(tube(grid, (v) => [NX + dx * (1 + v * 2.2) + Math.sin(v * 11 + i) * 0.04 * v, Y0 - 0.17 - v * len, z0 * (1 + v * 1.2) + Math.cos(v * 10 + i * 2) * 0.04 * v], (v) => 0.017 * (1 - v * 0.6), (v) => (v > 0.8 ? tip : hue), 3, 8));
+    parts.push(tube(grid, (v) => [NX + dx * (1 + v * 0.6) + Math.sin(v * 11 + i) * 0.04 * v, UNDER - v * len, z0 * (1 + v * 1.2) + Math.cos(v * 10 + i * 2) * 0.04 * v], (v) => 0.017 * (1 - v * 0.6), (v) => (v > 0.8 ? tip : hue), 3, 8));
   }
   // 長い触手：太い1本（数珠のようにちぢれる）と細い3本
-  const long = (x0, z0, len, r, twist) => tube(grid, (v) => [x0 + Math.sin(v * twist) * 0.035 * (0.3 + v), Y0 - 0.24 - v * len, z0 + Math.cos(v * twist) * 0.035 * (0.3 + v)], (v) => r * (1 - v * 0.6), (v) => (Math.round(v * 22) % 2 ? mix(body, 0xffffff, 0.3 + v * 0.5) : mix(body, fin, 1 - v)), 4, 36);
-  parts.push(long(NX, 0, 0.95, 0.024, 16));
+  const long = (x0, z0, len, r, twist) => tube(grid, (v) => [x0 + Math.sin(v * twist) * 0.035 * (0.3 + v), UNDER - 0.02 - v * len, z0 + Math.cos(v * twist) * 0.035 * (0.3 + v)], (v) => r * (1 - v * 0.6), (v) => (Math.round(v * 22) % 2 ? mix(body, 0xffffff, 0.3 + v * 0.5) : mix(body, fin, 1 - v)), 4, 36);
+  parts.push(long(NX, 0, 1.1, 0.024, 16));
   parts.push(long(NX - 0.06, 0.03, 0.55, 0.009, 11), long(NX + 0.06, -0.03, 0.7, 0.009, 13), long(NX - 0.02, -0.02, 0.4, 0.008, 9));
   return { parts, mode: 3 };
 }
