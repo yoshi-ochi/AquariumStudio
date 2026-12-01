@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { V, mix, tris, tube } from './creatureSlug.js';
+import { ridged } from './creatureSlugMantleParts.js';
 
 /**
  * フジタウミウシ類とその近縁（外套のすそが無く、なめらかな体が尾へ細くとがる種）。全長1に正規化、+X が頭、y=0 が底。
@@ -228,10 +229,57 @@ function aegires(c, out) {
   for (const dz of [-0.03, 0, 0.03]) tube(out, [[V(-0.055, 0.14, dz), 0.013, white], [V(-0.075, 0.185, dz * 1.5), 0.013, mix(white, pink, 0.5)], [V(-0.1, 0.225, dz * 2), 0, pink]]);
 }
 
-const KIND = { udefuritsunozaya: thecacera, pandatsuno: trapania, tosakaryugu: nembrotha, senhime: aegires };
+/**
+ * ヒロウミウシ（Okenia hiroi。図鑑では Ceratodoris hiroi）：桃色の平たい長円形の体から、指のような長い突起が四方へ伸びる（体のふちに片側8本、背に7本）。
+ * 突起は根元が濃い桃色で、先は白く丸い。背の中央は赤みが濃い。触角は長く、ひだがあって赤い。えらは小さく、後ろ寄りの突起のあいだにある。足のふちは薄く広がる。
+ * c.colors：body = 体の桃色、belly = 足の淡い桃色、fin = 触角と背の中央の赤。c.mark = 突起の先の白
+ */
+function okenia(c, out) {
+  const { body: pink, belly: pale, fin: red } = c.colors;
+  const white = c.mark ?? 0xfff0f0;
+  // 高さ／幅 ≒ 0.45（斜めの写真から。体は低く、突起のほうが高い）
+  const stops = [[0.44, 0.1, 0.085], [0.3, 0.16, 0.14], [0.1, 0.185, 0.165], [-0.1, 0.17, 0.15], [-0.27, 0.115, 0.1], [-0.39, 0.06, 0.055], [-0.45, 0.03, 0.03]];
+  const rings = body(out, stops, V(0.5, 0.035, 0), V(-0.5, 0.01, 0), (i, k) => (k === 0 ? pale : k === 4 ? mix(pink, red, i > 1 && i < 6 ? 0.7 : 0.35) : k === 3 || k === 5 ? mix(pink, red, 0.3) : k === 1 || k === 7 ? mix(pink, pale, 0.6) : pink));
+  rings.forEach((r, i) => [r[0], r[1]].forEach((p) => (p.z *= 1.45 + 0.12 * Math.sin(i * 1.9)))); // 足のふちは体より広く、ゆるく波打つ
+  // 体の表面の位置：f は中心から左右への割合（±0.45 までが背、±1 がわき）
+  const at = (x, f) => {
+    const j = Math.max(1, stops.findIndex((p) => p[0] <= x));
+    const [a, b] = [stops[j - 1], stops[j]];
+    const t = (a[0] - x) / (a[0] - b[0]);
+    const [w, h] = [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    return V(x, h * (1 - 0.55 * Math.max(0, (Math.abs(f) - 0.45) / 0.55)) - 0.006, w * f);
+  };
+  // 指のような突起：濃い桃色の根元 → 桃色 → 淡い桃色 → 白く丸い先。先へ向かって少し上へ反る（三角形35枚）
+  const light = mix(pink, white, 0.5);
+  const finger = (base, dir, len, r = 0.038) => {
+    const d = dir.clone().normalize();
+    const p = (t) => base.clone().addScaledVector(d, len * t).add(V(0, 0.22 * len * t * t, 0));
+    tube(out, [[p(0), r * 0.92, pink], [p(0.36), r, mix(pink, white, 0.14)], [p(0.8), r * 0.84, mix(pink, white, 0.36)], [p(0.95), r * 0.56, light], [p(1), 0, white]], 5);
+  };
+  for (const s of [-1, 1]) {
+    // 体のふちの列：前のものは前へ、後ろのものは後ろへ向く。[x, 前からの角度, 長さ]
+    for (const [x, phi, len] of [[0.41, 0.45, 0.2], [0.31, 0.85, 0.26], [0.19, 1.2, 0.3], [0.06, 1.45, 0.32], [-0.07, 1.72, 0.32], [-0.19, 2.02, 0.3], [-0.3, 2.4, 0.26], [-0.38, 2.8, 0.21]]) finger(at(x, s * 0.95), V(Math.cos(phi), 0.45, s * Math.sin(phi)), len);
+    // 背の突起：触角の前に1対、背の中ほどと後ろに1対ずつ
+    finger(at(0.42, s * 0.3), V(1, 0.5, s * 0.22), 0.17, 0.03);
+    finger(at(0.06, s * 0.34), V(-0.15, 1, s * 0.4), 0.27);
+    finger(at(-0.16, s * 0.34), V(-0.5, 0.9, s * 0.35), 0.25);
+    // 触角：長く、後ろ側にひだがある。赤く、外へ開いて立つ
+    ridged(out, at(0.27, s * 0.3), V(-0.1, 1, s * 0.28).normalize(), 0.37, 0.03, [mix(pink, red, 0.4), mix(pink, red, 0.85), mix(pink, red, 0.35), red], { n: 6, stem: 0.24 });
+  }
+  finger(at(-0.3, 0), V(-0.8, 0.75, 0), 0.2, 0.032); // 尾の上の突起
+  // えら：小さな葉が5枚、後ろへ傾いて弧に並ぶ
+  for (let i = 0; i < 5; i++) {
+    const dz = (i - 2) * 0.024;
+    tube(out, [[V(-0.08 - 0.012 * Math.abs(i - 2), 0.15, dz), 0.012, mix(pink, red, 0.3)], [V(-0.1, 0.2, dz * 1.5), 0.013, mix(pink, white, 0.2)], [V(-0.13, 0.24, dz * 1.9), 0, light]]);
+  }
+}
+
+const KIND = { udefuritsunozaya: thecacera, pandatsuno: trapania, tosakaryugu: nembrotha, senhime: aegires, hiroumiushi: okenia };
 
 export function polycera(c) {
   const out = [];
   (KIND[c.id] ?? thecacera)(c, out);
-  return [tris(out)];
+  const geo = tris(out);
+  if (c.id === 'hiroumiushi') geo.userData.photo = true; // 写真から決めた色なので、陰影で色相を動かさない
+  return [geo];
 }

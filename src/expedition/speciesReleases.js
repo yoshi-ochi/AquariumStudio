@@ -129,4 +129,12 @@ export const RELEASES = {
   chirimen: '2026-11-30',
   otohimeumiushi: '2026-11-30',
   kurosujiuroko: '2026-11-30',
+  // 2026-12-02
+  shirahime: '2026-12-02',
+  shiranamiiro: '2026-12-02',
+  komonumiushi: '2026-12-02',
+  gomafubirodo: '2026-12-02',
+  internet: '2026-12-02',
+  hiroumiushi: '2026-12-02',
+  fujieramino: '2026-12-02',
 };
