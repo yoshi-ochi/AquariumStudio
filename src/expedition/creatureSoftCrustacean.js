@@ -1,10 +1,9 @@
 import * as THREE from 'three';
-import { at, rod, mix, lump, loft, oval, spine, onSpine, body, patch, plate, basis } from './creatureKit.js';
+import { at, rod, mix, lump, loft, patch, plate, basis } from './creatureKit.js';
 
 /**
  * 形の変わった甲殻類（c.kind で選ぶ。体形は lobster）。全長1に正規化、+X が頭、y=0 が接地面。
  *   mantis    モンハナシャコ：短い頭胸甲と節の並ぶ長い腹、うちわ形の触角鱗片、折りたたんだ捕脚、広い尾扇
- *   harlequin フリソデエビ：背の丸い体、板のように平たい大きなはさみ、葉の形の第1触角、帯のある長い脚
  */
 
 /**
@@ -102,7 +101,8 @@ function mantis(c, { solid }) {
     const SL = [1, 0.3, s * 0.45];
     parts.push(plate(solid, 0.06, 0.036, 0.005, red, basis([HX - 0.015, HY + 0.012, s * 0.1], SN, SL)));
     parts.push(plate(solid, 0.05, 0.028, 0.008, 0xe8962a, basis([HX - 0.017, HY + 0.014, s * 0.1], SN, SL)));
-    parts.push(plate(solid, 0.014, 0.018, 0.009, 0x1a1418, basis([HX + 0.025, HY + 0.026, s * 0.122], SN, SL)));
+    // 先の黒い部分は鱗片と同じ面の上に、先の端に合わせて置く（浮かない）
+    parts.push(solid(new THREE.CylinderGeometry(1, 1, 1, 9, 1).scale(0.016, 0.0085, 0.02).translate(0.036, 0, 0), 0x1a1418, basis([HX - 0.017, HY + 0.014, s * 0.1], SN, SL)));
     // 捕脚：頭の下に折りたたんだ長節（緑で赤いふち）と前節、その先の指節のかかとが太い槌になる
     const MN = [0.1, 0.15, s];
     const ML = [0.75, -0.65, 0];
@@ -138,81 +138,7 @@ function mantis(c, { solid }) {
   return parts;
 }
 
-/**
- * 参考画像の比率：体は横に平たく背が高い（高さは幅の約1.5倍）。頭胸甲は丸く盛り上がり、腹部はその後ろで
- * さらに高い山（第3節）になってから、尾扇まで急に下へ折れる。腹節の側板は大きく、脚の付け根まで垂れて斑が並ぶ。
- * はさみ（第2胸脚）は板のように平たい大きな掌部で、体の前の低い所へ突き出し、平たい面を斜め前の外へ向けて
- * 左右に「八」の字に開く（正面から見ると2枚の面が見える）。指は小さく、掌の先の下側にある。
- * 第1触角は頭の上に立つ葉の形。歩脚は細く長く、白と紫の帯
- */
-function harlequin(c, { solid }) {
-  const { body: cream, belly, fin: band } = c.colors;
-  const spot = c.mark ?? 0xb47a62;
-  const rim = mix(spot, 0x5a4a6a, 0.55);
-  const parts = [];
-  // 体：尾の先（下向き）→ 腹部の山 → 頭胸甲 → 額角。半径は [上下（側板を含む）, 左右]
-  const sp = spine([[-0.33, 0.05, 0], [-0.33, 0.17, 0], [-0.28, 0.31, 0], [-0.19, 0.42, 0], [-0.09, 0.45, 0], [0.01, 0.42, 0], [0.11, 0.39, 0], [0.2, 0.37, 0], [0.27, 0.355, 0], [0.31, 0.35, 0]],
-    [[0.022, 0.03], [0.05, 0.042], [0.085, 0.052], [0.11, 0.06], [0.115, 0.066], [0.11, 0.07], [0.118, 0.078], [0.105, 0.072], [0.06, 0.045], [0.012, 0.012]], 17);
-  parts.push(body(sp, (j, i) => (i === 4 ? belly : j % 3 === 2 && j < 10 && i !== 0 ? mix(cream, spot, 0.12) : cream), 8));
-  // 腹節のふち（節の境の細い線）
-  for (const k of [3, 5, 7]) for (const phi of [Math.PI / 2, -Math.PI / 2]) {
-    const { p, n } = onSpine(sp, k, phi, 0.002);
-    parts.push(patch(solid, p, n, 0.012, 0.09, mix(cream, spot, 0.3), 5));
-  }
-  // 大きな斑（暗いふちのある丸）。[背骨の位置, まわりの角度（0 が背、±π/2 が脇）, 大きさ]
-  const SPOTS = [[12, 1.35, 0.052], [12, -1.35, 0.052], [11, 0.25, 0.034], [11, -0.25, 0.034], [13, 0.6, 0.03], [13, -0.6, 0.03],
-    [8, 1.3, 0.05], [8, -1.3, 0.05], [8, 0, 0.032], [6, 1.45, 0.044], [6, -1.45, 0.044], [5, 0.3, 0.03], [5, -0.3, 0.03], [3, 1.3, 0.034], [3, -1.3, 0.034], [2, 0, 0.022]];
-  for (const [k, phi, r] of SPOTS) {
-    const { p, n } = onSpine(sp, k, phi, 0.002);
-    parts.push(patch(solid, p, n, r * 1.22, r, rim), patch(solid, p.clone().addScaledVector(n, 0.003), n, r * 1.0, r * 0.78, spot));
-  }
-  // 尾扇：下を向いて地面につく
-  for (const s of [-1, 0, 1]) parts.push(plate(solid, 0.06, 0.032, 0.006, s ? cream : mix(cream, spot, 0.6), basis([-0.335 + Math.abs(s) * 0.01, 0.045, s * 0.035], [1, 0.15, 0], [0, -1, s * 0.6]), 7));
-  for (const s of [-1, 1]) {
-    // はさみ脚：細い腕節が頭胸甲の下から前へ出て、低い所に平たい掌を構える
-    const P = [0.43, 0.15, s * 0.16]; // 掌の中心
-    const n = new THREE.Vector3(0.62, 0.22, s * 0.75).normalize(); // 面の向き：斜め前の外
-    const long = [0.45, -0.55, -s * 0.35]; // 掌の長い向き：前下へ、先は内へ寄る
-    parts.push(rod(solid, 0.02, 0.017, [0.17, 0.27, s * 0.055], [0.3, 0.22, s * 0.11], cream, 5), rod(solid, 0.017, 0.015, [0.3, 0.22, s * 0.11], [0.37, 0.215, s * 0.14], mix(cream, spot, 0.2), 5));
-    parts.push(plate(solid, 0.15, 0.1, 0.013, cream, basis(P, n.toArray(), long), 10));
-    // 指（掌の先の下側の小さな爪）
-    const tip = new THREE.Vector3(...P).addScaledVector(new THREE.Vector3(...long).normalize(), 0.13);
-    parts.push(plate(solid, 0.045, 0.018, 0.01, mix(cream, spot, 0.25), basis(tip.toArray(), n.toArray(), [0.2, -1, -s * 0.2]), 6));
-    for (const [du, dv, r] of [[-0.06, 0.02, 0.036], [0.02, -0.035, 0.044], [0.075, 0.03, 0.026], [-0.01, 0.06, 0.022]]) {
-      const L = new THREE.Vector3(...long).normalize();
-      const V = new THREE.Vector3().crossVectors(n, L).normalize();
-      for (const side of [1, -1]) {
-        const q = new THREE.Vector3(...P).addScaledVector(L, du).addScaledVector(V, dv).addScaledVector(n, side * 0.008);
-        parts.push(patch(solid, q, n, r * 1.2, r, rim), patch(solid, q.clone().addScaledVector(n, side * 0.003), n, r * 0.95, r * 0.75, spot));
-      }
-    }
-    // 第3顎脚：口の前の小さな板
-    parts.push(plate(solid, 0.055, 0.035, 0.01, mix(cream, spot, 0.15), basis([0.3, 0.27, s * 0.05], [0.7, 0.2, s * 0.6], [0.4, -0.9, 0]), 7));
-    // 第1触角：頭の上に立てた葉の形。細かい橙色の点
-    parts.push(rod(solid, 0.012, 0.009, [0.25, 0.42, s * 0.025], [0.3, 0.53, s * 0.045], cream, 5));
-    parts.push(plate(solid, 0.085, 0.05, 0.008, mix(cream, 0xe8a070, 0.45), basis([0.32, 0.63, s * 0.055], [0.5, -0.1, s], [0.15, 1, 0]), 8));
-    parts.push(plate(solid, 0.05, 0.03, 0.01, cream, basis([0.34, 0.67, s * 0.06], [0.5, -0.1, s], [0.15, 1, 0]), 6));
-    parts.push(rod(solid, 0.004, 0.002, [0.3, 0.53, s * 0.045], [0.43, 0.57, s * 0.1], mix(band, 0x2a2a3a, 0.4), 4));
-    // 目
-    parts.push(rod(solid, 0.011, 0.01, [0.26, 0.41, s * 0.035], [0.295, 0.45, s * 0.065], cream, 5), lump(solid, 0.016, 0x2a2a30, at(0.302, 0.457, s * 0.07)));
-    // 歩脚3対：頭胸甲の下から出る細く長い脚。白と紫の帯
-    for (let k = 0; k < 3; k++) {
-      const x = 0.12 - k * 0.075;
-      const hip = [x, 0.29, s * 0.06];
-      const knee = [x + 0.02 - k * 0.02, 0.25, s * (0.19 + k * 0.01)];
-      const foot = [x + 0.04 - k * 0.06, 0, s * (0.25 + k * 0.015)];
-      parts.push(rod(solid, 0.015, 0.012, hip, knee, mix(cream, spot, 0.5), 5));
-      for (let q = 0; q < 4; q++) {
-        const a = knee.map((v, m) => v + (foot[m] - v) * (q / 4));
-        const b = knee.map((v, m) => v + (foot[m] - v) * ((q + 1) / 4));
-        parts.push(rod(solid, 0.011 - q * 0.002, 0.009 - q * 0.002, a, b, q % 2 ? band : cream, 5));
-      }
-    }
-  }
-  return parts;
-}
-
-const KINDS = { mantis, harlequin };
+const KINDS = { mantis };
 
 /** c.kind がここの体形なら部品の配列を返す（creatureSoft の lobster から呼ぶ） */
 export const crustaceanKind = (c, helpers) => KINDS[c.kind]?.(c, helpers) ?? null;

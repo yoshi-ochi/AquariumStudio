@@ -204,7 +204,6 @@ const ID_BEH = {
   katsuonoeboshi: B('pulse', 0.04, { layer: [0.86, 0.96] }), // カツオノエボシ：浮き袋で海面をただよう
   oumugai: B('wander', 0.15, { pause: 0.6, layer: [0.15, 0.6] }), // オウムガイ：殻を前にしてゆっくり漂う
   hanaika: B('walk', 0.12, { ground: 0 }), // ハナイカ：泳がずに腕で海底を歩く
-  furisodeebi: B('walk', 0.1), // フリソデエビ：開けた所をゆっくり歩く
   ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
   sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1], ground: 0.17 }), // サカサクラゲ
 };

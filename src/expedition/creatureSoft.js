@@ -202,7 +202,7 @@ const sacoglossan = (c) => (c.id === 'kurosujiuroko' ? cyerceNigra(c) : c.id ===
 /** ドーリス類：ニシキウミウシ類（外套が翼と角になって張り出す）と、輪切り式で作る種（MANTLE_SPEC）は作り方が違うので、種で分ける */
 const dorid = (c) => (c.id === 'nishikiumiushi' || c.id === 'futaironishiki' ? nishiki(c) : MANTLE_SPEC[c.id] ? mantleSlug(MANTLE_SPEC[c.id]) : doris(c));
 
-/** c.kind のある種（オウムガイ・ハナイカ／モンハナシャコ・フリソデエビ）は、同じ体形でも作り方が別 */
+/** c.kind のある種（オウムガイ・ハナイカ／モンハナシャコ）は、同じ体形でも作り方が別 */
 const cuttleKind = (c, h) => cephalopodKind(c, h) ?? cuttle(c, h);
 const lobsterKind = (c, h) => crustaceanKind(c, h) ?? lobster(c, h);
 
