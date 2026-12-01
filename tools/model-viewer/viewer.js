@@ -82,15 +82,13 @@ function triangles(obj) {
 }
 
 /** いまの種とタブを URL に残す（ファイルを保存して読み直されても、同じ種・同じタブが出る） */
-/** 見た目の違う型（?look=female：ダンゴウオのメスなど）。URL で指定する */
-const LOOK = new URLSearchParams(location.search).get('look');
-const syncUrl = () => state.id && history.replaceState(null, '', `?id=${encodeURIComponent(state.id)}${state.cat === 'all' ? '' : `&cat=${state.cat}`}${LOOK ? `&look=${LOOK}` : ''}`);
+const syncUrl = () => state.id && history.replaceState(null, '', `?id=${encodeURIComponent(state.id)}${state.cat === 'all' ? '' : `&cat=${state.cat}`}`);
 
 function show(id, { keepView = false } = {}) {
   const s = byId.get(id);
   if (!s) return false;
   clear();
-  const obj = buildCreature(s.def, LOOK);
+  const obj = buildCreature(s.def);
   obj.traverse((m) => {
     if (m.material) m.material.wireframe = state.wire;
   });
