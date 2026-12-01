@@ -197,6 +197,10 @@ const ID_BEH = {
   bandou: B('cruise', 1.2, { burst: 3, every: 30, layer: [0.3, 0.9], events: ['breathe', 'leap'], leapH: 1, pair: true, hunt: 60 }), // 2頭で並んで泳ぎ、そろって呼吸・跳躍する
   hashinagairuka: B('cruise', 1.2, { burst: 3, every: 25, layer: [0.4, 0.95], events: ['breathe', 'spin', 'leap'], leapH: 1, pair: true }),
   shiroiruka: B('cruise', 0.6, { layer: [0.3, 0.9], events: ['breathe'] }),
+  jugon: B('cruise', 0.3, { layer: [0.1, 0.6], events: ['breathe'] }), // 海草の生える浅い底をゆっくり泳ぎ、数分おきに息つぎ（ふだんは時速3km前後）
+  gomafuazarashi: B('cruise', 0.7, { burst: 2.5, every: 45, layer: [0.2, 0.9], events: ['breathe'] }),
+  shinonome: B('cruise', 0.4, { layer: [0.05, 0.4] }), // 底に近い所をゆっくり泳ぐ
+  leafysea: B('wander', 0.12, { home: 0.4, layer: [0.15, 0.6], pause: 0.7 }), // 尾を巻き付けず、海藻のように漂う
   ashika: B('cruise', 1.5, { burst: 3, every: 20, layer: [0.2, 0.95], events: ['breathe', 'leap'], leapH: 0.4, hunt: 45 }), // 速く泳ぐときは水面を跳ねながら進む（ポーポイジング）
   rakko: B('cruise', 0.3, { layer: [0.9, 0.98], events: ['float'] }), // 水面に仰向けで浮き、ときどき底へ潜って餌を探す
   arapaima: B('cruise', 0.25, { layer: [0.2, 0.7], events: ['breathe'] }), // 10〜20分ごとに水面で空気を吸う
