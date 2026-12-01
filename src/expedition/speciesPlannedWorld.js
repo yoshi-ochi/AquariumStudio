@@ -23,7 +23,7 @@ export const PLANNED_WORLD = [
   q('sheephead', 'カリフォルニアシープヘッド', 'Semicossyphus pulcher', 'hump', 0.8, 3, 8, 0x2a2a28, 0xe8e0d8, 0x2a2a28, 'diving', 'monterey', 'コブダイの仲間。オスは頭と尾が黒く、胴が赤い。'),
   q('vampire', 'コウモリダコ', 'Vampyroteuthis infernalis', 'octopus', 0.3, 4, 30, 0x4a1a2a, 0x6a2a3a, 0x3a101a, 'trawl', 'monterey deep', '酸素の少ない深海にすむ「生きた化石」。腕の間の膜でマントのように身を包む。'),
   q('humboldtsquid', 'アメリカオオアカイカ', 'Dosidicus gigas', 'squid', 1.5, 3, 15, 0xc84a3a, 0xf0a090, 0xb83a2a, 'squid', 'monterey galapagos', '群れで狩りをする大型のイカ。体色を赤と白に点滅させる。', { school: true }),
-  q('purplestriped', 'パープルストライプドジェリー', 'Chrysaora colorata', 'jelly', 0.5, 3, 6, 0xe8d8e8, 0xf4ecf4, 0x8a4ab8, 'diving', 'monterey', '傘に紫色の放射状のしまが入る大型のクラゲ。'),
+  q('purplestriped', 'パープルストライプドジェリー', 'Chrysaora colorata', 'jelly', 0.5, 3, 6, 0xe8d8e8, 0xf4ecf4, 0x8a4ab8, 'diving', 'monterey', '傘に紫色の放射状のしまが入る大型のクラゲ。', { model: true, jelly: { height: 0.56, streaks: { n: 16, hex: 0xa04a8a }, rim: { n: 32, hex: 0x7a4a5a }, oral: { n: 4, len: 1.7, width: 0.17, hex: 0xf0e2f0 }, tents: { n: 8, len: 2.3, hex: 0xb86a98 }, opacity: 0.8 } }),
   q('zenigata', 'ゼニガタアザラシ', 'Phoca vitulina', 'whale', 1.6, 4, 70, 0x8a8478, 0xb8b0a0, 0x6a6458, 'diving', 'monterey okhotsk', '銭のような輪の模様が体じゅうにあるアザラシ。', { pat: 'spots', mark: 0x2a2620 }),
   q('elephantseal', 'キタゾウアザラシ', 'Mirounga angustirostris', 'whale', 4.5, 4, 110, 0x7a6a58, 0x9a8a78, 0x6a5a48, 'diving', 'monterey', 'オスは象の鼻のような大きな鼻を持つ。1500mの深さまで潜る。'),
   // ---- カリブ海 ----

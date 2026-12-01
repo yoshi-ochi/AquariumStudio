@@ -3,6 +3,7 @@ import { addCaustics, causticUniforms } from '../tanks/caustics.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FORMS } from './creatureForms.js';
 import { extraSoftParts } from './creatureSoft.js';
+import { jellyKindParts, bellMarks } from './creatureSoftJelly.js';
 import { RIM, bakeFacets, bandsFor, ringStops } from './creatureFacet.js';
 import { ANATOMY } from './creatureAnatomy.js';
 import { tracedParts } from './creatureTraced.js';
@@ -284,6 +285,7 @@ function fishParts(c, f) {
  *   height: かさの高さ / stripes: { n, hex } 放射状の縞 / spots: 水玉の色
  *   oral: { n, len, width, hex, club } 口腕（club = 太いこぶ状、無ければひらひらの帯）
  *   tents: { n, len, hex } かさの縁の触手 / filaments: { n, len, hex } 口腕から伸びる透明な付属器
+ *   streaks: { n, hex } かさの表面に貼る細い放射の筋 / rim: { n, hex } かさの縁の斑（縁弁ごとに1つ）
  *   tufts: { n, len, hex, tip, rim, rimHex } かさの表面（n本）と縁（rim本）に生える短い触手。先は tip の色
  */
 function jellyParts(c) {
@@ -304,6 +306,7 @@ function jellyParts(c) {
     if (J.stripes && v > 0.1 && Math.round(u * nu) % 4 === 0) hex = J.stripes.hex;
     return [...bellAt(u, v), hex];
   }));
+  parts.push(...bellMarks(J, bellAt, grid));
   if (J.spots) {
     // 白い水玉：かさの表面に貼りつく小さな円盤
     for (let i = 0; i < 46; i++) {
@@ -387,7 +390,7 @@ function softParts(c) {
   if (extra) return extra;
   const { body, belly, fin: finC } = c.colors;
   const parts = [];
-  if (c.form === 'jelly') return jellyParts(c);
+  if (c.form === 'jelly') return jellyKindParts(c, { grid, fin, solid, tint }) ?? jellyParts(c);
   if (c.form === 'clione') {
     parts.push(grid(10, 12, (u, v) => {
       const a = u * Math.PI * 2;

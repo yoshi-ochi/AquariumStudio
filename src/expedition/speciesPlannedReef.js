@@ -155,7 +155,7 @@ export const PLANNED_REEF = [
   q('osagame', 'オサガメ', 'Dermochelys coriacea', 'turtle', 2.0, 4, 80, 0x2a2a30, 0x8a8a90, 0x2a2a30, 'diving', 'ocean', '甲羅が硬くなく、革のような皮におおわれた最大のカメ。クラゲを主に食べる。', { pat: 'spots', mark: 0xe8e8e8 }),
   q('taimai', 'タイマイ', 'Eretmochelys imbricata', 'turtle', 0.9, 4, 50, 0x8a5a2a, 0xe8c880, 0x7a4a1a, 'diving', 'reef palau caribbean', 'くちばしのようにとがった口で海綿を食べる。甲羅はべっこうの原料だった。', { pat: 'mottle', mark: 0xe8b050 }),
   q('himeumigame', 'ヒメウミガメ', 'Lepidochelys olivacea', 'turtle', 0.7, 4, 40, 0x6a6a48, 0xd8d0b0, 0x5a5a38, 'diving', 'ocean', '最も小型のウミガメの仲間。何万匹もが一斉に上陸して産卵する。'),
-  q('katsuonoeboshi', 'カツオノエボシ', 'Physalia physalis', 'jelly', 0.3, 3, 6, 0x6a8ae8, 0xa8c0f8, 0x3a5ad8, 'diving', 'ocean iso', '青い浮き袋で海面をただよう。多くの個体が集まった群体で、触手の毒が強い。'),
+  q('katsuonoeboshi', 'カツオノエボシ', 'Physalia physalis', 'jelly', 0.3, 3, 6, 0x6a8ae8, 0xa8c0f8, 0x3a5ad8, 'diving', 'ocean iso', '青い浮き袋で海面をただよう。多くの個体が集まった群体で、触手の毒が強い。', { model: true, mark: 0xd88ac8, jelly: { kind: 'physalia' } }),
   q('urikurage', 'ウリクラゲ', 'Beroe cucumis', 'jelly', 0.1, 2, 2.5, 0xf0d8e0, 0xf8ecf0, 0xe8c0d0, 'diving', 'iso okhotsk', '瓜のような形のクシクラゲ。他のクシクラゲを丸のみにする。'),
   q('oumugai', 'オウムガイ', 'Nautilus pompilius', 'cuttle', 0.2, 4, 25, 0xf0ece0, 0xf8f4ec, 0xc8602a, 'pots', 'palau', '5億年前から姿を変えない「生きた化石」。殻の中のガスで浮き沈みを調節する。', { pat: 'bands', bands: 10, mark: 0xb8501a }),
   q('hanaika', 'ハナイカ', 'Metasepia tullbergi', 'cuttle', 0.07, 3, 6, 0x6a3a2a, 0xe8c0a0, 0xd8602a, 'diving', 'iso reef', '体色を波打つように変えて警告する小さなコウイカ。泳ぐより海底を歩く。'),
@@ -186,4 +186,6 @@ export const PLANNED_REEF = [
   q('minamiaomo', 'ミナミアオモウミウシ', 'Costasiella sp. 5', 'leafslug', 0.006, 3, 5, 0xf0cc20, 0xf2dc58, 0x3058c0, 'diving', 'reef palau', '黄色いふっくらした突起に青い帯が入り、触角は黒い。アオモウミウシと同じ種と思われていたが別の種と分かり、学名はまだ無い。', { mark: 0x16161e, model: true }),
   q('enbinoaruda', 'エンビノアルダガイ', 'Noalda sp. 2', 'bubble', 0.008, 3, 6, 0xc8922e, 0xf2f4fa, 0xdde5f6, 'diving', 'iso reef', '白く透きとおった体の後ろが、ツバメの尾のように2本に長く伸びる。背中の小さな窓から、茶色い線のある殻がのぞく。学名はまだ無い。', { mark: 0x3a1c12, model: true }),
   q('kanokouroko', 'カノコウロコウミウシ', 'Cyerce kikutarobabai', 'leafslug', 0.009, 3, 7, 0x7a2438, 0xf4f0ea, 0xf0a020, 'diving', 'reef', '風船のようにふくらんだ突起を7対背負う。突起は赤紫に黄橙色の斑が鹿の子模様に散り、ふちも黄橙色。イワヅタの上で暮らす。', { mark: 0xc86a8c, model: true }),
+  q('ginkakurage', 'ギンカクラゲ', 'Porpita porpita', 'jelly', 0.04, 2, 4, 0xb08a5c, 0x2a6ad0, 0x8ab8e8, 'diving', 'ocean reef hawaii', '金色の円盤の浮きで海面をただよう群体。縁に青い触手が並び、夏に岸へ打ち寄せられる。', { seasons: [1], model: true, jelly: { kind: 'porpita' } }),
+  q('sakasakurage', 'サカサクラゲ', 'Cassiopea ornata', 'jelly', 0.1, 2, 4, 0x8e8e8c, 0xece6da, 0xb89a70, 'diving', 'reef palau', '傘を下にして海底に横たわり、口腕を上へ広げる。体の中の褐虫藻が光合成でつくる栄養で暮らす。', { model: true, jelly: { kind: 'cassiopea' } }),
 ];

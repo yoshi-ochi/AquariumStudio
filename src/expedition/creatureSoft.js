@@ -11,26 +11,9 @@ import { polycera } from './creatureSlugPolycera.js';
 import { tritonia } from './creatureSlugTritonia.js';
 import { bubble } from './creatureSlugShell.js';
 import { batwing } from './creatureSlugWing.js';
+import { at, rod, eyes } from './creatureKit.js';
 
 /** 魚以外の体形（カニ・エビ・タコ・ヒラメ・タツノオトシゴ・チンアナゴ）。全長1に正規化 */
-const at = (x, y, z, rx = 0, ry = 0, rz = 0) =>
-  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1));
-
-/** a から b へ伸びる細い円柱 */
-function rod(solid, r0, r1, a, b, hex) {
-  const A = new THREE.Vector3(...a);
-  const B = new THREE.Vector3(...b);
-  const d = B.clone().sub(A);
-  const len = d.length();
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-  const m = new THREE.Matrix4().compose(A.clone().lerp(B, 0.5), q, new THREE.Vector3(1, 1, 1));
-  return solid(new THREE.CylinderGeometry(r1, r0, len, 6, 1), hex, m);
-}
-
-function eyes(solid, x, y, z, r) {
-  return [-1, 1].map((s) => solid(new THREE.SphereGeometry(r, 7, 5), 0x0c1014, at(x, y, s * z)));
-}
-
 function crab(c, { solid }) {
   const { body, belly, fin } = c.colors;
   const parts = [solid(new THREE.SphereGeometry(0.2, 14, 8).scale(1, 0.5, 1.15), body, at(0, 0.18, 0)), solid(new THREE.SphereGeometry(0.17, 10, 6).scale(1, 0.3, 1.1), belly, at(0, 0.12, 0))];

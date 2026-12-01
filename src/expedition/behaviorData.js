@@ -201,6 +201,9 @@ const ID_BEH = {
   rakko: B('cruise', 0.3, { layer: [0.9, 0.98], events: ['float'] }), // 水面に仰向けで浮き、ときどき底へ潜って餌を探す
   arapaima: B('cruise', 0.25, { layer: [0.2, 0.7], events: ['breathe'] }), // 10〜20分ごとに水面で空気を吸う
   polkadot: B('rest', 0.4, { bury: 0.3, rest: [20, 60] }),
+  katsuonoeboshi: B('pulse', 0.04, { layer: [0.86, 0.96] }), // カツオノエボシ：浮き袋で海面をただよう
+  ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
+  sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1] }), // サカサクラゲ
 };
 
 /** 管理者ツールの表示名 */
