@@ -50,7 +50,7 @@ export const GONIO2 = {
     gill: { t: 0.8, n: 8, r: 0.03, len: 0.19, back: 0.3, open: 1, splay: 0.3, fat: 1.05, fine: true, cols: [0xb0a040, 0xd2c674, 0xeae2aa] },
   },
   // コモンウミウシ（Goniobranchus aureopurpureus）：白い背に黄色い丸い斑が散り、青みのある半透明のふちに紫の斑が一列に並ぶ。
-  // 触角は紫で、ひだが白い筋に見える。えらは白く、ふちが紫
+  // 触角とえらは赤紫（ユーザーの指示、2026-12-02）。触角はひだが淡い筋に見え、えらは根元が白い
   komonumiushi: {
     x1: -0.43, hw: 0.15, out: [[0, 0.95], [0.3, 1.03], [0.7, 1], [1, 0.88]], cap: [0.2, 0.22], H: [[0, 0.13], [0.3, 0.17], [0.75, 0.18], [1, 0.14]], E: 0.04, dome: [4, 3], wave: [3, 0.04, 0.012], th: 0.01, n: 15,
     rim: [[0.005, 0xf6f6fc], [0.021, 0xe4e8fa]], lanes: [0.5], under: 0xeef0f8,
@@ -72,7 +72,7 @@ export const GONIO2 = {
     },
     bw: 0.09, foot: 1.12,
     body: (q) => (q.k === 0 ? 0xf2f2f6 : mixHex(0xfbfaf8, 0xf0f0f4, q.r)),
-    horn: { t: 0.15, v: 0.36, len: 0.17, cols: [0xe6daf2, 0x5426a4, 0xb49ce0, 0x4a2098], fx: 0.3, out: 0.3, ridged: { r: 0.028, n: 6, stem: 0.2 } },
-    gill: { t: 0.8, n: 8, r: 0.025, len: 0.11, back: 0.4, open: 1, splay: 0.3, fat: 1.25, fine: true, cols: [0xf4f0fa, 0x9a7ad8, 0x5a2aa8] },
+    horn: { t: 0.15, v: 0.36, len: 0.17, cols: [0xf0dcec, 0x8e2478, 0xcc8cc4, 0x7a1c68], fx: 0.3, out: 0.3, ridged: { r: 0.028, n: 6, stem: 0.2 } },
+    gill: { t: 0.8, n: 8, r: 0.025, len: 0.11, back: 0.4, open: 1, splay: 0.3, fat: 1.25, fine: true, cols: [0x9a2c84, 0xc07ab8, 0x7a1c68], base: 0xf2e6f0 },
   },
 };

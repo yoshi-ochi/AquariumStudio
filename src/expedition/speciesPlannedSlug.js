@@ -36,7 +36,7 @@ export const PLANNED_SLUG = [
   q('hyomon', 'ヒョウモンウミウシ', 'Goniobranchus leopardus', 'doris', 0.05, 3, 5, 0xf0e8d8, 0xf8f4ec, 0x8a5a3a, 'diving', 'reef palau gbr', '白い体に茶色い輪の斑がヒョウ柄のように並び、ふちは紫。外套のふちを波打たせて這う。', { mark: 0x6a3a2a }),
   q('shirahime', 'シラヒメウミウシ', 'Goniobranchus sinensis', 'doris', 0.015, 2, 3, 0xfaf9f6, 0xf6f4f2, 0xa02c4c, 'diving', 'iso reef', '真っ白な体を、橙黄色の帯とえんじ色の細い線がふち取る。触角とえらは赤紫。小さく清楚な印象の種。', { mark: 0xf4a21e, model: true }),
   q('shiranamiiro', 'シラナミイロウミウシ', 'Goniobranchus coi', 'doris', 0.05, 3, 5, 0xecd9a8, 0xf6f4ee, 0xb0a040, 'diving', 'reef palau gbr', 'クリーム色の背に、黒い線で囲まれた波形の模様がある。ふちは白く、いちばん外に紫の線。外套のふちを大きくひるがえす。', { mark: 0x17121c, model: true }),
-  q('komonumiushi', 'コモンウミウシ', 'Goniobranchus aureopurpureus', 'doris', 0.03, 2, 3, 0xfaf9f4, 0xf4f4f8, 0x5a2aa8, 'diving', 'iso oki reef', '白い体に黄色い小さな斑が散り、ふちに紫の斑が並ぶ。本州の岩場でふつうに見られる。', { mark: 0xf6c41a, model: true }),
+  q('komonumiushi', 'コモンウミウシ', 'Goniobranchus aureopurpureus', 'doris', 0.03, 2, 3, 0xfaf9f4, 0xf4f4f8, 0x8e2478, 'diving', 'iso oki reef', '白い体に黄色い小さな斑が散り、ふちに紫の斑が並ぶ。本州の岩場でふつうに見られる。', { mark: 0xf6c41a, model: true }),
   q('erafuriiro', 'エラフリイロウミウシ', 'Goniobranchus vibratus', 'doris', 0.025, 3, 5, 0xf0d44a, 0xf6e89a, 0x8a3ab0, 'diving', 'hawaii', '黄色い体に白い斑が散り、ふちは紫。えらを小刻みに震わせる。ハワイの浅い岩場で見られる。', { mark: 0xf8f6f0 }),
   q('splendidus', 'ゴニオブランクス・スプレンディドゥス', 'Goniobranchus splendidus', 'doris', 0.035, 3, 5, 0xf6f4ee, 0xfaf8f4, 0xf0b020, 'diving', 'eastaus', '白い体に赤い大きな斑が入り、ふちは黄橙色。オーストラリア東岸を代表するウミウシ。', { mark: 0xd8302a }),
   q('fujiiro', 'フジイロウミウシ', 'Verconia purpurea', 'doris', 0.01, 3, 5, 0xc85ab8, 0xe0a0d0, 0xf08a2a, 'diving', 'iso gbr', 'ピンクから赤紫の体を白い線がふち取る、1cmほどの小さな種。触角とえらは橙色。', { mark: 0xf4f0f4 }),
