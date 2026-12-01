@@ -12,6 +12,8 @@ import { tritonia } from './creatureSlugTritonia.js';
 import { bubble } from './creatureSlugShell.js';
 import { batwing } from './creatureSlugWing.js';
 import { at, rod, eyes } from './creatureKit.js';
+import { cephalopodKind } from './creatureSoftCephalopod.js';
+import { crustaceanKind } from './creatureSoftCrustacean.js';
 
 /** 魚以外の体形（カニ・エビ・タコ・ヒラメ・タツノオトシゴ・チンアナゴ）。全長1に正規化 */
 function crab(c, { solid }) {
@@ -200,7 +202,11 @@ const sacoglossan = (c) => (c.id === 'kurosujiuroko' ? cyerceNigra(c) : c.id ===
 /** ドーリス類：ニシキウミウシ類（外套が翼と角になって張り出す）と、輪切り式で作る種（MANTLE_SPEC）は作り方が違うので、種で分ける */
 const dorid = (c) => (c.id === 'nishikiumiushi' || c.id === 'futaironishiki' ? nishiki(c) : MANTLE_SPEC[c.id] ? mantleSlug(MANTLE_SPEC[c.id]) : doris(c));
 
-const BUILDERS = { crab, lobster, octopus, flat, seahorse, garden, cuttle, horseshoe, leafslug: sacoglossan, aeolid, doris: dorid, polycera, batwing, tritonia, bubble, glaucus };
+/** c.kind のある種（オウムガイ・ハナイカ／モンハナシャコ・フリソデエビ）は、同じ体形でも作り方が別 */
+const cuttleKind = (c, h) => cephalopodKind(c, h) ?? cuttle(c, h);
+const lobsterKind = (c, h) => crustaceanKind(c, h) ?? lobster(c, h);
+
+const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, cuttle: cuttleKind, horseshoe, leafslug: sacoglossan, aeolid, doris: dorid, polycera, batwing, tritonia, bubble, glaucus };
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない） */
 export function extraSoftParts(c, helpers) {
