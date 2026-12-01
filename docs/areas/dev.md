@@ -1,6 +1,6 @@
 # 開発（Web本体・管理者ツール・サーバー）
 
-最終更新：2026-11-29
+最終更新：2026-12-01
 
 ## いまの状態
 - 本番：https://yoshi-ochi.github.io/AquariumStudio/ （管理者ツールは `/admin/`）。main へのマージで GitHub Actions が公開する。
@@ -16,8 +16,10 @@
 - 学名の形のチェック（`src/admin/intakeNames.js` の `validSci`）は、和名のある未記載種を番号つきの形（`Costasiella sp. 5` など）で通す。番号なしの sp. は総称として通さない。
 - 管理者ツールに「SNS予約」タブ（`src/admin/adminSns.js`）。中身は SNS 領域（`docs/areas/sns.md`）。
 - 画質の設定（メニュー → 画質。標準／省エネ、端末ごとに覚える）と、描画（WebGL）が切られたときの復帰がある（`src/core/quality.js`・`src/core/contextGuard.js`・`src/ui/renderSettings.js`）。iPhone 実機は未確認。
+- 苔の殻の重ね描き（シェルテクスチャ）は試作だけ（`tools/moss-lab/`、起動名 `moss-lab`、#147）。本体（`src/`）には入っていない。岩と同じ形を最大32枚重ね、断面は実行時に手続きで作る。画面上の厚み（ピクセル）で 0・4・8・16・32 層を切り替え、遠景は岩肌に塗った苔の色だけ。殻の材質は `userData.extend` に載せてあり、`tankClip.js` を変えずに壁でのクリップが付く（試作の「水槽の壁で切る」で確認済み）。
 
 ## 次にやること
+- 苔の殻：**陸の苔だけ「いずれ使うかもしれない」候補として保留**（2026-12-01 ユーザー判断。使う時期は未定。陸のある水槽・両生類の水槽を作るときに検討）。水中の苔・サンゴ・石灰藻・珪藻には使わない。入れるときの案は、(1) `tools/moss-lab/` の `shellMoss.js`・`mossSlices.js`・`shellLod.js` を本体（src の下に苔用のフォルダを新しく作る）へ移す、(2) `QUALITY` に層の上限を足す（パソコン 32・スマホ 16・省エネ 0）、(3) 岩と流木のパネルに「苔の量」を足す（保存は量と seed だけ）。iPhone 実機での重さは未計測（入れる前に測る）。
 - 獲得アイテム一覧・ガチャの演出を本番と iPhone 実機で確かめる（卵ガチャ・ふ化・目標の報酬・オス・メス記号）。対象外にした通知（食堂での提供の売上、設定の知らせ、エラーや操作の結果のトースト）をどうするかは、ユーザーに確認する。
 - #110 を iPhone 実機で確かめる。リール動画を撮り直すと、岩の切り口がきれいになる。
 - 自前サーバー化は調査だけ済み（結論：Supabase を Docker で自前運用するのが現実的。着手はしていない）。
@@ -34,7 +36,7 @@
 - フォルダの地図と機能の決まり：`docs/spec.md`
 - 通貨・課金：`docs/monetization.md`
 - デプロイ：`.github/workflows/deploy.yml`、`vite.config.js`
-- 開発用の道具：`tools/showcase/buildShowcase.js`（見本の水族館）、`tools/thumbs/`（サムネイルの焼き込み）
+- 開発用の道具：`tools/showcase/buildShowcase.js`（見本の水族館）、`tools/thumbs/`（サムネイルの焼き込み）、`tools/moss-lab/`（苔の殻の試作）
 
 ## 起動
 - `dev`（Web アプリ・5173）、`dev-offline`（Supabase なし・5174）、`admin`（管理者ツール・5181）
