@@ -3,6 +3,7 @@ import { leafSlug } from './creatureSlug.js';
 import { cyerce } from './creatureSlugCyerce.js';
 import { cyerceNigra } from './creatureSlugCyerceNigra.js';
 import { aeolid, glaucus } from './creatureSlugAeolid.js';
+import { tenellia } from './creatureSlugTenellia.js';
 import { doris } from './creatureSlugDoris.js';
 import { nishiki } from './creatureSlugNishiki.js';
 import { mantleSlug } from './creatureSlugMantle.js';
@@ -217,7 +218,10 @@ const sacoglossan = (c) => (c.id === 'kurosujiuroko' ? cyerceNigra(c) : c.id ===
 /** ドーリス類：ニシキウミウシ類（外套が翼と角になって張り出す）と、輪切り式で作る種（MANTLE_SPEC）は作り方が違うので、種で分ける */
 const dorid = (c) => (c.id === 'nishikiumiushi' || c.id === 'futaironishiki' ? nishiki(c) : MANTLE_SPEC[c.id] ? mantleSlug(MANTLE_SPEC[c.id]) : doris(c));
 
-const BUILDERS = { crab, lobster, octopus, flat, seahorse, garden, cuttle, horseshoe, leafslug: sacoglossan, aeolid, doris: dorid, polycera, batwing, tritonia, bubble, glaucus };
+/** ミノウミウシ類：ミノが透きとおる種（フジエラミノウミウシ）は作り方が違うので、種で分ける */
+const aeolidian = (c) => (c.id === 'fujieramino' ? tenellia(c) : aeolid(c));
+
+const BUILDERS = { crab, lobster, octopus, flat, seahorse, garden, cuttle, horseshoe, leafslug: sacoglossan, aeolid: aeolidian, doris: dorid, polycera, batwing, tritonia, bubble, glaucus };
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない） */
 export function extraSoftParts(c, helpers) {

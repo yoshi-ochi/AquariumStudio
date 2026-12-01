@@ -1,5 +1,5 @@
 import { V, mix, tris } from './creatureSlug.js';
-import { rnd, curve, decals, horn, gills } from './creatureSlugMantleParts.js';
+import { rnd, curve, decals, horn, gills, ridged } from './creatureSlugMantleParts.js';
 
 /**
  * 輪切り式のドーリス類（2026-11-30。イロウミウシ類を写真に近づけるための作り方）。全長1に正規化、+X が頭、y=0 が底。
@@ -9,12 +9,12 @@ import { rnd, curve, decals, horn, gills } from './creatureSlugMantleParts.js';
  *
  * 形　x0・x1：外套の前後の端 ／ hw：外套の半幅 ／ out：幅の倍率の表 ／ cap：前後の端の丸み [前, 後ろ]（t の幅）
  * 　　H：背の中央の高さの表 ／ capH：前後の端で背が下がる幅 ／ E：ふちの高さの表 ／ dome：背からふちへの下がり方 [p, q]
- * 　　wave：ふちの波 [回数, 横の振れ, 上下の振れ] ／ th：ふちの裏から腹部までのすき間 ／ under：外套の裏の色 ／ n：輪切りの数
+ * 　　wave：ふちの波 [回数, 横の振れ, 上下の振れ] ／ th：ふちの裏から腹部までのすき間 ／ under：外套の裏の色 ／ n：輪切りの数 ／ cuts：輪切りを足す位置（模様の山と谷）
  * 色　rim：[[幅, 色], …]（外から）／ rimScale：帯の幅の倍率の表 ／ lanes：背の帯の境（中央 0 → 帯の内側の端 1）。関数 (t, s) => [...] なら前後・左右で変えられる
  * 　　paint(q)：面の色。q = { t, i, s：左右, rim：ふちの帯の番号（背は −1）, lane：背の帯の番号（中央が 0。ふちは −1）, h：四角の半分, r：乱数 }
  * 　　draw(D)：D.blob・D.streak（creatureSlugMantleParts.js）で斑と線を貼る
  * 体　bw：腹部の半幅 ／ bwT：幅の倍率の表（体の前 0 → 尾の先 1）／ tail：尾の背の高さの表 [[x, 高さ], …] ／ body(q)：面の色。q.k = 0 足の裏・1 足のふち・2〜3 わき・4 肩・5 背 ／ bodyDots：わきの丸い斑
- * 触角　horn：{ t, v, len, cols, fx：前への傾き, out：外への開き, sheath }　えら　gill：{ t, n, r, len, back, open, cols, base, collar：{ r, h, hex, top }（えらの根元の盛り上がり） }
+ * 触角　horn：{ t, v, len, cols, fx：前への傾き, out：外への開き, sheath, ridged：{ r, n, sides, stem, taper }（ひだの色が交互の触角。cols = [柄, ひだ, あいだ, 先]） }　えら　gill：{ t, n, r, len, back, open, cols, base, collar：{ r, h, hex, top }（えらの根元の盛り上がり） }
  */
 export function mantleSlug(S) {
   const out = [];
@@ -50,6 +50,7 @@ export function mantleSlug(S) {
   // 輪切りの位置：前後の端は細かく。ふちの帯の内側の線が始まる所・終わる所には、ちょうど1つずつ置く（帯の幅が頭の先でも変わらないように）
   const n = S.n ?? 15;
   let ts = Array.from({ length: n }, (_, i) => 0.55 * (0.5 - 0.5 * Math.cos((Math.PI * i) / (n - 1))) + (0.45 * i) / (n - 1));
+  if (S.cuts) ts = [...S.cuts, ...ts.filter((t) => S.cuts.every((u) => Math.abs(u - t) > 0.02))]; // 模様の山と谷に合わせた輪切り（模様の輪郭がくずれない）
   const tips = [];
   depth.forEach((d, j) => {
     let [lo, hi] = [0, 0.5];
@@ -140,7 +141,11 @@ export function mantleSlug(S) {
 
   // 触角
   const hn = { t: 0.15, v: 0.3, len: 0.15, fx: 0.25, out: 0.2, ...S.horn };
-  for (const s of [-1, 1]) horn(out, P(hn.t, s * hn.v).add(V(0, -0.006, 0)), V(hn.fx, 1, s * hn.out).normalize(), hn.len, hn.cols, hn);
+  for (const s of [-1, 1]) {
+    const [at, dir] = [P(hn.t, s * hn.v).add(V(0, -0.006, 0)), V(hn.fx, 1, s * hn.out).normalize()];
+    if (hn.ridged) ridged(out, at, dir, hn.len, hn.ridged.r, hn.cols, hn.ridged); // ひだの色が交互に変わる触角
+    else horn(out, at, dir, hn.len, hn.cols, hn);
+  }
   // えら（根元が盛り上がる種は collar：低い円すい台を背に載せ、その上からえらが立つ）
   const g = { t: 0.8, ...S.gill };
   const c = P(g.t, 0);
@@ -157,7 +162,7 @@ export function mantleSlug(S) {
     }
     c.y += h * 0.7;
   }
-  gills(out, c.add(V(0, -0.006, 0)), g);
+  if (S.gill !== false) gills(out, c.add(V(0, -0.006, 0)), g); // false：えらを draw で作る種
 
   const geo = tris(out);
   geo.userData.photo = true; // 写真から決めた色なので、陰影で色相を動かさない（creatureBuilder.js）
