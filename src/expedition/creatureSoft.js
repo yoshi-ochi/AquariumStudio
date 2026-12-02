@@ -14,6 +14,7 @@ import { batwing } from './creatureSlugWing.js';
 import { at, rod, eyes } from './creatureKit.js';
 import { cephalopodKind } from './creatureSoftCephalopod.js';
 import { crustaceanKind } from './creatureSoftCrustacean.js';
+import { animalKind } from './creatureSoftAnimal.js';
 
 /** 魚以外の体形（カニ・エビ・タコ・ヒラメ・タツノオトシゴ・チンアナゴ）。全長1に正規化 */
 function crab(c, { solid }) {
@@ -210,6 +211,8 @@ const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, 
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない） */
 export function extraSoftParts(c, helpers) {
+  const animal = animalKind(c, helpers); // ペンギン・ラッコ・長い脚の鳥（体形が whale や bird でも、kind で作る）
+  if (animal) return { parts: animal, mode: 3 };
   const build = BUILDERS[c.form];
   return build ? { parts: build(c, helpers), mode: 3 } : null;
 }
