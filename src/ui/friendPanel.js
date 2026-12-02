@@ -3,6 +3,7 @@
  * 操作は online（src/online/online.js）と、main から渡すコールバックに委ねる。
  */
 import { accountHtml, accountAction } from './accountView.js';
+import { Cancelled } from '../online/socialAuth.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -34,6 +35,7 @@ export class FriendPanel {
       return;
     }
     if (this.view === 'account') {
+      if (!o.providerList) await o.providers();
       this.el.innerHTML = `${this._head()}${accountHtml(o)}`;
       return;
     }
@@ -75,8 +77,9 @@ export class FriendPanel {
     try {
       if (act === 'account' || act === 'account-back') {
         this.view = act === 'account' ? 'account' : 'main';
-      } else if (act === 'email' || act === 'password') {
-        this.toast(await accountAction(act, o, this.el));
+      } else if (act === 'email' || act === 'password' || act === 'link') {
+        const done = await accountAction(act, o, this.el, id);
+        if (done) this.toast(done);
       } else if (act === 'signout') {
         await this.beforeSignOut();
         await o.signOut();
@@ -106,7 +109,7 @@ export class FriendPanel {
       }
       this.render();
     } catch (err) {
-      this.toast(err.message, { error: true });
+      if (!(err instanceof Cancelled)) this.toast(err.message, { error: true });
     } finally {
       this.busy = false;
     }

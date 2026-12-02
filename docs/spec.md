@@ -80,6 +80,11 @@
 - 起動画面・起動時の案内・採取の様子の再生が出ている間は、終わるまで待ってから出す。
 - トースト（`src/ui/toast.js`）は、エラーと操作の結果（「コインが足りません」「設置しました」など）にだけ使う。
 
+### ログイン
+- メールとパスワード、Google、Apple（Supabase で有効なものだけボタンを出す）。Web もアプリも同じ。アプリの Apple は標準のシート、Google はアプリ内 Safari から `com.aquariumstudio.akusuta://login` で戻る。
+- 同じ確認済みメールなら同じアカウントにつながる。違うとき（Apple のメール非公開など）は アカウント設定 → ログイン方法 で連携する。
+- アカウント削除の前に Apple の連携を取り消す（Edge Function `apple-auth`）。詳細は `docs/social-login.md`。
+
 ### 共有
 - 水槽の写しを Supabase `shared_tanks` へ、画像を公開ストレージへ。閲覧は `share.html?id=`（ログイン不要）。
 - 共有 URL は Worker が水槽ごとの og:image を返し、人は閲覧ページへ送る。制限は1人3件・64KB・1分に1回・90日未閲覧で自動削除。

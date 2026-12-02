@@ -1,12 +1,11 @@
-import { Capacitor } from '@capacitor/core';
+import { Cancelled } from '../online/socialAuth.js';
+import { providerButton } from './socialButtons.js';
 /**
  * スプラッシュ上のログイン。ログインとセーブの読込が終わるまで resolve しない。
  * ログイン状態は端末に保持されるので、ログアウトするまで再入力は不要。
  */
-const LABEL = { google: 'Google でログイン', apple: 'Apple でログイン' };
-
 function formHtml(providers) {
-  const social = providers.map((p) => `<button type="button" data-act="oauth" data-provider="${p}" class="lg-social">${LABEL[p]}</button>`).join('');
+  const social = providers.map((p) => providerButton(p, `data-act="oauth" data-provider="${p}"`, 'でログイン')).join('');
   return `<form id="login-form" onsubmit="return false">
     ${social}${social ? '<p class="lg-or">または</p>' : ''}
     <input id="lg-email" type="email" placeholder="メールアドレス" autocomplete="email" aria-label="メールアドレス">
@@ -70,8 +69,7 @@ function askRetry(online, host, message) {
 }
 
 async function askLogin(online, host, initialError) {
-  // iPhone アプリでは外部ログイン（Google など）の画面遷移がアプリへ戻らないので、メールとパスワードだけにする
-  const providers = Capacitor.isNativePlatform() ? [] : await online.providers();
+  const providers = await online.providers();
   return new Promise((resolve) => {
     host.innerHTML = formHtml(providers);
     const msg = host.querySelector('#lg-msg');
@@ -81,13 +79,14 @@ async function askLogin(online, host, initialError) {
 
     const run = async (btn) => {
       const act = btn.dataset.act;
-      if (act === 'oauth') return online.oauth(btn.dataset.provider); // 画面遷移する
       if (act === 'reset') {
         await online.resetPassword(val('email'));
         msg.textContent = '再設定用のメールを送りました';
         return;
       }
-      if (act === 'signin') await online.signIn(val('email'), host.querySelector('#lg-pass').value);
+      if (act === 'oauth') {
+        if (!(await online.oauth(btn.dataset.provider))) return; // Web は画面遷移する
+      } else if (act === 'signin') await online.signIn(val('email'), host.querySelector('#lg-pass').value);
       else if (!(await online.signUp(val('email'), host.querySelector('#lg-pass').value))) {
         msg.textContent = '確認メールを送りました。メールのリンクを開くとログインできます';
         return;
@@ -105,7 +104,7 @@ async function askLogin(online, host, initialError) {
       try {
         await run(btn);
       } catch (err) {
-        msg.textContent = err.message;
+        if (!(err instanceof Cancelled)) msg.textContent = err.message;
       } finally {
         busy = false;
       }
