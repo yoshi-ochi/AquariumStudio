@@ -1,8 +1,8 @@
-import { STATIONS, SEC_BLOB, PALETTE, CREST } from './creatureDangoData.js';
+import { STATIONS, SEC_BLOB, PALETTE, CREST, FACE } from './creatureDangoData.js';
 import { curve, spline, fbm, noise3, smooth, lerp, clamp, mix, sub, cross, unit, dot } from './creatureFine.js';
 
 /**
- * ダンゴウオの体の曲面（精密モデル）。輪切り（STATIONS）を前後になめらかにつなぎ、輪切りの形は
+ * ダンゴウオの体の曲面。輪切り（STATIONS）を前後になめらかにつなぎ、輪切りの形は
  * おにぎり形（底が平ら）とだ円を混ぜる。体の上の点・法線を求める関数も出す（目・口・ひれを面に正確に載せるため）。
  */
 const K = SEC_BLOB.length - 1;
@@ -100,15 +100,17 @@ export function skinOf(sex) {
     } else {
       c = mix(c, P.dark, 0.5 * (1 - smooth(0, 0.13, Math.abs(noise3(x / 85 + 2, y / 85, z / 85 + 5) - 0.5))) * upper);
     }
-    return c;
+    // ほお：目の下の淡い赤み（体の色に混ぜるので、縁がなじむ）
+    const { x: cx, y: cy, r } = FACE.cheek;
+    return mix(c, P.blush, P.blushMix * smooth(r * 1.5, r * 0.3, Math.hypot(x - cx, y - cy)));
   };
 }
 
 /** 体表の点と法線（tau：前後、a：背 0 → 腹 1） */
 export const surf = (tau, a, side = 1) => ({ p: point(tau, a, side), n: normalAt(tau, a, side) });
 
-/** 体：前後 rings 段 × 周り around×2 の格子。なめらかな1枚の曲面にする */
-export function buildBody(fine, sex, { rings = 152, around = 50 } = {}) {
+/** 体：前後 rings 段 × 周り around×2 の格子（24×20 で 960 枚）。頂点ごとの明暗でなめらかに見せる */
+export function buildBody(fine, sex, { rings = 24, around = 10 } = {}) {
   const skin = skinOf(sex);
   const rows = Array.from({ length: rings + 1 }, (_, i) => {
     const s = station((TAU_MAX * i) / rings);
@@ -123,28 +125,24 @@ export function buildBody(fine, sex, { rings = 152, around = 50 } = {}) {
   fine.grid(rows, { wrap: true });
 }
 
-/**
- * 第1背びれ：厚い皮に包まれた肉質のとさか。付け根は体の中に沈め、すそを広げて背になじませる。
- * 中の棘（6〜7本）に沿って厚みと上の縁がわずかに波打つ。オスは高く、メスは低い
- */
-export function buildCrest(fine, sex, { na = 40, nb = 18 } = {}) {
+/** 第1背びれ：厚い皮に包まれた肉質のとさか。付け根は体の中に沈め、すそを広げて背になじませる。オスは高く、メスは低い */
+export function buildCrest(fine, sex, { na = 8, nb = 3 } = {}) {
   const C = CREST[sex];
   const P = PALETTE[sex];
   const skin = skinOf(sex);
   const prof = curve(C.prof.map((p) => [p[1]]), C.prof.map((p) => p[0]));
   const rows = Array.from({ length: na + 1 }, (_, i) => {
     const a = i / na;
-    const wave = Math.cos(2 * Math.PI * C.spines * a);
-    const h = C.h * Math.max(0, prof(a)[0]) * (1 + 0.014 * wave);
+    const h = C.h * Math.max(0, prof(a)[0]);
     const xb = lerp(C.x0, C.x1, a);
     const yb = topY(xb) + 34;
     const edge = Math.sin(Math.PI * a) ** 0.55;
     return Array.from({ length: nb * 2 + 1 }, (_, j) => {
       const b = j <= nb ? j / nb : (2 * nb - j) / nb;
       const sg = j <= nb ? 1 : -1;
-      const thick = C.thick * edge * (1 - b) ** 0.75 * (1 + 0.32 * wave * b * (1 - b)) + 50 * Math.exp(-b * 8) * edge;
+      const thick = C.thick * edge * (1 - b) ** 0.75 + 50 * Math.exp(-b * 8) * edge;
       const p = [xb + C.lean * b * h, yb - b * (h + 34), (sg * thick) / 2];
-      return { p, o: [0, -1, sg * 0.8], c: mix(skin(p, 0.03), P.dark, 0.26 * b + 0.05 * Math.max(0, -wave) * b) };
+      return { p, o: [0, -1, sg * 0.8], c: mix(skin(p, 0.03), P.dark, 0.26 * b) };
     });
   });
   fine.grid(rows);

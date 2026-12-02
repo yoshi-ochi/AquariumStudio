@@ -504,8 +504,8 @@ if (uMode < 0.5) {
  * 種類ごとの形（ジオメトリ）。同じ種類の個体はすべてこれを共有する（メモリと作る時間を種類数ぶんにする）。
  * 写真から模様を細かく写した種は、離れて見るとき用の粗い形（lite）も持つ。
  */
-/** 条件を外して作り込んだ種（精密モデル）。近くではこの形、離れたらトレース版（ANATOMY）に切り替える */
-const FINE = { dangouo: (variant) => dangoParts(variant === 'female' ? 'female' : 'male') };
+/** なめらかな曲面で作る種（明暗を頂点ごとに焼き込み済み。写真のトレースを持たない）。female：メスの姿を持つ */
+const FINE = { dangouo: { parts: (variant) => dangoParts(variant === 'female' ? 'female' : 'male'), female: true } };
 
 const SHAPES = new Map();
 /** 形と色（variant：アルビノ・変色個体は部品の色を変えてから陰影を焼き込む） */
@@ -514,17 +514,20 @@ function shapeOf(c, variant = null) {
   let s = SHAPES.get(key);
   if (s) return s;
   const f = FORMS[c.form];
-  const alt = variant ? ANATOMY[`${c.id}__${variant}`] : null; // 雌雄で形や色の違う種（ダンゴウオのメス）は、メスのトレースをそのまま使う
+  const fine = FINE[c.id];
+  // 雌雄で形や色の違う種は、メスの形をそのまま使う（アルビノなどの色替えはしない）
+  const alt = variant ? ANATOMY[`${c.id}__${variant}`] : null;
+  const own = alt || (variant === 'female' && fine?.female);
   const make = (a, custom = null) => {
     const { parts, mode = 0, opacity = 1 } = custom ? { parts: custom } : a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
-    if (variant && !alt) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
+    if (variant && !own) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
     const merge = (list) => {
       const geo = mergeGeometries(list.map((g) => {
         g.deleteAttribute('uv');
         g.deleteAttribute('normal');
         return ensureFinAttrs(g);
       }), false);
-      // baked：明暗を頂点ごとに焼き込み済みの部品（精密モデル）は、面ごとの塗り分けをしない
+      // baked：明暗を頂点ごとに焼き込み済みの部品（なめらかな曲面で作る種）は、面ごとの塗り分けをしない
       if (!list.every((g) => g.userData.baked)) bakeFacets(geo, Boolean(a?.cells) || list.some((g) => g.userData.photo)); // photo：写真から決めた色の部品（輪切り式のウミウシ）は色相を動かさない
       geo.userData.shared = true;
       return geo;
@@ -538,17 +541,16 @@ function shapeOf(c, variant = null) {
     parts.forEach((g) => g.dispose());
     return { geo, clearGeo, clearAlpha, glowGeo, mode, opacity };
   };
-  const fine = FINE[c.id];
-  s = fine ? make(null, fine(variant)) : make(alt ?? ANATOMY[c.id]);
-  const lite = fine ? alt ?? ANATOMY[c.id] : ANATOMY[`${c.id}__lite`];
+  s = fine ? make(null, fine.parts(variant)) : make(alt ?? ANATOMY[c.id]);
+  const lite = ANATOMY[`${c.id}__lite`];
   if (lite) s.lite = make(lite);
   s.wave = f?.wave ?? 1;
   SHAPES.set(key, s);
   return s;
 }
 
-/** その種に、見た目の違う型（'female' など）のトレースがあるか */
-export const hasLook = (id, look) => !!ANATOMY[`${id}__${look}`];
+/** その種に、見た目の違う型（'female' など）があるか */
+export const hasLook = (id, look) => !!ANATOMY[`${id}__${look}`] || !!FINE[id]?.[look];
 
 /** 詳しい形に切り替える距離（体長の何倍まで近づいたら） */
 const DETAIL_RANGE = 14;
