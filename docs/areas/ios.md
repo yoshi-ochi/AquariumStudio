@@ -1,6 +1,6 @@
 # アプリ化（iOS）
 
-最終更新：2026-11-29
+最終更新：2026-12-02
 
 ## いまの状態
 - コード側は入っている：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）、RevenueCat の購入（`src/online/purchases.js`）、付与のサーバー処理（`supabase/iap.sql`、`supabase/functions/revenuecat`）。
@@ -8,15 +8,15 @@
 - アイコンは専用の絵（1024px）が入っている。起動画面は、アプリの最初の画面（`#splash`）と同じ紺のグラデーション（`tools/ios-splash.mjs` で生成、画面いっぱいに引き伸ばす）。WebView の地の色も同じ紺（`capacitor.config.json` の `backgroundColor`）。実機ではまだ確かめていない。
 - プライバシーマニフェスト（`ios/App/App/PrivacyInfo.xcprivacy`）がある。申告は、追跡なし／集めるデータ＝メールアドレス・ユーザーID（表示名・フレンドコード）・ゲームの進行・購入履歴（どれも本人にひも付く・用途はアプリの機能）／UserDefaults（CA92.1）。Codemagic のビルドではまだ確かめていない。
 - 描画（WebGL）が切られたときは読み込み直して復帰する（`src/core/contextGuard.js`）。読み込み直してすぐまた切られたら、2回目で画質を「省エネ」に下げ、3回目は知らせを出して止まる。画質は メニュー → 画質 で 標準／省エネ を選べる（`src/core/quality.js`。省エネ＝ピクセル比 1・影 1.5 秒ごと・30 コマ/秒）。ブラウザでは確かめた。実機は未確認。
-- 外部サービス（2026-11-29 時点）：Apple Developer Program は加入済み。有料アプリ契約は銀行口座の処理と納税フォームの提出待ちで、有効になるまで課金は Sandbox でも試せない。App Store Connect のアプリ登録・RevenueCat・Codemagic の連携は済みで、TestFlight へのビルドは通っている。
-- ビルド時間の節約のため、課金の設定が済むまで Codemagic は回さない（ユーザーの方針）。それまでの変更は、次のビルドでまとめて実機で確かめる。
+- 外部サービス（2026-12-02 時点）：Apple Developer Program・有料アプリ契約は有効。App Store Connect のアプリ登録・RevenueCat・Codemagic の連携は済みで、TestFlight へのビルドは通っている。
+- 課金：TestFlight でダイヤを買うと「App Store に接続しています…」が一瞬出て、そのあと何も出ない（2026-12-02）。原因は未特定。入っているビルドに `VITE_REVENUECAT_IOS_KEY` が入っているかも未確認。購入の途中の段階（RevenueCat の準備 → 商品の読み込み → 購入の画面 → 反映待ち）を終わるまで出し続け、やめた・反映待ちも知らせるようにした（`src/ui/storeView.js`）。次のビルドで、どの段階で止まるかを見る。
+- TestFlight のアプリは常に Sandbox で動く。自分の Apple アカウントのまま買えば請求されない（Sandbox アカウントへのサインインは不要。デベロッパモードが要るので Mac なしでは使いにくい）。
 
 ## 次にやること（`docs/iphone-release.md` の「まだのこと」）
-- 次の Codemagic のビルドでまとめて確かめる：手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか
+- 次の Codemagic のビルドで確かめる：課金がどの段階で止まるか（止まった文面を見る）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか
 - プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする）
 - 審査用のデモアカウントを作り、審査メモを貼る（ユーザーの作業。手順と英語の下書きは `docs/iphone-release.md` の手順5）
 - 審査で指摘されるかもしれない点を決める（`docs/iphone-release.md` の手順5）：ログインの必須（5.1.1(v)）、館長パスが消耗型、プライバシーポリシーの不足（Issue #123）
-- TestFlight での実機確認（課金は Sandbox テスター。有料アプリ契約が有効になってから）
 
 ## 決まりごと
 - 有償ダイヤは端末で増やさない。付与は必ずサーバー（RevenueCat Webhook → Edge Function → `iap_apply`）。
