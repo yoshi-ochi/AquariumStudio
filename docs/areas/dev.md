@@ -4,8 +4,8 @@
 
 ## いまの状態
 - 本番：https://yoshi-ochi.github.io/AquariumStudio/ （管理者ツールは `/admin/`）。main へのマージで GitHub Actions が公開する。
-- 未マージの PR：Google・Apple でのログイン（#162。`feat/social-login`）。
-- Google・Apple でのログイン（`docs/social-login.md`）：Web はもとから Google が有効で、Apple は Supabase の設定待ち。アプリにも出すようにした（Apple は標準のシート、Google はアプリ内 Safari → ディープリンク）。アカウント設定に「ログイン方法」（連携）。削除の前に Apple の連携を取り消す（Edge Function `apple-auth`・`supabase/apple_tokens.sql`。本番への適用はユーザー）。外部サービスの設定は済み（2026-12-03）。Web で、メールのアカウントに Apple を連携 → `apple-auth` の store・revoke がどちらも 200（削除の前に取り消し）まで確かめた。Google の連携と、アプリの全部は未確認。
+- 未マージの PR：なし。
+- Google・Apple でのログイン（#163 で本番に入った。`docs/social-login.md`）：Web はもとから Google が有効で、Apple は Supabase の設定待ち。アプリにも出すようにした（Apple は標準のシート、Google はアプリ内 Safari → ディープリンク）。アカウント設定に「ログイン方法」（連携）。削除の前に Apple の連携を取り消す（Edge Function `apple-auth`・`supabase/apple_tokens.sql`。本番への適用はユーザー）。外部サービスの設定は済み（2026-12-03）。Web で、メールのアカウントに Apple を連携 → `apple-auth` の store・revoke がどちらも 200（削除の前に取り消し）まで確かめた。Google の連携と、アプリの全部は未確認。
 - ウミウシ館（#160 で本番に入った。決まりは `docs/spec.md` の「ウミウシ館」）：ウミウシ（クリオネを除く）は通常の調査隊で捕れず、¥480 で解放するウミウシ館（`src/building/slugHall.js`）とウミウシモードの調査隊（`src/expedition/slugMode.js`）でだけ捕れる。プレビュー（オフライン・テスト購入）で、解放・建物の表示・建て増し・水槽の制限・ウミウシモードの採取を確かめた。iPhone 実機での購入と、ログインしたままの権利の読み込みは未確認。
 - ガチャ（卵・内装・ふ化）と調査隊・合同調査の受け取りは、開封の演出・採取の様子の再生のあとに獲得アイテム一覧で見せ、ガチャやメールの画面には結果を置かない（#137）。「！」は押したときだけ一覧を動かす。図鑑のジャンルタブは灰色のシルエット。調査隊のまとめて受け取りは操作で確かめていない（オフラインでは帰還した隊を作れなかった）。
 - ガチャの演出（`src/ui/gachaMotion.js`）、図鑑のジャンルタブ（`src/game/zukanGenres.js`）、画面外のバッジの「！」（`src/ui/badgeHint.js`）は #135 で本番に入った。決まりは `docs/spec.md`。卵ガチャ（機械が準備中）を実際に引くのと、iPhone 実機（オス・メス記号が切れる件）は未確認。
