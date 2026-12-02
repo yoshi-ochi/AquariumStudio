@@ -9,11 +9,11 @@
 - プライバシーマニフェスト（`ios/App/App/PrivacyInfo.xcprivacy`）がある。申告は、追跡なし／集めるデータ＝メールアドレス・ユーザーID（表示名・フレンドコード）・ゲームの進行・購入履歴（どれも本人にひも付く・用途はアプリの機能）／UserDefaults（CA92.1）。Codemagic のビルドではまだ確かめていない。
 - 描画（WebGL）が切られたときは読み込み直して復帰する（`src/core/contextGuard.js`）。読み込み直してすぐまた切られたら、2回目で画質を「省エネ」に下げ、3回目は知らせを出して止まる。画質は メニュー → 画質 で 標準／省エネ を選べる（`src/core/quality.js`。省エネ＝ピクセル比 1・影 1.5 秒ごと・30 コマ/秒）。ブラウザでは確かめた。実機は未確認。
 - 外部サービス（2026-12-02 時点）：Apple Developer Program・有料アプリ契約は有効。App Store Connect のアプリ登録・RevenueCat・Codemagic の連携は済みで、TestFlight へのビルドは通っている。
-- 課金：TestFlight でダイヤを買うと「App Store に接続しています…」が一瞬出て、そのあと何も出ない（2026-12-02）。原因は未特定。入っているビルドに `VITE_REVENUECAT_IOS_KEY` が入っているかも未確認。購入の途中の段階（RevenueCat の準備 → 商品の読み込み → 購入の画面 → 反映待ち）を終わるまで出し続け、やめた・反映待ちも知らせるようにした（`src/ui/storeView.js`）。次のビルドで、どの段階で止まるかを見る。
+- 課金：TestFlight でダイヤを買うと「RevenueCat を準備しています…」のまま止まっていた（2026-12-02）。原因は、Capacitor のプラグイン（どの名前を引いても関数を返し、`then` も返す）を async 関数の戻り値にしていたこと。Promise が「then を持つ値」として扱って `Purchases.then()` を呼び、未実装で失敗したまま永遠に待っていた。プラグインを包んで返すように直した（`src/online/purchases.js` の `_store()`）。同じ形の偽プラグインで、直す前は止まり、直したあとは購入まで進むことを確かめた。実機は次のビルドで確かめる。購入の途中の段階は、終わるまで画面に出る。
 - TestFlight のアプリは常に Sandbox で動く。自分の Apple アカウントのまま買えば請求されない（Sandbox アカウントへのサインインは不要。デベロッパモードが要るので Mac なしでは使いにくい）。
 
 ## 次にやること（`docs/iphone-release.md` の「まだのこと」）
-- 次の Codemagic のビルドで確かめる：課金がどの段階で止まるか（止まった文面を見る）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか
+- 次の Codemagic のビルドで確かめる：ダイヤの購入から付与まで通るか（止まったら文面を見る）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか
 - プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする）
 - 審査用のデモアカウントを作り、審査メモを貼る（ユーザーの作業。手順と英語の下書きは `docs/iphone-release.md` の手順5）
 - 審査で指摘されるかもしれない点を決める（`docs/iphone-release.md` の手順5）：ログインの必須（5.1.1(v)）、館長パスが消耗型、プライバシーポリシーの不足（Issue #123）
@@ -23,6 +23,7 @@
 - 商品 ID は `src/management/walletData.js` の `STORE_IDS` と App Store Connect で同じにする。App Store の商品 ID は種類を変えられず、消しても作り直せない。
 - アプリ版のログインはメールとパスワードだけ（外部ログインを出さないので Sign in with Apple の義務がかからない）。
 - 共有の閲覧ページ（`share.html`）はアプリに入れない（`vite.config.js` の `--mode app`）。
+- Capacitor のプラグイン（`registerPlugin` の戻り値）を、async 関数の戻り値や `resolve()` の値にしない。`then` を持つように見えるので、Promise がそれを呼んで止まる。`{ RC }` のように包むか、プロパティに置く。
 - Mac が無いので、ビルドの失敗は Codemagic のログを見て直す。鍵や証明書の値はチャットに書かない。
 - Xcode に入れるファイルを足すときは `ios/App/App.xcodeproj/project.pbxproj` を手で編集する（`cap sync` はこのファイルを書き換えない）。
 - `src/style.css` の `#splash` の背景を変えたら、`tools/ios-splash.mjs` の色を合わせて `npm run app:splash` を実行し、`LaunchScreen.storyboard` と `capacitor.config.json` の地の色も合わせる。
