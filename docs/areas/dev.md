@@ -5,7 +5,7 @@
 ## いまの状態
 - 本番：https://yoshi-ochi.github.io/AquariumStudio/ （管理者ツールは `/admin/`）。main へのマージで GitHub Actions が公開する。
 - 未マージの PR：Google・Apple でのログイン（#162。`feat/social-login`）。
-- Google・Apple でのログイン（`docs/social-login.md`）：Web はもとから Google が有効で、Apple は Supabase の設定待ち。アプリにも出すようにした（Apple は標準のシート、Google はアプリ内 Safari → ディープリンク）。アカウント設定に「ログイン方法」（連携）。削除の前に Apple の連携を取り消す（Edge Function `apple-auth`・`supabase/apple_tokens.sql`。本番への適用はユーザー）。確かめたのは、ボタンの表示・連携欄の表示・Web の Google が Google の画面へ進むところまで。Apple のログイン・連携・取り消しと、アプリの全部は未確認。
+- Google・Apple でのログイン（`docs/social-login.md`）：Web はもとから Google が有効で、Apple は Supabase の設定待ち。アプリにも出すようにした（Apple は標準のシート、Google はアプリ内 Safari → ディープリンク）。アカウント設定に「ログイン方法」（連携）。削除の前に Apple の連携を取り消す（Edge Function `apple-auth`・`supabase/apple_tokens.sql`。本番への適用はユーザー）。外部サービスの設定は済み（2026-12-03）。Web で、メールのアカウントに Apple を連携 → `apple-auth` の store・revoke がどちらも 200（削除の前に取り消し）まで確かめた。Google の連携と、アプリの全部は未確認。
 - ウミウシ館（#160 で本番に入った。決まりは `docs/spec.md` の「ウミウシ館」）：ウミウシ（クリオネを除く）は通常の調査隊で捕れず、¥480 で解放するウミウシ館（`src/building/slugHall.js`）とウミウシモードの調査隊（`src/expedition/slugMode.js`）でだけ捕れる。プレビュー（オフライン・テスト購入）で、解放・建物の表示・建て増し・水槽の制限・ウミウシモードの採取を確かめた。iPhone 実機での購入と、ログインしたままの権利の読み込みは未確認。
 - ガチャ（卵・内装・ふ化）と調査隊・合同調査の受け取りは、開封の演出・採取の様子の再生のあとに獲得アイテム一覧で見せ、ガチャやメールの画面には結果を置かない（#137）。「！」は押したときだけ一覧を動かす。図鑑のジャンルタブは灰色のシルエット。調査隊のまとめて受け取りは操作で確かめていない（オフラインでは帰還した隊を作れなかった）。
 - ガチャの演出（`src/ui/gachaMotion.js`）、図鑑のジャンルタブ（`src/game/zukanGenres.js`）、画面外のバッジの「！」（`src/ui/badgeHint.js`）は #135 で本番に入った。決まりは `docs/spec.md`。卵ガチャ（機械が準備中）を実際に引くのと、iPhone 実機（オス・メス記号が切れる件）は未確認。
@@ -22,7 +22,7 @@
 - 苔の殻の重ね描き（シェルテクスチャ）は試作だけ（`tools/moss-lab/`、起動名 `moss-lab`、#147）。本体（`src/`）には入っていない。岩と同じ形を最大32枚重ね、断面は実行時に手続きで作る。画面上の厚み（ピクセル）で 0・4・8・16・32 層を切り替え、遠景は岩肌に塗った苔の色だけ。殻の材質は `userData.extend` に載せてあり、`tankClip.js` を変えずに壁でのクリップが付く（試作の「水槽の壁で切る」で確認済み）。
 
 ## 次にやること
-- Google・Apple ログイン：ユーザーが Apple Developer・Supabase の設定をしたら（`docs/social-login.md` の「設定」）、Web で Apple のログイン・連携・使い捨てアカウントの削除（`apple-auth` のログで取り消しを確認）を試す。アプリは次の TestFlight で。
+- Google・Apple ログイン：Web で Google の連携を使い捨てのアカウントで試す。アプリ（Apple のシート・Google の Safari からの戻り・連携・削除）は次の TestFlight で。Apple の Secret Key（JWT）の期限は 2027-06-01 ごろ（`npm run apple:secret` で作り直す）。
 - ウミウシ館：アプリ版で売るには、本番の SQL Editor で `supabase/iap.sql` を実行し直し、App Store Connect と RevenueCat に `aquastu.unlock.slugstage`（非消耗型 ¥480）を登録する（ユーザーの作業。手順は `docs/areas/ios.md`）。そのあと TestFlight で購入と「購入を復元」を確かめる。
 - 苔の殻：**陸の苔だけ「いずれ使うかもしれない」候補として保留**（2026-12-01 ユーザー判断。使う時期は未定。陸のある水槽・両生類の水槽を作るときに検討）。水中の苔・サンゴ・石灰藻・珪藻には使わない。入れるときの案は、(1) `tools/moss-lab/` の `shellMoss.js`・`mossSlices.js`・`shellLod.js` を本体（src の下に苔用のフォルダを新しく作る）へ移す、(2) `QUALITY` に層の上限を足す（パソコン 32・スマホ 16・省エネ 0）、(3) 岩と流木のパネルに「苔の量」を足す（保存は量と seed だけ）。iPhone 実機での重さは未計測（入れる前に測る）。
 - 獲得アイテム一覧・ガチャの演出を本番と iPhone 実機で確かめる（卵ガチャ・ふ化・目標の報酬・オス・メス記号）。対象外にした通知（食堂での提供の売上、設定の知らせ、エラーや操作の結果のトースト）をどうするかは、ユーザーに確認する。
