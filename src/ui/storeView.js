@@ -87,9 +87,22 @@ export class StoreView {
     } else if (act === 'st-buy') {
       if (this.busy) return true;
       this.busy = true;
-      if (this.purchases.mode === 'store') this.toast('App Store に接続しています…');
-      this.purchases.buy(id).finally(() => (this.busy = false)).then((ok) => {
-        if (ok === false) return this.onChange?.(); // やめた
+      // 途中の段階を、終わるまで出し続ける（止まったときに、どこで止まったかが分かるように）
+      const status = this.purchases.mode === 'store' ? this.toast('App Store に接続しています…', { duration: 180000 }) : null;
+      const step = (text) => status && (status.textContent = text);
+      this.purchases.buy(id, step).finally(() => {
+        this.busy = false;
+        status?.remove();
+      }).then((result) => {
+        if (result === 'cancel') {
+          this.toast('購入をやめました');
+          return this.onChange?.();
+        }
+        if (result === 'pending') {
+          // 支払いは済んでいる。付与（RevenueCat の Webhook → サーバー）が遅れているか、届いていない
+          this.toast('支払いは済みました。反映に時間がかかっています。しばらくしてからショップを開き直してください', { duration: 12000 });
+          return this.onChange?.();
+        }
         // 見せるだけ（ダイヤやアイテムの付与はサーバー側・purchases.js で済んでいる）
         const pack = PACKS.find((p) => p.id === id);
         if (pack) gain([{ kind: 'dia', n: pack.dia }]);

@@ -62,14 +62,16 @@ Apple Developer Program の登録が「保留中」の間はできない（App S
      - 名前は **`aquastu_asc`**（codemagic.yaml と同じ）。手順3の Issuer ID・キーID・.p8 を入れる
    - アプリの Environment variables に、グループ名 **`app_env`** で次を追加（Secure にチェック）
      - `VITE_SUPABASE_URL`・`VITE_SUPABASE_ANON_KEY`（`.env.local` と同じ値）
-     - `VITE_REVENUECAT_IOS_KEY`（手順3の RevenueCat の公開キー。まだ無ければ空でもビルドはできる。課金だけ使えない）
+     - `VITE_REVENUECAT_IOS_KEY`（手順3の RevenueCat の Apple 用公開キー。`appl_` で始まる。空や別のキーだとビルドの最初の段「App内課金のキーを確かめる」で止まる）
      - `APP_STORE_APPLE_ID`（手順2の数字）
 5. Codemagic で **Start new build** → ブランチ main・ワークフロー「iOS TestFlight」
    - 署名の証明書とプロファイルは Codemagic が API キーで自動で作る
    - 15〜25分ほどで TestFlight に届く（Apple の処理にさらに数分〜数十分）
 6. **TestFlight で試す**：App Store Connect → アプリ → TestFlight → 内部テスト → グループを作って自分を追加
    - iPhone に「TestFlight」アプリを入れ、届いた招待から「アクスタ」を入れる
-   - 課金は App Store Connect の Sandbox テスター（ユーザとアクセス → Sandbox）で試す
+   - 課金は TestFlight のアプリでそのまま試せる（TestFlight のアプリは常に Sandbox で動き、自分の Apple アカウントで買っても請求されない）
+   - 非消耗型（調査隊・大型流木）は一度買うと同じアカウントでは買い直せない。2回目からは「購入を復元」で確かめる
+   - 購入履歴を消すなどの Sandbox の操作は、設定 →「デベロッパ」の Sandbox アカウントで行う（デベロッパモードが要る）
 
 無料枠は月500分ほど（1回のビルドで約20分）。ビルドが失敗したら、Codemagic のログ（または artifacts の xcodebuild のログ）を見せてもらえれば直します。
 

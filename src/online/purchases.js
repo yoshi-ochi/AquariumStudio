@@ -132,35 +132,42 @@ export class Purchases {
     return { rand: data, serverPaid: true };
   }
 
-  /** 商品を買う。買えたら true、やめたら false */
-  async buy(productId) {
+  /**
+   * 商品を買う。'done'：付与まで確かめた／'cancel'：やめた／'pending'：支払いは済んだが、付与をまだ確かめられない。
+   * onStep(文) で途中の段階を知らせる（止まったときに、どこで止まったかを画面で読めるように）
+   */
+  async buy(productId, onStep = () => {}) {
     if (this.mode === 'dev') return this._devBuy(productId);
     if (this.mode !== 'store') throw new Error('購入はiPhoneアプリ版で行えます');
     if (productId === TEAM_UNLOCK.id && this.wallet.teams >= TEAM_UNLOCK.max) throw new Error('これ以上解放できません');
+    onStep('RevenueCat を準備しています…');
     const RC = await this._store();
     const id = this.storeId(productId);
+    onStep('App Store から商品を読み込んでいます…');
     const { products } = await withTimeout(RC.getProducts({ productIdentifiers: [id] }), 20000, 'App Store からの商品の読み込み');
     const product = products?.[0];
     // App Store が商品を返さない：有料アプリ契約が有効でない・商品が「送信準備完了」でない・IDが違う、のどれか
     if (!product) throw new Error(`App Store に商品 ${id} がありません（有料アプリ契約と商品の状態を確認してください）`);
+    onStep('購入の画面を開いています…');
     try {
       await RC.purchaseStoreProduct({ product });
     } catch (err) {
-      if (err?.userCancelled || err?.code === '1' || /cancel/i.test(err?.message ?? '')) return false;
+      if (err?.userCancelled || err?.code === '1' || /cancel/i.test(err?.message ?? '')) return 'cancel';
       throw err;
     }
-    await this._waitGranted();
-    return true;
+    onStep('支払いが済みました。反映を待っています…');
+    return (await this._waitGranted()) ? 'done' : 'pending';
   }
 
-  /** 付与はサーバー（Webhook）なので、届くまで少し待って読み直す */
+  /** 付与はサーバー（Webhook）なので、届くまで少し待って読み直す。届いたら true */
   async _waitGranted() {
     const before = JSON.stringify([this.wallet.paid, this.wallet.passUntil, this.wallet.teams]);
     for (let i = 0; i < 12; i++) {
       await sleep(1500);
       await this.load();
-      if (JSON.stringify([this.wallet.paid, this.wallet.passUntil, this.wallet.teams]) !== before) return;
+      if (JSON.stringify([this.wallet.paid, this.wallet.passUntil, this.wallet.teams]) !== before) return true;
     }
+    return false;
   }
 
   /** 購入の復元（非消耗型）。RevenueCat に同期し、サーバーの権利を読み直す */
@@ -187,6 +194,6 @@ export class Purchases {
     } else throw new Error('商品が見つかりません');
     writeDev({ paid: w.paid, passUntil: w.passUntil, teams: w.teams });
     w.applyServer({ paid: w.paid, passUntil: w.passUntil, teams: w.teams });
-    return true;
+    return 'done';
   }
 }
