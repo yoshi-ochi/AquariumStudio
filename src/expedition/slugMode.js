@@ -6,9 +6,10 @@ import { zoneAt } from '../building/blueprint.js';
  * ウミウシモード：ウミウシ（図鑑のジャンル「ウミウシ」）は、ウミウシ館を解放した人がウミウシモードの調査隊でだけ捕れる。
  * 通常の調査隊はウミウシ以外だけを捕る。採取地は共通で、捕れる種をモードで分ける。
  */
+// クリオネ（体形 clione）は図鑑ではウミウシだが、よく知られた種なので通常の調査隊でも捕れるようにする（2026-12-02 ユーザー判断）
 export const isSlugId = (id) => {
   const c = getCreature(id);
-  return !!c && categoryOf(c) === 'slug';
+  return !!c && c.form !== 'clione' && categoryOf(c) === 'slug';
 };
 
 /** その採取地で、モード（'normal'｜'slug'）で捕れる種の id */
