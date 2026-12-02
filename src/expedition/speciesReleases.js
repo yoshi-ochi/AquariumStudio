@@ -143,4 +143,17 @@ export const RELEASES = {
   shinonome: '2026-12-02',
   jugon: '2026-12-02',
   leafysea: '2026-12-02',
+  // 2026-12-02
+  rakko: '2026-12-02',
+  katsuonoeboshi: '2026-12-02',
+  oumugai: '2026-12-02',
+  hanaika: '2026-12-02',
+  monhanashako: '2026-12-02',
+  ginkakurage: '2026-12-02',
+  sakasakurage: '2026-12-02',
+  purplestriped: '2026-12-02',
+  emperorpenguin: '2026-12-02',
+  humboldt: '2026-12-02',
+  flamingo: '2026-12-02',
+  shoebill: '2026-12-02',
 };
