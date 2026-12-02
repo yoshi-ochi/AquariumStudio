@@ -12,11 +12,13 @@
 - 課金：TestFlight（Sandbox）で、ダイヤの購入・調査隊の解放・「購入を復元」が通ることを実機で確かめた（2026-12-02）。以前「RevenueCat を準備しています…」で止まっていた原因は、Capacitor のプラグインを async 関数の戻り値にしていたこと（下の決まりごと）。
 - 購入・復元の間は、画面全体を待ち画面に切り替える（`src/ui/purchaseWait.js`・`purchaseWait.css`。起動画面と同じ紺に泡とダイヤ、段階の点「準備→商品→支払い→反映」）。できなかったときは見出し・原因・「閉じる」を出したまま待つ。買えたら閉じて獲得アイテム一覧を出す。ブラウザで確かめた。実機は次のビルドで確かめる。
 - Web版でショップの購入ボタンを押すと、同じ海の画面で「Web版では購入できません」と出し、App Store のアプリ版へ案内する（`showAppOnly`）。App Store のリンクは `src/online/appLinks.js` の `APP_STORE_URL`。空の間は「公開の準備中」と出し、リンクのボタンは出さない。
+- Google・Apple でのログイン（#163 で main に入った、`docs/social-login.md`）をアプリにも入れた：`@capacitor-community/apple-sign-in`・`@capacitor/browser`、`App.entitlements`（Sign in with Apple）、Info.plist の URL スキーム `com.aquariumstudio.akusuta`。実機では未確認。
 - TestFlight のアプリは常に Sandbox で動く。自分の Apple アカウントのまま買えば請求されない（Sandbox アカウントへのサインインは不要。デベロッパモードが要るので Mac なしでは使いにくい）。
 
 ## 次にやること（`docs/iphone-release.md` の「まだのこと」）
 - ウミウシ館（¥480、非消耗型 `aquastu.unlock.slugstage`。Issue #159）：App Store Connect と RevenueCat の Products に登録し、本番の SQL Editor で `supabase/iap.sql` を実行し直す（ユーザーの作業）。TestFlight で購入と「購入を復元」を確かめる。
-- 次の Codemagic のビルドで確かめる：購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか
+- 次の Codemagic のビルドの前に、App ID の Sign In with Apple を ON にする（`docs/social-login.md`）。署名のエラーが出たら古いプロファイルを消してビルドし直す。
+- 次の Codemagic のビルドで確かめる：Apple のシートでのログイン・Google の Safari からアプリへ戻ること・連携・アカウント削除（Apple の取り消し）／購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか
 - App Store に公開したら、アプリのページの URL を `src/online/appLinks.js` の `APP_STORE_URL` に入れる
 - プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする）
 - 審査用のデモアカウントを作り、審査メモを貼る（ユーザーの作業。手順と英語の下書きは `docs/iphone-release.md` の手順5）
@@ -25,7 +27,7 @@
 ## 決まりごと
 - 有償ダイヤは端末で増やさない。付与は必ずサーバー（RevenueCat Webhook → Edge Function → `iap_apply`）。
 - 商品 ID は `src/management/walletData.js` の `STORE_IDS` と App Store Connect で同じにする。App Store の商品 ID は種類を変えられず、消しても作り直せない。
-- アプリ版のログインはメールとパスワードだけ（外部ログインを出さないので Sign in with Apple の義務がかからない）。
+- アプリ版のログインはメールとパスワード・Google・Apple。Google を出すので Apple も必ず出す（審査ガイドライン 4.8）。アカウント削除では Apple の連携も取り消す（5.1.1(v)）。
 - 共有の閲覧ページ（`share.html`）はアプリに入れない（`vite.config.js` の `--mode app`）。
 - Capacitor のプラグイン（`registerPlugin` の戻り値）を、async 関数の戻り値や `resolve()` の値にしない。`then` を持つように見えるので、Promise がそれを呼んで止まる。`{ RC }` のように包むか、プロパティに置く。
 - Mac が無いので、ビルドの失敗は Codemagic のログを見て直す。鍵や証明書の値はチャットに書かない。

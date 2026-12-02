@@ -89,8 +89,8 @@ npm run app:ios        # Xcode が開く
 3. Supabase の `iap_events` テーブルに、受け取った知らせが記録される
 
 ## アプリ版での違い（コードで対応済み）
-- ログインはメールとパスワードだけ（Google ログインは、画面遷移からアプリへ戻れないため出さない）
-- 外部ログインを出さないので、「Sign in with Apple」の義務（審査ガイドライン 4.8）はかからない
+- ログインはメールとパスワード・Apple（標準のシート）・Google（アプリ内 Safari から URL スキームで戻る）。Google を出すので Sign in with Apple も出す（審査ガイドライン 4.8）。設定は `docs/social-login.md`
+- アカウント削除では、Apple の連携も取り消す（Edge Function `apple-auth`）
 - 登録確認・パスワード再設定のメールのリンクは公開版のページへ戻る。確認が済んだらアプリでログインする
 - ショップは App Store の値段を表示し、「購入を復元」ボタンを出す
 - 付与はすべてサーバー（RevenueCat の Webhook）で行う。端末の改造で有償ダイヤを増やすことはできない
@@ -136,7 +136,8 @@ ACCOUNT DELETION
 ### 出す前の点検（2026-11-29 にコードで確かめた結果）
 - アプリの中からアカウントを消せる：あり（`src/ui/accountView.js` の「アカウント削除」）
 - ガチャの提供割合を買う前に見られる：あり（`src/ui/gachaView.js` の「出る確率」。卵ガチャ・内装ガチャ）
-- 外部ログインを出さない：アプリでは出ない（`src/ui/loginGate.js`）
+- Google を出すなら Sign in with Apple も出す：両方出る（`src/ui/loginGate.js`。Supabase で両方を有効にしておく）
+- 削除で Sign in with Apple の連携を取り消す：あり（`src/online/socialAuth.js` の `revokeApple`）
 - 「購入を復元」：あり（`src/ui/storeView.js`）
 - アプリ内から外部の課金へ誘導しない：誘導なし（App Store のアプリ版への案内は Web 版にだけ出る）
 

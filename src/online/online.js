@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { createClient } from '@supabase/supabase-js';
 import { SaveConflict } from './autoSave.js';
 import { encodeRow, decodeRow } from './saveCodec.js';
+import { socialSignIn, socialLink, afterRedirect, revokeApple } from './socialAuth.js';
 
 /** データベースに zdata 列がまだ無い（compress.sql 未実行） */
 const missingColumn = (err) => !!err && (err.code === '42703' || err.code === 'PGRST204') && /zdata/.test(err.message ?? '');
@@ -23,6 +24,8 @@ const JA = [
   [/different from the old/i, '現在と違うパスワードを入力してください'],
   [/valid email|invalid format|missing email/i, 'メールアドレスを正しく入力してください'],
   [/failed to fetch|network/i, '通信できませんでした。接続を確認してください'],
+  [/already linked|identity.*exists/i, 'このアカウントは、すでに別のプレイヤーで使われています'],
+  [/manual linking/i, 'いまは連携できません（サーバーの設定が無効です）'],
 ];
 const ja = (m) => JA.find(([re]) => re.test(m))?.[1] ?? m;
 // メールのリンク（登録の確認・パスワードの再設定）の戻り先。iPhone アプリの中のページ（capacitor://）には戻れないので公開版へ
@@ -34,6 +37,9 @@ export class Online {
     this.enabled = !!(URL_ && KEY);
     this.recovery = location.hash.includes('type=recovery'); // 再設定メールから来た（現在のパスワード不要）
     this.sb = this.enabled ? createClient(URL_, KEY) : null;
+    this.url = URL_;
+    this.key = KEY;
+    this.providerList = null; // Supabase で有効な外部ログイン（providers() で読む）
     this.user = null;
     this.profile = null;
   }
@@ -50,8 +56,15 @@ export class Online {
     if (!this.enabled) return null;
     const { data } = await this.sb.auth.getSession();
     this.user = data.session?.user ?? null;
-    if (this.user) await this._loadProfile();
+    if (this.user) {
+      await afterRedirect(this, data.session);
+      await this._loadProfile();
+    }
     return this.user;
+  }
+
+  home() {
+    return HOME();
   }
 
   /** Supabase 側で有効になっている外部ログイン */
@@ -59,14 +72,34 @@ export class Online {
     try {
       const res = await fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: KEY } });
       const { external = {} } = await res.json();
-      return ['google', 'apple'].filter((p) => external[p]);
+      return (this.providerList = ['apple', 'google'].filter((p) => external[p]));
     } catch {
       return [];
     }
   }
 
+  /** 外部ログイン。その場でログインできたら true（Web は画面遷移して false） */
   async oauth(provider) {
-    this._check(await this.sb.auth.signInWithOAuth({ provider, options: { redirectTo: HOME() } }));
+    if (!(await socialSignIn(this, provider))) return false;
+    await this.refreshUser();
+    await this._loadProfile();
+    return true;
+  }
+
+  /** 今のアカウントに外部ログインを足す。その場で済んだら true */
+  async link(provider) {
+    if (!(await socialLink(this, provider))) return false;
+    await this.refreshUser();
+    return true;
+  }
+
+  async refreshUser() {
+    this.user = this._check(await this.sb.auth.getUser()).user;
+  }
+
+  /** つながっているログイン方法（'email'・'google'・'apple'） */
+  get linked() {
+    return [...new Set([...(this.user?.identities ?? []).map((i) => i.provider), ...(this.user?.app_metadata?.providers ?? [])])];
   }
 
   async resetPassword(email) {
@@ -115,6 +148,7 @@ export class Online {
 
   /** アカウントとサーバー上の全データを削除し、この端末のログイン情報も消す */
   async deleteAccount() {
+    await revokeApple(this); // Apple の決まり：削除のときに Sign in with Apple の連携も取り消す
     const { error } = await this.sb.rpc('delete_my_account');
     if (error) {
       const missing = error.code === 'PGRST202' || /could not find the function/i.test(error.message);

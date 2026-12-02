@@ -1,4 +1,6 @@
-/** オンラインシート内のアカウント設定（表示名・メールアドレス・パスワード） */
+/** オンラインシート内のアカウント設定（表示名・メールアドレス・パスワード・ログイン方法の連携） */
+import { providerButton, PROVIDER_NAME } from './socialButtons.js';
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export function accountHtml(online) {
@@ -14,13 +16,28 @@ export function accountHtml(online) {
     ${hasPw ? '<input id="fp-pass-cur" type="password" placeholder="現在のパスワード" autocomplete="current-password" aria-label="現在のパスワード">' : '<p class="muted">パスワードを設定すると、メールアドレスでもログインできます。</p>'}
     <input id="fp-pass-new" type="password" placeholder="新しいパスワード（6文字以上）" autocomplete="new-password" aria-label="新しいパスワード">
     <div class="fp-row end"><button data-act="password" class="primary">${hasPw ? '変更' : '設定'}</button></div>
+    ${linksHtml(online)}
     <h4>アカウント削除</h4>
     <p class="muted">水族館のセーブデータ、フレンド、同盟の所属など、サーバー上のすべてのデータを削除します。元に戻せません。</p>
     <div class="fp-me"><input id="fp-delete-confirm" placeholder="確認のため「削除」と入力" autocomplete="off" aria-label="確認のため削除と入力"><button data-act="delete-account" class="danger">アカウントを削除</button></div>`;
 }
 
+/** Google・Apple の連携。Supabase で有効なものだけ出す */
+function linksHtml(online) {
+  const list = online.providerList ?? [];
+  if (!list.length) return '';
+  const linked = online.linked;
+  const rows = list.map((p) =>
+    linked.includes(p)
+      ? `<div class="fp-link-row"><span>${PROVIDER_NAME[p]}</span><span class="muted">連携済み</span></div>`
+      : providerButton(p, `data-act="link" data-id="${p}"`, 'を連携'),
+  );
+  return `<h4>ログイン方法</h4><div class="fp-links">${rows.join('')}</div>
+    <p class="muted">連携すると、そのアカウントでもこの水族館にログインできます。Apple で「メールを非公開」を選ぶと別のプレイヤーになるので、先にここで連携してください。</p>`;
+}
+
 /** 処理したら完了メッセージを返す。対象外の操作は null */
-export async function accountAction(act, online, el) {
+export async function accountAction(act, online, el, id) {
   const raw = (k) => el.querySelector(`#fp-${k}`)?.value ?? '';
   if (act === 'email') {
     await online.changeEmail(raw('email-new').trim());
@@ -29,6 +46,9 @@ export async function accountAction(act, online, el) {
   if (act === 'password') {
     await online.changePassword(raw('pass-cur'), raw('pass-new'));
     return 'パスワードを変更しました';
+  }
+  if (act === 'link') {
+    return (await online.link(id)) ? `${PROVIDER_NAME[id]} を連携しました` : null; // Web は画面遷移する
   }
   return null;
 }
