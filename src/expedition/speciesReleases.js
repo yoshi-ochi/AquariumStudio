@@ -137,4 +137,10 @@ export const RELEASES = {
   internet: '2026-12-02',
   hiroumiushi: '2026-12-02',
   fujieramino: '2026-12-02',
+  // 2026-12-02
+  nishikiteguri: '2026-12-02',
+  gomafuazarashi: '2026-12-02',
+  shinonome: '2026-12-02',
+  jugon: '2026-12-02',
+  leafysea: '2026-12-02',
 };
