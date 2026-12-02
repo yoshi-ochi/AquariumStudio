@@ -2,6 +2,7 @@ import { mulberry32 } from '../tanks/random.js';
 import { piecesOf, fishToNext, maxFish, legacyXpToFish } from './growth.js';
 import { getCreature, getDestination, CATCH_WEIGHT, travelPlan, inSeason } from './creatureData.js';
 import { SPECIES_METHODS } from './fishingData.js';
+import { catchPool } from './slugMode.js';
 
 /**
  * 採取遠征の進行と、捕まえた生物の在庫。
@@ -76,8 +77,9 @@ export class Expeditions extends EventTarget {
     return this.trips.length < this.teamLimit(stageLevel);
   }
 
-  depart(dest, seconds = dest.seconds, method = null, now = Date.now()) {
-    this.trips.push({ dest: dest.id, method, doneAt: now + seconds * 1000, seed: Math.floor(Math.random() * 2 ** 31) });
+  /** mode：'normal'（ウミウシ以外）｜'slug'（ウミウシだけ。slugMode.js） */
+  depart(dest, seconds = dest.seconds, method = null, now = Date.now(), mode = 'normal') {
+    this.trips.push({ dest: dest.id, method, doneAt: now + seconds * 1000, seed: Math.floor(Math.random() * 2 ** 31), ...(mode === 'slug' && { mode }) });
     this._emit();
   }
 
@@ -265,7 +267,10 @@ export class Expeditions extends EventTarget {
 /** 2〜4匹をレア度の重みで抽選 */
 export function rollCatch(trip) {
   const rand = mulberry32(trip.seed);
-  const pool0 = getDestination(trip.dest).pool.filter((id) => getCreature(id));
+  // 通常の隊はウミウシ以外、ウミウシモードの隊はウミウシだけ（捕れる種が無ければ採取地の全種）
+  const dest = getDestination(trip.dest);
+  const byMode = catchPool(dest, trip.mode).filter((id) => getCreature(id));
+  const pool0 = byMode.length ? byMode : dest.pool.filter((id) => getCreature(id));
   // 季節外の生き物は捕れない（全部が季節外なら季節を問わない）
   const fresh = pool0.filter((id) => inSeason(getCreature(id), trip.rollAt ?? trip.doneAt));
   const all = fresh.length ? fresh : pool0;

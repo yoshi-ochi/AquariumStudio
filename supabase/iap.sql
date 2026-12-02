@@ -29,7 +29,7 @@ begin
   insert into public.wallet_log (user_id, amount, reason) values (p_user, p_amount, left(p_reason, 60));
 end $$;
 
-/** 権利の数を変える（調査隊・大型流木・パスの採取倍カード） */
+/** 権利の数を変える（調査隊・大型流木・ウミウシ館・パスの採取倍カード） */
 create or replace function public.iap_set_count(p_user uuid, p_product text, p_count integer) returns void
 language plpgsql security definer set search_path = public as $$
 begin
@@ -85,6 +85,10 @@ begin
   elsif p_product = 'aquastu.unlock.bigwood' then
     perform public.iap_set_count(p_user, 'bigwoodSet', greatest(0, v_sign));
     v_result := 'bigwood ' || v_sign;
+  elsif p_product = 'aquastu.unlock.slugstage' then
+    -- ウミウシ館（非消耗型）：ウミウシ館の1Fとウミウシモードの調査隊（src/building/slugHall.js）
+    perform public.iap_set_count(p_user, 'slugStage', greatest(0, v_sign));
+    v_result := 'slugstage ' || v_sign;
   else
     v_result := 'unknown product';
   end if;

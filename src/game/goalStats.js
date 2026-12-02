@@ -1,5 +1,6 @@
 import { DESTINATIONS, getCreature } from '../expedition/creatureData.js';
 import { PIECES_PER_STAR } from '../expedition/growth.js';
+import { rewardPool } from '../expedition/slugMode.js';
 
 /**
  * 中盤以降の目標（gameData.js の GOALS）の判定に使う数。LifeSystems.stats() に混ぜて毎秒計算する。
@@ -28,7 +29,7 @@ export function goalStats(manager, expeditions) {
   }
   let placesDone = 0;
   for (const d of DESTINATIONS) {
-    const pool = d.pool.filter((id) => getCreature(id) && !getCreature(id).retired);
+    const pool = rewardPool(d.pool).filter((id) => getCreature(id) && !getCreature(id).retired); // ウミウシは数えない（slugMode.js）
     if (pool.length && pool.every((id) => expeditions.seenCount(id) > 0)) placesDone++;
   }
   let maxStars = 0;

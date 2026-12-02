@@ -1,5 +1,6 @@
 import { activeCreatures, DESTINATIONS, RARITY_NAME } from '../expedition/creatureData.js';
 import { creatureThumb } from './creatureThumb.js';
+import { isSlugId } from '../expedition/slugMode.js';
 
 /**
  * ログイン時の「新しく追加された魚種」。前回この端末でログインしたときに居なかった魚種と採取地を一覧で知らせる。
@@ -40,7 +41,8 @@ export function newArrivals(uid, now = Date.now()) {
   return { species, places, first: !seen };
 }
 
-const placeOf = (id) => DESTINATIONS.find((d) => d.pool.includes(id))?.name ?? '';
+// ウミウシはウミウシ館のウミウシモードでだけ捕れる
+const placeOf = (id) => `${DESTINATIONS.find((d) => d.pool.includes(id))?.name ?? ''}${isSlugId(id) ? '（ウミウシ館）' : ''}`;
 const day = (date) => (date ? `${+date.slice(5, 7)}/${+date.slice(8, 10)}` : 'NEW');
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 

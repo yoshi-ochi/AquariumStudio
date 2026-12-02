@@ -10,7 +10,7 @@ const OLD_WING_RECT = [19, 6, 52, 39];
 
 /** 自由な床形状の時代に使えていた広さに相当するエリア */
 export function zonesForLegacyStage(level) {
-  return ZONES.filter((z) => z.cost === 0 || (level >= 2 && z.stage === 1) || (level >= 3 && z.stage <= 3)).map((z) => z.id);
+  return ZONES.filter((z) => !z.slug).filter((z) => z.cost === 0 || (level >= 2 && z.stage === 1) || (level >= 3 && z.stage <= 3)).map((z) => z.id);
 }
 
 const overlaps = (a, b) => Math.abs(a.x - b.x) < a.hx + b.hx && Math.abs(a.z - b.z) < a.hz + b.hz;

@@ -1,5 +1,5 @@
 import { STAGES, STARTING_MONEY, INCOME_PER_VISITOR } from './stageData.js';
-import { isWing } from '../building/blueprint.js';
+import { isExtraFloor as isWing } from '../building/blueprint.js';
 
 /**
  * 資金・来館者・階層・ステージの経営ロジック。

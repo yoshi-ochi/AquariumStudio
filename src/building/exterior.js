@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { slugHallShell } from './slugExterior.js';
 import { CELL_SIZE, FLOOR_COUNT, GRID_X, GRID_Z, GRID_Z0, LAYOUT, STORY_H, ZONES, ZONE_TYPE, ATRIUM_TANK_POS, WING_GRID_CENTER, WING_RECT, getZone, zoneHas } from './blueprint.js';
 
 /** 近代的な外観：ガラスのカーテンウォールと、間取りごとに形の違う白い大屋根 */
@@ -39,7 +40,7 @@ function surface(nu, nv, fn) {
 
 /** 本館（地上の階）のエリア。地下・別館・左の売店や食堂・屋外のバックヤードは含めない */
 const OUTDOOR_YARDS = ['yard0', 'poolyard'];
-const buildingZones = () => ZONES.filter((z) => z.type !== ZONE_TYPE.OUTDOOR && z.floor < FLOOR_COUNT && !z.facility && !z.wing && !z.auto && !OUTDOOR_YARDS.includes(z.id));
+const buildingZones = () => ZONES.filter((z) => z.type !== ZONE_TYPE.OUTDOOR && z.floor < FLOOR_COUNT && !z.facility && !z.wing && !z.slug && !z.auto && !OUTDOOR_YARDS.includes(z.id));
 
 /** 全エリアの外接矩形（ワールド座標） */
 function footprint() {
@@ -346,10 +347,11 @@ export function buildLowerShell() {
 }
 
 /** 各階の表示で、本館の裏に建つ別館の外観だけを出す */
-export function buildWingShell(floors) {
+export function buildWingShell(floors, slugFloors = 0) {
   const g = new THREE.Group();
   g.name = 'wing-shell';
   if (floors) wing(g, floors);
+  slugHallShell(g, slugFloors, false);
   return g;
 }
 
@@ -379,13 +381,15 @@ export class Exterior {
     rooftop(this.group);
     ROOFS[LAYOUT.style](this.group);
     if (this.wings) wing(this.group, this.wings);
-    this.key = `${LAYOUT.id}:${this.wings}`;
+    slugHallShell(this.group, this.slugs);
+    this.key = `${LAYOUT.id}:${this.wings}:${this.slugs}`;
   }
 
-  /** wings: 建設済みの別館の階数 */
-  show(v, wings = 0) {
+  /** wings・slugs: 建設済みの別館・ウミウシ館の階数 */
+  show(v, wings = 0, slugs = 0) {
     this.wings = wings;
-    if (v && this.key !== `${LAYOUT.id}:${wings}`) this.build();
+    this.slugs = slugs;
+    if (v && this.key !== `${LAYOUT.id}:${wings}:${slugs}`) this.build();
     this.group.visible = v;
   }
 }

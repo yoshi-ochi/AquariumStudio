@@ -33,6 +33,7 @@
 | aquastu.unlock.team1 | 非消耗型 | ¥480 |
 | aquastu.unlock.team2 | 非消耗型 | ¥480 |
 | aquastu.unlock.bigwood | 非消耗型 | ¥480 |
+| aquastu.unlock.slugstage | 非消耗型（ウミウシ館） | ¥480 |
 
 ※ `aquastu.team1`・`aquastu.team2`・`aquastu.bigwood` は最初に消耗型で作ってしまったので使わない（App Store の商品IDは種類を変えられず、消しても同じIDを作り直せない）。送信前なら App Store Connect で削除しておく
 
@@ -70,7 +71,7 @@ Apple Developer Program の登録が「保留中」の間はできない（App S
 6. **TestFlight で試す**：App Store Connect → アプリ → TestFlight → 内部テスト → グループを作って自分を追加
    - iPhone に「TestFlight」アプリを入れ、届いた招待から「アクスタ」を入れる
    - 課金は TestFlight のアプリでそのまま試せる（TestFlight のアプリは常に Sandbox で動き、自分の Apple アカウントで買っても請求されない）
-   - 非消耗型（調査隊・大型流木）は一度買うと同じアカウントでは買い直せない。2回目からは「購入を復元」で確かめる
+   - 非消耗型（調査隊・大型流木・ウミウシ館）は一度買うと同じアカウントでは買い直せない。2回目からは「購入を復元」で確かめる
    - 購入履歴を消すなどの Sandbox の操作は、設定 →「デベロッパ」の Sandbox アカウントで行う（デベロッパモードが要る）
 
 無料枠は月500分ほど（1回のビルドで約20分）。ビルドが失敗したら、Codemagic のログ（または artifacts の xcodebuild のログ）を見せてもらえれば直します。

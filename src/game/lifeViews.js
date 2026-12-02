@@ -14,6 +14,7 @@ import { gain } from '../ui/rewardReveal.js';
 import { EARN, cardFor } from '../management/walletData.js';
 import { roadmapHtml, stageHoursText } from '../breeding/breedView.js';
 import { zukanGenres, genreTabs, genreOf } from './zukanGenres.js';
+import { rewardPool } from '../expedition/slugMode.js';
 
 const span = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}時間${Math.floor((s % 3600) / 60)}分` : `${Math.max(1, Math.ceil(s / 60))}分`);
 
@@ -85,7 +86,8 @@ export class ZukanView {
     const joint = [...new Set(JOINT_PROJECTS.flatMap((p) => p.pool))];
     // 卵ガチャ限定種は見るだけ（達成報酬なし：コンプガチャ規制のため）
     const gacha = CREATURES.filter((c) => c.gacha).map((c) => c.id);
-    return [...DESTINATIONS.map((d) => ({ id: d.id, name: d.name, ids: d.pool, reward: d.cost * 5 })), { id: 'joint', name: '合同調査', ids: joint, reward: 3000000 }, ...(gacha.length ? [{ id: 'gacha', name: '卵ガチャ', ids: gacha, reward: 0 }] : [])];
+    // 採取地の達成はウミウシを数えない（ウミウシ館の課金で捕れるようになるため。need が達成に要る種）
+    return [...DESTINATIONS.map((d) => ({ id: d.id, name: d.name, ids: d.pool, need: rewardPool(d.pool), reward: d.cost * 5 })), { id: 'joint', name: '合同調査', ids: joint, reward: 3000000 }, ...(gacha.length ? [{ id: 'gacha', name: '卵ガチャ', ids: gacha, reward: 0 }] : [])];
   }
 
   /** 育成：在庫があるか展示している魚種を、ピースの多い順に */
@@ -113,8 +115,8 @@ export class ZukanView {
     const genres = zukanGenres((c) => !c.retired || seen(c.id));
     if (!genres.some((g) => g.key === this.genre)) this.genre = genres[0]?.key;
     const canUp = (id) => seen(id) && ex.canLevelUp(id, shownCount(this.manager, id));
-    const claimable = this.groups.filter((g) => g.reward && !this.state.zukan.includes(g.id) && g.ids.every(seen));
-    const dots = new Set(genres.filter((g) => g.ids.some(canUp) || claimable.some((c) => c.ids.some((id) => genreOf(id) === g.key))).map((g) => g.key));
+    const claimable = this.groups.filter((g) => g.reward && !this.state.zukan.includes(g.id) && (g.need ?? g.ids).length && (g.need ?? g.ids).every(seen));
+    const dots = new Set(genres.filter((g) => g.ids.some(canUp) || claimable.some((c) => (c.need ?? c.ids).some((id) => genreOf(id) === g.key))).map((g) => g.key));
     const genre = genres.find((g) => g.key === this.genre);
     const inGenre = (id) => genreOf(id) === this.genre;
     const mode = this.mode;
@@ -122,13 +124,13 @@ export class ZukanView {
     const tabs = `${genreTabs(genres, this.genre, this.previews, dots)}<div class="sp-seg zk-mode">${tab('area', '地域別')}${tab('star', 'レア度別')}${tab('grow', '育成')}</div>`;
     const all = mode === 'star' ? this.starGroups : mode === 'grow' ? this.growGroups : this.groups;
     // 選んだジャンルの種だけにする（地域の達成は、その地域の全ジャンルがそろったかで決める）
-    const list = all.map((g) => ({ ...g, all: g.ids, ids: g.ids.filter(inGenre) })).filter((g) => g.ids.length || mode === 'grow');
+    const list = all.map((g) => ({ ...g, all: g.need ?? g.ids, ids: g.ids.filter(inGenre) })).filter((g) => g.ids.length || mode === 'grow');
     // 詳細のカードは、タップした地域の所に1つだけ出す（その地域が今の一覧に無ければ最初の1か所）
     const home = list.some((g) => g.id === this.pickGroup && g.ids.includes(this.pick)) ? this.pickGroup : null;
     let opened = false;
     const sections = list.map((g) => {
       const got = g.ids.filter(seen).length;
-      const done = mode === 'area' && g.all.every(seen);
+      const done = mode === 'area' && g.all.length > 0 && g.all.every(seen);
       const claimed = this.state.zukan.includes(g.id);
       const at = opened || (home && g.id !== home) ? -1 : g.ids.indexOf(this.pick);
       if (at >= 0) opened = true;
