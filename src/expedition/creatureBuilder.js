@@ -510,9 +510,10 @@ function shapeOf(c, variant = null) {
   let s = SHAPES.get(key);
   if (s) return s;
   const f = FORMS[c.form];
+  const alt = variant ? ANATOMY[`${c.id}__${variant}`] : null; // 雌雄で形や色の違う種（ダンゴウオのメス）は、メスのトレースをそのまま使う
   const make = (a) => {
     const { parts, mode = 0, opacity = 1 } = a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
-    if (variant) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
+    if (variant && !alt) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
     const merge = (list) => {
       const geo = mergeGeometries(list.map((g) => {
         g.deleteAttribute('uv');
@@ -532,13 +533,16 @@ function shapeOf(c, variant = null) {
     parts.forEach((g) => g.dispose());
     return { geo, clearGeo, clearAlpha, glowGeo, mode, opacity };
   };
-  s = make(ANATOMY[c.id]);
+  s = make(alt ?? ANATOMY[c.id]);
   const lite = ANATOMY[`${c.id}__lite`];
   if (lite) s.lite = make(lite);
   s.wave = f?.wave ?? 1;
   SHAPES.set(key, s);
   return s;
 }
+
+/** その種に、見た目の違う型（'female' など）のトレースがあるか */
+export const hasLook = (id, look) => !!ANATOMY[`${id}__${look}`];
 
 /** 詳しい形に切り替える距離（体長の何倍まで近づいたら） */
 const DETAIL_RANGE = 14;

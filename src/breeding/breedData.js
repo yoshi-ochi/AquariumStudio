@@ -101,6 +101,9 @@ function hash01(id, k) {
   return (h >>> 0) / 2 ** 32;
 }
 
+/** k 番目の個体がメスか（sexCount と同じ割り当て。水槽でメスの姿を出す種に使う） */
+export const isFemale = (id, k) => hash01(id, k) < femaleRatio(id);
+
 /**
  * n 匹のときのオス・メスの数。個体ごとに雌雄比で決まり、在庫が増えても減っても同じ順で並ぶ。
  * 性転換する種は ♂♀の区別をせず、2匹いればペアになれる。
