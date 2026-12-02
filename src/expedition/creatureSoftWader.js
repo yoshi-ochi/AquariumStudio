@@ -28,7 +28,7 @@ function toe(solid, from, dir, len, r, hex, claw) {
  *   淡い桃色がかった黄土色に灰色のしみ。目は淡い黄色で、上に張り出した眉の下から前を見る。後頭部に短い冠羽。
  *   羽は青灰色で、翼の羽はふちが淡くうろこ状に重なる。風切羽と尾は暗い。腹は淡い。
  *   脚は長く暗い灰色で、すねの上半分は羽に覆われる。指はとても長く（中指は高さの約14%）、水かきは無く、後ろの指も長い。
- *   立つときは体を起こし、くちばしを胸の方へ下げる
+ *   立つときは首をたたんで頭を肩の上に引き、くちばしを胸の方へ下げる
  */
 function shoebill(c, { solid }) {
   const { body: plume, belly, fin: slate } = c.colors;
@@ -60,39 +60,68 @@ function shoebill(c, { solid }) {
     n.transformDirection(M);
     parts.push(plate(solid, 0.05, 0.033, 0.005, (q + r) % 2 ? slate : mix(slate, plume, 0.45), basis(p.toArray(), n.toArray(), axis.toArray()), 6));
   }
-  // 首：太く短い。胸の上から頭へ
-  const neck = spine([[0.1, 0.66, 0], [0.098, 0.75, 0], [0.125, 0.83, 0], [0.15, 0.89, 0]], [[0.085, 0.08], [0.068, 0.064], [0.06, 0.058], [0.062, 0.06]], 8);
-  parts.push(body(neck, (j, i) => (i >= 3 && i <= 5 ? mix(plume, belly, 0.35) : plume), 8));
-  // 頭：大きく丸い。後頭部の冠羽、目の上の眉
-  const H = V(0.158, 0.915, 0);
-  parts.push(solid(new THREE.SphereGeometry(1, 10, 8).scale(0.09, 0.08, 0.082), plume, new THREE.Matrix4().makeRotationZ(-0.35).setPosition(H)));
-  for (let q = 0; q < 4; q++) parts.push(solid(new THREE.ConeGeometry(0.01, 0.07, 4), mix(plume, 0xf2f2f2, 0.2), basis([0.078 - q * 0.004, 0.955 - q * 0.012, (q % 2 ? 1 : -1) * 0.012], [-0.85, 0.55 - q * 0.22, (q % 2 ? 1 : -1) * 0.1])));
-  for (const s of [-1, 1]) {
-    parts.push(lump(solid, 0.016, 0xe8dc96, new THREE.Matrix4().setPosition(0.205, 0.932, s * 0.058)));
-    parts.push(lump(solid, 0.0075, BLACK, new THREE.Matrix4().setPosition(0.214, 0.932, s * 0.068)));
-    parts.push(plate(solid, 0.03, 0.014, 0.008, mix(plume, slate, 0.6), basis([0.2, 0.952, s * 0.055], [0.2, 1, s * 0.5], [0.8, -0.45, -s * 0.3]), 5));
+  // 首：太く短く、肩の上にほぼまっすぐ立つ（サギのように首の骨をS字にたたむので、外からは短い柱に見える）。
+  // 後ろの線は背からうなじ・後頭部へなめらかに続き、前は胸のふくらみの上に立つ
+  const neck = spine([[0.085, 0.67, 0], [0.096, 0.75, 0], [0.1, 0.82, 0], [0.104, 0.875, 0]], [[0.095, 0.092], [0.072, 0.07], [0.064, 0.063], [0.06, 0.06]], 8);
+  parts.push(body(neck, (j, i) => (i >= 3 && i <= 5 ? mix(plume, belly, 0.3) : plume), 8));
+  // 頭：くちばしの向きに長い卵形（後頭部 → 額）。後頭部は首の後ろの線にそろい、顔が首より前へ出る。頭頂は平たい
+  const HR = [[-0.1, -0.03, 0.03, 0.03], [-0.082, -0.066, 0.06, 0.064], [-0.04, -0.084, 0.078, 0.084], [0, -0.088, 0.082, 0.088], [0.04, -0.084, 0.078, 0.084], [0.075, -0.072, 0.064, 0.072], [0.098, -0.05, 0.04, 0.05]];
+  const HM = new THREE.Matrix4().makeRotationZ(-18 * (Math.PI / 180)).setPosition(0.13, 0.915, 0);
+  const head = loft(stackH(HR, ANG, 0.86), (j, i) => (zone(i) >= 4 ? mix(plume, belly, 0.25) : plume));
+  head.applyMatrix4(HM);
+  parts.push(head);
+  const onHead = (x, a, lift) => {
+    const q = surfH(HR, x, a, lift);
+    return { p: q.p.applyMatrix4(HM), n: q.n.transformDirection(HM) };
+  };
+  // 後頭部の短い冠羽
+  for (let q = 0; q < 4; q++) {
+    const b0 = onHead(-0.088, (q - 1.5) * 0.3, -0.006).p;
+    const dir = V(-1, 0.42 - q * 0.1, (q - 1.5) * 0.14).normalize();
+    parts.push(solid(new THREE.ConeGeometry(0.009, 0.055, 4), mix(plume, 0xf2f2f2, 0.2), basis(b0.addScaledVector(dir, 0.02).toArray(), dir.toArray())));
   }
-  // くちばし：付け根 → 先。輪は [稜（上）, 上の脇, 合わせ目, 下の脇, 下]。先に下向きの鉤
-  const B0 = V(0.212, 0.878, 0);
-  const b = V(0.643, -0.766, 0);
-  const up = V(0.766, 0.643, 0);
-  const L = 0.2;
-  const BA = mirrorAngles([0, 40, 80, 100, 140, 180]);
-  const BR = [[0, 0.058, 0.055, 0.06], [0.2, 0.058, 0.056, 0.069], [0.45, 0.051, 0.05, 0.067], [0.7, 0.04, 0.04, 0.053], [0.88, 0.026, 0.028, 0.034], [1, 0.01, 0.014, 0.014]];
+  // 目：淡い黄色で、前を向く。上に眉が張り出す
+  for (const s of [-1, 1]) {
+    const e = onHead(0.052, s * 58 * (Math.PI / 180), -0.004);
+    parts.push(lump(solid, 0.017, 0xe8dc96, new THREE.Matrix4().setPosition(e.p)));
+    parts.push(lump(solid, 0.008, BLACK, new THREE.Matrix4().setPosition(e.p.clone().addScaledVector(e.n, 0.011).add(V(0.004, 0, 0)))));
+    const brow = onHead(0.05, s * 36 * (Math.PI / 180), 0.002);
+    parts.push(plate(solid, 0.034, 0.014, 0.008, mix(plume, slate, 0.6), basis(brow.p.toArray(), brow.n.toArray(), [0.85, -0.4, -s * 0.25]), 5));
+  }
+  /**
+   * くちばし：上下2つに分けて作り、かみ合わせる。
+   *   上のくちばしは深く幅広く、中央に稜。ふちが下のくちばしの外側へかぶさり、先は下向きの鉤になって下のくちばしの先を越える。
+   *   下のくちばしは浅く（付け根で全体の深さの約3割）、上より少し狭く、上のふちの内側に納まる。
+   *   合わせ目は付け根（目の下）から鉤の付け根まで、ゆるく波打つ1本の線になる。
+   *   寸法（メイン画像）：長さは高さの約22%、付け根の深さ15%、中ほど9%。向きは水平から49度下
+   */
+  const B0 = V(0.186, 0.888, 0);
+  const b = V(0.651, -0.759, 0);
+  const up = V(0.759, 0.651, 0);
+  const L = 0.216;
   const bill = 0xdcb898;
-  const brings = BR.map(([s, top, bot, w]) => BA.map((a) => {
-    const ca = Math.cos(a);
-    const keel = Math.abs(a) < 1e-6 ? 1.12 : 1; // 上のくちばしの中央の稜
-    return B0.clone().addScaledVector(b, s * L).addScaledVector(up, ca * (ca > 0 ? top * keel : bot)).add(V(0, 0, Math.sin(a) * w)).toArray();
+  // [位置 0〜1, 半分の深さ, 半幅, 合わせ目の高さ（軸から。負で下）]
+  const BR = [[-0.08, 0.07, 0.056, -0.03], [0.08, 0.075, 0.066, -0.032], [0.28, 0.068, 0.073, -0.026], [0.5, 0.05, 0.066, -0.019], [0.72, 0.035, 0.05, -0.013], [0.9, 0.022, 0.03, -0.009], [1, 0.011, 0.012, -0.006]];
+  const at = (s, y, z) => B0.clone().addScaledVector(b, s * L).addScaledVector(up, y).add(V(0, 0, z)).toArray();
+  // 上のくちばし：ふち（左）→ 脇 → 稜 → 脇 → ふち（右）→ 口の中の面
+  const LIP = 0.007; // ふちが合わせ目より下へかぶさる量
+  parts.push(loft(BR.map(([s, D, w, g]) => [at(s, g - LIP, -w), at(s, D * 0.5, -w * 0.86), at(s, D * 1.06, 0), at(s, D * 0.5, w * 0.86), at(s, g - LIP, w), at(s, g + 0.004, w * 0.5), at(s, g + 0.004, -w * 0.5)]), (j, i) => {
+    if (i >= 4) return 0x5a463c; // 口の中（影になる面）
+    const blotch = (j * 5 + i * 3) % 7 === 0; // 灰色のしみ
+    return blotch ? mix(bill, 0x7a7a80, 0.5) : i === 1 || i === 2 ? mix(bill, 0xc8a080, 0.25) : bill;
   }));
-  parts.push(loft(brings, (j, i) => {
-    const k = Math.min(i, BA.length - 1 - i);
-    if (k === 2) return 0x6a5448; // 合わせ目
-    if (k <= 1) return (j * 3 + i) % 4 === 0 ? mix(bill, 0x7a7a80, 0.5) : k === 0 ? mix(bill, 0xb89878, 0.3) : bill; // 灰色のしみ
-    return mix(bill, 0xf0dcc0, 0.35);
-  }));
-  const tip = B0.clone().addScaledVector(b, L);
-  parts.push(solid(new THREE.ConeGeometry(0.017, 0.05, 5), 0x8a6a50, basis(tip.clone().addScaledVector(up, -0.016).addScaledVector(b, 0.004).toArray(), [0.25, -1, 0])));
+  // 合わせ目の線：上のくちばしのふちに沿う細い暗い筋（付け根から鉤の付け根まで）
+  for (const s of [-1, 1]) for (let k = 0; k < BR.length - 1; k++) {
+    const [s0, , w0, g0] = BR[k];
+    const [s1, , w1, g1] = BR[k + 1];
+    parts.push(rod(solid, 0.0032, 0.0032, at(s0, g0 - LIP, s * w0 * 1.01), at(s1, g1 - LIP, s * w1 * 1.01), 0x5a463c, 4));
+  }
+  // 先の鉤：上のくちばしの先から下へ曲がり、下のくちばしの先を越える
+  const tip = V(...at(1, 0, 0));
+  parts.push(solid(new THREE.ConeGeometry(0.016, 0.05, 5), 0x8a6a50, basis(tip.clone().addScaledVector(up, -0.02).addScaledVector(b, 0.002).toArray(), [0.2, -1, 0])));
+  // 下のくちばし：浅く、上のふちの内側に納まる。先は鉤の手前で終わる
+  const LR = BR.filter(([s]) => s <= 0.9);
+  parts.push(loft(LR.map(([s, D, w, g]) => [at(s, g - 0.002, -w * 0.9), at(s, g - 0.002, w * 0.9), at(s, (g - D) * 0.55 + g * 0.45, w * 0.8), at(s, -D, 0), at(s, (g - D) * 0.55 + g * 0.45, -w * 0.8)]), (j, i) => (i === 0 ? 0x5a463c : mix(bill, 0xf0dcc0, 0.4))));
   // 脚：羽に覆われたすねの上半分 → 裸のすね → かかと → ふしょ → 長い指
   for (const s of [-1, 1]) {
     const z = s * 0.055;

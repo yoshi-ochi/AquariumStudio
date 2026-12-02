@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { rod, mix, lump, loft, spine, body, patch, basis, mirrorAngles, stackV, surfV, blade, wound } from './creatureKit.js';
+import { rod, mix, loft, spine, body, patch, basis, mirrorAngles, stackV, stackH, surfV, surfH, blade, wound } from './creatureKit.js';
 
 /**
  * ペンギン（c.kind = 'penguin'）。立った高さを1、y=0 が足の裏、+X が腹の向き。
@@ -10,7 +10,7 @@ import { rod, mix, lump, loft, spine, body, patch, basis, mirrorAngles, stackV, 
  *   翼（フリッパー）は肩（高さの約7割）から出る硬く平たい板で、ひじが曲がらない。立つときは体の脇にやや開いて下げる。
  *   尾は硬い羽の短いくさび形で、後ろの地面につけて支えにする。足は3本の前向きの指に水かきと爪。
  *
- * 種ごとの違いは SPECIES（輪切りの寸法・前傾・色分け・くちばし・翼・足・尾）。寸法は参考画像の横と正面から測った
+ * 種ごとの違いは SPECIES（輪切りの寸法・前傾・色分け・頭・くちばし・翼・足・尾）。寸法は参考画像の横と正面から測った
  */
 const BLACK = 0x101216;
 const WHITE = 0xf2f2f2; // 彩度の無い白（陰影で色が付かない）
@@ -18,7 +18,18 @@ const HALF = [0, 25, 50, 75, 95, 110, 130, 155, 180];
 const ANG = mirrorAngles(HALF);
 const N = ANG.length;
 const DEG = Math.PI / 180;
+const HANG = mirrorAngles([0, 30, 60, 90, 120, 150, 180]);
+const HN = HANG.length;
 
+/**
+ * 頭のつくり（横から見た形）：
+ *   首の骨はS字に折りたたまれて羽の下に隠れるので、外からは首が短く太く見え、うなじは後頭部から背へなめらかに続く。
+ *   頭は首の上に立つ柱ではなく、くちばしの向きに長い卵形。後頭部はうなじの線にそろい、顔とくちばしが首より前へ突き出す。
+ *   あごの下はのどへ向かって後ろへ引っ込み、その下で胸が前へふくらむ。くちばしの上の線は額からそのまま続く。
+ * そこで、胴は首の上端までを立った輪切りで作り、頭は「後頭部 → くちばしの付け根」の横向きの輪切りにして首にかぶせる。
+ *   head.rows：[頭の軸に沿った位置, 下, 上, 半幅]（頭の中心が原点）、head.pitch：くちばしの上げ下げ（度。負で下向き）
+ *   head.color(x, k)：k は 0 頭頂 … 5 あごの下、bill.pts：頭の軸に沿った [位置, 高さ]、bill.r：[上下, 左右] の半径
+ */
 const SPECIES = {
   /**
    * アデリー：頭からのどまで黒く、のどの下でまっすぐ白に切り替わる。白い目の輪。くちばしは短く、半分まで羽毛が覆う。
@@ -26,15 +37,20 @@ const SPECIES = {
    */
   adelie: {
     rows: [[0.03, -0.1, 0.04, 0.1], [0.08, -0.13, 0.11, 0.15], [0.2, -0.15, 0.16, 0.195], [0.33, -0.155, 0.185, 0.205], [0.48, -0.15, 0.17, 0.19], [0.6, -0.14, 0.14, 0.165],
-      [0.7, -0.12, 0.11, 0.135], [0.775, -0.088, 0.085, 0.097], [0.83, -0.075, 0.09, 0.082], [0.885, -0.082, 0.1, 0.085], [0.94, -0.075, 0.085, 0.074], [0.98, -0.05, 0.05, 0.05], [1, -0.02, 0.015, 0.018]],
+      [0.7, -0.12, 0.108, 0.135], [0.775, -0.094, 0.08, 0.1], [0.83, -0.08, 0.066, 0.082], [0.885, -0.055, 0.045, 0.055]],
     lean: 9,
     color: (t, k, c) => {
       if (t > 0.775) return BLACK;
       const edge = t < 0.12 ? 5 : t < 0.55 ? 4 : t < 0.72 ? 3 : 2; // 白い腹は下ほど後ろへ回り込む
       return k <= edge ? WHITE : c.back;
     },
-    eye: { t: 0.905, a: 52, ring: 0.024, pupil: 0.012 },
-    bill: { t: 0.875, pts: [[0, 0], [0.035, -0.008], [0.062, -0.018], [0.082, -0.03]], r: [[0.04, 0.034], [0.03, 0.026], [0.018, 0.016], [0.004, 0.004]], hex: (j, n) => (j < n * 0.5 ? BLACK : j < n - 2 ? 0x5a2a22 : BLACK) },
+    head: {
+      at: [0.018, 0.9], pitch: -8,
+      rows: [[-0.097, -0.02, 0.03, 0.025], [-0.078, -0.05, 0.062, 0.055], [-0.04, -0.066, 0.078, 0.073], [0, -0.07, 0.078, 0.078], [0.04, -0.064, 0.066, 0.07], [0.075, -0.05, 0.046, 0.052], [0.1, -0.036, 0.028, 0.034]],
+      color: () => BLACK,
+    },
+    eye: { x: 0.035, a: 58, ring: 0.022, pupil: 0.011 },
+    bill: { pts: [[0.09, -0.004], [0.125, -0.006], [0.155, -0.012], [0.178, -0.022]], r: [[0.03, 0.03], [0.021, 0.019], [0.013, 0.012], [0.004, 0.004]], hex: (j, n) => (j < n * 0.45 ? BLACK : j < n - 1 ? 0x5a2a22 : BLACK) },
     flipper: { t: 0.68, len: 0.36, wide: 0.046, under: WHITE },
     feet: { hex: 0xe8a898, claw: BLACK, size: 0.1, x: 0.04 },
     tail: 0.17,
@@ -46,21 +62,28 @@ const SPECIES = {
    */
   humboldt: {
     rows: [[0.03, -0.1, 0.05, 0.11], [0.08, -0.135, 0.115, 0.155], [0.2, -0.155, 0.165, 0.2], [0.33, -0.16, 0.185, 0.21], [0.48, -0.155, 0.17, 0.195], [0.58, -0.145, 0.145, 0.175],
-      [0.66, -0.13, 0.12, 0.15], [0.72, -0.11, 0.1, 0.125], [0.77, -0.092, 0.088, 0.103], [0.82, -0.082, 0.09, 0.09], [0.86, -0.085, 0.1, 0.09], [0.9, -0.085, 0.105, 0.088], [0.94, -0.078, 0.09, 0.078], [0.98, -0.05, 0.055, 0.052], [1, -0.02, 0.02, 0.02]],
+      [0.66, -0.13, 0.12, 0.15], [0.72, -0.112, 0.1, 0.125], [0.775, -0.094, 0.082, 0.102], [0.825, -0.08, 0.068, 0.084], [0.875, -0.055, 0.045, 0.055]],
     lean: 4,
     color: (t, k, c) => {
-      if (k >= 5 || t > 0.94) return c.back;
-      if (t > 0.9) return k >= 1 && k <= 3 ? WHITE : BLACK; // 目の上を後ろへ回る白い帯
-      if (t > 0.86) return k <= 2 ? BLACK : WHITE; // 顔と耳羽は黒、その後ろに白い帯
-      if (t > 0.82) return k <= 1 ? BLACK : WHITE; // あごは黒、帯はのどへ下りる
+      if (k >= 5) return c.back;
       if (t > 0.72) return WHITE; // のど〜胸の上
       if (t > 0.66) return k <= 3 ? BLACK : WHITE; // 胸の黒い帯
       if (t > 0.58) return k === 2 || k === 3 ? BLACK : WHITE; // 帯が脇へ曲がる
       if (t > 0.12) return k === 3 ? BLACK : WHITE; // 脇を腿まで下る帯。その後ろに白い筋
       return WHITE;
     },
-    eye: { t: 0.895, a: 50, ring: 0.02, ringHex: 0xe8a0a8, pupil: 0.011 },
-    bill: { t: 0.875, pts: [[0, 0], [0.04, -0.004], [0.08, -0.012], [0.105, -0.03]], r: [[0.04, 0.03], [0.034, 0.024], [0.026, 0.017], [0.006, 0.006]], hex: (j, n) => (j === 0 ? 0xe8a0a8 : j === n - 3 ? 0x9a9a9a : 0x1c1c20) },
+    head: {
+      at: [0.02, 0.895], pitch: 2,
+      rows: [[-0.098, -0.02, 0.028, 0.025], [-0.078, -0.052, 0.058, 0.056], [-0.04, -0.07, 0.074, 0.074], [0, -0.074, 0.078, 0.079], [0.04, -0.068, 0.07, 0.072], [0.075, -0.054, 0.052, 0.055], [0.1, -0.04, 0.036, 0.036]],
+      color: (x, k, c) => {
+        if (k === 0) return x > 0.06 ? BLACK : c.back;
+        if (k === 1) return x > -0.06 && x < 0.085 ? WHITE : c.back; // 目の上を後ろへ走る白い帯
+        if (k <= 3) return x > -0.022 ? BLACK : x > -0.07 ? WHITE : c.back; // 顔と耳羽は黒、その後ろを白い帯が下りる
+        return x > 0.03 ? BLACK : WHITE; // あごは黒、のどは白
+      },
+    },
+    eye: { x: 0.04, a: 70, ring: 0.019, ringHex: 0xe8a0a8, pupil: 0.011 },
+    bill: { pts: [[0.085, -0.002], [0.13, -0.002], [0.175, -0.008], [0.205, -0.03]], r: [[0.038, 0.03], [0.033, 0.024], [0.025, 0.016], [0.006, 0.006]], hex: (j, n) => (j === 0 ? 0xe8a0a8 : j === n - 3 ? 0x9a9a9a : 0x1c1c20) },
     pink: true,
     spots: [[0.5, 14], [0.44, -22], [0.36, 8], [0.3, -12], [0.24, 26], [0.55, -34], [0.4, 40], [0.2, -30]],
     flipper: { t: 0.67, len: 0.42, wide: 0.05, under: 0xc8c8c8 },
@@ -74,21 +97,25 @@ const SPECIES = {
    */
   emperorpenguin: {
     rows: [[0.02, -0.09, 0.05, 0.11], [0.08, -0.15, 0.11, 0.16], [0.2, -0.18, 0.16, 0.185], [0.35, -0.19, 0.185, 0.195], [0.5, -0.185, 0.18, 0.19], [0.63, -0.165, 0.155, 0.168],
-      [0.72, -0.135, 0.12, 0.135], [0.78, -0.1, 0.088, 0.1], [0.83, -0.072, 0.07, 0.072], [0.87, -0.062, 0.072, 0.064], [0.91, -0.064, 0.08, 0.064], [0.96, -0.052, 0.062, 0.054], [1, -0.016, 0.018, 0.02]],
+      [0.72, -0.135, 0.12, 0.135], [0.78, -0.102, 0.086, 0.1], [0.83, -0.078, 0.064, 0.076], [0.88, -0.062, 0.05, 0.06], [0.92, -0.04, 0.03, 0.04]],
     lean: 2,
     color: (t, k, c) => {
       const yellow = 0xf6d24a;
-      if (t > 0.87) return BLACK;
-      if (t > 0.83) return k === 3 || k === 4 ? 0xf2a224 : BLACK; // 耳の斑（橙黄色）
-      if (t > 0.78) return k <= 1 ? BLACK : k <= 4 ? mix(0xf2a224, yellow, 0.6) : BLACK; // のどは黒、斑は首の脇を下る
+      if (t > 0.83) return k >= 2 && k <= 4 ? 0xf2a224 : BLACK; // 耳の斑が首の脇を下る
+      if (t > 0.78) return k <= 1 ? BLACK : k <= 4 ? mix(0xf2a224, yellow, 0.6) : BLACK; // のどは黒
       if (k >= 5) return t > 0.74 ? mix(c.back, BLACK, 0.5) : c.back;
       if (k === 4) return BLACK; // 背と腹の境の黒い線
       if (t > 0.72) return mix(yellow, WHITE, k <= 1 ? 0.25 : 0.1); // 胸の上の淡い黄色
       if (t > 0.63) return mix(yellow, WHITE, 0.72);
       return WHITE;
     },
-    eye: { t: 0.905, a: 55, ring: 0, pupil: 0.01, pupilHex: 0x3a2a1a },
-    bill: { t: 0.895, pts: [[0, 0], [0.045, -0.004], [0.09, -0.02], [0.125, -0.048]], r: [[0.024, 0.018], [0.017, 0.013], [0.012, 0.009], [0.003, 0.003]], hex: (j, n, i) => ((i === 2 || i === 3) && j < n * 0.7 ? 0xf08a4a : BLACK) },
+    head: {
+      at: [0.022, 0.94], pitch: 6,
+      rows: [[-0.068, -0.015, 0.02, 0.02], [-0.052, -0.042, 0.046, 0.044], [-0.022, -0.056, 0.058, 0.058], [0.008, -0.058, 0.06, 0.06], [0.038, -0.05, 0.05, 0.052], [0.062, -0.036, 0.034, 0.036], [0.08, -0.024, 0.02, 0.022]],
+      color: (x, k) => (k >= 2 && k <= 4 && x < -0.012 ? 0xf2a224 : BLACK), // 目の後ろの耳の斑
+    },
+    eye: { x: 0.03, a: 64, ring: 0, pupil: 0.009, pupilHex: 0x3a2a1a },
+    bill: { pts: [[0.068, 0], [0.11, 0.002], [0.155, -0.008], [0.195, -0.03]], r: [[0.022, 0.018], [0.016, 0.013], [0.011, 0.009], [0.003, 0.003]], hex: (j, n, i) => ((i === 2 || i === 3) && j < n * 0.7 ? 0xf08a4a : BLACK) },
     flipper: { t: 0.7, len: 0.4, wide: 0.045, under: WHITE },
     feet: { hex: 0x1a1a1e, claw: 0x2a2a2e, size: 0.1, x: 0.05 },
     tail: 0.09,
@@ -123,24 +150,34 @@ function penguin(c, { solid }) {
     const { p, n } = surfV(rows, t, a * DEG, 0.002);
     parts.push(patch(solid, p, n, 0.009, 0.009, BLACK, 5));
   }
+  // 頭：横向きの卵形（後頭部 → くちばしの付け根）を、首の上端にかぶせる
+  const Hd = S.head;
+  const HM = new THREE.Matrix4().makeRotationZ(Hd.pitch * DEG).setPosition(Hd.at[0], Hd.at[1], 0);
+  const head = loft(stackH(Hd.rows, HANG, 0.95), (j, i) => Hd.color((Hd.rows[j][0] + Hd.rows[j + 1][0]) / 2, Math.min(i, HN - 1 - i), col));
+  head.applyMatrix4(HM);
+  parts.push(head);
+  const onHead = (x, a, lift) => {
+    const q = surfH(Hd.rows, x, a, lift);
+    return { p: q.p.applyMatrix4(HM), n: q.n.transformDirection(HM) };
+  };
   // 目（白い輪・瞳）
   for (const s of [-1, 1]) {
     const E = S.eye;
-    const { p, n } = surfV(rows, E.t, s * E.a * DEG, 0.002);
+    const { p, n } = onHead(E.x, s * E.a * DEG, 0.002);
     if (E.ring) parts.push(patch(solid, p, n, E.ring, E.ring, E.ringHex ?? WHITE, 8));
     parts.push(patch(solid, p.clone().addScaledVector(n, 0.003), n, E.pupil, E.pupil, E.pupilHex ?? BLACK, 6));
-    parts.push(patch(solid, p.clone().addScaledVector(n, 0.006).add(new THREE.Vector3(0.003, 0.003, 0)), n, E.pupil * 0.3, E.pupil * 0.3, 0xffffff, 4));
     // くちばしの付け根から目へ続く桃色の裸の皮膚（フンボルト）
     if (S.pink) {
-      const q = surfV(rows, S.bill.t + 0.005, s * 24 * DEG, 0.002);
-      parts.push(patch(solid, q.p, q.n, 0.026, 0.02, 0xe8a0a8, 6));
+      const q = onHead(0.078, s * 62 * DEG, 0.003);
+      parts.push(patch(solid, q.p, q.n, 0.024, 0.018, 0xe8a0a8, 6));
     }
   }
-  // くちばし：頭の前面から前へ。pts は付け根からの [前, 上]、r は [上下, 左右] の半径
+  // くちばし：額の線からそのまま前へ続く。付け根は頭の中に埋める
   const B = S.bill;
-  const base = surfV(rows, B.t, 0, -0.012).p;
-  const bsp = spine(B.pts.map(([dx, dy]) => [base.x + dx, base.y + dy, 0]), B.r, 7);
-  parts.push(body(bsp, (j, i) => B.hex(j, bsp.length - 1, i), 6));
+  const bsp = spine(B.pts.map(([x, y]) => [x, y, 0]), B.r, 8);
+  const bill = body(bsp, (j, i) => B.hex(j, bsp.length - 1, i), 6);
+  bill.applyMatrix4(HM);
+  parts.push(bill);
   // 翼（フリッパー）：肩から体の脇にやや開いて下がる。前のふちは厚く、先は丸い。表は背の色、裏は白っぽく先が暗い
   const Fp = S.flipper;
   for (const s of [-1, 1]) {
