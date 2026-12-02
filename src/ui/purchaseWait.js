@@ -65,11 +65,23 @@ export function openPurchaseWait({ title, steps = [] }) {
       el.classList.add(soft ? 'soft' : 'ng');
       if (title) $('.pw-title').textContent = title;
       $('.pw-text').textContent = text;
-      const btn = $('.pw-close');
+      const btn = $('button.pw-close');
       btn.hidden = false;
       btn.focus();
       return new Promise((res) => btn.addEventListener('click', () => { close(); res(); }, { once: true }));
     },
     close,
+    el,
   };
+}
+
+/** Web版で購入ボタンを押したとき：アプリ版で買うよう案内する（同じ海の画面）。url が空なら「準備中」 */
+export function showAppOnly(url) {
+  const w = openPurchaseWait({ title: 'Web版では購入できません' });
+  w.el.classList.add('pw-guide');
+  if (url) w.el.querySelector('button.pw-close').insertAdjacentHTML('beforebegin', `<a class="pw-close pw-link" href="${url}" target="_blank" rel="noopener">App Store で見る</a>`);
+  const text = url
+    ? 'App Store からダウンロードしたアプリ版でプレイしてください。同じアカウントでログインすれば、買ったダイヤやパスはWeb版にも反映されます。'
+    : 'App Store のアプリ版で購入できるようになります（公開の準備中です）。同じアカウントでログインすれば、買ったダイヤやパスはWeb版にも反映されます。';
+  return w.fail(text, { soft: true });
 }
