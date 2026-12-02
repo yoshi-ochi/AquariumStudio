@@ -5,6 +5,7 @@ import { BIGWOOD_SET } from '../decor/decorData.js';
 import { INTERIOR_DEFS } from '../tanks/tankData.js';
 import { icon } from './icons.js';
 import { gain } from './rewardReveal.js';
+import { openPurchaseWait } from './purchaseWait.js';
 
 const date = (t) => new Date(t).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const kindName = { catch: '採取倍', boost: '加速', nurse: '保育管理', event: 'イベントカード' };
@@ -80,38 +81,48 @@ export class StoreView {
       const [kind, jid] = id.split('|');
       this.builder.boost(kind, kind === 'stage' ? +jid : jid);
     } else if (act === 'st-restore') {
-      this.purchases.restore().then(() => {
-        this.toast('購入を復元しました');
+      if (this.busy) return true;
+      this.busy = true;
+      // 待つ間は画面を切り替える（途中の段階は待ち画面に出す）
+      const wait = this.purchases.mode === 'store' ? openPurchaseWait({ title: '購入を復元しています', steps: ['準備', '照合', '反映'] }) : null;
+      this.purchases.restore((t) => wait?.step(t)).finally(() => { this.busy = false; }).then(async () => {
+        if (wait) await wait.finish('購入を復元しました');
+        else this.toast('購入を復元しました');
         this.onChange?.();
-      }, (err) => this.toast(`復元できませんでした：${err?.message ?? err}`, { error: true, duration: 10000 }));
+      }, async (err) => {
+        if (wait) await wait.fail(`${err?.message ?? err}`, { title: '復元できませんでした' });
+        else this.toast(`復元できませんでした：${err?.message ?? err}`, { error: true, duration: 10000 });
+        this.onChange?.();
+      });
     } else if (act === 'st-buy') {
       if (this.busy) return true;
       this.busy = true;
-      // 途中の段階を、終わるまで出し続ける（止まったときに、どこで止まったかが分かるように）
-      const status = this.purchases.mode === 'store' ? this.toast('App Store に接続しています…', { duration: 180000 }) : null;
-      const step = (text) => status && (status.textContent = text);
-      this.purchases.buy(id, step).finally(() => {
-        this.busy = false;
-        status?.remove();
-      }).then((result) => {
+      // 待つ間は画面を切り替え、途中の段階を出し続ける（止まったときに、どこで止まったかが分かるように）
+      const wait = this.purchases.mode === 'store' ? openPurchaseWait({ title: '購入しています', steps: ['準備', '商品', '支払い', '反映'] }) : null;
+      this.purchases.buy(id, (t) => wait?.step(t)).finally(() => { this.busy = false; }).then(async (result) => {
         if (result === 'cancel') {
-          this.toast('購入をやめました');
+          wait?.close();
+          if (!wait) this.toast('購入をやめました');
           return this.onChange?.();
         }
         if (result === 'pending') {
           // 支払いは済んでいる。付与（RevenueCat の Webhook → サーバー）が遅れているか、届いていない
-          this.toast('支払いは済みました。反映に時間がかかっています。しばらくしてからショップを開き直してください', { duration: 12000 });
+          const msg = '反映に時間がかかっています。しばらくしてからショップを開き直してください';
+          if (wait) await wait.fail(msg, { title: '支払いは済みました', soft: true });
+          else this.toast(`支払いは済みました。${msg}`, { duration: 12000 });
           return this.onChange?.();
         }
+        if (wait) await wait.finish('購入できました');
         // 見せるだけ（ダイヤやアイテムの付与はサーバー側・purchases.js で済んでいる）
         const pack = PACKS.find((p) => p.id === id);
         if (pack) gain([{ kind: 'dia', n: pack.dia }]);
         else if (id === PASS.id) gain([{ kind: 'dia', n: PASS.dia }, { kind: 'item', id: 'catchX2', n: PASS.catchCards }]);
-        else this.toast('購入しました');
+        else if (!wait) this.toast('購入しました');
         this.onChange?.();
-      }, (err) => {
-        // 原因が読めるように長めに出し、ボタンを押せる状態に戻す
-        this.toast(`購入できませんでした：${err?.message ?? err}`, { error: true, duration: 10000 });
+      }, async (err) => {
+        // 原因が読めるように、閉じるまで出したままにする
+        if (wait) await wait.fail(`${err?.message ?? err}`, { title: '購入できませんでした' });
+        else this.toast(`購入できませんでした：${err?.message ?? err}`, { error: true, duration: 10000 });
         this.onChange?.();
       });
     } else return false;

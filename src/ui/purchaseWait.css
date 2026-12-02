@@ -1,0 +1,66 @@
+/* 購入・復元の待ち画面（purchaseWait.js）。起動画面（#splash）と同じ紺の海。影は使わない */
+#purchase-wait { position: fixed; inset: 0; z-index: 3100; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: calc(24px + var(--safe-top, 0px)) 24px calc(24px + var(--safe-bottom, 0px)); color: #fff; background: radial-gradient(ellipse at 50% 40%, #12305a 0%, #071630 45%, #02060f 100%); user-select: none; -webkit-user-select: none; animation: pw-in .22s ease-out; }
+#purchase-wait.out { opacity: 0; transition: opacity .2s; pointer-events: none; }
+
+/* 泡：下から上へ、少し揺れながら上る */
+.pw-bubbles { position: absolute; inset: 0; pointer-events: none; }
+.pw-bubbles i { position: absolute; bottom: -30px; border-radius: 50%; border: 1.5px solid rgba(143, 220, 255, .45); background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .55) 0 18%, rgba(111, 211, 255, .08) 40%, transparent 70%); animation: pw-rise var(--d) linear infinite; animation-delay: var(--w); }
+
+.pw-box { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(340px, 100%); text-align: center; }
+
+/* 中央のダイヤ：ゆっくり浮き沈みし、波紋が広がる */
+.pw-gem { position: relative; display: grid; place-items: center; width: 132px; height: 132px; }
+.pw-ic { line-height: 0; animation: pw-float 2.4s ease-in-out infinite; }
+.pw-ring { position: absolute; inset: 22px; border-radius: 50%; border: 2px solid rgba(111, 211, 255, .6); animation: pw-ripple 2.4s ease-out infinite; }
+.pw-ring.r2 { animation-delay: 1.2s; }
+.pw-mark { position: absolute; right: 18px; bottom: 18px; display: none; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #071630; }
+
+.pw-title { margin: 0; font-size: 18px; letter-spacing: .08em; }
+.pw-text { min-height: 2.8em; margin: 0; color: #b9d3e8; font-size: 13px; line-height: 1.4; text-wrap: balance; }
+
+/* 段階：点と短い名前。済んだ所は塗り、いまの所は光る */
+.pw-steps { display: grid; grid-template-columns: repeat(var(--n), 1fr); width: 100%; margin: 4px 0 0; padding: 0; list-style: none; }
+.pw-steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #6f8aa3; font-size: 11px; }
+.pw-steps li + li::before { content: ''; position: absolute; top: 5px; right: 50%; width: 100%; height: 2px; background: rgba(255, 255, 255, .15); }
+.pw-steps li.done + li::before, .pw-steps li.done + li.on::before { background: #6fd3ff; }
+.pw-steps b { position: relative; z-index: 1; width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .3); background: #071630; }
+.pw-steps li.on { color: #fff; }
+.pw-steps li.on b { border-color: #6fd3ff; background: #6fd3ff; animation: pw-blink 1s ease-in-out infinite; }
+.pw-steps li.done { color: #9fdcff; }
+.pw-steps li.done b { border-color: #6fd3ff; background: #6fd3ff; }
+
+/* 終わりの見えない待ち：光が左から右へ流れる（起動画面のバーと同じ色） */
+.pw-bar { width: 72%; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, .15); }
+.pw-bar span { display: block; width: 40%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #6fd3ff, #ffffff); animation: pw-flow 1.3s ease-in-out infinite; }
+
+.pw-close { min-width: 140px; padding: 10px 20px; color: #071630; background: #fff; border: 0; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.pw-close[hidden] { display: none; }
+
+/* 済んだ：印を付け、バーを満たす */
+#purchase-wait.ok .pw-mark { display: grid; background: #43c47a; }
+#purchase-wait.ok .pw-mark::after { content: ''; width: 12px; height: 7px; margin-top: -3px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(-45deg); }
+#purchase-wait.ok .pw-bar span { width: 100%; animation: none; }
+#purchase-wait.ok .pw-text { color: #fff; }
+/* できなかった（ng）／済んだが反映待ち（soft）：動きを止め、文と「閉じる」を出す */
+#purchase-wait.ng .pw-bar, #purchase-wait.soft .pw-bar { display: none; }
+#purchase-wait.ng .pw-ring, #purchase-wait.soft .pw-ring, #purchase-wait.ng .pw-ic, #purchase-wait.soft .pw-ic, #purchase-wait.ng li.on b, #purchase-wait.soft li.on b { animation: none; }
+#purchase-wait.ng .pw-ring, #purchase-wait.soft .pw-ring { opacity: 0; }
+#purchase-wait.ng .pw-ic { opacity: .45; }
+#purchase-wait.ng .pw-mark { display: grid; background: #e05656; }
+#purchase-wait.ng .pw-mark::after { content: '!'; font-size: 20px; font-weight: 800; line-height: 1; }
+#purchase-wait.ng li.on b { border-color: #e05656; background: #e05656; }
+#purchase-wait.ng .pw-text { color: #ffd0d0; }
+#purchase-wait.soft .pw-text { color: #fff; }
+
+@keyframes pw-in { from { opacity: 0; } }
+@keyframes pw-rise { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(var(--x), -55vh); } to { transform: translate(0, -115vh); opacity: .2; } }
+@keyframes pw-float { 50% { transform: translateY(-8px) rotate(-3deg); } }
+@keyframes pw-ripple { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes pw-blink { 50% { opacity: .45; } }
+@keyframes pw-flow { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-bubbles, .pw-ring { display: none; }
+  .pw-ic, .pw-steps li.on b { animation: none; }
+  .pw-bar span { width: 100%; animation: none; opacity: .6; }
+}

@@ -174,11 +174,14 @@ export class Purchases {
     return false;
   }
 
-  /** 購入の復元（非消耗型）。RevenueCat に同期し、サーバーの権利を読み直す */
-  async restore() {
+  /** 購入の復元（非消耗型）。RevenueCat に同期し、サーバーの権利を読み直す。onStep は buy と同じ */
+  async restore(onStep = () => {}) {
     if (this.mode !== 'store') return this.load();
+    onStep('RevenueCat を準備しています…');
     const { RC } = await this._store();
+    onStep('App Store の購入履歴と照らし合わせています…');
     await RC.restorePurchases();
+    onStep('ゲームのサーバーから読み直しています…');
     await this._waitGranted();
   }
 

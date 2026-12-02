@@ -52,9 +52,9 @@ export function gain(entries) {
 
 function flush() {
   if (!pending.length || open) return;
-  // 起動画面・起動時の案内・採取の様子の再生・ガチャの開封の演出が終わるまで待つ
+  // 起動画面・起動時の案内・採取の様子の再生・ガチャの開封の演出・購入の待ち画面が終わるまで待つ
   const splash = document.getElementById('splash');
-  const busy = (splash && !splash.hidden && getComputedStyle(splash).display !== 'none') || document.querySelector('#fishing-scene:not([hidden]), #new-species, #layout-picker:not([hidden]), #gacha-motion');
+  const busy = (splash && !splash.hidden && getComputedStyle(splash).display !== 'none') || document.querySelector('#fishing-scene:not([hidden]), #new-species, #layout-picker:not([hidden]), #gacha-motion, #purchase-wait');
   if (busy) {
     timer = setTimeout(flush, 400);
     return;
