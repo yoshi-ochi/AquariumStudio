@@ -62,7 +62,7 @@ Apple Developer Program の登録が「保留中」の間はできない（App S
      - 名前は **`aquastu_asc`**（codemagic.yaml と同じ）。手順3の Issuer ID・キーID・.p8 を入れる
    - アプリの Environment variables に、グループ名 **`app_env`** で次を追加（Secure にチェック）
      - `VITE_SUPABASE_URL`・`VITE_SUPABASE_ANON_KEY`（`.env.local` と同じ値）
-     - `VITE_REVENUECAT_IOS_KEY`（手順3の RevenueCat の公開キー。まだ無ければ空でもビルドはできる。課金だけ使えない）
+     - `VITE_REVENUECAT_IOS_KEY`（手順3の RevenueCat の Apple 用公開キー。`appl_` で始まる。空や別のキーだとビルドの最初の段「App内課金のキーを確かめる」で止まる）
      - `APP_STORE_APPLE_ID`（手順2の数字）
 5. Codemagic で **Start new build** → ブランチ main・ワークフロー「iOS TestFlight」
    - 署名の証明書とプロファイルは Codemagic が API キーで自動で作る

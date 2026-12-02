@@ -19,6 +19,14 @@ workflows:
       node: 22 # Capacitor 8 は Node 22 以上
       xcode: latest
     scripts:
+      - name: App内課金のキーを確かめる
+        script: |
+          # VITE_REVENUECAT_IOS_KEY はビルドに埋め込まれる。空や別のキーだと、アプリで購入できない
+          case "$VITE_REVENUECAT_IOS_KEY" in
+            appl_*) echo "VITE_REVENUECAT_IOS_KEY：あり（appl_ で始まる）" ;;
+            "") echo "VITE_REVENUECAT_IOS_KEY が空です。app_env に RevenueCat の Apple 用公開キー（appl_ で始まる）を入れてください"; exit 1 ;;
+            *) echo "VITE_REVENUECAT_IOS_KEY が appl_ で始まっていません（先頭：$(printf '%.5s' "$VITE_REVENUECAT_IOS_KEY")）"; exit 1 ;;
+          esac
       - name: 依存を入れる
         script: npm ci
       - name: アプリ用にビルドして iOS へコピー
