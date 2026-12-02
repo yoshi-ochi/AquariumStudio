@@ -16,7 +16,7 @@
 .pw-mark { position: absolute; right: 18px; bottom: 18px; display: none; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #071630; }
 
 .pw-title { margin: 0; font-size: 18px; letter-spacing: .08em; }
-.pw-text { min-height: 2.8em; margin: 0; color: #b9d3e8; font-size: 13px; line-height: 1.4; text-wrap: balance; }
+.pw-text { min-height: 2.8em; margin: 0; color: #b9d3e8; font-size: 13px; line-height: 1.4; text-wrap: balance; word-break: auto-phrase; }
 
 /* 段階：点と短い名前。済んだ所は塗り、いまの所は光る */
 .pw-steps { display: grid; grid-template-columns: repeat(var(--n), 1fr); width: 100%; margin: 4px 0 0; padding: 0; list-style: none; }
@@ -35,6 +35,10 @@
 
 .pw-close { min-width: 140px; padding: 10px 20px; color: #071630; background: #fff; border: 0; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .pw-close[hidden] { display: none; }
+.pw-steps:empty { display: none; }
+/* アプリ版の案内（showAppOnly）：App Store へのリンクを主に、「閉じる」は枠だけ */
+.pw-link { display: inline-block; text-align: center; text-decoration: none; }
+.pw-link + .pw-close { color: #fff; background: transparent; border: 1.5px solid rgba(255, 255, 255, .5); }
 
 /* 済んだ：印を付け、バーを満たす */
 #purchase-wait.ok .pw-mark { display: grid; background: #43c47a; }

@@ -11,10 +11,12 @@
 - 外部サービス（2026-12-02 時点）：Apple Developer Program・有料アプリ契約は有効。App Store Connect のアプリ登録・RevenueCat・Codemagic の連携は済みで、TestFlight へのビルドは通っている。
 - 課金：TestFlight（Sandbox）で、ダイヤの購入・調査隊の解放・「購入を復元」が通ることを実機で確かめた（2026-12-02）。以前「RevenueCat を準備しています…」で止まっていた原因は、Capacitor のプラグインを async 関数の戻り値にしていたこと（下の決まりごと）。
 - 購入・復元の間は、画面全体を待ち画面に切り替える（`src/ui/purchaseWait.js`・`purchaseWait.css`。起動画面と同じ紺に泡とダイヤ、段階の点「準備→商品→支払い→反映」）。できなかったときは見出し・原因・「閉じる」を出したまま待つ。買えたら閉じて獲得アイテム一覧を出す。ブラウザで確かめた。実機は次のビルドで確かめる。
+- Web版でショップの購入ボタンを押すと、同じ海の画面で「Web版では購入できません」と出し、App Store のアプリ版へ案内する（`showAppOnly`）。App Store のリンクは `src/online/appLinks.js` の `APP_STORE_URL`。空の間は「公開の準備中」と出し、リンクのボタンは出さない。
 - TestFlight のアプリは常に Sandbox で動く。自分の Apple アカウントのまま買えば請求されない（Sandbox アカウントへのサインインは不要。デベロッパモードが要るので Mac なしでは使いにくい）。
 
 ## 次にやること（`docs/iphone-release.md` の「まだのこと」）
 - 次の Codemagic のビルドで確かめる：購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか
+- App Store に公開したら、アプリのページの URL を `src/online/appLinks.js` の `APP_STORE_URL` に入れる
 - プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする）
 - 審査用のデモアカウントを作り、審査メモを貼る（ユーザーの作業。手順と英語の下書きは `docs/iphone-release.md` の手順5）
 - 審査で指摘されるかもしれない点を決める（`docs/iphone-release.md` の手順5）：ログインの必須（5.1.1(v)）、館長パスが消耗型、プライバシーポリシーの不足（Issue #123）

@@ -15,7 +15,7 @@
 - 管理者ツールの「魚種」「モデル待ち」タブは、分類のタブ（魚類・ウミウシ・クラゲ…）で絞り込める。分類の定義はモデル確認ビューアーと共有（`src/expedition/speciesCategories.js`、タブの部品は `src/admin/categoryTabs.js`）。和名だけの仮登録は体形が未定なので「すべて」にだけ出る。
 - 学名の形のチェック（`src/admin/intakeNames.js` の `validSci`）は、和名のある未記載種を番号つきの形（`Costasiella sp. 5` など）で通す。番号なしの sp. は総称として通さない。
 - 管理者ツールに「SNS予約」タブ（`src/admin/adminSns.js`）。中身は SNS 領域（`docs/areas/sns.md`）。
-- ショップの購入（アプリ版）は、途中の段階を知らせ（トースト）に出し続け、終わったら消す。やめた・反映待ちもトーストで知らせる（iOS 領域の変更。`toast()` は出した要素を返すようにした）。
+- ショップの購入：アプリ版は購入・復元の間、全画面の待ち画面（`src/ui/purchaseWait.js`）を出す。Web版は購入ボタンを押せるようにし、押すと同じ画面で「Web版では購入できません」とアプリ版へ案内する（リンクは `src/online/appLinks.js`、公開まで空）。どちらも iOS 領域の変更（詳しくは `docs/areas/ios.md`）。
 - 画質の設定（メニュー → 画質。標準／省エネ、端末ごとに覚える）と、描画（WebGL）が切られたときの復帰がある（`src/core/quality.js`・`src/core/contextGuard.js`・`src/ui/renderSettings.js`）。iPhone 実機は未確認。
 - 苔の殻の重ね描き（シェルテクスチャ）は試作だけ（`tools/moss-lab/`、起動名 `moss-lab`、#147）。本体（`src/`）には入っていない。岩と同じ形を最大32枚重ね、断面は実行時に手続きで作る。画面上の厚み（ピクセル）で 0・4・8・16・32 層を切り替え、遠景は岩肌に塗った苔の色だけ。殻の材質は `userData.extend` に載せてあり、`tankClip.js` を変えずに壁でのクリップが付く（試作の「水槽の壁で切る」で確認済み）。
 

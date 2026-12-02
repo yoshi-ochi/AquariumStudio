@@ -5,7 +5,8 @@ import { BIGWOOD_SET } from '../decor/decorData.js';
 import { INTERIOR_DEFS } from '../tanks/tankData.js';
 import { icon } from './icons.js';
 import { gain } from './rewardReveal.js';
-import { openPurchaseWait } from './purchaseWait.js';
+import { openPurchaseWait, showAppOnly } from './purchaseWait.js';
+import { APP_STORE_URL } from '../online/appLinks.js';
 
 const date = (t) => new Date(t).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const kindName = { catch: '採取倍', boost: '加速', nurse: '保育管理', event: 'イベントカード' };
@@ -32,7 +33,6 @@ export class StoreView {
     const w = this.wallet;
     const mode = this.purchases.mode;
     const dev = mode === 'dev';
-    const canBuy = mode === 'store' || dev;
     const ex = (units) => `<button ${diaBtn(w, EXCHANGE.dia * units, 'st-exchange', units, { cls: '' })}>${dia(EXCHANGE.dia * units)} → ${coin(EXCHANGE.coin * units)}</button>`;
     const wallet = `<div class="st-sum"><div class="st-head"><b>ダイヤ ${dia(w.total)}</b><small>無償 ${w.free.toLocaleString('ja-JP')} ・ 有償 ${w.paid.toLocaleString('ja-JP')}</small></div>
       <small>使うときは無償ダイヤから先に減ります。ダイヤはコインに両替できます（コインはダイヤにできません）。</small>
@@ -46,7 +46,7 @@ export class StoreView {
     const work = `<h4 class="gs-sub">工事</h4>${job ? `<div class="gs-row"><div class="gs-info"><b>${job.label}</b>${jobHtml(job)}</div>${boostButton(job)}</div>` : '<p class="gs-empty">進めている工事はありません。増築・昇格・生け簀の工事は同時に1件です。</p>'}`;
     const card = (it) => `<div class="st-item" title="${it.text}"><b>${shortName(it)}</b><small>所持 ${this.items.count(it.id)}</small><button ${diaBtn(w, it.price, 'st-item', it.id)}>${dia(it.price)}</button></div>`;
     const groups = Object.keys(kindName).map((k) => `<h4 class="gs-sub">${kindName[k]}</h4><p class="st-note">${kindNote[k]}</p><div class="st-items">${ITEMS.filter((it) => it.kind === k).map(card).join('')}</div>`).join('');
-    const buy = (id, yen, ok = true) => `<button data-act="st-buy" data-id="${id}" class="primary" ${canBuy && ok && !this.busy ? '' : 'disabled'}>${this.purchases.priceLabel(id, yen)}${dev ? '（テスト）' : ''}</button>`;
+    const buy = (id, yen, ok = true) => `<button data-act="st-buy" data-id="${id}" class="primary" ${ok && !this.busy ? '' : 'disabled'}>${this.purchases.priceLabel(id, yen)}${dev ? '（テスト）' : ''}</button>`;
     const pass = `<h4 class="gs-sub">館長パス（${PASS.days}日）</h4><div class="gs-row"><div class="gs-info"><b>館長パス</b>
       <small>放置収入の上限${PASS.offlineHours}時間 ・ 調査隊+${PASS.teams}（期間中） ・ 採取倍${PASS.catchCards}枚 ・ ${PASS.dia.toLocaleString('ja-JP')}ダイヤ</small>
       <small>${w.hasPass() ? `有効：${date(w.passUntil)}まで（買い足すと${PASS.days}日延長）` : '未購入'}</small></div>${buy(PASS.id, PASS.yen)}</div>`;
@@ -64,7 +64,7 @@ export class StoreView {
       ? '<p class="gs-empty">開発中のテスト購入です（この端末にだけ記録され、お金はかかりません）。</p>'
       : mode === 'store'
         ? '<p class="gs-empty">購入した有償ダイヤ・パス・解放はアカウントに記録されます。</p>'
-        : '<p class="gs-empty">購入はiPhoneアプリ版で行えます。買った分はこの画面にも反映されます。</p>';
+        : '<p class="gs-empty">購入は App Store のアプリ版で行えます。買った分はこの画面にも反映されます。</p>';
     const restore = mode === 'store' ? '<button data-act="st-restore" class="tv-wide">購入を復元</button>' : '';
     // 並び：財布 → ダイヤ購入 → パス・解放 → 毎日のダイヤ → 工事 → ダイヤで買うアイテム
     const buyDia = `<h4 class="gs-sub" id="st-packs">ダイヤを買う</h4>${note}${packs}${restore}`;
@@ -95,6 +95,10 @@ export class StoreView {
         this.onChange?.();
       });
     } else if (act === 'st-buy') {
+      if (this.purchases.mode === 'web') { // Web版では買えない。アプリ版へ案内する
+        showAppOnly(APP_STORE_URL);
+        return true;
+      }
       if (this.busy) return true;
       this.busy = true;
       // 待つ間は画面を切り替え、途中の段階を出し続ける（止まったときに、どこで止まったかが分かるように）
