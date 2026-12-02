@@ -9,6 +9,7 @@ import { tracedParts } from './creatureTraced.js';
 import { FIN, tagFin, ensureFinAttrs } from './finTag.js';
 import { swimOf } from './swimStyles.js';
 import { recolorPart } from '../breeding/morphColor.js';
+import { dangoParts } from './creatureDango.js';
 
 /**
  * 展示生物のポリゴンアートモデル。+X が頭、原点が体の中心。三角形ごとに塗り分けて質感を統一する。
@@ -503,6 +504,9 @@ if (uMode < 0.5) {
  * 種類ごとの形（ジオメトリ）。同じ種類の個体はすべてこれを共有する（メモリと作る時間を種類数ぶんにする）。
  * 写真から模様を細かく写した種は、離れて見るとき用の粗い形（lite）も持つ。
  */
+/** なめらかな曲面で作る種（明暗を頂点ごとに焼き込み済み。写真のトレースを持たない）。female：メスの姿を持つ */
+const FINE = { dangouo: { parts: (variant) => dangoParts(variant === 'female' ? 'female' : 'male'), female: true } };
+
 const SHAPES = new Map();
 /** 形と色（variant：アルビノ・変色個体は部品の色を変えてから陰影を焼き込む） */
 function shapeOf(c, variant = null) {
@@ -510,16 +514,21 @@ function shapeOf(c, variant = null) {
   let s = SHAPES.get(key);
   if (s) return s;
   const f = FORMS[c.form];
-  const make = (a) => {
-    const { parts, mode = 0, opacity = 1 } = a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
-    if (variant) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
+  const fine = FINE[c.id];
+  // 雌雄で形や色の違う種は、メスの形をそのまま使う（アルビノなどの色替えはしない）
+  const alt = variant ? ANATOMY[`${c.id}__${variant}`] : null;
+  const own = alt || (variant === 'female' && fine?.female);
+  const make = (a, custom = null) => {
+    const { parts, mode = 0, opacity = 1 } = custom ? { parts: custom } : a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
+    if (variant && !own) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
     const merge = (list) => {
       const geo = mergeGeometries(list.map((g) => {
         g.deleteAttribute('uv');
         g.deleteAttribute('normal');
         return ensureFinAttrs(g);
       }), false);
-      bakeFacets(geo, Boolean(a?.cells) || list.some((g) => g.userData.photo)); // photo：写真から決めた色の部品（輪切り式のウミウシ）は色相を動かさない
+      // baked：明暗を頂点ごとに焼き込み済みの部品（なめらかな曲面で作る種）は、面ごとの塗り分けをしない
+      if (!list.every((g) => g.userData.baked)) bakeFacets(geo, Boolean(a?.cells) || list.some((g) => g.userData.photo)); // photo：写真から決めた色の部品（輪切り式のウミウシ）は色相を動かさない
       geo.userData.shared = true;
       return geo;
     };
@@ -532,13 +541,16 @@ function shapeOf(c, variant = null) {
     parts.forEach((g) => g.dispose());
     return { geo, clearGeo, clearAlpha, glowGeo, mode, opacity };
   };
-  s = make(ANATOMY[c.id]);
+  s = fine ? make(null, fine.parts(variant)) : make(alt ?? ANATOMY[c.id]);
   const lite = ANATOMY[`${c.id}__lite`];
   if (lite) s.lite = make(lite);
   s.wave = f?.wave ?? 1;
   SHAPES.set(key, s);
   return s;
 }
+
+/** その種に、見た目の違う型（'female' など）があるか */
+export const hasLook = (id, look) => !!ANATOMY[`${id}__${look}`] || !!FINE[id]?.[look];
 
 /** 詳しい形に切り替える距離（体長の何倍まで近づいたら） */
 const DETAIL_RANGE = 14;
