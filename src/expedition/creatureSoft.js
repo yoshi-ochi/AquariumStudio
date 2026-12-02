@@ -18,6 +18,9 @@ import { crustaceanKind } from './creatureSoftCrustacean.js';
 import { penguinKind } from './creatureSoftPenguin.js';
 import { otterKind } from './creatureSoftOtter.js';
 import { waderKind } from './creatureSoftWader.js';
+import { herpKind } from './creatureSoftHerp.js';
+import { crocKind } from './creatureSoftCroc.js';
+import { tortoiseKind } from './creatureSoftTortoise.js';
 
 /** 魚以外の体形（カニ・エビ・タコ・ヒラメ・タツノオトシゴ・チンアナゴ）。全長1に正規化 */
 function crab(c, { solid }) {
@@ -217,7 +220,7 @@ const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, 
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない） */
 export function extraSoftParts(c, helpers) {
-  const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers); // ペンギン・ラッコ・ハシビロコウ・フラミンゴ（体形が whale や bird でも、kind で作る）
+  const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
   if (animal) return { parts: animal, mode: 3 };
   const build = BUILDERS[c.form];
   return build ? { parts: build(c, helpers), mode: 3 } : null;

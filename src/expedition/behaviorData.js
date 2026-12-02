@@ -214,6 +214,13 @@ const ID_BEH = {
   humboldt: B('walk', 0.25, { ground: 0 }),
   shoebill: B('walk', 0.03, { ground: 0, rest: [60, 240] }), // 何時間も動かずに立つ
   flamingo: B('walk', 0.1, { ground: 0 }),
+  akahara: B('walk', 0.12, { ground: 0 }), // 水底を歩く
+  saltwatercroc: B('walk', 0.04, { ground: 0, rest: [40, 160] }), // 伏せてじっとして、ときどき歩く
+  kezume: B('walk', 0.03, { ground: 0, rest: [30, 120] }), // 陸をゆっくり歩く
+  axolotl: B('walk', 0.06, { ground: 0, rest: [20, 90] }), // 底でじっとして、ときどき歩く
+  axolotl_albino: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
+  axolotl_gold: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
+  axolotl_black: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
   ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
   sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1], ground: 0.17 }), // サカサクラゲ
 };

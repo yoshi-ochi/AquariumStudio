@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { rod, mix, lump, spine, body, basis, blade, wound } from './creatureKit.js';
-import { skin, skinLoft } from './creatureSkin.js';
+import { skin, skinLoft, coreSections } from './creatureSkin.js';
 
 /**
  * ラッコ（c.kind = 'otter'）。全長（鼻先〜尾の先）を1、+X が頭、y=0 が水面。仰向けで浮く（+Y が腹）。
@@ -28,13 +28,7 @@ const CORE = [
   [0.342, 0.134, 0.058, 0.054, 0.072, 0.5, 0.84], [0.335, 0.154, 0.046, 0.05, 0.058, 0.5, 0.8], // 目〜吻（ごく短く太い）
   [0.33, 0.168, 0.034, 0.044, 0.046, 0.5, 0.8], [0.328, 0.176, 0.016, 0.024, 0.026, 0.5, 0.9], [0.3275, 0.179, 0.003, 0.004, 0.005], // 吻の前の面（丸く閉じる）〜鼻先
 ];
-/** 芯の線に直角な断面へ直す。背は進む向きの右（頭へ進むとき下＝水の側） */
-const SECTIONS = CORE.map(([x, y, rb, rf, ...rest], k) => {
-  const a = CORE[Math.max(0, k - 1)];
-  const b = CORE[Math.min(CORE.length - 1, k + 1)];
-  const d = new THREE.Vector2(b[0] - a[0], b[1] - a[1]).normalize();
-  return [x + d.y * rb, y - d.x * rb, x - d.y * rf, y + d.x * rf, ...rest];
-});
+const SECTIONS = coreSections(CORE, true); // 仰向けなので、背は進む向きの右（下＝水の側）
 
 function otter(c, { solid }) {
   const { body: brown, belly: pale } = c.colors;
