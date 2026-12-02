@@ -1,4 +1,6 @@
 // 建築にかかる時間（秒）。データと計算だけ
+import { SLUG_HOURS } from '../building/slugHall.js';
+
 const H = 3600;
 
 /** 水族館の昇格：Lv2 6時間／Lv3 24時間／Lv4 48時間／Lv5 3日／Lv6 5日 */
@@ -18,6 +20,7 @@ export const PEN_CELL_SECONDS = 300;
 export function zoneSeconds(z) {
   if (!z || z.auto) return 0;
   const n = Number(/\d+$/.exec(z.id)?.[0] ?? 1);
+  if (z.slug) return (SLUG_HOURS[n - 1] ?? 0) * H; // ウミウシ館：1F は課金で即時、2F 2時間〜5F 24時間
   if (z.wing) return Math.round(24 * 10 ** ((n - 1) / 9)) * H;
   if (z.annex) return Math.round(10 * 12 ** ((n - 1) / 7)) * H / 10;
   if (!(z.cost > 0)) return 0;

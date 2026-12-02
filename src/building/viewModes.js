@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BASEMENT, floorLabel, floorLevel, floorOrder, isWing, wingCount, CELL_SIZE } from './blueprint.js';
+import { BASEMENT, floorLabel, floorLevel, floorOrder, isExtraFloor as isWing, wingCount, slugCount, CELL_SIZE } from './blueprint.js';
 import { buildFloorModel } from './floorModel.js';
 import { Exterior, wingCenter } from './exterior.js';
 
@@ -94,7 +94,7 @@ export class ViewModes {
     this.manager.group.visible = floor;
     this.labels.group.visible = floor;
     const wings = wingCount(this.getUnlocked());
-    this.exterior.show(mode === 'exterior', wings);
+    this.exterior.show(mode === 'exterior', wings, slugCount(this.getUnlocked()));
     this.stack.visible = mode === 'stack';
     // 引きの表示では霞ませない
     const scene = this.sceneMgr.scene;

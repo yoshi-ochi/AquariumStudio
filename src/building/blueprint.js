@@ -4,6 +4,9 @@
  * エリアの id と解放条件は全間取りで共通、形と順路だけが間取りごとに変わる。
  * 大きさ：大水槽ホールは 48×38マス（43×34m）で、30×40×10m の大水槽が入る。その他の展示室は 22×22マス（約20m四方）。
  */
+import { slugZones, slugRect, SLUG_FLOORS, SLUG_BASE, isSlugFloor } from './slugHall.js';
+export { isSlugFloor, SLUG_FLOORS } from './slugHall.js';
+
 export const CELL_SIZE = 0.9;
 /**
  * 建物の左に屋外の敷地（44マス）：海獣広場（幅20m）・屋外バックヤード、その左に売店・食堂。生け簀は本館の右の海。
@@ -46,15 +49,19 @@ export const WING_FLOORS = Array.from({ length: WING_MAX }, (_, i) => wingFloor(
 /** 別館だけの階（3F 以上） */
 export const isWing = (floor) => floor >= WING_BASE + FLOOR_COUNT && floor < WING_BASE + WING_MAX;
 /** 地上からの階（1F = 0。地下は -1） */
-export const floorLevel = (floor) => (floor === BASEMENT ? -1 : floor >= WING_BASE ? floor - WING_BASE : floor);
+export const floorLevel = (floor) => (floor === BASEMENT ? -1 : floor >= SLUG_BASE ? floor - SLUG_BASE : floor >= WING_BASE ? floor - WING_BASE : floor);
+/** 本館の 1F〜B1 以外の、別の棟だけの階（別館・ウミウシ館の 3F 以上） */
+export const isExtraFloor = (floor) => isWing(floor) || isSlugFloor(floor);
 /** 別館の展示室（34マス × 0.9m ≒ 30m 四方）の周りを囲むバックヤードの幅 */
 export const WING_YARD = 2;
 const WING_HALL = 34;
-export const floorLabel = (floor) => (floor === BASEMENT ? 'B1' : isWing(floor) ? `別館${floorLevel(floor) + 1}F` : `${floor + 1}F`);
+export const floorLabel = (floor) => (floor === BASEMENT ? 'B1' : isWing(floor) ? `別館${floorLevel(floor) + 1}F` : isSlugFloor(floor) ? `ウミウシ館${floorLevel(floor) + 1}F` : `${floor + 1}F`);
 /** 建設済みの別館の階数 */
 export const wingCount = (unlocked) => WING_FLOORS.filter((_, i) => unlocked.has(`wing${i + 1}`)).length;
 /** 階の並び（下から）。別館だけの階は解放済みの階だけ */
-export const floorOrder = (unlocked) => [BASEMENT, 0, 1, ...WING_FLOORS.filter((f) => isWing(f) && unlocked.has(`wing${floorLevel(f) + 1}`))];
+export const floorOrder = (unlocked) => [BASEMENT, 0, 1, ...WING_FLOORS.filter((f) => isWing(f) && unlocked.has(`wing${floorLevel(f) + 1}`)), ...SLUG_FLOORS.filter((f) => isSlugFloor(f) && unlocked.has(`slug${floorLevel(f) + 1}`))];
+/** 建設済みのウミウシ館の階数 */
+export const slugCount = (unlocked) => SLUG_FLOORS.filter((_, i) => unlocked.has(`slug${i + 1}`)).length;
 /** 展示室の壁の裏に設ける管理通路の幅（2マス = 1.8m） */
 export const SERVICE_WIDTH = 2;
 export const EXHIBIT_ZONES = ['coast', 'subtropical', 'deep', 'archive'];
@@ -113,6 +120,7 @@ const ZONE_META = [
   { id: 'b1d', name: '地下南ブロック', floor: BASEMENT, type: YARD, stage: 4, cost: 8000000, requires: 'b1c', color: '#9aa4ad', text: '大規模な保持設備を置ける最大の区画' },
   ...ANNEX_META(),
   ...WING_META(),
+  ...slugZones(HALL),
   { id: 'pool', name: 'イルカプール', floor: 0, type: OUTDOOR, stage: 3, cost: 8000000, color: '#54c0d8', text: '2階建ての観客席を備えたショープール' },
   // 別館を建てると一緒にできる（auto：そのエリアの解放に連動）
   { id: 'poolyard', name: 'プールバックヤード', floor: 0, type: YARD, stage: 3, cost: 600000, requires: 'pool', color: '#c9ccd0', text: 'イルカプールのステージ裏の、屋根のない職員エリア' },
@@ -275,10 +283,13 @@ for (const l of LAYOUTS) {
   const L = Math.min(...Object.entries(l.rects).filter(([id]) => id !== 'pool').flatMap(([, rs]) => rs.map((r) => r[0])));
   Object.assign(l.rects, {
     marine: [[L - 22, 2 + N, L - 1, 85 + N]],
-    yard0: [[L - 22, 2 + N, L - 1, 3 + N], [L - 22, 4 + N, L - 21, 38 + N], [L - 22, 43 + N, L - 21, 60 + N], [L - 22, 65 + N, L - 21, 83 + N], [L - 22, 84 + N, L - 1, 85 + N]],
+    yard0: [[L - 22, 2 + N, L - 1, 3 + N], [L - 22, 4 + N, L - 21, 14 + N], [L - 22, 19 + N, L - 21, 38 + N], [L - 22, 43 + N, L - 21, 60 + N], [L - 22, 65 + N, L - 21, 83 + N], [L - 22, 84 + N, L - 1, 85 + N]],
     store: [[L - 44, 30 + N, L - 23, 51 + N]], diner: [[L - 44, 52 + N, L - 23, 73 + N]],
   });
-  l.links = [...l.links, ['marine', l.leftLink], ['marine', 'store'], ['marine', 'diner']];
+  // ウミウシ館は売店の北隣（全階同じ区画。海獣広場への出入口は屋外バックヤードの切れ目）
+  l.slugRect = slugRect(L, N);
+  SLUG_FLOORS.forEach((_, i) => (l.rects[`slug${i + 1}`] = [l.slugRect]));
+  l.links = [...l.links, ['marine', l.leftLink], ['marine', 'store'], ['marine', 'diner'], ['marine', 'slug1']];
   l.serviceLinks = (l.serviceLinks ?? []).map(shift);
   poolSite(l);
   Object.assign(l.rects, { b1a: [[72, 25 + N, 107, 46 + N]], b1b: [[50, 25 + N, 71, 46 + N]], b1c: [[108, 25 + N, 129, 46 + N]], b1d: [[50, 47 + N, 129, 58 + N]] });
@@ -293,7 +304,7 @@ function sceneryRect(id, [x0, z0, x1, z1]) {
 }
 
 export const DEFAULT_LAYOUT = LAYOUTS[0].id;
-export const START_ZONES = ZONE_META.filter((z) => z.cost === 0 && !z.auto).map((z) => z.id);
+export const START_ZONES = ZONE_META.filter((z) => z.cost === 0 && !z.auto && !z.paid).map((z) => z.id);
 export const inRect = ([x0, z0, x1, z1], i, j) => i >= x0 && i <= x1 && j >= z0 && j <= z1;
 const rectCenter = ([x0, z0, x1, z1]) => ({ x: ((x0 + x1 + 1) / 2 - GRID_X / 2) * CELL_SIZE, z: ((z0 + z1 + 1) / 2 - GRID_Z0) * CELL_SIZE });
 
@@ -304,6 +315,8 @@ export let ATRIUM_VOID = null;
 export let ATRIUM_TANK_POS = null;
 /** 別館の区画（周りのバックヤードを含む。マス番号）と、その中心（ワールド座標） */
 export let WING_RECT = null;
+/** ウミウシ館の区画（マス番号） */
+export let SLUG_RECT = null;
 export const WING_GRID_CENTER = { x: 0, z: 0 };
 /** 自由に編集した壁。{ 階: { add: [境目キー], remove: [境目キー] } } */
 export let WALL_EDITS = {};
@@ -330,6 +343,7 @@ export function setLayout(id) {
   ATRIUM_VOID = { floor: 1, rect: LAYOUT.voidRect, zone: 'atrium' };
   ATRIUM_TANK_POS = rectCenter(LAYOUT.voidRect);
   WING_RECT = LAYOUT.wingRect;
+  SLUG_RECT = LAYOUT.slugRect;
   Object.assign(WING_GRID_CENTER, rectCenter(WING_RECT));
 }
 setLayout(DEFAULT_LAYOUT);

@@ -15,6 +15,7 @@
 - TestFlight のアプリは常に Sandbox で動く。自分の Apple アカウントのまま買えば請求されない（Sandbox アカウントへのサインインは不要。デベロッパモードが要るので Mac なしでは使いにくい）。
 
 ## 次にやること（`docs/iphone-release.md` の「まだのこと」）
+- ウミウシ館（¥480、非消耗型 `aquastu.unlock.slugstage`。Issue #159）：App Store Connect と RevenueCat の Products に登録し、本番の SQL Editor で `supabase/iap.sql` を実行し直す（ユーザーの作業）。TestFlight で購入と「購入を復元」を確かめる。
 - 次の Codemagic のビルドで確かめる：購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか
 - App Store に公開したら、アプリのページの URL を `src/online/appLinks.js` の `APP_STORE_URL` に入れる
 - プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする）

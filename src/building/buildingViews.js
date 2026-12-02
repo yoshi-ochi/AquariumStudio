@@ -1,4 +1,4 @@
-import { PLAN_FLOORS, WING_FLOORS, isWing, ZONES, ZONE_TYPE, MAX_ZONE_NAME, defaultZoneName, floorLabel, getZone } from './blueprint.js';
+import { PLAN_FLOORS, WING_FLOORS, SLUG_FLOORS, isExtraFloor, ZONES, ZONE_TYPE, MAX_ZONE_NAME, defaultZoneName, floorLabel, getZone } from './blueprint.js';
 import { jobHtml, boostButton, timeNote } from './builder.js';
 import { zoneSeconds } from '../management/buildTimes.js';
 
@@ -30,7 +30,7 @@ export class ZoneView {
     const unlocked = this.getUnlocked();
     const level = this.economy.stage.level;
     // 地下展示室・別館は、解放済みのものだけ並べる（解放はレイアウト編集の「増築」タブから）
-    const wings = WING_FLOORS.filter((f) => isWing(f) && ZONES.some((z) => z.floor === f && unlocked.has(z.id)));
+    const wings = [...WING_FLOORS, ...SLUG_FLOORS].filter((f) => isExtraFloor(f) && ZONES.some((z) => z.floor === f && unlocked.has(z.id)));
     const rows = [...PLAN_FLOORS, ...wings].map((floor) => {
       const items = ZONES.filter((z) => z.floor === floor && (!z.annex || unlocked.has(z.id))).map((z) => {
         const outdoor = z.type === ZONE_TYPE.OUTDOOR;

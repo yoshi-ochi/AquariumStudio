@@ -3,6 +3,7 @@ import { jobHtml, boostButton } from '../building/builder.js';
 import { coin, dia, diaBtn } from './currency.js';
 import { BIGWOOD_SET } from '../decor/decorData.js';
 import { INTERIOR_DEFS } from '../tanks/tankData.js';
+import { SLUG_STAGE } from '../building/slugHall.js';
 import { icon } from './icons.js';
 import { gain } from './rewardReveal.js';
 import { openPurchaseWait, showAppOnly } from './purchaseWait.js';
@@ -54,6 +55,8 @@ export class StoreView {
     const woodOwned = INTERIOR_DEFS.filter((d) => d.unlock === 'dia');
     const woodLeft = woodOwned.filter((d) => !this.purchases.decor?.ownsDef(d)).length;
     const wood = `<div class="gs-row"><div class="gs-info"><b>大型流木セット</b><small>大型流木5形（枝分かれ・根張り・アーチ・倒木・ねじれ）をまとめて解放。1形ずつならカタログから${BIGWOOD_SET.dia ?? 300}ダイヤ ・ 未解放 ${woodLeft}/${woodOwned.length}</small></div>${buy(BIGWOOD_SET.id, BIGWOOD_SET.yen, woodLeft > 0)}</div>`;
+    const owned = this.purchases.slugStage;
+    const slug = `<div class="gs-row"><div class="gs-info"><b>ウミウシ館</b><small>ウミウシだけを展示する専用の棟（2Fから上はコインで建て増し）と、ウミウシだけを捕る調査隊の「ウミウシモード」を解放。ウミウシは通常の調査隊では捕れません</small><small>${owned ? '解放済み' : '未購入'}</small></div>${buy(SLUG_STAGE.id, SLUG_STAGE.yen, !owned)}</div>`;
     // 一番小さいパックの単価を基準にした「お得」の割合
     const base = PACKS[0].dia / PACKS[0].yen;
     const packs = PACKS.map((p) => {
@@ -68,7 +71,7 @@ export class StoreView {
     const restore = mode === 'store' ? '<button data-act="st-restore" class="tv-wide">購入を復元</button>' : '';
     // 並び：財布 → ダイヤ購入 → パス・解放 → 毎日のダイヤ → 工事 → ダイヤで買うアイテム
     const buyDia = `<h4 class="gs-sub" id="st-packs">ダイヤを買う</h4>${note}${packs}${restore}`;
-    return `${wallet}${buyDia}${pass}${teams}${wood}${daily}${work}${groups}`;
+    return `${wallet}${buyDia}${pass}${teams}${wood}${slug}${daily}${work}${groups}`;
   }
 
   act(act, id) {

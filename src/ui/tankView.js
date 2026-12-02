@@ -6,6 +6,7 @@ import { tankCapacity, usedCapacity, syncLife } from '../expedition/tankLife.js'
 import { WATER, ensureCare, feedCost, hasLife, isHungry, predatorConflict, tankHealth, waterMismatch, nextFeedIn, crowdFactor, FEED_INTERVAL } from '../expedition/husbandry.js';
 import { tankLabel, defaultTankLabel, cleanTankName } from '../tanks/tankLabel.js';
 import { isDry } from '../tanks/waterLevel.js';
+import { slugHallBlock } from '../expedition/slugMode.js';
 import { coin as yen } from './currency.js';
 import { tankVariants, addTankVariants, takeTankVariants, takeOneVariant } from '../breeding/variants.js';
 import { VARIANT_NAME } from '../breeding/morphColor.js';
@@ -107,7 +108,8 @@ export class TankView {
     const free = tankCapacity(this.manager.defOf(t)) - usedCapacity(t);
     // この水槽で展示中の種は、在庫が無くても並べて「展示 n」を出す（展示中の種を先に）
     const shown = t.userData.creatures ?? {};
-    const owned = CREATURES.filter((c) => this.expeditions.count(c.id) > 0 || shown[c.id] > 0).sort((a, b) => (shown[b.id] > 0) - (shown[a.id] > 0));
+    // ウミウシ館の水槽にはウミウシだけ（slugMode.js）
+    const owned = CREATURES.filter((c) => (this.expeditions.count(c.id) > 0 || shown[c.id] > 0) && !slugHallBlock(t, c.id)).sort((a, b) => (shown[b.id] > 0) - (shown[a.id] > 0));
     if (this.sel && !owned.some((c) => c.id === this.sel)) this.sel = null;
     let panel = '';
     if (this.sel && !this.expeditions.count(this.sel)) {
@@ -172,6 +174,7 @@ export class TankView {
     const c = getCreature(id);
     const n = Math.min(Number(want) || 1, this.expeditions.count(id));
     if (isDry(t)) return this.toast('水を抜いた水槽には生き物を入れられません。水位を上げてください', { error: true });
+    if (slugHallBlock(t, id)) return this.toast(slugHallBlock(t, id), { error: true });
     if (!c || n <= 0 || !this.expeditions.take(id, n)) return;
     const list = (t.userData.creatures ??= {});
     list[id] = (list[id] ?? 0) + n;

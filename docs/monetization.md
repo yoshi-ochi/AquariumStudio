@@ -52,7 +52,7 @@ iPhone 版リリースに向けた課金要素の全体設計。段階1〜7は�
 - Capacitor 8（`capacitor.config.json`・`ios/`）。`npm run app:build` で dist-app を作って iOS へコピー、`npm run app:ios` で Xcode を開く
 - 購入は RevenueCat（`src/online/purchases.js` の store モード）。商品IDは `STORE_IDS`（`src/management/walletData.js`）
 - 付与はサーバー：RevenueCat の Webhook → Edge Function `revenuecat` → `iap_apply`（`supabase/iap.sql`）。同じ知らせは二重に付与しない。返金は差し引く
-- 館長パスの採取倍カード・大型流木セットは、権利としてサーバーに置き、ゲームが読み込むときに受け取る
+- 館長パスの採取倍カード・大型流木セット・ウミウシ館は、権利としてサーバーに置き、ゲームが読み込むときに受け取る
 - アプリではメールのログインだけ（Google ログインは出さない）。メールのリンクは公開版へ戻る
 - 手作業の設定（App Store Connect・RevenueCat・Supabase の関数）は `docs/iphone-release.md`
 
@@ -110,6 +110,7 @@ iPhone 版リリースに向けた課金要素の全体設計。段階1〜7は�
   | ¥10,000 | 22,000 |
 - **館長パス ¥720／30日**：放置収入の上限24時間、調査隊+1（30日間）、採取倍カード10枚（無期限）、5,000💎
 - **調査隊の永久解放 ¥480**：2隊まで（今ある、コインで増やす調査隊とは別枠）
+- **ウミウシ館 ¥480**（非消耗型 `aquastu.unlock.slugstage`、権利 `slugStage`）：ウミウシ専用の棟（1F。2F〜5F はコインで建て増し）と、調査隊のウミウシモードを解放。ウミウシは通常の調査隊では捕れない（`docs/spec.md` の「ウミウシ館」）
 
 ### A-6 卵ガチャ（第2段階）
 - 区分は**魚類（古代魚を含む）・両生類・爬虫類・鳥類**の4つ。同時に並ぶのは2台。

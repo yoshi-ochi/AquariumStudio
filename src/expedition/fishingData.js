@@ -257,6 +257,6 @@ export const SPECIES_METHODS = {
 };
 
 /** その採取地で使える漁法と、それぞれで捕れる生き物 */
-export function methodsAt(dest) {
-  return METHODS.map((base) => ({ method: getMethod(base.id, waterOf(dest)), catches: dest.pool.filter((id) => SPECIES_METHODS[id]?.includes(base.id)) })).filter((x) => x.catches.length);
+export function methodsAt(dest, pool = dest.pool) {
+  return METHODS.map((base) => ({ method: getMethod(base.id, waterOf(dest)), catches: pool.filter((id) => SPECIES_METHODS[id]?.includes(base.id)) })).filter((x) => x.catches.length);
 }

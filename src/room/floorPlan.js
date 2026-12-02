@@ -1,4 +1,4 @@
-import { ATRIUM_VOID, BASEMENT, isWing, CELL_SIZE, EXHIBIT_ZONES, GRID_X, GRID_Z, GRID_Z0, LAYOUT, SERVICE_WIDTH, WALL_EDITS, WING_YARD, ZONES, ZONE_TYPE, zoneHas } from '../building/blueprint.js';
+import { ATRIUM_VOID, BASEMENT, isWing, isExtraFloor, CELL_SIZE, EXHIBIT_ZONES, GRID_X, GRID_Z, GRID_Z0, LAYOUT, SERVICE_WIDTH, WALL_EDITS, WING_YARD, ZONES, ZONE_TYPE, zoneHas } from '../building/blueprint.js';
 
 /**
  * 建物の1フロア分のマス目。形は間取り（blueprint.js）で決まり、解放済みのエリアだけ使える。
@@ -28,7 +28,7 @@ export class FloorPlan {
     ZONES.forEach((zone, n) => {
       if (zone.floor !== floor || (zone.type === ZONE_TYPE.OUTDOOR && !zone.open)) return;
       const open = unlocked.has(zone.id);
-      if (zone.wing && !open) return; // 未建設の別館の階は出さない
+      if ((zone.wing || zone.slug) && !open) return; // 未建設の別館・ウミウシ館の階は出さない
       const type = zone.open ? (open ? CELL.OUT : CELL.LOCKED_OUT) : !open ? CELL.LOCKED : zone.type === ZONE_TYPE.YARD ? CELL.YARD : CELL.FLOOR;
       for (const rect of zone.rects) this._fill(rect, type);
       for (let j = 0; j < this.GZ; j++) for (let i = 0; i < this.GX; i++) if (zoneHas(zone, i, j)) this.zoneIds[this.idx(i, j)] = n;
@@ -37,7 +37,7 @@ export class FloorPlan {
     });
     if (floor === ATRIUM_VOID.floor) this._fill(ATRIUM_VOID.rect, unlocked.has(ATRIUM_VOID.zone) ? CELL.VOID : CELL.LOCKED);
     this.doors = this._findDoors();
-    if (floor !== BASEMENT && !isWing(floor)) this._carveService(unlocked);
+    if (floor !== BASEMENT && !isExtraFloor(floor)) this._carveService(unlocked);
     this._carveWingYard(unlocked);
     this._wrapYard(floor);
   }

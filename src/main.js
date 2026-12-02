@@ -58,7 +58,7 @@ import { AllianceApi } from './online/allianceApi.js';
 import { AllianceView } from './ui/allianceView.js';
 import { MapPage } from './ui/mapPage.js';
 import { LifeSystems } from './game/lifeSystems.js';
-import { BUILDING_VERSION, STORY_H, FLOOR_COUNT, START_ZONES, ATRIUM_TANK_POS, BASEMENT, isWing, floorLevel, wingCount, floorOrder, DEFAULT_LAYOUT, LAYOUT, WALL_EDITS, zonesUpToLevel, getZone, setLayout, setWallEdits, setZoneNames, zoneAt, zoneCenter, ZONES, floorLabel, GRID_X, GRID_Z0, CELL_SIZE } from './building/blueprint.js';
+import { BUILDING_VERSION, STORY_H, FLOOR_COUNT, START_ZONES, ATRIUM_TANK_POS, BASEMENT, isWing, isExtraFloor, isSlugFloor, SLUG_RECT, floorLevel, wingCount, slugCount, floorOrder, DEFAULT_LAYOUT, LAYOUT, WALL_EDITS, zonesUpToLevel, getZone, setLayout, setWallEdits, setZoneNames, zoneAt, zoneCenter, ZONES, floorLabel, GRID_X, GRID_Z0, CELL_SIZE } from './building/blueprint.js';
 import { ViewModes } from './building/viewModes.js';
 import { buildLowerShell, buildWingShell } from './building/exterior.js';
 import { OutdoorScenery } from './building/outdoorScenery.js';
@@ -77,6 +77,7 @@ import { ZoneView } from './building/buildingViews.js';
 import { migrateToLayout, relocateInvalid, migrateLayoutV4, migrateGridV5, migrateGridV6, migrateWingV6, freeFloorSpot, zonesForLegacyStage } from './building/migrate.js';
 import { FishingScene } from './expedition/fishingScene.js';
 import { zoneOf } from './expedition/husbandry.js';
+import { isSlugId } from './expedition/slugMode.js';
 import { isHungry } from './expedition/husbandry.js';
 import { allianceBonus, allianceLevel } from './expedition/creatureData.js';
 import { CREATURES, DESTINATIONS, DEFAULT_HOME, relocateCost } from './expedition/creatureData.js';
@@ -202,6 +203,7 @@ async function boot() {
   // ---- 部屋 -----------------------------------------------------------------
   let wallsDirty = false;
   let unlocked = new Set(START_ZONES); // 解放済みのエリア
+  let slugOwned = false; // ウミウシ館の権利（purchases.js。セーブを読み直してもウミウシ館1Fを戻す）
   const zoneLabels = new ZoneLabels(sceneMgr.scene);
   const pool = new DolphinPool(sceneMgr.scene);
   const scenery = new OutdoorScenery(sceneMgr.scene);
@@ -214,7 +216,8 @@ async function boot() {
   manager.themeBonus = (tank) => {
     const theme = zoneAt(tank.userData.floor, tank.position.x, tank.position.z)?.theme;
     const ids = Object.keys(tank.userData.creatures ?? {});
-    return theme && ids.length && ids.every((id) => zoneOf(id) === theme) ? THEME_BONUS : 1;
+    // ウミウシ館（theme 'slug'）はウミウシだけの水槽
+    return theme && ids.length && ids.every((id) => (theme === 'slug' ? isSlugId(id) : zoneOf(id) === theme)) ? THEME_BONUS : 1;
   };
   /** 大水槽ホールを解放したら、最初の1回だけ吹き抜けの大水槽を据え付ける（撤去・移動は自由） */
   function ensureAtriumTank() {
@@ -242,7 +245,9 @@ async function boot() {
   }
   /** 階段で行ける上下の階（なければ null） */
   function stairsTo(floor, dir) {
-    const list = floorOrder(unlocked).filter((f) => f === floor || ZONES.some((z) => z.floor === f && unlocked.has(z.id))).sort((a, b) => floorLevel(a) - floorLevel(b));
+    // ウミウシ館だけの階（3F 以上）は、ウミウシ館の中だけでつながる（本館・別館の階段からは行かない）
+    const slugOnly = isSlugFloor(floor);
+    const list = floorOrder(unlocked).filter((f) => (f === floor || ZONES.some((z) => z.floor === f && unlocked.has(z.id))) && (slugOnly ? !isWing(f) : !isSlugFloor(f))).sort((a, b) => floorLevel(a) - floorLevel(b));
     const k = list.indexOf(floor) + (dir === 'up' ? 1 : -1);
     return list.indexOf(floor) < 0 || k < 0 || k >= list.length ? null : list[k];
   }
@@ -339,13 +344,14 @@ async function boot() {
     lowerShell.scale.y = Math.max(1, Math.min(level, FLOOR_COUNT));
     // 別館は今の階より下の階だけ外観を出す（今の階は館内として表示している）
     const wings = Math.max(0, Math.min(level, wingCount(unlocked)));
-    if (wingShell?.userData.floors !== wings) {
+    const slugs = Math.max(0, Math.min(level, slugCount(unlocked))); // ウミウシ館も同じ
+    if (wingShell?.userData.floors !== `${wings}:${slugs}`) {
       if (wingShell) sceneMgr.scene.remove(wingShell);
-      wingShell = buildWingShell(wings);
-      wingShell.userData.floors = wings;
+      wingShell = buildWingShell(wings, slugs);
+      wingShell.userData.floors = `${wings}:${slugs}`;
       sceneMgr.scene.add(wingShell);
     }
-    wingShell.visible = floorView && wings > 0;
+    wingShell.visible = floorView && wings + slugs > 0;
     wingShell.position.y = -drop;
   }
   applyRoom(true);
@@ -497,6 +503,7 @@ async function boot() {
   const expandPanel = new ExpandPanel({
     el: $('expand-panel'), economy, getUnlocked: () => unlocked, seaPen, builder,
     onSeaPen: () => gameSheet.openPanel('seapen'),
+    onStore: () => gameSheet.openPanel('store'),
   });
 
   const catalog = new Catalog({
@@ -937,6 +944,7 @@ async function boot() {
     roomSettings.zoneLook = {};
     roomSettings.atriumGiven = false;
     unlocked = new Set(START_ZONES);
+    if (slugOwned) unlocked.add('slug1');
     manager.clear();
     resetLights();
     economy.setFloor(0);
@@ -1010,6 +1018,7 @@ async function boot() {
     unlocked = new Set([...START_ZONES, ...(data.room?.building ? data.room.unlocked ?? [] : zonesForLegacyStage(economy.stage.level))]);
     // 以前にレベルアップ済みのセーブにも、レベルに応じたエリアを反映する
     zonesUpToLevel(economy.stage.level).forEach((id) => unlocked.add(id));
+    if (slugOwned && !visiting) unlocked.add('slug1');
     if (!data.room?.layout) {
       // 間取りを選ぶ前のセーブを、選んだ間取りへ移す
       migrateToLayout({ manager, unlocked, wasBuilding: !!data.room?.building, inventory, expeditions, economy });
@@ -1032,7 +1041,7 @@ async function boot() {
       if (life.repairDiscoveries(shown)) saveAfterLoad = true;
     }
     // 別館の階が未建設なら本館へ戻す
-    if (isWing(economy.floor) && !floorOrder(unlocked).includes(economy.floor)) {
+    if (isExtraFloor(economy.floor) && !floorOrder(unlocked).includes(economy.floor)) {
       economy.setFloor(0);
       manager.setFloor(0);
     }
@@ -1164,6 +1173,12 @@ async function boot() {
   // ---- 上部バー・下部メニュー・アイテム ---------------------------------------
   // プレイヤーアイコン：これまでの「その他」のメニュー（拡張・館内エリア・フレンド・保存など）を開く
   const hud = new Hud({ el: $('hud'), economy, online, wallet, onAccount: () => !visiting && shell.toggleMenu(), onStore: () => !visiting && gameSheet.openPanel('store') });
+  /** ウミウシ館の区画（ワールド座標。カメラを合わせる） */
+  function slugBounds() {
+    const [i0, j0, i1, j1] = SLUG_RECT;
+    const x0 = (i0 - GRID_X / 2) * CELL_SIZE, z0 = (j0 - GRID_Z0) * CELL_SIZE, x1 = (i1 + 1 - GRID_X / 2) * CELL_SIZE, z1 = (j1 + 1 - GRID_Z0) * CELL_SIZE;
+    return { x0, z0, x1, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0 };
+  }
   /** エリアを解放して建物を作り直す */
   function unlockZone(id) {
     unlocked.add(id);
@@ -1171,12 +1186,12 @@ async function boot() {
     views.syncRail();
     shell.update();
     const z = getZone(id);
-    toast(z.wing ? `${z.name} を建設しました` : `${z.name} を解放しました`);
-    // 別館は建てたらその階へ移動して見せる
-    if (z.wing) {
+    toast(z.wing || z.slug ? `${z.name} を建設しました` : `${z.name} を解放しました`);
+    // 別館・ウミウシ館は建てたらその階へ移動して見せる（ウミウシ館はその棟を映す）
+    if (z.wing || z.slug) {
       gameSheet.close();
       views.goFloor(z.floor);
-      cameraCtl.frameBounds(room.plan.bounds(CELL.FLOOR));
+      cameraCtl.frameBounds(z.slug ? slugBounds() : room.plan.bounds(CELL.FLOOR));
     }
   }
   const life = new LifeSystems({
@@ -1191,6 +1206,11 @@ async function boot() {
   let dailyReady = false; // セーブを反映してスプラッシュを閉じてから（ログインボーナスなどを渡す）
   daily.isActive = () => !visiting && dailyReady;
   const purchases = new Purchases({ wallet, items, online, decor });
+  // ウミウシ館の権利があれば1Fを建てる（セーブに無いときだけ。他人の水族館を見ているときは何もしない）
+  purchases.onSlugStage = () => {
+    slugOwned = true;
+    if (!visiting && !unlocked.has('slug1')) unlockZone('slug1');
+  };
   // 総合レベルのランキング（イベント画面のタブ）。点数は5分ごとに送る
   const rankingView = new RankingView({ manager, expeditions, online, previews, isVisiting: () => !!visiting, onLoaded: () => gameSheet.view === 'event' && gameSheet.render() });
   life.panels.event.view.ranking = rankingView;
@@ -1276,7 +1296,7 @@ async function boot() {
     onVisit: (id, name) => visitAquarium(id, name),
     onChanged: () => mapPage.refresh(),
   });
-  const expeditionView = new ExpeditionView({ economy, expeditions, toast, previews, getHome: () => home, getDiscount: () => researchBonus(life.backyard.level('field')), getCapacity: () => life.backyard.capacity, fishing: fishingScene, items, wallet, onChange: () => gameSheet.view === 'expedition' && gameSheet.render() });
+  const expeditionView = new ExpeditionView({ economy, expeditions, toast, previews, getHome: () => home, getDiscount: () => researchBonus(life.backyard.level('field')), getCapacity: () => life.backyard.capacity, fishing: fishingScene, items, wallet, hasSlug: () => unlocked.has('slug1'), onChange: () => gameSheet.view === 'expedition' && gameSheet.render() });
   // 地図で選んだ仲間の水族館
   const placeView = {
     pin: null,

@@ -66,7 +66,7 @@ export const TEAM_UNLOCK = { id: 'team', yen: 480, max: 2 };
 
 /**
  * App Store の商品ID（App Store Connect と RevenueCat に同じIDで登録する）。
- * ダイヤ・パスは消耗型（パスは「非更新サブスクリプション」でもよい）、調査隊・大型流木は非消耗型。
+ * ダイヤ・パスは消耗型（パスは「非更新サブスクリプション」でもよい）、調査隊・大型流木・ウミウシ館は非消耗型。
  * 調査隊の永久解放は2隊まで買えるよう、1隊目・2隊目を別の商品にする。
  */
 export const STORE_IDS = {
@@ -82,4 +82,5 @@ export const STORE_IDS = {
   team1: 'aquastu.unlock.team1',
   team2: 'aquastu.unlock.team2',
   bigwoodSet: 'aquastu.unlock.bigwood',
+  slugStage: 'aquastu.unlock.slugstage', // ウミウシ館（src/building/slugHall.js）
 };

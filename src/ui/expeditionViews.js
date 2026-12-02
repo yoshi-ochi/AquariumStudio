@@ -7,6 +7,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 import { CREATURES, SEASONS, getCreature, getDestination, travelPlan, inSeason } from '../expedition/creatureData.js';
 import { tankCapacity, usedCapacity, syncLife } from '../expedition/tankLife.js';
 import { getMethod, methodsAt, waterOf } from '../expedition/fishingData.js';
+import { catchPool, isSlugId, slugHallBlock } from '../expedition/slugMode.js';
 import { coin as yen, coinText } from './currency.js';
 import { pickBoost, pickCatchMult } from './boostPicker.js';
 import { gain, creatureGains } from './rewardReveal.js';
@@ -16,8 +17,9 @@ const until = (t) => `<span data-until="${t}">${fmtTime(Math.max(0, Math.ceil((t
 
 /** 採取遠征：調査隊の状況と行き先 */
 export class ExpeditionView {
-  constructor({ economy, expeditions, toast, getHome, previews, getDiscount, getCapacity, fishing, items, wallet, onChange }) {
-    Object.assign(this, { economy, expeditions, toast, getHome, previews, getDiscount, getCapacity, fishing, items, wallet, onChange });
+  constructor({ economy, expeditions, toast, getHome, previews, getDiscount, getCapacity, fishing, items, wallet, hasSlug, onChange }) {
+    Object.assign(this, { economy, expeditions, toast, getHome, previews, getDiscount, getCapacity, fishing, items, wallet, hasSlug, onChange });
+    this.slugMode = false; // ウミウシモード（ウミウシ館を解放した人だけ選べる）
     this.focus = null; // 地図で選んだ採取地
     this.methodId = null; // 選んだ漁法
   }
@@ -28,8 +30,8 @@ export class ExpeditionView {
     const trips = ex.trips.map((t, i) => {
       const d = getDestination(t.dest);
       return ex.isDone(t)
-        ? `<div class="gs-row"><div class="gs-info"><b>${d.name}</b><small>調査隊が帰還しました</small></div><button data-act="claim" data-id="${i}" class="primary">受け取る</button></div>`
-        : `<div class="gs-row"><div class="gs-info"><b>${d.name}</b><small>採取中 ・ 残り ${until(t.doneAt)}</small></div>${this.items ? `<button data-act="trip-boost" data-id="${i}">⚡加速</button>` : ''}</div>`;
+        ? `<div class="gs-row"><div class="gs-info"><b>${d.name}${t.mode === 'slug' ? '（ウミウシ）' : ''}</b><small>調査隊が帰還しました</small></div><button data-act="claim" data-id="${i}" class="primary">受け取る</button></div>`
+        : `<div class="gs-row"><div class="gs-info"><b>${d.name}${t.mode === 'slug' ? '（ウミウシ）' : ''}</b><small>採取中 ・ 残り ${until(t.doneAt)}</small></div>${this.items ? `<button data-act="trip-boost" data-id="${i}">⚡加速</button>` : ''}</div>`;
     });
     const teamCost = ex.nextTeamCost;
     const addTeam = teamCost == null
@@ -38,7 +40,17 @@ export class ExpeditionView {
     const status = `<div class="st-sum"><div class="st-head"><b>調査隊 ${ex.trips.length}/${ex.teamLimit(level)}隊</b><small>追加 ${ex.extraTeams}隊${ex.getBonusTeams() ? ` ・ 特典 ${ex.getBonusTeams()}隊` : ''}</small></div>${addTeam}</div>${trips.join('')}`;
     const d = this.focus && getDestination(this.focus);
     if (!d) return `${status}<p class="gs-empty">地図の採取地をタップして行き先を選びます。</p>`;
-    const methods = methodsAt(d);
+    // 通常の隊はウミウシ以外、ウミウシモードの隊はウミウシだけを捕る
+    const slugOk = !!this.hasSlug?.();
+    if (!slugOk) this.slugMode = false;
+    const mode = this.slugMode ? 'slug' : 'normal';
+    const modeTab = (id, label) => `<button data-act="ex-mode" data-id="${id}" class="${mode === id ? 'active' : ''}">${label}</button>`;
+    const modeSeg = slugOk ? `<h4 class="gs-sub">捕る生き物</h4><div class="ex-methods ex-mode">${modeTab('normal', '通常')}${modeTab('slug', 'ウミウシ')}</div>` : '';
+    const methods = methodsAt(d, catchPool(d, mode));
+    if (!methods.length) {
+      const why = this.slugMode ? 'この採取地にはウミウシがいません。' : d.pool.some(isSlugId) ? 'この採取地で捕れるのはウミウシだけです。ウミウシ館を解放すると、ウミウシモードの調査隊で捕れます。' : 'この採取地で捕れる生き物がいません。';
+      return `<div class="st-sum"><div class="st-head"><b>${d.name}</b></div>${modeSeg}<p class="gs-empty">${why}</p></div>${status}`;
+    }
     if (!methods.some((m) => m.method.id === this.methodId)) this.methodId = methods[0].method.id;
     const sel = methods.find((m) => m.method.id === this.methodId);
     const plan = this._plan(d, sel.method);
@@ -51,7 +63,7 @@ export class ExpeditionView {
     const locked = d.stage > level;
     const full = ex.usedSlots >= this.getCapacity();
     const ok = !locked && !full && ex.canDepart(level) && this.economy.canAfford(plan.cost);
-    return `<div class="st-sum"><div class="st-head"><b>${d.name}</b><small>立地から ${plan.km.toLocaleString('ja-JP')}km</small></div><small>${d.text}</small>
+    return `<div class="st-sum"><div class="st-head"><b>${d.name}</b><small>立地から ${plan.km.toLocaleString('ja-JP')}km</small></div><small>${d.text}</small>${modeSeg}
       <h4 class="gs-sub">漁法を選ぶ</h4><div class="ex-methods">${tabs}</div>
       <small>${sel.method.how}</small>
       <button data-act="method-preview" data-id="${d.id}">▶ ${sel.method.name}の様子を見る</button>
@@ -77,6 +89,10 @@ export class ExpeditionView {
       }
       return true;
     }
+    if (act === 'ex-mode') {
+      this.slugMode = id === 'slug' && !!this.hasSlug?.();
+      return true;
+    }
     if (act === 'method') {
       this.methodId = id;
       return true;
@@ -89,12 +105,13 @@ export class ExpeditionView {
       const d = getDestination(id);
       const method = getMethod(this.methodId, waterOf(d));
       const plan = this._plan(d, method);
+      const mode = this.slugMode && this.hasSlug?.() ? 'slug' : 'normal';
       if (!ex.canDepart(this.economy.stage.level) || !this.economy.spend(plan.cost)) return true;
       // 漁の作業を再現してから、待ち時間に入る
       // はじめての遠征（まだ1種も見つけていない・隊も出ていない）は20秒で帰る（チュートリアルで長く待たせない）
       const first = !Object.keys(ex.seen).length && !ex.trips.length;
       this.fishing.play(method.id, '', waterOf(d)).then(() => {
-        ex.depart(d, first ? Math.min(20, plan.seconds) : plan.seconds, method.id);
+        ex.depart(d, first ? Math.min(20, plan.seconds) : plan.seconds, method.id, Date.now(), mode);
       });
       return true;
     }
@@ -242,6 +259,7 @@ export class CreatureView {
     const c = getCreature(id);
     if (!tank) return;
     if (isDry(tank)) return this.toast(`${tankLabel(this.manager, tank)} は水を抜いてあるので生き物を入れられません。水位を上げてください`, { error: true });
+    if (slugHallBlock(tank, id)) return this.toast(slugHallBlock(tank, id), { error: true });
     const n = Math.min(this.pickQty ?? 1, this.expeditions.count(id));
     if (n <= 0 || !this.expeditions.take(id, n)) return;
     this.picking = null; // 展示したら一覧へ戻る

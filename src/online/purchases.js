@@ -2,9 +2,10 @@ import { Capacitor } from '@capacitor/core';
 import { PACKS, PASS, TEAM_UNLOCK, STORE_IDS } from '../management/walletData.js';
 import { BIGWOOD_SET, objKey } from '../decor/decorData.js';
 import { INTERIOR_DEFS } from '../tanks/tankData.js';
+import { SLUG_STAGE } from '../building/slugHall.js';
 
 /**
- * 購入の窓口。有償ダイヤ・館長パス・調査隊の永久解放・大型流木セットはサーバー（supabase/wallet.sql・iap.sql）で管理する。
+ * 購入の窓口。有償ダイヤ・館長パス・調査隊の永久解放・大型流木セット・ウミウシ館はサーバー（supabase/wallet.sql・iap.sql）で管理する。
  * - store：iPhone アプリ（Capacitor）。App内課金は RevenueCat（StoreKit）で買い、付与はサーバー（RevenueCat の Webhook → Edge Function）
  * - dev：開発中（vite dev のブラウザ）。端末内に保存する「テスト購入」だけ
  * - web：公開版のブラウザ（GitHub Pages）。サーバーの値を読むだけで、買うのはアプリ版
@@ -41,6 +42,8 @@ export class Purchases {
     wallet.spendPaidRemote = (n, reason) => this._spendPaid(n, reason);
     this.rc = null; // RevenueCat（アプリのときだけ読み込む）
     this.prices = {}; // App Store の表示価格 { 商品ID: '¥480' }
+    this.slugStage = false; // ウミウシ館の権利（main.js の onSlugStage でエリアを解放する）
+    this.onSlugStage = null;
   }
 
   get mode() {
@@ -90,7 +93,10 @@ export class Purchases {
 
   /** サーバー（開発中は端末内）の残高と権利を読み込む。パスの採取倍カードと大型流木セットもここで受け取る */
   async load() {
-    if (this.mode === 'dev') return this.wallet.applyServer(readDev());
+    if (this.mode === 'dev') {
+      this._setSlug(!!readDev().slugStage);
+      return this.wallet.applyServer(readDev());
+    }
     const sb = this.online?.sb;
     const uid = this.online?.user?.id;
     if (!sb || !uid) return this.wallet.applyServer({});
@@ -104,6 +110,7 @@ export class Purchases {
       const pass = row(PASS.id);
       this.wallet.applyServer({ paid: w.data?.paid ?? 0, passUntil: pass?.expires_at ? Date.parse(pass.expires_at) : 0, teams: row(TEAM_UNLOCK.id)?.count ?? 0 });
       if (row(BIGWOOD_SET.id)?.count > 0) this.decor?.grant(BIGWOOD_KEYS());
+      this._setSlug(row(SLUG_STAGE.id)?.count > 0);
       if (row('pass_cards')?.count > 0) {
         // 館長パスの採取倍カード：サーバーで0に戻してから持ち物へ（二重に受け取らない）
         const { data: n, error } = await sb.rpc('claim_pass_cards');
@@ -113,6 +120,12 @@ export class Purchases {
     } catch (err) {
       console.warn('財布の読み込みに失敗', err.message); // テーブルが無い環境でも遊べるようにする
     }
+  }
+
+  /** ウミウシ館の権利（返金で消えても、建てたウミウシ館はそのまま残す） */
+  _setSlug(on) {
+    this.slugStage = on;
+    if (on) this.onSlugStage?.();
   }
 
   async _spendPaid(n, reason) {
@@ -144,6 +157,7 @@ export class Purchases {
     if (this.mode === 'dev') return this._devBuy(productId);
     if (this.mode !== 'store') throw new Error('購入はiPhoneアプリ版で行えます');
     if (productId === TEAM_UNLOCK.id && this.wallet.teams >= TEAM_UNLOCK.max) throw new Error('これ以上解放できません');
+    if (productId === SLUG_STAGE.id && this.slugStage) throw new Error('ウミウシ館は解放済みです');
     onStep('RevenueCat を準備しています…');
     const { RC } = await this._store();
     const id = this.storeId(productId);
@@ -165,11 +179,12 @@ export class Purchases {
 
   /** 付与はサーバー（Webhook）なので、届くまで少し待って読み直す。届いたら true */
   async _waitGranted() {
-    const before = JSON.stringify([this.wallet.paid, this.wallet.passUntil, this.wallet.teams]);
+    const state = () => JSON.stringify([this.wallet.paid, this.wallet.passUntil, this.wallet.teams, this.slugStage]);
+    const before = state();
     for (let i = 0; i < 12; i++) {
       await sleep(1500);
       await this.load();
-      if (JSON.stringify([this.wallet.paid, this.wallet.passUntil, this.wallet.teams]) !== before) return true;
+      if (state() !== before) return true;
     }
     return false;
   }
@@ -198,8 +213,10 @@ export class Purchases {
     } else if (productId === TEAM_UNLOCK.id) {
       if (w.teams >= TEAM_UNLOCK.max) throw new Error('これ以上解放できません');
       w.teams += 1;
+    } else if (productId === SLUG_STAGE.id) {
+      this._setSlug(true);
     } else throw new Error('商品が見つかりません');
-    writeDev({ paid: w.paid, passUntil: w.passUntil, teams: w.teams });
+    writeDev({ paid: w.paid, passUntil: w.passUntil, teams: w.teams, slugStage: this.slugStage });
     w.applyServer({ paid: w.paid, passUntil: w.passUntil, teams: w.teams });
     return 'done';
   }
