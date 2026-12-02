@@ -136,3 +136,77 @@ export function basis(p, normal, long = [1, 0, 0]) {
   const z = new THREE.Vector3().crossVectors(x, y);
   return new THREE.Matrix4().makeBasis(x, y, z).setPosition(...p);
 }
+
+const spow = (v, p) => Math.sign(v) * Math.pow(Math.abs(v), p);
+/** 左右対称の角度の列：half（0〜180 の度数）を鏡映しにして一周にする。面 i の帯は min(i, N-1-i)（0 が角度 0 の側） */
+export const mirrorAngles = (half) => [...half, ...half.slice(1, -1).reverse().map((d) => 360 - d)].map((d) => (d * Math.PI) / 180);
+
+/** 立った体の輪切り。stations: [高さ y, 背の x, 腹の x, 半幅]。角度 0 が腹（+X）、π が背。pw は角の丸み（1 で楕円） */
+export const stackV = (stations, angles, pw = 1) => stations.map(([y, xb, xf, w]) => angles.map((a) => [(xb + xf) / 2 + ((xf - xb) / 2) * spow(Math.cos(a), pw), y, w * spow(Math.sin(a), pw)]));
+/** 横たわる体の輪切り。stations: [x, 下の y, 上の y, 半幅]。角度 0 が上 */
+export const stackH = (stations, angles, pw = 1) => stations.map(([x, yb, yt, w]) => angles.map((a) => [x, (yb + yt) / 2 + ((yt - yb) / 2) * spow(Math.cos(a), pw), w * spow(Math.sin(a), pw)]));
+
+const lerpRow = (stations, t) => {
+  let i = 0;
+  while (i < stations.length - 2 && stations[i + 1][0] < t) i++;
+  const [a, b] = [stations[i], stations[i + 1]];
+  const f = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])));
+  return a.map((v, k) => v + (b[k] - v) * f);
+};
+/** stackV の面の上の点と外向きの法線（高さ t、角度 a）。lift で面から浮かせる */
+export function surfV(stations, t, a, lift = 0) {
+  const [y, xb, xf, w] = lerpRow(stations, t);
+  const rx = (xf - xb) / 2;
+  const n = new THREE.Vector3(Math.cos(a) / rx, 0, Math.sin(a) / w).normalize();
+  return { p: new THREE.Vector3((xb + xf) / 2 + rx * Math.cos(a), y, w * Math.sin(a)).addScaledVector(n, lift), n };
+}
+/** stackH の面の上の点と外向きの法線（位置 x、角度 a。0 が上） */
+export function surfH(stations, x, a, lift = 0) {
+  const [px, yb, yt, w] = lerpRow(stations, x);
+  const ry = (yt - yb) / 2;
+  const n = new THREE.Vector3(0, Math.cos(a) / ry, Math.sin(a) / w).normalize();
+  return { p: new THREE.Vector3(px, (yb + yt) / 2 + ry * Math.cos(a), w * Math.sin(a)).addScaledVector(n, lift), n };
+}
+
+/**
+ * 平たい羽根（翼・ひれ足・尾羽・長い飾り羽）。pts: 芯の点列、widths: 各点の半幅、thick: 半分の厚み（数値か各点の配列）、
+ * wdir: 幅の向き。hexFn(j, side) → 面の色（side 0 = 表（芯の向き × 幅の向き の側）、1 = 裏）
+ */
+export function blade(pts, widths, thick, wdir, hexFn) {
+  const P = pts.map((p) => new THREE.Vector3(...p));
+  const W = new THREE.Vector3(...wdir).normalize();
+  const rings = P.map((p, k) => {
+    const d = P[Math.min(P.length - 1, k + 1)].clone().sub(P[Math.max(0, k - 1)]).normalize();
+    const w = W.clone().addScaledVector(d, -W.dot(d)).normalize();
+    const n = new THREE.Vector3().crossVectors(d, w).normalize();
+    const t = Array.isArray(thick) ? thick[k] : thick;
+    return [p.clone().addScaledVector(w, widths[k]), p.clone().addScaledVector(n, t), p.clone().addScaledVector(w, -widths[k]), p.clone().addScaledVector(n, -t)].map((v) => v.toArray());
+  });
+  return loft(rings, (j, i) => hexFn(j, i === 0 || i === 1 ? 0 : 1));
+}
+
+/**
+ * 部品の面を外向きにそろえて印を付ける（閉じた部品の体積の符号で判定）。全部品に印があると、creatureFacet は
+ * 面の向きを体の軸から推し量らずにそのまま使う（立ち姿の体・首・脚で陰影が裏返らない）
+ */
+export function wound(parts) {
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (const g of parts) {
+    const pos = g.attributes.position;
+    const col = g.attributes.color;
+    let vol = 0;
+    for (let i = 0; i < pos.count; i += 3) vol += a.fromBufferAttribute(pos, i).dot(b.fromBufferAttribute(pos, i + 1).cross(c.fromBufferAttribute(pos, i + 2)));
+    if (vol < 0) {
+      for (let i = 0; i < pos.count; i += 3) for (const at of [pos, col]) {
+        const [x, y, z] = [at.getX(i + 1), at.getY(i + 1), at.getZ(i + 1)];
+        at.setXYZ(i + 1, at.getX(i + 2), at.getY(i + 2), at.getZ(i + 2));
+        at.setXYZ(i + 2, x, y, z);
+      }
+    }
+    g.userData.wound = true;
+  }
+  return parts;
+}
+
+/** 卵形の輪。c: 中心、u・v: 輪の2つの軸（長さが半径）、angles: 角度（0 が +u、π/2 が +v） */
+export const ringOf = (c, u, v, angles) => angles.map((a) => [c[0] + u[0] * Math.cos(a) + v[0] * Math.sin(a), c[1] + u[1] * Math.cos(a) + v[1] * Math.sin(a), c[2] + u[2] * Math.cos(a) + v[2] * Math.sin(a)]);
