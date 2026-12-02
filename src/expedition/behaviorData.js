@@ -216,6 +216,17 @@ const ID_BEH = {
   flamingo: B('walk', 0.1, { ground: 0 }),
   ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
   sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1], ground: 0.17 }), // サカサクラゲ
+  // 第28弾（体形ごとの標準と違う種だけ）
+  houraieso: B('wander', 0.2, { pause: 0.6, layer: [0.3, 0.8], hunt: 90 }), // 中層に浮かんで待ち、発光器で獲物を誘う
+  ojisan: B('wander', 0.6, { layer: [0.03, 0.25], pause: 0.4, events: ['peck'] }), // ひげで砂を探りながら底を進む
+  archerfish: B('wander', 0.6, { layer: [0.75, 0.95], pause: 0.4 }), // 水面のすぐ下で上の虫を狙う
+  alligatorgar: B('cruise', 0.3, { burst: 4, every: 90, layer: [0.5, 0.9], hunt: 90 }), // 水面近くをゆっくり泳ぎ、横なぐりに食いつく
+  polypterus: B('wander', 0.3, { pause: 0.6, layer: [0.03, 0.3] }), // 底を這うように泳いでは止まる
+  akanehanagoi: B('wander', 0.9, { home: 0.4, layer: [0.3, 0.8], school: true, coral: true }), // サンゴ礁の斜面に群れる
+  torafuzame: B('rest', 0.5, { rest: [20, 60] }), // 昼は砂底で休み、夜に泳ぎ出す
+  nishikifuuraiuo: B('vertical', 0.1, { pitch: -1.1 }), // 頭を下にしてウミシダやヤギのそばに浮かぶ
+  kamisoriuo: B('vertical', 0.1, { pitch: -1.1 }), // 頭を下にして海草の切れ端のように揺れる
+  weedysea: B('wander', 0.12, { home: 0.4, layer: [0.15, 0.6], pause: 0.7 }), // 尾を巻き付けず、海藻のように漂う
 };
 
 /** 管理者ツールの表示名 */

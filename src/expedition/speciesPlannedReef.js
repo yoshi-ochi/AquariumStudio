@@ -188,4 +188,6 @@ export const PLANNED_REEF = [
   q('kanokouroko', 'カノコウロコウミウシ', 'Cyerce kikutarobabai', 'leafslug', 0.009, 3, 7, 0x7a2438, 0xf4f0ea, 0xf0a020, 'diving', 'reef', '風船のようにふくらんだ突起を7対背負う。突起は赤紫に黄橙色の斑が鹿の子模様に散り、ふちも黄橙色。イワヅタの上で暮らす。', { mark: 0xc86a8c, model: true }),
   q('ginkakurage', 'ギンカクラゲ', 'Porpita porpita', 'jelly', 0.04, 2, 4, 0xb08a5c, 0x2a6ad0, 0x8ab8e8, 'diving', 'ocean reef hawaii', '金色の円盤の浮きで海面をただよう群体。縁に青い触手が並び、夏に岸へ打ち寄せられる。', { seasons: [1], model: true, jelly: { kind: 'porpita' } }),
   q('sakasakurage', 'サカサクラゲ', 'Cassiopea ornata', 'jelly', 0.1, 2, 4, 0x8e8e8c, 0xece6da, 0xb89a70, 'diving', 'reef palau', '傘を下にして海底に横たわり、口腕を上へ広げる。体の中の褐虫藻が光合成でつくる栄養で暮らす。', { model: true, jelly: { kind: 'cassiopea' } }),
+  q('ojisan', 'オジサン', 'Parupeneus multifasciatus', 'perch', 0.25, 2, 3, 0xe8603a, 0xf0a890, 0xe8c050, 'diving gill', 'reef ocean palau hawaii', 'あごの下の2本の長いひげで砂の中の餌を探す。赤紫の体の後ろ半分に黒い横帯がある。', { pat: 'bands', bands: 2, mark: 0x2a1a1a }),
+  q('kumadorikaeruankou', 'クマドリカエルアンコウ', 'Antennarius maculatus', 'lump', 0.08, 3, 8, 0xf4f2ee, 0xffffff, 0xf08a30, 'diving', 'reef palau', '目から放射状にのびる赤褐色の模様が歌舞伎の隈取りに似る。胸びれで海底を歩く。', { pat: 'mottle', mark: 0xa8402a }),
 ];
