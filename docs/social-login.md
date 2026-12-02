@@ -34,7 +34,7 @@
 ### Supabase
 1. SQL Editor で `supabase/apple_tokens.sql` を Run。
 2. Edge Functions → 新しい関数 `apple-auth` に `supabase/functions/apple-auth/index.ts` を貼って Deploy（Verify JWT はオン）。Secrets に `APPLE_TEAM_ID`・`APPLE_KEY_ID`・`APPLE_PRIVATE_KEY`（`.p8` の中身）・`APPLE_SERVICES_ID` を入れる。
-3. Authentication → Sign In / Providers → Apple を有効に：Client IDs に `<Services ID>,com.aquariumstudio.akusuta`、Secret Key（OAuth 用）は `.p8` から作る JWT（Supabase の資料の生成ツール）。**6か月で切れる**ので、切れる前に作り直す（切れると Web の Apple ログインだけ失敗する。アプリは影響なし）。
+3. Authentication → Sign In / Providers → Apple を有効に：Client IDs に `<Services ID>,com.aquariumstudio.akusuta`、Secret Key（OAuth 用）は `.p8` から作る JWT。`npm run apple:secret -- --p8 <.p8 のパス> --team <チームID> --key <Key ID>` で作る（`tools/apple-secret.mjs`。.p8 は手元から出ない）。**約6か月で切れる**（実行時に期限を出す）ので、切れる前に作り直して貼り直す（切れると Web の Apple ログインだけ失敗する。アプリは影響なし）。
 4. Authentication → URL Configuration → Redirect URLs に足す：`https://yoshi-ochi.github.io/AquariumStudio/**`、`http://localhost:5173/**`、`com.aquariumstudio.akusuta://login`。
 5. Authentication → Sign In / Providers の「Allow manual linking」を ON（連携ボタンに要る）。
 

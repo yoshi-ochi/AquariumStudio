@@ -20,7 +20,8 @@
     "share:deploy": "node tools/share-deploy.mjs",
     "app:build": "vite build --mode app && cap sync ios",
     "app:ios": "cap open ios",
-    "app:splash": "node tools/ios-splash.mjs"
+    "app:splash": "node tools/ios-splash.mjs",
+    "apple:secret": "node tools/apple-secret.mjs"
   },
   "dependencies": {
     "@capacitor-community/apple-sign-in": "7.1.0",
