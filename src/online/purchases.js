@@ -58,25 +58,29 @@ export class Purchases {
     return this.prices[this.storeId(productId)] ?? `¥${yen.toLocaleString('ja-JP')}`;
   }
 
-  /** RevenueCat を準備する（ログインしたユーザーの ID で。Webhook がこの ID で付与する） */
+  /**
+   * RevenueCat を準備する（ログインしたユーザーの ID で。Webhook がこの ID で付与する）。{ RC } を返す。
+   * Capacitor のプラグインは、どの名前を引いても関数を返す（then も）。プラグインをそのまま Promise の値にすると
+   * then を持つ値として扱われ、ネイティブの then() が失敗したまま永遠に待つ（「準備しています…」のまま止まる）。
+   * そのため、プラグインは this.rc に置き、返すときは必ず包む
+   */
   async _store() {
-    if (this.rc) return this.rc;
+    if (this.rc) return { RC: this.rc };
     const uid = this.online?.user?.id;
     if (!RC_KEY) throw new Error('App内課金の設定（VITE_REVENUECAT_IOS_KEY）がありません。ビルドの環境変数を確認してください');
     if (!uid) throw new Error('購入するにはログインしてください');
     // 起動時の読み込みと購入ボタンが同時に呼んでも、準備は1回だけ
     this._rcReady ??= (async () => {
-      const { Purchases: RC } = await import('@revenuecat/purchases-capacitor');
-      await withTimeout(RC.configure({ apiKey: RC_KEY, appUserID: uid }), 15000, 'RevenueCat の準備');
-      return RC;
+      const { Purchases: plugin } = await import('@revenuecat/purchases-capacitor');
+      await withTimeout(plugin.configure({ apiKey: RC_KEY, appUserID: uid }), 15000, 'RevenueCat の準備');
+      this.rc = plugin; // 値として返さない（上の説明）
     })().catch((err) => {
       this._rcReady = null; // 次に押したときにやり直す
       throw err;
     });
-    const RC = await this._rcReady;
-    this.rc = RC;
+    await this._rcReady;
     this._loadPrices().catch((err) => console.warn('値段の読み込みに失敗', err.message));
-    return RC;
+    return { RC: this.rc };
   }
 
   async _loadPrices() {
@@ -141,7 +145,7 @@ export class Purchases {
     if (this.mode !== 'store') throw new Error('購入はiPhoneアプリ版で行えます');
     if (productId === TEAM_UNLOCK.id && this.wallet.teams >= TEAM_UNLOCK.max) throw new Error('これ以上解放できません');
     onStep('RevenueCat を準備しています…');
-    const RC = await this._store();
+    const { RC } = await this._store();
     const id = this.storeId(productId);
     onStep('App Store から商品を読み込んでいます…');
     const { products } = await withTimeout(RC.getProducts({ productIdentifiers: [id] }), 20000, 'App Store からの商品の読み込み');
@@ -173,7 +177,7 @@ export class Purchases {
   /** 購入の復元（非消耗型）。RevenueCat に同期し、サーバーの権利を読み直す */
   async restore() {
     if (this.mode !== 'store') return this.load();
-    const RC = await this._store();
+    const { RC } = await this._store();
     await RC.restorePurchases();
     await this._waitGranted();
   }
