@@ -48,8 +48,11 @@ function shadePhoto(out, base, light, seed) {
   return out.setHSL(hsl.h, hsl.s, l, THREE.SRGBColorSpace);
 }
 
-/** 非インデックスの形状へ、三角形単位の色を焼き込む（各面の色は1頂点目の色を基準にする） */
-export function bakeFacets(geo, photo = false) {
+/**
+ * 非インデックスの形状へ、三角形単位の色を焼き込む（各面の色は1頂点目の色を基準にする）。
+ * wound：面がすべて外向きにそろっている形（creatureKit の wound）。向きを推し量らず、高さによる明暗も弱める（立ち姿の生き物）
+ */
+export function bakeFacets(geo, photo = false, wound = false) {
   const pos = geo.attributes.position;
   const col = geo.attributes.color;
   const [a, b, c, ab, ac, n, center] = Array.from({ length: 7 }, () => new THREE.Vector3());
@@ -65,12 +68,13 @@ export function bakeFacets(geo, photo = false) {
     n.crossVectors(ab.subVectors(b, a), ac.subVectors(c, a)).normalize();
     center.copy(a).add(b).add(c).divideScalar(3);
     // 体の軸から外向きにそろえ、左右の面は同じ明るさにする
-    if (n.y * center.y + n.z * center.z < 0) n.negate();
+    if (!wound && n.y * center.y + n.z * center.z < 0) n.negate();
     n.z = Math.abs(n.z);
     // 面の向きに体の高さを混ぜ、背は明るく腹は深い色にする
     const height = (center.y - box.min.y) / span;
     const raw = 0.5 + 0.5 * n.dot(LIGHT);
-    const light = Math.min(1, Math.max(0, 0.5 + ((raw * 0.6 + height * 0.4) - 0.52) * 2.1));
+    const hK = wound ? 0.12 : 0.4;
+    const light = Math.min(1, Math.max(0, 0.5 + ((raw * (1 - hK) + height * hK) - 0.52) * 2.1));
     base.setRGB(col.getX(i), col.getY(i), col.getZ(i));
     if (photo) shadePhoto(out, base, light, i);
     else shade(out, base, light, i);

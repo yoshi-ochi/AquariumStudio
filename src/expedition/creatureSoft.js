@@ -12,26 +12,14 @@ import { polycera } from './creatureSlugPolycera.js';
 import { tritonia } from './creatureSlugTritonia.js';
 import { bubble } from './creatureSlugShell.js';
 import { batwing } from './creatureSlugWing.js';
+import { at, rod, eyes } from './creatureKit.js';
+import { cephalopodKind } from './creatureSoftCephalopod.js';
+import { crustaceanKind } from './creatureSoftCrustacean.js';
+import { penguinKind } from './creatureSoftPenguin.js';
+import { otterKind } from './creatureSoftOtter.js';
+import { waderKind } from './creatureSoftWader.js';
 
 /** 魚以外の体形（カニ・エビ・タコ・ヒラメ・タツノオトシゴ・チンアナゴ）。全長1に正規化 */
-const at = (x, y, z, rx = 0, ry = 0, rz = 0) =>
-  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1));
-
-/** a から b へ伸びる細い円柱 */
-function rod(solid, r0, r1, a, b, hex) {
-  const A = new THREE.Vector3(...a);
-  const B = new THREE.Vector3(...b);
-  const d = B.clone().sub(A);
-  const len = d.length();
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-  const m = new THREE.Matrix4().compose(A.clone().lerp(B, 0.5), q, new THREE.Vector3(1, 1, 1));
-  return solid(new THREE.CylinderGeometry(r1, r0, len, 6, 1), hex, m);
-}
-
-function eyes(solid, x, y, z, r) {
-  return [-1, 1].map((s) => solid(new THREE.SphereGeometry(r, 7, 5), 0x0c1014, at(x, y, s * z)));
-}
-
 function crab(c, { solid }) {
   const { body, belly, fin } = c.colors;
   const parts = [solid(new THREE.SphereGeometry(0.2, 14, 8).scale(1, 0.5, 1.15), body, at(0, 0.18, 0)), solid(new THREE.SphereGeometry(0.17, 10, 6).scale(1, 0.3, 1.1), belly, at(0, 0.12, 0))];
@@ -218,13 +206,19 @@ const sacoglossan = (c) => (c.id === 'kurosujiuroko' ? cyerceNigra(c) : c.id ===
 /** ドーリス類：ニシキウミウシ類（外套が翼と角になって張り出す）と、輪切り式で作る種（MANTLE_SPEC）は作り方が違うので、種で分ける */
 const dorid = (c) => (c.id === 'nishikiumiushi' || c.id === 'futaironishiki' ? nishiki(c) : MANTLE_SPEC[c.id] ? mantleSlug(MANTLE_SPEC[c.id]) : doris(c));
 
+/** c.kind のある種（オウムガイ・ハナイカ／モンハナシャコ）は、同じ体形でも作り方が別 */
+const cuttleKind = (c, h) => cephalopodKind(c, h) ?? cuttle(c, h);
+const lobsterKind = (c, h) => crustaceanKind(c, h) ?? lobster(c, h);
+
 /** ミノウミウシ類：ミノが透きとおる種（フジエラミノウミウシ）は作り方が違うので、種で分ける */
 const aeolidian = (c) => (c.id === 'fujieramino' ? tenellia(c) : aeolid(c));
 
-const BUILDERS = { crab, lobster, octopus, flat, seahorse, garden, cuttle, horseshoe, leafslug: sacoglossan, aeolid: aeolidian, doris: dorid, polycera, batwing, tritonia, bubble, glaucus };
+const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, cuttle: cuttleKind, horseshoe, leafslug: sacoglossan, aeolid: aeolidian, doris: dorid, polycera, batwing, tritonia, bubble, glaucus };
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない） */
 export function extraSoftParts(c, helpers) {
+  const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers); // ペンギン・ラッコ・ハシビロコウ・フラミンゴ（体形が whale や bird でも、kind で作る）
+  if (animal) return { parts: animal, mode: 3 };
   const build = BUILDERS[c.form];
   return build ? { parts: build(c, helpers), mode: 3 } : null;
 }

@@ -23,7 +23,7 @@ export const PLANNED_WORLD = [
   q('sheephead', 'カリフォルニアシープヘッド', 'Semicossyphus pulcher', 'hump', 0.8, 3, 8, 0x2a2a28, 0xe8e0d8, 0x2a2a28, 'diving', 'monterey', 'コブダイの仲間。オスは頭と尾が黒く、胴が赤い。'),
   q('vampire', 'コウモリダコ', 'Vampyroteuthis infernalis', 'octopus', 0.3, 4, 30, 0x4a1a2a, 0x6a2a3a, 0x3a101a, 'trawl', 'monterey deep', '酸素の少ない深海にすむ「生きた化石」。腕の間の膜でマントのように身を包む。'),
   q('humboldtsquid', 'アメリカオオアカイカ', 'Dosidicus gigas', 'squid', 1.5, 3, 15, 0xc84a3a, 0xf0a090, 0xb83a2a, 'squid', 'monterey galapagos', '群れで狩りをする大型のイカ。体色を赤と白に点滅させる。', { school: true }),
-  q('purplestriped', 'パープルストライプドジェリー', 'Chrysaora colorata', 'jelly', 0.5, 3, 6, 0xe8d8e8, 0xf4ecf4, 0x8a4ab8, 'diving', 'monterey', '傘に紫色の放射状のしまが入る大型のクラゲ。'),
+  q('purplestriped', 'パープルストライプドジェリー', 'Chrysaora colorata', 'jelly', 0.5, 3, 6, 0xe8d8e8, 0xf4ecf4, 0x8a4ab8, 'diving', 'monterey', '傘に紫色の放射状のしまが入る大型のクラゲ。', { model: true, jelly: { height: 0.56, streaks: { n: 16, hex: 0xa04a8a }, rim: { n: 32, hex: 0x7a4a5a }, oral: { n: 4, len: 1.7, width: 0.17, hex: 0xf0e2f0 }, tents: { n: 8, len: 2.3, hex: 0xb86a98 }, opacity: 0.8 } }),
   q('zenigata', 'ゼニガタアザラシ', 'Phoca vitulina', 'whale', 1.6, 4, 70, 0x8a8478, 0xb8b0a0, 0x6a6458, 'diving', 'monterey okhotsk', '銭のような輪の模様が体じゅうにあるアザラシ。', { pat: 'spots', mark: 0x2a2620 }),
   q('elephantseal', 'キタゾウアザラシ', 'Mirounga angustirostris', 'whale', 4.5, 4, 110, 0x7a6a58, 0x9a8a78, 0x6a5a48, 'diving', 'monterey', 'オスは象の鼻のような大きな鼻を持つ。1500mの深さまで潜る。'),
   // ---- カリブ海 ----
@@ -58,8 +58,8 @@ export const PLANNED_WORLD = [
   q('icefish', 'ブラックフィンアイスフィッシュ', 'Chaenocephalus aceratus', 'cod', 0.7, 4, 40, 0xc8d0d4, 0xeef2f4, 0x2a2e30, 'trawl', 'antarctic', '血液に赤血球がなく、血が透き通っているコオリウオの仲間。'),
   q('toothfish', 'ライギョダマシ', 'Dissostichus mawsoni', 'cod', 1.8, 4, 35, 0x5a5e60, 0xb8bcc0, 0x4a4e50, 'longline', 'antarctic', '南極の深い海にすむ大型魚。血液に凍らないための成分を持つ。'),
   q('krill', 'ナンキョクオキアミ', 'Euphausia superba', 'lobster', 0.06, 2, 3, 0xe8a090, 0xf8d8d0, 0xe89080, 'trawl', 'antarctic', '巨大な群れをつくる小さなエビの仲間。クジラやペンギンの大事な餌。', { school: true }),
-  q('emperorpenguin', 'コウテイペンギン', 'Aptenodytes forsteri', 'whale', 1.2, 4, 150, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'diving', 'antarctic', '最も大きなペンギン。真冬の南極で、オスが足の上に卵を乗せて温める。'),
-  q('adelie', 'アデリーペンギン', 'Pygoscelis adeliae', 'whale', 0.7, 4, 90, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'diving', 'antarctic', '目の周りの白い輪が特徴の小型のペンギン。小石を集めて巣を作る。'),
+  q('emperorpenguin', 'コウテイペンギン', 'Aptenodytes forsteri', 'whale', 1.2, 4, 150, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'diving', 'antarctic', '最も大きなペンギン。真冬の南極で、オスが足の上に卵を乗せて温める。', { model: true, kind: 'penguin' }),
+  q('adelie', 'アデリーペンギン', 'Pygoscelis adeliae', 'whale', 0.7, 4, 90, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'diving', 'antarctic', '目の周りの白い輪が特徴の小型のペンギン。小石を集めて巣を作る。', { kind: 'penguin' }),
   q('leopardseal', 'ヒョウアザラシ', 'Hydrurga leptonyx', 'whale', 3.2, 4, 100, 0x6a6e78, 0xc8ccd0, 0x5a5e68, 'diving', 'antarctic', 'ペンギンも襲う南極の捕食者。大きな口と鋭い歯を持つ。', { pat: 'spots', mark: 0x2a2e38 }),
   // ---- アマゾン川 ----
   q('discus', 'ディスカス', 'Symphysodon aequifasciatus', 'disc', 0.2, 3, 8, 0xc8602a, 0xe8905a, 0xb8501a, 'diving', 'amazon', '円盤形の体の熱帯魚。親が体表から出す粘液で稚魚を育てる。', { pat: 'stripes', mark: 0x4a8ad8 }),

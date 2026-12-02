@@ -46,7 +46,7 @@ const PLANNED_FIRST = [
   p('komorizame', 'コモリザメ', 'shark', 2.5, 2, 16, 0x9a8462, 0xe0d4bc, 0x86704e, { methods: ['longline', 'gill'], note: '昼は岩棚の下で何匹も重なって休む。頬の筋肉でえらに水を送り、海底に止まったまま呼吸する。' }),
   p('oomejirozame', 'オオメジロザメ', 'shark', 3, 3, 30, 0x7a8288, 0xeceeee, 0x6a7278, { methods: ['longline'], note: '海だけでなく川をさかのぼって淡水でも暮らせる珍しいサメ。浅く濁った水域を好む。' }),
   // ---- 温帯の海（モントレー湾・地中海） ----
-  p('rakko', 'ラッコ', 'whale', 1.3, 4, 80, 0x5a4232, 0xb8a08a, 0x4a3626, { methods: ['diving'], note: '水面に仰向けで浮かび、お腹の上で貝を石で割って食べる。眠るときは流されないようケルプを体に巻き付ける。' }),
+  p('rakko', 'ラッコ', 'whale', 1.3, 4, 80, 0x5a4232, 0xb8a08a, 0x4a3626, { model: true, kind: 'otter', methods: ['diving'], note: '水面に仰向けで浮かび、お腹の上で貝を石で割って食べる。眠るときは流されないようケルプを体に巻き付ける。' }),
   p('ashika', 'カリフォルニアアシカ', 'whale', 2.0, 3, 50, 0x4a3a2e, 0x8a7460, 0x3a2e24, { methods: ['diving'], note: '大きな前ひれで水をかいて速く泳ぎ、イルカのように水面を跳ねながら進む。' }),
   p('garibaldi', 'ガリバルディ', 'perch', 0.3, 2, 5, 0xf26a14, 0xf48a3a, 0xf06010, { methods: ['diving'], note: 'ケルプの森にすむ鮮やかな橙色のスズメダイ。オスは巣の周りの縄張りを激しく守る。' }),
   p('leopardshark', 'レオパードシャーク', 'shark', 1.5, 2, 10, 0x9a9286, 0xece6dc, 0x8a8276, { pat: 'bands', bands: 10, mark: 0x3a3430, methods: ['gill', 'longline'], note: '背中に鞍形の黒い斑紋が並ぶ。浅い湾の海底近くを群れで泳ぎ回る。' }),
