@@ -507,7 +507,7 @@ async function boot() {
   const expandPanel = new ExpandPanel({
     el: $('expand-panel'), economy, getUnlocked: () => unlocked, seaPen, builder,
     onSeaPen: () => gameSheet.openPanel('seapen'),
-    onStore: () => gameSheet.openPanel('store'),
+    onStore: () => gameSheet.openStore(0, 'items'),
   });
 
   const catalog = new Catalog({
@@ -1187,7 +1187,7 @@ async function boot() {
 
   // ---- 上部バー・下部メニュー・アイテム ---------------------------------------
   // プレイヤーアイコン：これまでの「その他」のメニュー（拡張・館内エリア・フレンド・保存など）を開く
-  const hud = new Hud({ el: $('hud'), economy, online, wallet, onAccount: () => !visiting && shell.toggleMenu(), onStore: () => !visiting && gameSheet.openPanel('store') });
+  const hud = new Hud({ el: $('hud'), economy, online, wallet, onAccount: () => !visiting && shell.toggleMenu(), onStore: () => !visiting && gameSheet.openStore() });
   /** ウミウシ館の区画（ワールド座標。カメラを合わせる） */
   function slugBounds() {
     const [i0, j0, i1, j1] = SLUG_RECT;
