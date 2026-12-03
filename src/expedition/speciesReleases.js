@@ -187,4 +187,6 @@ export const RELEASES = {
   torautsubo: '2026-12-03',
   ojisan: '2026-12-03',
   angelfish: '2026-12-03',
+  // 2026-12-03
+  torafuzame: '2026-12-03',
 };
