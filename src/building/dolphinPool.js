@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildCreature } from '../expedition/creatureBuilder.js';
 import { getCreature } from '../expedition/creatureData.js';
 import { appealOf, sizeOf, speciesPieces } from '../expedition/growth.js';
@@ -173,9 +174,10 @@ export class DolphinPool extends EventTarget {
     const white = new THREE.MeshStandardMaterial({ color: 0xf4f6f6, roughness: 0.45 });
     const { x: ox, z: oz } = LAYOUT.poolCenter;
     const cell = (x0, z0, x1, z1) => ({ w: (x1 - x0 + 1) * CELL_SIZE, d: (z1 - z0 + 1) * CELL_SIZE, cx: ((x0 + x1 + 1) / 2 - GRID_X / 2) * CELL_SIZE - ox, cz: ((z0 + z1 + 1) / 2 - GRID_Z0) * CELL_SIZE - oz });
-    const add = (rect, h) => {
+    const wall = new THREE.MeshStandardMaterial({ color: 0xe3e8ea, roughness: 0.7 });
+    const add = (rect, h, mat = glass) => {
       const { w, d, cx, cz } = cell(...rect);
-      const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glass);
+      const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       g.position.set(cx, h / 2, cz);
       const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.3, d + 0.3), white);
       roof.position.set(cx, h + 0.15, cz);
@@ -189,7 +191,33 @@ export class DolphinPool extends EventTarget {
     this.shell.add(mid);
     // 回廊の脇の通路は、外側のバックヤードの帯（各階の表示で通路の外に付く管理通路）も含めて覆う
     for (const r of LAYOUT.corridorLegs) add(cell(...r).cx < 0 ? [r[0] - SERVICE_WIDTH, r[1], r[2], r[3]] : [r[0], r[1], r[2] + SERVICE_WIDTH, r[3]], 3);
+    // ステージ裏のプールバックヤード（職員エリア）：脇の通路と同じ高さの屋根で、壁は中の見えない白
+    for (const r of getZone('poolyard')?.rects ?? []) add(r, 3, wall);
+    this._buildGalleryWall(glass, white);
     this._buildSides(LAYOUT.corridorLegs.map((r) => cell(...r)));
+  }
+
+  /**
+   * 客席の下の回廊の外壁：段床の背面（最上段の通路の縁）に沿った半円のガラスの壁と方立て、2階の高さの帯。
+   * 両端は回廊の脇の通路（corridorLegs）へそのままつながる
+   */
+  _buildGalleryWall(glass, white) {
+    const { r0, step, tiers, xScale } = POOL_SEAT;
+    const r = r0 + tiers * step + 1.2;
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(r, r, SEAT_TOP, 64, 1, true, -Math.PI / 2, Math.PI), glass.clone());
+    wall.material.side = THREE.DoubleSide;
+    wall.material.depthWrite = false;
+    wall.scale.x = xScale;
+    wall.position.y = SEAT_TOP / 2;
+    const parts = [new THREE.CylinderGeometry(r + 0.05, r + 0.05, 0.4, 64, 1, true, -Math.PI / 2, Math.PI).translate(0, STORY_H, 0)];
+    for (let i = 0; i <= 16; i++) {
+      const t = -Math.PI / 2 + (i / 16) * Math.PI;
+      parts.push(new THREE.BoxGeometry(0.12, SEAT_TOP, 0.18).rotateY(t).translate(Math.sin(t) * r, SEAT_TOP / 2, Math.cos(t) * r));
+    }
+    const frame = new THREE.Mesh(mergeGeometries(parts.map((g) => g.toNonIndexed())), white);
+    frame.scale.x = xScale;
+    frame.material.side = THREE.DoubleSide;
+    this.shell.add(wall, frame);
   }
 
   /** プールの側面と、客席の下の観覧の部屋。回廊（legs）に向いた所はガラスにも部屋にもしない */
