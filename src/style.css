@@ -339,7 +339,8 @@ body:not([data-mode=home]) #game-sheet { bottom: 0; padding-bottom: calc(12px + 
 @media (min-width: 900px) { #game-sheet { left: 12px; right: auto; width: 480px; } }
 .card.active .price { color: #fff; }
 
-.gs-tabs { grid-template-columns: repeat(4, 1fr); }
+/* タブの数で等分する（アイテム3つ・メール3つ・同盟2つ） */
+.gs-tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .gs-tabs button { padding: 8px 2px; }
 .gs-sub { margin: 8px 2px 0; font-size: 13px; color: var(--muted); }
 #bottom-nav button.has-badge { position: relative; }
@@ -408,7 +409,6 @@ body.map-open #side-actions, body.map-open #hint { display: none; }
 .al-chip.wait { color: #6b8193; background: #eef2f5; }
 .al-chip.in { color: #fff; background: #ef3b3b; }
 .al-chip.ok { color: #2a7a3a; background: #e3f5e6; }
-.gs-tabs.al-tabs { grid-template-columns: repeat(2, 1fr); }
 .al-fr-btns { display: flex; flex: none; align-items: center; gap: 4px; }
 /* 繁殖できる種のアイコン（breedView.js） */
 .br-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 5px; width: 100%; margin-top: 4px; }
