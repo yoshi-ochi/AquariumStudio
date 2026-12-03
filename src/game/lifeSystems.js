@@ -10,10 +10,9 @@ import { CareView, EventView, ZukanView } from './lifeViews.js';
 import { EVENTS, GOALS, CHAPTERS, OFFLINE_MAX_HOURS, OFFLINE_RATE } from './gameData.js';
 import { goalStats } from './goalStats.js';
 import { EARN } from '../management/walletData.js';
-import { dia } from '../ui/currency.js';
 import { Mailbox } from './mailbox.js';
 import { Monthly } from './monthly.js';
-import { coin as yen, coinText } from '../ui/currency.js';
+import { coinText } from '../ui/currency.js';
 import { gain } from '../ui/rewardReveal.js';
 
 const emptyState = () => ({ goals: [], flags: {}, zukan: [], event: null, cooldown: {}, monthly: null, badges: [] });
@@ -167,8 +166,6 @@ export class LifeSystems {
   _renderGoal(s) {
     const g = this._goal;
     const prog = g?.progress?.(s);
-    const gem = g ? EARN.goal[g.chapter] ?? 0 : 0;
-    const reward = g ? `${yen(g.reward)}${gem ? ` ＋ ${dia(gem)}` : ''}` : '';
     const key = g ? `${g.id}:${g.done(s)}:${prog ?? ''}` : 'none';
     this.goalEl.hidden = !g;
     if (key === this._goalKey) return;
@@ -178,7 +175,8 @@ export class LifeSystems {
     const inCh = GOALS.filter((x) => x.chapter === g.chapter);
     const head = `第${g.chapter}章 ${CHAPTERS[g.chapter - 1]} ${inCh.indexOf(g) + 1}/${inCh.length}`;
     const bar = prog && !ready ? `<small class="goal-prog">${prog[0]} / ${prog[1]}</small>` : '';
-    this.goalEl.innerHTML = `<small>${head}</small><b>${g.text}</b>${bar}${ready ? `<button class="primary">報酬 ${reward}</button>` : `<small>報酬 ${reward} ・ <span class="goal-how">👆 タップで進め方</span></small>`}`;
+    // 目標の中身だけを出す（報酬の額や「タップで進め方」は出さない。受け取った物は獲得アイテム一覧で見せる）
+    this.goalEl.innerHTML = `<small>${head}</small><b>${g.text}</b>${bar}${ready ? '<button class="primary">達成！受け取る</button>' : ''}`;
   }
 
   _claimGoal() {

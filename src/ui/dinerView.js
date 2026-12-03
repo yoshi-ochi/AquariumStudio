@@ -1,5 +1,5 @@
 import { CREATURES } from '../expedition/creatureData.js';
-import { dishPrice } from './expeditionViews.js';
+import { dishPrice } from './creatureView.js';
 import { creatureThumb } from './creatureThumb.js';
 import { coin as yen } from './currency.js';
 

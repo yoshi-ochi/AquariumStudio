@@ -1,4 +1,4 @@
-import { STAR_COUNT, PIECES_PER_STAR, PIECE_FISH } from '../expedition/growth.js';
+import { STAR_COUNT, PIECES_PER_STAR } from '../expedition/growth.js';
 
 /**
  * 成長の表示：6つの8角星形。それぞれ8ピースで、埋まったピースを塗る（上から時計回り）。
@@ -29,11 +29,11 @@ export function octagrams(pieces, { mini = false } = {}) {
   return `<span class="oct-row${mini ? ' mini' : ''}" role="img" aria-label="${label}" title="${label}">${stars.join('')}</span>`;
 }
 
-/** 育成カード用：星形の下に、それぞれの1ピースの匹数を添える */
+/** 育成カード用：6つの星形を大きく並べる */
 export function octagramsDetail(pieces) {
   const cols = Array.from({ length: STAR_COUNT }, (_, k) => {
     const filled = Math.max(0, Math.min(PIECES_PER_STAR, pieces - k * PIECES_PER_STAR));
-    return `<span class="oct-col">${star(filled, k)}<small>${PIECE_FISH[k]}匹</small></span>`;
+    return `<span class="oct-col">${star(filled, k)}</span>`;
   });
   return `<div class="oct-detail" role="img" aria-label="成長 ${pieces}/${STAR_COUNT * PIECES_PER_STAR}ピース">${cols.join('')}</div>`;
 }

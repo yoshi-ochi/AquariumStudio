@@ -194,7 +194,7 @@ export class ShopView {
       const seg = Object.entries(PRICE_TIERS).map(([k, t]) => `<button data-act="shop-tier" data-id="${p.id}:${k}" class="${k === tier ? 'active' : ''}">${t.label}</button>`).join('');
       const cost = p.cost * LOT_SIZE;
       return `<div class="gs-row wrap">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>販売 ${yen(o.priceOf(p))} ・ 原価 ${yen(p.cost)} ・ 在庫 ${o.stock[p.id] ?? 0}</small></div>
-        <div class="gs-btns"><div class="sp-seg">${seg}</div><button data-act="shop-stock" data-id="${p.id}" class="primary" ${this.economy.canAfford(cost) ? '' : 'disabled'}>${LOT_SIZE}個仕入れ ${yen(cost)}</button></div></div>`;
+        <div class="gs-btns"><div class="sp-seg">${seg}</div><button data-act="shop-stock" data-repeat data-id="${p.id}" class="primary" ${this.economy.canAfford(cost) ? '' : 'disabled'}>${LOT_SIZE}個仕入れ ${yen(cost)}</button></div></div>`;
     });
     return head + rows.join('');
   }
