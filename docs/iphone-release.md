@@ -66,7 +66,7 @@ Apple Developer Program の登録が「保留中」の間はできない（App S
      - `VITE_REVENUECAT_IOS_KEY`（手順3の RevenueCat の Apple 用公開キー。`appl_` で始まる。空や別のキーだとビルドの最初の段「App内課金のキーを確かめる」で止まる）
      - `APP_STORE_APPLE_ID`（手順2の数字）
 5. Codemagic で **Start new build** → ブランチ main・ワークフロー「iOS TestFlight」
-   - 署名の証明書とプロファイルは Codemagic が API キーで自動で作る
+   - 署名には Codemagic の Code signing identities に保存したプロファイル `akusuta_appstore` を使う。App ID の機能（Sign In with Apple など）を変えたら、Apple Developer でプロファイルを Edit → Save で作り直し、Codemagic の分も差し替える（`docs/social-login.md`）
    - 15〜25分ほどで TestFlight に届く（Apple の処理にさらに数分〜数十分）
 6. **TestFlight で試す**：App Store Connect → アプリ → TestFlight → 内部テスト → グループを作って自分を追加
    - iPhone に「TestFlight」アプリを入れ、届いた招待から「アクスタ」を入れる

@@ -29,7 +29,7 @@
 1. Identifiers → App ID `com.aquariumstudio.akusuta` → Sign In with Apple を ON。
 2. Identifiers → Services IDs を新しく作る（例 `com.aquariumstudio.akusuta.web`）→ Sign In with Apple を ON → Configure：Primary App ID はアプリの ID、Domains に `<プロジェクト>.supabase.co`、Return URLs に `https://<プロジェクト>.supabase.co/auth/v1/callback`。
 3. Keys → 新しい鍵で Sign in with Apple を ON（Primary App ID はアプリの ID）→ `.p8` をダウンロード（1回しか落とせない）。Key ID とチーム ID を控える。
-4. App ID の機能を変えたので、配布用のプロビジョニングプロファイルが古くなる。次の Codemagic のビルドで署名のエラーが出たら、Profiles で古いプロファイルを消してビルドし直す（Codemagic が作り直す）。
+4. App ID の機能を変えたので、配布用のプロファイル `akusuta_appstore` を作り直す。Profiles → `akusuta_appstore` → Edit → Save（Enabled Capabilities に Sign In with Apple が出る）→ Download。Codemagic の Team settings → Code signing identities → iOS provisioning profiles で古いものを消し、新しいものを Upload（または Fetch profiles）。Codemagic は保存してあるプロファイルを使うので、Apple 側で作り直しただけでは変わらない（古いままだと「doesn't include the Sign In with Apple capability」で ipa を作る段が止まる）。
 
 ### Supabase
 1. SQL Editor で `supabase/apple_tokens.sql` を Run。
