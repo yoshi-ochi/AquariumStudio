@@ -17,7 +17,7 @@
 
 ## 次にやること（`docs/iphone-release.md` の「まだのこと」）
 - ウミウシ館（¥480、非消耗型 `aquastu.unlock.slugstage`。Issue #159）：App Store Connect と RevenueCat の Products に登録し、本番の SQL Editor で `supabase/iap.sql` を実行し直す（ユーザーの作業）。TestFlight で購入と「購入を復元」を確かめる。
-- 次の Codemagic のビルドの前に、App ID の Sign In with Apple を ON にする（`docs/social-login.md`）。署名のエラーが出たら古いプロファイルを消してビルドし直す。
+- App ID の Sign In with Apple は ON にした。ビルドは「プロファイルに Sign In with Apple が無い」で止まった（2026-12-03）。プロファイル `akusuta_appstore` を作り直して Codemagic の分を差し替え、ビルドし直す（`docs/social-login.md`）。
 - 次の Codemagic のビルドで確かめる：Apple のシートでのログイン・Google の Safari からアプリへ戻ること・連携・アカウント削除（Apple の取り消し）／購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか
 - App Store に公開したら、アプリのページの URL を `src/online/appLinks.js` の `APP_STORE_URL` に入れる
 - プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする）
