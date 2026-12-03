@@ -30,6 +30,7 @@ import { RoomPanel } from './ui/roomPanel.js';
 import { toast } from './ui/toast.js';
 import { gain, setRewardPreviews } from './ui/rewardReveal.js';
 import { setupRenderSettings } from './ui/renderSettings.js';
+import { segToggle } from './ui/segToggle.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
 import { loadCached, saveCached, loadShipped } from './water/waveCache.js';
 import { setWaveData, updateWater } from './water/waterSurface.js';
@@ -40,7 +41,7 @@ import { shareUrl } from './share/shareData.js';
 import { choose, askConfirm } from './ui/dialog.js';
 import { Online } from './online/online.js';
 import { AutoSave } from './online/autoSave.js';
-import { FriendPanel } from './ui/friendPanel.js';
+import { AccountPanel } from './ui/accountPanel.js';
 import { runLoginGate } from './ui/loginGate.js';
 import { showNewSpecies } from './ui/newSpecies.js';
 import { coin } from './ui/currency.js';
@@ -1144,7 +1145,8 @@ async function boot() {
     if (await autoSave.overwrite()) toast('この端末の内容で保存しました');
     else toast('保存できませんでした', { error: true });
   });
-  const friendPanel = new FriendPanel({
+  // ユーザー設定（メニュー → ユーザー設定）。フレンドは同盟の画面で扱う
+  const friendPanel = new AccountPanel({
     el: $('friend-sheet'),
     online,
     toast,
@@ -1161,7 +1163,6 @@ async function boot() {
       autoSave.markLoaded();
       toast('クラウドから読み込みました');
     },
-    onVisit: (id, name) => visitAquarium(id, name),
     beforeSignOut: () => autoSave.flush(),
     onSignOut: () => location.reload(), // スプラッシュのログインへ戻る
   });
@@ -1275,19 +1276,12 @@ async function boot() {
   // 来館者（人の表示）の表示・非表示。端末ごとに覚える。非表示の間は人の動きの計算も止まる
   let showVisitors = true;
   try { showVisitors = localStorage.getItem('aq.visitors') !== 'off'; } catch { /* 保存できない環境 */ }
-  const visitorsBtn = $('btn-visitors');
-  const syncVisitorsBtn = () => {
-    visitorsBtn.textContent = showVisitors ? '来館者：表示中' : '来館者：非表示';
-    visitorsBtn.classList.toggle('primary', showVisitors);
-    visitorsBtn.setAttribute('aria-pressed', String(showVisitors));
-  };
-  syncVisitorsBtn();
-  visitorsBtn.addEventListener('click', () => {
-    showVisitors = !showVisitors;
+  const setVisitors = segToggle([$('btn-visitors-on'), $('btn-visitors-off')], (i) => {
+    showVisitors = i === 0;
     try { localStorage.setItem('aq.visitors', showVisitors ? 'on' : 'off'); } catch { /* 保存できない環境 */ }
-    syncVisitorsBtn();
   });
-  setupRenderSettings({ sceneMgr, button: $('btn-quality'), lostBox: $('gl-lost'), reloadButton: $('btn-gl-reload') });
+  setVisitors(showVisitors ? 0 : 1);
+  setupRenderSettings({ sceneMgr, buttons: [$('btn-quality-std'), $('btn-quality-low')], lostBox: $('gl-lost'), reloadButton: $('btn-gl-reload') });
   const allianceApi = new AllianceApi(online);
   const fishingScene = new FishingScene($('fishing-scene')); // 漁法と合同調査の採取の再現（全画面）
   const allianceView = new AllianceView({
@@ -1373,7 +1367,7 @@ async function boot() {
       if (mode === 'tank' && focusTank) shell.setMode('tank', tankLabel(manager, focusTank));
     },
   });
-  const mailView = new MailView({ mailbox: life.mail, manager, expeditions, economy, ops, cleanView, careView: life.panels.care.view, allianceView, previews, toast, breeding: life.backyard.breeding });
+  const mailView = new MailView({ mailbox: life.mail, manager, expeditions, economy, ops, cleanView, careView: life.panels.care.view, allianceView, previews, toast, breeding: life.backyard.breeding, onOpenClean: () => gameSheet.openPanel('clean') });
   expeditions.addEventListener('claimed', (e) => {
     life.mail.count('trips');
     life.mail.count('caught', e.detail.length);

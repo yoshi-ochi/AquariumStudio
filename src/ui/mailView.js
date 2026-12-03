@@ -1,7 +1,7 @@
 import { askConfirm } from './dialog.js';
 import { getCreature, getDestination } from '../expedition/creatureData.js';
 import { isHungry, feedCost, hasLife } from '../expedition/husbandry.js';
-import { cleanSpec, isCleaning, needsCleaning, dirtLevel } from '../tanks/tankCleaning.js';
+import { isCleaning, needsCleaning } from '../tanks/tankCleaning.js';
 import { tankLabel } from '../tanks/tankLabel.js';
 import { icon } from './icons.js';
 import { countIds } from './catchBlocks.js';
@@ -17,7 +17,7 @@ const when = (t) => {
   const hm = d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
   return sameDay ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
 };
-const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', discovery: 'coin' };
+const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', discovery: 'coin' };
 const TABS = [['system', 'システム'], ['report', '報告'], ['ally', '同盟']];
 
 /**
@@ -25,11 +25,12 @@ const TABS = [['system', 'システム'], ['report', '報告'], ['ally', '同盟
  *   システム … 1日の報告（評価・まとめ）・留守中の報告・掃除やエサの依頼
  *   報告     … 調査隊の採取結果（プレゼント）。1隊ずつ、またはすべてまとめて受け取る
  *   同盟     … 同盟の活動記録（設立・加入・合同調査の完了と受け取り）
- * scan() を毎秒呼ぶと、帰還した調査隊・汚れた水槽・空腹の水槽をメールで知らせる。
+ * scan() を毎秒呼ぶと、帰還した調査隊・空腹の水槽をメールで知らせる。汚れた水槽は「掃除が滞っている」1通にまとめる。
  */
 export class MailView {
-  constructor({ mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding }) {
-    Object.assign(this, { mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding });
+  /** onOpenClean：掃除の画面を開く（掃除が滞っているメールをタップしたとき） */
+  constructor({ mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding, onOpenClean }) {
+    Object.assign(this, { mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding, onOpenClean });
     this.open = null;
     this.tab = 'system';
     this.busy = false;
@@ -55,23 +56,37 @@ export class MailView {
     for (const t of this.manager.tanks) {
       const uid = t.userData.uid;
       const name = tankLabel(this.manager, t);
-      if (needsCleaning(t, now)) {
-        mb.add({ key: `clean:${uid}:${t.userData.clean?.last ?? 0}`, kind: 'clean', title: `${name} の掃除が必要です`, body: `${name}の水が汚れ、見栄えが落ちて集客が下がっています。職員かダイバーに掃除を指示してください。`, data: { uid }, actionable: true });
-      }
       // 飼育員が足りているときは自動でエサをあげるので、足りないときだけ知らせる
       if (keepersShort && hasLife(t) && isHungry(t, now)) {
         mb.add({ key: `feed:${uid}:${t.userData.care?.fed ?? 0}`, kind: 'feed', title: `${name} の生き物がお腹をすかせています`, body: `飼育員が足りないため、${name}のエサやりが止まっています。エサやりを指示するか、スタッフで飼育員を増やしてください。`, data: { uid }, actionable: true });
       }
     }
+    this._scanClean(now);
     // 他の画面で対応済みになったものは閉じる
     for (const m of mb.items) {
       if (!m.actionable || m.done) continue;
       const t = this.manager.objects.get(m.data.uid);
       if (m.kind === 'trip' && !this.expeditions.trips.some((x) => x.seed === m.data.seed)) mb.finish(m.id, '受け取り済みです');
-      else if (m.kind === 'clean' && (!t || !needsCleaning(t, now))) mb.finish(m.id, !t ? '水槽がありません' : isCleaning(t) ? '掃除を始めています' : '対応済みです');
       else if (m.kind === 'feed' && (!t || !isHungry(t, now))) mb.finish(m.id, '対応済みです');
       else if (m.kind === 'breed' && !this._breedPending(m.data, now)) mb.finish(m.id, '期限が過ぎたか、済んでいます');
     }
+  }
+
+  /**
+   * 掃除の知らせは「滞っている」1通だけ。汚れた水槽がある間は1通を開いたままにして数を書き換え、無くなったら閉じる。
+   * 前の版の水槽ごとの掃除のメールは消す。
+   */
+  _scanClean(now) {
+    const mb = this.mailbox;
+    for (const m of mb.items.filter((x) => x.kind === 'clean')) mb.remove(m.id);
+    const dirty = this.manager.tanks.filter((t) => needsCleaning(t, now) && !isCleaning(t)).length;
+    const open = mb.items.find((m) => m.kind === 'cleanAll' && !m.done);
+    const body = (n) => `水槽${n}基の掃除が滞っていて、見栄えと集客が下がっています。タップすると掃除の画面を開き、まとめて掃除できます。`;
+    if (dirty && !open) mb.add({ key: `cleanAll:${now}`, kind: 'cleanAll', title: '水槽の掃除が滞っています', body: body(dirty), data: { n: dirty }, actionable: true });
+    else if (open && dirty && open.data.n !== dirty) {
+      open.data.n = dirty;
+      open.body = body(dirty);
+    } else if (open && !dirty) mb.finish(open.id, '掃除を済ませました');
   }
 
   /** 繁殖の世話のメールの世話が、まだ期限内で済んでいないか */
@@ -84,6 +99,7 @@ export class MailView {
   /** 帰還した隊（seed で指定）の成果をまとめて受け取り、対応するメールを閉じる。{ got, released, trips } を返す */
   claimTrips(seeds) {
     const ex = this.expeditions;
+    const seenBefore = { ...ex.seen }; // 初めての種に NEW を付けるため、受け取る前の図鑑の記録
     const all = { got: [], released: [], trips: 0 };
     for (const seed of seeds) {
       const i = ex.trips.findIndex((x) => x.seed === seed);
@@ -100,7 +116,7 @@ export class MailView {
         this.mailbox.finish(mail.id, got.length || released.length ? '受け取りました' : '持ち帰れる生き物はいませんでした');
       }
     }
-    gain([...creatureGains(all.got), ...creatureGains(all.released, true)]); // 受け取った物は獲得アイテム一覧で見せる
+    gain([...creatureGains(all.got, false, seenBefore), ...creatureGains(all.released, true)]); // 受け取った物は獲得アイテム一覧で見せる
     return { got: countIds(all.got), released: countIds(all.released), trips: all.trips };
   }
 
@@ -205,10 +221,6 @@ export class MailView {
     if (m.kind === 'offline') {
       return `<dl class="ml-dl"><dt>来館者</dt><dd>${num(d.visitors)}人</dd><dt>入館料</dt><dd>${yen(d.income)}</dd><dt>賃金</dt><dd>−${yen(d.wages)}</dd><dt>受け取り</dt><dd><b>${yen(d.net)}</b></dd></dl>${d.capped ? `<small>計算されるのは最大${d.capped}時間までです。</small>` : ''}`;
     }
-    if (m.kind === 'clean') {
-      const t = this.manager.objects.get(d.uid);
-      return t ? `<dl class="ml-dl"><dt>汚れ</dt><dd>${Math.min(100, Math.round(dirtLevel(t) * 100))}%</dd></dl>` : '';
-    }
     if (m.kind === 'feed') {
       return `<dl class="ml-dl"><dt>飼育員</dt><dd>${this.ops.staff.keeper}/${this.ops.required.keeper}人</dd></dl>`;
     }
@@ -223,14 +235,6 @@ export class MailView {
     if (m.kind === 'allyrun') return btn('mail-ally-claim', '成果を受け取る');
     const t = this.manager.objects.get(m.data.uid);
     if (!t) return '';
-    if (m.kind === 'clean') {
-      const spec = cleanSpec(t.userData.defId);
-      const free = this.ops.staff.cleaner - this.manager.tanks.reduce((s, x) => s + (x.userData.clean?.crew ?? 0), 0);
-      return [
-        spec.staff ? btn('mail-clean-staff', `職員${spec.staff.crew}人で掃除 ${yen(spec.staff.cost)}`, free >= spec.staff.crew && this.economy.canAfford(spec.staff.cost)) : '',
-        spec.diver ? btn('mail-clean-diver', `ダイバーで掃除 ${yen(spec.diver.cost)}`, this.economy.canAfford(spec.diver.cost), !spec.staff) : '',
-      ].join('');
-    }
     if (m.kind === 'breed') return btn('mail-breed', '世話をする');
     if (m.kind === 'feed') return btn('mail-feed', `エサやり ${yen(feedCost(t))}`, this.economy.canAfford(feedCost(t)));
     return '';
@@ -246,6 +250,12 @@ export class MailView {
     if (act === 'mail-ally-all') return this.claimAllRuns(rerender), true;
     const m = mb.get(+id);
     if (!m) return true;
+    if (act === 'mail-open' && m.kind === 'cleanAll' && !m.done && this.onOpenClean) {
+      // 掃除が滞っている知らせ：開かずに掃除の画面へ（まとめて掃除できる）
+      mb.read(m.id);
+      this.onOpenClean();
+      return true;
+    }
     if (act === 'mail-open') {
       this.open = this.open === m.id ? null : m.id;
       mb.read(m.id);
@@ -267,10 +277,6 @@ export class MailView {
       if (!this.claimTrips([m.data.seed]).trips) mb.finish(m.id, '受け取り済みです');
     } else if (act === 'mail-ally-claim') {
       this.allianceView.claimRun(m.data.project, m.data.run).then(() => rerender?.()).catch((err) => this.toast(err.message, { error: true }));
-    } else if (act === 'mail-clean-staff' || act === 'mail-clean-diver') {
-      const t = this.manager.objects.get(m.data.uid);
-      if (t) this.cleanView.act(act.replace('mail-', ''), String(m.data.uid));
-      if (t && isCleaning(t)) mb.finish(m.id, act === 'mail-clean-staff' ? '職員に掃除を指示しました' : 'ダイバーに掃除を依頼しました');
     } else if (act === 'mail-breed') {
       if (this.breeding?.care(m.data.uid)) mb.finish(m.id, '世話をしました');
       else mb.finish(m.id, '期限が過ぎたか、済んでいます');

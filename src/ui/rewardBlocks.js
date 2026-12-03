@@ -72,17 +72,20 @@ function rarityOf(e) {
   return e.rarity ?? 0;
 }
 
-/** 生き物の id の並び → entry の並び（同じ種は一覧の側で数を足す。削除した魚種は出さない） */
-export const creatureGains = (ids, gone = false) => ids.filter((id) => getCreature(id)).map((id) => ({ kind: 'creature', id, gone }));
+/**
+ * 生き物の id の並び → entry の並び（同じ種は一覧の側で数を足す。削除した魚種は出さない）。
+ * seenBefore：受け取る前の図鑑の記録（expeditions.seen の写し）。そこに無い種は初めての獲得として NEW を付ける
+ */
+export const creatureGains = (ids, gone = false, seenBefore = null) => ids.filter((id) => getCreature(id)).map((id) => ({ kind: 'creature', id, gone, isNew: !gone && !!seenBefore && !(seenBefore[id] > 0) }));
 
 /** ブロック1つ：絵と、右下の ×数（コイン・ダイヤは常に、ほかは2個以上のとき） */
 export function blockHtml(e, i, previews) {
   const many = e.kind === 'coin' || e.kind === 'dia' || e.n > 1;
   const it = e.kind === 'item' ? getItem(e.id) : null;
   const cap = it ? itemCap(it) : '';
-  const tag = e.gone ? '放流' : e.isNew ? 'NEW' : '';
+  const tag = e.gone ? '放流' : '';
   return `<button type="button" class="rw-block rw-${e.kind} r${rarityOf(e)}${e.gone ? ' gone' : ''}" data-i="${i}" style="--i:${Math.min(i, 14)}" aria-label="${esc(nameOf(e))}${many ? ` ×${num(e.n)}` : ''}">
-    <span class="rw-pic">${picture(e, previews)}</span>${cap ? `<i class="rw-cap">${esc(cap)}</i>` : ''}${tag ? `<i class="rw-tag">${tag}</i>` : ''}${many ? `<b class="rw-n">×${shortNum(e.n)}</b>` : ''}</button>`;
+    <span class="rw-pic">${picture(e, previews)}</span>${cap ? `<i class="rw-cap">${esc(cap)}</i>` : ''}${tag ? `<i class="rw-tag">${tag}</i>` : ''}${e.isNew && !e.gone ? '<i class="rw-new">NEW</i>' : ''}${many ? `<b class="rw-n">×${shortNum(e.n)}</b>` : ''}</button>`;
 }
 
 export function nameOf(e) {

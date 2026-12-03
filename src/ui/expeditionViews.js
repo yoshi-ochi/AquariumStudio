@@ -141,8 +141,9 @@ export class ExpeditionView {
     const mult = this.items ? await pickCatchMult({ items: this.items, toast: this.toast, caught: ex.preview(index), label }) : 1;
     const i = ex.trips.indexOf(trip);
     if (!mult || i < 0) return this.onChange?.();
+    const seenBefore = { ...ex.seen }; // 初めての種に NEW を付けるため
     const caught = ex.claim(i, Date.now(), mult);
-    gain([...creatureGains(caught), ...creatureGains(ex.released, true)]); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
+    gain([...creatureGains(caught, false, seenBefore), ...creatureGains(ex.released, true)]); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
     const released = ex.released.length ? `／満杯のため放流：${label(ex.released)}` : '';
     const text = `${label(caught) || '持ち帰れる生き物はいませんでした'}${released}`;
     if (trip.method) this.fishing.play(trip.method, text, waterOf(getDestination(trip.dest)));

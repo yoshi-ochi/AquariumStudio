@@ -4,6 +4,7 @@ import { countIds } from './catchBlocks.js';
 import { artIcon } from './artIcons.js';
 import { coin as yen } from './currency.js';
 import { gain, creatureGains } from './rewardReveal.js';
+import { AllianceFriends } from './allianceFriends.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const FUND_STEPS = [100000, 1000000, 10000000];
@@ -33,6 +34,8 @@ export class AllianceView {
     this.list = null;
     this.error = '';
     this.loading = false;
+    this.friends = new AllianceFriends({ online, toast, onVisit }); // メンバーの行からのフレンド申請と、フレンドの一覧
+    this.tab = 'ally'; // 'ally'（同盟）| 'friend'（フレンド申請・一覧）
   }
 
   /** シートを開くときに最新の情報を読む */
@@ -40,7 +43,7 @@ export class AllianceView {
     this.loading = true;
     this.error = '';
     try {
-      await this.api.refresh();
+      await Promise.all([this.api.refresh(), this.friends.load()]);
       this.list = this.api.state ? null : await this.api.list();
       this.notifyRuns();
     } catch (err) {
@@ -89,8 +92,9 @@ export class AllianceView {
     if (!(await this.api.claim(runId, { refresh }))) return [];
     const project = JOINT_PROJECTS.find((p) => p.id === pid);
     const got = rollReward(project, runId, this.online.user.id);
+    const seenBefore = { ...this.expeditions.seen }; // 初めての種に NEW を付けるため
     got.forEach((c) => this.expeditions.discover(c));
-    gain(creatureGains(got)); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
+    gain(creatureGains(got, false, seenBefore)); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
     const mail = this.mailbox?.items.find((m) => m.key === `allyrun:${runId}`);
     if (mail) {
       mail.data.got = countIds(got);
@@ -132,9 +136,13 @@ export class AllianceView {
   }
 
   html() {
-    if (this.error) return `<p class="gs-empty">${esc(this.error)}</p>`;
-    if (this.loading && !this.api.state && !this.list) return '<p class="gs-empty">読み込み中…</p>';
-    return this.api.state ? this._joined() : this._browse();
+    const n = this.friends.incoming;
+    const tab = (id, name, count = 0) => `<button data-act="ally-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${name}${count ? `<i class="ml-count">${count}</i>` : ''}</button>`;
+    const tabs = `<div class="gs-tabs al-tabs">${tab('ally', '同盟')}${tab('friend', 'フレンド', n)}</div>`;
+    if (this.tab === 'friend') return `${tabs}${this.friends.section()}`;
+    if (this.error) return `${tabs}<p class="gs-empty">${esc(this.error)}</p>`;
+    if (this.loading && !this.api.state && !this.list) return `${tabs}<p class="gs-empty">読み込み中…</p>`;
+    return tabs + (this.api.state ? this._joined() : this._browse());
   }
 
   _browse() {
@@ -150,7 +158,12 @@ export class AllianceView {
     const next = ALLIANCE_NEXT_XP[level];
     const bonus = Math.round((allianceBonus(level) - 1) * 100);
     const me = this.online.user.id;
-    const memberRows = members.map((m) => `<div class="gs-row"><div class="gs-info"><b>${esc(m.name)}${m.id === a.owner ? ' ・ 盟主' : ''}</b><small>${m.lat == null ? '立地未設定' : '地図に表示中'}</small></div>${m.id === me ? '' : `<button data-act="ally-visit" data-id="${m.id}" data-name="${esc(m.name)}" class="primary">訪問</button>`}</div>`);
+    // メンバーの行（ユーザーバー）：自分以外はタップでフレンドの申請・承認（状態の印つき）
+    const memberRows = members.map((m) => {
+      const inner = `<b>${esc(m.name)}${m.id === a.owner ? ' ・ 盟主' : ''}</b>`;
+      if (m.id === me) return `<div class="gs-row"><div class="gs-info">${inner}</div></div>`;
+      return `<div class="gs-row">${this.friends.memberBar(m, inner)}<button data-act="ally-visit" data-id="${m.id}" data-name="${esc(m.name)}" class="primary">訪問</button></div>`;
+    });
     const projects = JOINT_PROJECTS.map((p) => this._project(p, level, runs, contribs));
     return `<div class="st-sum"><div class="st-head"><b>${esc(a.name)} Lv${level}</b><small>来館者 +${bonus}%</small></div>
         <div class="st-bar"><i style="width:${next ? Math.min(100, (a.xp / next) * 100) : 100}%"></i></div>
@@ -189,12 +202,14 @@ export class AllianceView {
 
   act(act, id, btn, rerender) {
     if (!act.startsWith('ally-')) return false;
+    if (act === 'ally-tab') return (this.tab = id === 'friend' ? 'friend' : 'ally'), true;
     this._run(act, id, btn).catch((err) => this.toast(err.message, { error: true })).finally(() => { this.onChanged(); rerender(); });
     return true;
   }
 
   async _run(act, id, btn) {
     const api = this.api;
+    if (await this.friends.act(act, id, btn)) return;
     if (act === 'ally-create') {
       const name = document.getElementById('al-name')?.value.trim();
       if (!name || name.length < 2) throw new Error('同盟の名前は2文字以上にしてください');
