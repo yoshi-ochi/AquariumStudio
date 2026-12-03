@@ -1,4 +1,4 @@
-import { ATRIUM_VOID, BASEMENT, isWing, isExtraFloor, CELL_SIZE, EXHIBIT_ZONES, GRID_X, GRID_Z, GRID_Z0, LAYOUT, SERVICE_WIDTH, WALL_EDITS, WING_YARD, ZONES, ZONE_TYPE, zoneHas } from '../building/blueprint.js';
+import { ATRIUM_VOID, BASEMENT, isWing, isExtraFloor, CELL_SIZE, EXHIBIT_ZONES, GRID_X, GRID_Z, GRID_Z0, LAYOUT, SERVICE_WIDTH, WALL_EDITS, WING_YARD, ZONES, ZONE_TYPE, zoneHas, poolFree } from '../building/blueprint.js';
 
 /**
  * 建物の1フロア分のマス目。形は間取り（blueprint.js）で決まり、解放済みのエリアだけ使える。
@@ -52,10 +52,13 @@ export class FloorPlan {
     const claimed = new Uint8Array(this.GX * this.GZ);
     for (const zone of ZONES) {
       if (zone.floor !== floor) continue;
-      for (const [x0, z0, x1, z1] of zone.rects) for (let j = Math.max(0, z0); j <= Math.min(this.GZ - 1, z1); j++) for (let i = Math.max(0, x0); i <= Math.min(this.GX - 1, x1); i++) claimed[this.idx(i, j)] = 1;
+      const pool = zone.id === 'pool';
+      // プールの区画は、観客席の外の空いた角（poolFree）には通路を回り込ませる
+      for (const [x0, z0, x1, z1] of zone.rects) for (let j = Math.max(0, z0); j <= Math.min(this.GZ - 1, z1); j++) for (let i = Math.max(0, x0); i <= Math.min(this.GX - 1, x1); i++) if (!(pool && poolFree(i, j))) claimed[this.idx(i, j)] = 1;
     }
     const entrance = ZONES.findIndex((z) => z.id === 'entrance' && z.floor === floor);
     const add = [];
+    const sides = new Set(); // 辺の外に足した方向（"i,j,a,b"）。角を埋めるときに使う
     for (let j = 0; j < this.GZ; j++) for (let i = 0; i < this.GX; i++) {
       if (this.at(i, j) !== CELL.FLOOR) continue;
       for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -64,6 +67,16 @@ export class FloorPlan {
         if (this.at(ni, nj) !== CELL.NONE || ni < 0 || nj < 0 || ni >= this.GX || nj >= this.GZ || claimed[this.idx(ni, nj)]) continue;
         if (b === 1 && this._zoneAt(i, j) === entrance) continue; // エントランスの正面の壁
         for (let d = 0; d < SERVICE_WIDTH; d++) add.push([i + a * (d + 1), j + b * (d + 1)]);
+        sides.add(`${i},${j},${a},${b}`);
+      }
+    }
+    // 角：横と縦の両方へ通路を足したマスは、斜めの外側（W×W）も埋めて、周りを切れ目なく囲む
+    for (const key of sides) {
+      const [i, j, a, b] = key.split(',').map(Number);
+      if (b !== 0) continue;
+      for (const c of [1, -1]) {
+        if (!sides.has(`${i},${j},0,${c}`)) continue;
+        for (let d1 = 1; d1 <= SERVICE_WIDTH; d1++) for (let d2 = 1; d2 <= SERVICE_WIDTH; d2++) add.push([i + a * d1, j + c * d2]);
       }
     }
     for (const [i, j] of add) {

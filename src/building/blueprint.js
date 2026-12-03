@@ -240,9 +240,6 @@ function poolSite(l) {
       if (!covered(yards, j)) break;
     }
   }
-  // ステージ奥の壁より北の、別館までのあいだにプールバックヤード
-  const yz1 = Math.floor((l.poolCenter.z - POOL_BACK) / CELL_SIZE + GRID_Z0) - 1;
-  l.rects.poolyard = [[pcx - 12, l.wingRect[3] + 2, pcx + 11, yz1]];
   // 観客席の下の回廊（半円）と、両端からプールの脇を北へ別館まで伸びる通路。1行ごとの区画にまとめる
   const [g0, g1] = GALLERY_R;
   const inGallery = (i, j) => {
@@ -267,6 +264,13 @@ function poolSite(l) {
     }
   }
   l.rects.corridor = rects;
+  // ステージ奥の壁より北の、別館までのあいだにプールバックヤード。左右は回廊の脇の通路まで、上は別館のバックヤードまで広げて、
+  // 回廊・別館のバックヤードと切れ目なくつなぐ
+  const yz1 = Math.floor((l.poolCenter.z - POOL_BACK) / CELL_SIZE + GRID_Z0) - 1;
+  const legRow = rects.filter(([, j]) => j === yz1);
+  const left = Math.max(...legRow.filter(([, , x1]) => x1 < pcx).map(([, , x1]) => x1));
+  const right = Math.min(...legRow.filter(([x0]) => x0 > pcx).map(([x0]) => x0));
+  l.rects.poolyard = [[Number.isFinite(left) ? left + 1 : pcx - 12, l.wingRect[3] + 1, Number.isFinite(right) ? right - 1 : pcx + 11, yz1]];
   // 屋外に出ている部分（プールの脇の通路）。外観で屋根とガラスを付ける
   l.corridorLegs = rects.filter(([, j]) => (j + 0.5 - GRID_Z0) * CELL_SIZE < l.poolCenter.z);
   l.links.push(['corridor', 'stand1'], ['corridor', 'wing1']);
@@ -296,6 +300,19 @@ for (const l of LAYOUTS) {
   ANNEX_RECTS.forEach((r, i) => (l.rects[ANNEX_IDS[i]] = [r]));
   WING_FLOORS.forEach((_, i) => (l.rects[`wing${i + 1}`] = [l.wingRect]));
   l.links = [...l.links, ...ANNEX_LINKS];
+}
+
+/**
+ * イルカプールの区画のうち、観客席（と回廊）の外側の空いたマス。展示室・通路の周りのバックヤードはここにも回り込める
+ * （区画は四角なので、半円の客席の外の角が余る）
+ */
+export function poolFree(i, j) {
+  const pool = LAYOUT.rects.pool?.[0];
+  if (!pool || !inRect(pool, i, j) || !LAYOUT.poolCenter) return false;
+  const dx = (i + 0.5 - GRID_X / 2) * CELL_SIZE - LAYOUT.poolCenter.x;
+  const dz = (j + 0.5 - GRID_Z0) * CELL_SIZE - LAYOUT.poolCenter.z;
+  if (dz >= 0) return Math.hypot(dx / POOL_SEAT.xScale, dz) > GALLERY_R[1]; // 回廊の外側から（回廊と通路のあいだに隙間を作らない）
+  return Math.abs(dx) > GALLERY_R[1] * POOL_SEAT.xScale;
 }
 
 /** 作り付けの景観が占める区画（区画の内側に余白をとる） */

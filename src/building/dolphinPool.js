@@ -5,7 +5,7 @@ import { appealOf, sizeOf, speciesPieces } from '../expedition/growth.js';
 import { disposeObject } from '../tanks/tankBuilder.js';
 import { buildStadium, buildBackdrop, STAGE_GRAY } from './stadium.js';
 import { buildPoolSides, ROOM_H } from './poolRoom.js';
-import { CELL_SIZE, GRID_X, GRID_Z0, LAYOUT, POOL_SEAT, STORY_H, getZone } from './blueprint.js';
+import { CELL_SIZE, GRID_X, GRID_Z0, LAYOUT, POOL_SEAT, SERVICE_WIDTH, STORY_H, getZone } from './blueprint.js';
 
 /**
  * 屋外イルカプール：楕円のプールと、2階建ての高さまで段になった半円形の観客席。
@@ -134,8 +134,9 @@ export class DolphinPool extends EventTarget {
     water.position.y = 1.12;
     this.water = water; // タップで展示の画面を開く
     // ステージ：トレーナーが立つ張り出し（スライドアウト）と昇降の段、奥の大型ビジョン
-    const stage = new THREE.Mesh(new THREE.BoxGeometry(7, 1.2, 1.6), new THREE.MeshStandardMaterial({ color: 0x2b6f96, roughness: 0.7 }));
-    stage.position.set(0, 0.6, -5.6);
+    // 背景の壁と同じ明るいグレー。上面はプールの縁取り（高さ1.2m）より少し高くし、同じ高さの面が重なってちらつかないようにする
+    const stage = new THREE.Mesh(new THREE.BoxGeometry(7, 1.3, 1.6), new THREE.MeshStandardMaterial({ color: STAGE_GRAY, roughness: 0.7 }));
+    stage.position.set(0, 0.65, -5.6);
     stage.castShadow = true;
     const slide = new THREE.Mesh(new THREE.BoxGeometry(3, 0.12, 1.4), new THREE.MeshStandardMaterial({ color: STAGE_GRAY, roughness: 0.6 }));
     slide.position.set(0, 1.12, -4.4);
@@ -186,7 +187,8 @@ export class DolphinPool extends EventTarget {
     const mid = new THREE.Mesh(new THREE.BoxGeometry(band.w + 0.05, 0.4, band.d + 0.05), white);
     mid.position.set(band.cx, STORY_H, band.cz);
     this.shell.add(mid);
-    for (const r of LAYOUT.corridorLegs) add(r, 3);
+    // 回廊の脇の通路は、外側のバックヤードの帯（各階の表示で通路の外に付く管理通路）も含めて覆う
+    for (const r of LAYOUT.corridorLegs) add(cell(...r).cx < 0 ? [r[0] - SERVICE_WIDTH, r[1], r[2], r[3]] : [r[0], r[1], r[2] + SERVICE_WIDTH, r[3]], 3);
     this._buildSides(LAYOUT.corridorLegs.map((r) => cell(...r)));
   }
 
