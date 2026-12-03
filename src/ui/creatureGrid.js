@@ -11,13 +11,13 @@ const COLS = 4;
  *   items: [{ id, n, pieces?, shown? }]（n は所持数など、アイコンの左上に ×n で出す。pieces は成長のピース数、
  *   shown はこの水槽で展示中の数（右上に「展示 n」）。n が 0 のアイコンは薄く出す）
  */
-export function creatureGrid(previews, items, { sel = null, panel = '' } = {}) {
+export function creatureGrid(previews, items, { sel = null, panel = '', group = null } = {}) {
   const at = items.findIndex((it) => it.id === sel);
   const out = [];
   items.forEach(({ id, n, pieces, shown }, i) => {
     const c = getCreature(id);
     const showing = shown ? `<i class="cg-shown" title="この水槽で展示中">展示 ${shown}</i>` : '';
-    out.push(`<button class="cg-cell ${sel === id ? 'sel' : ''} ${n ? '' : 'none'}" data-act="cg-pick" data-id="${id}" aria-label="${c?.name ?? id} 所持${n}匹${shown ? ` 展示中${shown}匹` : ''}" aria-expanded="${sel === id}">${creatureThumb(previews, id, pieces != null ? `<i class="oct-badge">${octagrams(pieces, { mini: true })}</i>` : '')}<i class="cg-n">×${n}</i>${showing}<small>${c?.name ?? id}</small></button>`);
+    out.push(`<button class="cg-cell ${sel === id ? 'sel' : ''} ${n ? '' : 'none'}" data-act="cg-pick" data-id="${group ? `${group}|` : ''}${id}" aria-label="${c?.name ?? id} 所持${n}匹${shown ? ` 展示中${shown}匹` : ''}" aria-expanded="${sel === id}">${creatureThumb(previews, id, pieces != null ? `<i class="oct-badge">${octagrams(pieces, { mini: true })}</i>` : '')}<i class="cg-n">×${n}</i>${showing}<small>${c?.name ?? id}</small></button>`);
     // 選んだアイコンの行の最後（または一覧の最後）にカードを入れる
     const rowEnd = Math.min(items.length - 1, Math.floor(at / COLS) * COLS + COLS - 1);
     if (at >= 0 && panel && i === rowEnd) {
@@ -33,7 +33,7 @@ export function creatureGrid(previews, items, { sel = null, panel = '' } = {}) {
  * buttons: [{ act, id, label, unit?, primary?, disabled? }]
  *   id と label の {n} は選んだ数、{yen} は unit×数 の金額、{xp} は xp×数 の経験値に置き換わる（スライダーを動かすとその場で更新）
  */
-export function qtyPanel({ title, info = '', extra = '', max, qty, buttons, field = 'cg-qty' }) {
+export function qtyPanel({ title, sub = '', info = '', extra = '', after = '', max, qty, buttons, field = 'cg-qty' }) {
   const n = Math.max(1, Math.min(qty, max));
   const fill = (s, b) => s.replaceAll('{n}', n).replaceAll('{yen}', coinText((b.unit ?? 0) * n)).replaceAll('{xp}', ((b.xp ?? 0) * n).toLocaleString('ja-JP'));
   const btns = buttons.map((b) => `<button data-act="${b.act}" data-id="${fill(b.id, b)}" data-idtpl="${b.id}" data-tpl="${b.label}" data-unit="${b.unit ?? 0}" data-xp="${b.xp ?? 0}" class="${b.primary ? 'primary' : ''}" ${b.disabled ? 'disabled' : ''}>${fill(b.label, b)}</button>`);
@@ -46,7 +46,8 @@ export function qtyPanel({ title, info = '', extra = '', max, qty, buttons, fiel
         <button data-act="cg-qty" data-id="${max}" class="cg-max" aria-label="最大" ${n >= max ? 'disabled' : ''}>最大</button>
       </div>`
     : '';
-  return `<div class="cg-head"><b>${title}</b>${info ? `<small>${info}</small>` : ''}</div>${extra}${stepper}<div class="cg-acts">${btns.join('')}</div>`;
+  // 見出し（名前・sub・info）→ extra → 数の選択 → ボタン → after の順
+  return `<div class="cg-head"><b>${title}</b>${sub}${info ? `<small>${info}</small>` : ''}</div>${extra}${stepper}<div class="cg-acts">${btns.join('')}</div>${after}`;
 }
 
 /** スライダーを動かしたとき：再描画せずに数と、ボタンの文字・対象の数を更新する */

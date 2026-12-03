@@ -1,23 +1,22 @@
-import { PLACEABLE_TANKS as TANK_DEFS, TANK_DEFS as ALL_TANKS } from '../tanks/tankData.js';
-import { MAX_ORDERS, outsourceCost, outsourceSeconds } from '../management/inventory.js';
+import { PLACEABLE_TANKS as TANK_DEFS } from '../tanks/tankData.js';
 import { icon } from './icons.js';
 import { coin as yen } from './currency.js';
 import { fmtLeft } from '../management/buildTimes.js';
 import { updateBadgeHint } from './badgeHint.js';
 
-const time = (s) => (s >= 60 ? `${Math.floor(s / 60)}分${s % 60 ? `${s % 60}秒` : ''}` : `${s}秒`);
-const TAB_ACT = /^(tab|[a-z]+-tab|zk-mode|zk-genre)$/;
-const TABS = [['stock', '所持品'], ['creatures', '生物'], ['supplier', '取引先'], ['outsource', '外注']];
+const TAB_ACT = /^(tab|[a-z]+-tab|zk-mode|zk-genre|cg-mode|cg-genre)$/;
+/** アイテムのタブ：所持品（生き物以外）・生物・ショップ（水槽の購入と建造、ダイヤで買う物） */
+const TABS = [['stock', '所持品'], ['creatures', '生物'], ['diashop', 'ショップ']];
 
 /** 今後追加する機能の案内 */
 export const FEATURES = {
   event: ['event', 'イベント開催', '館内イベントを開いて、来館者を増やします。'],
 };
 
-/** 下部バーから開くシート：アイテム（所持品・取引先・外注）と各機能の案内 */
+/** 下部バーから開くシート：アイテム（所持品・生物・水槽・ショップ）と各機能の案内 */
 export class GameSheet {
-  constructor({ el, economy, inventory, expeditions, ops, panels, creatureView, previews, toast, onPlace }) {
-    Object.assign(this, { el, economy, inventory, expeditions, panels, creatureView, previews, toast, onPlace });
+  constructor({ el, economy, inventory, expeditions, ops, panels, creatureView, stockView, previews, toast, onPlace }) {
+    Object.assign(this, { el, economy, inventory, expeditions, panels, creatureView, stockView, previews, toast, onPlace });
     this.view = null;
     this._beat = 0;
     el.addEventListener('click', (e) => {
@@ -32,6 +31,7 @@ export class GameSheet {
     inventory.addEventListener('change', () => this.view && this.render());
     expeditions.addEventListener('change', () => this.view && this.render());
     ops.addEventListener('change', () => this.view && this.render());
+    stockView?.items?.addEventListener('change', () => this.view && this.render()); // カードの数
     setInterval(() => this._tick(), 1000);
   }
 
@@ -126,35 +126,20 @@ export class GameSheet {
   }
 
   _stock() {
-    // 撤去した大水槽など、取引先に無い水槽も所持していれば設置できる
-    const owned = ALL_TANKS.filter((d) => this.inventory.count(d.id) > 0);
-    const orders = this.inventory.orders.map((o) => {
-      const def = ALL_TANKS.find((d) => d.id === o.defId);
-      return def ? this._row(def, `外注で製作中 ・ 残り <span data-until="${o.doneAt}">${this._left(o)}</span>`, '') : '';
-    });
-    const rows = owned.map((d) => this._row(d, `所持数 ${this.inventory.count(d.id)}`, `<button data-act="place" data-id="${d.id}" class="primary">設置</button>`));
-    return this._cards([...rows, ...orders].join('')) || '<p class="gs-empty">水槽を持っていません。取引先からの購入か、外注で入手できます。</p>';
+    return this.stockView.html(); // 水槽・カード・内装を4列のブロックで
+  }
+
+  /** ショップ：水槽（買う・建造する）と、ダイヤで買う物（カード・パック・パスなど） */
+  _diashop() {
+    return `<h4 class="gs-sub">水槽</h4>${this._supplier()}<h4 class="gs-sub">ダイヤ</h4>${this.panels.store.view.html()}`;
   }
 
   _supplier() {
     return '<button data-act="open-build" class="primary tv-wide bd-open">🛠 水槽を建造する（形・サイズを自由に）</button><p class="gs-empty">買った水槽はすぐ届きます。</p>' + this._available((d) => this._row(d, yen(d.price), `<button data-act="buy" data-id="${d.id}" class="primary" ${this.economy.canAfford(d.price) ? '' : 'disabled'}>購入</button>`));
   }
 
-  _outsource() {
-    const full = this.inventory.orders.length >= MAX_ORDERS;
-    const note = `<p class="gs-empty">定価の6割で作れますが、完成まで時間がかかります（発注中 ${this.inventory.orders.length}/${MAX_ORDERS}）。</p>`;
-    return note + this._available((d) => {
-      const cost = outsourceCost(d);
-      return this._row(d, `${yen(cost)} ・ ${time(outsourceSeconds(d))}`, `<button data-act="order" data-id="${d.id}" class="primary" ${full || !this.economy.canAfford(cost) ? 'disabled' : ''}>発注</button>`);
-    });
-  }
-
   _available(row) {
     return this._cards(TANK_DEFS.map((d) => (d.requiredStage > this._level ? this._row(d, `🔒 ステージ${d.requiredStage}で解放`, '', true) : row(d))).join(''));
-  }
-
-  _left(o) {
-    return time(Math.max(0, Math.ceil((o.doneAt - Date.now()) / 1000)));
   }
 
   _tick() {
@@ -173,14 +158,16 @@ export class GameSheet {
     const def = TANK_DEFS.find((d) => d.id === id);
     if (act === 'close') return this.close();
     if (act === 'open-build') return this.openPanel('build');
-    if (act === 'build-back') return this.openItems('stock');
+    if (act === 'build-back') return this.openItems('diashop');
     if (act === 'go-store') return this.openStore(+id);
     if (act === 'tab') {
       this.view = id;
       this.creatureView.picking = null;
       return this.render();
     }
-    if ((this.panels[this.view]?.view ?? this.creatureView).act(act, id, b, () => this.view && this.render())) return this.render();
+    // 開いている画面へ渡す（アイテムのタブはそれぞれの画面へ）
+    const target = this.panels[this.view]?.view ?? { stock: this.stockView, diashop: this.panels.store.view }[this.view] ?? this.creatureView;
+    if (target.act(act, id, b, () => this.view && this.render())) return this.render();
     if (act === 'place') {
       this.close();
       return this.onPlace(id);
@@ -188,9 +175,6 @@ export class GameSheet {
     if (act === 'buy' && this.economy.spend(def.price)) {
       this.inventory.add(id);
       this.toast(`${def.name} を購入しました`);
-    } else if (act === 'order' && this.inventory.orders.length < MAX_ORDERS && this.economy.spend(outsourceCost(def))) {
-      this.inventory.order(def);
-      this.toast(`${def.name} を外注しました`);
     }
   }
 }

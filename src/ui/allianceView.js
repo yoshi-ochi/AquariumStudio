@@ -5,6 +5,7 @@ import { artIcon } from './artIcons.js';
 import { coin as yen } from './currency.js';
 import { gain, creatureGains } from './rewardReveal.js';
 import { AllianceFriends } from './allianceFriends.js';
+import { fundBurst } from './fundBurst.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const FUND_STEPS = [100000, 1000000, 10000000];
@@ -185,9 +186,17 @@ export class AllianceView {
       : '';
     return `<div class="gs-row wrap">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>発見：${species}</small>
         ${status}
-        <div class="st-bar"><i style="width:${(funded / p.cost) * 100}%"></i></div><small>${yen(funded)} / ${yen(p.cost)} ・ ${p.hours}時間</small>
+        ${this._fundBar(p, funded)}<small>${yen(funded)} / ${yen(p.cost)} ・ ${p.hours}時間</small>
         ${full ? `<small class="gs-alert">上限（${MAX_PARALLEL}回）まで調査中</small>` : ''}</div>
       <div class="gs-btns">${claimable.length ? `<button data-act="ally-claim" data-id="${p.id}" class="primary">成果を受け取る（${claimable.length}回分）</button>` : ''}${buttons}</div></div>`;
+  }
+
+  /** 出資の進み具合のバー。出資した直後の1回だけ、前の長さから伸ばす */
+  _fundBar(p, funded) {
+    const w = (funded / p.cost) * 100;
+    const f = this.lastFund?.pid === p.id && !this.lastFund.shown ? this.lastFund : null;
+    if (f) f.shown = true;
+    return f ? `<div class="st-bar al-funding"><i style="width:${w}%;--from:${Math.min(w, (f.from / p.cost) * 100)}%"></i></div>` : `<div class="st-bar"><i style="width:${w}%"></i></div>`;
   }
 
   /** 調査ごとの回：受け取れる回・調査中の回（完了が近い順）・資金集め中の回 */
@@ -203,6 +212,7 @@ export class AllianceView {
   act(act, id, btn, rerender) {
     if (!act.startsWith('ally-')) return false;
     if (act === 'ally-tab') return (this.tab = id === 'friend' ? 'friend' : 'ally'), true;
+    if (act === 'ally-fund' && this.economy.canAfford(+id.split(':')[1])) fundBurst(btn, +id.split(':')[1]); // コインが調査のバーへ飛ぶ
     this._run(act, id, btn).catch((err) => this.toast(err.message, { error: true })).finally(() => { this.onChanged(); rerender(); });
     return true;
   }
@@ -233,9 +243,13 @@ export class AllianceView {
       const [pid, n] = id.split(':');
       const amount = +n;
       if (!this.economy.spend(amount)) return;
+      const before = this._runsOf(pid, api.state?.runs ?? []).open?.funded ?? 0;
       try {
         const taken = await api.fund(pid, amount);
         if (taken < amount) this.economy.earn(amount - taken); // 99回分が調査中で受け付けられなかった分は返金
+        // バーを前の長さから伸ばす（集め終わって次の回に移ったときは 0 から）
+        const after = this._runsOf(pid, api.state?.runs ?? []).open?.funded ?? 0;
+        this.lastFund = { pid, from: after >= before ? before : 0, shown: false };
       } catch (err) {
         this.economy.earn(amount);
         throw err;

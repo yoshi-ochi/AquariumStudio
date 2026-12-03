@@ -47,7 +47,8 @@ export function keyOf(e) {
 /** 閉じたあとに入っていく先：コイン・ダイヤは上部の資産、それ以外はメニューの「アイテム」 */
 export const targetOf = (e) => (e.kind === 'coin' ? 'coin' : e.kind === 'dia' ? 'dia' : 'box');
 
-function picture(e, previews) {
+/** 物の絵（アイテムの所持品の一覧でも使う） */
+export function picture(e, previews) {
   if (e.kind === 'coin') return icon('coin', 44);
   if (e.kind === 'dia') return icon('gem', 44);
   if (e.kind === 'creature') return creatureThumb(previews, e.id);

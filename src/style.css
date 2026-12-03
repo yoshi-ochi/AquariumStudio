@@ -339,7 +339,8 @@ body:not([data-mode=home]) #game-sheet { bottom: 0; padding-bottom: calc(12px + 
 @media (min-width: 900px) { #game-sheet { left: 12px; right: auto; width: 480px; } }
 .card.active .price { color: #fff; }
 
-.gs-tabs { grid-template-columns: repeat(4, 1fr); }
+/* タブの数で等分する（アイテム3つ・メール3つ・同盟2つ） */
+.gs-tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .gs-tabs button { padding: 8px 2px; }
 .gs-sub { margin: 8px 2px 0; font-size: 13px; color: var(--muted); }
 #bottom-nav button.has-badge { position: relative; }
@@ -408,7 +409,6 @@ body.map-open #side-actions, body.map-open #hint { display: none; }
 .al-chip.wait { color: #6b8193; background: #eef2f5; }
 .al-chip.in { color: #fff; background: #ef3b3b; }
 .al-chip.ok { color: #2a7a3a; background: #e3f5e6; }
-.gs-tabs.al-tabs { grid-template-columns: repeat(2, 1fr); }
 .al-fr-btns { display: flex; flex: none; align-items: center; gap: 4px; }
 /* 繁殖できる種のアイコン（breedView.js） */
 .br-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 5px; width: 100%; margin-top: 4px; }
@@ -456,7 +456,7 @@ body.visiting #view-rail { display: flex; }
 body.map-open #view-rail { display: none; }
 /* 今の表示（小さなボタン）と、タップで開く一覧 */
 #view-rail .vr-cur { display: flex; align-items: center; gap: 6px; min-width: 76px; min-height: 30px; padding: 2px 10px; color: #fff; background: var(--bar); border: 2px solid var(--bar-line); border-radius: 15px; font-size: 12px; font-weight: 700; }
-#view-rail .vr-cur i { font-style: normal; font-size: 10px; color: #a9d3e6; }
+#view-rail .vr-cur i { font-style: normal; font-size: 18px; line-height: 1; color: #a9d3e6; transition: transform .15s; }
 #view-rail.open .vr-cur i { transform: rotate(180deg); }
 #view-rail .vr-list { display: flex; flex-direction: column; margin-top: 4px; overflow: hidden; background: var(--bar); border: 2px solid var(--bar-line); border-radius: 12px; }
 #view-rail .vr-list[hidden] { display: none; }
@@ -559,7 +559,8 @@ body:not([data-view=floor]) #side-actions, body:not([data-view=floor]) #goal-car
 .cthumb.r2 { background: linear-gradient(160deg, #e0efff, #5f9fe6); }
 .cthumb.r3 { background: linear-gradient(160deg, #efe4ff, #9a6ae0); }
 .cthumb.r4 { background: linear-gradient(160deg, #fff6d2, #e3a92b); }
-.zk-mode { grid-template-columns: repeat(2, 1fr); margin-bottom: 6px; }
+.zk-mode { grid-template-columns: repeat(3, 1fr); margin-bottom: 6px; }
+.zk-mode.ev-tabs { grid-template-columns: repeat(2, 1fr); }
 
 /* メール */
 .ml-tools { flex: none; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
@@ -674,9 +675,10 @@ body.sheet-full #view-rail, body.sheet-full #side-actions, body.sheet-full #goal
 .sa-badge, #clean-badge { top: 3px; right: 3px; min-width: 0; width: 10px; height: 10px; padding: 0; border-width: 1.5px; border-radius: 50%; font-size: 0; line-height: 0; }
 .zk-up { position: absolute; right: 4px; bottom: 22px; width: 9px; height: 9px; border: 1.5px solid #fff; border-radius: 50%; background: #ef3b3b; }
 /* 図鑑のジャンルのタブ（代表の生き物の絵） */
-.zk-genres { flex: none; display: flex; gap: 6px; margin-bottom: 6px; padding: 2px 2px 4px; overflow-x: auto; scrollbar-width: none; }
+/* ジャンルのタブは全部を1行に収める（数は --n） */
+.zk-genres { flex: none; display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; padding: 2px 0 0; }
 .zk-genres::-webkit-scrollbar { display: none; }
-.zk-genre { position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 46px; min-height: 0; padding: 3px; background: #fff; border: 2px solid var(--border); border-radius: 12px; }
+.zk-genre { position: relative; display: grid; place-items: center; width: auto; min-width: 0; height: 42px; min-height: 0; padding: 3px; background: #fff; border: 2px solid var(--border); border-radius: 12px; }
 /* シルエット：サムネイル（背景が透明）を型にして単色で塗る */
 .zk-sil { display: block; width: 100%; height: 100%; background: #9aa7b0; -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; }
 .zk-sil-text { color: #9aa7b0; font-size: 12px; }
@@ -829,9 +831,19 @@ body.editing #hud .hud-stat.money, body[data-mode=tank] #hud .hud-stat.money { g
 .br-auto { color: #2a8a5a; }
 .br-road { width: 100%; margin-top: 6px; padding: 6px 8px; border: 1px solid var(--border, #d5dfe8); border-radius: 8px; font-size: 12px; }
 .br-road ol { list-style: none; margin: 4px 0 0; padding: 0; }
-.br-road li { opacity: .7; }
-.br-road li.ok { opacity: 1; color: #2a7a3a; }
 .br-hours { display: block; margin-top: 4px; }
+/* 繁殖ロードマップのスタンプラリー（breedStamps.js） */
+.br-road .bs-card { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 4px; margin: 6px 0 2px; padding: 8px 4px; list-style: none; background: #fffdf6; border: 1px dashed #e2d6b4; border-radius: 10px; }
+.bs { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; text-align: center; opacity: 1; }
+.bs-mark { display: block; width: 52px; height: 52px; }
+.bs-mark svg { display: block; width: 100%; height: 100%; }
+.bs.ok .bs-mark { transform: rotate(var(--tilt, -6deg)); animation: bs-press .35s ease-out both; }
+.bs:not(.ok) .bs-mark { opacity: .55; }
+.bs b { font-size: 11px; line-height: 1.3; }
+.bs small { color: var(--muted); font-size: 10px; line-height: 1.3; }
+.bs:not(.ok) b { color: var(--muted); font-weight: 600; }
+@keyframes bs-press { from { transform: rotate(var(--tilt, -6deg)) scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bs.ok .bs-mark { animation: none; } }
 /* オス・メスの記号（breedData.js の sexLabel）。絵文字にせず、行の高さに収める */
 .sex { white-space: nowrap; }
 .sex i { display: inline-block; margin-right: 1px; font-family: "Hiragino Sans", "Yu Gothic UI", Meiryo, "Segoe UI Symbol", sans-serif; font-style: normal; font-weight: 700; line-height: 1; vertical-align: -0.05em; }
@@ -924,3 +936,52 @@ button.lack { opacity: 0.55; }
 .zn-span { grid-column: 1 / -1; }
 /* 掃除の水槽タイル：水槽の写真（tanks/tankShots.js） */
 .cl-img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: #dbe9f3; border-radius: 6px; }
+
+/* 一覧の上のタブ（アイテム・メール・同盟・イベント・図鑑のジャンル）はスクロールしても上に残す */
+.gs-sticky, .gs-list > .gs-tabs, .gs-list > .ev-tabs { position: sticky; top: 0; z-index: 3; flex: none; background: #f4fafd; }
+.gs-sticky { display: flex; flex-direction: column; padding-bottom: 2px; }
+.gs-sticky > * { flex: none; }
+.gs-sticky .zk-mode { margin-bottom: 4px; }
+
+/* アイテムの所持品（stockView.js）：4列のブロック。名前は絵の枠の中、左上に個数 */
+.it-grid { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.it-cell { position: relative; display: block; min-width: 0; min-height: 0; padding: 3px; background: #fff; border: 2px solid var(--border); border-radius: 10px; }
+.it-cell.sel { border-color: #2f8fd0; background: #eaf5fc; }
+.it-frame { display: flex; flex-direction: column; align-items: stretch; aspect-ratio: 1; overflow: hidden; border-radius: 7px; background: linear-gradient(160deg, #eef6fb, #cfe3ef); }
+.it-pic { flex: 1; display: grid; place-items: center; min-height: 0; padding: 4px 4px 0; }
+.it-pic img { width: 100%; height: 100%; object-fit: contain; }
+.it-pic svg { width: 62%; height: auto; }
+.it-label { padding: 2px 3px 3px; color: #1d3446; background: rgba(255, 255, 255, .78); font-size: 10.5px; font-weight: 700; line-height: 1.2; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+.it-n { position: absolute; left: 6px; top: 6px; padding: 0 4px; border-radius: 6px; color: #fff; background: rgba(10, 30, 45, .72); font-size: 10px; font-style: normal; font-weight: 700; line-height: 1.5; }
+.t-tank { background: linear-gradient(160deg, #e6f4fb, #a9d4ea); }
+.t-tank.wait { opacity: .6; }
+.t-catch { background: linear-gradient(160deg, #e3f7f1, #9fdcc9); }
+.t-boost { background: linear-gradient(160deg, #fff3dc, #ffd38a); }
+.t-nurse { background: linear-gradient(160deg, #ffecf1, #ffbccb); }
+.t-event { background: linear-gradient(160deg, #f0eaff, #c9b5f2); }
+.t-decor.r1 { background: linear-gradient(160deg, #e2f6dc, #a9dcab); }
+.t-decor.r2 { background: linear-gradient(160deg, #e0efff, #9cc3ef); }
+.t-decor.r3 { background: linear-gradient(160deg, #efe4ff, #c0a2ec); }
+.t-decor.r4 { background: linear-gradient(160deg, #fff6d2, #efcc7a); }
+
+/* ほかのプレイヤーの水族館を訪ねるときの読み込み画面（visitSplash.js）。影は使わない */
+#visit-splash { position: fixed; inset: 0; z-index: 2400; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 40%, #17496e, #06192a 75%); transition: opacity .25s; }
+#visit-splash.vs-out { opacity: 0; }
+.vs-box { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; text-align: center; }
+.vs-box b { font-size: 17px; }
+.vs-box small { color: rgba(255, 255, 255, .75); font-size: 12px; }
+.vs-fish { width: 96px; height: 48px; animation: vs-swim 1.6s ease-in-out infinite; }
+.vs-bar { position: relative; width: 180px; height: 6px; margin-top: 8px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, .18); }
+.vs-bar i { position: absolute; inset: 0; width: 100%; background: #63d7e6; transform-origin: left; animation: vs-fill 3s linear forwards; }
+.vs-bubbles i { position: absolute; left: var(--x); bottom: -20px; width: var(--s); height: var(--s); border: 2px solid rgba(160, 220, 255, .55); border-radius: 50%; animation: vs-rise 3.2s linear var(--d) infinite; }
+@keyframes vs-swim { 50% { transform: translate(10px, -5px) rotate(-4deg); } }
+@keyframes vs-fill { from { transform: scaleX(0); } }
+@keyframes vs-rise { to { transform: translateY(-110vh); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vs-fish, .vs-bubbles i { animation: none; } }
+
+/* 合同調査の出資（fundBurst.js・allianceView.js）。影は使わない */
+.fb-coin { position: fixed; z-index: 2600; width: 18px; height: 18px; line-height: 0; pointer-events: none; }
+.fb-plus { position: fixed; z-index: 2600; display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; color: #7a5600; background: #fff3c4; border: 1.5px solid #f0c64a; border-radius: 10px; font-size: 12px; transform: translate(-50%, -100%); pointer-events: none; animation: fb-up 1.25s ease-out forwards; animation-delay: .35s; opacity: 0; }
+.al-funding i { animation: al-grow .7s cubic-bezier(.2, .9, .3, 1) .35s both; }
+@keyframes fb-up { 0% { opacity: 0; transform: translate(-50%, -60%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -220%); } }
+@keyframes al-grow { from { width: var(--from); } }

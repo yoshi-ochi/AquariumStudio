@@ -22,7 +22,7 @@ const openMap = { text: '下の「地図」をタップして、採取地の地�
 // 地図のピンは絵なので、行き先の画面が開いたら次へ（タップの位置では進めない）
 const pickDest = (env) => ({ text: 'オレンジ色のピン（採取地）をタップしましょう。', target: () => env.pinRect(env.firstDest()), wait: '地図を開いてください。', tap: false, done: (c) => c.sheet === 'expedition' });
 const depart = { text: '漁法を選んで「出港」をタップ。調査隊が生き物を採りに出かけます。', target: 'button[data-act="depart"]:not([disabled])', wait: '採取地を選ぶと「出港」が出ます（コインが足りないと押せません）。', done: (c) => c.trips > 0 };
-const ITEM_TABS = ['stock', 'creatures', 'supplier', 'outsource'];
+const ITEM_TABS = ['stock', 'creatures', 'diashop'];
 const openItems = (tab, label) => [
   { text: '下の「アイテム」をタップしましょう。', target: '#nav-items', done: (c) => ITEM_TABS.includes(c.sheet) },
   { text: `「${label}」のタブをタップ。`, target: `button[data-act="tab"][data-id="${tab}"]`, wait: '「アイテム」を開いてください。', done: (c) => c.sheet === tab },
@@ -37,9 +37,10 @@ const showCreature = [
 ];
 const buyTank = [
   ...toHome,
-  ...openItems('supplier', '取引先'),
+  ...openItems('diashop', 'ショップ'),
   { text: '置きたい水槽の「購入」をタップ（すぐ届きます）。', target: 'button[data-act="buy"]:not([disabled])', wait: 'コインが足りません。来館者が増えるのを待ちましょう。' },
   { text: '「所持品」のタブをタップ。', target: 'button[data-act="tab"][data-id="stock"]' },
+  { text: '買った水槽をタップ。', target: 'button[data-act="it-pick"][data-id^="tank:"]' },
   { text: '「設置」をタップ。', target: 'button[data-act="place"]' },
   { text: '水槽を置きたい床をタップして設置します。終わったら右上の「完了」。', target: '#btn-done', tap: false, free: true, done: (c) => c.mode !== 'hall-edit' },
 ];

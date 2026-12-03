@@ -1,0 +1,88 @@
+import { getDef } from '../tanks/tankData.js';
+import { parseCustomId, registerCustomIds } from '../tanks/customTanks.js';
+import { ITEMS } from '../management/walletData.js';
+import { DECOR_POOL } from '../decor/decor.js';
+import { picture } from './rewardBlocks.js';
+import { fmtLeft } from '../management/buildTimes.js';
+
+/**
+ * アイテムの「所持品」：生き物以外の持ち物を4列のブロックで並べる。
+ * 並びは 水槽 → カード（採取倍・加速・保育管理・イベント）→ 内装（館内オブジェ・水槽台などのデザイン）。区切りの見出しは付けない。
+ * ブロックは絵の枠の中に名前、左上に個数。タップでその行の下に詳細（水槽は「設置」）。
+ */
+const COLS = 4;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const SHORT = { cube30: '30cm', tank45: '45cm', tank60: '60cm', tank120: '120cm', tank180: '180cm', round: '円形', tunnel: 'トンネル', mammal: '海獣用', atriumTank: '吹き抜け' };
+
+/** 水槽の短い名前（ブロックの中に収める）。特注は寸法（cm） */
+export function tankShortName(def) {
+  const spec = def.id.startsWith('cx_') ? parseCustomId(def.id) : null;
+  if (spec?.shape === 'box') return `特注 ${spec.w}×${spec.d}×${spec.h}`;
+  if (spec?.shape === 'cylinder') return `特注 円形 ${spec.w}×${spec.h}`;
+  if (spec) return `特注 自由形 高さ${spec.h}`;
+  return SHORT[def.id] ?? def.name;
+}
+
+/** 定義の無い id（消えた物など）は飛ばす */
+const defOrNull = (id) => {
+  try {
+    return getDef(id);
+  } catch {
+    return null;
+  }
+};
+
+/** カードの短い名前（「加速 1時間」→「加速1時間」、イベントカードは種類名だけ） */
+const cardName = (it) => it.name.replace(/^イベントカード：/, '').replace(/ /g, '');
+
+export class StockView {
+  constructor({ inventory, items, decor, previews }) {
+    Object.assign(this, { inventory, items, decor, previews });
+    this.sel = null; // 詳細を開いているブロックのキー
+  }
+
+  /** 並べる物：{ key, img, label, n, tone, title, text, button } */
+  _cells() {
+    const inv = this.inventory;
+    const ids = Object.keys(inv.stock ?? {}).filter((id) => inv.count(id) > 0);
+    registerCustomIds(ids.filter((id) => id.startsWith('cx_'))); // 特注の水槽の定義（まだ無ければ作る）
+    const tanks = ids.map(defOrNull).filter(Boolean).map((d) => ({
+      key: `tank:${d.id}`, img: `<img src="${this.previews.get(d.id) ?? ''}" alt="">`, label: tankShortName(d), n: inv.count(d.id), tone: 'tank',
+      title: d.name, text: '館内に置けます。置く場所はレイアウトの画面でタップします。', button: `<button data-act="place" data-id="${d.id}" class="primary">設置</button>`,
+    }));
+    const orders = inv.orders.map((o, i) => {
+      const d = defOrNull(o.defId);
+      return d && { key: `order:${i}`, img: `<img src="${this.previews.get(d.id) ?? ''}" alt="">`, label: tankShortName(d), n: 0, tone: 'tank wait', title: `${d.name}（製作中）`, text: `前に頼んだ外注の水槽です。残り <span data-until="${o.doneAt}">${fmtLeft((o.doneAt - Date.now()) / 1000)}</span> で届きます。` };
+    }).filter(Boolean);
+    const cards = ITEMS.filter((it) => this.items?.count(it.id) > 0).map((it) => ({
+      key: `item:${it.id}`, img: picture({ kind: 'item', id: it.id }, this.previews), label: cardName(it), n: this.items.count(it.id), tone: it.kind, title: it.name, text: it.text,
+    }));
+    const owned = DECOR_POOL.filter((p) => this.decor?.owns(p.key));
+    const objects = [...owned.filter((p) => p.key.startsWith('obj:')), ...owned.filter((p) => !p.key.startsWith('obj:'))].map((p) => ({
+      key: `decor:${p.key}`, img: picture({ kind: 'decor', key: p.key, chip: p.chip }, this.previews), label: p.name.replace(/^.+?：/, '').replace(/（.+?）/, ''), n: 0, tone: `decor r${p.rarity}`, title: p.name,
+      text: p.key.startsWith('obj:') ? 'レイアウトのカタログから何個でも置けます（置くときはコイン）。' : '水槽台・説明プレート・天井照明の見た目として選べます。',
+    }));
+    return [...tanks, ...orders, ...cards, ...objects];
+  }
+
+  html() {
+    const cells = this._cells();
+    if (!cells.length) return '<p class="gs-empty">まだ持ち物がありません。水槽は「ショップ」のタブで買うか建造できます。</p>';
+    const at = cells.findIndex((c) => c.key === this.sel);
+    if (at < 0) this.sel = null;
+    const rowEnd = at >= 0 ? Math.min(cells.length - 1, Math.floor(at / COLS) * COLS + COLS - 1) : -1;
+    const out = cells.map((c, i) => {
+      const cell = `<button class="it-cell${c.key === this.sel ? ' sel' : ''}" data-act="it-pick" data-id="${c.key}" aria-label="${esc(c.title)}${c.n ? ` ×${c.n}` : ''}"><span class="it-frame t-${c.tone}"><span class="it-pic">${c.img}</span><b class="it-label">${esc(c.label)}</b></span>${c.n ? `<i class="it-n">×${c.n}</i>` : ''}</button>`;
+      if (i !== rowEnd) return cell;
+      const s = cells[at];
+      return `${cell}<div class="cg-pop" style="--tip:${(((at % COLS) + 0.5) / COLS) * 100}%"><div class="cg-head"><b>${esc(s.title)}</b><small>${s.text}</small></div>${s.button ? `<div class="cg-acts">${s.button}</div>` : ''}</div>`;
+    });
+    return `<div class="it-grid">${out.join('')}</div>`;
+  }
+
+  act(act, id) {
+    if (act !== 'it-pick') return false;
+    this.sel = this.sel === id ? null : id;
+    return true;
+  }
+}

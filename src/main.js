@@ -49,7 +49,10 @@ import { watchScrollReset } from './ui/scrollReset.js';
 import { Hud } from './ui/hud.js';
 import { BottomNav } from './ui/bottomNav.js';
 import { GameSheet } from './ui/gameSheet.js';
-import { ExpeditionView, CreatureView } from './ui/expeditionViews.js';
+import { ExpeditionView } from './ui/expeditionViews.js';
+import { CreatureView } from './ui/creatureView.js';
+import { StockView } from './ui/stockView.js';
+import { showVisitSplash } from './ui/visitSplash.js';
 import { Expeditions } from './expedition/expeditions.js';
 import { Operations } from './management/operations.js';
 import { CleanView, StaffView, ShopView } from './ui/opsViews.js';
@@ -1107,8 +1110,19 @@ async function boot() {
   }
   /** フレンド・同盟の仲間の水族館を訪問する */
   async function visitAquarium(id, name) {
-    const data = await loadVisit(id);
-    if (!data) return toast(`${name} さんはまだ水族館を保存していません`, { error: true });
+    // 読み込みの間は訪問の画面を出す（速く読めても最低3秒）
+    const splash = showVisitSplash(name);
+    let data;
+    try {
+      data = await loadVisit(id);
+    } catch (err) {
+      await splash.close();
+      throw err;
+    }
+    if (!data) {
+      await splash.close();
+      return toast(`${name} さんはまだ水族館を保存していません`, { error: true });
+    }
     if (!visiting) visiting = { mine: snapshot() };
     gameSheet.close();
     mapPage.close();
@@ -1116,7 +1130,7 @@ async function boot() {
     document.body.classList.add('visiting');
     $('visit-label').textContent = `${name} さんの水族館`;
     $('visit-bar').hidden = false;
-    toast(`${name} さんの水族館を訪問中`);
+    await splash.close();
   }
 
   const autoSave = new AutoSave({
@@ -1440,6 +1454,7 @@ async function boot() {
       },
     },
     creatureView: new CreatureView({ manager, expeditions, previews, toast, economy, onChanged: () => shell.update(), hasCafe: () => unlocked.has('diner') }),
+    stockView: new StockView({ inventory, items, decor, previews }),
     onPlace: (id) => {
       if (mode !== 'hall-edit') enterHallEdit();
       hall.startPlacement(id);

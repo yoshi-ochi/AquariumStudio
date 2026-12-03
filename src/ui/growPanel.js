@@ -23,7 +23,7 @@ export function growBar(expeditions, id) {
  * 素材は在庫の同じ魚種だけ（展示中の魚は使わない）。展示していない魚種は在庫に1匹残す。
  * 使える数が無ければ選択の代わりに案内を出す。
  */
-export function growPanel({ expeditions, manager, id, qty, note = '' }) {
+export function growPanel({ expeditions, manager, id, qty, sub = '', note = '', after = '' }) {
   const c = getCreature(id);
   const have = expeditions.count(id);
   const shown = shownCount(manager, id);
@@ -39,10 +39,10 @@ export function growPanel({ expeditions, manager, id, qty, note = '' }) {
       : have
         ? '展示していない魚種は、手元に1匹残すため在庫が2匹以上で使えます（展示中があれば在庫をすべて使えます）。'
         : '在庫がありません。採取すると成長に使えます（展示中の魚は使いません）。';
-    return `<div class="cg-head"><b>${c.name}</b><small>${info}</small></div>${extra}<p class="gs-empty">${msg}</p>`;
+    return `<div class="cg-head"><b>${c.name}</b>${sub}<small>${info}</small></div>${extra}<p class="gs-empty">${msg}</p>${after}`;
   }
   return qtyPanel({
-    title: c.name, info, extra, max: usable, qty,
+    title: c.name, sub, info, extra, after, max: usable, qty,
     buttons: [{ act: 'zk-grow', id: `${id}:{n}`, label: '{n}匹で成長させる', primary: true }],
   });
 }

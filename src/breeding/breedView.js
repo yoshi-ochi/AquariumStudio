@@ -1,5 +1,6 @@
 import { CREATURES, RARITY_NAME, getCreature } from '../expedition/creatureData.js';
 import { creatureThumb } from '../ui/creatureThumb.js';
+import { stamp } from './breedStamps.js';
 import { pickBoost, pickNurse } from '../ui/boostPicker.js';
 import { fmtLeft } from '../management/buildTimes.js';
 import { dia } from '../ui/currency.js';
@@ -14,18 +15,20 @@ export function roadmapHtml(breeding, expeditions, id) {
   if (!c) return '';
   const r = breeding.record(id);
   const names = stageNames(id);
+  // スタンプラリー：段階ごとの絵柄のスタンプを、達成したら押す
+  const times = (n) => (n ? `${n}回` : '');
   const steps = [
-    [hasPair(id, expeditions.count(id)), `オスとメスをそろえる（在庫 ${sexLabel(id, expeditions.count(id))}）`],
-    [r.spawn > 0, `${names[0]}させる${r.spawn ? `（${r.spawn}回）` : ''}`],
-    [r.hatch > 0, `${names[1]}させる${r.hatch ? `（${r.hatch}回）` : ''}`],
-    [r.raised > 0, `保育を成功させる${r.raised ? `（${r.raised}回）` : ''}`],
-    [r.raised >= 5, `保育を5回成功させる（繁殖の名人）`],
-    [r.albino + r.morph > 0, `アルビノ・変色個体を誕生させる${r.albino + r.morph ? `（アルビノ${r.albino}・変色${r.morph}）` : ''}`],
+    ['pair', hasPair(id, expeditions.count(id)), 'ペア', sexLabel(id, expeditions.count(id))],
+    ['spawn', r.spawn > 0, names[0], times(r.spawn)],
+    ['hatch', r.hatch > 0, names[1], times(r.hatch)],
+    ['raise', r.raised > 0, '保育成功', times(r.raised)],
+    ['master', r.raised >= 5, '繁殖の名人', '保育5回'],
+    ['morph', r.albino + r.morph > 0, '変わり種', r.albino + r.morph ? `アルビノ${r.albino}・変色${r.morph}` : ''],
   ];
   const need = [isDeepSea(id) ? '深海繁殖装置' : '', !breeding.backyard.canBreed(c) ? '繁殖技術 Lv2' : ''].filter(Boolean);
-  const done = steps.filter(([ok]) => ok).length;
+  const done = steps.filter(([, ok]) => ok).length;
   return `<div class="br-road"><b>繁殖ロードマップ ${done}/${steps.length}</b>${need.length ? `<small>必要：${need.join('・')}</small>` : ''}${stageNote(id) ? `<small>${stageNote(id)}</small>` : ''}
-    <ol>${steps.map(([ok, text]) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '・'} ${text}</li>`).join('')}</ol></div>`;
+    <ol class="bs-card">${steps.map(([key, ok, label, sub]) => stamp(key, ok, label, sub)).join('')}</ol></div>`;
 }
 
 /** バックヤードの「繁殖」：繁殖水槽ごとの状態・世話・加速・保育管理・深海繁殖装置 */
@@ -86,7 +89,7 @@ export class BreedView {
     ].join('');
     const road = this.road === job.id ? roadmapHtml(br, this.expeditions, job.id) : '';
     return `<div class="gs-row wrap br-job">${creatureThumb(this.previews, job.id)}<div class="gs-info"><b>${title}：${c.name}</b>
-      <small class="br-steps">${steps} ・ ${names[job.stage]}の残り ${left(job.end)}</small><small>${count}</small>${ratio}${auto}${care}</div>
+      <small class="br-steps">${steps} ・ ${names[job.stage]}の残り ${left(job.end)}</small><small>${count}</small><small class="br-hours">繁殖の目安：${stageHoursText(job.id, this.backyard.level('breeding'))}</small>${ratio}${auto}${care}</div>
       <div class="gs-btns">${btns}</div>${road}</div>`;
   }
 

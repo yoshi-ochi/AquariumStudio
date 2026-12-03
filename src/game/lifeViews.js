@@ -12,8 +12,8 @@ import { updateQty } from '../ui/creatureGrid.js';
 import { coin as yen, dia } from '../ui/currency.js';
 import { gain } from '../ui/rewardReveal.js';
 import { EARN, cardFor } from '../management/walletData.js';
-import { roadmapHtml, stageHoursText } from '../breeding/breedView.js';
-import { zukanGenres, genreTabs, genreOf } from './zukanGenres.js';
+import { roadmapHtml } from '../breeding/breedView.js';
+import { zukanGenres, genreTabs, genreOf, modeTabs, byRarity } from './zukanGenres.js';
 import { rewardPool } from '../expedition/slugMode.js';
 
 const span = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}時間${Math.floor((s % 3600) / 60)}分` : `${Math.max(1, Math.ceil(s / 60))}分`);
@@ -94,15 +94,17 @@ export class ZukanView {
   get growGroups() {
     const ex = this.expeditions;
     const ids = CREATURES.filter((c) => ex.count(c.id) > 0 || shownCount(this.manager, c.id) > 0)
-      .sort((a, b) => ex.pieces(b.id) - ex.pieces(a.id) || b.rarity - a.rarity).map((c) => c.id);
+      .sort((a, b) => b.rarity - a.rarity || ex.pieces(b.id) - ex.pieces(a.id)).map((c) => c.id); // レア度の高い順、同じならピースの多い順
     return [{ id: 'grow', name: '育てられる魚種（ピースの多い順）', ids }];
   }
 
   _pop(id, col) {
+    // 並び：和名 → 学名 → レア度など → 全長・水温 → 説明 → 星の育成 → 繁殖ロードマップ（繁殖の目安はバックヤードだけに出す）
     const c = getCreature(id);
-    const name = c.sci || c.aka ? `<small class="zk-sci">${c.sci ? `<i>${c.sci}</i>` : ''}${c.aka ? `${c.sci ? ' ・ ' : ''}別名 ${c.aka}` : ''}</small>` : '';
-    const detail = `<div class="zk-note">${name}<small>全長 ${c.len >= 1 ? `${c.len}m` : `${Math.round(c.len * 100)}cm`} ・ ${WATER[zoneOf(id)].label}</small><small>${NOTES[id] ?? ''}</small></div>${this.backyard ? `${roadmapHtml(this.backyard.breeding, this.expeditions, id)}<small class="br-hours">繁殖の目安：${stageHoursText(id, this.backyard.level('breeding'))}</small>` : ''}`;
-    return `<div class="cg-pop" style="--tip:${((col + 0.5) / 4) * 100}%">${growPanel({ expeditions: this.expeditions, manager: this.manager, id, qty: this.qty, note: detail })}</div>`;
+    const sci = c.sci || c.aka ? `<small class="zk-sci">${c.sci ? `<i>${c.sci}</i>` : ''}${c.aka ? `${c.sci ? ' ・ ' : ''}別名 ${c.aka}` : ''}</small>` : '';
+    const facts = `<div class="zk-note"><small>全長 ${c.len >= 1 ? `${c.len}m` : `${Math.round(c.len * 100)}cm`} ・ ${WATER[zoneOf(id)].label}</small><small class="zk-text">${NOTES[id] ?? ''}</small></div>`;
+    const road = this.backyard ? roadmapHtml(this.backyard.breeding, this.expeditions, id) : '';
+    return `<div class="cg-pop" style="--tip:${((col + 0.5) / 4) * 100}%">${growPanel({ expeditions: this.expeditions, manager: this.manager, id, qty: this.qty, sub: sci, note: facts, after: road })}</div>`;
   }
 
   html() {
@@ -120,11 +122,12 @@ export class ZukanView {
     const genre = genres.find((g) => g.key === this.genre);
     const inGenre = (id) => genreOf(id) === this.genre;
     const mode = this.mode;
-    const tab = (id, label) => `<button data-act="zk-mode" data-id="${id}" class="${mode === id ? 'active' : ''}">${label}</button>`;
-    const tabs = `${genreTabs(genres, this.genre, this.previews, dots)}<div class="sp-seg zk-mode">${tab('area', '地域別')}${tab('star', 'レア度別')}${tab('grow', '育成')}</div>`;
+    // ジャンルと並べ方のタブは一覧の上に固定する（スクロールしても見える）
+    const tabs = `<div class="gs-sticky">${genreTabs(genres, this.genre, this.previews, dots)}${modeTabs(mode)}</div>`;
     const all = mode === 'star' ? this.starGroups : mode === 'grow' ? this.growGroups : this.groups;
     // 選んだジャンルの種だけにする（地域の達成は、その地域の全ジャンルがそろったかで決める）
-    const list = all.map((g) => ({ ...g, all: g.need ?? g.ids, ids: g.ids.filter(inGenre) })).filter((g) => g.ids.length || mode === 'grow');
+    // まとまりの中はレア度の高い順（育成は growGroups で並べ済み）
+    const list = all.map((g) => ({ ...g, all: g.need ?? g.ids, ids: mode === 'area' ? byRarity(g.ids.filter(inGenre)) : g.ids.filter(inGenre) })).filter((g) => g.ids.length || mode === 'grow');
     // 詳細のカードは、タップした地域の所に1つだけ出す（その地域が今の一覧に無ければ最初の1か所）
     const home = list.some((g) => g.id === this.pickGroup && g.ids.includes(this.pick)) ? this.pickGroup : null;
     let opened = false;
@@ -243,7 +246,7 @@ export class EventView {
       const note = lack || (cool > 0 ? `次の開催まで ${span(cool / 1000)}` : `${e.minutes}分間 ・ 来館者 ${e.mult}倍`);
       return `<div class="gs-row"><div class="gs-info"><b>${e.name}</b><small>${e.text}</small><small>${note}</small></div><button data-act="event-start" data-id="${e.id}" class="primary" ${ok ? '' : 'disabled'}>${have ? `カードで開催（所持${have}）` : `カード ${dia(card.price)}`}</button></div>`;
     });
-    const tabs = this.ranking ? `<div class="sp-seg zk-mode"><button data-act="ev-tab" data-id="event" class="${this.tab === 'rank' ? '' : 'active'}">特集・イベント</button><button data-act="ev-tab" data-id="rank" class="${this.tab === 'rank' ? 'active' : ''}">ランキング</button></div>` : '';
+    const tabs = this.ranking ? `<div class="sp-seg zk-mode ev-tabs"><button data-act="ev-tab" data-id="event" class="${this.tab === 'rank' ? '' : 'active'}">特集・イベント</button><button data-act="ev-tab" data-id="rank" class="${this.tab === 'rank' ? 'active' : ''}">ランキング</button></div>` : '';
     if (this.ranking && this.tab === 'rank') return tabs + this.ranking.html();
     return tabs + this._monthlyHtml() + head + rows.join('');
   }
