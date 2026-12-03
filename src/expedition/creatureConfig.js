@@ -2,25 +2,28 @@ import { CREATURES, DESTINATIONS, JOINT_PROJECTS, CATCH_WEIGHT, DISCOVERY_REWARD
 import { SPECIES_METHODS } from './fishingData.js';
 import { NOTES } from './creatureNotes.js';
 import { PIECE_FISH, BASE_PIECE_FISH, rebuildGrowth } from './growth.js';
+import { AQUARIUMS } from '../stamps/aquariums.js';
 
 /**
  * 管理者が編集する生物の設定（Supabase の game_config 表、key = 'creatures'）。
  * 起動時に読み込み、組み込みのデータ（creatureData.js など）へ上書きする。何度反映しても同じ結果になる。
  *
  * {
- *   species: { [id]: { name, rarity, len, appeal, zone, seasons, methods, note, removed, swim, beh } },
+ *   species: { [id]: { name, rarity, len, appeal, zone, seasons, methods, note, removed, swim, beh, visit } },
+ *     visit … 水族館スタンプ限定にする（true）／外す（false）
  *     swim … ひれ・泳ぎの上書き（swimStyles.js の style と SWIM_KEYS）、beh … 行動の上書き（behaviorData.js の BEH_KEYS）
  *   added:   [{ id, name, form, len, rarity, appeal, colors: { body, belly, fin }, pat, mark, zone, seasons, methods, note }],
  *   places:  { [id]: { name, text, stage, cost, lat, lon, zone, pool, removed } },
  *   addedPlaces: [{ id, name, text, stage, cost, lat, lon, zone, pool }],
  *   joint:   { [id]: { pool } },
+ *   aquariums: { [id]: { species, r } }（水族館スタンプでもらえる種の順番と判定の半径 km。src/stamps/aquariums.js）
  *   rarity:  { weight: { 1〜4 }, reward: { 1〜4 } }（レア度ごとの採取の重みと、新種発見の報酬）
  *   growth:  { pieceFish: [6] }（8角星形ごとの1ピースの匹数）
  * }
  */
 export const CONFIG_KEY = 'creatures';
 const CACHE = 'aq-creature-config';
-const SPECIES_KEYS = ['name', 'rarity', 'len', 'appeal', 'zone', 'seasons', 'swim', 'beh'];
+const SPECIES_KEYS = ['name', 'rarity', 'len', 'appeal', 'zone', 'seasons', 'swim', 'beh', 'visit'];
 const PLACE_KEYS = ['name', 'text', 'stage', 'cost', 'lat', 'lon', 'zone', 'pool'];
 
 // 組み込みの値（反映のたびにここから作り直す）
@@ -33,9 +36,11 @@ const BASE = {
   notes: { ...NOTES },
   weight: { ...CATCH_WEIGHT },
   reward: { ...DISCOVERY_REWARD },
+  aquariums: AQUARIUMS.map((a) => ({ species: [...a.species], r: a.r })),
 };
 export const baseCreature = (id) => BASE.creatures.find((c) => c.id === id);
 export const basePlace = (id) => BASE.places.find((d) => d.id === id);
+export const baseAquarium = (id) => BASE.aquariums[AQUARIUMS.findIndex((a) => a.id === id)];
 export const baseMethods = (id) => BASE.methods[id] ?? [];
 export const baseNote = (id) => BASE.notes[id] ?? '';
 export const baseRules = () => ({ weight: { ...BASE.weight }, reward: { ...BASE.reward }, pieceFish: [...BASE_PIECE_FISH] });
@@ -68,6 +73,7 @@ export function applyConfig(cfg = {}) {
     for (const k of ['zone', 'seasons']) if (a[k]?.length) CREATURES.at(-1)[k] = clone(a[k]);
     for (const k of ['swim', 'beh']) if (a[k] && typeof a[k] === 'object') CREATURES.at(-1)[k] = clone(a[k]);
     if (a.removed) CREATURES.at(-1).retired = true;
+    if (a.visit) CREATURES.at(-1).visit = true;
   }
   // 魚種ごとの上書き
   for (const [id, o] of Object.entries(cfg.species ?? {})) {
@@ -89,6 +95,12 @@ export function applyConfig(cfg = {}) {
   }
   for (let i = DESTINATIONS.length - 1; i >= 0; i--) if (DESTINATIONS[i].retired) RETIRED_PLACES.push(...DESTINATIONS.splice(i, 1));
   for (const p of JOINT_PROJECTS) if (cfg.joint?.[p.id]?.pool?.length) p.pool = [...cfg.joint[p.id].pool];
+  // 水族館スタンプ（もらえる種の順番・判定の半径）
+  AQUARIUMS.forEach((a, i) => {
+    const o = cfg.aquariums?.[a.id];
+    a.species = Array.isArray(o?.species) ? o.species.filter((id) => typeof id === 'string') : [...BASE.aquariums[i].species];
+    a.r = +o?.r > 0 ? +o.r : BASE.aquariums[i].r;
+  });
 
   // 存在しない・削除した魚種は捕れないようにする（在庫・展示中の個体はそのまま残る）。水族館スタンプ限定種は管理者設定で足しても採取に入れない
   const alive = new Set(CREATURES.filter((c) => !c.retired && !c.visit).map((c) => c.id));

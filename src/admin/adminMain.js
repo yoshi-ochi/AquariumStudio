@@ -4,6 +4,7 @@ import { applyConfig, CONFIG_KEY } from '../expedition/creatureConfig.js';
 import { pruneConfig, auditConfig } from './adminState.js';
 import { SpeciesTab } from './adminSpecies.js';
 import { PlacesTab } from './adminPlaces.js';
+import { StampsTab } from './adminStamps.js';
 import { GrowthTab } from './adminGrowth.js';
 import { ModelingTab } from './adminModeling.js';
 import { SnsTab } from './adminSns.js';
@@ -36,6 +37,7 @@ function changed() {
 const tabs = {
   species: ['魚種', new SpeciesTab(state, changed)],
   places: ['採取地', new PlacesTab(state, changed)],
+  stamps: ['水族館スタンプ', new StampsTab(state, changed)],
   growth: ['レア度・成長', new GrowthTab(state, changed)],
   modeling: ['モデル待ち', new ModelingTab(sb, () => render())],
   sns: ['SNS予約', new SnsTab(sb, () => render())],
