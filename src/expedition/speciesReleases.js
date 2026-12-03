@@ -183,4 +183,8 @@ export const RELEASES = {
   archerfish: '2026-12-03',
   polypterus: '2026-12-03',
   alligatorgar: '2026-12-03',
+  // 2026-12-03
+  torautsubo: '2026-12-03',
+  ojisan: '2026-12-03',
+  angelfish: '2026-12-03',
 };
