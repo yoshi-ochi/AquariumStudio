@@ -1,38 +1,65 @@
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
-import { creatureThumb } from './creatureThumb.js';
+import { creatureGrid, qtyPanel, updateQty, creatureInfo } from './creatureGrid.js';
 
 const num = (n) => Math.round(n).toLocaleString('ja-JP');
 
 /**
- * イルカプールの展示の画面：水槽と同じく、在庫の生き物を入れたり戻したりする。
+ * イルカプールの展示の画面：在庫とプールの生き物を4列のブロックで並べる（左上に在庫、右上に「展示 n」）。
+ * タップでその行の下にカード（数を選んで入れる・プールから戻す）。
  * pool: DolphinPool（creatures / capacity / used / room(id) / add / take）
  */
 export class PoolView {
   constructor({ pool, expeditions, previews, toast }) {
     Object.assign(this, { pool, expeditions, previews, toast });
+    this.sel = null;
+    this.qty = 1;
   }
 
   html() {
     const p = this.pool;
-    const inside = Object.entries(p.creatures).map(([id, n]) => `<div class="gs-row wrap">${creatureThumb(this.previews, id)}<div class="gs-info"><b>${getCreature(id)?.name ?? id} ×${n}</b></div>
-      <div class="gs-btns"><button data-act="pool-out" data-id="${id}:1" data-repeat>1匹戻す</button><button data-act="pool-out" data-id="${id}:${n}">全部戻す</button></div></div>`).join('');
-    const owned = CREATURES.filter((c) => this.expeditions.count(c.id) > 0).map((c) => {
-      const fit = Math.min(this.expeditions.count(c.id), p.room(c.id));
-      return `<div class="gs-row wrap">${creatureThumb(this.previews, c.id)}<div class="gs-info"><b>${c.name}</b><small>在庫 ${this.expeditions.count(c.id)} ・ 1匹 ${c.slots}枠</small></div>
-        <div class="gs-btns"><button data-act="pool-in" data-id="${c.id}:1" data-repeat ${fit >= 1 ? '' : 'disabled'}>1匹入れる</button><button data-act="pool-in" data-id="${c.id}:${fit}" class="primary" ${fit >= 1 ? '' : 'disabled'}>${fit}匹入れる</button></div></div>`;
-    }).join('');
-    return `<p class="gs-empty">観客席のあるショープール。イルカなどの生き物を入れて展示できます。</p>
-      <h4 class="gs-sub">展示中 ・ 収容 ${num(p.used)}/${num(p.capacity)}枠</h4>${inside || '<p class="gs-empty">まだ生き物がいません。</p>'}
-      <h4 class="gs-sub">在庫から入れる</h4>${owned || '<p class="gs-empty">在庫に生き物がいません。</p>'}`;
+    const ex = this.expeditions;
+    // 在庫があるか、プールに入っている種（レア度の高い順）
+    const list = CREATURES.filter((c) => ex.count(c.id) > 0 || p.creatures[c.id] > 0).sort((a, b) => b.rarity - a.rarity);
+    if (this.sel && !list.some((c) => c.id === this.sel)) this.sel = null;
+    const items = list.map((c) => ({ id: c.id, n: ex.count(c.id), shown: p.creatures[c.id] ?? 0 }));
+    const grid = items.length ? creatureGrid(this.previews, items, { sel: this.sel, panel: this.sel ? this._panel(this.sel) : '' }) : '<p class="gs-empty">在庫に生き物がいません。</p>';
+    return `<p class="gs-empty">観客席のあるショープール。生き物をタップして、プールに入れたり戻したりします。</p>
+      <h4 class="gs-sub">収容 ${num(p.used)}/${num(p.capacity)}枠</h4>${grid}`;
+  }
+
+  _panel(id) {
+    const c = getCreature(id);
+    const have = this.expeditions.count(id);
+    const inPool = this.pool.creatures[id] ?? 0;
+    const fit = Math.min(have, this.pool.room(id));
+    const back = inPool ? `<div class="gs-btns pool-back"><button data-act="pool-out" data-id="${id}:1" data-repeat>1匹戻す</button><button data-act="pool-out" data-id="${id}:${inPool}">全部戻す（${inPool}匹）</button></div>` : '';
+    return qtyPanel({
+      title: c.name, info: creatureInfo(id, `在庫 ${have} ・ プールに ${inPool}`), max: Math.max(1, fit), qty: this.qty,
+      buttons: [{ act: 'pool-in', id: `${id}:{n}`, label: '{n}匹 プールに入れる', primary: true, disabled: fit < 1 }],
+      after: back,
+    });
+  }
+
+  /** 数のスライダー（再描画しない） */
+  input(el) {
+    if (el.dataset.field === 'cg-qty') this.qty = updateQty(el);
   }
 
   act(act, id) {
+    if (act === 'cg-pick') {
+      const cid = id.includes('|') ? id.split('|')[1] : id;
+      this.sel = this.sel === cid ? null : cid;
+      this.qty = 1;
+      return true;
+    }
+    if (act === 'cg-qty') return (this.qty = +id), true;
     if (!act.startsWith('pool-')) return false;
     const [cid, k] = id.split(':');
     const n = Math.max(0, Number(k) || 0);
     if (act === 'pool-in') {
       const m = Math.min(n, this.expeditions.count(cid), this.pool.room(cid));
       if (m > 0 && this.expeditions.take(cid, m)) this.pool.add(cid, m);
+      this.qty = 1;
     } else if (act === 'pool-out') {
       const room = Math.floor((this.expeditions.getCapacity() - this.expeditions.usedSlots) / (getCreature(cid)?.slots ?? 1));
       const m = Math.min(n, Math.max(0, room));

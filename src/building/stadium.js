@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  *   コンクリートの段床・1席ずつの椅子（前列はずぶ濡れ席の色）・客席を区切る通路の階段と手すり、
  *   最上段の通路と転落防止の柵、客席の上半分を覆う膜屋根と柱、ステージ奥の大型ビジョンを作る。
  * 客席は南（建物側）へ半円に広がり、X 方向は楕円に合わせて xScale 倍に伸ばす。
+ * base は最前列の高さ。その下は水中を見る部屋（poolRoom.js）にする。
  */
 const mat = (color, roughness = 0.8, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
 const M = {
@@ -18,15 +19,15 @@ const M = {
   dark: mat(0x1c252c, 0.5),
 };
 
-export function buildStadium({ tiers = 12, seatTop = 7.2, r0 = 5.7, step = 0.45, xScale = 1.55 }) {
+export function buildStadium({ tiers = 12, seatTop = 7.2, r0 = 5.7, step = 0.45, xScale = 1.55, base = 0 }) {
   const g = new THREE.Group();
-  const rise = seatTop / tiers;
+  const rise = (seatTop - base) / tiers;
   const at = (r, phi, y) => new THREE.Vector3(Math.sin(phi) * r * xScale, y, Math.cos(phi) * r);
   // 段床：各段の踏み面と蹴上げ（半円の回転体を楕円に伸ばす）
   const outline = [];
   for (let k = 0; k < tiers; k++) {
     const r = r0 + k * step;
-    outline.push(new THREE.Vector2(r, k * rise), new THREE.Vector2(r, (k + 1) * rise));
+    outline.push(new THREE.Vector2(r, base + k * rise), new THREE.Vector2(r, base + (k + 1) * rise));
   }
   const rMax = r0 + tiers * step;
   // 最上段の通路まで。背面は壁にせず、段床の下は回廊（1階分の高さがとれる所）として使う
@@ -48,7 +49,7 @@ export function buildStadium({ tiers = 12, seatTop = 7.2, r0 = 5.7, step = 0.45,
     for (let i = 0; i <= n; i++) {
       const phi = -Math.PI / 2 + 0.06 + (i / n) * (Math.PI - 0.12);
       if (nearAisle(phi, r)) continue;
-      spots.push({ p: at(r, phi, (k + 1) * rise), phi, splash: k < 3 });
+      spots.push({ p: at(r, phi, base + (k + 1) * rise), phi, splash: k < 3 });
     }
   }
   for (const splash of [true, false]) {
@@ -70,16 +71,16 @@ export function buildStadium({ tiers = 12, seatTop = 7.2, r0 = 5.7, step = 0.45,
   for (const a of AISLES) {
     for (const off of [-0.035, 0.035]) {
       const pts = [];
-      for (let k = 0; k <= tiers; k++) pts.push(at(r0 + k * step, a + off, k * rise + 0.9));
+      for (let k = 0; k <= tiers; k++) pts.push(at(r0 + k * step, a + off, base + k * rise + 0.9));
       rails.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), tiers * 2, 0.025, 5));
       for (let k = 0; k <= tiers; k += 3) {
-        const p = at(r0 + k * step, a + off, k * rise);
+        const p = at(r0 + k * step, a + off, base + k * rise);
         rails.push(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 5).translate(p.x, p.y + 0.45, p.z));
       }
     }
   }
   // 最上段の通路の柵と、最前列（プール側）の柵
-  for (const [r, y] of [[rMax + 1.1, seatTop], [r0 - 0.05, 0]]) {
+  for (const [r, y] of [[rMax + 1.1, seatTop], [r0 - 0.05, base]]) {
     const pts = [];
     for (let i = 0; i <= 48; i++) pts.push(at(r, -Math.PI / 2 + (i / 48) * Math.PI, y + 1.05));
     rails.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, 0.03, 5));
@@ -105,22 +106,25 @@ export function buildStadium({ tiers = 12, seatTop = 7.2, r0 = 5.7, step = 0.45,
   return g;
 }
 
-/** ステージ奥の大型ビジョンと背景の壁（プールの北側） */
+/** 台の明るいグレー（ステージ・背景の壁・飛び込み台で同じ色） */
+export const STAGE_GRAY = 0xe6eef1;
+
+/**
+ * ステージ奥の背景の壁（プールの北側）。台と同じ明るいグレー1色。
+ * 壁の前に薄い板（ビジョン）を重ねると遠くで奥行きが競ってちらつくので、重ねない。
+ */
 export function buildBackdrop({ width = 16, z = -6.4 }) {
   const g = new THREE.Group();
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(width, 6, 0.4), mat(0x2b5f86, 0.8));
+  const gray = mat(STAGE_GRAY, 0.7);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(width, 6, 0.4), gray);
   wall.position.set(0, 3, z);
-  const screen = new THREE.Mesh(new THREE.BoxGeometry(width * 0.45, 2.6, 0.1), M.dark);
-  screen.position.set(0, 3.9, z + 0.25);
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.43, 2.4), new THREE.MeshBasicMaterial({ color: 0x3fa9d8 }));
-  glow.position.set(0, 3.9, z + 0.31);
   // 飛び込み台と、跳躍の高さを見せるボール
-  const tower = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 1.2), mat(0xe8eef0, 0.7));
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 1.2), gray);
   tower.position.set(-width * 0.38, 1.1, z + 1);
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 10), mat(0xf2c230, 0.5));
   ball.position.set(width * 0.2, 5.2, z + 3.5);
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 6), M.steel);
   pole.position.set(width * 0.2, 6.6, z + 3.5);
-  g.add(wall, screen, glow, tower, ball, pole);
+  g.add(wall, tower, ball, pole);
   return g;
 }

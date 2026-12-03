@@ -1,13 +1,14 @@
 import { BUILD_SHAPES, DRAW_GRID, normalizeSpec, customDef, registerCustom, volumeOf, validPoly } from '../tanks/customTanks.js';
 import { tankCapacity } from '../expedition/tankLife.js';
 import { coin as yen, coinText } from './currency.js';
+import { bindBuildGrid } from './buildGrid.js';
 
 const LABEL = { w: '幅', d: '奥行', h: '高さ' };
 
 /** 水槽建造：形と寸法を決めて水槽を作り、在庫に加える */
 export class BuildView {
-  constructor({ economy, inventory, toast }) {
-    Object.assign(this, { economy, inventory, toast });
+  constructor({ economy, inventory, toast, onChange }) {
+    Object.assign(this, { economy, inventory, toast, onChange });
     this.spec = normalizeSpec({ shape: 'box', w: 90, h: 45, d: 45 });
     this.pts = []; // 描いている頂点（10cm単位、キャンバスの格子座標）
     this.height = 60;
@@ -33,8 +34,8 @@ export class BuildView {
     const L = BUILD_SHAPES[s.shape].limits;
     const shapes = Object.entries(BUILD_SHAPES).map(([k, v]) => `<button data-act="build-shape" data-id="${k}" class="${s.shape === k ? 'active' : ''}">${v.label}</button>`).join('');
     const keys = s.shape === 'cylinder' ? ['w', 'h'] : s.shape === 'poly' ? [] : ['w', 'd', 'h'];
-    const draw = s.shape === 'poly' ? `<p class="gs-empty">上から見た形です。1マス10cm、最大 ${DRAW_GRID.w * 10}×${DRAW_GRID.d * 10}cm。角をタップで置くと線でつながり、最後の角と最初の角が自動で閉じます。</p>
-      <canvas data-draw class="bd-canvas" width="${DRAW_GRID.w * 8}" height="${DRAW_GRID.d * 8}" aria-label="水槽の形を描く格子"></canvas>
+    const draw = s.shape === 'poly' ? `<p class="gs-empty">上から見た形です。細い線が10cm、太い線が50cm（最大 ${DRAW_GRID.w / 10}×${DRAW_GRID.d / 10}m）。押すと角を置き、ドラッグで動かせます。角は50cmの交点に吸い付き、同じ所で1.2秒押したままにすると自由に動かせます。最後の角と最初の角は自動で閉じます。</p>
+      <canvas data-grid class="bd-canvas" width="${DRAW_GRID.w * 8}" height="${DRAW_GRID.d * 8}" aria-label="水槽の形を描く格子"></canvas>
       <div class="gs-btns"><button data-act="build-undo" ${this.pts.length ? '' : 'disabled'}>1つ戻す</button><button data-act="build-clear" ${this.pts.length ? '' : 'disabled'}>クリア</button></div>
       <label class="bd-slider"><span>高さ</span><input type="range" data-field="build-height" min="${BUILD_SHAPES.poly.limits.h[0]}" max="${BUILD_SHAPES.poly.limits.h[1]}" step="5" value="${this.height}"><output>${this.height}cm</output></label>` : '';
     const sliders = keys.map((k) => {
@@ -75,57 +76,10 @@ export class BuildView {
     btn.disabled = !spec || !this.economy.canAfford(price);
   }
 
-  /** 格子のタップで角を置く。再描画が必要なら true */
-  draw(e) {
-    const c = e.target;
-    const r = c.getBoundingClientRect();
-    const x = Math.round(((e.clientX - r.left) / r.width) * DRAW_GRID.w);
-    const z = Math.round(((e.clientY - r.top) / r.height) * DRAW_GRID.d);
-    const last = this.pts[this.pts.length - 1];
-    if (last && last[0] === x && last[1] === z) return false;
-    if (this.pts.length >= 40) return false;
-    this.pts.push([x, z]);
-    return true;
-  }
-
+  /** 格子の描き込みと、角のドラッグ（50cm の交点に吸着、1.2秒止めるとフリー。buildGrid.js） */
   afterRender(root) {
-    const c = root.querySelector('canvas[data-draw]');
-    if (!c) return;
-    const g = c.getContext('2d');
-    const k = c.width / DRAW_GRID.w;
-    g.fillStyle = '#f4f8fb';
-    g.fillRect(0, 0, c.width, c.height);
-    g.strokeStyle = '#d6e2ea';
-    g.lineWidth = 1;
-    for (let i = 0; i <= DRAW_GRID.w; i++) {
-      g.beginPath();
-      g.moveTo(i * k + 0.5, 0);
-      g.lineTo(i * k + 0.5, c.height);
-      g.stroke();
-    }
-    for (let j = 0; j <= DRAW_GRID.d; j++) {
-      g.beginPath();
-      g.moveTo(0, j * k + 0.5);
-      g.lineTo(c.width, j * k + 0.5);
-      g.stroke();
-    }
-    if (!this.pts.length) return;
-    g.beginPath();
-    this.pts.forEach(([x, z], i) => (i ? g.lineTo(x * k, z * k) : g.moveTo(x * k, z * k)));
-    if (this.pts.length >= 3) {
-      g.closePath();
-      g.fillStyle = this._spec ? 'rgba(63, 155, 214, .3)' : 'rgba(226, 84, 84, .25)';
-      g.fill();
-    }
-    g.strokeStyle = '#1f7fb8';
-    g.lineWidth = 3;
-    g.stroke();
-    g.fillStyle = '#1f7fb8';
-    for (const [x, z] of this.pts) {
-      g.beginPath();
-      g.arc(x * k, z * k, 6, 0, Math.PI * 2);
-      g.fill();
-    }
+    const c = root.querySelector('canvas[data-grid]');
+    if (c) bindBuildGrid(c, { pts: this.pts, isValid: () => !!this._spec || this.pts.length < 3, onChange: () => this.onChange?.() });
   }
 
   act(act, id) {
