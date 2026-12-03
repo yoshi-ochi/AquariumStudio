@@ -249,6 +249,16 @@ export class Online {
     const target = rows[0];
     if (!target) throw new Error('そのフレンドコードは見つかりません');
     if (target.id === this.user.id) throw new Error('自分のコードです');
+    return this._requestTo(target);
+  }
+
+  /** プレイヤー（id と表示名）へ申請する（同盟のメンバーの行から）。相手から申請が来ていればそのまま承認 */
+  async requestUser(id, name) {
+    if (id === this.user.id) throw new Error('自分には申請できません');
+    return this._requestTo({ id, name });
+  }
+
+  async _requestTo(target) {
     const back = this._check(
       await this.sb.from('friendships').select('status').eq('requester', target.id).eq('addressee', this.user.id).limit(1),
     );

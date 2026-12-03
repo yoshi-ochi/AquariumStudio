@@ -76,17 +76,27 @@
         <button id="btn-reserve">環境保護区</button>
       </div>
       <div class="menu-row">
-        <span>オンライン</span>
-        <button id="btn-online" class="primary">👥 フレンド・クラウド</button>
+        <span>ユーザー設定</span>
+        <button id="btn-online" class="primary">アカウント・データ保存</button>
       </div>
+      <!-- 切り替えは選択肢をすべて並べ、選んでいるほうを塗る（aria-pressed） -->
       <div class="menu-row">
-        <span>表示</span>
-        <button id="btn-visitors" class="primary" aria-pressed="true">来館者：表示中</button>
-        <button id="btn-tutorial">チュートリアル</button>
+        <span>来館者</span>
+        <div class="menu-seg" role="group" aria-label="来館者の表示">
+          <button id="btn-visitors-on" aria-pressed="true">表示</button>
+          <button id="btn-visitors-off" aria-pressed="false">非表示</button>
+        </div>
       </div>
       <div class="menu-row">
         <span>画質</span>
-        <button id="btn-quality" class="primary" aria-pressed="false">標準</button>
+        <div class="menu-seg" role="group" aria-label="画質">
+          <button id="btn-quality-std" aria-pressed="true">標準</button>
+          <button id="btn-quality-low" aria-pressed="false">省エネ</button>
+        </div>
+      </div>
+      <div class="menu-row">
+        <span>遊び方</span>
+        <button id="btn-tutorial">チュートリアルを見る</button>
       </div>
     </div>
 

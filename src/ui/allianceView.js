@@ -4,6 +4,7 @@ import { countIds } from './catchBlocks.js';
 import { artIcon } from './artIcons.js';
 import { coin as yen } from './currency.js';
 import { gain, creatureGains } from './rewardReveal.js';
+import { AllianceFriends } from './allianceFriends.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const FUND_STEPS = [100000, 1000000, 10000000];
@@ -33,6 +34,7 @@ export class AllianceView {
     this.list = null;
     this.error = '';
     this.loading = false;
+    this.friends = new AllianceFriends({ online, toast, onVisit }); // メンバーの行からのフレンド申請と、フレンドの一覧
   }
 
   /** シートを開くときに最新の情報を読む */
@@ -40,7 +42,7 @@ export class AllianceView {
     this.loading = true;
     this.error = '';
     try {
-      await this.api.refresh();
+      await Promise.all([this.api.refresh(), this.friends.load()]);
       this.list = this.api.state ? null : await this.api.list();
       this.notifyRuns();
     } catch (err) {
@@ -141,7 +143,7 @@ export class AllianceView {
     const rows = (this.list ?? []).map((a) => `<div class="gs-row"><div class="gs-info"><b>${esc(a.name)}</b><small>Lv${allianceLevel(a.xp)} ・ ${a.count}人</small></div><button data-act="ally-join" data-id="${a.id}" class="primary">加入</button></div>`);
     return `<p class="gs-empty">同盟に入ると来館者が増え、仲間の水族館を訪問したり、合同調査に出資できます。</p>
       <div class="al-new"><input id="al-name" maxlength="16" placeholder="新しい同盟の名前" aria-label="新しい同盟の名前"><button data-act="ally-create" class="primary">設立</button></div>
-      <h4 class="gs-sub">同盟を探す</h4>${rows.join('') || '<p class="gs-empty">まだ同盟がありません。</p>'}`;
+      <h4 class="gs-sub">同盟を探す</h4>${rows.join('') || '<p class="gs-empty">まだ同盟がありません。</p>'}${this.friends.section()}`;
   }
 
   _joined() {
@@ -150,13 +152,19 @@ export class AllianceView {
     const next = ALLIANCE_NEXT_XP[level];
     const bonus = Math.round((allianceBonus(level) - 1) * 100);
     const me = this.online.user.id;
-    const memberRows = members.map((m) => `<div class="gs-row"><div class="gs-info"><b>${esc(m.name)}${m.id === a.owner ? ' ・ 盟主' : ''}</b><small>${m.lat == null ? '立地未設定' : '地図に表示中'}</small></div>${m.id === me ? '' : `<button data-act="ally-visit" data-id="${m.id}" data-name="${esc(m.name)}" class="primary">訪問</button>`}</div>`);
+    // メンバーの行（ユーザーバー）：自分以外はタップでフレンドの申請・承認（状態の印つき）
+    const memberRows = members.map((m) => {
+      const inner = `<b>${esc(m.name)}${m.id === a.owner ? ' ・ 盟主' : ''}</b><small>${m.lat == null ? '立地未設定' : '地図に表示中'}</small>`;
+      if (m.id === me) return `<div class="gs-row"><div class="gs-info">${inner}</div></div>`;
+      return `<div class="gs-row">${this.friends.memberBar(m, inner)}<button data-act="ally-visit" data-id="${m.id}" data-name="${esc(m.name)}" class="primary">訪問</button></div>`;
+    });
     const projects = JOINT_PROJECTS.map((p) => this._project(p, level, runs, contribs));
     return `<div class="st-sum"><div class="st-head"><b>${esc(a.name)} Lv${level}</b><small>来館者 +${bonus}%</small></div>
         <div class="st-bar"><i style="width:${next ? Math.min(100, (a.xp / next) * 100) : 100}%"></i></div>
         <small>${next ? `次のレベルまで ${(next - a.xp).toLocaleString('ja-JP')} 貢献` : '最大レベル'}</small></div>
       <h4 class="gs-sub">合同調査</h4>${projects.join('')}
       <h4 class="gs-sub">メンバー ${members.length}人</h4>${memberRows.join('')}
+      ${this.friends.section()}
       <button data-act="ally-leave" class="al-leave">同盟を脱退</button>`;
   }
 
@@ -195,6 +203,7 @@ export class AllianceView {
 
   async _run(act, id, btn) {
     const api = this.api;
+    if (await this.friends.act(act, id, btn)) return;
     if (act === 'ally-create') {
       const name = document.getElementById('al-name')?.value.trim();
       if (!name || name.length < 2) throw new Error('同盟の名前は2文字以上にしてください');

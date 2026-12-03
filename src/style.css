@@ -95,6 +95,11 @@ input[type=color] { width: 44px; height: 32px; border: none; padding: 0; backgro
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; }
 .menu-row + .menu-row { border-top: 1px solid var(--border); }
 .menu-row.stats { color: var(--muted); font-size: 12px; }
+/* 選択肢をすべて並べた切り替え（segToggle.js）。選んでいるほうは塗りつぶし、ほかは枠だけ */
+.menu-seg { display: inline-flex; flex: none; padding: 2px; gap: 2px; border: 1px solid var(--border); border-radius: 10px; background: #eef4f8; }
+.menu-seg button { min-width: 64px; min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 600; }
+.menu-seg button[aria-pressed="true"] { color: #fff; background: var(--accent); }
+.menu-seg button[aria-pressed="true"]::before { content: '✓ '; }
 .floor-ctl { display: flex; align-items: center; gap: 8px; }
 .floor-ctl b { min-width: 52px; text-align: center; }
 
@@ -396,6 +401,16 @@ body.map-open #side-actions, body.map-open #hint { display: none; }
 .ex-sp.off { opacity: 0.45; }
 .ex-sp small { max-width: 100%; font-size: 11px; line-height: 1.25; }
 .al-new { display: flex; gap: 6px; }
+/* 同盟のメンバーの行（タップでフレンドの申請・承認）と状態の印（allianceFriends.js） */
+.al-member { align-items: flex-start; min-height: 0; padding: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.al-chip { display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-style: normal; font-weight: 600; line-height: 1.6; }
+.al-chip.add { color: #1f6f9c; background: #e3f3ff; border: 1px solid #9fcbea; }
+.al-chip.wait { color: #6b8193; background: #eef2f5; }
+.al-chip.in { color: #fff; background: #ef3b3b; }
+.al-chip.ok { color: #2a7a3a; background: #e3f5e6; }
+.al-fr-btns { display: flex; flex: none; align-items: center; gap: 4px; }
+.al-fr-btns button { min-height: 34px; padding: 0 12px; }
+.al-fr-btns .al-chip { margin: 0 2px 0 0; }
 .al-new input { flex: 1; min-width: 0; min-height: 38px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; }
 .al-leave { margin-top: 8px; color: var(--danger); }
 
