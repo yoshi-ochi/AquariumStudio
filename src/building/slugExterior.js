@@ -31,9 +31,9 @@ function sign() {
 }
 
 /** group にウミウシ館（floors 階ぶん）を足す。floors が 0 なら何もしない。roof：屋根（上の階を見ているときの下の階の外壁には付けない） */
-export function slugHallShell(group, floors, roof = true) {
-  if (!floors || !SLUG_RECT) return;
-  const [x0, z0, x1, z1] = SLUG_RECT;
+export function slugHallShell(group, floors, roof = true, rect = SLUG_RECT) {
+  if (!floors || !rect) return;
+  const [x0, z0, x1, z1] = rect; // 周りのバックヤードまで含めた範囲（exterior.js が渡す）
   const w = (x1 - x0 + 1) * CELL_SIZE;
   const d = (z1 - z0 + 1) * CELL_SIZE;
   const x = (x0 - GRID_X / 2) * CELL_SIZE + w / 2;
