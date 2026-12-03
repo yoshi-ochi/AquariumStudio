@@ -37,6 +37,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>水族館スタンプで、いま実際にその水族館にいるかを確かめるために現在地を使います。位置はスタンプを押すときに1回だけ取得し、どの水族館に来館したか（館と日付）だけを記録します。</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
