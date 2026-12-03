@@ -3,7 +3,7 @@ import { creatureThumb } from '../ui/creatureThumb.js';
 import { pickBoost, pickNurse } from '../ui/boostPicker.js';
 import { fmtLeft } from '../management/buildTimes.js';
 import { dia } from '../ui/currency.js';
-import { stageNames, stageNote, stageSeconds, hasPair, sexLabel, isDeepSea, broodOf, SUCCESS_RATIO, DEEP_DEVICE_PRICE, morphChance } from './breedData.js';
+import { stageNames, stageNote, stageSeconds, hasPair, sexLabel, sexChangeOf, isDeepSea, broodOf, SUCCESS_RATIO, DEEP_DEVICE_PRICE, morphChance } from './breedData.js';
 
 const left = (t) => `<span data-until="${t}">${fmtLeft((t - Date.now()) / 1000)}</span>`;
 const pct = (x) => `${Math.round(x * 1000) / 10}%`;
@@ -55,10 +55,15 @@ export class BreedView {
     const have = CREATURES.filter((c) => ex.count(c.id) > 0);
     const ok = have.filter((c) => !br.blocker(uid, c.id));
     const noPair = have.filter((c) => !hasPair(c.id, ex.count(c.id))).length;
-    const rows = ok.map((c) => `<button data-act="br-start" data-id="${uid}:${c.id}">${c.name}（${RARITY_NAME[c.rarity]}・${sexLabel(c.id, ex.count(c.id))}）</button>`);
+    // 繁殖できる種をアイコンで並べる（タップでその種のペアを入れる）。下に名前、右下にオス・メスの数
+    const rows = ok.map((c) => {
+      const sc = sexChangeOf(c.id);
+      const sex = sc ? `<span class="sex">${ex.count(c.id)}匹</span>` : sexLabel(c.id, ex.count(c.id));
+      return `<button class="br-sp" data-act="br-start" data-id="${uid}:${c.id}" aria-label="${c.name}（${RARITY_NAME[c.rarity]}）を繁殖させる">${creatureThumb(this.previews, c.id)}<small>${c.name}</small><i class="br-sex">${sex}</i></button>`;
+    });
     const upgrade = deep ? '' : `<button data-act="br-deep" data-id="${uid}" ${this.wallet.canAfford(DEEP_DEVICE_PRICE) ? '' : 'disabled'}>深海繁殖装置に改造 ${dia(DEEP_DEVICE_PRICE)}</button>`;
     return `<div class="gs-row wrap"><div class="gs-info"><b>${title}：空き</b><small>ペアのそろった生き物を選びます${noPair ? ` ・ オスとメスがそろわない種 ${noPair}` : ''}${deep ? '' : ' ・ 深海の種には深海繁殖装置が必要'}</small></div>
-      <div class="gs-btns">${rows.join('') || '<small>繁殖できる生き物がいません</small>'}${upgrade}</div></div>`;
+      ${rows.length ? `<div class="br-pick">${rows.join('')}</div>` : '<small>繁殖できる生き物がいません</small>'}<div class="gs-btns">${upgrade}</div></div>`;
   }
 
   _job(uid, title, job) {

@@ -35,6 +35,7 @@ export class AllianceView {
     this.error = '';
     this.loading = false;
     this.friends = new AllianceFriends({ online, toast, onVisit }); // メンバーの行からのフレンド申請と、フレンドの一覧
+    this.tab = 'ally'; // 'ally'（同盟）| 'friend'（フレンド申請・一覧）
   }
 
   /** シートを開くときに最新の情報を読む */
@@ -91,8 +92,9 @@ export class AllianceView {
     if (!(await this.api.claim(runId, { refresh }))) return [];
     const project = JOINT_PROJECTS.find((p) => p.id === pid);
     const got = rollReward(project, runId, this.online.user.id);
+    const seenBefore = { ...this.expeditions.seen }; // 初めての種に NEW を付けるため
     got.forEach((c) => this.expeditions.discover(c));
-    gain(creatureGains(got)); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
+    gain(creatureGains(got, false, seenBefore)); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
     const mail = this.mailbox?.items.find((m) => m.key === `allyrun:${runId}`);
     if (mail) {
       mail.data.got = countIds(got);
@@ -134,16 +136,20 @@ export class AllianceView {
   }
 
   html() {
-    if (this.error) return `<p class="gs-empty">${esc(this.error)}</p>`;
-    if (this.loading && !this.api.state && !this.list) return '<p class="gs-empty">読み込み中…</p>';
-    return this.api.state ? this._joined() : this._browse();
+    const n = this.friends.incoming;
+    const tab = (id, name, count = 0) => `<button data-act="ally-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${name}${count ? `<i class="ml-count">${count}</i>` : ''}</button>`;
+    const tabs = `<div class="gs-tabs al-tabs">${tab('ally', '同盟')}${tab('friend', 'フレンド', n)}</div>`;
+    if (this.tab === 'friend') return `${tabs}${this.friends.section()}`;
+    if (this.error) return `${tabs}<p class="gs-empty">${esc(this.error)}</p>`;
+    if (this.loading && !this.api.state && !this.list) return `${tabs}<p class="gs-empty">読み込み中…</p>`;
+    return tabs + (this.api.state ? this._joined() : this._browse());
   }
 
   _browse() {
     const rows = (this.list ?? []).map((a) => `<div class="gs-row"><div class="gs-info"><b>${esc(a.name)}</b><small>Lv${allianceLevel(a.xp)} ・ ${a.count}人</small></div><button data-act="ally-join" data-id="${a.id}" class="primary">加入</button></div>`);
     return `<p class="gs-empty">同盟に入ると来館者が増え、仲間の水族館を訪問したり、合同調査に出資できます。</p>
       <div class="al-new"><input id="al-name" maxlength="16" placeholder="新しい同盟の名前" aria-label="新しい同盟の名前"><button data-act="ally-create" class="primary">設立</button></div>
-      <h4 class="gs-sub">同盟を探す</h4>${rows.join('') || '<p class="gs-empty">まだ同盟がありません。</p>'}${this.friends.section()}`;
+      <h4 class="gs-sub">同盟を探す</h4>${rows.join('') || '<p class="gs-empty">まだ同盟がありません。</p>'}`;
   }
 
   _joined() {
@@ -154,7 +160,7 @@ export class AllianceView {
     const me = this.online.user.id;
     // メンバーの行（ユーザーバー）：自分以外はタップでフレンドの申請・承認（状態の印つき）
     const memberRows = members.map((m) => {
-      const inner = `<b>${esc(m.name)}${m.id === a.owner ? ' ・ 盟主' : ''}</b><small>${m.lat == null ? '立地未設定' : '地図に表示中'}</small>`;
+      const inner = `<b>${esc(m.name)}${m.id === a.owner ? ' ・ 盟主' : ''}</b>`;
       if (m.id === me) return `<div class="gs-row"><div class="gs-info">${inner}</div></div>`;
       return `<div class="gs-row">${this.friends.memberBar(m, inner)}<button data-act="ally-visit" data-id="${m.id}" data-name="${esc(m.name)}" class="primary">訪問</button></div>`;
     });
@@ -164,7 +170,6 @@ export class AllianceView {
         <small>${next ? `次のレベルまで ${(next - a.xp).toLocaleString('ja-JP')} 貢献` : '最大レベル'}</small></div>
       <h4 class="gs-sub">合同調査</h4>${projects.join('')}
       <h4 class="gs-sub">メンバー ${members.length}人</h4>${memberRows.join('')}
-      ${this.friends.section()}
       <button data-act="ally-leave" class="al-leave">同盟を脱退</button>`;
   }
 
@@ -197,6 +202,7 @@ export class AllianceView {
 
   act(act, id, btn, rerender) {
     if (!act.startsWith('ally-')) return false;
+    if (act === 'ally-tab') return (this.tab = id === 'friend' ? 'friend' : 'ally'), true;
     this._run(act, id, btn).catch((err) => this.toast(err.message, { error: true })).finally(() => { this.onChanged(); rerender(); });
     return true;
   }

@@ -157,9 +157,10 @@ export class GachaView {
 
   _hatch(seqs) {
     const eggs = seqs.map((s) => this.gacha.eggs.find((e) => e.seq === s)).filter(Boolean);
+    const seenBefore = { ...(this.gacha.expeditions?.seen ?? {}) }; // 初めての種に NEW を付けるため
     const got = seqs.map((s) => this.gacha.hatch(s)).filter((id) => getCreature(id));
     if (!got.length) return;
-    const entries = merge(got.map((id) => ({ kind: 'creature', id })).sort((a, b) => getCreature(b.id).rarity - getCreature(a.id).rarity));
+    const entries = merge(got.map((id) => ({ kind: 'creature', id, isNew: !(seenBefore[id] > 0) })).sort((a, b) => getCreature(b.id).rarity - getCreature(a.id).rarity));
     const cat = eggs[0]?.cat;
     this._show({ kind: 'hatch', color: CATS[cat]?.egg, rarity: Math.max(...got.map((id) => getCreature(id).rarity)), count: got.length }, entries);
   }

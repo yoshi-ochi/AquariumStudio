@@ -8,7 +8,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const CHIP = {
   none: ['al-chip add', '＋ フレンド申請'],
   outgoing: ['al-chip wait', '申請中'],
-  incoming: ['al-chip in', '申請が届いています'],
+  incoming: ['al-chip in', 'フレンド申請が届いています'],
   friend: ['al-chip ok', 'フレンド'],
 };
 
@@ -43,10 +43,15 @@ export class AllianceFriends {
     return `<button class="gs-info al-member" data-act="ally-friend" data-id="${m.id}" data-name="${esc(m.name)}"${st === 'incoming' ? ' data-badge' : ''}>${inner}<i class="${cls}">${label}</i></button>`;
   }
 
-  /** 画面の下のフレンドの一覧 */
+  /** 届いているフレンド申請の数（「フレンド」タブの数字） */
+  get incoming() {
+    return this.list?.incoming.length ?? 0;
+  }
+
+  /** 「フレンド」タブの中身：届いた申請・フレンド・申請中 */
   section() {
     const l = this.list;
-    if (!l) return '';
+    if (!l) return '<p class="gs-empty">フレンドはログインすると使えます。</p>';
     const row = (f, buttons, badge = false) => `<div class="gs-row"${badge ? ' data-badge' : ''}><div class="gs-info"><b>${esc(f.name)}</b></div><div class="al-fr-btns">${buttons}</div></div>`;
     const btn = (act, f, label, primary = false) => `<button data-act="${act}" data-id="${f.id}" data-name="${esc(f.name)}"${primary ? ' class="primary"' : ''}>${label}</button>`;
     const rows = [
@@ -55,7 +60,8 @@ export class AllianceFriends {
       ...l.outgoing.map((f) => row(f, `<small class="al-chip wait">申請中</small>${btn('ally-fr-remove', f, '取消')}`)),
     ];
     const head = `<h4 class="gs-sub">フレンド ${l.friends.length}人${l.incoming.length ? ` ・ 届いた申請 ${l.incoming.length}件` : ''}</h4>`;
-    return `${head}${rows.join('') || '<p class="gs-empty">同盟のメンバーの行をタップすると、フレンドを申請できます。</p>'}`;
+    const hint = '<p class="gs-empty">「同盟」タブのメンバーの行をタップすると、フレンドを申請できます。</p>';
+    return `${head}${rows.join('')}${hint}`;
   }
 
   /** 'ally-friend'（メンバーの行）と 'ally-fr-*'（一覧のボタン）。扱ったら true */
