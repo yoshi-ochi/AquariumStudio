@@ -53,6 +53,7 @@ import { ExpeditionView } from './ui/expeditionViews.js';
 import { CreatureView } from './ui/creatureView.js';
 import { StockView } from './ui/stockView.js';
 import { showVisitSplash } from './ui/visitSplash.js';
+import { welcomeBack } from './ui/welcomeBack.js';
 import { Expeditions } from './expedition/expeditions.js';
 import { Operations } from './management/operations.js';
 import { CleanView, StaffView, ShopView } from './ui/opsViews.js';
@@ -64,7 +65,7 @@ import { MapPage } from './ui/mapPage.js';
 import { LifeSystems } from './game/lifeSystems.js';
 import { BUILDING_VERSION, STORY_H, FLOOR_COUNT, START_ZONES, ATRIUM_TANK_POS, BASEMENT, isWing, isExtraFloor, isSlugFloor, SLUG_RECT, floorLevel, wingCount, slugCount, floorOrder, DEFAULT_LAYOUT, LAYOUT, WALL_EDITS, zonesUpToLevel, getZone, setLayout, setWallEdits, setZoneNames, zoneAt, zoneCenter, ZONES, floorLabel, GRID_X, GRID_Z0, CELL_SIZE } from './building/blueprint.js';
 import { ViewModes } from './building/viewModes.js';
-import { buildLowerShell, buildWingShell } from './building/exterior.js';
+import { buildLowerShell, buildWingShell, disposeShell } from './building/exterior.js';
 import { OutdoorScenery } from './building/outdoorScenery.js';
 import { WallInteraction } from './interaction/wallInteraction.js';
 import { pickLayout } from './ui/layoutPicker.js';
@@ -331,9 +332,8 @@ async function boot() {
   }
 
   // ---- 上の階の表示：今の階を床の高さ0に置いたまま、地面・屋外・下の階の外壁を階の高さだけ下げる ----
-  const lowerShell = buildLowerShell();
-  lowerShell.visible = false;
-  sceneMgr.scene.add(lowerShell);
+  // 下の階の外壁と別館の外観は、間取り・階・建てた階数が変わったときに作り直す（起動時の間取りのまま残さない）
+  let lowerShell = null;
   let wingShell = null;
   let viewMode = 'floor'; // 表示の切り替え（ViewModes の mode）
   function syncGround() {
@@ -342,17 +342,28 @@ async function boot() {
     const drop = floorView && level > 0 ? level * STORY_H : 0;
     room.grass.position.y = -0.03 - drop;
     for (const g of [scenery.group, pool.group, penScene.group]) g.position.y = -drop;
-    // 下の階の外壁（地面からの高さが分かるように）
-    lowerShell.visible = drop > 0;
-    lowerShell.position.y = -drop;
-    lowerShell.scale.y = Math.max(1, Math.min(level, FLOOR_COUNT));
-    // 別館は今の階より下の階だけ外観を出す（今の階は館内として表示している）
-    const wings = Math.max(0, Math.min(level, wingCount(unlocked)));
+    // 下の階の外壁（地面からの高さが分かるように）。いちばん上が今の階の床の高さ
+    const levels = Math.max(1, Math.min(level, FLOOR_COUNT));
+    const shellKey = `${LAYOUT.id}:${levels}:${level >= FLOOR_COUNT}`;
+    if (drop > 0 && lowerShell?.userData.key !== shellKey) {
+      if (lowerShell) disposeShell(lowerShell);
+      lowerShell = buildLowerShell(levels, level >= FLOOR_COUNT);
+      lowerShell.userData.key = shellKey;
+      sceneMgr.scene.add(lowerShell);
+    }
+    if (lowerShell) {
+      lowerShell.visible = drop > 0;
+      lowerShell.position.y = -drop;
+    }
+    // 別館は今の階より下の階だけ外観を出す（今の階は館内として表示している）。今の階にも別館の部屋があれば屋上は出さない
+    const wingAll = wingCount(unlocked);
+    const wings = Math.max(0, Math.min(level, wingAll));
     const slugs = Math.max(0, Math.min(level, slugCount(unlocked))); // ウミウシ館も同じ
-    if (wingShell?.userData.floors !== `${wings}:${slugs}`) {
-      if (wingShell) sceneMgr.scene.remove(wingShell);
-      wingShell = buildWingShell(wings, slugs);
-      wingShell.userData.floors = `${wings}:${slugs}`;
+    const key = `${LAYOUT.id}:${wings}:${slugs}:${wings < wingAll}`;
+    if (wingShell?.userData.key !== key) {
+      if (wingShell) disposeShell(wingShell);
+      wingShell = buildWingShell(wings, slugs, wings >= wingAll);
+      wingShell.userData.key = key;
       sceneMgr.scene.add(wingShell);
     }
     wingShell.visible = floorView && wings + slugs > 0;
@@ -761,6 +772,10 @@ async function boot() {
     customizer.deselect();
     manager.setFloor(economy.floor);
     applyRoom(false);
+    // 別館だけの階（3F〜）など、いま見ている所に床のない階へ移ったときは、その階の全体が収まるように寄せる
+    const b = room.plan.bounds(CELL.FLOOR);
+    const t = cameraCtl.controls.target;
+    if (t.x < b.x0 - 4 || t.x > b.x1 + 4 || t.z < b.z0 - 4 || t.z > b.z1 + 4) cameraCtl.frameBounds(b);
   }
 
   const shell = new AppShell({
@@ -1212,7 +1227,7 @@ async function boot() {
   const life = new LifeSystems({
     isUnlocked: (id) => unlocked.has(id),
     sceneMgr, room, manager, economy, ops, inventory, expeditions, previews, toast,
-    getHome: () => home, goalEl: $('goal-card'), reportEl: $('offline-report'), wallet, items,
+    getHome: () => home, goalEl: $('goal-card'), wallet, items,
   });
   life.offlineHours = () => (wallet.hasPass() ? PASS.offlineHours : OFFLINE_MAX_HOURS);
   life.extraCostPerSec = () => reserve.stats().net / 3600;
@@ -1705,7 +1720,7 @@ async function boot() {
     if (layoutChosen || restored || creatureResetDone || saveAfterLoad) autoSave.saveNow().catch((err) => console.warn(err.message));
     if (lastSavedAt) {
       life.settleOffline(lastSavedAt, ops.visitorMult);
-      autoSave.flush(); // 受け取った収入をすぐ保存（二重受け取りを防ぐ）
+      autoSave.flush(); // 受け取り待ちの収入をすぐ保存（同じ時間を二重に数えない）
     }
     // 同盟ボーナスの反映と、完了した合同調査のメール（5分ごとに確認）
     const checkAlliance = () => allianceApi.refresh().then(() => allianceView.notifyRuns()).catch((err) => console.warn(err.message));
@@ -1720,6 +1735,8 @@ async function boot() {
   }
   await splash.hide();
   splashDone = true;
+  // 留守中の収入：スプラッシュのあとに「おかえりなさい、館長」で受け取る（メールには出さない）
+  if (!visiting && life.state.offline) await welcomeBack($('offline-report'), { report: life.takeOffline(), economy, save: () => autoSave.flush().catch((err) => console.warn(err.message)) });
   tankShots.request(manager.tanks); // 一覧の写真を先に撮っておく
   // ダイヤ：有償の残高と権利を読み、閉じている間の1日の評価・今日のログインボーナスを渡す
   await purchases.load();

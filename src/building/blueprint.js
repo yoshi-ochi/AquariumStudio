@@ -123,7 +123,7 @@ const ZONE_META = [
   ...slugZones(HALL),
   { id: 'pool', name: 'イルカプール', floor: 0, type: OUTDOOR, stage: 3, cost: 8000000, color: '#54c0d8', text: '2階建ての観客席を備えたショープール' },
   // 別館を建てると一緒にできる（auto：そのエリアの解放に連動）
-  { id: 'poolyard', name: 'プールバックヤード', floor: 0, type: YARD, stage: 3, cost: 600000, requires: 'pool', color: '#c9ccd0', text: 'イルカプールのステージ裏の、屋根のない職員エリア' },
+  { id: 'poolyard', name: 'プールバックヤード', floor: 0, type: YARD, stage: 3, cost: 600000, requires: 'pool', color: '#c9ccd0', text: 'イルカプールのステージ裏の、屋根のある職員エリア（回廊・別館のバックヤードとつながる）' },
   // イルカプールと一緒にできる来館者用の通路（auto：そのエリアの解放に連動）
   { id: 'stand1', name: 'スタジアム通路1F', floor: 0, type: HALL, stage: 3, cost: 0, auto: 'pool', annex: true, color: '#9fd0df', text: '大水槽ホールのバックヤードの裏の来館者用通路。観客席と、観客席の下の回廊へつながる' },
   { id: 'stand2', name: 'スタジアム通路2F', floor: 1, type: HALL, stage: 3, cost: 0, auto: 'pool', annex: true, color: '#9fd0df', text: '2階の来館者用通路。観客席の中段へつながる' },

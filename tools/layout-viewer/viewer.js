@@ -61,10 +61,15 @@ function clear(g) {
 
 /** 見えている物が収まるようにカメラを置く（北東の斜め上から） */
 function frame(target) {
-  const box = new THREE.Box3().setFromObject(target);
+  // 階の名札（文字の板）は敷地の隅に置くので含めない（別館だけの階で模型が端に寄ってしまう）
+  const box = new THREE.Box3();
+  target.updateWorldMatrix(true, true);
+  target.traverse((o) => {
+    if (o.isMesh && !o.isSprite && o.geometry) box.union(new THREE.Box3().setFromObject(o));
+  });
   if (box.isEmpty()) return;
   const c = box.getCenter(new THREE.Vector3());
-  const r = box.getSize(new THREE.Vector3()).length() / 2;
+  const r = box.getSize(new THREE.Vector3()).length() / 2 / Math.min(1, camera.aspect); // 縦長の画面では引く
   controls.target.copy(c);
   camera.position.set(c.x + r * 0.55, c.y + r * 1.05, c.z + r * 0.95);
   controls.update();
@@ -200,4 +205,4 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 // 動作の確認用（ブラウザのコンソールから）
-window.__lv = { state, show, scene, BP };
+window.__lv = { state, show, scene, BP, camera, controls };

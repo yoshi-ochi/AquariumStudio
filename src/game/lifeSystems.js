@@ -15,12 +15,12 @@ import { Monthly } from './monthly.js';
 import { coinText } from '../ui/currency.js';
 import { gain } from '../ui/rewardReveal.js';
 
-const emptyState = () => ({ goals: [], flags: {}, zukan: [], event: null, cooldown: {}, monthly: null, badges: [] });
+const emptyState = () => ({ goals: [], flags: {}, zukan: [], event: null, cooldown: {}, monthly: null, badges: [], offline: null });
 
 /** 目標・オフライン収入・来館者・飼育・図鑑・イベントをまとめて管理する */
 export class LifeSystems {
-  constructor({ sceneMgr, room, manager, economy, ops, inventory, expeditions, previews, toast, getHome, goalEl, reportEl, isUnlocked, wallet, items }) {
-    Object.assign(this, { manager, economy, ops, inventory, expeditions, toast, getHome, goalEl, reportEl, isUnlocked, wallet, items });
+  constructor({ sceneMgr, room, manager, economy, ops, inventory, expeditions, previews, toast, getHome, goalEl, isUnlocked, wallet, items }) {
+    Object.assign(this, { manager, economy, ops, inventory, expeditions, toast, getHome, goalEl, isUnlocked, wallet, items });
     this.offlineHours = () => OFFLINE_MAX_HOURS; // 館長パスで24時間（main.js が差し込む）
     this.extraCostPerSec = () => 0; // 環境保護区の差し引きの維持費（main.js が差し込む）
     this.state = emptyState();
@@ -46,7 +46,6 @@ export class LifeSystems {
       const g = this._goal;
       if (g && !g.done(this.stats())) this.onGoalTap?.(g);
     });
-    reportEl.addEventListener('click', (e) => e.target.closest('button') && (reportEl.hidden = true));
   }
 
   /**
@@ -192,7 +191,10 @@ export class LifeSystems {
 
   // ---- 閉じていた間の収入 ------------------------------------------------------
 
-  /** 前回の保存からの経過時間ぶんの収入を計算し、受け取りのメールを届ける */
+  /**
+   * 前回の保存からの経過時間ぶんの収入を計算し、受け取り待ちとして state に残す（メールには出さない）。
+   * 起動後の「おかえりなさい、館長」（src/ui/welcomeBack.js）で受け取る。受け取らずに閉じた分は次の分に足す
+   */
   settleOffline(savedAt, visitorMult) {
     const away = (Date.now() - Date.parse(savedAt)) / 1000;
     if (!(away >= 300)) return;
@@ -202,13 +204,22 @@ export class LifeSystems {
     const income = visitors * INCOME_PER_VISITOR * secs * OFFLINE_RATE;
     const wages = (this.ops.wages + this.extraCostPerSec()) * secs * OFFLINE_RATE; // 環境保護区の差し引きの維持費も
     const net = Math.max(0, Math.floor(income - wages));
-    const h = Math.floor(away / 3600);
-    const m = Math.floor((away % 3600) / 60);
-    this.mail.add({
-      key: `offline:${savedAt}`, kind: 'offline', title: '留守中の報告', actionable: net > 0,
-      body: `${h ? `${h}時間` : ''}${m}分の営業結果です。${net > 0 ? '収入を受け取ってください。' : ''}`,
-      data: { visitors, income: Math.floor(income), wages: Math.floor(wages), net, capped: away > maxH * 3600 ? maxH : 0 },
-    });
+    const prev = this.state.offline;
+    this.state.offline = {
+      away: Math.floor(away) + (prev?.away ?? 0),
+      visitors,
+      income: Math.floor(income) + (prev?.income ?? 0),
+      wages: Math.floor(wages) + (prev?.wages ?? 0),
+      net: net + (prev?.net ?? 0),
+      capped: away > maxH * 3600 ? maxH : prev?.capped ?? 0,
+    };
+  }
+
+  /** 受け取り待ちの留守中の収入を取り出す（取り出したら消える） */
+  takeOffline() {
+    const r = this.state.offline;
+    this.state.offline = null;
+    return r;
   }
 
   // ---- 保存 ------------------------------------------------------------------

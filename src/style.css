@@ -428,12 +428,19 @@ body.map-open #side-actions, body.map-open #hint { display: none; }
 #goal-card small { color: #a9d3e6; font-size: 11px; }
 #goal-card button { min-height: 32px; padding: 3px 8px; font-size: 12px; }
 #goal-card .goal-prog { color: #fff; font-size: 11px; font-weight: 600; }
-#offline-report { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 70; display: flex; flex-direction: column; gap: 8px; width: min(320px, calc(100vw - 32px)); padding: 16px; background: #fff; border: 3px solid var(--bar-line); border-radius: 14px; }
+/* おかえりなさい、館長（留守中の収入。src/ui/welcomeBack.js） */
+#offline-report { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgba(8, 25, 40, .55); }
 #offline-report[hidden] { display: none; }
-#offline-report h3, #offline-report p { margin: 0; }
-#offline-report dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; }
-#offline-report dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-#offline-report small { color: var(--muted); }
+#offline-report .wb-card { display: flex; flex-direction: column; gap: 10px; width: min(320px, 100%); padding: 18px 16px 16px; color: var(--text); background: #fff; border: 3px solid var(--bar-line); border-radius: 14px; animation: wb-in .28s ease-out; }
+#offline-report h3 { margin: 0; color: var(--bar); font-size: 19px; text-align: center; }
+#offline-report p { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
+#offline-report dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; padding: 10px 12px; background: #f1f7fb; border-radius: 10px; }
+#offline-report dt, #offline-report dd { margin: 0; }
+#offline-report dd { text-align: right; font-variant-numeric: tabular-nums; }
+#offline-report .wb-net { padding-top: 6px; border-top: 1px solid var(--border); font-weight: 700; }
+#offline-report small { color: var(--muted); text-align: center; }
+#offline-report button { min-height: 46px; font-size: 16px; }
+@keyframes wb-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 .sa-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 4px; color: #fff; background: #ef3b3b; border: 2px solid #fff; border-radius: 10px; font-size: 11px; font-style: normal; line-height: 16px; text-align: center; }
 .sa-badge[hidden] { display: none; }
 #side-actions { gap: 6px; }
