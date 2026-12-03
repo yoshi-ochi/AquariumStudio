@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { slugHallShell } from './slugExterior.js';
+import { FloorPlan } from '../room/floorPlan.js';
 import { CELL_SIZE, FLOOR_COUNT, GRID_X, GRID_Z, GRID_Z0, LAYOUT, STORY_H, ZONES, ZONE_TYPE, ATRIUM_TANK_POS, WING_GRID_CENTER, WING_RECT, getZone, zoneHas } from './blueprint.js';
 
 /** 近代的な外観：ガラスのカーテンウォールと、間取りごとに形の違う白い大屋根 */
@@ -42,6 +43,27 @@ function surface(nu, nv, fn) {
 const OUTDOOR_YARDS = ['yard0', 'poolyard'];
 const buildingZones = () => ZONES.filter((z) => z.type !== ZONE_TYPE.OUTDOOR && z.floor < FLOOR_COUNT && !z.facility && !z.wing && !z.slug && !z.auto && !OUTDOOR_YARDS.includes(z.id));
 
+/**
+ * 展示室の周りのバックヤード（管理通路）のマス。各階の表示（floorPlan.js の _wrapYard）と同じく、本館の外周を
+ * 角まで切れ目なく囲む帯。外観でも建物の内側として扱う（壁・屋根をその外に付ける）。間取りごとに1回だけ数える
+ */
+const ringCache = new Map();
+function serviceRing() {
+  if (ringCache.has(LAYOUT.id)) return ringCache.get(LAYOUT.id);
+  const all = new Set(ZONES.map((z) => z.id));
+  const near = new Uint8Array(GRID_X * GRID_Z); // 本館の区画から2マス以内
+  for (const z of buildingZones()) for (const [x0, z0, x1, z1] of z.rects) {
+    for (let j = Math.max(0, z0 - 2); j <= Math.min(GRID_Z - 1, z1 + 2); j++) for (let i = Math.max(0, x0 - 2); i <= Math.min(GRID_X - 1, x1 + 2); i++) near[j * GRID_X + i] = 1;
+  }
+  const ring = new Set();
+  for (let f = 0; f < FLOOR_COUNT; f++) {
+    const plan = new FloorPlan(f, all);
+    for (let j = 0; j < GRID_Z; j++) for (let i = 0; i < GRID_X; i++) if (near[j * GRID_X + i] && plan._zoneAt(i, j) === 100) ring.add(j * GRID_X + i);
+  }
+  ringCache.set(LAYOUT.id, ring);
+  return ring;
+}
+
 /** 全エリアの外接矩形（ワールド座標） */
 function footprint() {
   const rects = buildingZones().flatMap((z) => z.rects);
@@ -54,7 +76,8 @@ function footprint() {
 /** 外周に沿ってガラス面と縦の方立てを並べる */
 function curtainWall(group, TOP_ = TOP) {
   const TOP = TOP_;
-  const solid = (i, j) => buildingZones().some((z) => zoneHas(z, i, j));
+  const ring = serviceRing();
+  const solid = (i, j) => ring.has(j * GRID_X + i) || buildingZones().some((z) => zoneHas(z, i, j));
   const edges = [];
   for (let j = 0; j < GRID_Z; j++) for (let i = 0; i < GRID_X; i++) {
     if (!solid(i, j)) continue;
@@ -121,6 +144,18 @@ function slabs(group) {
     const d = (z1 - z0 + 1) * CELL_SIZE;
     const y = zone.floor === 0 ? STORY_H : TOP;
     parts.push(box(w + 0.7, 0.34, d + 0.7, wx(x0) + w / 2, y, wz(z0) + d / 2));
+  }
+  // 外周のバックヤードの帯の屋根（1行ずつ、つながったマスをまとめる）
+  const ring = serviceRing();
+  for (let j = 0; j < GRID_Z; j++) {
+    for (let i = 0; i < GRID_X; i++) {
+      if (!ring.has(j * GRID_X + i)) continue;
+      let e = i;
+      while (ring.has(j * GRID_X + e + 1)) e++;
+      const w = (e - i + 1) * CELL_SIZE;
+      parts.push(box(w, 0.34, CELL_SIZE, wx(i) + w / 2, TOP, wz(j) + CELL_SIZE / 2));
+      i = e;
+    }
   }
   group.add(new THREE.Mesh(mergeGeometries(parts), MAT.white));
 }

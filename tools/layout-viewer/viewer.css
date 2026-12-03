@@ -1,0 +1,26 @@
+/* 間取り確認ビューア（開発用）。影は使わない */
+:root { --bar: #0f3550; --line: #2f7aa3; --text: #e8f1f6; --muted: #9fb6c5; --accent: #2b8fd6; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; color: var(--text); background: #0b2233; font: 13px/1.4 system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+#lv-bar { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px 12px; background: var(--bar); border-bottom: 2px solid var(--line); }
+.lv-row { display: flex; align-items: center; gap: 8px; }
+.lv-row > b { color: var(--muted); font-size: 12px; }
+.lv-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.lv-seg button { min-height: 30px; padding: 0 10px; color: var(--text); background: #174a6c; border: 1px solid var(--line); border-radius: 8px; font: inherit; cursor: pointer; }
+.lv-seg button[aria-pressed="true"] { color: #fff; background: var(--accent); border-color: #8fd0ff; font-weight: 700; }
+.lv-check { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); cursor: pointer; }
+#lv-main { position: relative; flex: 1; min-height: 0; display: flex; }
+#lv-canvas { flex: 1; min-width: 0; }
+#lv-canvas canvas { display: block; }
+#lv-mapbox { display: flex; flex-direction: column; gap: 6px; width: min(42vw, 500px); padding: 8px; background: #0f2d42; border-left: 2px solid var(--line); overflow: auto; }
+#lv-mapbox[hidden] { display: none; }
+#lv-map-canvas { width: 100%; height: auto; background: #08192a; border: 1px solid #23506e; border-radius: 6px; image-rendering: pixelated; }
+#lv-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--muted); }
+#lv-legend i { display: inline-block; width: 11px; height: 11px; margin-right: 3px; vertical-align: -1px; border-radius: 2px; }
+#lv-hover { min-height: 2.8em; color: var(--text); font-size: 12px; }
+#lv-info { padding: 6px 12px; color: var(--muted); background: var(--bar); border-top: 1px solid #23506e; font-size: 12px; }
+@media (max-width: 760px) {
+  #lv-main { flex-direction: column; }
+  #lv-mapbox { width: auto; max-height: 45vh; border-left: 0; border-top: 2px solid var(--line); }
+}
