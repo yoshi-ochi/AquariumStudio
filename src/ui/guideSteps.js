@@ -38,6 +38,7 @@ const showCreature = [
 const buyTank = [
   ...toHome,
   ...openItems('diashop', 'ショップ'),
+  { text: 'ショップの「水槽」のタブをタップ。', target: 'button[data-act="st-tab"][data-id="tank"]' },
   { text: '置きたい水槽の「購入」をタップ（すぐ届きます）。', target: 'button[data-act="buy"]:not([disabled])', wait: 'コインが足りません。来館者が増えるのを待ちましょう。' },
   { text: '「所持品」のタブをタップ。', target: 'button[data-act="tab"][data-id="stock"]' },
   { text: '買った水槽をタップ。', target: 'button[data-act="it-pick"][data-id^="tank:"]' },

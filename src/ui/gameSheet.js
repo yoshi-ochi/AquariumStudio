@@ -7,6 +7,8 @@ import { updateBadgeHint } from './badgeHint.js';
 const TAB_ACT = /^(tab|[a-z]+-tab|zk-mode|zk-genre|cg-mode|cg-genre)$/;
 /** アイテムのタブ：所持品（生き物以外）・生物・ショップ（水槽の購入と建造、ダイヤで買う物） */
 const TABS = [['stock', '所持品'], ['creatures', '生物'], ['diashop', 'ショップ']];
+/** ショップの中のタブ */
+const SHOP_TABS = [['tank', '水槽'], ['dia', 'ダイヤ'], ['items', 'アイテム'], ['work', '工事']];
 
 /** 今後追加する機能の案内 */
 export const FEATURES = {
@@ -58,10 +60,14 @@ export class GameSheet {
     this.render();
   }
 
-  /** ダイヤが足りないとき：ショップのダイヤ購入を開く（short は足りない数） */
-  openStore(short = 0) {
+  /**
+   * アイテムのショップを開く。tab はショップの中のタブ（'tank' | 'dia' | 'items' | 'work'）。
+   * ダイヤが足りないとき（short は足りない数）や上部のダイヤからは「ダイヤ」の、ダイヤを買う所を開く
+   */
+  openStore(short = 0, tab = 'dia') {
     if (short > 0) this.toast(`ダイヤが${short.toLocaleString('ja-JP')}足りません`, { error: true });
-    this.openPanel('store');
+    this.shopTab = tab;
+    this.openItems('diashop');
     const list = this.el.querySelector('.gs-list');
     const packs = this.el.querySelector('#st-packs');
     if (list && packs) list.scrollTop += packs.getBoundingClientRect().top - list.getBoundingClientRect().top - 8;
@@ -129,17 +135,21 @@ export class GameSheet {
     return this.stockView.html(); // 水槽・カード・内装を4列のブロックで
   }
 
-  /** ショップ：水槽（買う・建造する）と、ダイヤで買う物（カード・パック・パスなど） */
+  /** ショップ：水槽・ダイヤ・アイテム・工事 のタブ（タブは一覧の上に固定） */
   _diashop() {
-    return `<h4 class="gs-sub">水槽</h4>${this._supplier()}<h4 class="gs-sub">ダイヤ</h4>${this.panels.store.view.html()}`;
+    const tab = SHOP_TABS.some(([id]) => id === this.shopTab) ? this.shopTab : 'tank';
+    const tabs = SHOP_TABS.map(([id, label]) => `<button data-act="st-tab" data-id="${id}" class="${tab === id ? 'active' : ''}">${label}</button>`).join('');
+    const body = tab === 'tank' ? this._supplier() : this.panels.store.view.section(tab);
+    return `<div class="gs-tabs st-tabs">${tabs}</div>${body}`;
   }
 
   _supplier() {
     return '<button data-act="open-build" class="primary tv-wide bd-open">🛠 水槽を建造する（形・サイズを自由に）</button><p class="gs-empty">買った水槽はすぐ届きます。</p>' + this._available((d) => this._row(d, yen(d.price), `<button data-act="buy" data-id="${d.id}" class="primary" ${this.economy.canAfford(d.price) ? '' : 'disabled'}>購入</button>`));
   }
 
+  /** 買える水槽（特注で建造した水槽は出さない。同じ物はレイアウトのコピーで増やせる） */
   _available(row) {
-    return this._cards(TANK_DEFS.map((d) => (d.requiredStage > this._level ? this._row(d, `🔒 ステージ${d.requiredStage}で解放`, '', true) : row(d))).join(''));
+    return this._cards(TANK_DEFS.filter((d) => !d.id.startsWith('cx_')).map((d) => (d.requiredStage > this._level ? this._row(d, `🔒 ステージ${d.requiredStage}で解放`, '', true) : row(d))).join(''));
   }
 
   _tick() {
@@ -158,8 +168,12 @@ export class GameSheet {
     const def = TANK_DEFS.find((d) => d.id === id);
     if (act === 'close') return this.close();
     if (act === 'open-build') return this.openPanel('build');
-    if (act === 'build-back') return this.openItems('diashop');
+    if (act === 'build-back') return this.openStore(0, 'tank');
     if (act === 'go-store') return this.openStore(+id);
+    if (act === 'st-tab') {
+      this.shopTab = id;
+      return this.render();
+    }
     if (act === 'tab') {
       this.view = id;
       this.creatureView.picking = null;

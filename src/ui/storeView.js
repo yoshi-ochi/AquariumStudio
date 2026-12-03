@@ -22,7 +22,10 @@ const kindNote = {
 const shortName = (it) => it.name.replace(/^(イベントカード：|加速 |保育管理 )/, '');
 
 /**
- * ショップ：ダイヤの財布・両替・毎日のダイヤ・工事・アイテム・館長パス・調査隊の永久解放・ダイヤのパック。
+ * ショップの中身。アイテムの「ショップ」タブでは 水槽・ダイヤ・アイテム・工事 のタブに分けて出す（section）：
+ *   ダイヤ：財布と両替・ダイヤを買う・毎日のダイヤ
+ *   アイテム：館長パスと解放（調査隊・大型流木・ウミウシ館）・ダイヤで買うカード
+ *   工事：進めている工事と加速
  * 有料の商品は purchases.js を通す（iPhone アプリは App内課金、開発中はテスト購入、公開版のブラウザは表示だけ）。
  */
 export class StoreView {
@@ -30,7 +33,21 @@ export class StoreView {
     Object.assign(this, { wallet, items, daily, purchases, builder, toast, onChange });
   }
 
+  /** すべてを1つに並べる（単独のショップの画面） */
   html() {
+    const p = this._parts();
+    return `${p.wallet}${p.buyDia}${p.pass}${p.teams}${p.wood}${p.slug}${p.daily}${p.work}${p.groups}`;
+  }
+
+  /** タブごとの中身：'dia' | 'items' | 'work' */
+  section(tab) {
+    const p = this._parts();
+    if (tab === 'items') return `<h4 class="gs-sub">パスと解放</h4>${p.pass}${p.teams}${p.wood}${p.slug}${p.groups}`;
+    if (tab === 'work') return p.work;
+    return `${p.wallet}${p.buyDia}${p.daily}`;
+  }
+
+  _parts() {
     const w = this.wallet;
     const mode = this.purchases.mode;
     const dev = mode === 'dev';
@@ -48,7 +65,7 @@ export class StoreView {
     const card = (it) => `<div class="st-item" title="${it.text}"><b>${shortName(it)}</b><small>所持 ${this.items.count(it.id)}</small><button ${diaBtn(w, it.price, 'st-item', it.id)}>${dia(it.price)}</button></div>`;
     const groups = Object.keys(kindName).map((k) => `<h4 class="gs-sub">${kindName[k]}</h4><p class="st-note">${kindNote[k]}</p><div class="st-items">${ITEMS.filter((it) => it.kind === k).map(card).join('')}</div>`).join('');
     const buy = (id, yen, ok = true) => `<button data-act="st-buy" data-id="${id}" class="primary" ${ok && !this.busy ? '' : 'disabled'}>${this.purchases.priceLabel(id, yen)}${dev ? '（テスト）' : ''}</button>`;
-    const pass = `<h4 class="gs-sub">館長パス（${PASS.days}日）</h4><div class="gs-row"><div class="gs-info"><b>館長パス</b>
+    const pass = `<div class="gs-row"><div class="gs-info"><b>館長パス（${PASS.days}日）</b>
       <small>放置収入の上限${PASS.offlineHours}時間 ・ 調査隊+${PASS.teams}（期間中） ・ 採取倍${PASS.catchCards}枚 ・ ${PASS.dia.toLocaleString('ja-JP')}ダイヤ</small>
       <small>${w.hasPass() ? `有効：${date(w.passUntil)}まで（買い足すと${PASS.days}日延長）` : '未購入'}</small></div>${buy(PASS.id, PASS.yen)}</div>`;
     const teams = `<div class="gs-row"><div class="gs-info"><b>調査隊の永久解放</b><small>同時に出せる調査隊が1隊ずつ増えます（${TEAM_UNLOCK.max}隊まで） ・ 解放済み ${w.teams}/${TEAM_UNLOCK.max}</small></div>${buy(TEAM_UNLOCK.id, TEAM_UNLOCK.yen, w.teams < TEAM_UNLOCK.max)}</div>`;
@@ -69,9 +86,8 @@ export class StoreView {
         ? '<p class="gs-empty">購入した有償ダイヤ・パス・解放はアカウントに記録されます。</p>'
         : '<p class="gs-empty">購入は App Store のアプリ版で行えます。買った分はこの画面にも反映されます。</p>';
     const restore = mode === 'store' ? '<button data-act="st-restore" class="tv-wide">購入を復元</button>' : '';
-    // 並び：財布 → ダイヤ購入 → パス・解放 → 毎日のダイヤ → 工事 → ダイヤで買うアイテム
     const buyDia = `<h4 class="gs-sub" id="st-packs">ダイヤを買う</h4>${note}${packs}${restore}`;
-    return `${wallet}${buyDia}${pass}${teams}${wood}${slug}${daily}${work}${groups}`;
+    return { wallet, buyDia, pass, teams, wood, slug, daily, work, groups };
   }
 
   act(act, id) {
