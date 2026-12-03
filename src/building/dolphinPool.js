@@ -3,7 +3,8 @@ import { buildCreature } from '../expedition/creatureBuilder.js';
 import { getCreature } from '../expedition/creatureData.js';
 import { appealOf, sizeOf, speciesPieces } from '../expedition/growth.js';
 import { disposeObject } from '../tanks/tankBuilder.js';
-import { buildStadium, buildBackdrop } from './stadium.js';
+import { buildStadium, buildBackdrop, STAGE_GRAY } from './stadium.js';
+import { buildPoolSides, ROOM_H } from './poolRoom.js';
 import { CELL_SIZE, GRID_X, GRID_Z0, LAYOUT, POOL_SEAT, STORY_H, getZone } from './blueprint.js';
 
 /**
@@ -116,23 +117,16 @@ export class DolphinPool extends EventTarget {
 
   _buildPool() {
     const concrete = new THREE.MeshStandardMaterial({ color: 0xd9dcd8, roughness: 0.9 });
-    // 水の中が見えるよう、縁（筒の外壁と上面の縁取り）と青い底でプールを作る
+    // 水の中が見えるよう、上面の縁取りと青い底でプールを作る。側面の壁（客席の下はアクリル）と観覧の部屋は
+    // 回廊の向きで変わるので、間取りが決まったとき（setLayout）に作る（poolRoom.js）
     const deck = new THREE.Group();
-    // 客席側（南）の壁はアクリルの観覧窓、残りはコンクリート
-    const wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.2, 48, 1, true, Math.PI * 0.3, Math.PI * 1.4), new THREE.MeshStandardMaterial({ color: 0xd9dcd8, roughness: 0.9, side: THREE.DoubleSide }));
-    wall.scale.set(10, 1, 5.6);
-    wall.position.y = 0.6;
-    const acrylic = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.1, 24, 1, true, -Math.PI * 0.3, Math.PI * 0.6), new THREE.MeshStandardMaterial({ color: 0xbfe8f5, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
-    acrylic.scale.set(10, 1, 5.6);
-    acrylic.position.y = 0.6;
-    deck.add(acrylic);
     const lip = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48).rotateX(-Math.PI / 2), concrete);
     lip.scale.set(10, 1, 5.6);
     lip.position.y = 1.2;
     const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1d7ea6, roughness: 0.6 }));
     floor.scale.set(10, 1, 5.6);
     floor.position.y = 0.03;
-    deck.add(wall, lip, floor);
+    deck.add(lip, floor);
     const water = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshStandardMaterial({ color: 0x2f9fc8, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.55, depthWrite: false }));
     water.renderOrder = 2;
     water.rotation.x = -Math.PI / 2;
@@ -143,7 +137,7 @@ export class DolphinPool extends EventTarget {
     const stage = new THREE.Mesh(new THREE.BoxGeometry(7, 1.2, 1.6), new THREE.MeshStandardMaterial({ color: 0x2b6f96, roughness: 0.7 }));
     stage.position.set(0, 0.6, -5.6);
     stage.castShadow = true;
-    const slide = new THREE.Mesh(new THREE.BoxGeometry(3, 0.12, 1.4), new THREE.MeshStandardMaterial({ color: 0xe6eef1, roughness: 0.6 }));
+    const slide = new THREE.Mesh(new THREE.BoxGeometry(3, 0.12, 1.4), new THREE.MeshStandardMaterial({ color: STAGE_GRAY, roughness: 0.6 }));
     slide.position.set(0, 1.12, -4.4);
     const stairs = new THREE.Group();
     for (let k = 0; k < 4; k++) {
@@ -156,7 +150,10 @@ export class DolphinPool extends EventTarget {
 
   /** 客席は南（建物側）へ向かって高くなる */
   _buildSeats() {
-    this.group.add(buildStadium({ tiers: TIERS, seatTop: SEAT_TOP, r0: POOL_SEAT.r0, step: POOL_SEAT.step, xScale: POOL_SEAT.xScale }));
+    // 最前列を観覧の部屋の天井の高さから始める（部屋は setLayout で作る）
+    this.group.add(buildStadium({ tiers: TIERS, seatTop: SEAT_TOP, r0: POOL_SEAT.r0, step: POOL_SEAT.step, xScale: POOL_SEAT.xScale, base: ROOM_H }));
+    this.sides = new THREE.Group();
+    this.group.add(this.sides);
     // 外観だけで出す建物：客席の裏の2階建てのスタジアム通路と、プールの脇から別館へ向かう回廊（館内は各階の表示で見せる）
     this.shell = new THREE.Group();
     this.shell.visible = false;
@@ -190,6 +187,18 @@ export class DolphinPool extends EventTarget {
     mid.position.set(band.cx, STORY_H, band.cz);
     this.shell.add(mid);
     for (const r of LAYOUT.corridorLegs) add(r, 3);
+    this._buildSides(LAYOUT.corridorLegs.map((r) => cell(...r)));
+  }
+
+  /** プールの側面と、客席の下の観覧の部屋。回廊（legs）に向いた所はガラスにも部屋にもしない */
+  _buildSides(legs) {
+    disposeObject(this.sides);
+    this.sides.clear();
+    const xs = POOL_SEAT.xScale;
+    // 回廊の脚の中心の向き（客席の角度と同じ測り方）。プールに近い脚だけ見る
+    const dirs = legs.filter((l) => Math.hypot(l.cx / xs, l.cz) < POOL_SEAT.r0 + 6).map((l) => Math.atan2(l.cx / xs, l.cz));
+    const near = (t) => dirs.some((d) => Math.abs(Math.atan2(Math.sin(t - d), Math.cos(t - d))) < 0.28);
+    this.sides.add(buildPoolSides({ pool: { x: 10, z: 5.6 }, wallH: 1.2, seat: { x: POOL_SEAT.r0 * xs, z: POOL_SEAT.r0 }, skip: near }));
   }
 
 
