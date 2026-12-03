@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { slugHallShell } from './slugExterior.js';
-import { FloorPlan } from '../room/floorPlan.js';
+import { annexRects, groundRuns, rectWorld, ringSplit } from './siteYard.js';
+import { yardBand } from './yardBand.js';
 import { CELL_SIZE, FLOOR_COUNT, GRID_X, GRID_Z, GRID_Z0, LAYOUT, STORY_H, ZONES, ZONE_TYPE, ATRIUM_TANK_POS, WING_GRID_CENTER, WING_RECT, getZone, zoneHas } from './blueprint.js';
 
 /** 近代的な外観：ガラスのカーテンウォールと、間取りごとに形の違う白い大屋根 */
@@ -44,25 +45,10 @@ const OUTDOOR_YARDS = ['yard0', 'poolyard'];
 const buildingZones = () => ZONES.filter((z) => z.type !== ZONE_TYPE.OUTDOOR && z.floor < FLOOR_COUNT && !z.facility && !z.wing && !z.slug && !z.auto && !OUTDOOR_YARDS.includes(z.id));
 
 /**
- * 展示室の周りのバックヤード（管理通路）のマス。各階の表示（floorPlan.js の _wrapYard）と同じく、本館の外周を
- * 角まで切れ目なく囲む帯。外観でも建物の内側として扱う（壁・屋根をその外に付ける）。間取りごとに1回だけ数える
+ * 展示室の周りのバックヤード（管理通路）のうち、本館の外壁の内側に入れるマス。各階の表示（floorPlan.js の _wrapYard）と同じく、
+ * 本館の外周を角まで切れ目なく囲む帯。別館・ウミウシ館・売店・食堂の周りの分はそれぞれの棟に、プールのまわりの分は平屋の帯に入れる（siteYard.js）
  */
-const ringCache = new Map();
-function serviceRing() {
-  if (ringCache.has(LAYOUT.id)) return ringCache.get(LAYOUT.id);
-  const all = new Set(ZONES.map((z) => z.id));
-  const near = new Uint8Array(GRID_X * GRID_Z); // 本館の区画から2マス以内
-  for (const z of buildingZones()) for (const [x0, z0, x1, z1] of z.rects) {
-    for (let j = Math.max(0, z0 - 2); j <= Math.min(GRID_Z - 1, z1 + 2); j++) for (let i = Math.max(0, x0 - 2); i <= Math.min(GRID_X - 1, x1 + 2); i++) near[j * GRID_X + i] = 1;
-  }
-  const ring = new Set();
-  for (let f = 0; f < FLOOR_COUNT; f++) {
-    const plan = new FloorPlan(f, all);
-    for (let j = 0; j < GRID_Z; j++) for (let i = 0; i < GRID_X; i++) if (near[j * GRID_X + i] && plan._zoneAt(i, j) === 100) ring.add(j * GRID_X + i);
-  }
-  ringCache.set(LAYOUT.id, ring);
-  return ring;
-}
+const serviceRing = () => ringSplit().main;
 
 /** 全エリアの外接矩形（ワールド座標） */
 function footprint() {
@@ -192,29 +178,22 @@ function entranceCanopy(group) {
   group.add(sign);
 }
 
-/** 広場・水盤・植栽 */
+/**
+ * 地面の舗装と、入口前の水盤。舗装は本館・別館・プール・売店・食堂・ウミウシ館とその周りのバックヤードを余白つきですべて覆う
+ * （海獣広場などの屋外のエリアは、そのエリアの地面を見せるので敷かない。src/building/siteYard.js）。植栽の木は置かない
+ */
 function grounds(group) {
+  const parts = groundRuns().map(([i0, i1, j]) => {
+    const w = (i1 - i0 + 1) * CELL_SIZE;
+    return new THREE.PlaneGeometry(w, CELL_SIZE).rotateX(-Math.PI / 2).translate(wx(i0) + w / 2, 0.01, wz(j) + CELL_SIZE / 2);
+  });
+  if (parts.length) group.add(new THREE.Mesh(mergeGeometries(parts), MAT.paving));
   const b = footprint();
-  const m = 7;
-  const plaza = new THREE.Mesh(new THREE.PlaneGeometry(b.x1 - b.x0 + m * 2, b.z1 - b.z0 + m * 2 + 6).rotateX(-Math.PI / 2), MAT.paving);
-  plaza.position.set((b.x0 + b.x1) / 2, 0.01, (b.z0 + b.z1) / 2 + 3);
-  group.add(plaza);
   for (const s of [-1, 1]) {
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(9, 4).rotateX(-Math.PI / 2), MAT.water);
     pool.position.set((b.x0 + b.x1) / 2 + s * 11, 0.03, b.z1 + 6);
     group.add(pool);
   }
-  const trees = [];
-  for (let k = 0; k < 14; k++) trees.push([b.x0 - 4 + (k / 13) * (b.x1 - b.x0 + 8), b.z1 + 11]);
-  for (let k = 0; k < 8; k++) for (const x of [b.x0 - 4.5, b.x1 + 4.5]) trees.push([x, b.z0 + (k / 7) * (b.z1 - b.z0)]);
-  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.16, 2.2, 6), MAT.trunk, trees.length);
-  const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.25, 1), MAT.green, trees.length);
-  const mx = new THREE.Matrix4();
-  trees.forEach(([x, z], k) => {
-    trunk.setMatrixAt(k, mx.makeTranslation(x, 1.1, z));
-    crown.setMatrixAt(k, mx.makeTranslation(x, 3, z));
-  });
-  group.add(trunk, crown);
 }
 
 // ---- 間取りごとの大屋根 ------------------------------------------------------
@@ -316,27 +295,31 @@ const ROOFS = { spiral: spiralRoof, descent: waveRoof, radial: domeRoof, pavilio
 /** 別館の中心（ワールド座標。間取りの格子上の区画の中心） */
 export const wingCenter = () => ({ x: WING_GRID_CENTER.x, z: WING_GRID_CENTER.z });
 
-function wing(group, floors, top = true) {
-  const { x, z } = wingCenter();
-  const S = (WING_RECT[2] - WING_RECT[0] + 1) * CELL_SIZE;
+/** 別館。周りのバックヤードの帯まで含めた範囲に建てる。paving：足元の舗装（外観では地面全体を舗装するので付けない） */
+function wing(group, floors, top = true, paving = true) {
+  const { w: W, d: D, x, z } = rectWorld(annexRects().wing ?? WING_RECT);
   const H = floors * STORY_H;
-  const paving = new THREE.Mesh(new THREE.PlaneGeometry(S + 8, S + 8).rotateX(-Math.PI / 2), MAT.paving);
-  paving.position.set(x, 0.012, z);
+  if (paving) {
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(W + 8, D + 8).rotateX(-Math.PI / 2), MAT.paving);
+    floor.position.set(x, 0.012, z);
+    group.add(floor);
+  }
   // ガラスの外壁（四面）と、角と各面の方立て
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(S, H, S).translate(x, H / 2, z), MAT.glass);
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(W, H, D).translate(x, H / 2, z), MAT.glass);
   const parts = [];
   // top = false：上の階を見ているときの下の階（屋上の床・機械室は今の階の床と重なるので出さない）
-  for (let k = 0; k <= (top ? floors : floors - 1); k++) parts.push(box(S + 0.8, 0.36, S + 0.8, x, k * STORY_H, z));
+  for (let k = 0; k <= (top ? floors : floors - 1); k++) parts.push(box(W + 0.8, 0.36, D + 0.8, x, k * STORY_H, z));
   const n = 10;
   for (let k = 0; k <= n; k++) {
-    const t = -S / 2 + (S * k) / n;
-    parts.push(box(0.08, H, 0.16, x + t, H / 2, z - S / 2), box(0.08, H, 0.16, x + t, H / 2, z + S / 2));
-    parts.push(box(0.16, H, 0.08, x - S / 2, H / 2, z + t), box(0.16, H, 0.08, x + S / 2, H / 2, z + t));
+    const tx = -W / 2 + (W * k) / n;
+    const tz = -D / 2 + (D * k) / n;
+    parts.push(box(0.08, H, 0.16, x + tx, H / 2, z - D / 2), box(0.08, H, 0.16, x + tx, H / 2, z + D / 2));
+    parts.push(box(0.16, H, 0.08, x - W / 2, H / 2, z + tz), box(0.16, H, 0.08, x + W / 2, H / 2, z + tz));
   }
   // 屋上の機械室と、南（プール側）の入口のひさし
-  if (top) parts.push(box(S * 0.3, 2.4, S * 0.2, x + S * 0.2, H + 1.2, z - S * 0.15));
-  parts.push(box(6, 0.25, 3, x, 3, z + S / 2 + 1.5));
-  group.add(paving, glass, new THREE.Mesh(mergeGeometries(parts), MAT.white));
+  if (top) parts.push(box(W * 0.3, 2.4, D * 0.2, x + W * 0.2, H + 1.2, z - D * 0.15));
+  parts.push(box(6, 0.25, 3, x, 3, z + D / 2 + 1.5));
+  group.add(glass, new THREE.Mesh(mergeGeometries(parts), MAT.white));
   // 棟名の看板（正面＝本館側）
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -353,7 +336,7 @@ function wing(group, floors, top = true) {
   map.colorSpace = THREE.SRGBColorSpace;
   for (const s of [-1, 1]) {
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshBasicMaterial({ map }));
-    sign.position.set(x + s * 9, H - 1.2, z + S / 2 + 0.12);
+    sign.position.set(x + s * 9, H - 1.2, z + D / 2 + 0.12);
     group.add(sign);
   }
 }
@@ -362,7 +345,7 @@ function wing(group, floors, top = true) {
 function sidePavilions(group, roofY = STORY_H) {
   const parts = [];
   for (const id of ['store', 'diner']) {
-    const [x0, z0, x1, z1] = getZone(id)?.rects[0] ?? [];
+    const [x0, z0, x1, z1] = annexRects()[id] ?? []; // 周りのバックヤードまで含める
     if (x0 == null) continue;
     const w = (x1 - x0 + 1) * CELL_SIZE;
     const d = (z1 - z0 + 1) * CELL_SIZE;
@@ -393,7 +376,7 @@ export function buildWingShell(floors, slugFloors = 0, roof = true) {
   const g = new THREE.Group();
   g.name = 'wing-shell';
   if (floors) wing(g, floors, roof);
-  slugHallShell(g, slugFloors, false);
+  slugHallShell(g, slugFloors, false, annexRects().slug);
   return g;
 }
 
@@ -429,10 +412,11 @@ export class Exterior {
     slabs(this.group);
     entranceCanopy(this.group);
     sidePavilions(this.group);
+    yardBand(this.group);
     rooftop(this.group);
     ROOFS[LAYOUT.style](this.group);
-    if (this.wings) wing(this.group, this.wings);
-    slugHallShell(this.group, this.slugs);
+    if (this.wings) wing(this.group, this.wings, true, false);
+    slugHallShell(this.group, this.slugs, true, annexRects().slug);
     this.key = `${LAYOUT.id}:${this.wings}:${this.slugs}`;
   }
 

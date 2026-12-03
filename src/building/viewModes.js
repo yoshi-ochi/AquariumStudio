@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BASEMENT, floorLabel, floorLevel, floorOrder, isExtraFloor as isWing, wingCount, slugCount, CELL_SIZE } from './blueprint.js';
+import { BASEMENT, floorLabel, floorLevel, floorOrder, isExtraFloor as isWing, wingCount, slugCount, CELL_SIZE, ZONE_TYPE, zoneAt } from './blueprint.js';
 import { buildFloorModel } from './floorModel.js';
 import { Exterior, wingCenter } from './exterior.js';
 
@@ -9,6 +9,9 @@ const STACK_GAP = 24;
 const SITE_SCALE = (128 * CELL_SIZE) / 64.8; // 本館の敷地（128マス）基準。左右の屋外を広げても引きすぎない
 const TWEEN = 0.8;
 const ease = (t) => t * t * (3 - 2 * t);
+
+/** 屋根のないエリア（海獣広場・屋外バックヤード） */
+const OPEN_AIR = (zone) => !!zone && (zone.type === ZONE_TYPE.OUTDOOR || zone.id === 'yard0');
 
 /**
  * 表示の切り替え：floor（各階の編集画面）/ stack（全館を上下に分解した模型）/ exterior（外観）。
@@ -91,7 +94,10 @@ export class ViewModes {
     const floor = mode === 'floor';
     this.room.group.visible = floor;
     this.room.built.visible = floor;
-    this.manager.group.visible = floor;
+    // 外観でも、海獣広場などの屋外（屋根のないエリア）に置いた物は出す
+    this.manager.group.visible = floor || mode === 'exterior';
+    if (mode === 'exterior') this.manager.showOnly((o) => o.userData.floor === 0 && OPEN_AIR(zoneAt(0, o.position.x, o.position.z)));
+    else if (floor) this.manager.setFloor(this.getFloor());
     this.labels.group.visible = floor;
     const wings = wingCount(this.getUnlocked());
     this.exterior.show(mode === 'exterior', wings, slugCount(this.getUnlocked()));

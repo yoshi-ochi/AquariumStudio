@@ -320,6 +320,15 @@ export class TankManager {
     }
   }
 
+  /** 外観：test を満たす物（海獣広場などの屋外に置いた物）だけを地面の高さで出す。各階の表示へ戻すときは setFloor */
+  showOnly(test) {
+    for (const o of this.objects.values()) {
+      o.position.y += o.userData.drop ?? 0;
+      o.userData.drop = 0;
+      o.visible = test(o);
+    }
+  }
+
   // ---- 幾何計算 -------------------------------------------------------------
 
   /** 回転を考慮した XZ 半径（AABB） */

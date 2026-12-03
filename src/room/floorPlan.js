@@ -40,6 +40,33 @@ export class FloorPlan {
     if (floor !== BASEMENT && !isExtraFloor(floor)) this._carveService(unlocked);
     this._carveWingYard(unlocked);
     this._wrapYard(floor);
+    if (floor === 0) this._fillHoles(floor);
+  }
+
+  /**
+   * 1階：建物とバックヤードに囲まれて外から入れない空きマス（どのエリアの区画でもない所）もバックヤードにする。
+   * 本館と海獣広場のあいだに残る細い隙間など。外観もここまでを建物として扱う（src/building/siteYard.js）
+   */
+  _fillHoles(floor) {
+    const inZone = (i, j) => ZONES.some((z) => z.floor === floor && zoneHas(z, i, j));
+    const seen = new Uint8Array(this.GX * this.GZ);
+    const stack = [];
+    for (let i = 0; i < this.GX; i++) stack.push([i, 0], [i, this.GZ - 1]);
+    for (let j = 0; j < this.GZ; j++) stack.push([0, j], [this.GX - 1, j]);
+    while (stack.length) {
+      const [i, j] = stack.pop();
+      if (i < 0 || j < 0 || i >= this.GX || j >= this.GZ) continue;
+      const k = this.idx(i, j);
+      if (seen[k] || this.active[k] !== CELL.NONE) continue;
+      seen[k] = 1;
+      stack.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]);
+    }
+    for (let j = 0; j < this.GZ; j++) for (let i = 0; i < this.GX; i++) {
+      const k = this.idx(i, j);
+      if (seen[k] || this.active[k] !== CELL.NONE || inZone(i, j)) continue;
+      this.active[k] = CELL.YARD;
+      this.zoneIds[k] = 100;
+    }
   }
 
   /**
