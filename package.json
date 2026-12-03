@@ -11,6 +11,7 @@
     "admin": "vite --config admin/vite.config.js",
     "admin:build": "vite build --config admin/vite.config.js",
     "viewer": "vite --config tools/model-viewer/vite.config.js",
+    "layouts": "vite --config tools/layout-viewer/vite.config.js",
     "moss-lab": "vite --config tools/moss-lab/vite.config.js",
     "docs:check": "node tools/docs-check.mjs",
     "species:release": "node tools/species-release.mjs",

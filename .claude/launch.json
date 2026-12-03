@@ -92,6 +92,15 @@
       "port": 5182
     },
     {
+      "name": "layout-viewer",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "layouts"
+      ],
+      "port": 5183
+    },
+    {
       "name": "moss-lab",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

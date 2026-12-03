@@ -51,3 +51,4 @@
 ## 起動
 - `dev`（Web アプリ・5173）、`dev-offline`（Supabase なし・5174）、`admin`（管理者ツール・5181）
 - 本番の確認は `prod-web`・`prod-admin`
+- 間取りの確認は `layout-viewer`（`npm run layouts`・5183。`tools/layout-viewer/`）：4つの間取りの外観・全館・各階の模型と、各階のマス目（周りのバックヤードはオレンジ）。`?layout=spiral&view=0&open=all` で開く画面を指定できる
