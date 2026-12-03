@@ -2,18 +2,18 @@ import { DESTINATIONS } from '../expedition/creatureData.js';
 import { WorldMap } from '../map/worldMap.js';
 
 /**
- * 地図ページ：採取地・自分の立地・同盟の仲間とフレンドの水族館を表示する。
+ * 地図ページ：採取地・自分の立地・同盟の仲間とフレンドの水族館を表示する。「スタンプ」で現実の水族館のスタンプ帳（stampView.js）を開く。
  * ピンをタップすると onDest / onPlace を呼ぶ。
  */
 export class MapPage {
-  constructor({ el, getHome, getLevel, getMoveCost, isTripDone, loadPlaces, onDest, onPlace, onHomeSet, onTrips, toast }) {
-    Object.assign(this, { el, getHome, getLevel, getMoveCost, isTripDone, loadPlaces, onDest, onPlace, onHomeSet, onTrips, toast });
+  constructor({ el, getHome, getLevel, getMoveCost, isTripDone, loadPlaces, onDest, onPlace, onHomeSet, onTrips, onStamps, toast }) {
+    Object.assign(this, { el, getHome, getLevel, getMoveCost, isTripDone, loadPlaces, onDest, onPlace, onHomeSet, onTrips, onStamps, toast });
     this.picking = false;
     this.places = [];
     el.innerHTML = `<canvas id="map-canvas" aria-label="地図"></canvas>
       <div id="map-tools">
         <button data-map="japan">日本</button><button data-map="world">世界</button>
-        <button data-map="home">立地を設定</button><button data-map="trips">調査隊</button>
+        <button data-map="home">立地を設定</button><button data-map="trips">調査隊</button><button data-map="stamps">スタンプ</button>
       </div>
       <p id="map-note" hidden>水族館を建てる場所をタップしてください（0.1度単位で公開されます）</p>
       <p id="map-legend"><i style="background:#ffd36b"></i>自分<i style="background:#ff9f2e"></i>採取地<i style="background:#35c98b"></i>同盟<i style="background:#58b7ff"></i>フレンド</p>`;
@@ -28,6 +28,7 @@ export class MapPage {
       else if (id === 'world') this.map.showWorld();
       else if (id === 'home') this._setPicking(!this.picking);
       else if (id === 'trips') this.onTrips();
+      else if (id === 'stamps') this.onStamps();
     });
   }
 

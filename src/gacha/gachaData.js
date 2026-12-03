@@ -41,7 +41,7 @@ export function machinesAt(now = Date.now()) {
 }
 
 /** その区分でガチャに出る種（モデルのある種） */
-export const poolOf = (cat) => CREATURES.filter((c) => c.gacha === cat);
+export const poolOf = (cat) => CREATURES.filter((c) => c.gacha === cat && !c.visit); // 水族館スタンプ限定種はガチャに出さない
 /** モデル待ちの種の数 */
 export const waitingOf = (cat) => GACHA_PLANNED.filter((p) => p.gacha === cat && !CREATURES.some((c) => c.id === p.id)).length;
 export const isOpen = (cat) => poolOf(cat).length >= MIN_SPECIES;

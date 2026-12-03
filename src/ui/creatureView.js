@@ -56,7 +56,8 @@ export class CreatureView {
     const has = new Set(owned);
     const joint = [...new Set(JOINT_PROJECTS.flatMap((p) => p.pool))];
     const gacha = CREATURES.filter((c) => c.gacha).map((c) => c.id);
-    const groups = [...DESTINATIONS.map((d) => ({ id: d.id, name: d.name, ids: d.pool })), { id: 'joint', name: '合同調査', ids: joint }, { id: 'gacha', name: '卵ガチャ', ids: gacha }];
+    const visit = CREATURES.filter((c) => c.visit).map((c) => c.id);
+    const groups = [...DESTINATIONS.map((d) => ({ id: d.id, name: d.name, ids: d.pool })), { id: 'joint', name: '合同調査', ids: joint }, { id: 'gacha', name: '卵ガチャ', ids: gacha }, { id: 'visit', name: '水族館スタンプ', ids: visit }];
     const placed = new Set(groups.flatMap((g) => g.ids));
     groups.push({ id: 'other', name: 'そのほか', ids: owned.filter((id) => !placed.has(id)) });
     return groups.map((g) => ({ ...g, ids: byRarity(g.ids.filter((id) => has.has(id))) })).filter((g) => g.ids.length);

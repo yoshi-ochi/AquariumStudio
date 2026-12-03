@@ -37,7 +37,7 @@ export class PlacesTab {
       const c = getCreature(cid);
       return `<span class="ad-chip r${c.rarity}">${esc(c.name)}<small>${RARITY_NAME[c.rarity]}</small><button data-out="${id}:${cid}" aria-label="${esc(c.name)}を外す">×</button></span>`;
     }).join('');
-    const options = activeCreatures().filter((c) => !pool.includes(c.id)).map((c) => `<option value="${c.id}">${esc(c.name)}（${RARITY_NAME[c.rarity]}）</option>`).join('');
+    const options = activeCreatures().filter((c) => !pool.includes(c.id) && !c.visit).map((c) => `<option value="${c.id}">${esc(c.name)}（${RARITY_NAME[c.rarity]}）</option>`).join('');
     const count = RARITY_LIST.map((r) => `${RARITY_NAME[r]} ${pool.filter((x) => getCreature(x).rarity === r).length}`).join(' ・ ');
     return `<section class="ad-card"><h3>${title}</h3>${extra}
       <h4>捕れる生き物 ${pool.length}種 <small>${count}</small></h4><div class="ad-chips">${chips || '<span class="ad-note">いません</span>'}</div>
