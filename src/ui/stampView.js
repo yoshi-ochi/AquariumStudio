@@ -21,7 +21,7 @@ export class StampView {
 
   html() {
     const b = this.book;
-    const head = `<p class="gs-empty">日本の水族館に実際に行き、館内でスタンプを押すと、その館の代表の生き物がもらえます。同じ館は1日1回、来館のたびに次の生き物に替わります。<br>スタンプ限定の生き物は図鑑の発見数・目標には数えません。</p>
+    const head = `<p class="gs-empty">日本の水族館に実際に行き、館内でスタンプを押すと、その館の代表の生き物がもらえます。同じ館は1日1回（ほかの館なら同じ日でも押せます）、来館のたびに次の生き物に替わります。<br>スタンプ限定の生き物は図鑑の発見数・目標には数えません。</p>
       <div class="stamp-top"><b>スタンプ ${b.stampedCount} / ${AQUARIUMS.length}館</b>
       <button data-act="stamp-check" class="primary" ${this.busy ? 'disabled' : ''}>${this.busy ? '現在地を確認中…' : '現在地でスタンプを押す'}</button></div>`;
     return head + `<div class="stamp-list">${AQUARIUMS.map((a) => this._card(a)).join('')}</div>`;

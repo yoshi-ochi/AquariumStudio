@@ -1,6 +1,8 @@
 import { CREATURES, DESTINATIONS, JOINT_PROJECTS, RETIRED_PLACES, RARITY_LIST, getCreature } from '../expedition/creatureData.js';
 import { SPECIES_METHODS, getMethod } from '../expedition/fishingData.js';
-import { baseCreature, basePlace, baseMethods, baseNote, baseRules } from '../expedition/creatureConfig.js';
+import { baseCreature, basePlace, baseAquarium, baseMethods, baseNote, baseRules } from '../expedition/creatureConfig.js';
+import { PLANNED } from '../expedition/speciesRoster.js';
+import { AQUARIUMS } from '../stamps/aquariums.js';
 
 /**
  * 下書きの設定（cfg）を書き換える関数と、保存前の整理・点検。
@@ -22,6 +24,12 @@ export function placeEntry(cfg, id) {
   if (added) return added;
   cfg.places ??= {};
   return (cfg.places[id] ??= {});
+}
+
+/** 水族館スタンプの項目（もらえる種の順番・半径） */
+export function aquariumEntry(cfg, id) {
+  cfg.aquariums ??= {};
+  return (cfg.aquariums[id] ??= {});
 }
 
 /** 採取地・合同調査の一覧 [{ id, name, joint }]（削除した採取地を除く） */
@@ -53,7 +61,7 @@ export function pruneConfig(cfg) {
     }
     for (const k of Object.keys(o)) {
       const v = o[k];
-      const base = k === 'methods' ? baseMethods(id) : k === 'note' ? baseNote(id) : k === 'removed' ? false : b[k];
+      const base = k === 'methods' ? baseMethods(id) : k === 'note' ? baseNote(id) : k === 'removed' ? false : k === 'visit' ? !!b.visit : b[k];
       const empty = (k === 'swim' || k === 'beh') && (typeof v !== 'object' || !Object.keys(v).length);
       if (empty || k === 'xp' || k === 'stars' || v === '' || v == null || same(v, base) || (k === 'seasons' && !v.length && !base) || (k === 'zone' && !v)) delete o[k];
     }
@@ -72,7 +80,16 @@ export function pruneConfig(cfg) {
     const i = JOINT_PROJECTS.findIndex((p) => p.id === id);
     if (i < 0 || !o.pool?.length) delete out.joint[id];
   }
-  for (const k of ['species', 'places', 'joint', 'added', 'addedPlaces']) if (out[k] && !Object.keys(out[k]).length) delete out[k];
+  for (const [id, o] of Object.entries(out.aquariums ?? {})) {
+    const b = baseAquarium(id);
+    if (!b) {
+      delete out.aquariums[id];
+      continue;
+    }
+    for (const k of Object.keys(o)) if (o[k] === '' || o[k] == null || same(o[k], b[k])) delete o[k];
+    if (!Object.keys(o).length) delete out.aquariums[id];
+  }
+  for (const k of ['species', 'places', 'joint', 'added', 'addedPlaces', 'aquariums']) if (out[k] && !Object.keys(out[k]).length) delete out[k];
   if (out.rarity) {
     for (const [k, v] of Object.entries(out.rarity)) {
       for (const r of Object.keys(v)) if (v[r] === '' || v[r] == null) delete v[r];
@@ -95,7 +112,7 @@ export function auditConfig() {
   for (const c of CREATURES) {
     if (c.retired) continue;
     const at = pools.filter((p) => p.pool.includes(c.id));
-    if (!at.length) warn(`${c.name}：どの採取地・合同調査でも捕れません`);
+    if (!at.length && !c.visit && !c.gacha) warn(`${c.name}：どの採取地・合同調査でも捕れません`);
     const methods = SPECIES_METHODS[c.id] ?? [];
     if (at.some((p) => !p.joint) && !methods.length) err(`${c.name}：漁法が無いため、採取地で捕れません`);
     for (const m of methods) if (!getMethod(m)) err(`${c.name}：不明な漁法「${m}」`);
@@ -116,5 +133,10 @@ export function auditConfig() {
     if (!(Math.abs(d.lat) <= 85 && Math.abs(d.lon) <= 180)) err(`${d.name}：緯度・経度が範囲外です`);
   }
   for (const p of JOINT_PROJECTS) if (!p.pool.length) err(`合同調査「${p.name}」：捕れる生き物がいません`);
+  for (const a of AQUARIUMS) {
+    if (!a.species.length) warn(`水族館スタンプ「${a.name}」：もらえる種がありません（コインだけ）`);
+    for (const id of a.species) if (!getCreature(id) && !PLANNED.some((p) => p.id === id)) err(`水族館スタンプ「${a.name}」：不明な種「${id}」`);
+  }
+  for (const c of CREATURES) if (c.visit && !c.retired && !AQUARIUMS.some((a) => a.species.includes(c.id))) warn(`${c.name}：スタンプ限定ですが、どの水族館でももらえません`);
   return out;
 }
