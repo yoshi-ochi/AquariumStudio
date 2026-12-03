@@ -1406,7 +1406,7 @@ async function boot() {
       place: { title: '水族館', view: placeView },
       clean: { title: '水槽の掃除', live: true, view: cleanView },
       tank: { get title() { return tankView.title; }, view: tankView },
-      build: { title: '水槽建造', view: new BuildView({ economy, inventory, toast }) },
+      build: { title: '水槽建造', view: new BuildView({ economy, inventory, toast, onChange: () => gameSheet.view === 'build' && gameSheet.render() }) },
       staff: { title: 'スタッフ', live: true, view: new StaffView({ ops }) },
       shop: { title: '店舗運営', live: true, view: new ShopView({ ops, economy, inventory, onPlace: (id) => { gameSheet.close(); mapPage.close(); if (mode !== 'hall-edit') enterHallEdit(); hall.startPlacement(id); } }) },
       ...life.panels,
