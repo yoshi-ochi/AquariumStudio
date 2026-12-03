@@ -5,8 +5,8 @@ import { fmtLeft } from '../management/buildTimes.js';
 import { updateBadgeHint } from './badgeHint.js';
 
 const TAB_ACT = /^(tab|[a-z]+-tab|zk-mode|zk-genre|cg-mode|cg-genre)$/;
-/** アイテムのタブ：所持品（生き物以外）・生物・水槽（購入と建造）・ショップ（ダイヤで買う物） */
-const TABS = [['stock', '所持品'], ['creatures', '生物'], ['supplier', '水槽'], ['diashop', 'ショップ']];
+/** アイテムのタブ：所持品（生き物以外）・生物・ショップ（水槽の購入と建造、ダイヤで買う物） */
+const TABS = [['stock', '所持品'], ['creatures', '生物'], ['diashop', 'ショップ']];
 
 /** 今後追加する機能の案内 */
 export const FEATURES = {
@@ -129,8 +129,9 @@ export class GameSheet {
     return this.stockView.html(); // 水槽・カード・内装を4列のブロックで
   }
 
+  /** ショップ：水槽（買う・建造する）と、ダイヤで買う物（カード・パック・パスなど） */
   _diashop() {
-    return this.panels.store.view.html(); // ダイヤのショップ（カード・パック・パスなど）
+    return `<h4 class="gs-sub">水槽</h4>${this._supplier()}<h4 class="gs-sub">ダイヤ</h4>${this.panels.store.view.html()}`;
   }
 
   _supplier() {
@@ -157,7 +158,7 @@ export class GameSheet {
     const def = TANK_DEFS.find((d) => d.id === id);
     if (act === 'close') return this.close();
     if (act === 'open-build') return this.openPanel('build');
-    if (act === 'build-back') return this.openItems('stock');
+    if (act === 'build-back') return this.openItems('diashop');
     if (act === 'go-store') return this.openStore(+id);
     if (act === 'tab') {
       this.view = id;

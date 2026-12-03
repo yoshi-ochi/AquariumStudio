@@ -17,7 +17,7 @@ export const CHAPTERS = ['はじめての水族館', '地域の人気館へ', '�
 const at = (n) => (s) => [Math.min(s, n), n];
 export const GOALS = [
   // 第1章 はじめての水族館
-  { id: 'tank2', chapter: 1, text: '水槽を2基にする（アイテム→水槽）', reward: 10000, done: (s) => s.tanks >= 2 },
+  { id: 'tank2', chapter: 1, text: '水槽を2基にする（アイテム→ショップ）', reward: 10000, done: (s) => s.tanks >= 2 },
   { id: 'catch', chapter: 1, text: '地図から採取遠征に出かけて、生き物を受け取る', reward: 5000, done: (s) => s.species >= 1 },
   { id: 'show', chapter: 1, text: '生き物を水槽に展示する（アイテム→生物）', reward: 8000, done: (s) => s.creatures >= 1 },
   { id: 'feed', chapter: 1, text: '飼育画面で生き物にエサをあげる', reward: 5000, done: (s) => s.flags.fed },

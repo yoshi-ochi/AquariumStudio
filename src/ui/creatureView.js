@@ -66,8 +66,7 @@ export class CreatureView {
     const ex = this.expeditions;
     const ownedAll = CREATURES.filter((c) => this._total(c.id) > 0).map((c) => c.id);
     if (this.sel && !this._total(this.sel)) this.sel = null;
-    const note = `<p class="gs-empty">バックヤードの保持 ${ex.usedSlots}/${ex.getCapacity()}枠（展示中の生物は含みません）。${this.hasCafe() ? '' : 'カフェを設置すると、食堂で料理として提供できます。'}</p>`;
-    if (!ownedAll.length) return `${note}<p class="gs-empty">生物を持っていません。採取遠征で捕まえましょう。</p>`;
+    if (!ownedAll.length) return '<p class="gs-empty">生物を持っていません。採取遠征で捕まえましょう。</p>';
     const set = new Set(ownedAll);
     const genres = zukanGenres((c) => set.has(c.id));
     if (!genres.some((g) => g.key === this.genre)) this.genre = genres[0]?.key;
@@ -81,7 +80,7 @@ export class CreatureView {
       const items = g.ids.map((id) => ({ id, n: this._total(id), pieces: ex.pieces(id) }));
       return `<h4 class="gs-sub">${g.name} ${g.ids.length}種</h4>${creatureGrid(this.previews, items, { sel: g === home ? this.sel : null, panel, group: g.id })}`;
     });
-    return `${tabs}${note}${sections.join('')}`;
+    return `${tabs}${sections.join('')}`;
   }
 
   /** 選んだ生き物の操作カード：在庫から展示・放流・食堂、展示中の水槽から戻す */
