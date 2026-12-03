@@ -74,7 +74,7 @@ export class LifeSystems {
       if (!c || !yen) continue;
       this.economy.earn(yen);
       gain([{ kind: 'coin', n: yen }]);
-      const gem = c.gacha ? 0 : EARN.discovery[c.rarity] ?? 0; // ガチャ限定種は発見のダイヤなし
+      const gem = c.gacha || c.visit ? 0 : EARN.discovery[c.rarity] ?? 0; // ガチャ・スタンプ限定種は発見のダイヤなし
       if (gem) this.wallet?.grant(gem, `新種発見：${c.name}`);
       this.mail.add({ key: `discovery:${id}`, kind: 'discovery', title: `新種発見：${c.name}`, body: `図鑑に${c.name}（レア度 ${RARITY_NAME[c.rarity]}）が載りました。発見の報酬 ${coinText(yen)}${gem ? `と${gem}ダイヤ` : ''} を受け取りました。`, data: { id, yen, dia: gem } });
     }
@@ -86,7 +86,7 @@ export class LifeSystems {
     return {
       tanks: tanks.length,
       creatures: tanks.reduce((s, t) => s + Object.values(t.userData.creatures ?? {}).reduce((a, n) => a + n, 0), 0),
-      species: CREATURES.filter((c) => !c.gacha && this.expeditions.seenCount(c.id) > 0).length, // 目標の発見数にガチャ限定種は数えない
+      species: CREATURES.filter((c) => !c.gacha && !c.visit && this.expeditions.seenCount(c.id) > 0).length, // 目標の発見数にガチャ・スタンプ限定種は数えない
       guides: this.ops.staff.guide,
       shops: this.isUnlocked('store') ? 1 : 0,
       cafes: this.isUnlocked('diner') ? 1 : 0,

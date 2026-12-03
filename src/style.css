@@ -992,3 +992,19 @@ button.lack { opacity: 0.55; }
 .al-funding i { animation: al-grow .7s cubic-bezier(.2, .9, .3, 1) .35s both; }
 @keyframes fb-up { 0% { opacity: 0; transform: translate(-50%, -60%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -220%); } }
 @keyframes al-grow { from { width: var(--from); } }
+/* 水族館スタンプ（stampView.js） */
+.stamp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 4px 8px; }
+.stamp-top button { min-height: 40px; }
+.stamp-list { display: flex; flex-direction: column; gap: 6px; }
+.stamp-card { display: flex; align-items: flex-start; gap: 10px; padding: 8px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.stamp-card.done { border-color: #e9a3a3; background: #fffafa; }
+.stamp-mark { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px dashed #b8c2cc; color: #9aa6b2; font-style: normal; font-size: 12px; font-weight: 700; }
+.stamp-mark.on { border: 3px double #d0403a; color: #d0403a; transform: rotate(-12deg); }
+.stamp-today { color: #d0403a !important; }
+.stamp-sps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.stamp-sp { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 2px; border: 1px solid var(--border); border-radius: 8px; }
+.stamp-sp .cthumb img { width: 36px; height: 27px; object-fit: cover; border-radius: 6px; }
+.stamp-sp small { color: var(--text, #223); }
+.stamp-sp em { margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #d0403a; color: #fff; font-style: normal; font-size: 10px; }
+.stamp-sp.soon { opacity: .6; padding-left: 6px; }
+.stamp-sp.next { border-color: #d0403a; }

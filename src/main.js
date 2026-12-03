@@ -116,6 +116,8 @@ import { Reserve } from './reserve/reserve.js';
 import { ReserveView } from './reserve/reserveView.js';
 import { returnTankToStock } from './breeding/variants.js';
 import { GachaView } from './ui/gachaView.js';
+import { StampView } from './ui/stampView.js';
+import { StampBook } from './stamps/stampBook.js';
 
 const $ = (id) => document.getElementById(id);
 const MIN_SPLASH_MS = 1800;
@@ -162,6 +164,7 @@ async function boot() {
   const items = new Items({ wallet });
   const construction = new Construction();
   const gacha = new Gacha({ expeditions });
+  const stamps = new StampBook({ expeditions }); // 現実の水族館のスタンプ帳（src/stamps）
   const decor = new Decor({ economy, wallet }); // 内装ガチャのデザイン・館内オブジェと大型流木
   const reserve = new Reserve({ economy, wallet }); // Lv6 の環境保護区
   expeditions.getBonusTeams = () => wallet.extraTeams();
@@ -821,7 +824,7 @@ async function boot() {
 
   /** 現在の状態を保存用データにする */
   function snapshot() {
-    return { version: LAYOUT_VERSION, creatureReset: CREATURE_RESET, savedAt: new Date().toISOString(), economy: economy.toJSON(), life: life.toJSON(), inventory: inventory.toJSON(), expedition: expeditions.toJSON(), ops: ops.toJSON(), seaPen: seaPen.toJSON(), dolphinPool: pool.toJSON(), wallet: wallet.toJSON(), items: items.toJSON(), construction: construction.toJSON(), daily: daily.toJSON(), gacha: gacha.toJSON(), decor: decor.toJSON(), reserve: reserve.toJSON(), ...(home && { home }), room: { ...roomSettings, building: BUILDING_VERSION, layout: LAYOUT.id, unlocked: [...unlocked], walls: WALL_EDITS }, objects: manager.serialize() };
+    return { version: LAYOUT_VERSION, creatureReset: CREATURE_RESET, savedAt: new Date().toISOString(), economy: economy.toJSON(), life: life.toJSON(), inventory: inventory.toJSON(), expedition: expeditions.toJSON(), ops: ops.toJSON(), seaPen: seaPen.toJSON(), dolphinPool: pool.toJSON(), wallet: wallet.toJSON(), items: items.toJSON(), construction: construction.toJSON(), daily: daily.toJSON(), gacha: gacha.toJSON(), stamps: stamps.toJSON(), decor: decor.toJSON(), reserve: reserve.toJSON(), ...(home && { home }), room: { ...roomSettings, building: BUILDING_VERSION, layout: LAYOUT.id, unlocked: [...unlocked], walls: WALL_EDITS }, objects: manager.serialize() };
   }
 
   let pendingLayout = null; // 初期設定で選んだ間取り
@@ -1023,6 +1026,7 @@ async function boot() {
       items.fromJSON(data.items);
       construction.fromJSON(data.construction);
       gacha.fromJSON(data.gacha);
+      stamps.fromJSON(data.stamps);
       decor.fromJSON(data.decor);
       reserve.fromJSON(data.reserve);
     }
@@ -1359,6 +1363,7 @@ async function boot() {
       expeditionView.focus = null;
       gameSheet.openPanel('expedition');
     },
+    onStamps: () => gameSheet.openPanel('stamps'),
     getMoveCost: () => relocateCost(economy.stage.level),
     onHomeSet: async (p) => {
       if (visiting) return toast('訪問中は立地を変えられません', { error: true });
@@ -1425,6 +1430,7 @@ async function boot() {
       staff: { title: 'スタッフ', live: true, view: new StaffView({ ops }) },
       shop: { title: '店舗運営', live: true, view: new ShopView({ ops, economy, inventory, onPlace: (id) => { gameSheet.close(); mapPage.close(); if (mode !== 'hall-edit') enterHallEdit(); hall.startPlacement(id); } }) },
       ...life.panels,
+      stamps: { title: '水族館スタンプ', view: new StampView({ book: stamps, expeditions, economy, previews, toast, save: () => autoSave.flush().catch((err) => console.warn(err.message)), canStamp: () => !visiting }) },
       gacha: { title: '卵ガチャ', live: true, view: new GachaView({ gacha, decor, wallet, items, purchases, previews, toast, onChange: () => gameSheet.view === 'gacha' && gameSheet.render() }) },
       store: { title: 'ショップ', live: true, view: new StoreView({ wallet, items, daily, purchases, builder, toast, onChange: () => gameSheet.view && gameSheet.render() }) },
       mail: { title: 'メール', live: true, view: mailView },

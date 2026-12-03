@@ -48,7 +48,7 @@
 - 参考画像は計測にだけ使い、アプリに組み込まない（`reference/` は git 管理外）。
 - 確認は `model-viewer`（右のプレビューで全角度ドラッグ、参考画像と並べる）。ユーザーの確認をもらってから本番へ。
 - 本番への流れ：`npm run build` → `npm run species:release`（公開日の記録）→ ブランチ → PR → マージで公開。
-- 卵ガチャ限定種（`src/gacha/gachaSpecies.js`）も画像が届いた種だけ作る。
+- 卵ガチャ限定種（`src/gacha/gachaSpecies.js`）も画像が届いた種だけ作る。水族館スタンプ限定種（`src/expedition/speciesPlannedVisit.js`、7種：ワモンアザラシ・3種のペンギン・セイウチ・ホッキョクグマ・コビレゴンドウ）も同じ。どの館の代表種かは `src/stamps/aquariums.js`。
 
 ## ユーザーから受けた作り方の指示（次も守る）
 - 細かすぎる格子は「リアルすぎる」と却下（84×36 は不可。チョウチョウウオ類は 21×9 ほど＋縞は `decals`）。
@@ -73,7 +73,7 @@
 - 突起の多い種は、ふちの列だけでなく背中から生える突起も写真のとおりに多く作る（ヒロウミウシ）。触角とえらの色は写真の色味に合わせる（コモンウミウシは紫ではなく赤紫）（2026-12-02）。
 
 ## 関連ファイル
-- 種のデータ：`src/expedition/speciesRoster.js`（予定種）、`speciesPlannedJapan.js`・`speciesPlannedReef.js`・`speciesPlannedWorld.js`・`speciesPlannedSlug.js`（ウミウシ）、`speciesReleases.js`（公開日）
+- 種のデータ：`src/expedition/speciesRoster.js`（予定種）、`speciesPlannedJapan.js`・`speciesPlannedReef.js`・`speciesPlannedWorld.js`・`speciesPlannedSlug.js`（ウミウシ）・`speciesPlannedVisit.js`（水族館スタンプ限定）、`speciesReleases.js`（公開日）
 - 組み立ての入口：`src/expedition/creatureBuilder.js`、行動は `behaviorData.js`
 - 取り込み：`tools/species-pull.mjs`、`tools/fish-intake/README.md`、管理者ツールの「モデル待ち」タブ（`src/admin/adminModeling.js`・`src/admin/modelingAdd.js`）
 - 和名だけの種の補完：`docs/species-add.md`、`tools/species-add.mjs`（検証と追記）、`tools/species-lib.mjs`、`src/admin/intakeNames.js`
