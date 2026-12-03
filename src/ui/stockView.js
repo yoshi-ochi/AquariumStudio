@@ -67,7 +67,7 @@ export class StockView {
 
   html() {
     const cells = this._cells();
-    if (!cells.length) return '<p class="gs-empty">まだ持ち物がありません。水槽は「水槽」のタブで買うか建造できます。</p>';
+    if (!cells.length) return '<p class="gs-empty">まだ持ち物がありません。水槽は「ショップ」のタブで買うか建造できます。</p>';
     const at = cells.findIndex((c) => c.key === this.sel);
     if (at < 0) this.sel = null;
     const rowEnd = at >= 0 ? Math.min(cells.length - 1, Math.floor(at / COLS) * COLS + COLS - 1) : -1;
