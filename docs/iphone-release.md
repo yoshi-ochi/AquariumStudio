@@ -115,25 +115,29 @@ Aquarium Studio ("Akusuta") is a 3D aquarium building and management game.
 SIGN-IN
 - An account is required because save data, friends, alliances and purchases are stored on our server.
 - Use the demo account in the Sign-In Information above (email and password, no two-factor authentication).
-- New accounts can also be created in the app with an email address and a password.
+- New accounts can also be created in the app with an email address and a password, Sign in with Apple, or Google.
 
 IN-APP PURCHASES
-- Tap the diamond counter at the top right to open the shop.
-- "ダイヤを買う" (Buy diamonds): consumable diamond packs.
-- "館長パス" (Director Pass, 30 days), "調査隊の永久解放" (extra survey team, permanent) and "大型流木セット" (large driftwood set) are below the diamond packs.
-- "購入を復元" (Restore Purchases) is at the end of the diamond pack list.
+- Tap the diamond counter at the top of the screen to open the shop.
+- "ダイヤ" (Diamonds) tab: consumable diamond packs under "ダイヤを買う". "購入を復元" (Restore Purchases) is at the end of the pack list.
+- "アイテム" (Items) tab: "館長パス" (Director Pass, 30 days), "調査隊の永久解放" (extra survey team, permanent), "大型流木セット" (large driftwood set) and "ウミウシ館" (Sea Slug Hall, permanent).
 - Purchases are granted by our server a few seconds after the payment completes.
 
 RANDOM ITEMS (GACHA)
-- Tap "ガチャ" on the right side of the main screen.
+- Tap the egg button ("卵ガチャ") in the side buttons of the main screen.
 - Tap "出る確率" on each machine to see the odds of every item before purchasing.
 
+LOCATION (AQUARIUM STAMPS)
+- Map > "スタンプ": players who actually visit one of 37 real aquariums in Japan can press "現在地でスタンプを押す" to get a stamp.
+- Location is requested only when this button is tapped, used once on the device to check whether the player is at an aquarium, and the coordinates are never sent or stored. Only the aquarium and the date are saved.
+- Outside an aquarium the app shows the nearest aquarium and its distance. The feature is optional and the rest of the game works without location permission.
+
 ACCOUNT DELETION
-- Tap the profile icon at the top left, then "フレンド・クラウド" > "アカウント設定" > "アカウント削除".
+- Tap the profile icon at the top left to open the menu, then "ユーザー設定" > "アカウント削除". Type "削除" to confirm.
 - Please do not delete the demo account. To test deletion, create a new account in the app.
 ```
 
-### 出す前の点検（2026-11-29 にコードで確かめた結果）
+### 出す前の点検（2026-12-04 にコードで確かめた結果）
 - アプリの中からアカウントを消せる：あり（`src/ui/accountView.js` の「アカウント削除」）
 - ガチャの提供割合を買う前に見られる：あり（`src/ui/gachaView.js` の「出る確率」。卵ガチャ・内装ガチャ）
 - Google を出すなら Sign in with Apple も出す：両方出る（`src/ui/loginGate.js`。Supabase で両方を有効にしておく）
