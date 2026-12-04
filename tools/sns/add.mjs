@@ -5,7 +5,7 @@
  *   npm run sns:add -- --list                               … 予約の一覧（予定・承認・投稿済み）
  *
  * ここで入れた下書きは、ユーザーが管理者ツールの「SNS予約」で1件ずつ承認するまで投稿されない（この道具では承認できない）。
- * 同じファイルを入れ直すと、まだ投稿していない予約を上書きする（承認済みだったものは承認が外れる）。
+ * 同じファイルを入れ直すと、まだ投稿していない予約を上書きする（承認済みだったものは承認が外れる）。"posted": true の投稿は飛ばす。
  * .env.local に VITE_SUPABASE_URL と SUPABASE_SERVICE_ROLE_KEY が必要。
  *
  * ファイルの形：{ "posts": [ { "platform": "instagram", "kind": "reel", "at": "2026-12-01T19:00+09:00",
@@ -64,6 +64,7 @@ const name = path.basename(file, '.json');
 const { posts = [] } = JSON.parse(fs.readFileSync(path.resolve(ROOT, file), 'utf8'));
 let bad = 0;
 posts.forEach((p, i) => {
+  if (p.posted) return; // 投稿済みの記録（入れ直さない）
   const { errors, warns } = checkPost(p, ROOT);
   const head = `#${i + 1} ${p.platform}/${p.kind} ${p.at ? jst(p.at) : ''}`;
   for (const w of warns) console.log(`  注意 ${head}：${w}`);
@@ -81,6 +82,7 @@ if (checkOnly) {
 
 const sb = client();
 for (const [i, p] of posts.entries()) {
+  if (p.posted) continue;
   const key = `${name}#${i + 1}`;
   const head = `#${i + 1} ${p.platform}/${p.kind} ${jst(p.at)}`;
   const old = (await sb.from('sns_posts').select('id,status,media,cover_path').eq('source_key', key).maybeSingle()).data;

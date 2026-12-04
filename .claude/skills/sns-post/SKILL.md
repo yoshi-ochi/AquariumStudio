@@ -15,6 +15,7 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
 
 ## 1. リールを作る
 1. 台本を `docs/sns/reel-NN.md` に書く（`reel-01.md` と同じ形：形・出る生き物・音・構成の表・投稿文・Threads の文・表紙）。
+   動画を作るときは `docs/sns/reel-edit.md`（声・音・画・書き出しの決まり）を守る。
    - 縦 9:16（1080×1920）。最初の2秒で何の動画かわかる絵にする。最後が最初につながると繰り返し見られる。
    - 文字は短く中央寄り（上220px・下420px は置かない）。声は入れない。
    - MP4 は H.264・AAC、`-movflags +faststart`（Threads の必須条件）。50MB 以下。

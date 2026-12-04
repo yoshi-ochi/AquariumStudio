@@ -12,6 +12,9 @@ import { buildCreature } from '/src/expedition/creatureBuilder.js';
 import { getDef } from '/src/tanks/tankData.js';
 import { buildObject } from '/src/tanks/tankBuilder.js';
 import { createClipUniforms, updateClipUniforms, applyClip } from '/src/tanks/tankClip.js';
+import { updateCaustics } from '/src/tanks/sandLook.js';
+import { setSwayTime } from '/src/flora/floraMaterial.js';
+import { updateWater } from '/src/water/waterSurface.js';
 
 const W = 1080;
 const H = 1920;
@@ -77,17 +80,22 @@ export function createReel() {
   const ctx = out.getContext('2d');
 
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.2));
   const key = new THREE.DirectionalLight(0xffffff, 1.8);
   key.position.set(1, 6, 3);
   scene.add(key);
+  // 水槽の真上の照明：真下へ絞った光で水面・砂・サンゴを明るくし、水槽が輝いて見えるようにする
+  const topLight = new THREE.SpotLight(0xe6f6ff, 28, 7, 0.5, 0.6, 1);
+  topLight.position.set(0, 3.3, 0);
+  topLight.target.position.set(0, 0, 0);
+  scene.add(topLight, topLight.target);
 
   const tank = buildObject(getDef('round'));
   scene.add(tank);
   const F = tank.userData.interior.floorY;
-  // アプリと同じ側面クリップ（ガラスの外へはみ出た岩やサンゴを切り取る）。水紋は使わない
+  // アプリと同じ側面クリップ（ガラスの外へはみ出た岩やサンゴを切り取る）と水紋（光の揺らぎ）。ゲームと同じ見た目にする
   const clip = createClipUniforms(tank.userData.interior);
-  clip.uCauOn.value = 0;
+  clip.uCauOn.value = 1;
   tank.userData.clip = clip;
   updateClipUniforms(tank);
 
@@ -106,6 +114,8 @@ export function createReel() {
     o.scale.setScalar(f.sc);
     o.rotation.order = 'YZX';
     o.visible = false;
+    // 生き物にも水紋を映す（ゲームの tankLife.js と同じ）
+    for (const k of ['uCauOn', 'uCauTex', 'uCauOrigin', 'uCauSize', 'uCauTop', 'uCauVanish']) if (o.userData.uni && clip[k]) o.userData.uni[k] = clip[k];
     scene.add(o);
     return { ...f, o };
   });
@@ -151,6 +161,10 @@ export function createReel() {
   function frame(t) {
     cam.position.copy(camAt(t));
     cam.lookAt(target);
+    // 水面・水草の揺れ・水紋は、コマの時刻 t だけで決める（撮影の速さに左右されず、途切れずに動く）。
+    // 水面は6秒で1周なので、20秒で3周ちょうどになるよう 0.9 倍で進め、最後のコマが最初につながるようにする
+    updateWater(t * 0.9);
+    setSwayTime(t);
     for (const { o, t0, s, y } of objs) {
       const k = (t - t0) / 0.45;
       o.visible = k > 0;
@@ -168,6 +182,7 @@ export function createReel() {
       f.o.rotation.set(0, Math.atan2(-d.z, d.x), Math.max(-0.9, Math.min(0.9, Math.atan2(d.y, Math.hypot(d.x, d.z)))));
       f.o.userData.uni.uTime.value = t + i;
     });
+    updateCaustics(t, renderer, [tank], cam, { everyFrame: true });
     renderer.render(scene, cam);
 
     // 背景（夜の紺と、水槽の後ろの光）→ 3D → 字幕
