@@ -162,7 +162,8 @@ begin
     return;
   end if;
   perform net.http_post(
-    url := base || '/functions/v1/sns-publish',
+    -- URL はホストまでに揃える（/rest/v1/ などが付いていても届くように）
+    url := regexp_replace(base, '^(https?://[^/]+).*$', '') || '/functions/v1/sns-publish',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-sns-secret', secret) || coalesce(jsonb_build_object('apikey', anon), '{}'::jsonb),
     body := jsonb_build_object('mode', mode),
     timeout_milliseconds := 60000
