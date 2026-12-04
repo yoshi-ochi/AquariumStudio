@@ -140,6 +140,7 @@ export class StoreView {
         const pack = PACKS.find((p) => p.id === id);
         if (pack) gain([{ kind: 'dia', n: pack.dia }]);
         else if (id === PASS.id) gain([{ kind: 'dia', n: PASS.dia }, { kind: 'item', id: 'catchX2', n: PASS.catchCards }]);
+        else if (id === BIGWOOD_SET.id) gain(INTERIOR_DEFS.filter((d) => d.unlock === 'dia').map((d) => ({ kind: 'decor', key: `obj:${d.id}`, name: d.name, n: 1 })));
         else if (!wait) this.toast('購入しました');
         this.onChange?.();
       }, async (err) => {
