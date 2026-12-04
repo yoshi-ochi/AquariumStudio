@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ENGINE = process.env.VOICEVOX_URL ?? 'http://127.0.0.1:50021';
-const BGM_VOLUME = 0.22; // 約 -13dB。声と水の音の下に小さく
+const BGM_VOLUME = 0.45; // 約 -7dB。声より下、水の音より上で聞こえる大きさ
 const NG_ENDING = /(な?のだ)[。、！？!?…ー〜\s]*$/;
 
 const file = process.argv[2];

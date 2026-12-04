@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>リール1本目の見え方</title>
+<style>
+:root{--bg:#f2f4f6;--fg:#15202b;--muted:#5d6b78;--line:#d5dde4;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1720;--fg:#e4ebf0;--muted:#8fa1b0;--line:#2a3a48;--card:#17222d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,'Hiragino Sans','Noto Sans JP',sans-serif;padding:16px}
+h1{font-size:18px;margin:0 0 4px}.note{color:var(--muted);font-size:12px;margin:0 0 16px}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px}.col h2{font-size:13px;margin:0;color:var(--muted)}
+.phone{position:relative;width:300px;aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.safe{position:absolute;left:0;right:0;pointer-events:none;background:rgba(255,80,80,.18);border:1px dashed rgba(255,120,120,.8);display:none}
+.safe.top{top:0;height:calc(220/1920*100%)}.safe.bot{bottom:0;height:calc(420/1920*100%)}
+.show-safe .safe{display:block}
+.ov{position:absolute;left:12px;right:56px;bottom:14px;color:#fff;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.ov b{display:flex;align-items:center;gap:6px;font-size:12px}.ov b i{width:22px;height:22px;border-radius:50%;background:url(cover.jpg) center/cover;display:inline-block}
+.ov p{margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side{position:absolute;right:10px;bottom:60px;display:flex;flex-direction:column;gap:16px;color:#fff;font-size:11px;text-align:center}
+.side span{display:block;width:26px;height:26px;border:2px solid #fff;border-radius:50%;margin:0 auto 2px}
+.grid{width:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.grid div{aspect-ratio:3/4;background:var(--line)}.grid .me{background:url(cover.jpg) center/cover}
+.cap{width:340px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;font-size:13px}
+.cap .tag{color:#3b82c4}
+label{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+</style></head><body>
+<h1>最初のリールの見え方（目安）</h1>
+<p class="note">実際の表示は端末やアプリの版で少し変わります。この画面は手元だけのもので、投稿はしません。</p>
+<div class="wrap">
+  <div class="col" id="reel"><h2>リールの画面（押すと再生・停止）</h2>
+    <div class="phone"><video id="v" src="reel-01-zundamon-bgm.mp4" poster="cover.jpg" playsinline loop></video>
+      <div class="safe top"></div><div class="safe bot"></div>
+      <div class="side"><div><span></span>いいね</div><div><span></span>コメント</div><div><span></span>シェア</div></div>
+      <div class="ov"><b><i></i>aqu.sta_aquarium</b><p id="first"></p></div></div>
+    <label><input type="checkbox" id="safe"> 文字を置かない範囲（上220px・下420px）を表示</label>
+  </div>
+  <div class="col"><h2>プロフィールの一覧（表紙）</h2>
+    <div class="grid"><div class="me"></div><div></div><div></div><div></div><div></div><div></div></div>
+  </div>
+  <div class="col"><h2>キャプション（全文・<span id="len"></span>文字・ハッシュタグ <span id="tags"></span>個）</h2><div class="cap" id="cap"></div></div>
+</div>
+<script>
+const caption = `空っぽの水槽に、3匹がやってきました🐠
+
+カクレクマノミ、ナンヨウハギ、ツノダシ。
+岩を組んで、イソギンチャクを置いて、サンゴを植えて。
+水槽が少しずつ、にぎやかになっていきます。
+
+水族館をつくるゲーム「アクスタ」
+Web版は無料で遊べます（プロフィールのリンクから）
+
+フォロワーの節目で、新しい生き物を公開していきます。
+どの生き物に来てほしいですか？コメントで教えてください。
+
+音声：VOICEVOX:ずんだもん
+
+#アクスタ #水族館 #アクアリウム #カクレクマノミ #ナンヨウハギ #ツノダシ #サンゴ水槽 #個人開発 #indiegame #癒し動画`;
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+document.getElementById('cap').innerHTML = esc(caption).replace(/#[^\s#]+/g, (t) => `<span class="tag">${t}</span>`);
+document.getElementById('first').textContent = caption.split('\n')[0] + ' … 続きを読む';
+document.getElementById('len').textContent = [...caption].length;
+document.getElementById('tags').textContent = (caption.match(/#[^\s#]+/g) || []).length;
+document.getElementById('safe').onchange = (e) => document.getElementById('reel').classList.toggle('show-safe', e.target.checked);
+const v = document.getElementById("v"); v.onclick = () => (v.paused ? v.play() : v.pause());
+</script></body></html>
