@@ -3,7 +3,7 @@
  * 縦 1080×1920・20秒・30コマ/秒。コマ（JPEG）を受け取りサーバーへ送り、ffmpeg で MP4 にまとめる。
  * 使い方（npm run dev 中のブラウザのコンソール）:
  *   const { createReel } = await import('/tools/reel/reel01.js');
- *   const reel = createReel();
+ *   const reel = createReel({ layout: 'triangle' }); // レイアウトは reel01Layouts.js（triangle / valley / island）
  *   await reel.capture(0, 600); // コマ番号の範囲
  */
 import * as THREE from 'three';
@@ -14,6 +14,7 @@ import { buildObject } from '/src/tanks/tankBuilder.js';
 import { createClipUniforms, updateClipUniforms, applyClip } from '/src/tanks/tankClip.js';
 import { updateCaustics } from '/src/tanks/sandLook.js';
 import { setSwayTime } from '/src/flora/floraMaterial.js';
+import { getLayout } from './reel01Layouts.js';
 import { updateWater } from '/src/water/waterSurface.js';
 
 const W = 1080;
@@ -22,29 +23,6 @@ export const FPS = 30;
 export const DURATION = 20;
 const RECV = 'http://localhost:5297/';
 const FONT = '"Yu Gothic", "YuGothic", "Meiryo", sans-serif';
-
-// 置く物：[出る秒, id, x, z, { y（砂からの高さ）, ry, s }]
-const OBJECTS = [
-  [8.3, 'rock50', -0.08, -0.18, { ry: 0.4, s: 1.35 }],
-  [9.0, 'rock30', -0.36, -0.02, { ry: 1.2, s: 1.2 }],
-  [9.6, 'rock30', 0.32, -0.14, { ry: 2.1, s: 1.15 }],
-  [10.1, 'rock30_brown', 0.1, -0.4, { ry: 0.8 }],
-  [10.5, 'rock10', 0.3, 0.22, { ry: 0.3, s: 1.2 }],
-  [11.2, 'heteractis', -0.06, -0.12, { y: 0.38, s: 1.8 }],
-  [13.2, 'acropora', 0.33, -0.14, { y: 0.34, s: 1.7 }],
-  [13.5, 'montipora', -0.37, -0.01, { y: 0.36, s: 1.6 }],
-  [13.8, 'euphyllia', 0.3, 0.22, { y: 0.07, s: 1.7 }],
-  [14.1, 'gsp', -0.22, 0.28, { s: 1.8 }],
-  [14.4, 'tosaka', -0.4, -0.32, { y: 0.05, s: 1.6 }],
-  [14.7, 'pocillopora', 0.12, -0.42, { y: 0.25, s: 1.5 }],
-  // ヤギ類・貝・海藻・流木：いろいろ置けることを見せる
-  [15.1, 'akayagi', 0.12, 0.42, { ry: 1.4, s: 1.6 }],
-  [15.4, 'junceella', 0.22, -0.38, { s: 1.4 }],
-  [15.8, 'shakogai', 0.44, 0.04, { ry: 1.2, s: 1.1 }],
-  [16.1, 'umiuchiwa', 0.4, -0.2, { s: 1.4 }],
-  [16.4, 'driftwood', 0.36, 0.34, { ry: 0.6, s: 0.7 }],
-  [16.7, 'aeration', 0.46, -0.36, { s: 1.4 }],
-];
 
 // 魚：sc 見やすくする拡大、r/y/w/a0 水槽内を回る半径・高さ・速さ・初めの角度、s〜e 外から水槽へ入る秒
 const FISH = [
@@ -62,8 +40,7 @@ const CAPTIONS = [
   [7.0, 8.2, 'ツノダシ'],
   [8.3, 11, '岩を組んで'],
   [11.1, 13, 'すみかを作って'],
-  [13.1, 15, 'サンゴを植えて'],
-  [15.0, 17, 'ヤギも、貝も、流木も'],
+  [13.1, 17, 'サンゴたちを植えて'],
   [17.2, 19.7, 'あなたの水槽を、つくろう。'],
 ];
 
@@ -74,7 +51,8 @@ const smooth = (a, b, x) => {
 };
 const back = (k) => 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2; // 少し行き過ぎて戻る
 
-export function createReel() {
+export function createReel({ layout = 'triangle' } = {}) {
+  const { objects: OBJECTS, home } = getLayout(layout);
   const gl = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -87,12 +65,12 @@ export function createReel() {
   const ctx = out.getContext('2d');
 
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.2));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6f86a8, 1.0));
   const key = new THREE.DirectionalLight(0xffffff, 1.8);
   key.position.set(1, 6, 3);
   scene.add(key);
   // 水槽の真上の照明：真下へ絞った光で水面・砂・サンゴを明るくし、水槽が輝いて見えるようにする
-  const topLight = new THREE.SpotLight(0xe6f6ff, 28, 7, 0.5, 0.6, 1);
+  const topLight = new THREE.SpotLight(0xe6f6ff, 14, 7, 0.5, 0.6, 1);
   topLight.position.set(0, 3.3, 0);
   topLight.target.position.set(0, 0, 0);
   scene.add(topLight, topLight.target);
@@ -145,9 +123,9 @@ export function createReel() {
     if (i === 0) {
       // カクレクマノミはイソギンチャクが置かれたら近くへ寄る
       const m = smooth(11.4, 12.6, t);
-      r += (0.2 - r) * m;
-      cx = -0.05 * m;
-      cz = 0.04 * m;
+      r += (0.17 - r) * m;
+      cx = home.x * m;
+      cz = home.z * m;
       y += 0.1 * m;
     }
     const a = f.a0 + f.w * t;
@@ -203,7 +181,10 @@ export function createReel() {
     rg.addColorStop(1, 'rgba(80,170,255,0)');
     ctx.fillStyle = rg;
     ctx.fillRect(0, 0, W, H);
+    // 水越しで色が白っぽく沈むので、動画では彩度とメリハリを少し上げる（サンゴの色を見せる）
+    ctx.filter = 'saturate(1.45) contrast(1.08)';
     ctx.drawImage(gl, 0, 0);
+    ctx.filter = 'none';
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
