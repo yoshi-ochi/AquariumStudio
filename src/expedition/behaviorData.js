@@ -91,7 +91,7 @@ const FORM_BEH = {
 };
 
 /** 体形だけでは決まらない種 */
-const ID_BEH = {
+export const ID_BEH = {
   // マグロ・カジキ・外洋の高速遊泳魚（止まらずに泳ぎ続ける）
   kuromaguro: B('cruise', 1.0, { burst: 3.5, every: 25, school: true, layer: [0.3, 0.85], hunt: 50, events: ['leap'], leapH: 0.5 }), // 群れで小魚を追い、水面で跳ねる
   atlbluefin: B('cruise', 1.0, { burst: 3.5, every: 25, school: true, layer: [0.3, 0.85], hunt: 50, events: ['leap'], leapH: 0.5 }),

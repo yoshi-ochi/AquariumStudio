@@ -12,6 +12,7 @@
 - 課金：TestFlight（Sandbox）で、ダイヤの購入・調査隊の解放・「購入を復元」が通ることを実機で確かめた（2026-12-02）。以前「RevenueCat を準備しています…」で止まっていた原因は、Capacitor のプラグインを async 関数の戻り値にしていたこと（下の決まりごと）。
 - 購入・復元の間は、画面全体を待ち画面に切り替える（`src/ui/purchaseWait.js`・`purchaseWait.css`。起動画面と同じ紺に泡とダイヤ、段階の点「準備→商品→支払い→反映」）。できなかったときは見出し・原因・「閉じる」を出したまま待つ。買えたら閉じて獲得アイテム一覧を出す。ブラウザで確かめた。実機は次のビルドで確かめる。
 - Web版でショップの購入ボタンを押すと、同じ海の画面で「Web版では購入できません」と出し、App Store のアプリ版へ案内する（`showAppOnly`）。App Store のリンクは `src/online/appLinks.js` の `APP_STORE_URL`。空の間は「公開の準備中」と出し、リンクのボタンは出さない。
+- 配信コンテンツ（`docs/remote-content.md`）：アプリは起動時に `https://yoshi-ochi.github.io/AquariumStudio/content/` を見て、入っていない生き物（トレースした体の種）を取り寄せる。この仕組みが入ったビルドを1回審査に出せば、以後の新種はマージだけで届く。実機では未確認。
 - 水族館スタンプの位置情報：Info.plist に利用目的（`NSLocationWhenInUseUsageDescription`）を入れた。取得は WebView の `navigator.geolocation`（`src/stamps/stampBook.js`。プラグインなし）。実機では未確認。
 - Google・Apple でのログイン（#163 で main に入った、`docs/social-login.md`）をアプリにも入れた：`@capacitor-community/apple-sign-in`・`@capacitor/browser`、`App.entitlements`（Sign in with Apple）、Info.plist の URL スキーム `com.aquariumstudio.akusuta`。実機では未確認。
 - TestFlight のアプリは常に Sandbox で動く。自分の Apple アカウントのまま買えば請求されない（Sandbox アカウントへのサインインは不要。デベロッパモードが要るので Mac なしでは使いにくい）。
