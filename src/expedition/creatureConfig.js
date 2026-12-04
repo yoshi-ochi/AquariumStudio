@@ -38,6 +38,15 @@ const BASE = {
   reward: { ...DISCOVERY_REWARD },
   aquariums: AQUARIUMS.map((a) => ({ species: [...a.species], r: a.r })),
 };
+let applied = false;
+/** 配信で足した生き物（src/content/remoteSpecies.js）を組み込みの値に含める。管理者設定を反映する前に呼ぶ */
+export function refreshBase() {
+  if (applied) return console.warn('管理者設定の反映後には組み込みの値を作り直せません');
+  BASE.creatures = CREATURES.map(clone);
+  BASE.places = DESTINATIONS.map(clone);
+  BASE.methods = clone(SPECIES_METHODS);
+  BASE.notes = { ...NOTES };
+}
 export const baseCreature = (id) => BASE.creatures.find((c) => c.id === id);
 export const basePlace = (id) => BASE.places.find((d) => d.id === id);
 export const baseAquarium = (id) => BASE.aquariums[AQUARIUMS.findIndex((a) => a.id === id)];
@@ -57,6 +66,7 @@ const resetObj = (obj, base) => {
 
 /** 設定を組み込みのデータへ反映する（cfg が空なら組み込みに戻す） */
 export function applyConfig(cfg = {}) {
+  applied = true;
   reset(CREATURES, BASE.creatures);
   reset(DESTINATIONS, BASE.places);
   RETIRED_PLACES.length = 0;

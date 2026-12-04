@@ -29,9 +29,12 @@ const defAtLoad = new Map([...ALL_DEFS.map((d) => [`d:${d.id}`, JSON.stringify(d
 
 /** 定義の中身から作る版。kind: 'd'（水槽・オブジェ）/ 'c'（生き物） */
 export const thumbKey = (kind, def) => {
-  const body = defAtLoad.get(`${kind}:${def.id}`) ?? JSON.stringify(def);
+  // 配信で後から加わった種は、初めて見たときの内容で版を決める（組み立てで形のデータが変わっても版が変わらないように）
+  const k = `${kind}:${def.id}`;
+  if (!defAtLoad.has(k)) defAtLoad.set(k, JSON.stringify(def));
+  if (kind === 'c' && !anatomyAtLoad.has(def.id)) anatomyAtLoad.set(def.id, JSON.stringify(ANATOMY[def.id] ?? null));
   // 生き物は背景を透明にして撮る（版に含める）
-  return hash(`${THUMB_REV}|${body}|${kind === 'c' ? `alpha|${anatomyAtLoad.get(def.id) ?? 'null'}` : ''}`);
+  return hash(`${THUMB_REV}|${defAtLoad.get(k)}|${kind === 'c' ? `alpha|${anatomyAtLoad.get(def.id)}` : ''}`);
 };
 export const thumbFile = (kind, id) => `${kind}_${id}.webp`;
 
