@@ -18,9 +18,9 @@ const URL_APP = 'http://localhost:5174/';
 const PORT = 9333;
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
 
-/** 端末：論理サイズ × 倍率 ＝ Apple の寸法（iPhone 1320×2868・iPad 13インチ 2064×2752） */
+/** 端末：論理サイズ × 倍率 ＝ Apple の寸法（iPhone は必須の「Dynamic Island 搭載・中型」1206×2622・iPad 13インチ 2064×2752） */
 const DEVICES = {
-  iphone: { w: 440, h: 956, dpr: 3 },
+  iphone: { w: 402, h: 874, dpr: 3 },
   ipad: { w: 1032, h: 1376, dpr: 2 },
 };
 
