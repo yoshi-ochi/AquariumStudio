@@ -97,6 +97,7 @@ npm run app:ios        # Xcode が開く
 
 ## 5. 審査に出す（デモアカウントと審査メモ）
 ログインしないと遊べないアプリなので、審査の人が入れるアカウントを渡す（審査ガイドライン 2.1）。
+スクリーンショット・説明文・キーワード・App内課金の表示名と審査用画像は `docs/appstore-listing.md`（画像は `store/appstore/`）。
 
 ### デモアカウントを作る（ユーザーの作業）
 1. 公開版（https://yoshi-ochi.github.io/AquariumStudio/）で「新規登録」する。メールアドレスは自分で受け取れるもの（Gmail なら `自分の名前+review@gmail.com` の形でも届く）

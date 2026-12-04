@@ -1,0 +1,150 @@
+/**
+ * App Store 用のスクリーンショットを撮る（開発用）。
+ * 使い方：dev-offline（localhost:5174）を起動してから
+ *   node tools/appstore/shots.mjs [iphone|ipad|iap|all]
+ * ヘッドレスの Chrome を端末の解像度で開き、見本の水族館（tools/showcase）を組み立てて撮る。
+ * 出力：store/appstore/{iphone,ipad,iap}/*.jpg（ストア用は上に見出しを付けた合成画像）
+ */
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SHOTS, IAP_SHOTS, frameHtml } from './shotScenes.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const OUT = path.join(ROOT, 'store/appstore');
+const URL_APP = 'http://localhost:5174/';
+const PORT = 9333;
+const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
+
+/** 端末：論理サイズ × 倍率 ＝ Apple の寸法（iPhone 1320×2868・iPad 13インチ 2064×2752） */
+const DEVICES = {
+  iphone: { w: 440, h: 956, dpr: 3 },
+  ipad: { w: 1032, h: 1376, dpr: 2 },
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function cdp(wsUrl) {
+  const ws = new WebSocket(wsUrl);
+  await new Promise((r, j) => ((ws.onopen = r), (ws.onerror = j)));
+  let id = 0;
+  const wait = new Map();
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && wait.has(m.id)) {
+      const { r, j } = wait.get(m.id);
+      wait.delete(m.id);
+      m.error ? j(new Error(m.error.message)) : r(m.result);
+    }
+  };
+  const send = (method, params = {}) => new Promise((r, j) => { const k = ++id; wait.set(k, { r, j }); ws.send(JSON.stringify({ id: k, method, params })); });
+  const evalJs = async (expr) => {
+    const res = await send('Runtime.evaluate', { expression: `(async () => { ${expr} })()`, awaitPromise: true, returnByValue: true });
+    if (res.exceptionDetails) throw new Error(res.exceptionDetails.exception?.description ?? res.exceptionDetails.text);
+    return res.result.value;
+  };
+  return { send, evalJs, close: () => ws.close() };
+}
+
+async function newPage() {
+  const t = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
+  return cdp(t.webSocketDebuggerUrl);
+}
+
+async function shot(page, file, quality = 92) {
+  const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality, captureBeyondViewport: false });
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, Buffer.from(data, 'base64'));
+  return data;
+}
+
+/** 見出し付きの1枚に合成して保存（同じ Chrome で HTML を描いて撮る） */
+async function compose(raw, scene, dev, file) {
+  const page = await newPage();
+  await page.send('Emulation.setDeviceMetricsOverride', { width: dev.w, height: dev.h, deviceScaleFactor: dev.dpr, mobile: false });
+  const frameId = (await page.send('Page.getFrameTree')).frameTree.frame.id;
+  await page.send('Page.setDocumentContent', { frameId, html: frameHtml(scene, raw, dev) });
+  await page.evalJs('await document.fonts.ready; const i = document.querySelector("img"); if (!i.complete) await new Promise((r) => (i.onload = r)); return 1;');
+  await sleep(300);
+  await shot(page, file);
+  page.close();
+}
+
+async function prepare(page, dev) {
+  await page.send('Page.enable');
+  await page.send('Emulation.setDeviceMetricsOverride', { width: dev.w, height: dev.h, deviceScaleFactor: dev.dpr, mobile: true });
+  await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await page.send('Page.navigate', { url: URL_APP });
+  for (let i = 0; i < 120; i++) {
+    await sleep(1000);
+    if (await page.evalJs('return !!window.__app').catch(() => false)) break;
+  }
+  await sleep(2000);
+  // 見本の水族館・図鑑を全部発見・報酬の表示を閉じる・目標カードを隠す・描画を端末の倍率に
+  await page.evalJs(`
+    const { buildShowcase } = await import('/tools/showcase/buildShowcase.js');
+    await buildShowcase(window.__app);
+    const { CREATURES } = await import('/src/expedition/creatureData.js');
+    for (const c of CREATURES) { try { window.__app.expeditions.discover(c.id); } catch (e) {} }
+    const st = document.createElement('style');
+    st.textContent = '#goal-card,#hud-save{display:none!important}';
+    document.head.appendChild(st);
+    // 表示名は「ゲスト」ではなく見本の名前にする
+    setInterval(() => {
+      for (const el of document.querySelectorAll('#hud *, #hud-avatar')) {
+        if (el.children.length) continue;
+        if (el.textContent === 'ゲスト') el.textContent = '館長';
+        else if (el.textContent === 'ゲ') el.textContent = '館';
+      }
+    }, 100);
+    window.__app.sceneMgr.renderer.setPixelRatio(${dev.dpr});
+    window.dispatchEvent(new Event('resize'));
+    return 1;`);
+  await dismiss(page);
+}
+
+async function dismiss(page) {
+  await page.evalJs(`
+    for (let i = 0; i < 60; i++) {
+      const r = [...document.querySelectorAll('[role=dialog]')].find((d) => d.id !== 'offline-report' && !d.classList.contains('gd-card') && getComputedStyle(d).display !== 'none');
+      if (!r) break;
+      const close = r.id === 'reward-reveal' ? r : [...r.querySelectorAll('button')].find((b) => b.textContent.trim() === '閉じる' || b.getAttribute('aria-label') === '閉じる');
+      (close ?? r).click();
+      await new Promise((ok) => setTimeout(ok, 400));
+    }
+    return 1;`);
+}
+
+async function run(kind) {
+  const dev = DEVICES[kind === 'iap' ? 'iphone' : kind];
+  const page = await newPage();
+  await prepare(page, dev);
+  const list = kind === 'iap' ? IAP_SHOTS : SHOTS;
+  for (const [i, scene] of list.entries()) {
+    await dismiss(page);
+    await page.evalJs(scene.setup);
+    await sleep(scene.wait ?? 2500);
+    const name = `${String(i + 1).padStart(2, '0')}_${scene.id}`;
+    const raw = await shot(page, path.join(OUT, 'raw', kind, `${name}.jpg`), 95);
+    if (kind === 'iap') fs.copyFileSync(path.join(OUT, 'raw', kind, `${name}.jpg`), path.join(OUT, kind, `${name}.jpg`));
+    else await compose(raw, scene, dev, path.join(OUT, kind, `${name}.jpg`));
+    console.log(kind, name);
+  }
+  page.close();
+}
+
+const want = process.argv[2] ?? 'all';
+fs.mkdirSync(path.join(OUT, 'iap'), { recursive: true });
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'aqshots-'));
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+try {
+  for (let i = 0; i < 30; i++) {
+    await sleep(500);
+    if (await fetch(`http://127.0.0.1:${PORT}/json/version`).then(() => true, () => false)) break;
+  }
+  for (const k of want === 'all' ? ['iphone', 'ipad', 'iap'] : [want]) await run(k);
+} finally {
+  chrome.kill();
+}
