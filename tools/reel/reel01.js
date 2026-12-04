@@ -3,7 +3,7 @@
  * 縦 1080×1920・20秒・30コマ/秒。コマ（JPEG）を受け取りサーバーへ送り、ffmpeg で MP4 にまとめる。
  * 使い方（npm run dev 中のブラウザのコンソール）:
  *   const { createReel } = await import('/tools/reel/reel01.js');
- *   const reel = createReel({ layout: 'triangle' }); // レイアウトは reel01Layouts.js（triangle / valley / island）
+ *   const reel = createReel({ layout: 'valley' }); // レイアウトは reel01Layouts.js（triangle / valley / island。採用は valley）
  *   await reel.capture(0, 600); // コマ番号の範囲
  */
 import * as THREE from 'three';
@@ -51,7 +51,7 @@ const smooth = (a, b, x) => {
 };
 const back = (k) => 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2; // 少し行き過ぎて戻る
 
-export function createReel({ layout = 'triangle' } = {}) {
+export function createReel({ layout = 'valley' } = {}) {
   const { objects: OBJECTS, home } = getLayout(layout);
   const gl = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true, stencil: true });
