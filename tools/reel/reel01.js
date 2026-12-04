@@ -54,7 +54,7 @@ const back = (k) => 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2; // 少し行き
 export function createReel({ layout = 'triangle' } = {}) {
   const { objects: OBJECTS, home } = getLayout(layout);
   const gl = document.createElement('canvas');
-  const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true, stencil: true });
   renderer.setPixelRatio(1);
   renderer.setSize(W, H, false);
   renderer.setClearColor(0, 0);
@@ -84,8 +84,9 @@ export function createReel({ layout = 'triangle' } = {}) {
   tank.userData.clip = clip;
   updateClipUniforms(tank);
 
-  const objs = OBJECTS.map(([t0, id, x, z, { y = 0, ry = 0, s = 1 } = {}]) => {
-    const o = buildObject(getDef(id));
+  // seed：色（種ごとに3色。seed を3で割った余り）、g：育ち具合 0〜1（大きさと枝ぶり。ゲームの成長と同じ）
+  const objs = OBJECTS.map(([t0, id, x, z, { y = 0, ry = 0, s = 1, seed = 1, g } = {}]) => {
+    const o = buildObject(getDef(id), { seed, growth: g == null ? undefined : { s: g } });
     o.position.set(x, F + y, z);
     o.rotation.y = ry;
     o.visible = false;
@@ -223,6 +224,9 @@ export function createReel({ layout = 'triangle' } = {}) {
 
   /** コマ番号 from 以上 to 未満を送る */
   async function capture(from = 0, to = FPS * DURATION) {
+    // 水面の模様などの読み込みが済むまで、1枚描いて少し待つ（最初のコマだけ水面が平らになるのを防ぐ）
+    frame(from / FPS);
+    await new Promise((r) => setTimeout(r, 1000));
     for (let i = from; i < to; i++) {
       frame(i / FPS);
       await send(`f_${String(i).padStart(4, '0')}.jpg`);
