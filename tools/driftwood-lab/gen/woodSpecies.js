@@ -40,12 +40,15 @@ export const WOOD_SPECIES = {
   hornwood: {
     name: 'ホーンウッド', form: 'arch',
     skeleton(r, out) {
-      const big = limb(out, { p: V(-0.46, 0.02, 0), dir: V(0.3, 1, 0.05), len: 1.15, r0: 0.05, rEnd: 0.12, wig: 0.35, wf: 3,
-        bend: V(2.4, -2.2, 0.1), bendAt: (t) => (t < 0.2 ? 0.1 : t < 0.6 ? 1.5 : 0.7), tip: 'sharp', capStart: true, seed: 3 });
-      const st = forkFrom(big, r, { from: 0.3, to: 0.45, angle: 0.9 });
-      limb(out, { p: st.p, dir: st.dir, len: 0.07, r0: st.r * 0.55, rEnd: 0.8, wig: 0.3, tip: 'broken', seed: 4 });
-      limb(out, { p: V(0.4, 0.02, 0.07), dir: V(-0.3, 1, -0.12), len: 0.36, r0: 0.032, rEnd: 0.18, wig: 0.4, wf: 3,
-        bend: V(-2.4, -0.8, 0), bendAt: (t) => (t < 0.3 ? 0.1 : 1), tip: 'sharp', capStart: true, seed: 5 });
+      // 1本の木：左の根元から立ち上がり、弧を描いて右の先が床に着く（真ん中は少しまっすぐ）
+      const at = (t) => (t < 0.12 ? 0.25 : t < 0.42 ? 1.45 : t < 0.58 ? 0.55 : t < 0.88 ? 1.45 : 0.35);
+      const big = limb(out, { p: V(-0.46, 0.02, 0), dir: V(0.35, 1, 0.04), len: 1.25, r0: 0.056, rEnd: 0.3, wig: 0.3, wf: 3,
+        turn: 2.15, turnAxis: V(0, 0, -1), bendAt: at, tip: 'taper', capStart: true, seed: 3 });
+      // 枝は少なめ：頂上近くの短い折れ枝と、肩から出る短い角
+      const st = forkFrom(big, r, { from: 0.42, to: 0.5, angle: 0.8 });
+      limb(out, { p: st.p, dir: V(st.dir.x * 0.3, 1, st.dir.z), len: 0.07, r0: st.r * 0.5, rEnd: 0.8, wig: 0.3, tip: 'broken', seed: 4 });
+      const sh = forkFrom(big, r, { from: 0.22, to: 0.3, angle: 0 });
+      limb(out, { p: sh.p, dir: V(-0.5, 0.8, 0.3), len: 0.2, r0: sh.r * 0.5, rEnd: 0.2, wig: 0.4, wf: 3, turn: 1.5, turnAxis: V(0, 0, 1), tip: 'sharp', seed: 5 });
     },
     surface: { ell: [0.1, 0.25], nf: [3, 5], depth: [0.1, 0.18], twist: 4, knots: 1, knotH: 0.3, bump: 0.06, tile: 0.1, groove: 0.5, rough: 0.85,
       tex: { fiber: 1.1, crack: 1, pit: 0.4, fine: 1 }, pal: { dark: 0x33190f, mid: 0x6b3a24, light: 0xa8694a, end: 0xc08a64 } },

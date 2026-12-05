@@ -13,12 +13,13 @@ const tmp = new THREE.Vector3();
  * 1本の枝を伸ばす。
  *   p, dir：始点と向き / len：長さ / r0：根元の太さ / rEnd：先の太さ（根元比）
  *   wig：向きのゆらぎの強さ / wf：ゆらぎの細かさ（1m あたり）/ bend：1m あたりに足す曲げ（ベクトル。bendAt(t) で場所ごとの強さ）
+ *   turn・turnAxis：turnAxis のまわりに 1m あたり turn ラジアン回す（一定の弧。bendAt(t) で場所ごとの強さ）
  *   up：上向き（負なら下向き）の癖 / coil：らせんの強さ（スパイダーウッドのねじれ）/ kink：急に折れ曲がる回数の目安
  *   tip：先の形（'broken' 折れ口 / 'taper' 削れて細る / 'sharp' とがる）/ capStart：根元を切り口でふさぐ
  *   floor：床（y=0）に沈まないよう持ち上げる
  */
 export function limb(out, o) {
-  const { len, r0, rEnd = 0.4, wig = 0.6, wf = 4, bend = null, bendAt = null, up = 0, coil = 0, kink = 0, tip = 'broken', capStart = false, floor = true } = o;
+  const { len, r0, rEnd = 0.4, wig = 0.6, wf = 4, bend = null, bendAt = null, turn = 0, turnAxis = null, up = 0, coil = 0, kink = 0, tip = 'broken', capStart = false, floor = true } = o;
   const seed = (o.seed ?? 1) + (out.seedBase ?? 0); // out.seedBase：同じ種類の別の個体
   const n = THREE.MathUtils.clamp(Math.ceil(len / Math.max(r0 * 0.9, 0.012)), 6, 48), step = len / n;
   const p = o.p.clone(), d = o.dir.clone().normalize();
@@ -35,6 +36,7 @@ export function limb(out, o) {
     const h = Math.abs(Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453) % 1;
     if (kink && i > 1 && h < kink / n) d.applyAxisAngle(V(Math.sin(h * 99), Math.cos(h * 71), Math.sin(h * 53)).cross(d).normalize(), 0.45 + h * 4); // 節で折れ曲がる
     if (bend) d.addScaledVector(bend, step * (bendAt ? bendAt(t) : 1)); // bendAt(t)：まっすぐな所と曲がる所を分ける
+    if (turn) d.applyAxisAngle(turnAxis, turn * step * (bendAt ? bendAt(t) : 1));
     if (up) d.y += up * step;
     if (coil) {
       side.applyAxisAngle(d, coil * step * 6);
