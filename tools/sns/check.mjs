@@ -56,6 +56,7 @@ export function checkPost(p, root) {
 
   const caption = p.caption ?? '';
   if (p.platform === 'instagram') {
+    if (p.options?.reply_to) errors.push('reply_to は Threads だけ');
     if ([...caption].length > 2200) errors.push(`キャプションが2200文字を超えています（${[...caption].length}）`);
     const tags = caption.match(/#[^\s#]+/g) ?? [];
     if (tags.length > 30) errors.push(`ハッシュタグが30個を超えています（${tags.length}）`);
@@ -67,6 +68,7 @@ export function checkPost(p, root) {
     if (p.options?.link_attachment) links.add(p.options.link_attachment);
     if (links.size > 5) errors.push(`リンクが5つを超えています（${links.size}）`);
     if (p.options?.link_attachment && p.kind !== 'text') errors.push('link_attachment は文章の投稿だけ');
+    if (p.options?.reply_to && !/^[^#]+#[0-9]+$/.test(p.options.reply_to)) errors.push('reply_to は「<ファイル名>#<番号>」（例 reel-01#3）');
     if (p.options?.topic_tag && !/^[^.&]{1,50}$/.test(p.options.topic_tag)) errors.push('topic_tag は1〜50文字で「.」「&」なし');
   }
 

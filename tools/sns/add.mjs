@@ -102,9 +102,16 @@ for (const [i, p] of posts.entries()) {
   const media = [];
   for (const rel of p.media ?? []) media.push(await up(rel));
   const cover_path = p.cover ? (await up(p.cover)).path : null;
+  // 返信：reply_to（<ファイル名>#<番号>）を、投稿済みの予約の ID に置き換える
+  const options = { ...(p.options ?? {}) };
+  if (options.reply_to) {
+    const to = (await sb.from('sns_posts').select('status,result_id,platform').eq('source_key', options.reply_to).maybeSingle()).data;
+    if (!to?.result_id || to.status !== 'posted' || to.platform !== 'threads') throw new Error(`${head}：返信先（${options.reply_to}）がまだ投稿されていません`);
+    options.reply_to_id = to.result_id;
+  }
   const row = {
     source_key: key, platform: p.platform, kind: p.kind, caption: p.caption ?? '', media, cover_path,
-    options: p.options ?? {}, scheduled_at: new Date(p.at).toISOString(), note: p.note ?? name,
+    options, scheduled_at: new Date(p.at).toISOString(), note: p.note ?? name,
   };
   const res = old
     ? await sb.from('sns_posts').update({ ...row, status: 'draft', error: null }).eq('id', old.id)

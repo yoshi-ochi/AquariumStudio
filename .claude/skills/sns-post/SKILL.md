@@ -34,7 +34,7 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
 1. `docs/sns/posts/<名前>.json` に書く。1つの投稿が1件（Instagram と Threads は別の件。承認も別）。
    `{ "posts": [ { "platform": "instagram", "kind": "reel", "at": "2026-12-01T19:00+09:00", "media": ["docs/sns/reel-02/reel-02.mp4"], "cover": "docs/sns/reel-02/cover.jpg", "caption": "…" }, { "platform": "threads", "kind": "text", "at": "…", "caption": "…", "options": { "topic_tag": "アクスタ" } } ] }`
    - kind：Instagram は reel / image / carousel / story、Threads は text / image / video / carousel。Instagram の画像は JPEG だけ。
-   - options：`share_to_feed`（リールをフィードにも出す。既定 true）、`thumb_offset`、Threads の `topic_tag`・`link_attachment`（文章だけ）。
+   - options：`share_to_feed`（リールをフィードにも出す。既定 true）、`thumb_offset`、Threads の `topic_tag`・`link_attachment`（文章だけ）・`reply_to`（投稿済みの予約への返信。`<ファイル名>#<番号>`、例 `reel-01#3`。権限 `threads_manage_replies` と Function の置き直しが要る）。
 2. `npm run sns:add -- docs/sns/posts/<名前>.json --check` で点検 → `--check` を外して入れる（素材は git 管理外のまま、ストレージに上がる）。
 3. ユーザーに「管理者ツールの SNS予約 で承認してください」と伝える。結果は `npm run sns:add -- --list`。
 4. 入れ直すと、まだ投稿していない予約は上書きされる（承認は外れる）。
