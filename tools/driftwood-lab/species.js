@@ -24,7 +24,13 @@ const cells = IDS.map((id) => {
 });
 
 const canvas = document.getElementById('dl-canvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (e) {
+  grid.insertAdjacentHTML('beforebegin', '<p style="padding:12px;color:#ffb3a0">このブラウザで 3D（WebGL）が使えません。ブラウザを開き直すか、Edge・Chrome で開いてください。</p>');
+  throw e;
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setScissorTest(true);
 const scene = new THREE.Scene();
