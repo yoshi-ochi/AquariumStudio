@@ -134,7 +134,8 @@ LOCATION (AQUARIUM STAMPS)
 - Outside an aquarium the app shows the nearest aquarium and its distance. The feature is optional and the rest of the game works without location permission.
 
 ACCOUNT DELETION
-- Tap the profile icon at the top left to open the menu, then "ユーザー設定" > "アカウント削除". Type "削除" to confirm.
+- Tap the profile icon at the top left to open the menu, then "ユーザー設定" > "名前・ログイン方法・削除". Scroll to "アカウント削除", type "削除" in the box, and tap "アカウントを削除".
+- The privacy policy can be opened from the login screen and from the bottom of "ユーザー設定".
 - Please do not delete the demo account. To test deletion, create a new account in the app.
 ```
 

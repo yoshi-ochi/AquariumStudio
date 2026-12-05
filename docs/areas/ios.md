@@ -1,6 +1,6 @@
 # アプリ化（iOS）
 
-最終更新：2026-12-04
+最終更新：2026-12-05
 
 ## いまの状態
 - コード側は入っている：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）、RevenueCat の購入（`src/online/purchases.js`）、付与のサーバー処理（`supabase/iap.sql`、`supabase/functions/revenuecat`）。
@@ -24,7 +24,7 @@
 - 次の Codemagic のビルドで確かめる：Apple のシートでのログイン・Google の Safari からアプリへ戻ること・連携・アカウント削除（Apple の取り消し）／購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか／水族館スタンプで位置の許可の確認が出て現在地が取れるか／ログイン画面とユーザー設定の「プライバシーポリシー」が Safari で開くか（以前は `capacitor://` の相対リンクで開けなかった、#198）（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）
 - App Store に公開したら、アプリのページの URL を `src/online/appLinks.js` の `APP_STORE_URL` に入れる
 - プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする。位置情報＝正確・おおよその両方、追跡なし）。ポリシーの URL は `https://yoshi-ochi.github.io/AquariumStudio/privacy.html`（main へのマージ後に入れる）
-- 審査に出す（ユーザーの作業。`docs/iphone-release.md` の手順5）：TestFlight で機能を確かめた（2026-12-04）。デモアカウント・審査メモ（ウミウシ館・水族館スタンプの位置情報も書いた）・App内課金を版に付けて提出する。iPad にも対応している（`TARGETED_DEVICE_FAMILY = 1,2`）ので iPad のスクリーンショットも要る。貼る文と画像（iPhone 中型 1206×2622・iPad 13インチ・課金の審査用）は `docs/appstore-listing.md` と `store/appstore/`（撮り直しは `node tools/appstore/shots.mjs`）。著作権の権利者名だけユーザーが入れる
+- 審査に出す（ユーザーの作業。`docs/iphone-release.md` の手順5）：TestFlight で機能を確かめた（2026-12-04）。版のビルドは、配信コンテンツ（#192）・大型流木の所持品（#193）・プライバシーポリシーのリンクとアカウント削除のボタン名（#199）が入った新しいビルドに差し替えて出す。審査メモのアカウント削除の手順は「ユーザー設定」→「名前・ログイン方法・削除」→「アカウントを削除」に合わせた。デモアカウント・審査メモ（ウミウシ館・水族館スタンプの位置情報も書いた）・App内課金を版に付けて提出する。iPad にも対応している（`TARGETED_DEVICE_FAMILY = 1,2`）ので iPad のスクリーンショットも要る。貼る文と画像（iPhone 中型 1206×2622・iPad 13インチ・課金の審査用）は `docs/appstore-listing.md` と `store/appstore/`（撮り直しは `node tools/appstore/shots.mjs`）。著作権の権利者名だけユーザーが入れる
 - 審査で指摘されるかもしれない点を決める（`docs/iphone-release.md` の手順5）：ログインの必須（5.1.1(v)）、館長パスが消耗型
 
 ## 決まりごと
