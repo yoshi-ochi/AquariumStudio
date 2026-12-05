@@ -1,4 +1,7 @@
 import './style.css';
+import '@fontsource/m-plus-rounded-1c/500.css';
+import '@fontsource/m-plus-rounded-1c/700.css';
+import './ui/theme.css';
 import * as THREE from 'three';
 import { SceneManager } from './core/scene.js';
 import { QUALITY } from './core/quality.js';
