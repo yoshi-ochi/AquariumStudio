@@ -149,14 +149,19 @@ const FORMS = {
   }],
 };
 
-export function spaceColonyGeometry(kind, seed = 1) {
+/** 骨組み（枝の列）だけを返す。realWood.js でも使う */
+export function spaceColonySkeleton(kind, seed = 1, { smoothIter = 3 } = {}) {
   const r = rand(seed * 7919 + 3);
   const all = [];
   for (const g of (FORMS[kind] ?? FORMS.branch)(r)) {
     const nodes = grow({ ...g, r });
     radii(nodes, g.rad);
-    smooth(nodes);
+    smooth(nodes, smoothIter);
     all.push(...chains(nodes, g.prune ?? 3));
   }
-  return buildTubes(all, { rRef: 0.06 });
+  return all;
+}
+
+export function spaceColonyGeometry(kind, seed = 1) {
+  return buildTubes(spaceColonySkeleton(kind, seed), { rRef: 0.06 });
 }

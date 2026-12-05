@@ -3,16 +3,21 @@ import { INTERIOR_DEFS } from '../../src/tanks/tankData.js';
 import { driftwoodFinish, fitToSize, stats, weld } from './deform.js';
 import { spaceColonyGeometry } from './gen/spaceColony.js';
 import { currentGeometry, ezTree, procTree } from './gen/others.js';
+import { realWoodMesh } from './gen/realWood.js';
 
 /** 大型流木の生成方法を、いまの形と並べて比べるページ（開発用。本体には入れない） */
 
 const FORMS = INTERIOR_DEFS.filter((d) => d.shape === 'bigwood');
-const METHODS = [
+const ALL_METHODS = [
   { id: 'current', name: 'いまの形', note: 'decorBuilders.js（曲線の筒）' },
+  { id: 'real', name: 'リアル（試作）', note: '溝・ねじれ・折れ口・木目' },
   { id: 'colony', name: 'Space colonization', note: '自作・依存なし' },
   { id: 'ez', name: 'ez-tree', note: '★1.8k・MIT' },
   { id: 'proc', name: 'proctree.js', note: '★195・BSD-3' },
 ];
+// ?only=real で1つの方法だけを大きく見る
+const ONLY = new URLSearchParams(location.search).get('only');
+const METHODS = ONLY ? ALL_METHODS.filter((m) => m.id === ONLY) : ALL_METHODS;
 const opts = { finish: true, bark: false, wire: false, spin: true, seed: Number(new URLSearchParams(location.search).get('seed')) || 1 };
 
 // ---- 画面の格子 -------------------------------------------------------------------
@@ -63,6 +68,12 @@ const plainMat = new THREE.MeshStandardMaterial({ color: 0x5a3a24, roughness: 0.
 function build(cell) {
   const { def, m } = cell;
   const seed = opts.seed;
+  if (m.id === 'real') {
+    const mesh = realWoodMesh(def, seed);
+    const s = stats(mesh.geometry);
+    cell.info.innerHTML = `<i>${m.name}：</i>${s.tris.toLocaleString()} 三角形・配信 約${s.kb.toFixed(0)}KB`;
+    return mesh;
+  }
   let geo, textured = null;
   if (m.id === 'current') geo = currentGeometry(def, seed);
   else if (m.id === 'colony') geo = spaceColonyGeometry(def.wood, seed);
@@ -163,6 +174,7 @@ const formSel = document.getElementById('dl-form');
 formSel.append(...FORMS.map((d) => new Option(d.name.replace('大型流木：', ''), d.wood)));
 const showForm = (f) => {
   grid.classList.toggle('single', !!f);
+  grid.classList.toggle('one', METHODS.length === 1);
   for (const el of grid.children) el.hidden = !!f && el.dataset.form !== f;
 };
 formSel.addEventListener('change', () => showForm(formSel.value));
@@ -176,4 +188,25 @@ document.getElementById('dl-seed').addEventListener('click', () => {
 
 rebuildAll();
 frame();
-window.__dl = { cells, opts, rebuildAll };
+/** 確認用：1形を別の描画器で描いて JPEG の dataURL を返す（画面が隠れていても撮れる） */
+function snap(form, methodId, { az: a = 0.6, el = 0.45, dist = 1.55, w = 900, h = 640, zoom = 1 } = {}) {
+  const c = cells.find((q) => q.def.wood === form && q.m.id === methodId);
+  if (!c?.obj) return null;
+  const cv = document.createElement('canvas');
+  const rr = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+  rr.setSize(w, h, false);
+  rr.setClearColor(0x2a5a72);
+  const { w: sw, h: sh, d: sd } = c.def.size, L = Math.max(sw, sh, sd);
+  floor.scale.setScalar(L * 0.75);
+  const cam = new THREE.PerspectiveCamera(32 / zoom, w / h, 0.01, 20);
+  cam.position.set(Math.sin(a) * L * dist, sh * 0.5 + L * el, Math.cos(a) * L * dist);
+  cam.lookAt(0, sh * 0.38, 0);
+  c.obj.visible = true;
+  rr.render(scene, cam);
+  c.obj.visible = false;
+  const url = cv.toDataURL('image/jpeg', 0.88);
+  rr.dispose();
+  return url;
+}
+
+window.__dl = { cells, opts, rebuildAll, snap };

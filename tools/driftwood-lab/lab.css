@@ -20,3 +20,4 @@ body { margin: 0; display: flex; height: 100vh; font: 13px/1.5 system-ui, sans-s
 #dl-side select { background: #1a3442; color: inherit; border: 1px solid #4a7a90; border-radius: 4px; padding: 2px 4px; }
 #dl-grid:not(.single) .dl-cell i { display: none; }
 .dl-cell i { font-style: normal; }
+#dl-grid.single.one { grid-template-columns: 1fr !important; }
