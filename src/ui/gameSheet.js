@@ -44,6 +44,7 @@ export class GameSheet {
   openItems(tab = 'stock') {
     this._top = true;
     this.view = tab;
+    this._focusTitle ||= this.el.hidden; // 閉じていたシートを開いたときだけ見出しへフォーカス
     this.el.hidden = false;
     this.render();
   }
@@ -56,6 +57,7 @@ export class GameSheet {
   openPanel(id) {
     if (this.view !== id) this._top = true; // 別の画面を開いたら先頭から表示する
     this.view = id;
+    this._focusTitle ||= this.el.hidden; // 閉じていたシートを開いたときだけ見出しへフォーカス
     this.el.hidden = false;
     this.render();
   }
@@ -76,6 +78,7 @@ export class GameSheet {
   openFeature(id) {
     this._top = true;
     this.view = `feature:${id}`;
+    this._focusTitle ||= this.el.hidden; // 閉じていたシートを開いたときだけ見出しへフォーカス
     this.el.hidden = false;
     this.render();
   }
@@ -94,15 +97,18 @@ export class GameSheet {
     document.body.classList.toggle('sheet-full', full);
     // 同じ画面の更新（毎秒の再描画・ボタン操作）はスクロール位置を保つ。画面やタブを切り替えたときは先頭へ
     const scroll = this._top ? 0 : this.el.querySelector('.gs-list')?.scrollTop ?? 0;
+    const opened = this._focusTitle;
+    this._focusTitle = false;
     this._top = false;
     this._render();
+    if (opened) this.el.querySelector('#gs-title')?.focus({ preventScroll: true }); // 読み上げで開いた画面が分かるように
     const list = this.el.querySelector('.gs-list');
     if (list) list.scrollTop = scroll;
     updateBadgeHint(this.el); // 一覧の外にあるバッジの方向に「！」
   }
 
   _render() {
-    const head = (title) => `<div class="gs-head"><h3>${title}</h3><button data-act="close" class="gs-close" aria-label="閉じる">✕</button></div>`;
+    const head = (title) => `<div class="gs-head"><h3 id="gs-title" tabindex="-1">${title}</h3><button data-act="close" class="gs-close" aria-label="閉じる">✕</button></div>`;
     if (this.view.startsWith('feature:')) {
       const [ic, title, text] = FEATURES[this.view.slice(8)];
       this.el.innerHTML = `${head(title)}<div class="gs-soon">${icon(ic, 40)}<p>${text}</p><b>準備中</b></div>`;

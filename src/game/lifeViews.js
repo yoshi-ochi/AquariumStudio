@@ -223,7 +223,8 @@ export class EventView {
       const btn = claimed
         ? '<button disabled>受け取り済み</button>'
         : `<button data-act="mo-claim" data-id="${m.id}" class="primary" ${done ? '' : 'disabled'}>${yen(m.reward * this.scale)}${m.badge ? '＋記念バッジ' : ''}</button>`;
-      return `<div class="gs-row"><div class="gs-info"><b>${m.text}</b><div class="mo-bar"><span style="width:${(have / need) * 100}%"></span></div><small>${have} / ${need}</small></div>${btn}</div>`;
+      // 記念バッジ付きは報酬のボタンが長いので、ボタンを次の行の右に回す（狭い画面で名前と重ならない）
+      return `<div class="gs-row${m.badge ? ' wrap mo-wide' : ''}"><div class="gs-info"><b>${m.text}</b><div class="mo-bar"><span style="width:${(have / need) * 100}%"></span></div><small>${have} / ${need}</small></div>${btn}</div>`;
     });
     const badges = this.state.badges?.length ? `<p class="mo-badges">記念バッジ：${this.state.badges.map((b) => `<span>🏅 ${esc(b)}</span>`).join('')}</p>` : '';
     return `<div class="mo-card"><small>今月の特集 ・ 残り ${left}</small><b>${t.name}</b><small>${t.text}</small>

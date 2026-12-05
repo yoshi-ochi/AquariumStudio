@@ -9,6 +9,11 @@ import { gain } from './rewardReveal.js';
 import { openPurchaseWait, showAppOnly } from './purchaseWait.js';
 import { APP_STORE_URL } from '../online/appLinks.js';
 
+/** 購入・復元の失敗の理由。ストアの英語のエラーはそのまま出さず、日本語の案内に原因を添える */
+const reason = (err) => {
+  const m = String(err?.message ?? err ?? '');
+  return /[ぁ-んァ-ヶ一-龠]/.test(m) ? m : `通信やストアの状態を確かめて、もう一度お試しください。${m ? `（${m}）` : ''}`;
+};
 const date = (t) => new Date(t).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const kindName = { catch: '採取倍', boost: '加速', nurse: '保育管理', event: 'イベントカード' };
 /** 種類ごとの説明（カードには名前・所持数・値段だけを出す） */
@@ -110,8 +115,8 @@ export class StoreView {
         else this.toast('購入を復元しました');
         this.onChange?.();
       }, async (err) => {
-        if (wait) await wait.fail(`${err?.message ?? err}`, { title: '復元できませんでした' });
-        else this.toast(`復元できませんでした：${err?.message ?? err}`, { error: true, duration: 10000 });
+        if (wait) await wait.fail(reason(err), { title: '復元できませんでした' });
+        else this.toast(`復元できませんでした：${reason(err)}`, { error: true, duration: 10000 });
         this.onChange?.();
       });
     } else if (act === 'st-buy') {
@@ -146,8 +151,8 @@ export class StoreView {
         this.onChange?.();
       }, async (err) => {
         // 原因が読めるように、閉じるまで出したままにする
-        if (wait) await wait.fail(`${err?.message ?? err}`, { title: '購入できませんでした' });
-        else this.toast(`購入できませんでした：${err?.message ?? err}`, { error: true, duration: 10000 });
+        if (wait) await wait.fail(reason(err), { title: '購入できませんでした' });
+        else this.toast(`購入できませんでした：${reason(err)}`, { error: true, duration: 10000 });
         this.onChange?.();
       });
     } else return false;

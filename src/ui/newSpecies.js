@@ -4,7 +4,7 @@ import { isSlugId } from '../expedition/slugMode.js';
 
 /**
  * ログイン時の「新しく追加された魚種」。前回この端末でログインしたときに居なかった魚種と採取地を一覧で知らせる。
- * 初めての端末では、公開から2週間以内の魚種・採取地を「最近の追加」として出す。
+ * 初めての端末では、公開から2週間以内の魚種・採取地を「最近の追加」として出す（はじめて遊ぶ人には出さず、見たことにする）。
  */
 const RECENT_MS = 14 * 24 * 3600 * 1000;
 const keyOf = (uid) => `aq-species-seen:${uid ?? 'local'}`;
@@ -47,9 +47,10 @@ const day = (date) => (date ? `${+date.slice(5, 7)}/${+date.slice(8, 10)}` : 'NE
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 
 /** 新しい魚種があれば一覧を表示し、閉じたら resolve。無ければすぐ resolve */
-export function showNewSpecies({ previews, uid, onOpenMap }) {
+export function showNewSpecies({ previews, uid, onOpenMap, quiet = false }) {
   const { species, places, first } = newArrivals(uid);
-  if (!species.length && !places.length) {
+  // quiet：はじめて遊ぶ人には出さない（全種が「新しい」ので長い一覧になる。チュートリアルを先に）
+  if (quiet || (!species.length && !places.length)) {
     markSeen(uid);
     return Promise.resolve(false);
   }

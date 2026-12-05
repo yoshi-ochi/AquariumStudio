@@ -1752,12 +1752,21 @@ async function boot() {
   daily.catchUp();
   daily.tick();
   // 前回から追加された魚種・採取地を知らせる（他人の水族館を見ているときは出さない）
-  if (!visiting) await showNewSpecies({ previews, uid: online.user?.id, onOpenMap: () => mapPage.open() }).catch((err) => console.warn(err));
+  if (!visiting) await showNewSpecies({ previews, uid: online.user?.id, onOpenMap: () => mapPage.open(), quiet: tutorial.isNew() }).catch((err) => console.warn(err));
   introDone = true;
 }
 
 boot().catch((err) => {
   console.error(err);
   const label = document.getElementById('splash-label');
-  if (label) label.textContent = `起動に失敗しました: ${err.message}`;
+  if (!label) return;
+  // 3D（WebGL）が使えないときは日本語で案内し、読み込み直せるようにする
+  const gl = /WebGL/i.test(err?.message ?? '');
+  label.textContent = gl ? '3D の表示を始められませんでした。ほかのアプリを閉じるか、端末を再起動してからお試しください。' : `起動に失敗しました：${err?.message ?? err}`;
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'primary splash-retry';
+  retry.textContent = '読み込み直す';
+  retry.onclick = () => location.reload();
+  label.after(retry);
 });
