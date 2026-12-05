@@ -110,6 +110,15 @@
       "port": 5183
     },
     {
+      "name": "driftwood-lab",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "driftwood-lab"
+      ],
+      "port": 5185
+    },
+    {
       "name": "prod-web",
       "url": "https://yoshi-ochi.github.io/AquariumStudio/"
     },
