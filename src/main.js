@@ -28,7 +28,7 @@ import { Catalog } from './ui/catalog.js';
 import { AppShell } from './ui/shell.js';
 import { RoomPanel } from './ui/roomPanel.js';
 import { toast } from './ui/toast.js';
-import { gain, setRewardPreviews } from './ui/rewardReveal.js';
+import { gain, setRewardPreviews, rewardBusy } from './ui/rewardReveal.js';
 import { setupRenderSettings } from './ui/renderSettings.js';
 import { segToggle } from './ui/segToggle.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
@@ -89,6 +89,7 @@ import { CREATURES, DESTINATIONS, DEFAULT_HOME, relocateCost } from './expeditio
 import { setGrowthSource } from './expedition/growth.js';
 import { buildCreature } from './expedition/creatureBuilder.js';
 import { loadCreatureConfig } from './expedition/creatureConfig.js';
+import { loadRemoteContent } from './content/remoteContent.js';
 import { installHoldRepeat } from './ui/holdRepeat.js';
 import { applyCreatureReset, CREATURE_RESET } from './online/betaReset.js';
 import { TankView } from './ui/tankView.js';
@@ -178,6 +179,7 @@ async function boot() {
   // 配信サムネイル（GitHub Pages）を使い、無い物・形が変わった物だけ端末で撮影する
   // 管理者が編集した生物の設定（レア度・採取地・成長など）を先に反映する
   splash.setProgress(0, '生き物のデータを読み込み中…');
+  await loadRemoteContent(); // アプリに入っていない新しい生き物を取り寄せる（管理者設定より前）
   await loadCreatureConfig();
   const manifest = await loadThumbManifest();
   const objThumbs = splitThumbs('d', ALL_DEFS, manifest);
@@ -1677,7 +1679,7 @@ async function boot() {
     room.updateCut(sceneMgr.camera.position.distanceTo(cameraCtl.controls.target), dt);
     room.updateOcclusion(sceneMgr.camera.position, cameraCtl.controls.target, dt);
     life.crowd.setVisible(showVisitors && views.mode === 'floor' && mode !== 'interior-edit' && mode !== 'tank' && !mapPage.isOpen);
-    if (!visiting && introDone) tutorial.check();
+    if (!visiting && introDone && !rewardBusy()) tutorial.check(); // ログインボーナスなどの獲得アイテム一覧を閉じてから
     if (guide.active) guide.update(guideState(time), !visiting && splashDone);
     life.crowd.update(dt, economy.visitors, visiting ? 80 : ops.satisfaction);
     if (!visiting) ops.update(dt, opsContext, economy);

@@ -1,4 +1,5 @@
-import { getDef } from '../tanks/tankData.js';
+import { getDef, INTERIOR_DEFS } from '../tanks/tankData.js';
+import { objKey } from '../decor/decorData.js';
 import { parseCustomId, registerCustomIds } from '../tanks/customTanks.js';
 import { ITEMS } from '../management/walletData.js';
 import { DECOR_POOL } from '../decor/decor.js';
@@ -62,7 +63,12 @@ export class StockView {
       key: `decor:${p.key}`, img: picture({ kind: 'decor', key: p.key, chip: p.chip }, this.previews), label: p.name.replace(/^.+?：/, '').replace(/（.+?）/, ''), n: 0, tone: `decor r${p.rarity}`, title: p.name,
       text: p.key.startsWith('obj:') ? 'レイアウトのカタログから何個でも置けます（置くときはコイン）。' : '水槽台・説明プレート・天井照明の見た目として選べます。',
     }));
-    return [...tanks, ...orders, ...cards, ...objects];
+    // ダイヤや大型流木セットで解放した物（ガチャの景品ではないので DECOR_POOL に無い）
+    const unlocked = INTERIOR_DEFS.filter((d) => d.unlock === 'dia' && this.decor?.ownsDef(d)).map((d) => ({
+      key: `decor:${objKey(d.id)}`, img: picture({ kind: 'decor', key: objKey(d.id) }, this.previews), label: d.name.replace(/^.+?：/, ''), n: 0, tone: 'tank', title: d.name,
+      text: '解放済み。レイアウトのカタログから何個でも置けます（置くときはコイン）。',
+    }));
+    return [...tanks, ...orders, ...cards, ...unlocked, ...objects];
   }
 
   html() {

@@ -1,0 +1,9 @@
+{
+  "name": "driftwood-lab",
+  "private": true,
+  "type": "module",
+  "description": "大型流木の生成ツールの比較（開発用。本体には入れない）",
+  "devDependencies": {
+    "@dgreenheck/ez-tree": "^1.1.0"
+  }
+}

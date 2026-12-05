@@ -12,14 +12,16 @@
 - 課金：TestFlight（Sandbox）で、ダイヤの購入・調査隊の解放・「購入を復元」が通ることを実機で確かめた（2026-12-02）。以前「RevenueCat を準備しています…」で止まっていた原因は、Capacitor のプラグインを async 関数の戻り値にしていたこと（下の決まりごと）。
 - 購入・復元の間は、画面全体を待ち画面に切り替える（`src/ui/purchaseWait.js`・`purchaseWait.css`。起動画面と同じ紺に泡とダイヤ、段階の点「準備→商品→支払い→反映」）。できなかったときは見出し・原因・「閉じる」を出したまま待つ。買えたら閉じて獲得アイテム一覧を出す。ブラウザで確かめた。実機は次のビルドで確かめる。
 - Web版でショップの購入ボタンを押すと、同じ海の画面で「Web版では購入できません」と出し、App Store のアプリ版へ案内する（`showAppOnly`）。App Store のリンクは `src/online/appLinks.js` の `APP_STORE_URL`。空の間は「公開の準備中」と出し、リンクのボタンは出さない。
+- 配信コンテンツ（`docs/remote-content.md`）：アプリは起動時に `https://yoshi-ochi.github.io/AquariumStudio/content/` を見て、入っていない生き物（トレースした体の種）を取り寄せる。この仕組みが入ったビルドを1回審査に出せば、以後の新種はマージだけで届く。実機では未確認。
 - 水族館スタンプの位置情報：Info.plist に利用目的（`NSLocationWhenInUseUsageDescription`）を入れた。取得は WebView の `navigator.geolocation`（`src/stamps/stampBook.js`。プラグインなし）。実機では未確認。
 - Google・Apple でのログイン（#163 で main に入った、`docs/social-login.md`）をアプリにも入れた：`@capacitor-community/apple-sign-in`・`@capacitor/browser`、`App.entitlements`（Sign in with Apple）、Info.plist の URL スキーム `com.aquariumstudio.akusuta`。実機では未確認。
 - TestFlight のアプリは常に Sandbox で動く。自分の Apple アカウントのまま買えば請求されない（Sandbox アカウントへのサインインは不要。デベロッパモードが要るので Mac なしでは使いにくい）。
 
 ## 次にやること（`docs/iphone-release.md` の「まだのこと」）
+- 大型流木セット（`aquastu.unlock.bigwood`）：買っても アイテム → 所持品 に出なかった（所持品がガチャの景品しか並べていなかった）。購入後の確認も流木を見ておらず「反映に時間がかかっています」になっていた。直したので、次のビルドで 購入 → 獲得アイテム一覧 → 所持品 に5形、を確かめる。
 - ウミウシ館（¥480、非消耗型 `aquastu.unlock.slugstage`。Issue #159）：App Store Connect・RevenueCat の登録と `supabase/iap.sql` の実行は済み（2026-12-03）。TestFlight で購入と「購入を復元」を確かめる。
 - 次の Codemagic のビルドの前に、App ID の Sign In with Apple を ON にする（`docs/social-login.md`）。署名のエラーが出たら古いプロファイルを消してビルドし直す。
-- 次の Codemagic のビルドで確かめる：Apple のシートでのログイン・Google の Safari からアプリへ戻ること・連携・アカウント削除（Apple の取り消し）／購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか／水族館スタンプで位置の許可の確認が出て現在地が取れるか（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）
+- 次の Codemagic のビルドで確かめる：Apple のシートでのログイン・Google の Safari からアプリへ戻ること・連携・アカウント削除（Apple の取り消し）／購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか／水族館スタンプで位置の許可の確認が出て現在地が取れるか／ログイン画面とユーザー設定の「プライバシーポリシー」が Safari で開くか（以前は `capacitor://` の相対リンクで開けなかった、#198）（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）
 - App Store に公開したら、アプリのページの URL を `src/online/appLinks.js` の `APP_STORE_URL` に入れる
 - プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする。位置情報＝正確・おおよその両方、追跡なし）。ポリシーの URL は `https://yoshi-ochi.github.io/AquariumStudio/privacy.html`（main へのマージ後に入れる）
 - 審査に出す（ユーザーの作業。`docs/iphone-release.md` の手順5）：TestFlight で機能を確かめた（2026-12-04）。デモアカウント・審査メモ（ウミウシ館・水族館スタンプの位置情報も書いた）・App内課金を版に付けて提出する。iPad にも対応している（`TARGETED_DEVICE_FAMILY = 1,2`）ので iPad のスクリーンショットも要る。貼る文と画像（iPhone 中型 1206×2622・iPad 13インチ・課金の審査用）は `docs/appstore-listing.md` と `store/appstore/`（撮り直しは `node tools/appstore/shots.mjs`）。著作権の権利者名だけユーザーが入れる

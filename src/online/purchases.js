@@ -179,7 +179,7 @@ export class Purchases {
 
   /** 付与はサーバー（Webhook）なので、届くまで少し待って読み直す。届いたら true */
   async _waitGranted() {
-    const state = () => JSON.stringify([this.wallet.paid, this.wallet.passUntil, this.wallet.teams, this.slugStage]);
+    const state = () => JSON.stringify([this.wallet.paid, this.wallet.passUntil, this.wallet.teams, this.slugStage, this.decor?.state.owned.length ?? 0]);
     const before = state();
     for (let i = 0; i < 12; i++) {
       await sleep(1500);

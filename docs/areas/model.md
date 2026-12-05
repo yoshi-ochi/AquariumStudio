@@ -47,7 +47,7 @@
 - 形態の特徴（体形・模様・ひれ・雌雄差など）を毎回調べ、調べたことと反映したことを報告する。
 - 参考画像は計測にだけ使い、アプリに組み込まない（`reference/` は git 管理外）。
 - 確認は `model-viewer`（右のプレビューで全角度ドラッグ、参考画像と並べる）。ユーザーの確認をもらってから本番へ。
-- 本番への流れ：`npm run build` → `npm run species:release`（公開日の記録）→ ブランチ → PR → マージで公開。
+- 本番への流れ：`npm run build` → `npm run species:release`（公開日の記録）→ ブランチ → PR → マージで公開。写真をトレースした体（ANATOMY）の種は、マージだけで iPhone アプリにも届く（審査なし。`docs/remote-content.md`）。組み立てのコードで作る種（`model: true`）や、新しい体形・部品のコードが要る種はアプリの更新が要る。
 - 卵ガチャ限定種（`src/gacha/gachaSpecies.js`）も画像が届いた種だけ作る。水族館スタンプ限定種（`src/expedition/speciesPlannedVisit.js`、7種：ワモンアザラシ・3種のペンギン・セイウチ・ホッキョクグマ・コビレゴンドウ）も同じ。どの館の代表種かは `src/stamps/aquariums.js`。
 
 ## ユーザーから受けた作り方の指示（次も守る）
