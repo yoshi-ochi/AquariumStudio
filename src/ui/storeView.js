@@ -42,7 +42,7 @@ export class StoreView {
   /** タブごとの中身：'dia' | 'items' | 'work' */
   section(tab) {
     const p = this._parts();
-    if (tab === 'items') return `<h4 class="gs-sub">パスと解放</h4>${p.pass}${p.teams}${p.wood}${p.slug}${p.groups}`;
+    if (tab === 'items') return `<h4 class="gs-sub">パスと解放</h4>${p.pass}${p.teams}${p.wood}${p.slug}${p.restore}${p.groups}`;
     if (tab === 'work') return p.work;
     return `${p.wallet}${p.buyDia}${p.daily}`;
   }
@@ -87,7 +87,8 @@ export class StoreView {
         : '<p class="gs-empty">購入は App Store のアプリ版で行えます。買った分はこの画面にも反映されます。</p>';
     const restore = mode === 'store' ? '<button data-act="st-restore" class="tv-wide">購入を復元</button>' : '';
     const buyDia = `<h4 class="gs-sub" id="st-packs">ダイヤを買う</h4>${note}${packs}${restore}`;
-    return { wallet, buyDia, pass, teams, wood, slug, daily, work, groups };
+    // 解放（非消耗型）の並ぶアイテムのタブにも「購入を復元」を出す
+    return { wallet, buyDia, pass, teams, wood, slug, daily, work, groups, restore };
   }
 
   act(act, id) {

@@ -5,7 +5,10 @@
  */
 import { accountHtml, accountAction } from './accountView.js';
 import { Cancelled } from '../online/socialAuth.js';
+import { privacyUrl } from '../online/appLinks.js';
 
+/** どの画面からもプライバシーポリシーを開けるようにする（審査ガイドライン 5.1.1） */
+const policy = () => `<p class="fp-policy"><a href="${privacyUrl()}" target="_blank" rel="noopener">プライバシーポリシー</a></p>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export class AccountPanel {
@@ -32,23 +35,23 @@ export class AccountPanel {
   async render() {
     const o = this.online;
     if (!o.enabled) {
-      this.el.innerHTML = `${this._head()}<p class="muted">ログインやデータの保存は、オンラインの接続が設定されていないため使えません。</p>`;
+      this.el.innerHTML = `${this._head()}<p class="muted">ログインやデータの保存は、オンラインの接続が設定されていないため使えません。</p>${policy()}`;
       return;
     }
     if (this.view === 'account') {
       if (!o.providerList) await o.providers();
-      this.el.innerHTML = `${this._head()}${accountHtml(o)}`;
+      this.el.innerHTML = `${this._head()}${accountHtml(o)}${policy()}`;
       return;
     }
     const p = o.profile;
     this.el.innerHTML = `${this._head()}
       <h4>プレイヤー</h4>
-      <div class="fp-me"><b class="fp-name">${esc(p.name)}</b><button data-act="account">名前・ログイン方法</button></div>
+      <div class="fp-me"><b class="fp-name">${esc(p.name)}</b><button data-act="account">名前・ログイン方法・削除</button></div>
       <h4>データ（クラウド）</h4>
       <p class="muted">水族館は自動で保存されます。別の端末の内容に合わせるときは「読み込む」。</p>
       <div class="fp-row"><button data-act="save" class="primary">☁ 今すぐ保存</button><button data-act="load">☁ 読み込む</button></div>
       <p class="muted">フレンドの申請と一覧は、同盟の画面（メンバーの行をタップ）にあります。</p>
-      <div class="fp-row end"><button data-act="signout">ログアウト</button></div>`;
+      <div class="fp-row end"><button data-act="signout">ログアウト</button></div>${policy()}`;
   }
 
   _head() {

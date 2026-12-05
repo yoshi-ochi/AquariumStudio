@@ -38,6 +38,11 @@ function merge(list, entries) {
   return list;
 }
 
+/** 獲得アイテム一覧を出している・出す予定があるか（チュートリアルを重ねないため） */
+export function rewardBusy() {
+  return pending.length > 0 || !!(open && open.el.isConnected);
+}
+
 /** 受け取った物を一覧に出す */
 export function gain(entries) {
   if (open && !open.el.isConnected) open = null; // ほかの処理で外された一覧は閉じたものとする
