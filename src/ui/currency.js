@@ -40,11 +40,11 @@ export const dia = (n) => `<span class="cur cur-dia">${icon('gem', 14)}${num(n)}
 export const diaText = (n) => `${num(n)}ダイヤ`;
 
 /**
- * ダイヤで払うボタンの属性。足りないときは押せる見た目のまま（薄く）にして、
+ * ダイヤで払うボタンの属性。払えるときは金色（dia）、足りないときは灰色（lack）にして、
  * 押すと「ダイヤが足りません」を出してショップのダイヤ購入へ移る（gameSheet の go-store）。
  */
 export const diaBtn = (wallet, price, act, id, { busy = false, cls = 'primary' } = {}) => {
-  if (busy) return `data-act="${act}" data-id="${id}" class="${cls}" disabled`;
-  if (wallet.canAfford(price)) return `data-act="${act}" data-id="${id}" class="${cls}"`;
+  if (busy) return `data-act="${act}" data-id="${id}" class="${cls} dia" disabled`;
+  if (wallet.canAfford(price)) return `data-act="${act}" data-id="${id}" class="${cls} dia"`;
   return `data-act="go-store" data-id="${price - wallet.total}" class="${cls} lack"`;
 };
