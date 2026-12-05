@@ -36,7 +36,7 @@ export const WOOD_SPECIES = {
       tex: { fiber: 1, crack: 0.6, pit: 0.3, fine: 1 }, pal: { dark: 0x24180f, mid: 0x4a3222, light: 0x7d5c40, end: 0xa58262 } },
   },
 
-  // ホーンウッド：枝が少なく、まっすぐな所と曲がる所がある角のような形。茶〜赤み。2本でアーチを組む
+  // ホーンウッド：枝が少なく、まっすぐな所と曲がる所がある角のような形。茶〜赤み。1本の木で弧を描くアーチ
   hornwood: {
     name: 'ホーンウッド', form: 'arch',
     skeleton(r, out) {
