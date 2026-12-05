@@ -28,7 +28,7 @@ import { Catalog } from './ui/catalog.js';
 import { AppShell } from './ui/shell.js';
 import { RoomPanel } from './ui/roomPanel.js';
 import { toast } from './ui/toast.js';
-import { gain, setRewardPreviews } from './ui/rewardReveal.js';
+import { gain, setRewardPreviews, rewardBusy } from './ui/rewardReveal.js';
 import { setupRenderSettings } from './ui/renderSettings.js';
 import { segToggle } from './ui/segToggle.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
@@ -1679,7 +1679,7 @@ async function boot() {
     room.updateCut(sceneMgr.camera.position.distanceTo(cameraCtl.controls.target), dt);
     room.updateOcclusion(sceneMgr.camera.position, cameraCtl.controls.target, dt);
     life.crowd.setVisible(showVisitors && views.mode === 'floor' && mode !== 'interior-edit' && mode !== 'tank' && !mapPage.isOpen);
-    if (!visiting && introDone) tutorial.check();
+    if (!visiting && introDone && !rewardBusy()) tutorial.check(); // ログインボーナスなどの獲得アイテム一覧を閉じてから
     if (guide.active) guide.update(guideState(time), !visiting && splashDone);
     life.crowd.update(dt, economy.visitors, visiting ? 80 : ops.satisfaction);
     if (!visiting) ops.update(dt, opsContext, economy);

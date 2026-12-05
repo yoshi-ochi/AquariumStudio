@@ -21,7 +21,7 @@
 - 大型流木セット（`aquastu.unlock.bigwood`）：買っても アイテム → 所持品 に出なかった（所持品がガチャの景品しか並べていなかった）。購入後の確認も流木を見ておらず「反映に時間がかかっています」になっていた。直したので、次のビルドで 購入 → 獲得アイテム一覧 → 所持品 に5形、を確かめる。
 - ウミウシ館（¥480、非消耗型 `aquastu.unlock.slugstage`。Issue #159）：App Store Connect・RevenueCat の登録と `supabase/iap.sql` の実行は済み（2026-12-03）。TestFlight で購入と「購入を復元」を確かめる。
 - 次の Codemagic のビルドの前に、App ID の Sign In with Apple を ON にする（`docs/social-login.md`）。署名のエラーが出たら古いプロファイルを消してビルドし直す。
-- 次の Codemagic のビルドで確かめる：Apple のシートでのログイン・Google の Safari からアプリへ戻ること・連携・アカウント削除（Apple の取り消し）／購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか／水族館スタンプで位置の許可の確認が出て現在地が取れるか（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）
+- 次の Codemagic のビルドで確かめる：Apple のシートでのログイン・Google の Safari からアプリへ戻ること・連携・アカウント削除（Apple の取り消し）／購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか／水族館スタンプで位置の許可の確認が出て現在地が取れるか／ログイン画面とユーザー設定の「プライバシーポリシー」が Safari で開くか（以前は `capacitor://` の相対リンクで開けなかった、#198）（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）
 - App Store に公開したら、アプリのページの URL を `src/online/appLinks.js` の `APP_STORE_URL` に入れる
 - プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする。位置情報＝正確・おおよその両方、追跡なし）。ポリシーの URL は `https://yoshi-ochi.github.io/AquariumStudio/privacy.html`（main へのマージ後に入れる）
 - 審査用のデモアカウントを作り、審査メモを貼る（ユーザーの作業。手順と英語の下書きは `docs/iphone-release.md` の手順5）

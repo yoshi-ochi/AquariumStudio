@@ -1,5 +1,6 @@
 import { Cancelled } from '../online/socialAuth.js';
 import { providerButton } from './socialButtons.js';
+import { privacyUrl } from '../online/appLinks.js';
 /**
  * スプラッシュ上のログイン。ログインとセーブの読込が終わるまで resolve しない。
  * ログイン状態は端末に保持されるので、ログアウトするまで再入力は不要。
@@ -13,7 +14,7 @@ function formHtml(providers) {
     <div class="lg-row"><button type="button" data-act="signin" class="lg-main">ログイン</button><button type="button" data-act="signup">新規登録</button></div>
     <button type="button" data-act="reset" class="lg-link">パスワードを忘れた場合</button>
     <p id="lg-msg" role="alert"></p>
-    <a class="lg-policy" href="${import.meta.env.BASE_URL}privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>
+    <a class="lg-policy" href="${privacyUrl()}" target="_blank" rel="noopener">プライバシーポリシー</a>
   </form>`;
 }
 
