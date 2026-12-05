@@ -175,7 +175,7 @@ export function createReel({ layout = 'valley' } = {}) {
     return A.multiplyScalar((1 - u) ** 2).add(B.multiplyScalar(2 * u * (1 - u))).add(C.multiplyScalar(u * u));
   };
 
-  function frame(t) {
+  function frame(t, title = null) {
     cam.position.copy(camAt(t));
     cam.lookAt(target);
     // 水面・水草の揺れ・水紋は、コマの時刻 t だけで決める（撮影の速さに左右されず、途切れずに動く）。
@@ -220,6 +220,16 @@ export function createReel({ layout = 'valley' } = {}) {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    // 表紙・Threads 用の1枚：字幕の代わりに題を出す（フィードの 4:5 の切り抜きに収まる高さ）
+    if (title) {
+      ctx.fillStyle = '#fff';
+      ctx.font = `700 76px ${FONT}`;
+      title.forEach((line, i) => ctx.fillText(line, W / 2, 385 + i * 96));
+      ctx.fillStyle = '#bfe1ff';
+      ctx.font = `700 40px ${FONT}`;
+      ctx.fillText('水族館をつくるゲーム「アクスタ」', W / 2, 372 + title.length * 96);
+      return;
+    }
     for (const [a, b, s] of CAPTIONS) {
       const al = Math.min(smooth(a, a + 0.25, t), 1 - smooth(b - 0.25, b, t));
       if (al <= 0) continue;
@@ -247,9 +257,9 @@ export function createReel({ layout = 'valley' } = {}) {
 
   const send = async (name, quality = 0.93) => (await fetch(`${RECV}?name=${name}`, { method: 'POST', body: out.toDataURL('image/jpeg', quality).split(',')[1] })).text();
 
-  /** 秒を指定して1枚だけ送る（確認用） */
-  async function still(t, name) {
-    frame(t);
+  /** 秒を指定して1枚だけ送る（確認用。title を渡すと表紙：still(18.3, 'cover', ['空っぽの水槽に、', '3匹がやってくる'])） */
+  async function still(t, name, title = null) {
+    frame(t, title);
     return send(name, 0.85);
   }
 
