@@ -15,6 +15,7 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
 
 ## 1. リールを作る
 1. 台本を `docs/sns/reel-NN.md` に書く（`reel-01.md` と同じ形：形・出る生き物・音・構成の表・投稿文・Threads の文・表紙）。
+   動画を作るときは `docs/sns/reel-edit.md`（声・音・画・書き出しの決まり）を守る。
    - 縦 9:16（1080×1920）。最初の2秒で何の動画かわかる絵にする。最後が最初につながると繰り返し見られる。
    - 文字は短く中央寄り（上220px・下420px は置かない）。声は入れない。
    - MP4 は H.264・AAC、`-movflags +faststart`（Threads の必須条件）。50MB 以下。
@@ -33,7 +34,7 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
 1. `docs/sns/posts/<名前>.json` に書く。1つの投稿が1件（Instagram と Threads は別の件。承認も別）。
    `{ "posts": [ { "platform": "instagram", "kind": "reel", "at": "2026-12-01T19:00+09:00", "media": ["docs/sns/reel-02/reel-02.mp4"], "cover": "docs/sns/reel-02/cover.jpg", "caption": "…" }, { "platform": "threads", "kind": "text", "at": "…", "caption": "…", "options": { "topic_tag": "アクスタ" } } ] }`
    - kind：Instagram は reel / image / carousel / story、Threads は text / image / video / carousel。Instagram の画像は JPEG だけ。
-   - options：`share_to_feed`（リールをフィードにも出す。既定 true）、`thumb_offset`、Threads の `topic_tag`・`link_attachment`（文章だけ）。
+   - options：`share_to_feed`（リールをフィードにも出す。既定 true）、`thumb_offset`、Threads の `topic_tag`・`link_attachment`（文章だけ）・`reply_to`（投稿済みの予約への返信。`<ファイル名>#<番号>`、例 `reel-01#3`。権限 `threads_manage_replies` と Function の置き直しが要る）。
 2. `npm run sns:add -- docs/sns/posts/<名前>.json --check` で点検 → `--check` を外して入れる（素材は git 管理外のまま、ストレージに上がる）。
 3. ユーザーに「管理者ツールの SNS予約 で承認してください」と伝える。結果は `npm run sns:add -- --list`。
 4. 入れ直すと、まだ投稿していない予約は上書きされる（承認は外れる）。
