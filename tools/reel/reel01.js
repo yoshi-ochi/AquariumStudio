@@ -13,6 +13,7 @@ import { getDef } from '/src/tanks/tankData.js';
 import { buildObject } from '/src/tanks/tankBuilder.js';
 import { createClipUniforms, updateClipUniforms, applyClip } from '/src/tanks/tankClip.js';
 import { updateCaustics } from '/src/tanks/sandLook.js';
+import { castSurface, surfaceTargets, conformFlora } from '/src/flora/floraSurface.js';
 import { setSwayTime } from '/src/flora/floraMaterial.js';
 import { getLayout } from './reel01Layouts.js';
 import { updateWater } from '/src/water/waterSurface.js';
@@ -54,7 +55,7 @@ const back = (k) => 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2; // 少し行き
 export function createReel({ layout = 'valley' } = {}) {
   const { objects: OBJECTS, home } = getLayout(layout);
   const gl = document.createElement('canvas');
-  const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true, stencil: true });
+  const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
   renderer.setSize(W, H, false);
   renderer.setClearColor(0, 0);
@@ -85,15 +86,45 @@ export function createReel({ layout = 'valley' } = {}) {
   updateClipUniforms(tank);
 
   // seed：色（種ごとに3色。seed を3で割った余り）、g：育ち具合 0〜1（大きさと枝ぶり。ゲームの成長と同じ）
-  const objs = OBJECTS.map(([t0, id, x, z, { y = 0, ry = 0, s = 1, seed = 1, g } = {}]) => {
-    const o = buildObject(getDef(id), { seed, growth: g == null ? undefined : { s: g } });
-    o.position.set(x, F + y, z);
+  // 岩を先に置き、サンゴたちは真上から落として岩や砂の面に載せ、ゲームと同じ conformFlora で面に沿わせる（浮かせない）
+  const placed = [];
+  const outside = [];
+  const shim = { interiorItems: () => placed };
+  const down = new THREE.Vector3(0, -1, 0);
+  const put = (def, opt, x, y, z, ry, s) => {
+    const o = buildObject(def, opt);
+    o.position.set(x, y, z);
     o.rotation.y = ry;
-    o.visible = false;
-    applyClip(o, clip);
+    o.scale.setScalar(s);
     tank.add(o);
-    return { o, t0, s, y: F + y };
-  });
+    return o;
+  };
+  const build = ([t0, id, x, z, { y = 0, ry = 0, s = 1, seed = 1, g } = {}]) => {
+    const def = getDef(id);
+    const opt = { seed, growth: g == null ? undefined : { s: g } };
+    let o = put(def, opt, x, F + y, z, ry, s);
+    if (def.flora) {
+      const hit = castSurface(tank, surfaceTargets(shim, tank, o), new THREE.Vector3(x, F + 1.5, z), down);
+      if (hit) o.position.y = hit.p.y;
+      o.updateMatrix();
+      conformFlora(shim, tank, o);
+      const grown = put(def, { seed, growth: o.userData.growth }, x, o.position.y, z, ry, s);
+      tank.remove(o);
+      o = grown;
+    }
+    o.updateMatrixWorld(true);
+    placed.push(o);
+    // ガラスを突き抜ける物は切り口が見えてしまうので、置く位置の点検用に、はみ出した長さを記録する
+    const box = new THREE.Box3().setFromObject(o);
+    const R = tank.userData.interior.radius;
+    const far = Math.max(...[box.min.x, box.max.x].flatMap((bx) => [box.min.z, box.max.z].map((bz) => Math.hypot(bx, bz))));
+    if (far > R) outside.push(`${id} +${(far - R).toFixed(2)}`);
+    applyClip(o, clip);
+    return { o, t0, s, y: o.position.y };
+  };
+  const isRock = (r) => !getDef(r[1]).flora;
+  const objs = [...OBJECTS.filter(isRock).map(build), ...OBJECTS.filter((r) => !isRock(r)).map(build)];
+  for (const { o } of objs) o.visible = false;
 
   const fish = FISH.map((f) => {
     const o = buildCreature(CREATURES.find((c) => c.id === f.id));
@@ -106,7 +137,7 @@ export function createReel({ layout = 'valley' } = {}) {
     return { ...f, o };
   });
 
-  const cam = new THREE.PerspectiveCamera(22, W / H, 0.05, 100);
+  const cam = new THREE.PerspectiveCamera(22, W / H, 3, 12);
   const target = new THREE.Vector3(0, 0.8, 0);
   // 少し斜め上からゆっくり回り、最後に大きく回る
   const camAt = (t) => {
@@ -234,5 +265,5 @@ export function createReel({ layout = 'valley' } = {}) {
     return to;
   }
 
-  return { frame, still, capture, canvas: out };
+  return { frame, still, capture, canvas: out, outside };
 }
