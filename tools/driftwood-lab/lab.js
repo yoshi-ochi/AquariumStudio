@@ -188,12 +188,13 @@ document.getElementById('dl-seed').addEventListener('click', () => {
 
 rebuildAll();
 frame();
+let snapR = null;
 /** 確認用：1形を別の描画器で描いて JPEG の dataURL を返す（画面が隠れていても撮れる） */
 function snap(form, methodId, { az: a = 0.6, el = 0.45, dist = 1.55, w = 900, h = 640, zoom = 1 } = {}) {
   const c = cells.find((q) => q.def.wood === form && q.m.id === methodId);
   if (!c?.obj) return null;
-  const cv = document.createElement('canvas');
-  const rr = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+  snapR ??= new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); // 1つを使い回す（作りすぎると WebGL が作れなくなる）
+  const rr = snapR, cv = rr.domElement;
   rr.setSize(w, h, false);
   rr.setClearColor(0x2a5a72);
   const { w: sw, h: sh, d: sd } = c.def.size, L = Math.max(sw, sh, sd);
@@ -205,7 +206,6 @@ function snap(form, methodId, { az: a = 0.6, el = 0.45, dist = 1.55, w = 900, h 
   rr.render(scene, cam);
   c.obj.visible = false;
   const url = cv.toDataURL('image/jpeg', 0.88);
-  rr.dispose();
   return url;
 }
 

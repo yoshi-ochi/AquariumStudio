@@ -33,10 +33,12 @@ function pfbm(x, y, fx, fy, seed, oct = 4) {
   return s;
 }
 
-let cache = null;
+const cache = new Map();
 
-export function barkTextures({ W = 256, H = 512, seed = 7 } = {}) {
-  if (cache) return cache;
+/** fiber・crack・pit・fine は強さ（1 が標準）。種類ごとに変えて、同じ設定なら使い回す */
+export function barkTextures({ W = 256, H = 512, seed = 7, fiber: kF = 1, crack: kC = 1, pit: kP = 1, fine: kN = 1, bump = 3.2 } = {}) {
+  const key = [W, H, seed, kF, kC, kP, kN, bump].join();
+  if (cache.has(key)) return cache.get(key);
   const height = new Float32Array(W * H), tone = new Float32Array(W * H);
   for (let j = 0; j < H; j++) {
     for (let i = 0; i < W; i++) {
@@ -52,8 +54,8 @@ export function barkTextures({ W = 256, H = 512, seed = 7 } = {}) {
       // 小さな虫食いの穴
       const pit = THREE.MathUtils.smoothstep(pfbm(x, y, 12, 8, seed + 29, 2), 0.42, 0.5);
       const k = j * W + i;
-      height[k] = 0.6 * fiber + 0.2 * fine - 0.9 * crack - 0.4 * pit;
-      tone[k] = 0.84 + 0.3 * fiber + 0.06 * fine - 0.5 * crack - 0.3 * pit;
+      height[k] = 0.6 * kF * fiber + 0.2 * kN * fine - 0.9 * kC * crack - 0.4 * kP * pit;
+      tone[k] = 0.84 + 0.3 * kF * fiber + 0.06 * kN * fine - 0.5 * kC * crack - 0.3 * kP * pit;
     }
   }
   const mk = (fill, srgb) => {
@@ -76,7 +78,7 @@ export function barkTextures({ W = 256, H = 512, seed = 7 } = {}) {
     d[o + 2] = Math.round(v * 0.93);
     d[o + 3] = 255;
   }, true);
-  const S = 3.2; // 凹凸の強さ
+  const S = bump; // 凹凸の強さ
   const at = (i, j) => height[mod(j, H) * W + mod(i, W)];
   const normalMap = mk((k, d, o) => {
     const i = k % W, j = (k - i) / W;
@@ -87,6 +89,7 @@ export function barkTextures({ W = 256, H = 512, seed = 7 } = {}) {
     d[o + 2] = Math.round((1 / l * 0.5 + 0.5) * 255);
     d[o + 3] = 255;
   }, false);
-  cache = { map, normalMap };
-  return cache;
+  const out = { map, normalMap };
+  cache.set(key, out);
+  return out;
 }
