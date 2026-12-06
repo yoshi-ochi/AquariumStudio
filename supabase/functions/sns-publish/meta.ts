@@ -92,7 +92,8 @@ export async function createContainers(post: Post, token: string, id: string): P
       return { children };
     }
   } else {
-    const common = { text: caption, topic_tag: o.topic_tag };
+    // reply_to_id：返信先の投稿の ID（権限 threads_manage_replies が要る）
+    const common = { text: caption, topic_tag: o.topic_tag, reply_to_id: o.reply_to_id };
     if (kind === 'text') return { container: await container(p, token, id, { media_type: 'TEXT', ...common, link_attachment: o.link_attachment }) };
     if (kind === 'image' || kind === 'video') {
       return { container: await container(p, token, id, { media_type: kind.toUpperCase(), ...url(media[0]), ...common }) };
@@ -109,7 +110,7 @@ export async function createContainers(post: Post, token: string, id: string): P
 export async function createParent(post: Post, token: string, id: string, children: string[]) {
   const params: Record<string, unknown> = { media_type: 'CAROUSEL', children: children.join(',') };
   if (post.platform === 'instagram') params.caption = post.caption;
-  else Object.assign(params, { text: post.caption, topic_tag: post.options.topic_tag });
+  else Object.assign(params, { text: post.caption, topic_tag: post.options.topic_tag, reply_to_id: post.options.reply_to_id });
   return await container(post.platform, token, id, params);
 }
 

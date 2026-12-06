@@ -185,10 +185,11 @@ const clearColor = new THREE.Color();
  * 毎フレーム（描く前）：見えている近くの水槽の水紋を描き直す（約24回/秒）。
  * 水槽ごとに、真上の範囲を 50m の水面からくり抜いてテクスチャに書き、水槽の uniform（clip）に渡す
  */
-export function updateCaustics(time, renderer, tanks = [], camera = null) {
+export function updateCaustics(time, renderer, tanks = [], camera = null, { everyFrame = false } = {}) {
   if (!renderer) return;
   sim ??= createSim();
-  if (sim.last >= 0 && time - sim.last < 1 / UPDATE_HZ) return;
+  // everyFrame：動画の撮影用。コマごとに必ず更新する（24Hz の間引きでカクつかないように）
+  if (!everyFrame && sim.last >= 0 && time - sim.last < 1 / UPDATE_HZ) return;
   sim.last = time;
   const alive = new Set();
   const prevTarget = renderer.getRenderTarget();
