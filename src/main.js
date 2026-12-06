@@ -43,6 +43,7 @@ import { ShareApi, sendUrl } from './share/shareTank.js';
 import { shareUrl } from './share/shareData.js';
 import { choose, askConfirm } from './ui/dialog.js';
 import { Online } from './online/online.js';
+import { countPageView } from './online/pageView.js';
 import { AutoSave } from './online/autoSave.js';
 import { AccountPanel } from './ui/accountPanel.js';
 import { runLoginGate } from './ui/loginGate.js';
@@ -122,6 +123,8 @@ import { returnTankToStock } from './breeding/variants.js';
 import { GachaView } from './ui/gachaView.js';
 import { StampView } from './ui/stampView.js';
 import { StampBook } from './stamps/stampBook.js';
+
+countPageView('game'); // Web版を開いた回数（日ごとの合計。supabase/page_views.sql）
 
 const $ = (id) => document.getElementById(id);
 const MIN_SPLASH_MS = 1800;

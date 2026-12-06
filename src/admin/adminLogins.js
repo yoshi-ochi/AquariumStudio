@@ -1,8 +1,9 @@
 import { esc, num } from './adminUi.js';
 import { loginChartHtml, PLATFORMS } from './loginChart.js';
+import { VisitsPanel } from './adminVisits.js';
 
 /**
- * ログインタブ：ゲームに入った回数（supabase/login_log.sql の login_events を admin_login_stats で集計）。
+ * アクセスタブ：上にページを開いた回数（adminVisits.js）、下にゲームに入った回数（supabase/login_log.sql の login_events を admin_login_stats で集計）。
  * 1回＝ログイン済みでゲームに入った起動1回（同じ人・同じ端末の種類で1分以内の重複は数えない）。
  * 一覧はメールアドレスを出さず、表示名とユーザー ID の先頭8文字だけ。読めるのは管理者だけ（RLS と RPC の is_admin）。
  */
@@ -16,6 +17,7 @@ export class LoginsTab {
     Object.assign(this, { sb, rerender });
     this.stats = null;
     this.error = '';
+    this.visits = new VisitsPanel(sb, rerender);
   }
 
   async _load() {
@@ -29,9 +31,13 @@ export class LoginsTab {
   }
 
   html() {
+    return this.visits.html() + this._loginsHtml();
+  }
+
+  _loginsHtml() {
     if (!this.stats) {
       if (!this.error) this._load();
-      return `<section class="ad-card"><p class="ad-note">${esc(this.error || '読み込み中…')}</p>${this.error ? '<button data-act="lg-reload">再読み込み</button>' : ''}</section>`;
+      return `<section class="ad-card"><h3>ログイン</h3><p class="ad-note">${esc(this.error || '読み込み中…')}</p>${this.error ? '<button data-act="lg-reload">再読み込み</button>' : ''}</section>`;
     }
     const s = this.stats;
     const total = (p) => s.totals.find((t) => t.platform === p) ?? { count: 0, users: 0, signin: 0 };
@@ -61,6 +67,7 @@ export class LoginsTab {
       if (!e.target.closest('[data-act="lg-reload"]')) return;
       this.stats = null;
       this.error = '';
+      this.visits.reset();
       this.rerender();
     };
   }

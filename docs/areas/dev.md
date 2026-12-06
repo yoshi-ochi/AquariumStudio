@@ -27,7 +27,7 @@
 - 管理者ツール「モデル待ち」タブ：リストに無い種を和名だけで仮登録できる（入力のたびに、既存の種・追加予定種・仮登録との重複を知らせる。#115 でマージ済み）。SQL の変更は無い。情報の補完は `docs/species-add.md`（`npm run species:add`）。
 - 管理者ツールの「魚種」「モデル待ち」タブは、分類のタブ（魚類・ウミウシ・クラゲ…）で絞り込める。分類の定義はモデル確認ビューアーと共有（`src/expedition/speciesCategories.js`、タブの部品は `src/admin/categoryTabs.js`）。和名だけの仮登録は体形が未定なので「すべて」にだけ出る。
 - 学名の形のチェック（`src/admin/intakeNames.js` の `validSci`）は、和名のある未記載種を番号つきの形（`Costasiella sp. 5` など）で通す。番号なしの sp. は総称として通さない。
-- 管理者ツールに「ログイン」タブ（`src/admin/adminLogins.js`・`loginChart.js`。決まりは `docs/spec.md` の「ログインの記録」）：Web版・iPhone それぞれの合計とユニークユーザー数、直近30日の日ごとの回数、最近50件。記録はゲームに入るたびに `log_login`（`src/ui/loginGate.js` → `Online.logLogin`）。**本番の SQL Editor で `supabase/login_log.sql` の実行が要る（ユーザー）**。実行前はタブに「読み込めませんでした」と出て、ゲーム側は記録せずに進む。表示は見本のデータで確かめただけで、本番のデータでは未確認。
+- 管理者ツールに「アクセス」タブ（決まりは `docs/spec.md` の「アクセスの記録」）。上半分はWeb版のページを開いた回数（`src/admin/adminVisits.js`、送るのは `src/online/pageView.js`、SQL は `supabase/page_views.sql`）。下半分はゲームに入った回数（`adminLogins.js`・`loginChart.js`、SQL は `supabase/login_log.sql`。#206 で本番に入り、SQL も本番に適用済み）。**`page_views.sql` は本番の SQL Editor で実行が要る（ユーザー）**。実行前は上半分に「読み込めませんでした」と出て、ページ側は失敗を無視する。どちらも表示は見本のデータで確かめただけで、本番のデータでは未確認。
 - 管理者ツールに「SNS予約」タブ（`src/admin/adminSns.js`）。中身は SNS 領域（`docs/areas/sns.md`）。
 - ショップの購入：アプリ版は購入・復元の間、全画面の待ち画面（`src/ui/purchaseWait.js`）を出す。Web版は購入ボタンを押せるようにし、押すと同じ画面で「Web版では購入できません」とアプリ版へ案内する（リンクは `src/online/appLinks.js`、公開まで空）。どちらも iOS 領域の変更（詳しくは `docs/areas/ios.md`）。
 - 画質の設定（メニュー → 画質。［標準］［省エネ］を並べて選ぶ、端末ごとに覚える）と、描画（WebGL）が切られたときの復帰がある（`src/core/quality.js`・`src/core/contextGuard.js`・`src/ui/renderSettings.js`）。iPhone 実機は未確認。
@@ -35,7 +35,7 @@
 - 苔の殻の重ね描き（シェルテクスチャ）は試作だけ（`tools/moss-lab/`、起動名 `moss-lab`、#147）。本体（`src/`）には入っていない。岩と同じ形を最大32枚重ね、断面は実行時に手続きで作る。画面上の厚み（ピクセル）で 0・4・8・16・32 層を切り替え、遠景は岩肌に塗った苔の色だけ。殻の材質は `userData.extend` に載せてあり、`tankClip.js` を変えずに壁でのクリップが付く（試作の「水槽の壁で切る」で確認済み）。
 
 ## 次にやること
-- ログインの記録：本番で `supabase/login_log.sql` を実行し、Web とアプリで1回ずつ入って「ログイン」タブに出るか確かめる。iPhone 版の記録は、App Store Connect の「Appのプライバシー」に「製品の操作（本人にひも付く・分析・追跡なし）」を足してから、そのビルドを出す（iOS 領域）。
+- アクセスの記録：本番で `supabase/page_views.sql` を実行し、公開版を開いて「アクセス」タブに本体・来た元が出るか、Web とアプリで1回ずつ入ってログインの集計に出るか確かめる。SNS のプロフィールや投稿のリンクに `?utm_source=instagram` などを付けると来た元が分かる（SNS 領域）。iPhone 版の記録は、App Store Connect の「Appのプライバシー」に「製品の操作（本人にひも付く・分析・追跡なし）」を足してから、そのビルドを出す（iOS 領域）。
 - 水族館スタンプ：iOS で位置情報の利用目的（Info.plist の `NSLocationWhenInUseUsageDescription`）と App Store のプライバシー申告（おおよその位置／正確な位置、追跡なし）を足す（iOS 領域）。位置の偽装対策（Edge Function で位置と回数を記録・確認）は今後。スタンプ限定の新種7種と、代表種のうちモデル待ちの種（シャチ・トド・キングペンギンなど）のモデルはモデル作成の領域。
 - 「おかえりなさい、館長」を本番でログインして確かめる（5分以上閉じてから開く → 受け取り → 再読み込みで二重に出ないこと）。スマホで 2F・別館 3F の表示も確かめる。
 - Google・Apple ログイン：Web で Google の連携を使い捨てのアカウントで試す。アプリ（Apple のシート・Google の Safari からの戻り・連携・削除）は次の TestFlight で。Apple の Secret Key（JWT）の期限は 2027-06-01 ごろ（`npm run apple:secret` で作り直す）。
