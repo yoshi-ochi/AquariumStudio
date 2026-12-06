@@ -51,7 +51,7 @@ App Store Connect の「iOSアプリ 1.0」と App内課金の欄に、そのま
 ```
 
 **サポートURL**：`https://github.com/yoshi-ochi/AquariumStudio/issues`（プライバシーポリシーの「お問い合わせ」と同じ）
-**マーケティングURL**（任意）：`https://yoshi-ochi.github.io/AquariumStudio/`
+**マーケティングURL**（任意）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=appstore`（管理者ツールの「アクセス」で App Store から来た数が分かる）
 **著作権**：`2026 ＜ご自身の名前または屋号＞`（年と権利者。© は付けない）
 
 ## アプリ情報（一般）

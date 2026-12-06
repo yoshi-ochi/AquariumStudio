@@ -55,6 +55,10 @@ export function checkPost(p, root) {
   else if (at <= new Date()) errors.push(`at が過去です：${p.at}`);
 
   const caption = p.caption ?? '';
+  // ゲームの URL には来た元の印（utm_source）を付ける（管理者ツールの「アクセス」で数える。貼る URL は docs/sns/profiles.md）
+  for (const u of [...(caption.match(/https?:\/\/\S+/g) ?? []), p.options?.link_attachment].filter(Boolean)) {
+    if (/yoshi-ochi\.github\.io\/AquariumStudio/i.test(u) && !/[?&]utm_source=[a-z]/i.test(u)) errors.push(`ゲームの URL に utm_source がありません（docs/sns/profiles.md の URL を使う）：${u}`);
+  }
   if (p.platform === 'instagram') {
     if ([...caption].length > 2200) errors.push(`キャプションが2200文字を超えています（${[...caption].length}）`);
     const tags = caption.match(/#[^\s#]+/g) ?? [];
