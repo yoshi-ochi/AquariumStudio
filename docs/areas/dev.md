@@ -49,7 +49,8 @@
 - 1つの作業は Issue → ブランチ → PR。ブランチは `feat/…`・`fix/…`・`chore/…`、コミットは Conventional Commits。
 - 既存の仕組みを作り変えない。1ファイル300行を目安に分ける。
 - 画面に出る変更はプレビュー（`dev`）で確かめ、確かめられなかったことは PR に書く。
-- Supabase の SQL は `supabase/` に置き、本番への適用はユーザーが SQL Editor で行う（適用が要ることを PR に書く）。
+- Supabase の SQL は `supabase/` に置き、本番への適用はユーザーが SQL Editor で行う（適用が要ることを PR に書く）。マージは適用を確かめてから：`.env.local` の公開キー（anon）で REST を呼び、管理者用の表・関数が 42501（権限なし＝ある）を返すか見る。PGRST202・PGRST205 は無い。書き込む関数は、何も書かない引数で呼ぶ（数を増やさない）。
+- 利用者の記録（ログイン・アクセスなど）は、表は RLS で読み取りを `is_admin()` だけにし、直接の書き込みは許さず `security definer` の RPC だけで入れる。集計は RPC でサーバー側で行い、生の行を管理者ツールに全部は送らない。
 - Worker を変えたら `npm run share:deploy`、閲覧ページは main へのマージで反映。
 
 ## 関連ファイル
