@@ -1,12 +1,12 @@
 # アプリ化（iOS）
 
-最終更新：2026-12-05
+最終更新：2026-12-06
 
 ## いまの状態
 - コード側は入っている：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）、RevenueCat の購入（`src/online/purchases.js`）、付与のサーバー処理（`supabase/iap.sql`、`supabase/functions/revenuecat`）。
 - Windows だけでビルドできるよう、Codemagic の設定（`codemagic.yaml`、ワークフロー「iOS TestFlight」）がある。
 - アイコンは専用の絵（1024px）が入っている。起動画面は、アプリの最初の画面（`#splash`）と同じ紺のグラデーション（`tools/ios-splash.mjs` で生成、画面いっぱいに引き伸ばす）。WebView の地の色も同じ紺（`capacitor.config.json` の `backgroundColor`）。実機ではまだ確かめていない。
-- プライバシーマニフェスト（`ios/App/App/PrivacyInfo.xcprivacy`）がある。申告は、追跡なし／集めるデータ＝メールアドレス・ユーザーID（表示名・フレンドコード）・ゲームの進行・購入履歴・正確な位置／おおよその位置（水族館スタンプ）（どれも本人にひも付く・用途はアプリの機能）／UserDefaults（CA92.1）。Codemagic のビルドではまだ確かめていない。
+- プライバシーマニフェスト（`ios/App/App/PrivacyInfo.xcprivacy`）がある。申告は、追跡なし／集めるデータ＝メールアドレス・ユーザーID（表示名・フレンドコード）・ゲームの進行・購入履歴・正確な位置／おおよその位置（水族館スタンプ）（どれも本人にひも付く・用途はアプリの機能）・製品の操作（ログインの記録。本人にひも付く・用途は分析。管理者ツールの「ログイン」で集計）／UserDefaults（CA92.1）。Codemagic のビルドではまだ確かめていない。
 - 描画（WebGL）が切られたときは読み込み直して復帰する（`src/core/contextGuard.js`）。読み込み直してすぐまた切られたら、2回目で画質を「省エネ」に下げ、3回目は知らせを出して止まる。画質は メニュー → 画質 で 標準／省エネ を選べる（`src/core/quality.js`。省エネ＝ピクセル比 1・影 1.5 秒ごと・30 コマ/秒）。ブラウザでは確かめた。実機は未確認。
 - 外部サービス（2026-12-02 時点）：Apple Developer Program・有料アプリ契約は有効。App Store Connect のアプリ登録・RevenueCat・Codemagic の連携は済みで、TestFlight へのビルドは通っている。
 - 課金：TestFlight（Sandbox）で、ダイヤの購入・調査隊の解放・「購入を復元」が通ることを実機で確かめた（2026-12-02）。以前「RevenueCat を準備しています…」で止まっていた原因は、Capacitor のプラグインを async 関数の戻り値にしていたこと（下の決まりごと）。
