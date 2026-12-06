@@ -26,6 +26,7 @@ const JA = [
   [/failed to fetch|network/i, '通信できませんでした。接続を確認してください'],
   [/already linked|identity.*exists/i, 'このアカウントは、すでに別のプレイヤーで使われています'],
   [/manual linking/i, 'いまは連携できません（サーバーの設定が無効です）'],
+  [/anonymous sign-ins are disabled/i, 'いまはログインせずに始められません（サーバーの設定が無効です）'],
 ];
 const ja = (m) => JA.find(([re]) => re.test(m))?.[1] ?? m;
 // メールのリンク（登録の確認・パスワードの再設定）の戻り先。iPhone アプリの中のページ（capacitor://）には戻れないので公開版へ
@@ -134,6 +135,21 @@ export class Online {
     this.user = data.session?.user ?? null; // メール確認が有効なら session は null
     if (this.user) await this._loadProfile();
     return !!this.user;
+  }
+
+  /**
+   * ログインせずに始める（審査ガイドライン 5.1.1(v)）。名前もメールも要らない匿名のアカウントを作る。
+   * セーブ・購入はこのアカウントに付き、あとからメール・Apple・Google を登録すると正式なアカウントになる（同じ ID のまま）
+   */
+  async guest() {
+    const data = this._check(await this.sb.auth.signInAnonymously());
+    this.user = data.user;
+    await this._loadProfile();
+  }
+
+  /** ゲスト（ログイン方法をまだ登録していない匿名のアカウント） */
+  get isGuest() {
+    return !!this.user?.is_anonymous;
   }
 
   async signIn(email, password) {

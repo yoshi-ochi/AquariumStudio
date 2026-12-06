@@ -262,6 +262,7 @@ body.visiting #btn-edit, body.visiting #menu-sheet .menu-row:not(.stats) { displ
 .lg-or { margin: 0; color: #8fa9c0; font-size: 12px; }
 #lg-msg { margin: 0; min-height: 1em; color: #ffd27a; font-size: 12px; }
 .fp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fp-guest { margin: 8px 0 0; padding: 8px 10px; border: 1px solid #f0c64a; border-radius: 10px; background: #fff7dc; color: #4a3a10; font-size: 12px; line-height: 1.5; }
 .lg-policy { color: #a9d8f5; font-size: 12px; }
 
 /* ---------- 上部ステータスバー ---------- */

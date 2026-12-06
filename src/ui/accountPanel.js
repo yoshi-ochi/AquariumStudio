@@ -40,18 +40,26 @@ export class AccountPanel {
     }
     if (this.view === 'account') {
       if (!o.providerList) await o.providers();
+      if (o.isGuest) await o.refreshUser().catch((err) => console.warn(err.message)); // 確認メールのリンクを開いたあとの登録を反映
       this.el.innerHTML = `${this._head()}${accountHtml(o)}${policy()}`;
       return;
     }
     const p = o.profile;
+    // ゲスト：消えるとき戻せないことと、登録の入口を先に見せる
+    const guest = o.isGuest
+      ? `<p class="fp-guest"><b>ゲストで遊んでいます</b><br>アプリを消したり端末を替えたりすると、この水族館（買ったダイヤを含む）には戻れません。「登録・名前・削除」でメールアドレスか Apple・Google を登録すると、ほかの端末でも続けられます。</p>`
+      : '';
+    const out = o.isGuest
+      ? '<p class="muted">ログイン画面に戻ると、ゲストの水族館は削除されます。</p><div class="fp-row end"><button data-act="guest-out">ログイン画面に戻る</button></div>'
+      : '<div class="fp-row end"><button data-act="signout">ログアウト</button></div>';
     this.el.innerHTML = `${this._head()}
       <h4>プレイヤー</h4>
-      <div class="fp-me"><b class="fp-name">${esc(p.name)}</b><button data-act="account">名前・ログイン方法・削除</button></div>
+      <div class="fp-me"><b class="fp-name">${esc(p.name)}</b><button data-act="account">${o.isGuest ? '登録・名前・削除' : '名前・ログイン方法・削除'}</button></div>${guest}
       <h4>データ（クラウド）</h4>
       <p class="muted">水族館は自動で保存されます。別の端末の内容に合わせるときは「読み込む」。</p>
       <div class="fp-row"><button data-act="save" class="primary">☁ 今すぐ保存</button><button data-act="load">☁ 読み込む</button></div>
       <p class="muted">フレンドの申請と一覧は、同盟の画面（メンバーの行をタップ）にあります。</p>
-      <div class="fp-row end"><button data-act="signout">ログアウト</button></div>${policy()}`;
+      ${out}${policy()}`;
   }
 
   _head() {
@@ -73,6 +81,11 @@ export class AccountPanel {
       } else if (act === 'signout') {
         await this.beforeSignOut();
         await o.signOut();
+        return this.onSignOut();
+      } else if (act === 'guest-out') {
+        // ゲストは二度とログインできないので、残さずに消す（購入したダイヤも消える）
+        if (!confirm('ゲストの水族館は削除され、元に戻せません（買ったダイヤも消えます）。ログイン画面に戻りますか？')) return;
+        await o.deleteAccount();
         return this.onSignOut();
       } else if (act === 'delete-account') {
         if (val('delete-confirm') !== '削除') return this.toast('確認欄に「削除」と入力してください', { error: true });
