@@ -71,7 +71,7 @@ App Store Connect の「iOSアプリ 1.0」と App内課金の欄に、そのま
 | aquastu.dia6200 | 6,200ダイヤ | ゲーム内で使えるダイヤ6,200個 | iap/02 |
 | aquastu.dia10500 | 10,500ダイヤ | ゲーム内で使えるダイヤ10,500個 | iap/02 |
 | aquastu.dia22000 | 22,000ダイヤ | ゲーム内で使えるダイヤ22,000個 | iap/02 |
-| aquastu.pass30 | 館長パス（30日） | 30日間、放置収入の上限24時間・調査隊+1など | iap/01 |
+| aquastu.pass.30days（非更新サブスクリプション） | 館長パス（30日） | 30日間、放置収入の上限24時間・調査隊+1など | iap/01 |
 | aquastu.unlock.team1 | 調査隊の永久解放（1隊目） | 同時に出せる調査隊が1隊増えます | iap/01 |
 | aquastu.unlock.team2 | 調査隊の永久解放（2隊目） | 同時に出せる調査隊がさらに1隊増えます | iap/01 |
 | aquastu.unlock.bigwood | 大型流木セット | 大型流木5形をまとめて解放します | iap/01 |
@@ -82,5 +82,5 @@ App Store Connect の「iOSアプリ 1.0」と App内課金の欄に、そのま
 Open the shop from the diamond counter at the top of the screen. Diamond packs are in the "ダイヤ" tab, other items in the "アイテム" tab. Items are granted by our server a few seconds after purchase.
 ```
 
-- 使わない商品（消耗型で作ってしまった `aquastu.team1`・`aquastu.team2`・`aquastu.bigwood`）は版に追加しない。
+- 使わない商品（消耗型で作ってしまった `aquastu.pass30`・`aquastu.team1`・`aquastu.team2`・`aquastu.bigwood`）は版に追加しない。
 - 初めての商品は、版の「App内課金またはサブスクリプション」で選んで、版と一緒に審査に出す。

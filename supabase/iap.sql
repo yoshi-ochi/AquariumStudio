@@ -61,8 +61,9 @@ begin
   if v_dia is not null then
     perform public.iap_add_paid(p_user, v_sign * v_dia, 'iap:' || p_product);
     v_result := 'dia ' || (v_sign * v_dia);
-  elsif p_product = 'aquastu.pass30' then
+  elsif p_product in ('aquastu.pass.30days', 'aquastu.pass30') then
     -- 館長パス：30日（買い足すと期限から延長）・5,000ダイヤ・採取倍カード10枚
+    -- aquastu.pass.30days は非更新サブスクリプション。旧ID aquastu.pass30（消耗型）は TestFlight で買った分の返金のためだけに残す
     if v_sign > 0 then
       insert into public.entitlements (user_id, product, count, expires_at) values (p_user, 'pass30', 1, now() + interval '30 days')
         on conflict (user_id, product) do update set count = public.entitlements.count + 1,

@@ -142,7 +142,8 @@
 - トースト（`src/ui/toast.js`）は、エラーと操作の結果（「コインが足りません」「設置しました」など）にだけ使う。
 
 ### ログイン
-- メールとパスワード、Google、Apple（Supabase で有効なものだけボタンを出す）。Web もアプリも同じ。アプリの Apple は標準のシート、Google はアプリ内 Safari から `com.aquariumstudio.akusuta://login` で戻る。
+- メールとパスワード、Google、Apple（Supabase で有効なものだけボタンを出す）。Web もアプリも同じ。
+- アプリ版だけ「ログインせずに始める」（ゲスト）がある（審査ガイドライン 5.1.1(v)）。Supabase の匿名アカウントを作り、セーブ・課金・フレンドはそのまま使える。ユーザー設定 → 登録・名前・削除 でメールアドレス（確認のあとパスワード）か Apple・Google を登録すると、同じ ID のまま正式なアカウントになる。ゲストの「ログイン画面に戻る」はアカウントを削除する（二度と入れないため）。アプリの Apple は標準のシート、Google はアプリ内 Safari から `com.aquariumstudio.akusuta://login` で戻る。
 - 同じ確認済みメールなら同じアカウントにつながる。違うとき（Apple のメール非公開など）は アカウント設定 → ログイン方法 で連携する。
 - アカウント削除の前に Apple の連携を取り消す（Edge Function `apple-auth`）。詳細は `docs/social-login.md`。
 

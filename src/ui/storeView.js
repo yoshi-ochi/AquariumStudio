@@ -72,7 +72,7 @@ export class StoreView {
     const buy = (id, yen, ok = true) => `<button data-act="st-buy" data-id="${id}" class="primary" ${ok && !this.busy ? '' : 'disabled'}>${this.purchases.priceLabel(id, yen)}${dev ? '（テスト）' : ''}</button>`;
     const pass = `<div class="gs-row"><div class="gs-info"><b>館長パス（${PASS.days}日）</b>
       <small>放置収入の上限${PASS.offlineHours}時間 ・ 調査隊+${PASS.teams}（期間中） ・ 採取倍${PASS.catchCards}枚 ・ ${PASS.dia.toLocaleString('ja-JP')}ダイヤ</small>
-      <small>${w.hasPass() ? `有効：${date(w.passUntil)}まで（買い足すと${PASS.days}日延長）` : '未購入'}</small></div>${buy(PASS.id, PASS.yen)}</div>`;
+      <small>${w.hasPass() ? `有効：${date(w.passUntil)}まで（買い足すと${PASS.days}日延長）` : '未購入'} ・ 自動更新はありません</small></div>${buy(PASS.id, PASS.yen)}</div>`;
     const teams = `<div class="gs-row"><div class="gs-info"><b>調査隊の永久解放</b><small>同時に出せる調査隊が1隊ずつ増えます（${TEAM_UNLOCK.max}隊まで） ・ 解放済み ${w.teams}/${TEAM_UNLOCK.max}</small></div>${buy(TEAM_UNLOCK.id, TEAM_UNLOCK.yen, w.teams < TEAM_UNLOCK.max)}</div>`;
     const woodOwned = INTERIOR_DEFS.filter((d) => d.unlock === 'dia');
     const woodLeft = woodOwned.filter((d) => !this.purchases.decor?.ownsDef(d)).length;
@@ -88,7 +88,7 @@ export class StoreView {
     const note = dev
       ? '<p class="gs-empty">開発中のテスト購入です（この端末にだけ記録され、お金はかかりません）。</p>'
       : mode === 'store'
-        ? '<p class="gs-empty">購入した有償ダイヤ・パス・解放はアカウントに記録されます。</p>'
+        ? `<p class="gs-empty">購入した有償ダイヤ・パス・解放はアカウントに記録されます。${this.purchases.online?.isGuest ? 'ゲストのままだと、アプリを消したときに戻せません。ユーザー設定でメールアドレスか Apple・Google を登録しておくと安心です。' : ''}</p>`
         : '<p class="gs-empty">購入は App Store のアプリ版で行えます。買った分はこの画面にも反映されます。</p>';
     const restore = mode === 'store' ? '<button data-act="st-restore" class="tv-wide">購入を復元</button>' : '';
     const buyDia = `<h4 class="gs-sub" id="st-packs">ダイヤを買う</h4>${note}${packs}${restore}`;

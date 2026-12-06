@@ -15,6 +15,8 @@
 - 配信コンテンツ（`docs/remote-content.md`）：アプリは起動時に `https://yoshi-ochi.github.io/AquariumStudio/content/` を見て、入っていない生き物（トレースした体の種）を取り寄せる。この仕組みが入ったビルドを1回審査に出せば、以後の新種はマージだけで届く。実機では未確認。
 - 水族館スタンプの位置情報：Info.plist に利用目的（`NSLocationWhenInUseUsageDescription`）を入れた。取得は WebView の `navigator.geolocation`（`src/stamps/stampBook.js`。プラグインなし）。実機では未確認。
 - Google・Apple でのログイン（#163 で main に入った、`docs/social-login.md`）をアプリにも入れた：`@capacitor-community/apple-sign-in`・`@capacitor/browser`、`App.entitlements`（Sign in with Apple）、Info.plist の URL スキーム `com.aquariumstudio.akusuta`。実機では未確認。
+- ログインせずに始める（ゲスト）：アプリ版のログイン画面の一番下（`src/ui/loginGate.js`、`online.guest()` で Supabase の匿名アカウント）。ゲストのユーザー設定には「ゲストで遊んでいます」の注意と、メールアドレス・Apple・Google の登録（`accountView.js`）、「ログイン画面に戻る」（＝ゲストのアカウントを削除）が出る。ショップにも、ゲストのままだと消したら戻せない注意を出す。見た目はプレビューで確かめた。匿名ログインそのもの（Supabase の設定が要る）と実機は未確認。
+- 館長パスは非更新サブスクリプション `aquastu.pass.30days` に移した（`STORE_IDS`・`supabase/iap.sql`。旧 `aquastu.pass30` は返金のためだけに受け付ける）。ショップに「自動更新はありません」と出す。
 - TestFlight のアプリは常に Sandbox で動く。自分の Apple アカウントのまま買えば請求されない（Sandbox アカウントへのサインインは不要。デベロッパモードが要るので Mac なしでは使いにくい）。
 
 ## 次にやること（`docs/iphone-release.md` の「まだのこと」）
@@ -23,14 +25,15 @@
 - 次の Codemagic のビルドの前に、App ID の Sign In with Apple を ON にする（`docs/social-login.md`）。署名のエラーが出たら古いプロファイルを消してビルドし直す。
 - 次の Codemagic のビルドで確かめる：Apple のシートでのログイン・Google の Safari からアプリへ戻ること・連携・アカウント削除（Apple の取り消し）／購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか／水族館スタンプで位置の許可の確認が出て現在地が取れるか／ログイン画面とユーザー設定の「プライバシーポリシー」が Safari で開くか（以前は `capacitor://` の相対リンクで開けなかった、#198）（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）
 - App Store に公開したら、アプリのページの URL を `src/online/appLinks.js` の `APP_STORE_URL` に入れる
-- プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする。位置情報＝正確・おおよその両方、追跡なし）。ポリシーの URL は `https://yoshi-ochi.github.io/AquariumStudio/privacy.html`（main へのマージ後に入れる）
+- プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする。位置情報＝正確・おおよその両方、製品の操作＝アナリティクス、追跡なし。項目は `docs/iphone-release.md` の「まだのこと」）。ポリシーの URL は `https://yoshi-ochi.github.io/AquariumStudio/privacy.html`（main へのマージ後に入れる）
 - 審査に出す（ユーザーの作業。`docs/iphone-release.md` の手順5）：TestFlight で機能を確かめた（2026-12-04）。版のビルドは、配信コンテンツ（#192）・大型流木の所持品（#193）・プライバシーポリシーのリンクとアカウント削除のボタン名（#199）が入った新しいビルドに差し替えて出す。審査メモのアカウント削除の手順は「ユーザー設定」→「名前・ログイン方法・削除」→「アカウントを削除」に合わせた。デモアカウント・審査メモ（ウミウシ館・水族館スタンプの位置情報も書いた）・App内課金を版に付けて提出する。iPad にも対応している（`TARGETED_DEVICE_FAMILY = 1,2`）ので iPad のスクリーンショットも要る。貼る文と画像（iPhone 中型 1206×2622・iPad 13インチ・課金の審査用）は `docs/appstore-listing.md` と `store/appstore/`（撮り直しは `node tools/appstore/shots.mjs`）。著作権の権利者名だけユーザーが入れる
-- 審査で指摘されるかもしれない点を決める（`docs/iphone-release.md` の手順5）：ログインの必須（5.1.1(v)）、館長パスが消耗型
+- 審査の前にユーザーがやること（この PR のマージの前後）：本番の SQL Editor で `supabase/iap.sql` を実行し直す（マージの前）／Supabase の **Allow anonymous sign-ins** をオン／App Store Connect に非更新サブスクリプション `aquastu.pass.30days`（¥720、表示名・説明・審査用画像は `docs/appstore-listing.md`）を作り、RevenueCat の Products にも足す。旧 `aquastu.pass30` は版に付けない
+- 次のビルドで確かめる：ログインせずに始める → 遊ぶ → ダイヤを買う → ユーザー設定で Apple を登録 → ログアウトして Apple でログインし直して同じ水族館に入れるか／館長パス（新しい ID）の購入と期限の表示
 
 ## 決まりごと
 - 有償ダイヤは端末で増やさない。付与は必ずサーバー（RevenueCat Webhook → Edge Function → `iap_apply`）。
 - 商品 ID は `src/management/walletData.js` の `STORE_IDS` と App Store Connect で同じにする。App Store の商品 ID は種類を変えられず、消しても作り直せない。
-- アプリ版のログインはメールとパスワード・Google・Apple。Google を出すので Apple も必ず出す（審査ガイドライン 4.8）。アカウント削除では Apple の連携も取り消す（5.1.1(v)）。
+- アプリ版はログインなしでも始められる（ゲスト＝匿名アカウント。5.1.1(v)）。ログインはメールとパスワード・Google・Apple。Google を出すので Apple も必ず出す（審査ガイドライン 4.8）。アカウント削除では Apple の連携も取り消す（5.1.1(v)）。
 - 共有の閲覧ページ（`share.html`）はアプリに入れない（`vite.config.js` の `--mode app`）。
 - Capacitor のプラグイン（`registerPlugin` の戻り値）を、async 関数の戻り値や `resolve()` の値にしない。`then` を持つように見えるので、Promise がそれを呼んで止まる。`{ RC }` のように包むか、プロパティに置く。
 - Mac が無いので、ビルドの失敗は Codemagic のログを見て直す。鍵や証明書の値はチャットに書かない。

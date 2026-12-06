@@ -5,6 +5,9 @@ import { privacyUrl } from '../online/appLinks.js';
  * スプラッシュ上のログイン。ログインとセーブの読込が終わるまで resolve しない。
  * ログイン状態は端末に保持されるので、ログアウトするまで再入力は不要。
  */
+// ログインせずに始められるのはアプリ版だけ（Web 版はこれまでどおりログインしてから）
+const GUEST = import.meta.env.MODE === 'app';
+
 function formHtml(providers) {
   const social = providers.map((p) => providerButton(p, `data-act="oauth" data-provider="${p}"`, 'でログイン')).join('');
   return `<form id="login-form" onsubmit="return false">
@@ -13,6 +16,7 @@ function formHtml(providers) {
     <input id="lg-pass" type="password" placeholder="パスワード（6文字以上）" autocomplete="current-password" aria-label="パスワード">
     <div class="lg-row"><button type="button" data-act="signin" class="lg-main">ログイン</button><button type="button" data-act="signup">新規登録</button></div>
     <button type="button" data-act="reset" class="lg-link">パスワードを忘れた場合</button>
+    ${GUEST ? '<p class="lg-or">または</p><button type="button" data-act="guest">ログインせずに始める</button>' : ''}
     <p id="lg-msg" role="alert"></p>
     <a class="lg-policy" href="${privacyUrl()}" target="_blank" rel="noopener">プライバシーポリシー</a>
   </form>`;
@@ -88,7 +92,8 @@ async function askLogin(online, host, initialError) {
         msg.textContent = '再設定用のメールを送りました';
         return;
       }
-      if (act === 'oauth') {
+      if (act === 'guest') await online.guest();
+      else if (act === 'oauth') {
         if (!(await online.oauth(btn.dataset.provider))) return; // Web は画面遷移する
       } else if (act === 'signin') await online.signIn(val('email'), host.querySelector('#lg-pass').value);
       else if (!(await online.signUp(val('email'), host.querySelector('#lg-pass').value))) {
