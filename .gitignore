@@ -20,3 +20,6 @@ docs/sns/**/*.wav
 docs/sns/**/*.mov
 # App Store 用の撮影の素の画像（合成前）は入れない
 store/appstore/raw/
+
+# Supabase CLI の作業フォルダ
+supabase/.temp/
