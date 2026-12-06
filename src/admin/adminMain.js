@@ -42,7 +42,7 @@ const tabs = {
   growth: ['レア度・成長', new GrowthTab(state, changed)],
   modeling: ['モデル待ち', new ModelingTab(sb, () => render())],
   sns: ['SNS予約', new SnsTab(sb, () => render())],
-  logins: ['ログイン', new LoginsTab(sb, () => render())],
+  logins: ['アクセス', new LoginsTab(sb, () => render())],
   audit: ['点検', { html: () => auditHtml(), bind() {} }],
 };
 
