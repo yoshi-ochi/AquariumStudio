@@ -36,6 +36,7 @@ export class Online {
   constructor() {
     this.enabled = !!(URL_ && KEY);
     this.recovery = location.hash.includes('type=recovery'); // 再設定メールから来た（現在のパスワード不要）
+    this.fromRedirect = /access_token=|[?&]code=/.test(location.hash + location.search); // 外部ログイン・確認メールから戻った（ログインの記録用）
     this.sb = this.enabled ? createClient(URL_, KEY) : null;
     this.url = URL_;
     this.key = KEY;
@@ -170,6 +171,15 @@ export class Online {
   async rename(name) {
     this._check(await this.sb.from('profiles').update({ name }).eq('id', this.user.id));
     this.profile.name = name;
+  }
+
+  // ---- ログインの記録（supabase/login_log.sql） -----------------------------------
+
+  /** ゲームに入ったことを1行記録する（kind：signin＝ログインした、resume＝保存済みのログインで起動）。失敗してもゲームは止めない */
+  async logLogin(kind) {
+    if (!this.user) return;
+    const { error } = await this.sb.rpc('log_login', { p_platform: Capacitor.getPlatform(), p_kind: kind });
+    if (error && !(error.code === 'PGRST202' || /could not find the function/i.test(error.message))) console.warn(error.message);
   }
 
   // ---- ランキング（supabase/ranking.sql） ---------------------------------------

@@ -33,15 +33,18 @@ export async function runLoginGate({ online, host, setLabel, onReady }) {
     console.error(err);
   }
 
+  let kind = user && !online.fromRedirect ? 'resume' : 'signin'; // 管理者ツールの「ログイン」の集計用
   for (;;) {
     if (!user) {
       setLabel('ログインしてください');
       await askLogin(online, host, authError);
       user = online.user;
+      kind = 'signin';
     }
     setLabel('アカウントのデータを読み込み中…');
     try {
       await onReady();
+      online.logLogin(kind).catch((err) => console.warn(err.message));
       return;
     } catch (err) {
       // 読込に失敗したまま始めると、保存で既存データを上書きしてしまうので先へ進ませない
