@@ -10,13 +10,13 @@
 - 承認制の予約投稿を作った（#132・#133。定期実行の呼び出しに公開キーを付ける修正あり。仕組みと最初の設定は `docs/sns/auto-post.md`）。Claude が `npm run sns:add` で下書きを入れ、ユーザーが管理者ツールの「SNS予約」で承認したものだけが Supabase（pg_cron + Edge Function `sns-publish`）から投稿される。本番の Supabase に SQL・Vault・Function・Secrets を入れ、Instagram（統合ログイン）と Threads の両方につながった（2026-11-29、@aqu.sta_aquarium）。Threads は承認制の自動投稿が本番で通った（2026-12-04、最初のリールと同日の文）。Instagram のリールは撮り直し（凹型レイアウト・赤いアカヤギ・上部照明・水紋・ずんだもんの声＋曲）を下書きに入れ、承認待ち。Threads の画像つき投稿は投稿済み（2026-12-05、URL なし）。Web版の URL は返信で足す：予約に `reply_to` を足した（`docs/sns/posts/reel-01-reply.json`）。Function は置き直し済み。Instagram のリールと Threads の URL の投稿も出た（2026-12-05）。
 
 - 生き物の話のシリーズ（入りは光が集まって生まれる場面）：Day 1 カクレクマノミ（`docs/sns/reel-02.md`）は投稿済み（2026-12-06、Instagram・Threads）。Day 2 ナンヨウハギ・ツノダシ、Day 3 オニイトマキエイ・サンマ・マンボウを撮った（台本と裏取りは `docs/sns/reel-03.md`、道具は `tools/reel/reelStage.js`・`reelActor.js`・`reel03.js`・`reel04.js`）。
-- あそびかたの動画2本（① 調査と受け取り、② 水槽レイアウト）を、実際のゲーム画面の録画から作った（`tools/reel/playRecord.mjs`・`playEdit.py`。手順は `docs/sns/reel-03.md`）。
-- Day 2・Day 3・あそびかた①②は、表紙・Threads 用の画像・投稿文を付けて予約に入れた（`docs/sns/posts/`、12/7〜12/10 の各 19:00、承認待ち）。
+- プレー画面の動画2本（① 出港〜漁〜飼育員が魚を運び入れて水槽へ、② 水槽内レイアウトで石と海藻を少しずつ置く）を、実際のゲーム画面の録画から作った（`tools/reel/playRecord.mjs`・`playStage.js`・`playEdit.py`。手順は `docs/sns/reel-03.md`）。チュートリアル風の説明・手順の題・タップの印は付けない。運び入れる場面はゲームにない演出で、投稿文にそう書く。
+- Day 2・Day 3・プレー画面①②は、表紙・Threads 用の画像・投稿文を付けて予約に入れた（`docs/sns/posts/`、12/7〜12/10 の各 19:00、承認待ち）。
 
 ## 次にやること
 - 承認待ちの4本（Instagram・Threads）を、動画を音つきで見てから承認する（Claude は音を聞いて確かめていない）。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
-- 生き物の話は Day 4 から続ける。あそびかたは続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）を作れる。
+- 生き物の話は Day 4 から続ける。プレー画面は続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）を作れる。
 
 ## 決まりごと
 - コンセプト：ゲームの公式であり、かつ「水産系の大学院生が作っている」ことを出す（詳しくは `docs/sns/profiles.md` の「コンセプト」）。「ひとりで作っている」「個人開発」とは書かない。大学名・研究室・研究の中身・本名はユーザーが決めるまで出さない。

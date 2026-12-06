@@ -1,6 +1,7 @@
 /**
- * 操作紹介の動画の素材を録る：はじめての水族館のチュートリアル（地図→出港→受け取り→展示→水槽内レイアウト）を
- * 実際のゲーム画面で自動操作し、画面をコマ（JPEG）と時刻で保存する。編集は playEdit.py。
+ * プレー画面の動画の素材を録る：実際のゲーム画面（はじめての水族館。案内は止める）を自動操作し、画面をコマ（JPEG）と時刻で保存する。
+ * 流れ：地図 → 採取地 → 出港 → 漁の様子 →（演出 playStage.js）飼育員が魚を運び入れて水槽へ → 水槽内レイアウトで石と海藻を少しずつ置く。
+ * 編集は playEdit.py。
  *
  * 準備：npm install --no-save playwright-core（ブラウザは入っている Chrome を使う）、
  *       ログインなしの開発サーバー（.claude/launch.json の dev-offline、ポート 5174）を起動。
@@ -50,24 +51,14 @@ const mark = (name) => {
 
 // ---- 操作の道具 ----
 const wait = (ms) => page.waitForTimeout(ms);
-/** 押す場所に丸を出してからタップする（見ている人に、どこを押したかが分かるように） */
-async function tap(x, y, hold = 450) {
-  await page.evaluate(([px, py]) => {
-    const d = document.createElement('div');
-    d.style.cssText = `position:fixed;left:${px - 26}px;top:${py - 26}px;width:52px;height:52px;border-radius:50%;background:rgba(255,216,74,.55);border:3px solid #fff;z-index:2147483647;pointer-events:none;transition:transform .5s,opacity .5s`;
-    document.body.append(d);
-    setTimeout(() => {
-      d.style.transform = 'scale(1.6)';
-      d.style.opacity = '0';
-    }, 380);
-    setTimeout(() => d.remove(), 950);
-  }, [x, y]);
+const tap = async (x, y, hold = 250) => {
   await wait(hold);
   await page.touchscreen.tap(x, y);
-}
+};
 const center = (sel) => page.evaluate((q) => {
   const e = [...document.querySelectorAll(q)].find((x) => x.offsetParent);
   if (!e) return null;
+  e.scrollIntoView({ block: 'center' }); // シートの下に隠れているボタンも押せるように
   const r = e.getBoundingClientRect();
   return [r.left + r.width / 2, r.top + r.height / 2];
 }, sel);
@@ -102,88 +93,67 @@ const guide = () => page.evaluate(() => {
   const q = r && !r.hidden ? r.getBoundingClientRect() : null;
   return { n, ring: q && q.width > 0 ? [q.left + q.width / 2, q.top + q.height / 2] : null, next: !!card?.querySelector('button[data-gd="next"]') };
 });
-/** 案内が手順 n になるまで待ってから、指のマークの所（か「次へ」）を押す */
-async function step(n, read = 1400) {
-  for (let i = 0; i < 200; i++) {
-    const g = await guide();
-    if (g.n === n && (g.ring || g.next)) {
-      mark(`t${n}`);
-      await wait(read); // 説明を読む間
-      if (g.next) await tapSel('#guide button[data-gd="next"]');
-      else await tap(...(await guide()).ring);
-      return;
-    }
-    await wait(300);
-  }
-  throw new Error(`手順 ${n} が出ない`);
-}
-
 // ---- 台本 ----
-// 獲得アイテム（ログインボーナス）が出たら閉じて、チュートリアルの最初の案内を待つ
+const stage = (fn, arg) => page.evaluate(async ([f, a]) => (await import('/tools/reel/playStage.js'))[f](a), [fn, arg]);
+// 獲得アイテム（ログインボーナス）を閉じ、チュートリアルの案内は止める（案内なしのプレー画面を録る）
 for (let i = 0; i < 80 && (await guide()).n !== 1; i++) {
   if (await page.evaluate(() => !!document.querySelector('.rw-box')?.offsetParent)) await page.touchscreen.tap(270, 860);
   await wait(500);
 }
-await wait(1200);
-
-// 1本目：調査（採取）と受け取り
-await step(1, 600);
-await step(2); // 地図を開く
-await step(3, 1800); // 採取地のピン
-await step(4, 2200); // 出港
-mark('fishing1');
-await untilText('スキップ', 8000);
-await wait(9000); // 漁の様子を見せる
-await tapText('スキップ');
-await wait(800);
-await tapText('閉じる');
-mark('waiting');
-for (let i = 0; i < 200 && !(await guide()).ring; i++) await wait(300); // 調査隊の帰りを待つ（約20秒）
-mark('back');
-await wait(1500);
-await tap(...(await guide()).ring); // 受け取る
-await untilText('そのまま受け取る', 8000);
-mark('claim');
-await wait(1500);
-await tapText('そのまま受け取る');
-mark('fishing2');
-await untilText('スキップ', 8000);
-await wait(4000);
-await tapText('スキップ');
-await untilText('閉じる', 8000);
-mark('result');
-await wait(1800);
-await tapText('閉じる');
-await wait(1200);
-mark('reward');
-await wait(2600); // 獲得アイテム一覧
-await tap(270, 860, 200);
-await wait(900);
-if (await page.evaluate(() => !!document.querySelector('.rw-box')?.offsetParent)) await page.touchscreen.tap(270, 860);
-for (const n of [6, 7, 8, 9, 10, 11, 12]) await step(n); // 館内へ戻る → アイテム → 生物 → 展示 → 閉じる
-await step(13, 1800); // 水槽をタップ
-mark('tankview');
-await wait(1500);
-
-// 2本目：水槽の中のレイアウト
-await step(14, 2200);
-await step(15, 1800); // 水槽内レイアウトを編集
-for (let i = 0; i < 100 && (await guide()).n !== 16; i++) await wait(300);
-mark('interior');
+await page.evaluate(() => document.querySelector('#guide button[data-gd="stop"]')?.click());
 await wait(2500);
+
+// 1本目：地図 → 採取地 → 出港 → 漁の様子
+mark('hall');
+await wait(1500);
+await tapSel('#nav-map');
+mark('map');
+await wait(2600);
+await tap(333, 493); // 相模湾のピン
+mark('dest');
+await wait(2600);
+await tapSel('button[data-act="depart"]');
+mark('fishing');
+await untilText('スキップ', 8000);
+await wait(13000); // 漁の様子
+mark('fishingEnd');
+await tapText('スキップ');
+await wait(700);
+await tapText('閉じる');
+await wait(600);
+await tapSel('#game-sheet [data-act="close"]');
+await wait(500);
+await tapSel('#nav-map'); // 館内へ戻る
+await wait(1500);
+// 飼育員が魚を運び入れて、水槽へ
+mark('carry');
+await stage('carryIn', { id: 'masaba', n: 4, seconds: 11 });
+mark('swim');
+await stage('hold', 5);
+mark('swimEnd');
+
+// 2本目：水槽を開いて、水槽内レイアウト
+await stage('release');
+await stage('openTank');
+mark('tank');
+await wait(2600);
+await tapSel('button[data-act="tank-interior"]');
+mark('interior');
+await wait(2800);
 // カタログから選んで、水槽の中（砂の上）をタップして置く。置いた物は選択されて詳細がカタログに重なるので、何もない所をタップして外す
 const place = async (id, x, y) => {
   await tapSel(`button[data-id="${id}"]`);
-  await wait(450);
+  await wait(500);
   await tap(x, y);
-  await wait(1000);
+  await wait(1100);
   await page.touchscreen.tap(30, 430);
-  await wait(450);
+  await wait(500);
 };
 const items = () => page.evaluate(() => [...document.querySelectorAll('button[data-id]')].filter((b) => b.offsetParent && b.getBoundingClientRect().top > 600).map((b) => b.dataset.id));
 // 60cm水槽なので石は小さいもの（10cm）を寄せて置く
 await place('rock10', 150, 550);
 await place('rock10', 205, 575);
+await place('rock10_dark', 180, 520);
 await place('rock10', 380, 545);
 await place('rock10_dark', 430, 580);
 mark('seaweed');
@@ -191,19 +161,16 @@ await tapText('海藻');
 await wait(900);
 const weeds = await items();
 console.log('海藻:', weeds.join(','));
-const spots = [[95, 520], [290, 520], [470, 525], [300, 590]];
-for (let i = 0; i < spots.length; i++) await place(weeds[[0, 1, 0, 3][i]], ...spots[i]);
+const spots = [[95, 520], [290, 520], [470, 525], [300, 590], [60, 575]];
+for (let i = 0; i < spots.length; i++) await place(weeds[[0, 1, 0, 3, 1][i]], ...spots[i]);
 mark('placed');
-await wait(2500);
+await wait(1500);
 await tapSel('#btn-done');
 mark('done');
-await wait(4000);
-// 案内を終えて編集の画面を閉じ、出来た水槽を見せる
-await tapSel('#guide button[data-gd="stop"]');
-await wait(1200);
+await wait(2500);
 await tapSel('#game-sheet [data-act="close"]');
 mark('view');
-await wait(7000);
+await wait(8000);
 mark('end');
 
 await cdp.send('Page.stopScreencast');

@@ -18,7 +18,7 @@ const K = 5; // 円形水槽（1.2m）に対する大きさ
 const TH = 1.9;
 const S = Math.sin(TH);
 const C = Math.cos(TH);
-const SANMA = 12;
+const SANMA = 16;
 
 const CAPTIONS = [
   [0.3, 2.4, '新しい仲間'],
@@ -41,17 +41,25 @@ export function createReel() {
   };
   const big = { face: TH, size: 0.2, sway: 0.2 };
   const manta = createActor(stage, { ...big, id: 'manta', roll: 0.8, sc: 0.7, born: 0.4, birth: 2.0, at: at(0, 0, 3.3), path: loop(1.5, 0.8, 3.2, 0.42, 0.2, 0.35), n: 340, spread: 3.6, seed: 7, join: 2.6 });
-  // サンマは群れ：少しずつずらして生まれ、同じ輪を前後に並んで回る
+  // サンマは群れ：隊列にしない。群れの中心が速さを変えながら回り、1匹ずつ前後・内外・上下の位置がゆっくり入れ替わる
+  let seed = 4321;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const lead = (t) => 1.1 + 0.6 * t + 0.22 * Math.sin(0.41 * t) + 0.1 * Math.sin(0.93 * t + 1); // 群れの先頭の角度
   const sanma = Array.from({ length: SANMA }, (_, i) => {
-    const row = i % 3;
-    const col = Math.floor(i / 3);
-    const p = at(0.5 - 0.42 * col + 0.1 * row, 0.25 * (row - 1), 4.55 - 0.22 * row + 0.06 * (col % 2));
-    return createActor(stage, { ...big, id: 'sanma', sc: 2.6, born: 6.0 + 0.07 * i, birth: 1.4, at: p, path: loop(2.1 - 0.16 * row, 1.25 - 0.1 * row, 4.5 - 0.24 * row, 0.62, 1.2 - 0.2 * col - 0.05 * row, 0.12), n: 36, spread: 1.2, seed: 30 + i * 3, join: 1.6, sway: 0.06 });
+    const f = { lag: 0.05 + 0.5 * rnd(), lat: (rnd() - 0.5) * 0.9, up: (rnd() - 0.5) * 0.7, p1: rnd() * 6.3, p2: rnd() * 6.3, p3: rnd() * 6.3, w: 0.5 + 0.5 * rnd() };
+    const path = (t) => {
+      const a = lead(t) - f.lag - 0.09 * Math.sin(f.w * t + f.p1) - 0.04 * Math.sin(2.3 * f.w * t + f.p2);
+      const lat = f.lat + 0.22 * Math.sin(0.6 * f.w * t + f.p2) + 0.08 * Math.sin(1.7 * t + f.p3);
+      const up = f.up + 0.16 * Math.sin(0.5 * f.w * t + f.p3) + 0.06 * Math.sin(1.3 * t + f.p1);
+      return at((1.95 + lat) * Math.cos(a), (1.15 + 0.6 * lat) * Math.sin(a), 4.35 + up + 0.2 * Math.sin(0.8 * a));
+    };
+    const born = 6.0 + 0.9 * rnd();
+    return createActor(stage, { ...big, id: 'sanma', sc: 2.6, born, birth: 1.4, at: path(born + 1.4).add(new THREE.Vector3((rnd() - 0.5) * 0.5, (rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.5)), path, n: 36, spread: 1.2, seed: 30 + i * 3, join: 1.3, sway: 0.05 });
   });
   const mola = createActor(stage, { ...big, id: 'mola', sc: 1.0, born: 10.4, birth: 1.7, at: at(-0.3, 0.2, 1.75), path: loop(1.1, 0.6, 1.7, -0.3, 2.9, 0.2), n: 240, spread: 2.6, seed: 90, join: 2.4 });
 
   const WIDE = new THREE.Vector3(0, F + 2.75, 0);
-  const school = (t) => sanma[4].pos(t);
+  const school = (t) => sanma.reduce((v, f) => v.add(f.pos(t)), new THREE.Vector3()).multiplyScalar(1 / SANMA);
   // 全体 → エイの誕生 → 追う → サンマ → マンボウ → 全体
   const view = (t) => {
     const shots = [
