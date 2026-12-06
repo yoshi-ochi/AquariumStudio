@@ -1,0 +1,30 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/play-02/play-02.mp4",
+  "bgm": "docs/sns/play-01/bgm_loop.wav",
+  "out": "docs/sns/play-02/play-02-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.2,
+      "text": "水槽をタップ。"
+    },
+    {
+      "at": 3.9,
+      "text": "水槽内レイアウトを編集、へ。"
+    },
+    {
+      "at": 7.9,
+      "text": "石をえらんで、タップで置く。"
+    },
+    {
+      "at": 16.1,
+      "text": "海藻も、タップで植える。"
+    },
+    {
+      "at": 23.7,
+      "text": "自分だけの水槽の、できあがり。"
+    }
+  ],
+  "speed": 1.2
+}

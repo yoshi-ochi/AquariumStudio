@@ -9,15 +9,14 @@
 - リールのコマは `tools/reel/reel01.js` で作る（開発サーバーのブラウザで撮り、ffmpeg で MP4 にする）。
 - 承認制の予約投稿を作った（#132・#133。定期実行の呼び出しに公開キーを付ける修正あり。仕組みと最初の設定は `docs/sns/auto-post.md`）。Claude が `npm run sns:add` で下書きを入れ、ユーザーが管理者ツールの「SNS予約」で承認したものだけが Supabase（pg_cron + Edge Function `sns-publish`）から投稿される。本番の Supabase に SQL・Vault・Function・Secrets を入れ、Instagram（統合ログイン）と Threads の両方につながった（2026-11-29、@aqu.sta_aquarium）。Threads は承認制の自動投稿が本番で通った（2026-12-04、最初のリールと同日の文）。Instagram のリールは撮り直し（凹型レイアウト・赤いアカヤギ・上部照明・水紋・ずんだもんの声＋曲）を下書きに入れ、承認待ち。Threads の画像つき投稿は投稿済み（2026-12-05、URL なし）。Web版の URL は返信で足す：予約に `reply_to` を足した（`docs/sns/posts/reel-01-reply.json`）。Function は置き直し済み。Instagram のリールと Threads の URL の投稿も出た（2026-12-05）。
 
-- 2本目のリール「新しい仲間：カクレクマノミ」（生き物の話のシリーズ。はじめに光が集まって生まれる場面）を撮った（台本 `docs/sns/reel-02.md`、道具 `tools/reel/reel02.js`・`reelBirth.js`）。表紙と Threads 用の画像も作り、下書き（`docs/sns/posts/reel-02.json`）を予約に入れた（承認待ち）。
+- 生き物の話のシリーズ（入りは光が集まって生まれる場面）：Day 1 カクレクマノミ（`docs/sns/reel-02.md`）は投稿済み（2026-12-06、Instagram・Threads）。Day 2 ナンヨウハギ・ツノダシ、Day 3 オニイトマキエイ・サンマ・マンボウを撮った（台本と裏取りは `docs/sns/reel-03.md`、道具は `tools/reel/reelStage.js`・`reelActor.js`・`reel03.js`・`reel04.js`）。
+- あそびかたの動画2本（① 調査と受け取り、② 水槽レイアウト）を、実際のゲーム画面の録画から作った（`tools/reel/playRecord.mjs`・`playEdit.py`。手順は `docs/sns/reel-03.md`）。
+- Day 2・Day 3・あそびかた①②は、表紙・Threads 用の画像・投稿文を付けて予約に入れた（`docs/sns/posts/`、12/7〜12/10 の各 19:00、承認待ち）。
 
 ## 次にやること
-- 2本目のリール（Instagram・Threads）を承認して出す。
-- 最初のリール（Instagram・承認待ち）を承認し、自動投稿が通るか確かめる。PR #139（定期実行の apikey・URL の直し）をマージする（本番の DB には SQL Editor で入れ済み）。
+- 承認待ちの4本（Instagram・Threads）を、動画を音つきで見てから承認する（Claude は音を聞いて確かめていない）。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
-- PR #110（岩の切り口）は本番に入ったので、リールを撮り直す（岩の切り口がきれいになる）。
-- 撮り直したリールと同じ日の Threads を `docs/sns/posts/` に書いて予約に入れる（文面は `docs/sns/reel-01.md`）。
-- 3本目以降は生き物の話のシリーズを続ける（ナンヨウハギ・ツノダシなど。入りは `reelBirth.js`）。
+- 生き物の話は Day 4 から続ける。あそびかたは続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）を作れる。
 
 ## 決まりごと
 - コンセプト：ゲームの公式であり、かつ「水産系の大学院生が作っている」ことを出す（詳しくは `docs/sns/profiles.md` の「コンセプト」）。「ひとりで作っている」「個人開発」とは書かない。大学名・研究室・研究の中身・本名はユーザーが決めるまで出さない。
@@ -30,10 +29,10 @@
 - iPhone 版が出たら、リンクと自己紹介を変える（`docs/sns/profiles.md` の末尾）。
 
 ## 関連ファイル
-- 設定と台本：`docs/sns/profiles.md`、`docs/sns/reel-01.md`、予約の下書き `docs/sns/posts/`
+- 設定と台本：`docs/sns/profiles.md`、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
-- 撮影の道具：`tools/reel/reel01.js`、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
+- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel04.js`、実画面の録画 `playRecord.mjs`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
 
 ## 起動
 - `dev`（5173）を開き、ブラウザのコンソールから撮影の道具を読み込む（使い方は各ファイルの先頭）。

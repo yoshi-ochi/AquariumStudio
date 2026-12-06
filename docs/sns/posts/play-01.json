@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-09T19:00+09:00",
+      "media": [
+        "docs/sns/play-01/play-01-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/play-01/cover.jpg",
+      "caption": "アクスタのあそびかた①｜生き物を採りにいく🚢\n\n地図をひらいて、採取地をえらんで出港。\n調査隊が漁から戻ったら、受け取って水槽に展示します。\nはじめての調査は20秒ほどで帰ってきます。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #水族館 #アクアリウム #ゲーム紹介 #遊び方 #経営シミュレーション #海の生き物 #indiegame",
+      "note": "play-01（あそびかた① 調査と受け取り）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-09T19:00+09:00",
+      "media": [
+        "docs/sns/play-01/threads.jpg"
+      ],
+      "caption": "アクスタは、調査隊を海に出して生き物を集めるところから始まります。\n地図で採取地をえらんで出港 → 戻ったら受け取る → 水槽に展示。\nはじめの流れを動画にしました🚢\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "play-01（あそびかた① 調査と受け取り）（Threads）"
+    }
+  ]
+}

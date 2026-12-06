@@ -1,0 +1,42 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-04/reel-04.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-04/reel-04-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.4,
+      "text": "新しい仲間。"
+    },
+    {
+      "at": 2.7,
+      "text": "オニイトマキエイ。"
+    },
+    {
+      "at": 4.5,
+      "text": "世界最大級のエイ。"
+    },
+    {
+      "at": 7.5,
+      "text": "サンマ。"
+    },
+    {
+      "at": 9.2,
+      "text": "群れで、北の海を旅する。"
+    },
+    {
+      "at": 12.1,
+      "text": "マンボウ。"
+    },
+    {
+      "at": 13.7,
+      "text": "尾びれがなく、かじびれで泳ぐ。"
+    },
+    {
+      "at": 16.5,
+      "text": "外洋のさんしゅも、あなたの水槽に。"
+    }
+  ],
+  "speed": 1.25
+}
