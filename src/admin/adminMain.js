@@ -8,6 +8,7 @@ import { StampsTab } from './adminStamps.js';
 import { GrowthTab } from './adminGrowth.js';
 import { ModelingTab } from './adminModeling.js';
 import { SnsTab } from './adminSns.js';
+import { LoginsTab } from './adminLogins.js';
 import { esc, toast } from './adminUi.js';
 
 /**
@@ -41,6 +42,7 @@ const tabs = {
   growth: ['レア度・成長', new GrowthTab(state, changed)],
   modeling: ['モデル待ち', new ModelingTab(sb, () => render())],
   sns: ['SNS予約', new SnsTab(sb, () => render())],
+  logins: ['アクセス', new LoginsTab(sb, () => render())],
   audit: ['点検', { html: () => auditHtml(), bind() {} }],
 };
 

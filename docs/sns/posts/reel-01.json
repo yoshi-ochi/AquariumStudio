@@ -9,7 +9,8 @@
       ],
       "cover": "docs/sns/reel-01/cover.jpg",
       "caption": "空っぽの水槽に、3匹がやってきました🐠\n\nカクレクマノミ、ナンヨウハギ、ツノダシ。\n岩を組んで、イソギンチャクを置いて、サンゴたちを植えて。\n水槽が少しずつ、にぎやかになっていきます。\n\n水族館をつくるゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\nhttps://yoshi-ochi.github.io/AquariumStudio/\n\nフォロワーの節目で、新しい生き物を公開していきます。\nどの生き物に来てほしいですか？コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #水族館 #アクアリウム #カクレクマノミ #ナンヨウハギ #ツノダシ #サンゴ水槽 #個人開発 #indiegame #癒し動画",
-      "note": "reel-01（最初のリール）"
+      "note": "reel-01（最初のリール）",
+      "posted": true
     },
     {
       "platform": "threads",
@@ -33,7 +34,8 @@
       "options": {
         "topic_tag": "アクスタ"
       },
-      "note": "reel-01（Threads の画像つき投稿）"
+      "note": "reel-01（Threads の画像つき投稿）",
+      "posted": true
     }
   ]
 }

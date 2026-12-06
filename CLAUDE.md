@@ -40,4 +40,7 @@
 - 卵ガチャ限定種は図鑑・目標の発見数と採取地の達成報酬に数えない（コンプガチャ規制）。
 - ガラスは `THREE.DoubleSide` と `depthWrite: false`。水槽内の物は水槽のローカル座標の子にする。
 - ドロップシャドウ（`box-shadow` など）は使わない。
-- main へのマージで本番（GitHub Pages）に公開される。マージはユーザーの確認を取ってから。
+- 利用者について集めるデータを増やしたら、`public/privacy.html`・`ios/App/App/PrivacyInfo.xcprivacy`・App Store Connect の申告（ユーザーの作業）を同じ PR でそろえる。
+- 利用者の記録は管理者だけが読める（RLS と RPC で `is_admin()`）。管理者ツールにもメールアドレスは出さず、表示名かユーザー ID の短縮にする。
+- ゲームの URL を外（SNS・App Store・宣伝）に貼るときは `utm_source` を付ける（URL は `docs/sns/profiles.md`）。
+- main へのマージで本番（GitHub Pages）に公開される。マージはユーザーの確認を取ってから。SQL を足した PR は、本番に適用されたのを確かめてからマージする。

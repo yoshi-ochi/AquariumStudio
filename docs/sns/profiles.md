@@ -1,7 +1,8 @@
 # SNS アカウントの設定（貼り付け用）
 
 画像は `docs/sns/headers/`。アイコンは全SNS共通で `profile_icon_1024.png`（夜の紺の円形水槽）。
-リンクの `utm_source` は、どのSNSから来たかを数えるための印（SNSごとに変えてある）。
+リンクの `utm_source` は、どのSNSから来たかを数えるための印（SNSごとに変えてある）。管理者ツールの「アクセス」タブの「来た元」に、この名前（`instagram`・`threads`）で出る（数えるのは `utm_source` だけ。`utm_medium`・`utm_campaign` は見分け用のメモ）。
+ゲームの URL を貼るときは、下のどれかをそのまま使う（`npm run sns:add` の点検は `utm_source` の無いゲームの URL を通さない）。
 
 ## コンセプト
 - 2つの顔で出す：①ゲーム「アクスタ」の公式（新種・お知らせ・遊び方）②水産系の大学院生が作っている（生き物の形や模様を調べて作る過程、海や生き物の話、開発の裏側）。
@@ -16,10 +17,16 @@
 - 使うSNSは Instagram と Threads の2つだけ（X・TikTok・YouTube は使わない）
 - ハッシュタグ：`#アクスタ` `#マイ水槽`（投稿の募集用） `#水族館` `#アクアリウム` `#indiegame`
 
+## Instagram
+- リンク（プロフィールの「リンクを追加」）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=instagram&utm_medium=social&utm_campaign=profile`
+- ストーリーズのリンクスタンプ：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=instagram&utm_medium=social&utm_campaign=story`
+- キャプションの URL は押せないので書かない（「プロフィールのリンクから」と書く）。
+
 ## Threads
 - Instagram のアカウントでログインすると、名前・アイコン・ユーザー名がそのまま使われる。
 - 自己紹介：Instagram と同じ文。
-- リンク：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=profile`
+- リンク（プロフィール）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=profile`
+- 投稿に付けるリンク（本文または `link_attachment`）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post`
 
 ## どのSNSに何を出すか
 | SNS | 出すもの | 頻度 |

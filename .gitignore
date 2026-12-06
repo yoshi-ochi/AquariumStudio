@@ -18,3 +18,5 @@ ios/App/output
 docs/sns/**/*.mp4
 docs/sns/**/*.wav
 docs/sns/**/*.mov
+# App Store 用の撮影の素の画像（合成前）は入れない
+store/appstore/raw/

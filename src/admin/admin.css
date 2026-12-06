@@ -187,3 +187,15 @@ textarea { resize: vertical; }
 .ad-sns-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 8px 0; }
 .ad-sns-media video, .ad-sns-media img { width: 100%; max-height: 420px; object-fit: contain; border-radius: 8px; background: #000; }
 .ad-edit textarea { resize: vertical; }
+
+/* ログインタブ（adminLogins.js・loginChart.js）。Web版＝s1、iPhone＝s2 */
+.lc-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 8px; }
+.lc-tile { padding: 10px 12px; border-radius: 10px; background: var(--bg); }
+.lc-tile b { display: block; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.lc-tile b span { font-size: 13px; font-weight: normal; margin-left: 2px; }
+.lc-key { width: 10px; height: 10px; border-radius: 2px; }
+.lc-bar.s1 { fill: var(--s1); }
+.lc-bar.s2 { fill: var(--s2); }
+.lc-bar.s3 { fill: var(--s3); }
+.lc-recent td { font-variant-numeric: tabular-nums; }
+.lc-recent tbody tr { cursor: default; }

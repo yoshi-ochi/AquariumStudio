@@ -1,4 +1,7 @@
 import './style.css';
+import '@fontsource/m-plus-rounded-1c/500.css';
+import '@fontsource/m-plus-rounded-1c/700.css';
+import './ui/theme.css';
 import * as THREE from 'three';
 import { SceneManager } from './core/scene.js';
 import { QUALITY } from './core/quality.js';
@@ -28,7 +31,7 @@ import { Catalog } from './ui/catalog.js';
 import { AppShell } from './ui/shell.js';
 import { RoomPanel } from './ui/roomPanel.js';
 import { toast } from './ui/toast.js';
-import { gain, setRewardPreviews } from './ui/rewardReveal.js';
+import { gain, setRewardPreviews, rewardBusy } from './ui/rewardReveal.js';
 import { setupRenderSettings } from './ui/renderSettings.js';
 import { segToggle } from './ui/segToggle.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
@@ -40,6 +43,7 @@ import { ShareApi, sendUrl } from './share/shareTank.js';
 import { shareUrl } from './share/shareData.js';
 import { choose, askConfirm } from './ui/dialog.js';
 import { Online } from './online/online.js';
+import { countPageView } from './online/pageView.js';
 import { AutoSave } from './online/autoSave.js';
 import { AccountPanel } from './ui/accountPanel.js';
 import { runLoginGate } from './ui/loginGate.js';
@@ -89,6 +93,7 @@ import { CREATURES, DESTINATIONS, DEFAULT_HOME, relocateCost } from './expeditio
 import { setGrowthSource } from './expedition/growth.js';
 import { buildCreature } from './expedition/creatureBuilder.js';
 import { loadCreatureConfig } from './expedition/creatureConfig.js';
+import { loadRemoteContent } from './content/remoteContent.js';
 import { installHoldRepeat } from './ui/holdRepeat.js';
 import { applyCreatureReset, CREATURE_RESET } from './online/betaReset.js';
 import { TankView } from './ui/tankView.js';
@@ -118,6 +123,8 @@ import { returnTankToStock } from './breeding/variants.js';
 import { GachaView } from './ui/gachaView.js';
 import { StampView } from './ui/stampView.js';
 import { StampBook } from './stamps/stampBook.js';
+
+countPageView('game'); // Web版を開いた回数（日ごとの合計。supabase/page_views.sql）
 
 const $ = (id) => document.getElementById(id);
 const MIN_SPLASH_MS = 1800;
@@ -178,6 +185,7 @@ async function boot() {
   // 配信サムネイル（GitHub Pages）を使い、無い物・形が変わった物だけ端末で撮影する
   // 管理者が編集した生物の設定（レア度・採取地・成長など）を先に反映する
   splash.setProgress(0, '生き物のデータを読み込み中…');
+  await loadRemoteContent(); // アプリに入っていない新しい生き物を取り寄せる（管理者設定より前）
   await loadCreatureConfig();
   const manifest = await loadThumbManifest();
   const objThumbs = splitThumbs('d', ALL_DEFS, manifest);
@@ -1677,7 +1685,7 @@ async function boot() {
     room.updateCut(sceneMgr.camera.position.distanceTo(cameraCtl.controls.target), dt);
     room.updateOcclusion(sceneMgr.camera.position, cameraCtl.controls.target, dt);
     life.crowd.setVisible(showVisitors && views.mode === 'floor' && mode !== 'interior-edit' && mode !== 'tank' && !mapPage.isOpen);
-    if (!visiting && introDone) tutorial.check();
+    if (!visiting && introDone && !rewardBusy()) tutorial.check(); // ログインボーナスなどの獲得アイテム一覧を閉じてから
     if (guide.active) guide.update(guideState(time), !visiting && splashDone);
     life.crowd.update(dt, economy.visitors, visiting ? 80 : ops.satisfaction);
     if (!visiting) ops.update(dt, opsContext, economy);
@@ -1750,12 +1758,21 @@ async function boot() {
   daily.catchUp();
   daily.tick();
   // 前回から追加された魚種・採取地を知らせる（他人の水族館を見ているときは出さない）
-  if (!visiting) await showNewSpecies({ previews, uid: online.user?.id, onOpenMap: () => mapPage.open() }).catch((err) => console.warn(err));
+  if (!visiting) await showNewSpecies({ previews, uid: online.user?.id, onOpenMap: () => mapPage.open(), quiet: tutorial.isNew() }).catch((err) => console.warn(err));
   introDone = true;
 }
 
 boot().catch((err) => {
   console.error(err);
   const label = document.getElementById('splash-label');
-  if (label) label.textContent = `起動に失敗しました: ${err.message}`;
+  if (!label) return;
+  // 3D（WebGL）が使えないときは日本語で案内し、読み込み直せるようにする
+  const gl = /WebGL/i.test(err?.message ?? '');
+  label.textContent = gl ? '3D の表示を始められませんでした。ほかのアプリを閉じるか、端末を再起動してからお試しください。' : `起動に失敗しました：${err?.message ?? err}`;
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'primary splash-retry';
+  retry.textContent = '読み込み直す';
+  retry.onclick = () => location.reload();
+  label.after(retry);
 });

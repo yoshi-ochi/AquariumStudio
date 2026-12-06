@@ -1,5 +1,6 @@
 import { Cancelled } from '../online/socialAuth.js';
 import { providerButton } from './socialButtons.js';
+import { privacyUrl } from '../online/appLinks.js';
 /**
  * スプラッシュ上のログイン。ログインとセーブの読込が終わるまで resolve しない。
  * ログイン状態は端末に保持されるので、ログアウトするまで再入力は不要。
@@ -13,7 +14,7 @@ function formHtml(providers) {
     <div class="lg-row"><button type="button" data-act="signin" class="lg-main">ログイン</button><button type="button" data-act="signup">新規登録</button></div>
     <button type="button" data-act="reset" class="lg-link">パスワードを忘れた場合</button>
     <p id="lg-msg" role="alert"></p>
-    <a class="lg-policy" href="${import.meta.env.BASE_URL}privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>
+    <a class="lg-policy" href="${privacyUrl()}" target="_blank" rel="noopener">プライバシーポリシー</a>
   </form>`;
 }
 
@@ -32,15 +33,18 @@ export async function runLoginGate({ online, host, setLabel, onReady }) {
     console.error(err);
   }
 
+  let kind = user && !online.fromRedirect ? 'resume' : 'signin'; // 管理者ツールの「ログイン」の集計用
   for (;;) {
     if (!user) {
       setLabel('ログインしてください');
       await askLogin(online, host, authError);
       user = online.user;
+      kind = 'signin';
     }
     setLabel('アカウントのデータを読み込み中…');
     try {
       await onReady();
+      online.logLogin(kind).catch((err) => console.warn(err.message));
       return;
     } catch (err) {
       // 読込に失敗したまま始めると、保存で既存データを上書きしてしまうので先へ進ませない
