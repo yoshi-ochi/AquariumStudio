@@ -29,10 +29,10 @@ function glow() {
 }
 
 /**
- * @param {{ n: number, spread: number, seed: number, at: THREE.Vector3 }} o n 粒の数、spread 散らばる半径、at 集まる点
+ * @param {{ n: number, spread: number, seed: number, at: THREE.Vector3, size?: number }} o n 粒の数、spread 散らばる半径、at 集まる点、size 粒の大きさ（大きい水槽では大きくする）
  * @returns {{ group: THREE.Group, update: (u: number, t: number) => void }}
  */
-export function createBirth({ n, spread, seed, at }) {
+export function createBirth({ n, spread, seed, at, size = 0.05 }) {
   const rand = rng(seed);
   const group = new THREE.Group();
   group.position.copy(at);
@@ -48,7 +48,7 @@ export function createBirth({ n, spread, seed, at }) {
     spin: 2.2 + rand() * 2.6,
   }));
   const mat = new THREE.PointsMaterial({
-    map: glow(), color: 0xcdeaff, size: 0.05, sizeAttenuation: true, transparent: true, opacity: 0,
+    map: glow(), color: 0xcdeaff, size, sizeAttenuation: true, transparent: true, opacity: 0,
     blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false,
   });
   const points = new THREE.Points(geo, mat);
@@ -67,7 +67,7 @@ export function createBirth({ n, spread, seed, at }) {
     P.forEach((p, i) => {
       const k = clamp01((u - p.d) / (0.92 - p.d)); // 粒ごとの進み具合
       const e = 1 - (1 - k) ** 2.2; // はじめ速く、近づくほどゆっくり
-      const r = p.r * (1 - e) + 0.012 * Math.sin(t * 5 + i);
+      const r = p.r * (1 - e) + 0.24 * size * Math.sin(t * 5 + i);
       const a = p.a + p.spin * e;
       pos[i * 3] = Math.cos(a) * r;
       pos[i * 3 + 1] = p.h * p.r * (1 - e) * 0.7;

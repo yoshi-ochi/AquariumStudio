@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-09T19:00+09:00",
+      "media": [
+        "docs/sns/play-01/play-01-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/play-01/cover.jpg",
+      "caption": "アクスタのプレー画面｜相模湾でマサバ漁🚢\n\n地図から相模湾へ出港。まき網でマサバの群れを囲みます。\n採れた魚は水族館へ運んで、水槽へ。\n（魚を運び入れる場面は、動画のための演出です）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #水族館 #アクアリウム #マサバ #まき網 #経営シミュレーション #海の生き物 #indiegame",
+      "note": "play-01（プレー画面① 出港〜漁〜搬入）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-09T19:00+09:00",
+      "media": [
+        "docs/sns/play-01/threads.jpg"
+      ],
+      "caption": "アクスタは、調査隊を海に出して生き物を集めるゲームです。\nきょうは相模湾でマサバ漁。採れた魚を水族館へ運んで、水槽へ🚢\n（運び入れる場面は動画のための演出です）\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "play-01（プレー画面① 出港〜漁〜搬入）（Threads）"
+    }
+  ]
+}

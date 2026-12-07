@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-08T19:00+09:00",
+      "media": [
+        "docs/sns/reel-04/reel-04-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-04/cover.jpg",
+      "caption": "Day 3｜外洋の3種がやってきました🌊\n\nオニイトマキエイは、世界最大級のエイ。\nサンマは、群れで北の海を旅する魚。\nマンボウは、尾びれがなく「舵びれ」で泳ぎます。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\nどの生き物を水槽に入れたいですか？コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #オニイトマキエイ #マンタ #サンマ #マンボウ #水族館 #海の生き物 #生き物豆知識 #indiegame",
+      "note": "reel-04（Day 3 オニイトマキエイ・サンマ・マンボウ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-08T19:00+09:00",
+      "media": [
+        "docs/sns/reel-04/threads.jpg"
+      ],
+      "caption": "マンボウには尾びれがありません。\nうしろのひらひらは「舵びれ」といって、背びれと尻びれがもとになっています。\nゲーム「アクスタ」に、オニイトマキエイ・サンマ・マンボウの3種がいます🌊\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-04（Day 3 オニイトマキエイ・サンマ・マンボウ）（Threads）"
+    }
+  ]
+}
