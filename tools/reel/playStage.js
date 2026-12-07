@@ -1,5 +1,5 @@
 /**
- * あそびかたの動画のための演出：飼育員が、採れた魚を入れた水槽（タライ）を抱えて館内を歩き、水槽へ移す。
+ * プレー画面の動画のための演出：飼育員が、採れた魚を入れた水槽（タライ）を抱えて館内を歩き、水槽へ移す。
  * ゲームにこの場面は無い（漁から展示までの流れを絵で見せるために、録画のときだけ館内の場面へ足す）。
  * playRecord.mjs が開発サーバーのページで読み込み、window.__app（開発時だけある）を使って動かす。
  */
@@ -9,14 +9,14 @@ import { getCreature } from '/src/expedition/creatureData.js';
 import { syncLife } from '/src/expedition/tankLife.js';
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
-const smooth = (a, b, x) => {
+export const smooth = (a, b, x) => {
   const k = clamp01((x - a) / (b - a));
   return k * k * (3 - 2 * k);
 };
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
 
-/** 飼育員（身長約1.65m）。腕は前に出してタライを抱える */
-function buildKeeper(fishId) {
+/** 飼育員（身長約1.65m）。fishId があれば腕を前に出してタライを抱える。null なら手ぶら（腕は呼ぶ側で付ける） */
+export function buildKeeper(fishId) {
   const g = new THREE.Group();
   const leg = () => {
     const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.5, 2, 6), std(0x24303f));
@@ -41,6 +41,8 @@ function buildKeeper(fishId) {
     m.position.set(x, 1.12, -0.2);
     return m;
   };
+  g.add(legL, legR, body, head, cap);
+  if (!fishId) return { g, legL, legR };
   // タライ：青い箱に水、中に魚
   const tub = new THREE.Group();
   const box = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.26, 0.36), std(0x2f6fb0, { side: THREE.DoubleSide }));
@@ -58,7 +60,7 @@ function buildKeeper(fishId) {
     return f;
   });
   tub.position.set(0, 1.05, -0.42);
-  g.add(legL, legR, body, head, cap, arm(-0.2), arm(0.2), tub);
+  g.add(arm(-0.2), arm(0.2), tub);
   return { g, legL, legR, tub, fish };
 }
 

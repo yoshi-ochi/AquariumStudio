@@ -4,7 +4,7 @@
 
 ## 道具
 - 生き物の話：共通の舞台 `tools/reel/reelStage.js`（水槽・照明・字幕・コマ送り）、光から生まれて泳ぐ1匹 `reelActor.js`、回ごとの台本 `reel03.js`（Day 2）・`reel04.js`（Day 3）。`http://localhost:5173/privacy.html` のコンソールで `createReel().capture('d2/')`（受け取り側の下のフォルダ名）。
-- プレー画面：`tools/reel/playRecord.mjs`（ログインなしの開発サーバー `dev-offline` で、はじめての水族館を案内なしで自動操作して実画面を録る。`npm install --no-save playwright-core` が要る。魚を運び入れる場面は `playStage.js` の演出）→ `tools/reel/playEdit.py <録画フォルダ> docs/sns/play-0N/edit.json`（切り出し・早送り・字幕）→ `voiceover.mjs`。`edit.json` の秒は録画ごとに `marks.json` を見て直す。
+- プレー画面：`tools/reel/playRecord.mjs`（ログインなしの開発サーバー `dev-offline` で、はじめての水族館を案内なしで自動操作して実画面を録る。`npm install --no-save playwright-core` が要る。魚を運び入れる場面は `playStage.js`、水槽のレイアウトは `playLayout.js` の演出）→ `tools/reel/playEdit.py <録画フォルダ> docs/sns/play-0N/edit.json`（切り出し・早送り・字幕）→ `voiceover.mjs`。`edit.json` の秒は録画ごとに `marks.json` を見て直す。
 - 声と曲は `docs/sns/voice/reel-03.json`・`reel-04.json`・`play-01.json`・`play-02.json`。プレー画面は20秒より長いので、曲をつないだ `docs/sns/play-01/bgm_loop.wav`（git 管理外）を使う。
 
 ## Day 2「ナンヨウハギ・ツノダシ」（18秒・`docs/sns/reel-03/`）
@@ -35,10 +35,11 @@
 ## プレー画面①「相模湾でマサバ漁」（30秒・`docs/sns/play-01/`）
 ゲーム画面を全面に映し、短い字幕だけを重ねる。手順の説明・題・タップの印は付けない（チュートリアル風にしない）。
 地図 → 相模湾をえらんで出港 → 漁の様子（まき網）→ 飼育員が青い箱で魚を運び入れ、水槽へ移す → 水槽で泳ぐ。受け取りの画面は入れない。
-運び入れる場面はゲームにない演出（`playStage.js` が録画のときだけ場面に足す）。投稿文に「動画のための演出」と書く。
+運び入れる場面はゲームにない演出（`playStage.js` が録画のときだけ場面に足す。ここから先は画面の文字やボタンを隠す）。投稿文に「動画のための演出」と書く。
 
-## プレー画面②「マサバの水槽をつくる」（29秒・`docs/sns/play-02/`）
-水槽内レイアウトの画面で、石（10cm）を5つ、海藻（アマモ・カジメ・ホンダワラ）を5つ、ひとつずつ置いていく → 出来た水槽。
+## プレー画面②「マサバの水槽をつくる」（25秒・`docs/sns/play-02/`）
+操作画面は映さないプロモーション用の演出（`tools/reel/playLayout.js`）。飼育員が水槽の横に立ち、手で石を3つ入れ、1つを寄せて回し、海藻（カジメ・アマモ・ホンダワラ）を4つ植える → 出来た水槽へ寄る。画面の文字・ボタン・未解放エリアの名札・来館者は隠す。
+ゲームにない場面なので、投稿文に「動画のための演出。ゲームでは画面をタップして置く」と書く。置く物と順番は `playLayout.js` の `PLAN`。
 
 ## 投稿
 文面と予約は `docs/sns/posts/reel-03.json`・`reel-04.json`・`play-01.json`・`play-02.json`（12/7〜12/10 の各 19:00 に Instagram リールと Threads の画像。日時は案で、承認の前に管理者ツールで変えられる）。

@@ -1,6 +1,6 @@
 /**
  * プレー画面の動画の素材を録る：実際のゲーム画面（はじめての水族館。案内は止める）を自動操作し、画面をコマ（JPEG）と時刻で保存する。
- * 流れ：地図 → 採取地 → 出港 → 漁の様子 →（演出 playStage.js）飼育員が魚を運び入れて水槽へ → 水槽内レイアウトで石と海藻を少しずつ置く。
+ * 流れ：地図 → 採取地 → 出港 → 漁の様子 →（演出 playStage.js）飼育員が魚を運び入れて水槽へ →（演出 playLayout.js）飼育員が手で石と海藻を入れる。
  * 編集は playEdit.py。
  *
  * 準備：npm install --no-save playwright-core（ブラウザは入っている Chrome を使う）、
@@ -95,6 +95,7 @@ const guide = () => page.evaluate(() => {
 });
 // ---- 台本 ----
 const stage = (fn, arg) => page.evaluate(async ([f, a]) => (await import('/tools/reel/playStage.js'))[f](a), [fn, arg]);
+const layout = (fn, arg) => page.evaluate(async ([f, a]) => (await import('/tools/reel/playLayout.js'))[f](a), [fn, arg]);
 // 獲得アイテム（ログインボーナス）を閉じ、チュートリアルの案内は止める（案内なしのプレー画面を録る）
 for (let i = 0; i < 80 && (await guide()).n !== 1; i++) {
   if (await page.evaluate(() => !!document.querySelector('.rw-box')?.offsetParent)) await page.touchscreen.tap(270, 860);
@@ -125,52 +126,17 @@ await tapSel('#game-sheet [data-act="close"]');
 await wait(500);
 await tapSel('#nav-map'); // 館内へ戻る
 await wait(1500);
-// 飼育員が魚を運び入れて、水槽へ
+// 飼育員が魚を運び入れて、水槽へ（ここからは画面の文字やボタンを隠す）
+await layout('cleanScreen');
 mark('carry');
 await stage('carryIn', { id: 'masaba', n: 4, seconds: 11 });
 mark('swim');
 await stage('hold', 5);
 mark('swimEnd');
 
-// 2本目：水槽を開いて、水槽内レイアウト
-await stage('release');
-await stage('openTank');
-mark('tank');
-await wait(2600);
-await tapSel('button[data-act="tank-interior"]');
-mark('interior');
-await wait(2800);
-// カタログから選んで、水槽の中（砂の上）をタップして置く。置いた物は選択されて詳細がカタログに重なるので、何もない所をタップして外す
-const place = async (id, x, y) => {
-  await tapSel(`button[data-id="${id}"]`);
-  await wait(500);
-  await tap(x, y);
-  await wait(1100);
-  await page.touchscreen.tap(30, 430);
-  await wait(500);
-};
-const items = () => page.evaluate(() => [...document.querySelectorAll('button[data-id]')].filter((b) => b.offsetParent && b.getBoundingClientRect().top > 600).map((b) => b.dataset.id));
-// 60cm水槽なので石は小さいもの（10cm）を寄せて置く
-await place('rock10', 150, 550);
-await place('rock10', 205, 575);
-await place('rock10_dark', 180, 520);
-await place('rock10', 380, 545);
-await place('rock10_dark', 430, 580);
-mark('seaweed');
-await tapText('海藻');
-await wait(900);
-const weeds = await items();
-console.log('海藻:', weeds.join(','));
-const spots = [[95, 520], [290, 520], [470, 525], [300, 590], [60, 575]];
-for (let i = 0; i < spots.length; i++) await place(weeds[[0, 1, 0, 3, 1][i]], ...spots[i]);
-mark('placed');
-await wait(1500);
-await tapSel('#btn-done');
-mark('done');
-await wait(2500);
-await tapSel('#game-sheet [data-act="close"]');
-mark('view');
-await wait(8000);
+// 2本目：飼育員が手で石と海藻を入れる（演出 playLayout.js。操作画面は映さない）
+mark('layout');
+await layout('layoutShow', { step: 2.5, finale: 5 });
 mark('end');
 
 await cdp.send('Page.stopScreencast');
