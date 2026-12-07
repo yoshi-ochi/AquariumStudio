@@ -24,7 +24,14 @@ function golden(col) {
   col.setHSL(0.12 + (hsl.h < 0.1 ? 0.02 : 0), Math.max(0.65, hsl.s), Math.min(0.85, 0.38 + hsl.l * 0.55), S);
 }
 
-/** 部品の頂点色を変える（variant：'albino' | 'morph'） */
+/** 配布コードの色違い（ミッドナイト）：橙が黒に近い焦げ茶になり、白い帯はそのまま */
+function midnight(col) {
+  col.getHSL(hsl, S);
+  if (hsl.l > 0.85) return;
+  col.setHSL(0.06, 0.35, 0.06 + hsl.l * 0.12, S);
+}
+
+/** 部品の頂点色を変える（variant：'albino' | 'morph' | 'midnight'） */
 export function recolorPart(geo, variant) {
   const col = geo.attributes.color;
   if (!col) return;
@@ -36,6 +43,7 @@ export function recolorPart(geo, variant) {
       if (variant === 'albino') c.setHex(0xc8283a);
       else continue;
     } else if (variant === 'albino') albino(c);
+    else if (variant === 'midnight') midnight(c);
     else golden(c);
     col.setXYZ(i, c.r, c.g, c.b);
   }

@@ -114,6 +114,8 @@ import { Builder } from './building/builder.js';
 import { Daily } from './game/daily.js';
 import { OFFLINE_MAX_HOURS } from './game/gameData.js';
 import { Purchases } from './online/purchases.js';
+import { onPromoColors } from './promo/promoColors.js';
+import { syncLife } from './expedition/tankLife.js';
 import { StoreView } from './ui/storeView.js';
 import { Gacha } from './gacha/gacha.js';
 import { Decor } from './decor/decor.js';
@@ -1206,6 +1208,7 @@ async function boot() {
     },
     beforeSignOut: () => autoSave.flush(),
     onSignOut: () => location.reload(), // スプラッシュのログインへ戻る
+    onRedeem: (code) => purchases.redeem(code), // 配布コード（Web 版だけ。付与はサーバー）
   });
   $('btn-online').addEventListener('click', () => {
     shell.toggleMenu(false);
@@ -1248,6 +1251,8 @@ async function boot() {
   let dailyReady = false; // セーブを反映してスプラッシュを閉じてから（ログインボーナスなどを渡す）
   daily.isActive = () => !visiting && dailyReady;
   const purchases = new Purchases({ wallet, items, online, decor });
+  // 配布コードの色違いを受け取ったら、その種のいる水槽を描き直す
+  onPromoColors(() => manager.tanks.forEach((t) => t.userData.creatures && syncLife(t)));
   // ウミウシ館の権利があれば1Fを建てる（セーブに無いときだけ。他人の水族館を見ているときは何もしない）
   purchases.onSlugStage = () => {
     slugOwned = true;
