@@ -264,6 +264,7 @@ body.visiting #btn-edit, body.visiting #menu-sheet .menu-row:not(.stats) { displ
 .fp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fp-guest { margin: 8px 0 0; padding: 8px 10px; border: 1px solid #f0c64a; border-radius: 10px; background: #fff7dc; color: #4a3a10; font-size: 12px; line-height: 1.5; }
 .lg-policy { color: #a9d8f5; font-size: 12px; }
+.lg-app { display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 10px; border: 1px solid #fff; color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; }
 
 /* ---------- 上部ステータスバー ---------- */
 :root { --bar: #0f3550; --bar-2: #174a6c; --bar-line: #2f7aa3; --aqua: #63d7e6; --gold: #ffd36b; --hud-h: 58px; --nav-h: 66px; }

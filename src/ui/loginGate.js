@@ -1,6 +1,6 @@
 import { Cancelled } from '../online/socialAuth.js';
 import { providerButton } from './socialButtons.js';
-import { privacyUrl } from '../online/appLinks.js';
+import { privacyUrl, appStoreUrl, isIOSWeb } from '../online/appLinks.js';
 /**
  * スプラッシュ上のログイン。ログインとセーブの読込が終わるまで resolve しない。
  * ログイン状態は端末に保持されるので、ログアウトするまで再入力は不要。
@@ -18,6 +18,7 @@ function formHtml(providers) {
     <button type="button" data-act="reset" class="lg-link">パスワードを忘れた場合</button>
     ${GUEST ? '<p class="lg-or">または</p><button type="button" data-act="guest">ログインせずに始める</button>' : ''}
     <p id="lg-msg" role="alert"></p>
+    ${isIOSWeb() ? `<a class="lg-app" href="${appStoreUrl('web_login')}" target="_blank" rel="noopener">iPhone アプリ版を App Store で入手</a>` : ''}
     <a class="lg-policy" href="${privacyUrl()}" target="_blank" rel="noopener">プライバシーポリシー</a>
   </form>`;
 }

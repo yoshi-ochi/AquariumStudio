@@ -26,7 +26,7 @@
 - リンクには SNS ごとの `utm_source` を付ける（貼る URL は `docs/sns/profiles.md`。`npm run sns:add` の点検は付いていないゲームの URL を通さない）。どこから何回来たかは管理者ツールの「アクセス」タブの「来た元」で見る。
 - 投稿は「Claude が用意し、ユーザーの承認で仕組みが投稿する」。Claude は承認しない・承認の画面を操作しない・アカウントの設定を変えない。鍵はチャットにも git にも入れない。
 - ゲームの画面にない機能や、未公開の生き物を「遊べる」と書かない。
-- iPhone 版が出たら、リンクと自己紹介を変える（`docs/sns/profiles.md` の末尾）。
+- iPhone 版の App Store リンクを `docs/sns/profiles.md` に追加済み。Instagram・Threads のプロフィール（2つ目のリンクと自己紹介）はユーザーが手で直す。
 
 ## 関連ファイル
 - 設定と台本：`docs/sns/profiles.md`、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`、予約の下書き `docs/sns/posts/`
