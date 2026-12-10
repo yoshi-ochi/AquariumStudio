@@ -36,7 +36,8 @@ function addBranch(ch, S, res, seed, buf) {
   const pick = ([a, b]) => a + r() * (b - a);
   const ring = resample(ch.pts, res, seed);
   const n = ring.length, L = ring[n - 1].s, r0 = Math.max(...ring.map((q) => q.r));
-  const seg = THREE.MathUtils.clamp(Math.round((4 + r0 * 110) * res), 5, 18);
+  const segMin = r0 >= 0.04 ? 10 : r0 >= 0.02 ? 7 : 5; // 太い幹が角柱に見えないよう、太さに応じた下限
+  const seg = THREE.MathUtils.clamp(Math.round((4 + r0 * 110) * res), segMin, 18);
   const ell = pick(S.ell), psi = r() * Math.PI, nf = Math.round(pick(S.nf)), depth = pick(S.depth), phi = r() * 6.28;
   const tw = (r() - 0.5) * 2 * S.twist;
   const kh = THREE.MathUtils.clamp(r0 / 0.05, 0.4, 1);
@@ -46,6 +47,7 @@ function addBranch(ch, S, res, seed, buf) {
   const T = new THREE.Vector3(), N = new THREE.Vector3(), B = new THREE.Vector3(), tmp = new THREE.Vector3();
   const base = buf.pos.length / 3, frames = [];
   T.subVectors(ring[1].p, ring[0].p).normalize();
+  const baseFlare = ch.capStart && ring[0].p.y < 0.06 + ring[0].r * 0.55 && T.y > 0.5; // 床から立ち上がる根元だけ裾を広げる（寝た幹は除く）
   N.set(0, 1, 0);
   if (Math.abs(T.dot(N)) > 0.9) N.set(1, 0, 0);
   N.sub(tmp.copy(T).multiplyScalar(T.dot(N))).normalize();
@@ -57,7 +59,7 @@ function addBranch(ch, S, res, seed, buf) {
     const { p, s } = ring[i];
     let rad = ring[i].r;
     if (!ch.capStart) rad *= s < 1.2 * r0 ? THREE.MathUtils.lerp(0.7, 1.3, smooth01(0, 1.2 * r0, s)) : 1 + 0.3 * Math.exp(-(s - 1.2 * r0) / (2 * r0));
-    else if (p.y < 0.06) rad *= 1 + 0.25 * Math.exp(-s / (1.5 * r0));
+    else if (baseFlare) rad *= 1 + 0.25 * Math.exp(-s / (1.5 * r0)); // 輪ごとの高さで判定すると最初の輪だけ広がってつばになる
     const toEnd = L - s;
     if (tip === 'taper') rad *= THREE.MathUtils.lerp(0.5, 1, smooth01(0, 3 * r0, toEnd));
     else if (tip === 'sharp') rad *= i === n - 1 ? 0.01 : THREE.MathUtils.lerp(0.15, 1, smooth01(0, 6 * r0, toEnd)); // 最後の輪は1点に集める
@@ -76,6 +78,7 @@ function addBranch(ch, S, res, seed, buf) {
         const jag = (0.2 + 0.8 * Math.abs(noise3(Math.cos(th) * 3, Math.sin(th) * 3, 0, seed + 13))) * rad;
         x += T.x * jag; y += T.y * jag; z += T.z * jag;
       }
+      if (baseFlare && i === 0) y = 0; // 立った幹の根元は中心が床から r*0.55 上にあり、底が浮いて板のように見えるので床まで下ろす
       buf.pos.push(x, y, z);
       buf.uv.push((thw / (Math.PI * 2)) * rep, s / (S.tile * 2));
       buf.groove.push(g, 0);
@@ -108,7 +111,7 @@ function addBranch(ch, S, res, seed, buf) {
     }
   };
   if (tip !== 'sharp') cap(n - 1, true); // とがった先は細いのでふさがない（裏は見えない）
-  if (ch.capStart && ring[0].p.y < 0.06) cap(0, false);
+  if (ch.capStart) cap(0, false); // 床から浮いた根元も切り口でふさぐ（開いた穴が見えないように）
 }
 
 function paint(geo, S, seed) {
@@ -136,12 +139,26 @@ function meshOnce(chains, S, res, seedBase) {
   return buf;
 }
 
+/**
+ * 骨組みの奥行き（z）が置き場所の奥行き/幅の比より広いと、fitToSize で全体が小さく縮んでしまう。
+ * そのときは骨組みの中心線だけを z 方向に寄せる（枝の太さは変えない）
+ */
+function fitDepth(chains, ratio) {
+  const all = chains.flatMap((c) => c.pts.map((q) => q.p));
+  const xs = all.map((p) => p.x), zs = all.map((p) => p.z);
+  const w = Math.max(...xs) - Math.min(...xs), zMin = Math.min(...zs), d = Math.max(...zs) - zMin;
+  if (!(d > w * ratio)) return;
+  const k = (w * ratio) / d, zc = zMin + d / 2;
+  for (const p of all) p.z = zc + (p.z - zc) * k;
+}
+
 /** 種類 id・大きさ（def.size）・seed から流木を作る。三角形は target の ±8% に合わせる */
 export function woodSpeciesMesh(id, size, seed = 1, { target = 3000 } = {}) {
   const sp = WOOD_SPECIES[id], S = sp.surface;
   const chains = [];
   chains.seedBase = seed * 1000;
   sp.skeleton(rand(seed * 104729 + 17), chains);
+  fitDepth(chains, size.d / size.w);
   let res = 1, buf;
   for (let it = 0; it < 6; it++) {
     buf = meshOnce(chains, S, res, seed * 31);
@@ -149,6 +166,7 @@ export function woodSpeciesMesh(id, size, seed = 1, { target = 3000 } = {}) {
     if (Math.abs(tris / target - 1) < 0.08) break;
     res *= Math.pow(target / tris, 0.6);
   }
+  for (let i = 1; i < buf.pos.length; i += 3) buf.pos[i] = Math.max(buf.pos[i], 0); // 床（y=0）より下は埋まっている扱い。床を基準に置けるようにする
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(buf.pos, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(buf.uv, 2));

@@ -43,7 +43,7 @@ export const WOOD_SPECIES = {
       // 1本の木：左の根元から立ち上がり、弧を描いて右の先が床に着く（真ん中は少しまっすぐ）
       const at = (t) => (t < 0.12 ? 0.25 : t < 0.42 ? 1.45 : t < 0.58 ? 0.55 : t < 0.88 ? 1.45 : 0.35);
       const big = limb(out, { p: V(-0.46, 0.02, 0), dir: V(0.35, 1, 0.04), len: 1.25, r0: 0.056, rEnd: 0.3, wig: 0.3, wf: 3,
-        turn: 2.15, turnAxis: V(0, 0, -1), bendAt: at, tip: 'taper', capStart: true, seed: 3 });
+        turn: 2.15, turnAxis: V(0, 0, -1), bendAt: at, tip: 'taper', capStart: true, sink: true, seed: 3 });
       // 枝は少なめ：頂上近くの短い折れ枝と、肩から出る短い角
       const st = forkFrom(big, r, { from: 0.42, to: 0.5, angle: 0.8 });
       limb(out, { p: st.p, dir: V(st.dir.x * 0.3, 1, st.dir.z), len: 0.07, r0: st.r * 0.5, rEnd: 0.8, wig: 0.3, tip: 'broken', seed: 4 });
@@ -58,15 +58,16 @@ export const WOOD_SPECIES = {
   spiderwood: {
     name: 'スパイダーウッド', form: 'twist',
     skeleton(r, out) {
-      const core = limb(out, { p: V(-0.1, 0.05, 0), dir: V(1, 0.35, 0.2), len: 0.2, r0: 0.05, rEnd: 0.75, wig: 2, wf: 5, tip: 'broken', capStart: true, seed: 7 });
-      const core2 = limb(out, { p: core[3].p, dir: V(-0.3, 1, -0.4), len: 0.14, r0: 0.04, rEnd: 0.7, wig: 2, wf: 5, tip: 'broken', seed: 8 });
+      // 根元の塊は斜めに立ち上げて短く（寝かせると両端が切り口の丸太に、立てると木の幹に見える）
+      const core = limb(out, { p: V(-0.08, 0.02, 0), dir: V(1, 0.75, 0.2), len: 0.13, r0: 0.036, rEnd: 0.8, wig: 2, wf: 5, tip: 'broken', capStart: true, seed: 7 });
+      const core2 = limb(out, { p: core[3].p, dir: V(-0.3, 1, -0.4), len: 0.12, r0: 0.03, rEnd: 0.7, wig: 2, wf: 5, tip: 'broken', seed: 8 });
       for (let i = 0; i < 9; i++) {
         const f = forkFrom(i % 3 === 0 ? core2 : core, r, { from: 0.1, to: 1, angle: 0 });
         const a = (i / 9) * Math.PI * 2 + pick(r, -0.3, 0.3);
-        const hd = heading(a, pick(r, 0.15, 1.1));
+        const hd = heading(a, pick(r, -0.15, 1.1)); // 一部は横〜下へ這って砂に刺さる
         hd.z *= 0.5; // 奥行きは高さ・幅の半分
         const root = limb(out, { p: f.p, dir: hd, len: pick(r, 0.35, 0.6), r0: pick(r, 0.02, 0.028), rEnd: 0.18,
-          wig: 3, wf: 4, coil: (r() < 0.5 ? -1 : 1) * pick(r, 0.6, 1.1), up: 0.1, kink: 2.5, tip: 'sharp', seed: 100 + i });
+          wig: 3, wf: 4, coil: (r() < 0.5 ? -1 : 1) * pick(r, 0.6, 1.1), up: 0.1, kink: 2.5, sink: true, tip: 'sharp', seed: 100 + i });
         for (let k = 0; k < 1 + (r() < 0.5); k++) {
           const g = forkFrom(root, r, { from: 0.25, to: 0.75, angle: 0.75 });
           limb(out, { p: g.p, dir: g.dir, len: pick(r, 0.1, 0.22), r0: g.r * 0.75, rEnd: 0.2, wig: 2.6, wf: 6, coil: 0.8, kink: 1, tip: 'sharp', seed: 130 + i * 3 + k });
@@ -87,7 +88,7 @@ export const WOOD_SPECIES = {
         const a = (i / 5) * Math.PI * 2 + pick(r, -0.4, 0.4);
         const loop = i === 1; // 1本は大きく巻いて、床との間にくぐれる穴を作る
         limb(out, { p: f.p, dir: heading(a, loop ? 1 : pick(r, 0.4, 0.8)), len: loop ? 0.52 : pick(r, 0.32, 0.45), r0: pick(r, 0.06, 0.075), rEnd: 0.6,
-          wig: 1.4, wf: 3, bend: loop ? heading(a, -1.2).multiplyScalar(3.2) : null, up: loop ? 0 : -3.2, kink: loop ? 0 : 1, tip: r() < 0.7 ? 'taper' : 'broken', seed: 200 + i }); // 盛り上がってから床へ下りる
+          wig: 1.4, wf: 3, bend: loop ? heading(a, -1.2).multiplyScalar(3.2) : null, up: loop ? 0 : -3.2, kink: loop ? 0 : 1, land: true, tip: r() < 0.7 ? 'taper' : 'broken', seed: 200 + i }); // 盛り上がってから床へ下りる
       }
       for (let i = 0; i < 2; i++) {
         const f = forkFrom(hub, r, { from: 0.6, to: 1, angle: 0.9 });
