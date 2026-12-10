@@ -18,7 +18,7 @@ export function tosaka(S, lv, r, pal) {
   const u = new Unit();
   const trunk = rgb(0xf4d6dc);
   const poly = [rgb([0xe8463c, 0xf08a2a, 0xd84a9a][pal]), rgb([0xf07a2a, 0xf8c040, 0xf090c8][pal])];
-  const sw = swayBy(S, S * 0.07, 1.6);
+  const sw = 0; // トサカ・ヤギ類は骨軸・体がしっかりしていて水流でもほとんどなびかないので揺らさない
   const H = S * 0.5;
   u.add(tube([V(), V(S * 0.02, H * 0.5, 0), V(0, H, S * 0.02)], (t) => S * (0.075 - 0.03 * t) + 0.003, 6), trunk, null, sw);
   const n = 4 + Math.round(6 * lv);
@@ -45,7 +45,7 @@ export function akayagi(S, lv, r, pal) {
   const c = rgb([0xc83228, 0xe87a28, 0xe8c838][pal]);
   const c2 = mix(c, [1, 1, 1], 0.3);
   const depth = 3 + Math.round(lv * 3);
-  const sw = swayBy(S, S * 0.05, 2);
+  const sw = 0;
   const len0 = S / (1.7 - Math.pow(0.8, depth));
   const seg = stick(1, 0.75, 1, 3);
   // 1平面（XY）の中で二又に分かれ続ける。枝どうしは重ならないよう外へ開く
@@ -67,7 +67,7 @@ export function junceella(S, lv, r, pal) {
   const c0 = rgb([0xd88a4a, 0xe8d8b8, 0xc85a4a][pal]);
   const c1 = rgb([0xf4e8d0, 0xfaf4e8, 0xf0c0a8][pal]);
   const n = 3 + Math.round(9 * lv);
-  const sw = swayBy(S, S * 0.1, 2);
+  const sw = 0;
   for (let i = 0; i < n; i++) {
     const a = i * 2.4 + r();
     const h = S * (0.55 + r() * 0.45);
