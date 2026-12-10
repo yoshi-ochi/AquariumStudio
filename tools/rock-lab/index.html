@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>rock-lab</title>
+<style>html,body{margin:0;height:100%;background:#16222c;color:#fff;font:12px sans-serif}#info{position:fixed;left:8px;top:8px;white-space:pre}</style></head>
+<body><div id="info"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { buildLiveRock } from '/src/tanks/interiorBuilder.js';
+import { ALL_DEFS } from '/src/tanks/tankData.js';
+
+const q = new URLSearchParams(location.search);
+const size = +(q.get('cm') ?? 30);
+const r = new THREE.WebGLRenderer({ antialias: true });
+r.setPixelRatio(devicePixelRatio);
+r.setSize(innerWidth, innerHeight);
+r.shadowMap.enabled = true;
+document.body.append(r.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1c3446);
+const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.01, 50);
+const palettes = ['coralline', 'dark', 'brown', 'gray', 'base', 'lava', 'seiryu'];
+const sx = size / 100 * 1.35;
+cam.position.set(sx * 3, sx * 4.5, sx * 9);
+const ctl = new OrbitControls(cam, r.domElement);
+ctl.target.set(sx * 3, 0, sx * 3);
+cam.position.set(sx * 3, sx * 5, sx * 11);
+scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x3a3226, 0.7));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+sun.position.set(2, 4, 3);
+scene.add(sun);
+let tris = 0;
+const shapes = q.get('shape') != null ? [+q.get('shape')] : [0, 1, 2, 3, 4, 5];
+palettes.forEach((p, pi) => {
+  const id = `rock${size}${p === 'coralline' ? '' : '_' + p}`;
+  const def = ALL_DEFS.find((d) => d.id === id);
+  shapes.forEach((s, si) => {
+    const g = new THREE.Group();
+    buildLiveRock(g, def, { seed: 7 + pi * 13 + si, shape: s });
+    g.position.set(si * sx, 0, pi * sx);
+    g.traverse((o) => o.isMesh && (tris += (o.geometry.index ?? o.geometry.attributes.position).count / 3));
+    scene.add(g);
+  });
+});
+document.getElementById('info').textContent = `${size}cm  三角形 合計 ${tris}（1個平均 ${Math.round(tris / (palettes.length * shapes.length))}）`;
+r.setAnimationLoop(() => { ctl.update(); r.render(scene, cam); });
+window.__lab = { cam, ctl, r };
+</script></body></html>
