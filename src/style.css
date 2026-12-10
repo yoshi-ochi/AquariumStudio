@@ -241,6 +241,9 @@ body.has-selection #room-panel, body.has-selection #build-panel { display: none;
   position: fixed; left: 50%; bottom: calc(14px + var(--safe-bottom)); transform: translateX(-50%); z-index: 25;
   display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 24px; padding: 6px 6px 6px 16px;
 }
+#visit-bar { width: max-content; max-width: calc(100vw - 24px); }
+#visit-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#visit-bar button { flex: none; }
 #visit-bar[hidden] { display: none; }
 body.visiting #btn-edit, body.visiting #menu-sheet .menu-row:not(.stats) { display: none; }
 
@@ -829,6 +832,9 @@ button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; us
   #hud .hud-stat.gem { grid-column: 4; grid-row: 2; }
 }
 body.editing #hud .hud-stat.gem, body[data-mode=tank] #hud .hud-stat.gem { display: none; }
+/* 訪問中は相手の資産（コイン・ダイヤ）と自分の保存の状態を出さない */
+body.visiting #hud .hud-stat.money, body.visiting #hud .hud-stat.gem, body.visiting #hud-save { display: none; }
+body.visiting #hud-avatar { border-color: var(--gold); }
 body.editing #hud .hud-stat.money, body[data-mode=tank] #hud .hud-stat.money { grid-row: 1; }
 .st-tasks { list-style: none; margin: 4px 0; padding: 0; font-size: 12px; }
 .st-tasks li.done { opacity: .6; }

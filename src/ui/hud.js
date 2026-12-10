@@ -4,7 +4,10 @@ import { moneyK } from './currency.js';
 
 const num = (n) => Math.floor(n).toLocaleString('ja-JP');
 
-/** 画面上部のステータスバー：アカウント・天候・時刻・来館者・コイン・ダイヤ */
+/**
+ * 画面上部のステータスバー：アカウント・天候・時刻・来館者・コイン・ダイヤ。
+ * フレンドの水族館を訪問している間は、相手の名前・レベルを出し、コイン・ダイヤ・保存の状態は隠す（style.css の body.visiting）
+ */
 export class Hud {
   constructor({ el, economy, online, wallet, onAccount, onStore }) {
     Object.assign(this, { el, economy, online, wallet });
@@ -25,6 +28,13 @@ export class Hud {
     setInterval(() => this.update(), 1000);
   }
 
+  /** 訪問先（{ name }）。null で自分に戻す */
+  setVisit(visit) {
+    this.visit = visit ?? null;
+    this.$('account').setAttribute('aria-label', this.visit ? `${this.visit.name} さんの水族館を訪問中` : 'アカウント');
+    this.update();
+  }
+
   /** 自動保存の状態を、アイコン右下の点で示す */
   setSaveState(state) {
     const label = { saved: '保存済み', dirty: '保存待ち', saving: '保存中', error: '保存に失敗（再試行します）', conflict: '別の端末と競合' }[state];
@@ -37,7 +47,7 @@ export class Hud {
   update() {
     const e = this.economy;
     const now = new Date();
-    const name = this.online.profile?.name ?? 'ゲスト';
+    const name = this.visit?.name ?? this.online.profile?.name ?? 'ゲスト';
     const env = currentEnvironment(now);
     this.$('avatar').textContent = [...name][0];
     this.$('name').textContent = name;

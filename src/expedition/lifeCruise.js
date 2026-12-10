@@ -1,21 +1,31 @@
 import { TAU, clamp, smooth, bell, env, span, layerY, keepInside, sprintFactor, kickFactor, tailOf } from './lifeKit.js';
 import { canLeap, stepLeap } from './lifeLeap.js';
+import { fitRect } from '../tanks/polyInside.js';
 
 // ---- 周回（外洋性・群れ） ------------------------------------------------
 
 function newPath(m, ctx) {
   const { box } = ctx;
   const r = m.r;
-  const ax = Math.max(0.01, (box.hx - m.margin) * (0.55 + r() * 0.45));
-  const az = Math.max(0.01, (box.hz - m.margin) * (0.55 + r() * 0.45));
+  let ax = Math.max(0.01, (box.hx - m.margin) * (0.55 + r() * 0.45));
+  let az = Math.max(0.01, (box.hz - m.margin) * (0.55 + r() * 0.45));
+  // 自由形：道（周回の範囲の長方形）が輪郭に収まる中心と大きさを選ぶ
+  let cx;
+  let cz;
+  if (box.poly) {
+    const f = fitRect(box.poly, ax, az, m.margin + box.pad, r);
+    ({ cx, cz } = f);
+    ax = Math.max(0.01, ax * f.s);
+    az = Math.max(0.01, az * f.s);
+  }
   const cy = layerY(ctx, m);
   const room = Math.min(cy - box.y0, box.y1 - cy);
-  return { ax, az, R: (ax + az) / 2, p1: r() * TAU, p2: r() * TAU, p3: r() * TAU, dir: r() < 0.5 ? 1 : -1, cy, ay: Math.max(0, Math.min((box.y1 - box.y0) * 0.12, room - m.L * 0.1)), phi: 0, last: -1, v: 0, sprintT: m.beh.every * r() };
+  return { cx, cz, ax, az, R: (ax + az) / 2, p1: r() * TAU, p2: r() * TAU, p3: r() * TAU, dir: r() < 0.5 ? 1 : -1, cy, ay: Math.max(0, Math.min((box.y1 - box.y0) * 0.12, room - m.L * 0.1)), phi: 0, last: -1, v: 0, sprintT: m.beh.every * r() };
 }
 
 function pathPos(P, phi, cx, out) {
-  out.x = cx + Math.cos(phi + P.p1) * P.ax;
-  out.z = Math.sin(phi + P.p1 + Math.sin(phi * 0.5 + P.p2) * 0.4) * P.az;
+  out.x = (P.cx ?? cx) + Math.cos(phi + P.p1) * P.ax;
+  out.z = (P.cz ?? 0) + Math.sin(phi + P.p1 + Math.sin(phi * 0.5 + P.p2) * 0.4) * P.az;
   out.y = P.cy + Math.sin(phi * 1.7 + P.p3) * P.ay;
   return out;
 }
