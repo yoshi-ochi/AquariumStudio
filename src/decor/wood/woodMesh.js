@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { fbm, noise3, rand } from '../noise.js';
+import { fbm, noise3, rand } from './noise.js';
 import { barkTextures } from './barkTexture.js';
-import { fitToSize } from '../deform.js';
 import { WOOD_SPECIES } from './woodSpecies.js';
 
 /**
  * 流木の種類（woodSpecies.js）の骨組みに肉付けして、三角形の数を目標（既定 3000）に合わせた網を作る。
  * 断面：楕円＋ねじれながら走る溝＋こぶ / 付け根のふくらみ / 先：折れ口・削れ・とがり
  * 木目は画像（その場で描く）を枝に沿って貼る。色は頂点色（溝の奥は暗く、出っ張りは明るく）。
+ * 本体の大型流木（decorBuilders.js の buildBigwood）と、開発用の流木ラボ（tools/driftwood-lab/species.html）が使う。
  */
 
 const smooth01 = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
@@ -158,7 +158,48 @@ function fitDepth(chains, ratio) {
   for (const p of all) p.z = zc + (p.z - zc) * k;
 }
 
-/** 種類 id・大きさ（def.size）・seed から流木を作る。三角形は target の ±8% に合わせる */
+/** size の箱に収める（底を y=0・中心を原点に）。縦横比のゆがみは 1.15 倍まで。動かした量 { t, k } を返す */
+function fit(geo, { w, h, d }, maxStretch = 1.15) {
+  geo.computeBoundingBox();
+  const b = geo.boundingBox, s = b.getSize(new THREE.Vector3());
+  const r = [w / s.x, h / s.y, d / s.z], u = Math.min(...r);
+  const k = new THREE.Vector3(...r.map((x) => Math.min(x, u * maxStretch)));
+  const t = new THREE.Vector3(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+  geo.translate(t.x, t.y, t.z).scale(k.x, k.y, k.z);
+  return { t, k };
+}
+
+/**
+ * 当たり判定用：枝の中心線に沿った球の列 [x, y, z, r, …]（solidShape.js の tubeBalls が読む）。
+ * 生き物ごとに毎フレーム全部の球を調べるので数を抑える：太さの 1.4 倍おき、半径 6mm より細い小枝には付けない
+ */
+function ballsOf(chains, { t, k }) {
+  const out = [], kr = Math.cbrt(k.x * k.y * k.z), p = new THREE.Vector3();
+  for (const { pts } of chains) {
+    let last = null;
+    for (const q of pts) {
+      if (q.r * kr < 0.006 || (last && last.distanceTo(q.p) < q.r * 1.4)) continue;
+      last = q.p;
+      p.copy(q.p).add(t).multiply(k);
+      out.push(p.x, Math.max(p.y, 0), p.z, q.r * kr);
+    }
+  }
+  return new Float32Array(out);
+}
+
+/** 材質は種類ごとに1つを使い回す。水槽に入れると tankClip.js が水槽ごとに1つ複製する（tankShared） */
+const MATS = new Map();
+function woodMaterial(id, S) {
+  if (!MATS.has(id)) {
+    const { map, normalMap } = barkTextures(S.tex);
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, normalMap, normalScale: new THREE.Vector2(1.3, 1.3), roughness: S.rough });
+    m.userData.shared = m.userData.tankShared = true;
+    MATS.set(id, m);
+  }
+  return MATS.get(id);
+}
+
+/** 種類 id・大きさ（def.size）・seed から流木を作る。三角形は target の ±8% に合わせる。userData.balls に当たり判定の球 */
 export function woodSpeciesMesh(id, size, seed = 1, { target = 3000 } = {}) {
   const sp = WOOD_SPECIES[id], S = sp.surface;
   const chains = [];
@@ -178,7 +219,7 @@ export function woodSpeciesMesh(id, size, seed = 1, { target = 3000 } = {}) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(buf.uv, 2));
   geo.setAttribute('groove', new THREE.Float32BufferAttribute(buf.groove, 2));
   geo.setIndex(buf.idx);
-  fitToSize(geo, size);
+  const moved = fit(geo, size);
   geo.computeVertexNormals();
   const nor = geo.getAttribute('normal'), a = new THREE.Vector3(), b = new THREE.Vector3();
   for (const { base, n, cols } of buf.seams) {
@@ -190,7 +231,8 @@ export function woodSpeciesMesh(id, size, seed = 1, { target = 3000 } = {}) {
     }
   }
   paint(geo, S, seed);
-  const { map, normalMap } = barkTextures(S.tex);
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, map, normalMap, normalScale: new THREE.Vector2(1.3, 1.3), roughness: S.rough });
-  return new THREE.Mesh(geo, mat);
+  geo.deleteAttribute('groove'); // 色を塗るためだけの値
+  const mesh = new THREE.Mesh(geo, woodMaterial(id, S));
+  mesh.userData.balls = ballsOf(chains, moved);
+  return mesh;
 }

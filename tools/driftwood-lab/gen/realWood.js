@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { fbm, noise3, rand } from '../noise.js';
+import { fbm, noise3, rand } from '../../../src/decor/wood/noise.js';
 import { spaceColonySkeleton } from './spaceColony.js';
-import { barkTextures } from './barkTexture.js';
+import { barkTextures } from '../../../src/decor/wood/barkTexture.js';
 import { fitToSize } from '../deform.js';
 
 /**

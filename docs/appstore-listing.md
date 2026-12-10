@@ -74,7 +74,7 @@ App Store Connect の「iOSアプリ 1.0」と App内課金の欄に、そのま
 | aquastu.pass.30days（非更新サブスクリプション） | 館長パス（30日） | 30日間、放置収入の上限24時間・調査隊+1など | iap/01 |
 | aquastu.unlock.team1 | 調査隊の永久解放（1隊目） | 同時に出せる調査隊が1隊増えます | iap/01 |
 | aquastu.unlock.team2 | 調査隊の永久解放（2隊目） | 同時に出せる調査隊がさらに1隊増えます | iap/01 |
-| aquastu.unlock.bigwood | 大型流木セット | 大型流木5形をまとめて解放します | iap/01 |
+| aquastu.unlock.bigwood | 大型流木セット | 大型流木10形をまとめて解放します | iap/01 |
 | aquastu.unlock.slugstage | ウミウシ館 | ウミウシ専用の棟と調査隊のウミウシモードを解放 | iap/01 |
 
 商品ごとの「審査メモ」（英語・任意）：

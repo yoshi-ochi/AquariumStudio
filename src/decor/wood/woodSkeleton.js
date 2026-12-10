@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { noise3 } from '../noise.js';
+import { noise3 } from './noise.js';
 
 /**
  * 流木の骨組みを「亀の歩き」で作る道具。種類ごとの形は woodSpecies.js がこれを組み合わせて作る。

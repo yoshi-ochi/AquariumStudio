@@ -3,7 +3,7 @@ import { EXTRA_SPECIES } from './woodSpeciesExtra.js';
 
 /**
  * 水草レイアウトでよく使う流木5種（調べた特徴は tools/driftwood-lab/RESEARCH.md）。
- * 大型流木の5形（def.wood）に1種ずつ当てる。skeleton は骨組み、surface は肉付け・色・木目の設定。
+ * 大型流木の5形（def.wood：枝分かれ・アーチ・ねじれ・根張り・倒木）に1種ずつ当てる。skeleton は骨組み、surface は肉付け・色・木目の設定。
  * surface の [a, b] は枝ごとにその範囲から選ぶ。
  */
 
@@ -122,5 +122,5 @@ export const WOOD_SPECIES = {
 
 Object.assign(WOOD_SPECIES, EXTRA_SPECIES); // 参考写真から足した種類（本体の形には当てていない）
 
-/** 大型流木の形（def.wood）から種類を引く */
-export const speciesForForm = (form) => Object.entries(WOOD_SPECIES).find(([, s]) => s.form === form)?.[0];
+/** 大型流木の形（def.wood）から種類の id。よく使う5種は form、写真から足した5種は id そのもの */
+export const speciesForForm = (form) => Object.entries(WOOD_SPECIES).find(([, s]) => s.form === form)?.[0] ?? (WOOD_SPECIES[form] ? form : undefined);

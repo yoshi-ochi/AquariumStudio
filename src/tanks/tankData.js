@@ -139,13 +139,18 @@ const DECOR_DEFS = [
   { id: 'driftwood', name: '流木', shape: 'driftwood', size: { w: 0.4, h: 0.25, d: 0.15 }, price: 3000, appeal: 0.8, growth: 'driftwood' },
   { id: 'aeration', name: 'エアレーション', shape: 'airstone', size: { w: 0.05, h: 0.03, d: 0.05 }, price: 1500, appeal: 0.3, bubbles: true },
   { id: 'plants', name: '水草の茂み', shape: 'flora', flora: true, size: { w: 0.12, h: 0.25, d: 0.12 }, price: 2500, appeal: 0.8 },
-  // 大型流木（ダイヤで1形ずつ解放。unlock: 'dia'）。形は src/decor/decorBuilders.js
+  // 大型流木（ダイヤで1形ずつ解放。unlock: 'dia'）。形は src/decor/wood/（wood が種類を決める。woodSpecies.js）
   { id: 'bigwood_branch', name: '大型流木：枝分かれ', shape: 'bigwood', wood: 'branch', size: { w: 0.9, h: 0.55, d: 0.4 }, price: 15000, appeal: 3, unlock: 'dia', diaPrice: 300 },
   { id: 'bigwood_root', name: '大型流木：根張り', shape: 'bigwood', wood: 'root', size: { w: 0.8, h: 0.45, d: 0.5 }, price: 15000, appeal: 3, unlock: 'dia', diaPrice: 300 },
   { id: 'bigwood_arch', name: '大型流木：アーチ', shape: 'bigwood', wood: 'arch', size: { w: 1.0, h: 0.5, d: 0.3 }, price: 15000, appeal: 3, unlock: 'dia', diaPrice: 300 },
   { id: 'bigwood_log', name: '大型流木：倒木', shape: 'bigwood', wood: 'log', size: { w: 1.2, h: 0.3, d: 0.35 }, price: 15000, appeal: 3, unlock: 'dia', diaPrice: 300 },
   { id: 'bigwood_twist', name: '大型流木：ねじれ', shape: 'bigwood', wood: 'twist', size: { w: 0.7, h: 0.7, d: 0.35 }, price: 15000, appeal: 3, unlock: 'dia', diaPrice: 300 },
-].map((d) => ({ ...d, group: 'decor' }));
+  { id: 'bigwood_spire', name: '大型流木：尖り株', shape: 'bigwood', wood: 'spire', size: { w: 0.62, h: 0.66, d: 0.36 }, price: 15000, appeal: 3, unlock: 'dia', diaPrice: 300 },
+  { id: 'bigwood_slab', name: '大型流木：板流木', shape: 'bigwood', wood: 'slab', size: { w: 0.5, h: 0.6, d: 0.28 }, price: 15000, appeal: 3, unlock: 'dia', diaPrice: 300 },
+  { id: 'bigwood_bridge', name: '大型流木：穴あき', shape: 'bigwood', wood: 'bridge', size: { w: 1.1, h: 0.42, d: 0.32 }, price: 15000, appeal: 3, unlock: 'dia', diaPrice: 300 },
+  { id: 'bigwood_prong', name: '大型流木：立ち枝', shape: 'bigwood', wood: 'prong', size: { w: 0.95, h: 0.62, d: 0.3 }, price: 15000, appeal: 3, unlock: 'dia', diaPrice: 300 },
+  { id: 'bigwood_vfork', name: '大型流木：二股', shape: 'bigwood', wood: 'vfork', size: { w: 0.62, h: 0.78, d: 0.3 }, price: 15000, appeal: 3, unlock: 'dia', diaPrice: 300 },
+].map((d) => ({ ...d, group: 'decor', ...(d.shape === 'bigwood' && { woodRev: 2 }) })); // woodRev：大型流木の作り方の版（src/decor/wood/）。変えるとカタログのサムネイルを撮り直す
 
 // 海藻・海草（seaweedBuilder.js）。日本の水族館の藻場・海中林・沖縄の展示でよく見られる種類
 const SEAWEED_DEFS = [

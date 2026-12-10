@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { fbm, noise3 } from './noise.js';
+import { fbm, noise3 } from '../../src/decor/wood/noise.js';
 
 /** 生成ツールごとの出力を、同じ条件（1つのジオメトリ・位置と面だけ）にそろえる道具 */
 
