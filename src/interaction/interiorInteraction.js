@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { isFloraMode, floraItem, floraHit, floraStroke, brushRadius, resetFloraTargets } from './floraBrush.js';
 import { conformFlora } from '../flora/floraSurface.js';
 import { InteriorHistory } from './interiorHistory.js';
-import { specOf, fitToDepth } from '../flora/floraBuilder.js';
+import { specOf, fitToDepth, encodeNormal } from '../flora/floraBuilder.js';
 import { floorAt } from '../tanks/tankClip.js';
 import { getDef } from '../tanks/tankData.js';
 import { REFUND_RATE } from '../management/stageData.js';
@@ -130,10 +130,23 @@ export class InteriorInteraction {
     return this.manager.interiorItems(this.tank).filter((c) => c !== exclude);
   }
 
-  /** ポインタ下の設置面（水槽ローカル座標）。他オブジェの表面 > 底砂の面 */
+  /** ポインタ下の設置面（水槽ローカル座標）。他オブジェの表面 > 底砂の面。n：その面の向き（水槽ローカル・ポインタ側） */
   _surfaceHit(exclude) {
     const hits = this.raycaster.intersectObjects(this._items(exclude), true);
     let world = hits[0]?.point ?? null;
+    let n = null;
+    if (hits[0]?.face) {
+      const h = hits[0];
+      const m = new THREE.Matrix4().copy(h.object.matrixWorld);
+      if (h.instanceId !== undefined && h.object.isInstancedMesh) {
+        const im = new THREE.Matrix4();
+        h.object.getMatrixAt(h.instanceId, im);
+        m.multiply(im);
+      }
+      n = h.face.normal.clone().transformDirection(m);
+      if (n.dot(this.raycaster.ray.direction) > 0) n.negate(); // 裏から当たったら手前側へ向ける
+      n.transformDirection(new THREE.Matrix4().copy(this.tank.matrixWorld).invert());
+    }
     if (!world && this.tank.userData.interior.tunnel) {
       // トンネルのアーチ（ガラス上面）
       const glass = [];
@@ -147,7 +160,10 @@ export class InteriorInteraction {
       this.plane.setFromNormalAndCoplanarPoint(up, p0);
       world = this.raycaster.ray.intersectPlane(this.plane, new THREE.Vector3());
     }
-    return world ? this.tank.worldToLocal(world.clone()) : null;
+    if (!world) return null;
+    const local = this.tank.worldToLocal(world.clone());
+    local.n = n ?? new THREE.Vector3(0, 1, 0);
+    return local;
   }
 
   /** 中心を水槽の内側にクランプして配置（はみ出しは許可・クリップで処理） */
@@ -176,6 +192,18 @@ export class InteriorInteraction {
     const sink = def.flora ? 0 : (obj.userData.sink ?? (stacked ? EMBED : 0));
     const y = Math.max(arch || obj.userData.sink === undefined ? floor : -Infinity, base - def.size.h * sink);
     obj.position.set(x, y, z);
+    const spec = def.flora ? specOf(def) : null;
+    if (spec?.kind === 'grow' && local.n) this._setAnchor(obj, spec.hang === false && local.n.y < 0 ? new THREE.Vector3(0, 1, 0) : local.n); // 垂れ下がらない種は上向きのまま
+  }
+
+  /** 固着点から育つ種の付け根を、置いた面の向き n（水槽ローカル）にする。岩の裏に置けば下向きに付き、垂れ下がって育つ */
+  _setAnchor(obj, n) {
+    const g = obj.userData.growth;
+    if (!g?.p || g.p.length !== 4) return;
+    const code = encodeNormal(n.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -obj.rotation.y));
+    if (g.p[3] === code && !g.p[0] && !g.p[1] && !g.p[2]) return;
+    g.p = [0, 0, 0, code]; // 付け根は置いた位置（離した後に面へ沿わせ直す）
+    this.manager.regrowInterior(obj, g);
   }
 
   _pick() {
