@@ -13,6 +13,7 @@ import { cleanAppealFactor, updateCareVisual } from './tankCleaning.js';
 import { tankHealth } from '../expedition/husbandry.js';
 import { FLOOR_COUNT, STORY_H } from '../building/blueprint.js';
 import { applyWater, snapLevel } from './waterLevel.js';
+import { updateTankLod } from './tankLod.js';
 
 /**
  * 館内に配置されたオブジェクトの管理。
@@ -202,7 +203,7 @@ export class TankManager {
       if (!tank.userData.clip || !tank.visible) continue;
       const top = tank.userData.interior.waterTop;
       for (const item of this.contentsOf(tank).children) {
-        if (getDef(item.userData.defId).bubbles) updateBubbles(item, time, top - item.position.y);
+        if (item.visible && getDef(item.userData.defId).bubbles) updateBubbles(item, time, top - item.position.y); // 遠くて隠した物（tankLod.js）は動かさない
       }
     }
   }
@@ -231,6 +232,11 @@ export class TankManager {
   /** 現在の階の水槽の汚れ表示を更新 */
   updateCare(now) {
     for (const t of this.tanks) if (t.visible) updateCareVisual(t, now);
+  }
+
+  /** 遠くの水槽の生き物・置き物を簡略化する（tankLod.js）。viewH：画面の高さ（CSS ピクセル） */
+  updateLod(camera, viewH) {
+    updateTankLod(this.objects.values(), camera, viewH);
   }
 
   /** 現在の階の展示生物を泳がせる */

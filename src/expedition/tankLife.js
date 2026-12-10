@@ -9,6 +9,7 @@ import { speciesPieces, sizeOf, appealOf } from './growth.js';
 import { LeapFx } from './leapFx.js';
 import { FORMS } from './creatureForms.js';
 import { variantList } from '../breeding/variants.js';
+import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
 
 /** 水槽内の展示生物：収容枠の計算、モデルの同期、遊泳アニメーション */
 const LIFE = 'life';
@@ -119,9 +120,14 @@ export function syncLife(tank) {
 }
 
 export function updateLife(tank, time) {
-  const group = tank.getObjectByName(LIFE);
+  const group = lifeOf(tank);
   if (!group) return;
   const ctx = group.userData.ctx;
+  // 遠くて画面で数ピクセルにしかならない個体は、泳ぎを計算せず描かない（tanks/tankLod.js）。全部がそうなら水槽ごと飛ばす
+  const minL = lodMinSize(tank);
+  ctx.maxL ??= group.children.reduce((a, f) => Math.max(a, f.userData.motion.L), 0);
+  group.visible = ctx.maxL >= minL;
+  if (!group.visible) return;
   const dt = ctx.last === null ? 0 : Math.min(0.1, Math.max(0, time - ctx.last));
   ctx.last = time;
   // 岩・海藻の配置が変わったら、巣や掴まる場所を選び直す（1秒ごとに確認）
@@ -135,6 +141,10 @@ export function updateLife(tank, time) {
     }
   }
   for (const fish of group.children) {
+    if (fish.userData.motion.L < minL) {
+      fish.visible = false;
+      continue;
+    }
     stepMotion(fish, fish.userData.motion, ctx, dt, time);
     surfaceSplash(tank, ctx, fish.userData.motion, dt);
   }

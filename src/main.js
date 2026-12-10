@@ -1686,6 +1686,18 @@ async function boot() {
     sceneMgr.shadowsLive = mode === 'hall-edit' || mode === 'interior-edit';
     frame(Math.min(clock.getDelta(), 0.1), clock.elapsedTime);
   });
+  // 集客力は全部の水槽・置き物・生き物をたどるので、毎コマは数えない（0.5 秒ごと）
+  let appeal = 0;
+  let appealAt = NaN;
+  const appealNow = (time) => {
+    if (!(Math.abs(time - appealAt) < 0.5)) {
+      appeal = manager.totalAppeal();
+      appealAt = time;
+    }
+    return appeal;
+  };
+  /** これより引いて見ている間（m）は、影の計算の間隔を空ける（core/quality.js の farShadowInterval） */
+  const FAR_VIEW = 30;
   /** 1コマ分の更新と描画（dt: 前のコマからの秒、time: 経過秒） */
   function frame(dt, time) {
     clock.elapsedTime = time;
@@ -1695,6 +1707,7 @@ async function boot() {
     updateWater(clock.elapsedTime);
     cameraCtl.update();
     manager.updateClips();
+    manager.updateLod(sceneMgr.camera, window.innerHeight); // 遠くの水槽の生き物・置き物は描かない・動かさない
     manager.updateAeration(clock.elapsedTime);
     setSwayTime(clock.elapsedTime); // ソフトコーラル・海藻の揺れ
     manager.updateLife(clock.elapsedTime);
@@ -1703,10 +1716,12 @@ async function boot() {
     pool.update(clock.elapsedTime);
     scenery.update(clock.elapsedTime);
     interior.update();
-    economy.update(dt, manager.totalAppeal() * (visiting ? 1 : ops.visitorMult * allyBonus() * life.visitorMult * reserve.visitorMult));
+    economy.update(dt, appealNow(time) * (visiting ? 1 : ops.visitorMult * allyBonus() * life.visitorMult * reserve.visitorMult));
     views.update(dt);
     room.updateCeiling(sceneMgr.camera.position.y);
-    room.updateCut(sceneMgr.camera.position.distanceTo(cameraCtl.controls.target), dt);
+    const camDist = sceneMgr.camera.position.distanceTo(cameraCtl.controls.target);
+    sceneMgr.farView = camDist > FAR_VIEW;
+    room.updateCut(camDist, dt);
     room.updateOcclusion(sceneMgr.camera.position, cameraCtl.controls.target, dt);
     life.crowd.setVisible(showVisitors && views.mode === 'floor' && mode !== 'interior-edit' && mode !== 'tank' && !mapPage.isOpen);
     if (!visiting && introDone && !rewardBusy()) tutorial.check(); // ログインボーナスなどの獲得アイテム一覧を閉じてから
@@ -1717,7 +1732,7 @@ async function boot() {
     tankShots.update(); // 本描画の前に（隅に描いた写真を上書きする）
     sceneMgr.render();
   }
-  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { frame, setManual: (v) => (manual = v), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots });
+  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, frame, setManual: (v) => (manual = v), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots });
 
   const wait = MIN_SPLASH_MS - (performance.now() - startedAt);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));

@@ -17,6 +17,7 @@ export class SceneManager {
     this.renderer.shadowMap.autoUpdate = false;
     this._shadowAt = -Infinity;
     this.shadowsLive = false; // true の間（物を動かしている間）は毎コマ影を計算する
+    this.farView = false; // true の間（館全体を引いて見ている間）は影の間隔を空ける（core/quality.js）
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     container.appendChild(this.renderer.domElement);
     // 描画（WebGL）が切られたら読み込み直して復帰する（core/contextGuard.js）
@@ -80,7 +81,7 @@ export class SceneManager {
   render() {
     if (this.renderer.getContext().isContextLost()) return; // 切られている間は描かない（復帰は core/contextGuard.js）
     const now = performance.now() / 1000;
-    if (this.shadowsLive || now - this._shadowAt >= QUALITY.shadowInterval) {
+    if (this.shadowsLive || now - this._shadowAt >= (this.farView ? QUALITY.farShadowInterval : QUALITY.shadowInterval)) {
       this.renderer.shadowMap.needsUpdate = true;
       this._shadowAt = now;
     }
