@@ -11,7 +11,13 @@ import { floraMaterial } from './floraMaterial.js';
  */
 export const LEVELS = 12;
 const UP = new THREE.Vector3(0, 1, 0);
-const DOWN = new THREE.Vector3(0, -1, 0);
+const _tgt = new THREE.Vector3();
+/** 寄せる先：上向き〜横向きの面は真上、下向きの面は真下。境目（法線の y が -0.45〜-0.05）はなめらかに切り替える（hang の種） */
+function towardOf(n, hang) {
+  if (!hang) return UP;
+  const k = Math.min(1, Math.max(0, (n.y + 0.45) / 0.4));
+  return _tgt.set(0, k * k * (3 - 2 * k) * 2 - 1, 0);
+}
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export const specOf = (def) => SPECS[def.id] ?? null;
@@ -124,7 +130,7 @@ export function buildFlora(body, def, { seed = 1, growth }) {
     decodeNormal(p[i * 4 + 3], _n);
     const r = rng(hash3(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]) + seed);
     // 生える向き：面の法線と真上の間（種ごと）。下向きの面に付いた個体は真下へ寄せる（hang）。そこから少し傾け、軸まわりに好きな角度で回す
-    _n.lerp(spec.hang !== false && _n.y < -0.25 ? DOWN : UP, spec.up).normalize();
+    _n.lerp(towardOf(_n, spec.hang !== false), spec.up).normalize();
     _q.setFromUnitVectors(UP, _n);
     _ax.set(r() - 0.5, 0, r() - 0.5).normalize();
     _q.multiply(_q2.setFromAxisAngle(_ax, r() * spec.tilt)).multiply(_q2.setFromAxisAngle(UP, r() * Math.PI * 2));
