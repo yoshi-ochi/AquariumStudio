@@ -77,7 +77,8 @@ export const STORE_IDS = {
   dia6200: 'aquastu.dia6200',
   dia10500: 'aquastu.dia10500',
   dia22000: 'aquastu.dia22000',
-  pass30: 'aquastu.pass30',
+  // 非更新サブスクリプション（30日）。最初に消耗型で作った aquastu.pass30 は使わない（期間で切れる商品は消耗型にしない）
+  pass30: 'aquastu.pass.30days',
   // 非消耗型。最初に消耗型で作ってしまった aquastu.team1・team2・bigwood は使えない（App Store の商品IDは作り直せない）
   team1: 'aquastu.unlock.team1',
   team2: 'aquastu.unlock.team2',

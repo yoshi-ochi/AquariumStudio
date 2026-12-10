@@ -7,8 +7,13 @@ import { SLUG_STAGE } from '../building/slugHall.js';
 import { icon } from './icons.js';
 import { gain } from './rewardReveal.js';
 import { openPurchaseWait, showAppOnly } from './purchaseWait.js';
-import { APP_STORE_URL } from '../online/appLinks.js';
+import { appStoreUrl } from '../online/appLinks.js';
 
+/** 購入・復元の失敗の理由。ストアの英語のエラーはそのまま出さず、日本語の案内に原因を添える */
+const reason = (err) => {
+  const m = String(err?.message ?? err ?? '');
+  return /[ぁ-んァ-ヶ一-龠]/.test(m) ? m : `通信やストアの状態を確かめて、もう一度お試しください。${m ? `（${m}）` : ''}`;
+};
 const date = (t) => new Date(t).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const kindName = { catch: '採取倍', boost: '加速', nurse: '保育管理', event: 'イベントカード' };
 /** 種類ごとの説明（カードには名前・所持数・値段だけを出す） */
@@ -42,7 +47,7 @@ export class StoreView {
   /** タブごとの中身：'dia' | 'items' | 'work' */
   section(tab) {
     const p = this._parts();
-    if (tab === 'items') return `<h4 class="gs-sub">パスと解放</h4>${p.pass}${p.teams}${p.wood}${p.slug}${p.groups}`;
+    if (tab === 'items') return `<h4 class="gs-sub">パスと解放</h4>${p.pass}${p.teams}${p.wood}${p.slug}${p.restore}${p.groups}`;
     if (tab === 'work') return p.work;
     return `${p.wallet}${p.buyDia}${p.daily}`;
   }
@@ -67,7 +72,7 @@ export class StoreView {
     const buy = (id, yen, ok = true) => `<button data-act="st-buy" data-id="${id}" class="primary" ${ok && !this.busy ? '' : 'disabled'}>${this.purchases.priceLabel(id, yen)}${dev ? '（テスト）' : ''}</button>`;
     const pass = `<div class="gs-row"><div class="gs-info"><b>館長パス（${PASS.days}日）</b>
       <small>放置収入の上限${PASS.offlineHours}時間 ・ 調査隊+${PASS.teams}（期間中） ・ 採取倍${PASS.catchCards}枚 ・ ${PASS.dia.toLocaleString('ja-JP')}ダイヤ</small>
-      <small>${w.hasPass() ? `有効：${date(w.passUntil)}まで（買い足すと${PASS.days}日延長）` : '未購入'}</small></div>${buy(PASS.id, PASS.yen)}</div>`;
+      <small>${w.hasPass() ? `有効：${date(w.passUntil)}まで（買い足すと${PASS.days}日延長）` : '未購入'} ・ 自動更新はありません</small></div>${buy(PASS.id, PASS.yen)}</div>`;
     const teams = `<div class="gs-row"><div class="gs-info"><b>調査隊の永久解放</b><small>同時に出せる調査隊が1隊ずつ増えます（${TEAM_UNLOCK.max}隊まで） ・ 解放済み ${w.teams}/${TEAM_UNLOCK.max}</small></div>${buy(TEAM_UNLOCK.id, TEAM_UNLOCK.yen, w.teams < TEAM_UNLOCK.max)}</div>`;
     const woodOwned = INTERIOR_DEFS.filter((d) => d.unlock === 'dia');
     const woodLeft = woodOwned.filter((d) => !this.purchases.decor?.ownsDef(d)).length;
@@ -83,11 +88,12 @@ export class StoreView {
     const note = dev
       ? '<p class="gs-empty">開発中のテスト購入です（この端末にだけ記録され、お金はかかりません）。</p>'
       : mode === 'store'
-        ? '<p class="gs-empty">購入した有償ダイヤ・パス・解放はアカウントに記録されます。</p>'
+        ? `<p class="gs-empty">購入した有償ダイヤ・パス・解放はアカウントに記録されます。${this.purchases.online?.isGuest ? 'ゲストのままだと、アプリを消したときに戻せません。ユーザー設定でメールアドレスか Apple・Google を登録しておくと安心です。' : ''}</p>`
         : '<p class="gs-empty">購入は App Store のアプリ版で行えます。買った分はこの画面にも反映されます。</p>';
     const restore = mode === 'store' ? '<button data-act="st-restore" class="tv-wide">購入を復元</button>' : '';
     const buyDia = `<h4 class="gs-sub" id="st-packs">ダイヤを買う</h4>${note}${packs}${restore}`;
-    return { wallet, buyDia, pass, teams, wood, slug, daily, work, groups };
+    // 解放（非消耗型）の並ぶアイテムのタブにも「購入を復元」を出す
+    return { wallet, buyDia, pass, teams, wood, slug, daily, work, groups, restore };
   }
 
   act(act, id) {
@@ -109,13 +115,13 @@ export class StoreView {
         else this.toast('購入を復元しました');
         this.onChange?.();
       }, async (err) => {
-        if (wait) await wait.fail(`${err?.message ?? err}`, { title: '復元できませんでした' });
-        else this.toast(`復元できませんでした：${err?.message ?? err}`, { error: true, duration: 10000 });
+        if (wait) await wait.fail(reason(err), { title: '復元できませんでした' });
+        else this.toast(`復元できませんでした：${reason(err)}`, { error: true, duration: 10000 });
         this.onChange?.();
       });
     } else if (act === 'st-buy') {
       if (this.purchases.mode === 'web') { // Web版では買えない。アプリ版へ案内する
-        showAppOnly(APP_STORE_URL);
+        showAppOnly(appStoreUrl('web_shop'));
         return true;
       }
       if (this.busy) return true;
@@ -145,8 +151,8 @@ export class StoreView {
         this.onChange?.();
       }, async (err) => {
         // 原因が読めるように、閉じるまで出したままにする
-        if (wait) await wait.fail(`${err?.message ?? err}`, { title: '購入できませんでした' });
-        else this.toast(`購入できませんでした：${err?.message ?? err}`, { error: true, duration: 10000 });
+        if (wait) await wait.fail(reason(err), { title: '購入できませんでした' });
+        else this.toast(`購入できませんでした：${reason(err)}`, { error: true, duration: 10000 });
         this.onChange?.();
       });
     } else return false;

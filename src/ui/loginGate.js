@@ -1,9 +1,13 @@
 import { Cancelled } from '../online/socialAuth.js';
 import { providerButton } from './socialButtons.js';
+import { privacyUrl, appStoreUrl, isIOSWeb } from '../online/appLinks.js';
 /**
  * スプラッシュ上のログイン。ログインとセーブの読込が終わるまで resolve しない。
  * ログイン状態は端末に保持されるので、ログアウトするまで再入力は不要。
  */
+// ログインせずに始められるのはアプリ版だけ（Web 版はこれまでどおりログインしてから）
+const GUEST = import.meta.env.MODE === 'app';
+
 function formHtml(providers) {
   const social = providers.map((p) => providerButton(p, `data-act="oauth" data-provider="${p}"`, 'でログイン')).join('');
   return `<form id="login-form" onsubmit="return false">
@@ -12,8 +16,10 @@ function formHtml(providers) {
     <input id="lg-pass" type="password" placeholder="パスワード（6文字以上）" autocomplete="current-password" aria-label="パスワード">
     <div class="lg-row"><button type="button" data-act="signin" class="lg-main">ログイン</button><button type="button" data-act="signup">新規登録</button></div>
     <button type="button" data-act="reset" class="lg-link">パスワードを忘れた場合</button>
+    ${GUEST ? '<p class="lg-or">または</p><button type="button" data-act="guest">ログインせずに始める</button>' : ''}
     <p id="lg-msg" role="alert"></p>
-    <a class="lg-policy" href="${import.meta.env.BASE_URL}privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>
+    ${isIOSWeb() ? `<a class="lg-app" href="${appStoreUrl('web_login')}" target="_blank" rel="noopener">iPhone アプリ版を App Store で入手</a>` : ''}
+    <a class="lg-policy" href="${privacyUrl()}" target="_blank" rel="noopener">プライバシーポリシー</a>
   </form>`;
 }
 
@@ -32,15 +38,18 @@ export async function runLoginGate({ online, host, setLabel, onReady }) {
     console.error(err);
   }
 
+  let kind = user && !online.fromRedirect ? 'resume' : 'signin'; // 管理者ツールの「ログイン」の集計用
   for (;;) {
     if (!user) {
       setLabel('ログインしてください');
       await askLogin(online, host, authError);
       user = online.user;
+      kind = 'signin';
     }
     setLabel('アカウントのデータを読み込み中…');
     try {
       await onReady();
+      online.logLogin(kind).catch((err) => console.warn(err.message));
       return;
     } catch (err) {
       // 読込に失敗したまま始めると、保存で既存データを上書きしてしまうので先へ進ませない
@@ -84,7 +93,8 @@ async function askLogin(online, host, initialError) {
         msg.textContent = '再設定用のメールを送りました';
         return;
       }
-      if (act === 'oauth') {
+      if (act === 'guest') await online.guest();
+      else if (act === 'oauth') {
         if (!(await online.oauth(btn.dataset.provider))) return; // Web は画面遷移する
       } else if (act === 'signin') await online.signIn(val('email'), host.querySelector('#lg-pass').value);
       else if (!(await online.signUp(val('email'), host.querySelector('#lg-pass').value))) {

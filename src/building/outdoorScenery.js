@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CELL_SIZE, GRID_X, GRID_Z, GRID_Z0, ZONES, getZone } from './blueprint.js';
 
 /**
@@ -73,6 +74,26 @@ function buildDiner(group, rect) {
   }
 }
 
+/**
+ * 同じ材質の部品を1つの形にまとめる（売店は商品の箱だけで数百個あり、1個ずつ描くとスマホで重い）。
+ * 部品は動かないので、位置を形に焼き込む。タップの判定はグループのまま使える
+ */
+function mergeByMaterial(group) {
+  const byMat = new Map();
+  for (const m of group.children) {
+    m.updateMatrix();
+    const geo = m.geometry.toNonIndexed().applyMatrix4(m.matrix);
+    m.geometry.dispose();
+    if (!byMat.has(m.material)) byMat.set(m.material, []);
+    byMat.get(m.material).push(geo);
+  }
+  group.clear();
+  for (const [material, geos] of byMat) {
+    group.add(new THREE.Mesh(mergeGeometries(geos), material));
+    for (const g of geos) g.dispose();
+  }
+}
+
 export class OutdoorScenery {
   constructor(scene) {
     this.group = new THREE.Group();
@@ -100,6 +121,7 @@ export class OutdoorScenery {
     for (const zone of rooms) {
       const g = new THREE.Group();
       (zone.facility === 'store' ? buildStore : buildDiner)(g, getZone(zone.id).rects[0]);
+      mergeByMaterial(g);
       this.group.add(g);
       this.facilities.push([g, zone.facility]);
     }

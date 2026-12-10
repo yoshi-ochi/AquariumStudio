@@ -8,6 +8,8 @@ import { getCreature } from '../expedition/creatureData.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from '../water/waveBaker.js';
 import { loadCached, saveCached } from '../water/waveCache.js';
 import { setWaveData } from '../water/waterSurface.js';
+import { countPageView } from '../online/pageView.js';
+import { appStoreUrl, isIOSWeb } from '../online/appLinks.js';
 
 /**
  * 共有された水槽の閲覧ページ（share.html?id=xxxx）。ログイン不要。
@@ -115,4 +117,6 @@ async function start(snap) {
 }
 
 $('sv-play').href = import.meta.env.BASE_URL;
+if (isIOSWeb()) Object.assign($('sv-app'), { href: appStoreUrl('share'), hidden: false });
+countPageView('share');
 load().catch((e) => fail(`エラー：${e.message ?? e}`));

@@ -26,6 +26,7 @@ const JA = [
   [/failed to fetch|network/i, '通信できませんでした。接続を確認してください'],
   [/already linked|identity.*exists/i, 'このアカウントは、すでに別のプレイヤーで使われています'],
   [/manual linking/i, 'いまは連携できません（サーバーの設定が無効です）'],
+  [/anonymous sign-ins are disabled/i, 'いまはログインせずに始められません（サーバーの設定が無効です）'],
 ];
 const ja = (m) => JA.find(([re]) => re.test(m))?.[1] ?? m;
 // メールのリンク（登録の確認・パスワードの再設定）の戻り先。iPhone アプリの中のページ（capacitor://）には戻れないので公開版へ
@@ -36,6 +37,7 @@ export class Online {
   constructor() {
     this.enabled = !!(URL_ && KEY);
     this.recovery = location.hash.includes('type=recovery'); // 再設定メールから来た（現在のパスワード不要）
+    this.fromRedirect = /access_token=|[?&]code=/.test(location.hash + location.search); // 外部ログイン・確認メールから戻った（ログインの記録用）
     this.sb = this.enabled ? createClient(URL_, KEY) : null;
     this.url = URL_;
     this.key = KEY;
@@ -135,6 +137,21 @@ export class Online {
     return !!this.user;
   }
 
+  /**
+   * ログインせずに始める（審査ガイドライン 5.1.1(v)）。名前もメールも要らない匿名のアカウントを作る。
+   * セーブ・購入はこのアカウントに付き、あとからメール・Apple・Google を登録すると正式なアカウントになる（同じ ID のまま）
+   */
+  async guest() {
+    const data = this._check(await this.sb.auth.signInAnonymously());
+    this.user = data.user;
+    await this._loadProfile();
+  }
+
+  /** ゲスト（ログイン方法をまだ登録していない匿名のアカウント） */
+  get isGuest() {
+    return !!this.user?.is_anonymous;
+  }
+
   async signIn(email, password) {
     const data = this._check(await this.sb.auth.signInWithPassword({ email, password }));
     this.user = data.user;
@@ -170,6 +187,15 @@ export class Online {
   async rename(name) {
     this._check(await this.sb.from('profiles').update({ name }).eq('id', this.user.id));
     this.profile.name = name;
+  }
+
+  // ---- ログインの記録（supabase/login_log.sql） -----------------------------------
+
+  /** ゲームに入ったことを1行記録する（kind：signin＝ログインした、resume＝保存済みのログインで起動）。失敗してもゲームは止めない */
+  async logLogin(kind) {
+    if (!this.user) return;
+    const { error } = await this.sb.rpc('log_login', { p_platform: Capacitor.getPlatform(), p_kind: kind });
+    if (error && !(error.code === 'PGRST202' || /could not find the function/i.test(error.message))) console.warn(error.message);
   }
 
   // ---- ランキング（supabase/ranking.sql） ---------------------------------------

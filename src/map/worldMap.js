@@ -205,14 +205,21 @@ export class WorldMap {
     ctx.textAlign = 'center';
     ctx.font = '700 11px system-ui, sans-serif';
     const labels = [];
-    // 自分の水族館を最後に描いて手前に出し、名前は重ならないものだけ表示する
+    // 自分の水族館を最後に描いて手前に出し、名前は重ならないものだけ表示する。
+    // 名前はピンの下、ほかの名前やピンと重なるときは上に置き、どちらも重なるときは出さない
     const order = [...this.pins].sort((a, b) => (a.kind === 'me') - (b.kind === 'me'));
+    const dots = order.map((pin) => ({ pin, ...this._screen(pin.lat, pin.lon) }));
+    const hit = (box, self) => labels.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0)
+      || dots.some((d) => d.pin !== self && box.x0 < d.x + 10 && box.x1 > d.x - 10 && box.y0 < d.y + 10 && box.y1 > d.y - 10);
     for (const pin of [...order].reverse()) {
       const p = this._screen(pin.lat, pin.lon);
       const half = ctx.measureText(pin.label).width / 2 + 3;
-      const box = { x0: p.x - half, x1: p.x + half, y0: p.y + 11, y1: p.y + 26 };
-      pin.showLabel = !labels.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0);
-      if (pin.showLabel) labels.push(box);
+      const below = { x0: p.x - half, x1: p.x + half, y0: p.y + 11, y1: p.y + 26 };
+      const above = { x0: p.x - half, x1: p.x + half, y0: p.y - 26, y1: p.y - 11 };
+      const box = !hit(below, pin) ? below : !hit(above, pin) ? above : null;
+      pin.showLabel = !!box;
+      pin.labelDy = box === above ? -15 : 22;
+      if (box) labels.push(box);
     }
     for (const pin of order) {
       const p = this._screen(pin.lat, pin.lon);
@@ -227,9 +234,9 @@ export class WorldMap {
       if (!pin.showLabel) continue;
       ctx.lineWidth = 3.5;
       ctx.strokeStyle = '#0d2c44';
-      ctx.strokeText(pin.label, p.x, p.y + 22);
+      ctx.strokeText(pin.label, p.x, p.y + pin.labelDy);
       ctx.fillStyle = '#fff';
-      ctx.fillText(pin.label, p.x, p.y + 22);
+      ctx.fillText(pin.label, p.x, p.y + pin.labelDy);
     }
   }
 }

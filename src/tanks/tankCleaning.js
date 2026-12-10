@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CLEANING } from '../management/opsData.js';
 import { getDef } from './tankData.js';
 import { customCleanSpec } from './customTanks.js';
+import { touchAppeal } from './appealVersion.js';
 
 /** 水槽の汚れ：進行の計算、掃除の開始と完了、水の濁りとアカポチの表示 */
 const CARE = 'care';
@@ -43,6 +44,7 @@ export function finishCleaning(tanks, now = Date.now()) {
     const c = t.userData.clean;
     if (!c?.until || c.until > now) return false;
     t.userData.clean = { last: c.until };
+    touchAppeal(); // きれいになった分、集客力が戻る
     return true;
   });
 }
@@ -83,7 +85,7 @@ function buildCare(tank) {
   // 濁り（トンネル・哺乳類用は形が複雑なので対象外）
   if (!I.tunnel && !I.swim) {
     const h = Math.max(0.02, I.waterTop - I.floorY);
-    const geo = I.shape === 'cylinder' ? new THREE.CylinderGeometry(I.radius * 0.98, I.radius * 0.98, h, 24) : new THREE.BoxGeometry(I.halfW * 1.97, h, I.halfD * 1.97);
+    const geo = Array.isArray(I.poly) ? murkPoly(I.poly, h) : I.shape === 'cylinder' ? new THREE.CylinderGeometry(I.radius * 0.98, I.radius * 0.98, h, 24) : new THREE.BoxGeometry(I.halfW * 1.97, h, I.halfD * 1.97);
     const murk = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x70903c, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
     murk.position.y = I.floorY + h / 2;
     murk.renderOrder = 3;
@@ -105,4 +107,12 @@ export function updateCareVisual(tank, now = Date.now()) {
   const k = isCleaning(tank) ? 0 : THREE.MathUtils.clamp((dirtLevel(tank, now) - 0.4) / 1.6, 0, 1);
   murk.visible = k > 0;
   murk.material.opacity = k * MAX_MURK;
+}
+
+/** 自由形の濁り：輪郭を高さ h に押し出した形（中心の高さが 0） */
+function murkPoly(poly, h) {
+  const geo = new THREE.ExtrudeGeometry(new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x * 0.99, -z * 0.99))), { depth: h, bevelEnabled: false });
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, -h / 2, 0);
+  return geo;
 }

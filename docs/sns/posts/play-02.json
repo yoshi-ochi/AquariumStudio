@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-10T19:00+09:00",
+      "media": [
+        "docs/sns/play-02/play-02-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/play-02/cover.jpg",
+      "caption": "マサバの水槽をつくる🌿\n\n石をひとつずつ置いて、向きを変えて、海藻を植えて。\nアクスタでは、水槽の中を自分でレイアウトできます。\n（飼育員が手で置く場面は、動画のための演出です。ゲームでは画面をタップして置きます）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\nできた水槽は #マイ水槽 で見せてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #マイ水槽 #水族館 #アクアリウム #レイアウト水槽 #海藻 #経営シミュレーション #indiegame",
+      "note": "play-02（プロモーション② 飼育員が水槽をレイアウト）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-10T19:00+09:00",
+      "media": [
+        "docs/sns/play-02/threads.jpg"
+      ],
+      "caption": "水槽の中は、自分でレイアウトできます。\n石をひとつずつ置いて、海藻を植えて、マサバの水槽ができました🌿\n（飼育員が手で置く場面は動画のための演出です）\nできた水槽は #マイ水槽 で見せてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "play-02（プロモーション② 飼育員が水槽をレイアウト）（Threads）"
+    }
+  ]
+}

@@ -79,7 +79,7 @@ const ID_STYLE = {
 const fin = (v) => typeof v === 'number' && Number.isFinite(v);
 
 /** 組み込みの泳法（id → 体形 → 亜鯵型） */
-export const baseStyleOf = (c) => ID_STYLE[c.id] ?? FORM_STYLE[c.form] ?? 'sub';
+export const baseStyleOf = (c) => ID_STYLE[c.id] ?? ID_STYLE[c.base] ?? FORM_STYLE[c.form] ?? 'sub';
 export const styleOf = (c) => (STYLES[c.swim?.style] ? c.swim.style : baseStyleOf(c));
 
 /** 体長から求める振動数。小さな魚ほど速く振る（体長の-0.4乗）。見た目のちらつきを避けて 0.25〜6 回/秒に収める */

@@ -1,0 +1,40 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-02/reel-02.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-02/reel-02-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.4,
+      "text": "新しい仲間。"
+    },
+    {
+      "at": 2.9,
+      "text": "カクレクマノミ。"
+    },
+    {
+      "at": 5.1,
+      "text": "毒のある触手が、すみか。"
+    },
+    {
+      "at": 8.7,
+      "text": "体をおおう粘液で、刺されない。"
+    },
+    {
+      "at": 11.3,
+      "text": "いちばん大きいのが、メス。"
+    },
+    {
+      "at": 13.4,
+      "text": "メスがいなくなると、オスがメスに変わる。",
+      "speed": 1.35
+    },
+    {
+      "at": 15.8,
+      "text": "あなたの水槽にも、クマノミを。",
+      "speed": 1.35
+    }
+  ],
+  "speed": 1.25
+}

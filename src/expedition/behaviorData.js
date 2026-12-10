@@ -239,7 +239,7 @@ export const BEH_KEYS = ['mode', 'cruise', 'burst', 'every', 'kick', 'pause', 'r
 const LIMIT = { cruise: [0, 12], burst: [1, 10], every: [0, 3600], kick: [0, 1], pause: [0, 1], range: [1, 30], nestle: [0, 1], hunt: [0, 3600], escape: [0, 30], gap: [0.3, 5], leapH: [0, 3] };
 
 /** 組み込みの行動（id → 体形 → 標準） */
-export const baseBehaviorOf = (c) => ID_BEH[c.id] ?? FORM_BEH[c.form] ?? FORM_BEH.perch;
+export const baseBehaviorOf = (c) => ID_BEH[c.id] ?? ID_BEH[c.base] ?? FORM_BEH[c.form] ?? FORM_BEH.perch;
 
 /** 魚種の行動。管理者の上書き c.beh を、範囲外や壊れた値を除いて重ねる */
 export function behaviorOf(c) {

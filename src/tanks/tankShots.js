@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { applyTankLod } from './tankLod.js';
 
 /**
  * 置いた水槽のサムネイル（中の岩・水草・生き物ごと）。
@@ -84,6 +85,8 @@ export class TankShots {
     this.holder.matrix.copy(parent.matrixWorld);
     this.holder.matrixWorld.copy(parent.matrixWorld);
     tank.visible = true; // 別の階の水槽も撮る
+    const lod = tank.userData.lodPpm;
+    applyTankLod(tank, Infinity); // 遠くて隠していた生き物・置き物も写す
     const shadow = r.shadowMap.needsUpdate;
     r.getViewport(this._vp);
     r.getScissor(this._sc);
@@ -111,6 +114,7 @@ export class TankShots {
       tank.parent = parent;
       parent.children.splice(idx, 0, tank);
       tank.visible = visible;
+      if (lod !== undefined) applyTankLod(tank, lod);
     }
   }
 

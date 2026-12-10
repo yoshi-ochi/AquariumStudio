@@ -12,6 +12,8 @@ import * as W from './floraWeed.js';
  * dim   大きさの呼び名（直径・高さ・殻の長さ）
  * max   個体数の上限、maxR ソフトコーラル・イソギンチャクの群体の最大半径（m。固着点から）
  * up    生える向き（0 面の法線どおり〜1 真上）、tilt 個体ごとの傾きのばらつき（rad）、sv 大きさのばらつき
+ * hang  下向きの面（岩の裏・張り出し・洞窟の天井）では、up の割合で真上ではなく真下へ寄せる（垂れ下がる）。
+ *       トサカ・ヤギ類・イボヤギなどは実物でも張り出しの下から下がって生える。false：海藻（浮力で上へ伸びる）・シャコガイ
  * wall  水槽の壁・岩の側面にも付く、flat 面ごとの陰影（硬い骨格・石）、pals 色の型の数、init 置いたときの個体数
  * link  となりの個体とつなぐ匍匐枝・地下茎・共肉 { r 太さ m, color, k 近い何個とつなぐか, range 間隔の何倍まで, flat 帯 }
  *       gap は「となりと接する（重なる）」間隔にする。隣接して広がる種はブラシ・置いたときとも六角形に詰める
@@ -25,7 +27,7 @@ import * as W from './floraWeed.js';
  */
 const grow = (unit, size, o = {}) => ({ kind: 'grow', unit, size, s0: 0.25, dim: '直径', up: 0.85, tilt: 0.08, sv: 0, flat: true, pals: 3, ...o });
 const cover = (unit, gap, o = {}) => ({ kind: 'cover', unit, gap, size: null, s0: 0.3, dim: '高さ', max: 300, up: 0, tilt: 0.15, sv: 0.25, wall: true, pals: 3, init: 3, ...o });
-const weed = (unit, size, gap, o = {}) => cover(unit, gap, { size, up: 1, tilt: 0.12, sv: 0.2, pals: 1, ...o });
+const weed = (unit, size, gap, o = {}) => cover(unit, gap, { size, up: 1, tilt: 0.12, sv: 0.2, pals: 1, hang: false, ...o });
 
 export const SPECS = {
   // 造礁サンゴ
@@ -36,16 +38,17 @@ export const SPECS = {
   pocillopora: grow(H.pocillopora, [0.06, 0.35]),
   turbinaria: grow(H.turbinaria, [0.1, 0.8]),
   brain: grow(H.brain, [0.08, 0.8]),
-  shakogai: grow(H.shakogai, [0.12, 1.2], { dim: '殻の長さ', up: 1, tilt: 0.05, flat: false }),
+  shakogai: grow(H.shakogai, [0.12, 1.2], { dim: '殻の長さ', up: 1, tilt: 0.05, flat: false, hang: false }),
   kikumeishi: cover(E.kikumeishi, 0.055, { flat: true, init: 4 }), // 塊どうしが接して岩を覆う
   usukami: cover(E.usukami, 0.05, { flat: true, tilt: 0.25 }),
   tubastraea: cover(E.tubastraea, 0.026, { init: 5, flat: true }),
   fungia: cover(E.fungia, 0.11, { wall: false, init: 2, sv: 0.35, flat: true }),
   euphyllia: cover(E.euphyllia, 0.05, { up: 0.5 }),
   // ソフトコーラル・イソギンチャク
-  tosaka: grow(S.tosaka, [0.06, 1.0], { dim: '高さ', flat: true }),
-  akayagi: grow(S.akayagi, [0.1, 0.6], { dim: '高さ', up: 1, tilt: 0.04 }),
-  junceella: grow(S.junceella, [0.25, 1.5], { dim: '高さ', flat: false }),
+  // トサカ・ヤギ類は岩壁から面に対して垂直に近く張り出す（up を小さくして面の向きどおりに。少しだけ上へ反る）
+  tosaka: grow(S.tosaka, [0.06, 1.0], { dim: '高さ', up: 0.25, flat: true }),
+  akayagi: grow(S.akayagi, [0.1, 0.6], { dim: '高さ', up: 0.25, tilt: 0.04 }),
+  junceella: grow(S.junceella, [0.25, 1.5], { dim: '高さ', up: 0.25, flat: false }),
   sarcophyton: grow(S.sarcophyton, [0.06, 0.8], { flat: false }),
   heteractis: grow(S.heteractis, [0.1, 1.0], { s0: 0.2, flat: false, up: 0.6 }),
   stichodactyla: grow(S.stichodactyla, [0.1, 0.5], { flat: false, up: 0.3 }),

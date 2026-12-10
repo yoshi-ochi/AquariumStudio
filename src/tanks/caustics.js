@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { QUALITY } from '../core/quality.js';
 
 /**
  * 水槽の水紋（コースティクス）：martinRenou/threejs-caustics（Evan Wallace の WebGL Water を three.js で実装したもの）の
@@ -185,10 +186,11 @@ const clearColor = new THREE.Color();
  * 毎フレーム（描く前）：見えている近くの水槽の水紋を描き直す（約24回/秒）。
  * 水槽ごとに、真上の範囲を 50m の水面からくり抜いてテクスチャに書き、水槽の uniform（clip）に渡す
  */
-export function updateCaustics(time, renderer, tanks = [], camera = null) {
+export function updateCaustics(time, renderer, tanks = [], camera = null, { everyFrame = false } = {}) {
   if (!renderer) return;
   sim ??= createSim();
-  if (sim.last >= 0 && time - sim.last < 1 / UPDATE_HZ) return;
+  // everyFrame：動画の撮影用。コマごとに必ず更新する（24Hz の間引きでカクつかないように）
+  if (!everyFrame && sim.last >= 0 && time - sim.last < 1 / Math.min(UPDATE_HZ, QUALITY.causticHz)) return;
   sim.last = time;
   const alive = new Set();
   const prevTarget = renderer.getRenderTarget();
@@ -205,7 +207,7 @@ export function updateCaustics(time, renderer, tanks = [], camera = null) {
     if (!cau.uCauOn.value || !tank.visible || tank.userData.interior.dry) continue; // 水を抜いた水槽は水紋なし
     tank.updateWorldMatrix(true, false);
     tank.getWorldPosition(v3);
-    if (camera && v3.distanceTo(camera.position) > NEAR) continue;
+    if (camera && v3.distanceTo(camera.position) > Math.min(NEAR, QUALITY.causticNear)) continue;
     const I = tank.userData.interior;
     const top = v3.y + I.waterTop; // 水面の高さ（ワールド）。映す面ごとのぼけと淡さに使う
     const win = windowOf(tank);

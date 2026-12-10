@@ -1,4 +1,7 @@
 import './style.css';
+import '@fontsource/m-plus-rounded-1c/500.css';
+import '@fontsource/m-plus-rounded-1c/700.css';
+import './ui/theme.css';
 import * as THREE from 'three';
 import { SceneManager } from './core/scene.js';
 import { QUALITY } from './core/quality.js';
@@ -28,7 +31,7 @@ import { Catalog } from './ui/catalog.js';
 import { AppShell } from './ui/shell.js';
 import { RoomPanel } from './ui/roomPanel.js';
 import { toast } from './ui/toast.js';
-import { gain, setRewardPreviews } from './ui/rewardReveal.js';
+import { gain, setRewardPreviews, rewardBusy, creatureGains } from './ui/rewardReveal.js';
 import { setupRenderSettings } from './ui/renderSettings.js';
 import { segToggle } from './ui/segToggle.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
@@ -40,6 +43,7 @@ import { ShareApi, sendUrl } from './share/shareTank.js';
 import { shareUrl } from './share/shareData.js';
 import { choose, askConfirm } from './ui/dialog.js';
 import { Online } from './online/online.js';
+import { countPageView } from './online/pageView.js';
 import { AutoSave } from './online/autoSave.js';
 import { AccountPanel } from './ui/accountPanel.js';
 import { runLoginGate } from './ui/loginGate.js';
@@ -101,6 +105,7 @@ import { Guide } from './ui/guide.js';
 import { RankingView } from './ui/rankingView.js';
 import { BuildInPlace } from './interaction/buildInPlace.js';
 import { setCustomHandler, registerCustomIds } from './tanks/customTanks.js';
+import { touchAppeal } from './tanks/appealVersion.js';
 import { tankLabel } from './tanks/tankLabel.js';
 import { Wallet } from './management/wallet.js';
 import { Items } from './management/items.js';
@@ -119,6 +124,8 @@ import { returnTankToStock } from './breeding/variants.js';
 import { GachaView } from './ui/gachaView.js';
 import { StampView } from './ui/stampView.js';
 import { StampBook } from './stamps/stampBook.js';
+
+countPageView('game'); // Web版を開いた回数（日ごとの合計。supabase/page_views.sql）
 
 const $ = (id) => document.getElementById(id);
 const MIN_SPLASH_MS = 1800;
@@ -409,6 +416,7 @@ async function boot() {
       if (action.startsWith('rockshape-')) return interior.setRockShape(obj, action === 'rockshape-random' ? 'random' : +action.slice(10));
       if (action.startsWith('grow-')) return interior.setGrowMode(action === 'grow-off' ? null : action.slice(5));
       if (action === 'param-flora-size') return interior.setFloraSize(obj, value);
+      if (action === 'param-item-sink') return interior.setSink(obj, value);
       if (action === 'param-flora-radius') return (interior.floraRadius = value);
       if (action === 'param-embed-ratio') return hall.setEmbedParam(obj, 'ratio', value);
       if (action === 'param-embed-bottom') return hall.setEmbedParam(obj, 'bottom', value);
@@ -1151,6 +1159,7 @@ async function boot() {
     document.body.classList.add('visiting');
     $('visit-label').textContent = `${name} さんの水族館`;
     $('visit-bar').hidden = false;
+    hud.setVisit({ name });
     await splash.close();
   }
 
@@ -1200,6 +1209,7 @@ async function boot() {
     },
     beforeSignOut: () => autoSave.flush(),
     onSignOut: () => location.reload(), // スプラッシュのログインへ戻る
+    onRedeem: (code) => purchases.redeem(code), // 配布コード（Web 版だけ。付与はサーバー）
   });
   $('btn-online').addEventListener('click', () => {
     shell.toggleMenu(false);
@@ -1242,6 +1252,12 @@ async function boot() {
   let dailyReady = false; // セーブを反映してスプラッシュを閉じてから（ログインボーナスなどを渡す）
   daily.isActive = () => !visiting && dailyReady;
   const purchases = new Purchases({ wallet, items, online, decor });
+  // 配布コードの限定種（色違い）：サーバーで受け取った数だけ在庫へ入れ、獲得アイテム一覧に出す
+  purchases.onPromo = (list) => {
+    const seenBefore = { ...expeditions.seen };
+    for (const [id, n] of list) for (let i = 0; i < n; i++) expeditions.discover(id);
+    gain(creatureGains(list.flatMap(([id, n]) => Array(n).fill(id)), false, seenBefore));
+  };
   // ウミウシ館の権利があれば1Fを建てる（セーブに無いときだけ。他人の水族館を見ているときは何もしない）
   purchases.onSlugStage = () => {
     slugOwned = true;
@@ -1540,6 +1556,8 @@ async function boot() {
   });
   inventory.addEventListener('change', () => catalog.refresh());
   decor.addEventListener('change', () => catalog.refresh());
+  let lastDirty = -1;
+  let lastHungry = -1;
   // 外注の完成チェック（閉じている間に完成した分も受け取る）
   setInterval(() => {
     if (visiting) return;
@@ -1554,6 +1572,8 @@ async function boot() {
     mailView.scan();
     life.mail.tickDay({ incomePerSec: economy.incomePerSec, visitors: economy.visitors, satisfaction: ops.satisfaction });
     const dirty = manager.tanks.filter((t) => needsCleaning(t)).length;
+    if (dirty !== lastDirty) touchAppeal(); // 汚れは時間で進む。汚れた水槽の数が変わったら集客力を数え直す
+    lastDirty = dirty;
     $('clean-badge').hidden = !dirty;
     $('clean-badge').textContent = dirty;
     $('side-sat').textContent = `満足度${Math.round(ops.satisfaction)}%`;
@@ -1561,6 +1581,8 @@ async function boot() {
     life.tick();
     reserve.tick(); // 環境保護区の維持費とエコツアー収入
     const hungry = manager.tanks.filter((t) => isHungry(t)).length;
+    if (hungry !== lastHungry) touchAppeal(); // エサ切れも同じ
+    lastHungry = hungry;
     $('care-badge').hidden = !hungry;
     $('care-badge').textContent = hungry;
     // 在庫で次のレベルに上げられる魚種がある（図鑑で育てられる）
@@ -1580,15 +1602,31 @@ async function boot() {
     applySnapshot(mine);
     document.body.classList.remove('visiting');
     $('visit-bar').hidden = true;
+    hud.setVisit(null);
     toast('自分の水族館に戻りました');
   });
 
-  // 建造した水槽のサムネイルを撮る
-  setCustomHandler(async (def) => {
-    const shot = await generatePreviews([def], buildObject, { dispose: disposeObject });
-    previews.set(def.id, shot.get(def.id));
-    catalog.refresh();
-    if (gameSheet.view) gameSheet.render();
+  // 建造した水槽のサムネイルを撮る。まとめて1つの描画で順に撮る
+  // （水槽ごとに描画を作ると、建造水槽の多いセーブで WebGL の上限を超えて本体の描画が切られ、読み込み直しを繰り返す）
+  const pendingShots = [];
+  let shooting = false;
+  async function shootCustom() {
+    shooting = true;
+    try {
+      await null; // 同じ読み込みで登録される水槽をまとめる
+      while (pendingShots.length) {
+        const shots = await generatePreviews(pendingShots.splice(0), buildObject, { dispose: disposeObject });
+        shots.forEach((url, id) => previews.set(id, url));
+        catalog.refresh();
+        if (gameSheet.view) gameSheet.render();
+      }
+    } finally {
+      shooting = false;
+    }
+  }
+  setCustomHandler((def) => {
+    pendingShots.push(def);
+    if (!shooting) shootCustom().catch((err) => console.warn(err));
   });
 
   // 初期レイアウト（無料）：エントランスに水槽台＋60cm水槽
@@ -1596,7 +1634,7 @@ async function boot() {
   goHome();
 
   // 開発時だけ：ブラウザのコンソールから状態を調べられるようにする
-  if (import.meta.env.DEV) window.__app = { sceneMgr, manager, room, economy, inventory, expeditions, ops, get life() { return life; }, snapshot, applySnapshot, get views() { return views; }, startNewAquarium, openTank: (t) => openTank(t), get cameraCtl() { return cameraCtl; } };
+  if (import.meta.env.DEV) window.__app = { sceneMgr, manager, room, economy, inventory, expeditions, ops, get life() { return life; }, snapshot, applySnapshot, hud, get views() { return views; }, startNewAquarium, openTank: (t) => openTank(t), get cameraCtl() { return cameraCtl; } };
 
   // ---- ループ ---------------------------------------------------------------
   /**
@@ -1656,6 +1694,8 @@ async function boot() {
     sceneMgr.shadowsLive = mode === 'hall-edit' || mode === 'interior-edit';
     frame(Math.min(clock.getDelta(), 0.1), clock.elapsedTime);
   });
+  /** これより引いて見ている間（m）は、影の計算の間隔を空ける（core/quality.js の farShadowInterval） */
+  const FAR_VIEW = 30;
   /** 1コマ分の更新と描画（dt: 前のコマからの秒、time: 経過秒） */
   function frame(dt, time) {
     clock.elapsedTime = time;
@@ -1665,6 +1705,7 @@ async function boot() {
     updateWater(clock.elapsedTime);
     cameraCtl.update();
     manager.updateClips();
+    manager.updateLod(sceneMgr.camera, window.innerHeight); // 遠くの水槽の生き物・置き物は描かない・動かさない
     manager.updateAeration(clock.elapsedTime);
     setSwayTime(clock.elapsedTime); // ソフトコーラル・海藻の揺れ
     manager.updateLife(clock.elapsedTime);
@@ -1676,10 +1717,12 @@ async function boot() {
     economy.update(dt, manager.totalAppeal() * (visiting ? 1 : ops.visitorMult * allyBonus() * life.visitorMult * reserve.visitorMult));
     views.update(dt);
     room.updateCeiling(sceneMgr.camera.position.y);
-    room.updateCut(sceneMgr.camera.position.distanceTo(cameraCtl.controls.target), dt);
+    const camDist = sceneMgr.camera.position.distanceTo(cameraCtl.controls.target);
+    sceneMgr.farView = camDist > FAR_VIEW;
+    room.updateCut(camDist, dt);
     room.updateOcclusion(sceneMgr.camera.position, cameraCtl.controls.target, dt);
     life.crowd.setVisible(showVisitors && views.mode === 'floor' && mode !== 'interior-edit' && mode !== 'tank' && !mapPage.isOpen);
-    if (!visiting && introDone) tutorial.check();
+    if (!visiting && introDone && !rewardBusy()) tutorial.check(); // ログインボーナスなどの獲得アイテム一覧を閉じてから
     if (guide.active) guide.update(guideState(time), !visiting && splashDone);
     life.crowd.update(dt, economy.visitors, visiting ? 80 : ops.satisfaction);
     if (!visiting) ops.update(dt, opsContext, economy);
@@ -1687,7 +1730,7 @@ async function boot() {
     tankShots.update(); // 本描画の前に（隅に描いた写真を上書きする）
     sceneMgr.render();
   }
-  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { frame, setManual: (v) => (manual = v), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots });
+  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, frame, setManual: (v) => (manual = v), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots, interior, customizer });
 
   const wait = MIN_SPLASH_MS - (performance.now() - startedAt);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
@@ -1752,12 +1795,21 @@ async function boot() {
   daily.catchUp();
   daily.tick();
   // 前回から追加された魚種・採取地を知らせる（他人の水族館を見ているときは出さない）
-  if (!visiting) await showNewSpecies({ previews, uid: online.user?.id, onOpenMap: () => mapPage.open() }).catch((err) => console.warn(err));
+  if (!visiting) await showNewSpecies({ previews, uid: online.user?.id, onOpenMap: () => mapPage.open(), quiet: tutorial.isNew() }).catch((err) => console.warn(err));
   introDone = true;
 }
 
 boot().catch((err) => {
   console.error(err);
   const label = document.getElementById('splash-label');
-  if (label) label.textContent = `起動に失敗しました: ${err.message}`;
+  if (!label) return;
+  // 3D（WebGL）が使えないときは日本語で案内し、読み込み直せるようにする
+  const gl = /WebGL/i.test(err?.message ?? '');
+  label.textContent = gl ? '3D の表示を始められませんでした。ほかのアプリを閉じるか、端末を再起動してからお試しください。' : `起動に失敗しました：${err?.message ?? err}`;
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'primary splash-retry';
+  retry.textContent = '読み込み直す';
+  retry.onclick = () => location.reload();
+  label.after(retry);
 });

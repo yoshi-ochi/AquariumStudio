@@ -5,20 +5,20 @@ import { markWater, markSurface } from './waterLevel.js';
 
 /**
  * 上から見た輪郭を描いて作る水槽（建造）。def.poly = [[x, z], ...]（m、中心が原点）。
- * 水槽内の配置・クリップは輪郭を囲む箱で扱う（凹んだ形でも箱の内側まで置ける）。
+ * クリップは輪郭を囲む箱で扱う。生き物・置き物の位置は interior.poly（内側の輪郭）の内側に収める（polyInside.js）。
  */
 const RIM_H = 0.025;
 
 /** 平面の Shape（XY）。rotateX(-π/2) で XZ に寝かせる（z = -y） */
-function shapeOf(poly, inset = 0) {
-  const cx = 0;
-  const pts = poly.map(([x, z]) => {
-    if (!inset) return new THREE.Vector2(x, -z);
-    const len = Math.hypot(x - cx, z) || 1;
-    const k = Math.max(0, (len - inset) / len);
-    return new THREE.Vector2(x * k, -z * k);
+function insetPts(poly, inset) {
+  return poly.map(([x, z]) => {
+    const k = inset ? Math.max(0, (Math.hypot(x, z) - inset) / (Math.hypot(x, z) || 1)) : 1;
+    return [x * k, z * k];
   });
-  return new THREE.Shape(pts);
+}
+
+function shapeOf(poly, inset = 0) {
+  return new THREE.Shape(insetPts(poly, inset).map(([x, z]) => new THREE.Vector2(x, -z)));
 }
 
 function slab(shape, depth, material, y) {
@@ -83,7 +83,7 @@ export function buildPolyTank(g, def) {
     halfW: Math.max(...xs.map(Math.abs)) - t,
     halfD: Math.max(...zs.map(Math.abs)) - t,
     waterTop: t + waterH,
-    poly: true,
+    poly: insetPts(poly, t), // 内側の輪郭（水槽ローカルの [x, z]）
   };
 }
 

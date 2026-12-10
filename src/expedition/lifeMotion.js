@@ -1,5 +1,5 @@
 import { behaviorOf, groundOf } from './behaviorData.js';
-import { TAU, clamp } from './lifeKit.js';
+import { TAU, clamp, clampXZ } from './lifeKit.js';
 import { initCruise, cruise } from './lifeCruise.js';
 import { homeOf, pickWander, initWander, wander, restSpot, initRest, rest, initWalk, walk } from './lifeRoam.js';
 import { den, initCrevice, crevice, initBurrow, burrow, holdPoint, initCling, cling } from './lifeHide.js';
@@ -65,6 +65,7 @@ export function createMotion(c, L, ctx, r, sh, index) {
     gw: -1,
   };
   MODES[m.mode][0](m, ctx, sh, index);
+  if (box.poly) clampXZ(box, m, m.margin); // 自由形は原点が輪郭の外のことがある（最初のフレームの位置）
   m.sh = sh;
   initSocial(m, ctx, sh, index ?? 0);
   return m;

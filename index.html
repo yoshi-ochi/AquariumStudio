@@ -54,7 +54,7 @@
     </div>
 
     <!-- メニュー（階・拡張・保存/読込） -->
-    <div id="menu-sheet" hidden>
+    <div id="menu-sheet" role="dialog" aria-label="メニュー" hidden>
       <div class="menu-row stats" id="menu-stats"></div>
       <div class="menu-row">
         <span>フロア</span>
@@ -121,7 +121,7 @@
 
     <!-- 下部メインメニューとシート -->
     <section id="map-page" hidden></section>
-    <div id="game-sheet" hidden></div>
+    <div id="game-sheet" role="dialog" aria-labelledby="gs-title" hidden></div>
     <nav id="bottom-nav" aria-label="メインメニュー"></nav>
     <div id="side-actions">
       <button id="side-mail" aria-label="メール"><span class="sa-ico"></span><span>メール</span><i id="mail-badge" class="sa-badge" hidden></i></button>
@@ -133,7 +133,7 @@
     </div>
 
     <!-- オンライン（アカウント・フレンド） -->
-    <div id="friend-sheet" hidden></div>
+    <div id="friend-sheet" role="dialog" aria-label="ユーザー設定" hidden></div>
     <!-- フレンドの水族館を訪問中 -->
     <div id="visit-bar" hidden><span id="visit-label"></span><button id="btn-visit-end" class="pill accent">自分の水族館へ戻る</button></div>
 
@@ -156,7 +156,7 @@
     <div id="offline-report" role="dialog" hidden></div>
 
     <div id="hint"></div>
-    <div id="toast"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <script type="module" src="/src/main.js"></script>
   </body>

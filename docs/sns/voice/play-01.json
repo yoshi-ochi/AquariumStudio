@@ -1,0 +1,26 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/play-01/play-01.mp4",
+  "bgm": "docs/sns/play-01/bgm_loop.wav",
+  "out": "docs/sns/play-01/play-01-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "きょうは、相模湾へ。"
+    },
+    {
+      "at": 6.4,
+      "text": "網で、マサバの群れを囲む。"
+    },
+    {
+      "at": 17.0,
+      "text": "採れた魚を、水族館へ。"
+    },
+    {
+      "at": 26.0,
+      "text": "きょうから、ここがすみか。"
+    }
+  ],
+  "speed": 1.2
+}

@@ -1,6 +1,9 @@
 /**
  * 水槽内の生き物の動き（lifeMotion.js）の共通部品：角度・緩急・水槽の範囲・目標へ泳ぐ。
  */
+import { inPolyMargin, clampPoly } from '../tanks/polyInside.js';
+import { shapeTop, shapePush } from './solidShape.js';
+
 export const TAU = Math.PI * 2;
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const wrap = (a) => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
@@ -18,12 +21,14 @@ export const span = (r, [a, b]) => a + r() * (b - a);
 // ---- 水槽の範囲 ----------------------------------------------------------
 
 export function insideXZ(box, x, z, margin) {
+  if (box.poly) return inPolyMargin(box.poly, x, z, margin + box.pad);
   const u = (x - box.cx) / Math.max(0.005, box.hx - margin);
   const v = z / Math.max(0.005, box.hz - margin);
   return box.round ? u * u + v * v <= 1 : Math.abs(u) <= 1 && Math.abs(v) <= 1;
 }
 
 export function clampXZ(box, p, margin) {
+  if (box.poly) return void clampPoly(box.poly, p, margin + box.pad);
   const hx = Math.max(0.005, box.hx - margin);
   const hz = Math.max(0.005, box.hz - margin);
   let u = (p.x - box.cx) / hx;
@@ -80,14 +85,8 @@ export function keepInside(m, ctx) {
 export function solidTop(solids, x, z, pad = 0) {
   let top = -Infinity;
   for (const s of solids) {
-    if (s.t === 'dome') {
-      const u = (x - s.x) / (s.rx + pad);
-      const v = (z - s.z) / (s.rz + pad);
-      const d = u * u + v * v;
-      if (d >= 1) continue;
-      // 角の丸い箱に近い山：縁の近くまで高さを保ち、縁で落ちる
-      top = Math.max(top, s.y0 + (s.h + pad) * Math.sqrt(1 - d * d));
-    } else {
+    if (s.t === 'shape') top = Math.max(top, shapeTop(s, x, z, pad));
+    else {
       const R = s.r + pad;
       const d2 = (x - s.x) ** 2 + (z - s.z) ** 2;
       if (d2 < R * R) top = Math.max(top, s.y + Math.sqrt(R * R - d2));
@@ -98,43 +97,30 @@ export function solidTop(solids, x, z, pad = 0) {
 
 /**
  * 当たり判定：位置 (x, y, z) が硬い物の中にあれば、水平に押し出す先と外向きの向きを返す（無ければ null）。
- * 上から越えるのではなく横へよけるために使う。dome は楕円の真横へ、球（流木）はその高さの断面の外へ押し出す
+ * 上から越えるのではなく横へよけるために使う。輪郭（岩・サンゴ）も球（流木）も、その高さの断面の外へ押し出す
  */
 export function solidPush(solids, x, y, z, pad = 0) {
   let best = null;
   for (const s of solids) {
-    let cx;
-    let cz;
-    let rx;
-    let rz;
-    if (s.t === 'dome') {
-      rx = s.rx + pad;
-      rz = s.rz + pad;
-      const u = (x - s.x) / rx;
-      const v = (z - s.z) / rz;
-      const d = u * u + v * v;
-      if (d >= 1 || y >= s.y0 + (s.h + pad) * Math.sqrt(1 - d * d) || y < s.y0 - pad) continue;
-      cx = s.x;
-      cz = s.z;
-    } else {
-      const R = s.r + pad;
-      const dy = y - s.y;
-      if (Math.abs(dy) >= R) continue;
-      const r = Math.sqrt(R * R - dy * dy);
-      if ((x - s.x) ** 2 + (z - s.z) ** 2 >= r * r) continue;
-      cx = s.x;
-      cz = s.z;
-      rx = rz = r;
+    if (s.t === 'shape') {
+      const hit = shapePush(s, x, y, z, pad);
+      if (hit && !(best?.depth >= hit.depth)) best = hit;
+      continue;
     }
-    let ux = (x - cx) / rx;
-    let uz = (z - cz) / rz;
+    const R = s.r + pad;
+    const dy = y - s.y;
+    if (Math.abs(dy) >= R) continue;
+    const r = Math.sqrt(R * R - dy * dy);
+    let ux = (x - s.x) / r;
+    let uz = (z - s.z) / r;
     let l = Math.hypot(ux, uz);
+    if (l >= 1) continue;
     if (l < 1e-4) (ux = 1), (uz = 0), (l = 1);
     const depth = 1 - l;
     if (best && best.depth >= depth) continue;
     const nx = ux / l;
     const nz = uz / l;
-    best = { depth, nx, nz, tx: cx + nx * rx * 1.02, tz: cz + nz * rz * 1.02 };
+    best = { depth, nx, nz, tx: s.x + nx * r * 1.02, tz: s.z + nz * r * 1.02 };
   }
   return best;
 }

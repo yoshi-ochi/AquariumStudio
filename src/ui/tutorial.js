@@ -20,13 +20,23 @@ export class Tutorial {
 
   /** 読み込み後に呼ぶ：はじめての水族館なら開始、すでに遊んでいる人は案内しない */
   check() {
+    const f = this._decide();
+    if (typeof f.tutorial === 'number' && !this.guide.active) this._startTutorial(f.tutorial);
+  }
+
+  /** チュートリアルの途中（はじめての水族館）か。起動時のお知らせを出すかの判断に使う */
+  isNew() {
+    return typeof this._decide().tutorial === 'number';
+  }
+
+  _decide() {
     const f = this.flags;
     if (f.tutorial === undefined) {
       const s = this.getStats();
       const fresh = !this.getState().goals.length && s.species === 0 && s.creatures === 0;
       f.tutorial = fresh ? 0 : 'done';
     }
-    if (typeof f.tutorial === 'number' && !this.guide.active) this._startTutorial(f.tutorial);
+    return f;
   }
 
   /** メニューから最初からやり直す */
