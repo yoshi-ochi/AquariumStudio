@@ -3,6 +3,7 @@ import { WorldMap } from '../map/worldMap.js';
 
 /**
  * 地図ページ：採取地・自分の立地・同盟の仲間とフレンドの水族館を表示する。「スタンプ」で現実の水族館のスタンプ帳（stampView.js）を開く。
+ * 開くと自分の立地を中心に表示する（立地が無ければ日本全体）。
  * ピンをタップすると onDest / onPlace を呼ぶ。
  */
 export class MapPage {
@@ -52,6 +53,7 @@ export class MapPage {
     this.el.hidden = false;
     document.body.classList.add('map-open');
     this.refresh();
+    this.map.frameStart(this.getHome());
     this.map.resize();
     try {
       await this.map.ensureLand();

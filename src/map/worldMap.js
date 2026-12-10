@@ -90,10 +90,24 @@ export class WorldMap {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(r.width * this.dpr);
     this.canvas.height = Math.round(r.height * this.dpr);
-    if (!this._framed && r.width) {
-      this._framed = true;
-      this.showJapan();
-    }
+    if (!this._framed && r.width) this._frame();
+    this.draw();
+  }
+
+  /** 開いたときの表示：center（自分の立地 { lat, lon }）があればそこを中心に日本全体と同じ縮尺で、なければ日本全体 */
+  frameStart(center) {
+    this._start = center ?? null;
+    this._framed = false;
+    if (this.w) this._frame();
+  }
+
+  _frame() {
+    this._framed = true;
+    this.showJapan();
+    if (!this._start) return;
+    const p = toWorld(this._start.lat, this._start.lon);
+    this.view.x = p.x;
+    this.view.y = p.y;
     this.draw();
   }
 
