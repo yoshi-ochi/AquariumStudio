@@ -1,6 +1,6 @@
 import { behaviorOf, groundOf } from './behaviorData.js';
 import { TAU, clamp, clampXZ } from './lifeKit.js';
-import { initCruise, cruise } from './lifeCruise.js';
+import { initCruise, cruise, repath } from './lifeCruise.js';
 import { homeOf, pickWander, initWander, wander, restSpot, initRest, rest, initWalk, walk } from './lifeRoam.js';
 import { den, initCrevice, crevice, initBurrow, burrow, holdPoint, initCling, cling } from './lifeHide.js';
 import { initPulse, pulse, initVertical, vertical } from './lifeDrift.js';
@@ -109,6 +109,8 @@ export function reanchor(m, ctx) {
     if (m.st === 'den') m.st = 'back';
   } else if (m.mode === 'host') {
     rehost(m, ctx);
+  } else if (m.mode === 'cruise') {
+    repath(m, ctx);
   } else if (m.mode === 'cling') {
     m.H2 = holdPoint(m, ctx);
     m.st = 'swim';
