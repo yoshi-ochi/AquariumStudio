@@ -164,5 +164,5 @@ ACCOUNT DELETION
   - Google・Apple から受け取る名前とプロフィール画像はサーバーに残さない（`supabase/strip_profile.sql`）ので申告しない
   - 位置情報：緯度・経度は端末の中で判定に使うだけで送らないが、来館した館と日付がセーブデータで送られ、施設の座標から居場所が分かるので、正確・おおよその両方を申告する（安全側）。利用目的の文は `Info.plist` の `NSLocationWhenInUseUsageDescription`
 - 審査用のデモアカウントを作り、審査メモを貼る（手順5。ユーザーの作業）
-- 公開したら、App Store のアプリのページの URL を `src/online/appLinks.js` の `APP_STORE_URL` に入れる（Web版の購入ボタンの案内に出る）
+- App Store の URL は `src/online/appLinks.js` の `APP_STORE_URL`（設定済み：id6840069551）
 - プライバシーポリシーの URL を App Store Connect に入れる：「アプリのプライバシー」の「プライバシーポリシー」の「編集」→ `https://yoshi-ochi.github.io/AquariumStudio/privacy.html`（購入履歴・RevenueCat・アカウント削除の記載は #123 で足した）

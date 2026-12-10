@@ -1,8 +1,13 @@
-/**
- * アプリ版へのリンク。App Store に公開したら、アプリのページの URL を入れる
- * （例：https://apps.apple.com/jp/app/id1234567890）。空の間は「準備中」と出す。
- */
-export const APP_STORE_URL = '';
+/** App Store のアプリのページ（Apple ID 6840069551）。 */
+export const APP_STORE_URL = 'https://apps.apple.com/jp/app/id6840069551';
+
+/** どこから来たかの印（utm_source）を付けた App Store の URL */
+export const appStoreUrl = (source) => `${APP_STORE_URL}?utm_source=${source}&utm_medium=web`;
+
+/** iPhone・iPad の Web ブラウザで開いているか（アプリ版では false） */
+export const isIOSWeb = () =>
+  import.meta.env.MODE !== 'app' &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 /**
  * プライバシーポリシーの URL。アプリの中の相対リンク（capacitor://localhost/…）は

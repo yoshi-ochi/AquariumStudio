@@ -10,7 +10,7 @@
 - 生き物の話は図鑑の解説（`note`）や確かめた資料を元にし、作り話や言い切りすぎをしない。
 - 「ひとりで作っている」「個人開発」とは書かない（人数には触れない）。
 - 大学名・研究室・研究の中身・本名は、ユーザーが決めるまで出さない。
-- 自己紹介の案（設定はユーザーが行う）：`水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」の公式。Web版で今すぐ遊べる🐠`
+- 自己紹介（設定はユーザーが行う）：`水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」の公式。Web版・iPhone版はリンクから🐠`
 
 ## 共通
 - 表示名：`アクスタ｜水族館づくりゲーム`
@@ -20,12 +20,14 @@
 ## Instagram
 - リンク（プロフィールの「リンクを追加」）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=instagram&utm_medium=social&utm_campaign=profile`
 - ストーリーズのリンクスタンプ：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=instagram&utm_medium=social&utm_campaign=story`
+- 2つ目のリンク（App Store）：`https://apps.apple.com/jp/app/id6840069551?utm_source=instagram&utm_medium=social&utm_campaign=profile`（表示名「iPhone アプリ」）
 - キャプションの URL は押せないので書かない（「プロフィールのリンクから」と書く）。
 
 ## Threads
 - Instagram のアカウントでログインすると、名前・アイコン・ユーザー名がそのまま使われる。
 - 自己紹介：Instagram と同じ文。
 - リンク（プロフィール）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=profile`
+- 2つ目のリンク（App Store）：`https://apps.apple.com/jp/app/id6840069551?utm_source=threads&utm_medium=social&utm_campaign=profile`
 - 投稿に付けるリンク（本文または `link_attachment`）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post`
 
 ## どのSNSに何を出すか
@@ -34,6 +36,5 @@
 | Instagram | リール（癒しの水槽・新種）、ストーリーズ（アンケート・実況） | リール 毎日1本、ストーリーズ 毎日 |
 | Threads | 開発日記・生き物の話（水産系の大学院生の目線）・館長のつぶやき・お知らせ・#マイ水槽 の紹介 | 1日1〜3回 |
 
-## iPhone版が出たら変える所
-- 各SNSのリンクに App Store の URL を追加（Instagram・Threads とも2つ目のリンク）。
-- 自己紹介の「Web版で今すぐ遊べる」→「Web版・iPhone版はリンクから」。
+## App Store のリンク
+- アプリのページ：`https://apps.apple.com/jp/app/id6840069551`。App Store の URL にも `utm_source` を付ける（管理者ツールの集計には出ない。見分け用）。

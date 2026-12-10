@@ -7,7 +7,7 @@ import { SLUG_STAGE } from '../building/slugHall.js';
 import { icon } from './icons.js';
 import { gain } from './rewardReveal.js';
 import { openPurchaseWait, showAppOnly } from './purchaseWait.js';
-import { APP_STORE_URL } from '../online/appLinks.js';
+import { appStoreUrl } from '../online/appLinks.js';
 
 /** 購入・復元の失敗の理由。ストアの英語のエラーはそのまま出さず、日本語の案内に原因を添える */
 const reason = (err) => {
@@ -121,7 +121,7 @@ export class StoreView {
       });
     } else if (act === 'st-buy') {
       if (this.purchases.mode === 'web') { // Web版では買えない。アプリ版へ案内する
-        showAppOnly(APP_STORE_URL);
+        showAppOnly(appStoreUrl('web_shop'));
         return true;
       }
       if (this.busy) return true;
