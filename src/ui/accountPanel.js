@@ -6,14 +6,16 @@
 import { accountHtml, accountAction } from './accountView.js';
 import { Cancelled } from '../online/socialAuth.js';
 import { privacyUrl } from '../online/appLinks.js';
+import { Capacitor } from '@capacitor/core';
+import { ownedPromoColors } from '../promo/promoColors.js';
 
 /** どの画面からもプライバシーポリシーを開けるようにする（審査ガイドライン 5.1.1） */
 const policy = () => `<p class="fp-policy"><a href="${privacyUrl()}" target="_blank" rel="noopener">プライバシーポリシー</a></p>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export class AccountPanel {
-  constructor({ el, online, toast, onSave, onLoad, onSignOut, beforeSignOut }) {
-    Object.assign(this, { el, online, toast, onSave, onLoad, onSignOut, beforeSignOut });
+  constructor({ el, online, toast, onSave, onLoad, onSignOut, beforeSignOut, onRedeem }) {
+    Object.assign(this, { el, online, toast, onSave, onLoad, onSignOut, beforeSignOut, onRedeem });
     this.view = 'main';
     this.busy = false;
     el.addEventListener('click', (e) => {
@@ -59,7 +61,17 @@ export class AccountPanel {
       <p class="muted">水族館は自動で保存されます。別の端末の内容に合わせるときは「読み込む」。</p>
       <div class="fp-row"><button data-act="save" class="primary">☁ 今すぐ保存</button><button data-act="load">☁ 読み込む</button></div>
       <p class="muted">フレンドの申請と一覧は、同盟の画面（メンバーの行をタップ）にあります。</p>
-      ${out}${policy()}`;
+      ${this._codeHtml()}${out}${policy()}`;
+  }
+
+  /** 配布コード：入力は Web 版だけ（App Store ガイドライン 3.1.1）。受け取ったカラーはアプリにも同期される */
+  _codeHtml() {
+    const have = ownedPromoColors().map((p) => `<li>${esc(p.name)}</li>`).join('');
+    const list = have ? `<ul class="fp-colors">${have}</ul>` : '';
+    if (Capacitor.isNativePlatform()) return have ? `<h4>受け取った色違い</h4>${list}` : '';
+    return `<h4>プレゼントコード</h4>
+      <p class="muted">SNS などで配ったコードで、色違いを受け取れます。同じアカウントでログインすると、アプリ版の水槽にも出ます。</p>
+      <div class="fp-row"><input id="fp-code" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="コード"><button data-act="redeem">受け取る</button></div>${list}`;
   }
 
   _head() {
@@ -94,6 +106,11 @@ export class AccountPanel {
       } else if (act === 'rename') {
         await o.rename(val('rename') || o.profile.friend_code);
         this.toast('表示名を変更しました');
+      } else if (act === 'redeem') {
+        const code = val('code');
+        if (!code) return this.toast('コードを入力してください', { error: true });
+        await this.onRedeem(code);
+        this.toast('色違いを受け取りました。展示している水槽で泳ぎます');
       } else if (act === 'save') return await this.onSave();
       else if (act === 'load') return await this.onLoad();
       this.render();

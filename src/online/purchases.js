@@ -3,6 +3,7 @@ import { PACKS, PASS, TEAM_UNLOCK, STORE_IDS } from '../management/walletData.js
 import { BIGWOOD_SET, objKey } from '../decor/decorData.js';
 import { INTERIOR_DEFS } from '../tanks/tankData.js';
 import { SLUG_STAGE } from '../building/slugHall.js';
+import { setPromoColors } from '../promo/promoColors.js';
 
 /**
  * 購入の窓口。有償ダイヤ・館長パス・調査隊の永久解放・大型流木セット・ウミウシ館はサーバー（supabase/wallet.sql・iap.sql）で管理する。
@@ -95,6 +96,7 @@ export class Purchases {
   async load() {
     if (this.mode === 'dev') {
       this._setSlug(!!readDev().slugStage);
+      setPromoColors(readDev().colors ?? []);
       return this.wallet.applyServer(readDev());
     }
     const sb = this.online?.sb;
@@ -111,6 +113,7 @@ export class Purchases {
       this.wallet.applyServer({ paid: w.data?.paid ?? 0, passUntil: pass?.expires_at ? Date.parse(pass.expires_at) : 0, teams: row(TEAM_UNLOCK.id)?.count ?? 0 });
       if (row(BIGWOOD_SET.id)?.count > 0) this.decor?.grant(BIGWOOD_KEYS());
       this._setSlug(row(SLUG_STAGE.id)?.count > 0);
+      setPromoColors(rows.map((r) => r.product));
       if (row('pass_cards')?.count > 0) {
         // 館長パスの採取倍カード：サーバーで0に戻してから持ち物へ（二重に受け取らない）
         const { data: n, error } = await sb.rpc('claim_pass_cards');
@@ -120,6 +123,23 @@ export class Purchases {
     } catch (err) {
       console.warn('財布の読み込みに失敗', err.message); // テーブルが無い環境でも遊べるようにする
     }
+  }
+
+  /** 配布コードを使う（付与はサーバーの redeem_promo_code）。開発中は端末内のテスト用コード TEST-MIDNIGHT だけ */
+  async redeem(code) {
+    if (this.mode === 'dev') {
+      if (code.trim().toUpperCase() !== 'TEST-MIDNIGHT') throw new Error('コードが見つかりません（開発中は TEST-MIDNIGHT）');
+      const d = readDev();
+      writeDev({ ...d, colors: [...new Set([...(d.colors ?? []), 'color_kakure_midnight'])] });
+      await this.load();
+      return 'color_kakure_midnight';
+    }
+    const sb = this.online?.sb;
+    if (!sb || !this.online?.user) throw new Error('ログインが必要です');
+    const { data, error } = await sb.rpc('redeem_promo_code', { p_code: code });
+    if (error) throw new Error(error.message);
+    await this.load();
+    return data;
   }
 
   /** ウミウシ館の権利（返金で消えても、建てたウミウシ館はそのまま残す） */
