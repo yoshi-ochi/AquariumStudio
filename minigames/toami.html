@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>投網びより</title>
+<style>
+:root{
+  /* layout: 全画面キャンバス。上辺に得点帯、右上に縦書き題字、下辺に操作ヒント */
+  --sea-deep:#0a3442;
+  --sea:#176b74;
+  --dawn:#f7b58c;
+  --foam:#f6f0e2;
+  --ink:#08222c;
+  --gold:#f4c24f;
+  --font-display:"Dela Gothic One","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --font-body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--sea-deep);color:var(--foam);font-family:var(--font-body);
+  overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#touch{position:fixed;inset:0;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none}
+.bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:12px 16px}
+.chip{display:flex;align-items:baseline;gap:8px;padding:6px 14px;border-radius:999px;background:var(--ink);border:1.5px solid rgba(246,240,226,.28);font-weight:700;font-size:13px;letter-spacing:.08em}
+.chip b{font-family:var(--font-display);font-weight:400;font-size:22px;font-variant-numeric:tabular-nums;color:var(--gold);letter-spacing:0}
+.chip.casts b{color:var(--foam)}
+.spacer{flex:1}
+#snd{pointer-events:auto;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(246,240,226,.28);background:var(--ink);color:var(--foam);font:700 12px var(--font-body);cursor:pointer}
+#snd:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#judge{position:absolute;left:0;right:0;top:68px;text-align:center;font-family:var(--font-display);font-size:clamp(34px,11vw,64px);
+  color:var(--foam);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;opacity:0;transform:scale(.8);transition:opacity .18s,transform .18s}
+#judge.on{opacity:1;transform:scale(1)}
+#judge.gold{color:var(--gold)}
+#sub{position:absolute;left:0;right:0;top:calc(68px + clamp(52px,15vw,88px));text-align:center;font-weight:700;font-size:15px;letter-spacing:.1em;opacity:0;transition:opacity .2s}
+#sub.on{opacity:1}
+#sub span{display:inline-block;padding:5px 14px;border-radius:999px;background:var(--ink)}
+#hint{position:absolute;left:16px;right:16px;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font-weight:700;font-size:14px;letter-spacing:.12em}
+#hint span{display:inline-block;padding:8px 18px;border-radius:999px;background:rgba(8,34,44,.82);border:1.5px solid rgba(246,240,226,.2)}
+#hint span:empty{display:none}
+#guide{position:absolute;left:50%;top:39%;width:min(58vw,250px);aspect-ratio:1;transform:translate(-50%,-50%);overflow:visible}
+#guide g{opacity:0;transition:opacity .2s}
+.gbase{fill:none;stroke:rgba(246,240,226,.6);stroke-width:7;stroke-linecap:round;stroke-dasharray:1 14}
+.ghead{fill:var(--foam)}
+#gProg{fill:none;stroke:var(--gold);stroke-width:9;stroke-linecap:round;stroke-dasharray:0 1}
+#gDot{fill:var(--foam);stroke:var(--ink);stroke-width:3}
+.gcap,#gNow{font-family:var(--font-body);font-weight:700;font-size:15px;letter-spacing:.1em;fill:var(--foam);stroke:var(--ink);stroke-width:5;paint-order:stroke;text-anchor:middle}
+#gRing{fill:none;stroke:var(--foam);stroke-width:4;opacity:.85}
+#gTarget{fill:rgba(8,34,44,.5);stroke:var(--foam);stroke-width:5}
+#gArrow{fill:none;stroke:var(--foam);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+#gUp.now #gTarget,#gUp.now #gArrow,#gUp.now #gRing{stroke:var(--gold)}
+#gUp.now #gNow{font-family:var(--font-display);font-size:30px;fill:var(--gold)}
+#trailSvg{position:absolute;inset:0;width:100%;height:100%}
+#trail{opacity:0;transition:opacity .35s}
+.panel{position:fixed;inset:0;display:flex;pointer-events:auto;background:linear-gradient(180deg,rgba(10,52,66,.25) 0%,rgba(8,34,44,.05) 45%,rgba(8,34,44,.9) 100%)}
+.panel[hidden]{display:none}
+.title-v{position:absolute;top:max(72px,calc(env(safe-area-inset-top) + 60px));right:18px;writing-mode:vertical-rl;font-family:var(--font-display);
+  font-size:clamp(54px,17vw,104px);line-height:1.05;letter-spacing:.06em;color:var(--foam);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}
+.title-v small{font-family:var(--font-body);font-weight:700;font-size:13px;letter-spacing:.3em;-webkit-text-stroke:0;margin-right:10px;color:var(--dawn)}
+.sheet{margin-top:auto;width:100%;padding:22px 20px max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-width:520px}
+.steps{display:flex;flex-direction:column;gap:10px;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;font-weight:700;font-size:15px;line-height:1.45}
+.steps li::before{content:counter(s);font-family:var(--font-display);font-size:20px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--foam);color:var(--ink)}
+.steps em{font-style:normal;color:var(--gold)}
+.btn{align-self:flex-start;font-family:var(--font-display);font-size:22px;padding:12px 34px;border-radius:999px;border:0;background:var(--gold);color:var(--ink);cursor:pointer;letter-spacing:.1em}
+.btn:active{transform:translateY(2px)}
+.result{margin:auto;padding:28px 24px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;width:min(86%,360px);background:var(--ink);border:2px solid var(--foam);border-radius:22px}
+.result h2{font-family:var(--font-display);font-weight:400;font-size:30px;text-wrap:balance}
+.result .big{font-family:var(--font-display);font-size:72px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.result .big small{font-family:var(--font-body);font-weight:700;font-size:16px;color:var(--foam);margin-left:8px}
+.result p{font-weight:700;font-size:14px;letter-spacing:.08em;opacity:.85}
+@media (prefers-reduced-motion:reduce){#judge,#sub,#guide g{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="touch"></div>
+<div id="hud">
+  <div class="bar">
+    <div class="chip">獲物<b id="score">0</b></div>
+    <div class="chip casts">のこり<b id="casts">6</b>投</div>
+    <div class="spacer"></div>
+    <button id="snd" type="button" aria-label="音の切り替え">音</button>
+  </div>
+  <span aria-hidden="true" style="position:absolute;opacity:0;font-family:var(--font-display)">今ジャスト早遅少振浅すぎいがからっぽ+0123456789もう一度まずまず上々の漁大旗が上がるぼうず寸前</span>
+  <div id="judge"></div>
+  <div id="sub"><span></span></div>
+  <svg id="guide" viewBox="-100 -100 200 200" aria-hidden="true">
+    <g id="gArc">
+      <path class="gbase" d="M -31 -53.7 A 62 62 0 1 1 -10.8 61.1"/>
+      <path id="gProg" pathLength="1" d="M -31 -53.7 A 62 62 0 1 1 -10.8 61.1"/>
+      <polygon class="ghead" points="-24.6,58.6 -12.4,70.1 -9.2,52.1"/>
+      <circle id="gDot" r="9"/>
+      <text class="gcap" y="98">時計回りになぞる</text>
+    </g>
+    <g id="gUp">
+      <circle id="gRing" r="90"/>
+      <circle id="gTarget" r="34"/>
+      <path id="gArrow" d="M0 17 V-13 M-13 -2 L0 -16 L13 -2"/>
+      <text id="gNow" y="70">待つ</text>
+    </g>
+  </svg>
+  <svg id="trailSvg" aria-hidden="true"><polyline id="trail" points="" fill="none" stroke="#f6f0e2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div id="hint"><span></span></div>
+</div>
+
+<div class="panel" id="titlePanel">
+  <h1 class="title-v"><small>とあみ</small>投網びより</h1>
+  <div class="sheet">
+    <ol class="steps">
+      <li><span><em>時計回りに弧</em>を描いてスワイプ。漁師が振り返る</span></li>
+      <li><span>指を離してよい。<em>輪が縮みきる</em>まで網の反動を見る</span></li>
+      <li><span>「今!」で<em>上へスワイプ</em>。速さで飛距離、向きで狙い</span></li>
+    </ol>
+    <button class="btn" id="startBtn" type="button">舟を出す</button>
+  </div>
+</div>
+
+<div class="panel" id="overPanel" hidden>
+  <div class="result">
+    <h2 id="rank">上々</h2>
+    <div class="big"><span id="final">0</span><small>点</small></div>
+    <p id="bestLine">自己最高 0点</p>
+    <button class="btn" id="againBtn" type="button">もう一度</button>
+  </div>
+</div>
+
+<script type="module" src="/src/minigames/toami/main.js"></script>
+</body>
+</html>

@@ -103,6 +103,10 @@ import { MailView } from './ui/mailView.js';
 import { Tutorial } from './ui/tutorial.js';
 import { Guide } from './ui/guide.js';
 import { RankingView } from './ui/rankingView.js';
+import { Minigames } from './minigames/minigames.js';
+import { MinigameApi } from './online/minigameApi.js';
+import { MinigamePlayer } from './ui/minigamePlayer.js';
+import { MinigameView } from './ui/minigameView.js';
 import { BuildInPlace } from './interaction/buildInPlace.js';
 import { setCustomHandler, registerCustomIds } from './tanks/customTanks.js';
 import { touchAppeal } from './tanks/appealVersion.js';
@@ -834,7 +838,7 @@ async function boot() {
 
   /** 現在の状態を保存用データにする */
   function snapshot() {
-    return { version: LAYOUT_VERSION, creatureReset: CREATURE_RESET, savedAt: new Date().toISOString(), economy: economy.toJSON(), life: life.toJSON(), inventory: inventory.toJSON(), expedition: expeditions.toJSON(), ops: ops.toJSON(), seaPen: seaPen.toJSON(), dolphinPool: pool.toJSON(), wallet: wallet.toJSON(), items: items.toJSON(), construction: construction.toJSON(), daily: daily.toJSON(), gacha: gacha.toJSON(), stamps: stamps.toJSON(), decor: decor.toJSON(), reserve: reserve.toJSON(), ...(home && { home }), room: { ...roomSettings, building: BUILDING_VERSION, layout: LAYOUT.id, unlocked: [...unlocked], walls: WALL_EDITS }, objects: manager.serialize() };
+    return { version: LAYOUT_VERSION, creatureReset: CREATURE_RESET, savedAt: new Date().toISOString(), economy: economy.toJSON(), life: life.toJSON(), inventory: inventory.toJSON(), expedition: expeditions.toJSON(), ops: ops.toJSON(), seaPen: seaPen.toJSON(), dolphinPool: pool.toJSON(), wallet: wallet.toJSON(), items: items.toJSON(), construction: construction.toJSON(), daily: daily.toJSON(), minigames: minigames.toJSON(), gacha: gacha.toJSON(), stamps: stamps.toJSON(), decor: decor.toJSON(), reserve: reserve.toJSON(), ...(home && { home }), room: { ...roomSettings, building: BUILDING_VERSION, layout: LAYOUT.id, unlocked: [...unlocked], walls: WALL_EDITS }, objects: manager.serialize() };
   }
 
   let pendingLayout = null; // 初期設定で選んだ間取り
@@ -1069,6 +1073,7 @@ async function boot() {
     manager.setFloor(economy.floor);
     life.fromJSON(data.life, { own: !visiting, oldShops: data.life ? 0 : data.ops?.shops ?? 0 });
     if (!visiting) daily.fromJSON(data.daily);
+    if (!visiting) minigames.fromJSON(data.minigames);
     if (!visiting) {
       const shown = new Set(manager.exhibits.flatMap((t) => Object.entries(t.userData.creatures ?? {}).filter(([, n]) => n > 0).map(([id]) => id)));
       if (life.repairDiscoveries(shown)) saveAfterLoad = true;
@@ -1267,6 +1272,13 @@ async function boot() {
   const rankingView = new RankingView({ manager, expeditions, online, previews, isVisiting: () => !!visiting, onLoaded: () => gameSheet.view === 'event' && gameSheet.render() });
   life.panels.event.view.ranking = rankingView;
   setInterval(() => document.visibilityState === 'visible' && rankingView.submit().catch((err) => console.warn(err.message)), 300000);
+  // ミニゲーム（イベント画面のタブ。毎日3種・★とランキングの報酬。src/minigames/）。遊んでいる間は館内を描画しない
+  const minigames = new Minigames({ wallet, economy, items, api: new MinigameApi(online) });
+  const renderEvent = () => gameSheet.view === 'event' && gameSheet.render();
+  const mgView = new MinigameView({ minigames, toast, isVisiting: () => !!visiting, onChange: renderEvent });
+  mgView.player = new MinigamePlayer({ minigames, onClose: () => { mgView.refresh(); renderEvent(); } });
+  life.panels.event.view.minigames = mgView;
+  minigames.addEventListener('change', renderEvent);
   // 操作の案内（チュートリアル・目標の進め方）：押す場所を指のマークで示す
   const guide = new Guide();
   if (import.meta.env.DEV) Object.assign(window, { __guide: guide, __hall: hall, __manager: manager, __life: life, __ex: expeditions, __decor: decor, __builder: builder, __reserve: reserve }); // 開発用：動作を調べる
@@ -1685,8 +1697,8 @@ async function boot() {
   let manual = false; // 開発用：録画中は時計を止め、frame() を外から1コマずつ呼ぶ
   let lastFrame = 0;
   sceneMgr.renderer.setAnimationLoop((t) => {
-    // 間取りを選んでいる間は裏の館内を描画しない
-    if (!$('layout-picker').hidden || manual) return;
+    // 間取りを選んでいる間・ミニゲームを遊んでいる間は裏の館内を描画しない
+    if (!$('layout-picker').hidden || manual || mgView.player.isOpen) return;
     // 120Hz の画面でも 60 コマ/秒まで（発熱を抑える。core/quality.js）
     if (t - lastFrame < 1000 / QUALITY.maxFps - 2) return;
     lastFrame = t;

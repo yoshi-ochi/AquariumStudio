@@ -580,7 +580,7 @@ body:not([data-view=floor]) #side-actions, body:not([data-view=floor]) #goal-car
 .cthumb.r3 { background: linear-gradient(160deg, #efe4ff, #9a6ae0); }
 .cthumb.r4 { background: linear-gradient(160deg, #fff6d2, #e3a92b); }
 .zk-mode { grid-template-columns: repeat(3, 1fr); margin-bottom: 6px; }
-.zk-mode.ev-tabs { grid-template-columns: repeat(2, 1fr); }
+.zk-mode.ev-tabs { grid-template-columns: repeat(3, 1fr); } /* 特集・イベント／ランキング／ミニゲーム */
 
 /* メール */
 .ml-tools { flex: none; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
