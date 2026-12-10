@@ -123,10 +123,6 @@ export class WorldMap {
     this.fit(24, 46, 124, 149);
   }
 
-  showWorld() {
-    this.fit(-60, 75, -180, 180);
-  }
-
   setPins(pins) {
     this.pins = pins;
     this.draw();
