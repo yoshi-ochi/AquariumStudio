@@ -13,6 +13,8 @@ import { cleanAppealFactor, updateCareVisual } from './tankCleaning.js';
 import { tankHealth } from '../expedition/husbandry.js';
 import { FLOOR_COUNT, STORY_H } from '../building/blueprint.js';
 import { applyWater, snapLevel } from './waterLevel.js';
+import { updateTankLod } from './tankLod.js';
+import { touchAppeal, appealVersion } from './appealVersion.js';
 
 /**
  * 館内に配置されたオブジェクトの管理。
@@ -55,6 +57,7 @@ export class TankManager {
     }
     this.group.add(obj);
     this.objects.set(obj.userData.uid, obj);
+    touchAppeal();
     this.refreshElevations(floor);
     for (const item of contents) {
       if (hasDef(item.defId)) this.createInterior(obj, item.defId, item);
@@ -107,6 +110,7 @@ export class TankManager {
     item.rotation.y = rotY;
     applyClip(item, tank.userData.clip);
     this.contentsOf(tank).add(item);
+    touchAppeal();
     return item;
   }
 
@@ -165,6 +169,7 @@ export class TankManager {
   removeInterior(item) {
     item.parent?.remove(item);
     disposeObject(item);
+    touchAppeal();
   }
 
   findInteriorRoot(object3D) {
@@ -204,7 +209,7 @@ export class TankManager {
       if (!tank.userData.clip || !tank.visible) continue;
       const top = tank.userData.interior.waterTop;
       for (const item of this.contentsOf(tank).children) {
-        if (getDef(item.userData.defId).bubbles) updateBubbles(item, time, top - item.position.y);
+        if (item.visible && getDef(item.userData.defId).bubbles) updateBubbles(item, time, top - item.position.y); // 遠くて隠した物（tankLod.js）は動かさない
       }
     }
   }
@@ -235,6 +240,11 @@ export class TankManager {
     for (const t of this.tanks) if (t.visible) updateCareVisual(t, now);
   }
 
+  /** 遠くの水槽の生き物・置き物を簡略化する（tankLod.js）。viewH：画面の高さ（CSS ピクセル） */
+  updateLod(camera, viewH) {
+    updateTankLod(this.objects.values(), camera, viewH);
+  }
+
   /** 現在の階の展示生物を泳がせる */
   updateLife(time) {
     for (const tank of this.objects.values()) if (tank.userData.clip && tank.visible) updateLife(tank, time);
@@ -262,6 +272,7 @@ export class TankManager {
     }
     this.objects.clear();
     this.nextUid = 1;
+    touchAppeal();
   }
 
   // ---- 参照 -----------------------------------------------------------------
@@ -293,8 +304,20 @@ export class TankManager {
     return [...this.tanks, ...this.extraExhibits()];
   }
 
+  /**
+   * 館全体の集客力。水槽・置き物・生き物の分は、変更の合図（appealVersion.js）があったときだけ数え直す。
+   * 建物・屋外の展示（生け簀・イルカプール）の分は軽いので毎回足す
+   */
   totalAppeal() {
-    let sum = this.extraAppeal + this.extraExhibitAppeal();
+    if (this._appealAt !== appealVersion()) {
+      this._appealAt = appealVersion();
+      this._appeal = this._sumAppeal();
+    }
+    return this.extraAppeal + this.extraExhibitAppeal() + this._appeal;
+  }
+
+  _sumAppeal() {
+    let sum = 0;
     for (const o of this.objects.values()) {
       let value = this.defOf(o).appeal ?? 0;
       if (o.userData.clip) {
@@ -368,6 +391,7 @@ export class TankManager {
   }
 
   refreshElevations(floor = this.currentFloor) {
+    touchAppeal(); // 物を置いた・動かした・撤去したあとに呼ばれる（エリアのテーマのボーナスは置き場所で決まる）
     for (const o of this.objects.values()) {
       if (o.userData.floor !== floor || o.userData.embed || this.defOf(o).atrium) continue;
       o.position.y = this.elevationAt(this.defOf(o), o.position.x, o.position.z, floor);

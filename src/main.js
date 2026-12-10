@@ -105,6 +105,7 @@ import { Guide } from './ui/guide.js';
 import { RankingView } from './ui/rankingView.js';
 import { BuildInPlace } from './interaction/buildInPlace.js';
 import { setCustomHandler, registerCustomIds } from './tanks/customTanks.js';
+import { touchAppeal } from './tanks/appealVersion.js';
 import { tankLabel } from './tanks/tankLabel.js';
 import { Wallet } from './management/wallet.js';
 import { Items } from './management/items.js';
@@ -1555,6 +1556,8 @@ async function boot() {
   });
   inventory.addEventListener('change', () => catalog.refresh());
   decor.addEventListener('change', () => catalog.refresh());
+  let lastDirty = -1;
+  let lastHungry = -1;
   // 外注の完成チェック（閉じている間に完成した分も受け取る）
   setInterval(() => {
     if (visiting) return;
@@ -1569,6 +1572,8 @@ async function boot() {
     mailView.scan();
     life.mail.tickDay({ incomePerSec: economy.incomePerSec, visitors: economy.visitors, satisfaction: ops.satisfaction });
     const dirty = manager.tanks.filter((t) => needsCleaning(t)).length;
+    if (dirty !== lastDirty) touchAppeal(); // 汚れは時間で進む。汚れた水槽の数が変わったら集客力を数え直す
+    lastDirty = dirty;
     $('clean-badge').hidden = !dirty;
     $('clean-badge').textContent = dirty;
     $('side-sat').textContent = `満足度${Math.round(ops.satisfaction)}%`;
@@ -1576,6 +1581,8 @@ async function boot() {
     life.tick();
     reserve.tick(); // 環境保護区の維持費とエコツアー収入
     const hungry = manager.tanks.filter((t) => isHungry(t)).length;
+    if (hungry !== lastHungry) touchAppeal(); // エサ切れも同じ
+    lastHungry = hungry;
     $('care-badge').hidden = !hungry;
     $('care-badge').textContent = hungry;
     // 在庫で次のレベルに上げられる魚種がある（図鑑で育てられる）
@@ -1687,6 +1694,8 @@ async function boot() {
     sceneMgr.shadowsLive = mode === 'hall-edit' || mode === 'interior-edit';
     frame(Math.min(clock.getDelta(), 0.1), clock.elapsedTime);
   });
+  /** これより引いて見ている間（m）は、影の計算の間隔を空ける（core/quality.js の farShadowInterval） */
+  const FAR_VIEW = 30;
   /** 1コマ分の更新と描画（dt: 前のコマからの秒、time: 経過秒） */
   function frame(dt, time) {
     clock.elapsedTime = time;
@@ -1696,6 +1705,7 @@ async function boot() {
     updateWater(clock.elapsedTime);
     cameraCtl.update();
     manager.updateClips();
+    manager.updateLod(sceneMgr.camera, window.innerHeight); // 遠くの水槽の生き物・置き物は描かない・動かさない
     manager.updateAeration(clock.elapsedTime);
     setSwayTime(clock.elapsedTime); // ソフトコーラル・海藻の揺れ
     manager.updateLife(clock.elapsedTime);
@@ -1707,7 +1717,9 @@ async function boot() {
     economy.update(dt, manager.totalAppeal() * (visiting ? 1 : ops.visitorMult * allyBonus() * life.visitorMult * reserve.visitorMult));
     views.update(dt);
     room.updateCeiling(sceneMgr.camera.position.y);
-    room.updateCut(sceneMgr.camera.position.distanceTo(cameraCtl.controls.target), dt);
+    const camDist = sceneMgr.camera.position.distanceTo(cameraCtl.controls.target);
+    sceneMgr.farView = camDist > FAR_VIEW;
+    room.updateCut(camDist, dt);
     room.updateOcclusion(sceneMgr.camera.position, cameraCtl.controls.target, dt);
     life.crowd.setVisible(showVisitors && views.mode === 'floor' && mode !== 'interior-edit' && mode !== 'tank' && !mapPage.isOpen);
     if (!visiting && introDone && !rewardBusy()) tutorial.check(); // ログインボーナスなどの獲得アイテム一覧を閉じてから
@@ -1718,7 +1730,7 @@ async function boot() {
     tankShots.update(); // 本描画の前に（隅に描いた写真を上書きする）
     sceneMgr.render();
   }
-  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { frame, setManual: (v) => (manual = v), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots, interior, customizer });
+  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, frame, setManual: (v) => (manual = v), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots, interior, customizer });
 
   const wait = MIN_SPLASH_MS - (performance.now() - startedAt);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));

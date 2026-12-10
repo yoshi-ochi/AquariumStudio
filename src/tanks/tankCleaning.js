@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CLEANING } from '../management/opsData.js';
 import { getDef } from './tankData.js';
 import { customCleanSpec } from './customTanks.js';
+import { touchAppeal } from './appealVersion.js';
 
 /** 水槽の汚れ：進行の計算、掃除の開始と完了、水の濁りとアカポチの表示 */
 const CARE = 'care';
@@ -43,6 +44,7 @@ export function finishCleaning(tanks, now = Date.now()) {
     const c = t.userData.clean;
     if (!c?.until || c.until > now) return false;
     t.userData.clean = { last: c.until };
+    touchAppeal(); // きれいになった分、集客力が戻る
     return true;
   });
 }

@@ -1,6 +1,7 @@
 import { DESTINATIONS, getCreature } from './creatureData.js';
 import { getDef } from '../tanks/tankData.js';
 import { crowding, shallowSpecies } from './tankLife.js';
+import { touchAppeal } from '../tanks/appealVersion.js';
 
 /** バックヤードの飼育設備（冷凍庫など）の効果。lifeSystems が毎秒更新する */
 const facilities = { freezer: 0, liveFeed: 0, foodPrep: 0 };
@@ -89,5 +90,6 @@ export const feedCost = (tank) => Math.round(speciesIn(tank).reduce((s, [id, n])
 
 export function feed(tank, now = Date.now()) {
   ensureCare(tank, now).fed = now;
+  touchAppeal();
 }
 
