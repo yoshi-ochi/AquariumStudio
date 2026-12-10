@@ -545,6 +545,13 @@ function shapeOf(c, variant = null) {
   return s;
 }
 
+/** 体（透けるひれ・発光器を除く）の外接箱。全長1にそろえた寸法で、頭が +x。水槽の当たり判定の大きさに使う（lifeAvoid.js） */
+export function bodyBox(c, variant = null) {
+  const g = shapeOf(c, variant).geo;
+  if (!g.boundingBox) g.computeBoundingBox();
+  return g.boundingBox;
+}
+
 /** 詳しい形に切り替える距離（体長の何倍まで近づいたら） */
 const DETAIL_RANGE = 14;
 
