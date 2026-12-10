@@ -1,0 +1,35 @@
+/* ミニゲーム（イベントのミニゲームのタブ・全画面の枠と結果のカード）。影は使わない */
+
+#mg-player { position: fixed; inset: 0; z-index: 2000; background: #061624; }
+#mg-player .mg-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #061624; }
+#mg-player .mg-loading { position: absolute; top: 50%; left: 0; right: 0; margin: 0; text-align: center; color: #cfe6f5; font-size: 14px; pointer-events: none; }
+/* 上の真ん中：閉じるボタンと「本番 1/3回目」。ゲームの表示（左右の角）とぶつからないよう小さく */
+#mg-player .mg-bar { position: absolute; top: calc(6px + var(--safe-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 180px); padding: 2px 10px 2px 2px; color: #fff; background: rgba(6, 22, 36, 0.62); border-radius: 999px; font-size: 11px; white-space: nowrap; pointer-events: auto; }
+#mg-player .mg-label { overflow: hidden; text-overflow: ellipsis; }
+#mg-player .mg-close { flex: none; width: 30px; height: 30px; min-height: 0; padding: 0; color: #fff; background: rgba(255, 255, 255, 0.18); border: 0; border-radius: 50%; font-size: 14px; line-height: 1; }
+
+/* 結果のカード：下に出し、上はゲームの結果の画面が透けて見える */
+#mg-player .mg-result { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 16px 12px calc(16px + var(--safe-bottom)); background: linear-gradient(to bottom, rgba(6, 22, 36, 0.15), rgba(6, 22, 36, 0.7)); }
+#mg-player .mg-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(380px, 100%); padding: 16px; color: #173a52; background: #f4fafd; border-radius: 16px; text-align: center; animation: mg-up .22s ease-out; }
+#mg-player .mg-card h3 { margin: 0; font-size: 16px; }
+#mg-player .mg-card small { color: #4b6b80; font-size: 12px; }
+#mg-player .mg-score { font-size: 32px; line-height: 1.1; color: #1f6f9c; font-variant-numeric: tabular-nums; }
+#mg-player .mg-reward { margin: 2px 0; padding: 6px 10px; color: #6b4a00; background: #fff2c4; border-radius: 10px; font-size: 13px; font-weight: 700; }
+#mg-player .mg-btns { display: flex; gap: 8px; width: 100%; margin-top: 4px; }
+#mg-player .mg-btns button { flex: 1; }
+@keyframes mg-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.mg-stars { color: #f5b400; font-size: 16px; letter-spacing: 1px; }
+.mg-stars i { font-style: normal; color: #c7d6df; }
+.gs-row .mg-stars { font-size: 13px; }
+
+/* タブの中 */
+.mg-row .mg-ic { flex: none; display: grid; place-items: center; width: 48px; height: 48px; font-size: 28px; background: #e3f2fa; border-radius: 12px; }
+.gs-row.wrap.mg-row .mg-ic + .gs-info { flex: 1 1 0; flex-basis: calc(100% - 64px); }
+.gs-row.mg-row > button { margin-left: auto; }
+.mg-tabs { margin: 0 0 6px; }
+.mg-me { margin: 0 0 6px; color: #4b6b80; font-size: 12px; }
+.mg-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; border-radius: 10px; overflow: hidden; }
+.mg-table th, .mg-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+.mg-table th { color: #4b6b80; font-weight: 700; white-space: nowrap; }
+.mg-table .cur { white-space: nowrap; }

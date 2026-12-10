@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#00060f">
+  <title>DEEP ROV — 深海採集ミッション</title>
+  <link rel="stylesheet" href="/src/minigames/rov/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="vignette"></div>
+
+  <div id="hud" class="hidden">
+    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+
+    <div id="hud-top">
+      <div class="box">
+        <span class="lbl">TIME</span>
+        <span id="time" class="big">60.0</span>
+      </div>
+      <div class="box mid">
+        <span class="rec">● REC</span>
+        <span id="depth">DEPTH 6500 m</span>
+        <span id="alt">ALT 1.9 m</span>
+        <span id="hdg">HDG 000</span>
+      </div>
+      <div class="box right">
+        <span class="lbl">SCORE</span>
+        <span id="score" class="big">0</span>
+        <span class="sub">採集 <b id="count">0</b> 匹</span>
+      </div>
+    </div>
+
+    <div id="combo"></div>
+    <div id="toasts"></div>
+    <div id="warn" class="hidden">⚠ テザー限界 — 引き返せ</div>
+
+    <canvas id="radar" width="160" height="160"></canvas>
+
+    <div id="tools">
+      <div id="tool-suck" class="tool"><kbd>J</kbd> / 左クリック<b>吸引</b></div>
+      <div id="tool-arm" class="tool"><kbd>K</kbd> / 右クリック<b>アーム ×1.5</b><span id="lock">LOCK</span></div>
+    </div>
+
+    <div id="hint"><span><kbd>V</kbd>視点</span><span><kbd>Esc</kbd>ポーズ</span><span><kbd>ホイール</kbd>高度</span></div>
+
+    <!-- スマホ用（body.touch のときだけ表示） -->
+    <div id="touch">
+      <div id="t-zone"><div id="t-stick"><i></i></div><span class="t-tip">ドラッグで移動・旋回</span></div>
+      <div id="t-sys"><div id="t-cam" class="tbtn sys">視点</div><div id="t-pause" class="tbtn sys">Ⅱ</div></div>
+      <div id="t-up" class="tbtn alt">▲<small>上昇</small></div>
+      <div id="t-down" class="tbtn alt">▼<small>下降</small></div>
+      <div id="t-arm" class="tbtn arm">アーム<small>×1.5</small></div>
+      <div id="t-suck" class="tbtn suck">吸引</div>
+    </div>
+  </div>
+
+  <div id="rotate">端末を横向きにするとプレイしやすくなります</div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <p class="eyebrow">PAUSED</p>
+      <h1>一時停止</h1>
+      <p class="note desk-only"><kbd>Esc</kbd> / <kbd>P</kbd> / ゲームパッドの Start で再開</p>
+      <button id="btn-resume">再開 <kbd>Enter</kbd></button>
+    </div>
+  </div>
+
+  <div id="title" class="overlay">
+    <div class="panel">
+      <p class="eyebrow">DIVE 6K / SAMPLING MISSION</p>
+      <h1>DEEP ROV</h1>
+      <p class="lead">水深6,500mの海底で、60秒以内にセンジュナマコを採集せよ。</p>
+      <table class="keys touch-only">
+        <tr><th>画面左をドラッグ</th><td>上下で前進 / 後退、左右で旋回</td></tr>
+        <tr><th>吸引 ボタン</th><td>長押しで吸い込む（広範囲）</td></tr>
+        <tr><th>アーム ボタン</th><td>長押しで掴める個体を自動キャッチ（×1.5）</td></tr>
+        <tr><th>▲ ▼</th><td>高度の上げ下げ（離すとその高さを保持）</td></tr>
+        <tr><th>視点 / Ⅱ</th><td>視点切替 / ポーズ（右上）</td></tr>
+      </table>
+      <table class="keys desk-only">
+        <tr><th><kbd>W</kbd><kbd>S</kbd></th><td>前進 / 後退</td><th><kbd>A</kbd><kbd>D</kbd></th><td>旋回</td></tr>
+        <tr><th><kbd>Q</kbd><kbd>E</kbd></th><td>横移動</td><th><kbd>Space</kbd><kbd>Shift</kbd> / ホイール</th><td>高度の上げ下げ（自動保持）</td></tr>
+        <tr><th><kbd>J</kbd> / 左クリック</th><td>吸引（長押し・広範囲）</td><th><kbd>K</kbd> / 右クリック</th><td>アーム（長押しで自動キャッチ・×1.5）</td></tr>
+        <tr><th><kbd>V</kbd></th><td>視点切替（後方 / 機体カメラ）</td><th><kbd>Esc</kbd> / <kbd>P</kbd></th><td>ポーズ</td></tr>
+      </table>
+      <p class="note">水色リング = 吸引範囲内、金色ブラケット = アームで掴める個体。連続採集でコンボ加点、金色の個体は高得点。<span class="desk-only"><kbd>M</kbd> で消音。<br>
+        ゲームパッド: 左スティック 移動 / 右スティック 旋回・高度 / RT 吸引 / A・RB アーム / Y 視点 / Start ポーズ</span></p>
+      <button id="btn-start">潜航開始 <kbd>Enter</kbd></button>
+    </div>
+  </div>
+
+  <div id="result" class="overlay hidden">
+    <div class="panel">
+      <p class="eyebrow">MISSION COMPLETE</p>
+      <div class="rank-row"><span id="rank">A</span><div><span class="lbl">SCORE</span><span id="r-score" class="huge">0</span></div></div>
+      <p id="r-comment" class="lead"></p>
+      <table class="stats">
+        <tr><td>採集数</td><td id="r-count">0</td><td>最大コンボ</td><td id="r-combo">0</td></tr>
+        <tr><td>吸引</td><td id="r-suck">0</td><td>アーム</td><td id="r-arm">0</td></tr>
+        <tr><td>レア個体</td><td id="r-rare">0</td><td>ベスト</td><td id="r-best">0</td></tr>
+      </table>
+      <button id="btn-retry">もう一度潜る <kbd>Enter</kbd></button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/minigames/rov/main.js"></script>
+</body>
+</html>

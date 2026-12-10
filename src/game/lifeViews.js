@@ -205,6 +205,7 @@ export class EventView {
   constructor({ economy, state, monthly, previews, getStats, toast, onStart, items }) {
     Object.assign(this, { economy, state, monthly, previews, getStats, toast, onStart, items });
     this.ranking = null; // RankingView（main で設定）
+    this.minigames = null; // MinigameView（main で設定）
     this.tab = 'event';
   }
 
@@ -251,18 +252,22 @@ export class EventView {
       const note = lack || (cool > 0 ? `次の開催まで ${span(cool / 1000)}` : `${e.minutes}分間 ・ 来館者 ${e.mult}倍`);
       return `<div class="gs-row"><div class="gs-info"><b>${e.name}</b><small>${e.text}</small><small>${note}</small></div><button data-act="event-start" data-id="${e.id}" class="primary" ${ok ? '' : 'disabled'}>${have ? `カードで開催（所持${have}）` : `カード ${dia(card.price)}`}</button></div>`;
     });
-    const tabs = this.ranking ? `<div class="sp-seg zk-mode ev-tabs"><button data-act="ev-tab" data-id="event" class="${this.tab === 'rank' ? '' : 'active'}">特集・イベント</button><button data-act="ev-tab" data-id="rank" class="${this.tab === 'rank' ? 'active' : ''}">ランキング</button></div>` : '';
+    const tab = (id, label) => `<button data-act="ev-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${label}</button>`;
+    const tabs = this.ranking ? `<div class="sp-seg zk-mode ev-tabs">${tab('event', '特集・イベント')}${tab('rank', 'ランキング')}${this.minigames ? tab('mini', 'ミニゲーム') : ''}</div>` : '';
     if (this.ranking && this.tab === 'rank') return tabs + this.ranking.html();
+    if (this.minigames && this.tab === 'mini') return tabs + this.minigames.html();
     return tabs + this._monthlyHtml() + head + rows.join('');
   }
 
   act(act, id) {
     if (act === 'ev-tab') {
-      this.tab = id === 'rank' ? 'rank' : 'event';
+      this.tab = ['rank', 'mini'].includes(id) ? id : 'event';
       if (this.tab === 'rank') this.ranking?.load();
+      if (this.tab === 'mini') this.minigames?.open();
       return true;
     }
     if (this.ranking?.act(act, id)) return true;
+    if (this.minigames?.act(act, id)) return true;
     if (act === 'mo-claim') {
       const got = this.monthly.claim(id, this.scale);
       if (got) {

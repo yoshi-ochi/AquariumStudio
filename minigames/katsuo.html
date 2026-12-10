@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>カツオ一本釣り</title>
+<style>
+:root{
+  /* 配置: 16:9 の俯瞰の海を中央に置き、計器は四隅、開始と結果は大漁旗色の札を重ねる。昼の海の一色世界(単一テーマ) */
+  --deep:#062a55;
+  --sea:#1c86cf;
+  --foam:#f4f9fc;
+  --sun:#ffd23c;
+  --hata:#d8352a;
+  --ink:#0b2545;
+  --f-display:"Dela Gothic One","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--deep);color:var(--foam);font-family:var(--f-body);font-weight:500;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.app{position:relative;height:100%;display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stage{position:relative;overflow:hidden;background:var(--sea);container-type:inline-size;touch-action:none}
+.stage.framed{border:3px solid var(--foam);border-radius:22px}
+canvas#cv{display:block;width:100%;height:100%}
+.hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 3cqw);display:flex;align-items:center;gap:2cqw;background:rgba(6,42,85,.66);border-radius:2.6cqw;padding:1.8cqw 2.8cqw;pointer-events:none;font-weight:700;font-size:clamp(11px,3.6cqw,16px);font-variant-numeric:tabular-nums}
+.hud b{font-family:var(--f-display);font-weight:400}
+.hud-time{left:3cqw}
+.hud-time .bar{width:18cqw;height:2.6cqw;border-radius:2cqw;background:rgba(255,255,255,.25);overflow:hidden}
+.hud-time .bar i{display:block;height:100%;background:var(--sun);transform-origin:left center}
+.hud-time .bar i.low{background:#ff5a3c}
+.hud-time b{font-size:clamp(14px,5.4cqw,24px);min-width:11cqw;text-align:right}
+.hud-score{right:3cqw;flex-direction:column;align-items:flex-end;gap:.4cqw}
+.hud-score small{font-size:inherit;color:#cfe6f7}
+.hud-score div{display:flex;align-items:baseline;gap:1cqw}
+.hud-score b{font-size:clamp(22px,8.4cqw,40px);line-height:1;color:var(--sun)}
+.hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 4cqw);transform:translateX(-50%);background:rgba(6,42,85,.66);border-radius:999px;padding:1.4cqw 3.6cqw;font-weight:700;font-size:clamp(11px,3.6cqw,15px);white-space:nowrap;pointer-events:none}
+.center{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--f-display);font-size:30cqw;line-height:1;color:#fff;-webkit-text-stroke:3cqw var(--ink);paint-order:stroke fill;pointer-events:none;white-space:nowrap}
+.center.end{font-size:18cqw;-webkit-text-stroke-color:var(--hata)}
+.pop{position:absolute;transform:translate(-50%,-50%);font-family:var(--f-display);font-size:clamp(15px,5.6cqw,28px);color:#fff;-webkit-text-stroke:1.2cqw var(--ink);paint-order:stroke fill;white-space:nowrap;pointer-events:none;animation:pop 1.1s ease-out forwards}
+.pop.bonus{color:var(--sun);font-size:clamp(17px,7cqw,34px)}
+.pop.warn{color:var(--sun)}
+.pop.dim{color:#cfe6f7}
+@keyframes pop{from{opacity:1;translate:0 0}70%{opacity:1}to{opacity:0;translate:0 -12cqw}}
+@media (prefers-reduced-motion:reduce){@keyframes pop{from{opacity:1}70%{opacity:1}to{opacity:0}}}
+.mute{position:absolute;right:3cqw;top:calc(env(safe-area-inset-top,0px) + 22cqw);font:700 13px var(--f-body);color:var(--foam);background:rgba(6,42,85,.7);border:1px solid rgba(244,249,252,.6);border-radius:999px;padding:8px 12px;cursor:pointer}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));background:rgba(6,42,85,.72);overflow:auto;touch-action:pan-y}
+.overlay[hidden]{display:none}
+.card{width:100%;max-width:500px;background:var(--ink);border:3px solid var(--foam);border-radius:14px;padding:22px 22px 24px;display:flex;flex-direction:column;gap:14px}
+.eyebrow{margin:0;font:700 13px var(--f-body);letter-spacing:.2em;color:var(--sun)}
+h1{margin:0;font-family:var(--f-display);font-weight:400;text-wrap:balance;line-height:1.15;font-size:clamp(30px,8vw,44px)}
+p{margin:0;line-height:1.7;font-size:15px}
+.legend{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.legend li{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;background:rgba(28,134,207,.28);border-radius:8px;padding:6px 8px;min-width:0}
+.legend canvas{width:96px;height:34px}
+.legend b{display:block;font-size:13px;font-weight:700}
+.legend span{font-size:12px;color:var(--sun);font-weight:700}
+.go{align-self:flex-start;font:400 20px var(--f-display);color:var(--foam);background:var(--hata);border:3px solid var(--foam);border-radius:10px;padding:10px 26px;cursor:pointer}
+.go:hover{background:#ee4a3c}
+.go:disabled{opacity:.5;cursor:default}
+.go:focus-visible,.mute:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.total{display:flex;align-items:baseline;gap:8px}
+.total strong{font:400 64px/1 var(--f-display);color:var(--sun);font-variant-numeric:tabular-nums}
+.total span{font-size:18px;font-weight:700}
+.rank{font:400 20px var(--f-display)}
+.tally{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums}
+.tally li{display:grid;grid-template-columns:1fr 64px 84px;gap:8px;font-size:14px;padding:4px 0;border-bottom:1px solid rgba(244,249,252,.2)}
+.tally li span:nth-child(n+2){text-align:right}
+.tally li span:last-child{color:var(--sun);font-weight:700}
+.best{font-size:13px;color:#cfe6f7}
+@media (max-width:420px){.legend{grid-template-columns:1fr}.card{padding:18px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="漁船から竿を出している海を上から見た場面"></canvas>
+    <div class="hud hud-time"><span>残り</span><div class="bar"><i id="bar"></i></div><b id="time">20.0</b></div>
+    <div class="hud hud-score"><small>釣果 <span id="cnt">0匹</span></small><div><b id="score">0</b><span>pt</span></div></div>
+    <div class="hint" id="hint" hidden>竿先がしなったら タップ / スペースキー</div>
+    <div class="center" id="center" hidden></div>
+    <div id="pops"></div>
+    <button class="mute" id="mute" type="button" aria-pressed="false">音 入</button>
+  </div>
+
+  <div class="overlay" id="title">
+    <div class="card">
+      <p class="eyebrow">20秒 早釣り勝負</p>
+      <h1>カツオ一本釣り</h1>
+      <p id="howto">船の散水に寄ってきた魚影が針(白い輪)を通ると食いつきます。合図は竿先のしなりだけ。しなった瞬間にタップかスペースキーで引き抜きます。何が掛かったかは上げてから分かります。重い魚は上がるまで連打。</p>
+      <ul class="legend">
+        <li><canvas data-k="katsuo" width="192" height="68"></canvas><div><b>カツオ</b><span>100pt</span></div></li>
+        <li><canvas data-k="kihada" width="192" height="68"></canvas><div><b>キハダマグロ</b><span>150pt・重い</span></div></li>
+        <li><canvas data-k="kuro" width="192" height="68"></canvas><div><b>クロマグロ</b><span>200pt・かなり重い</span></div></li>
+      </ul>
+      <button class="go" id="startBtn" type="button">漁に出る</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="result" hidden>
+    <div class="card">
+      <p class="eyebrow">漁 終了</p>
+      <div class="total"><strong id="rScore">0</strong><span>pt</span></div>
+      <div class="rank" id="rRank"></div>
+      <ul class="tally" id="rTally"></ul>
+      <p class="best" id="rBest"></p>
+      <button class="go" id="retryBtn" type="button">もう一度 漁に出る</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/minigames/katsuo/main.js"></script>
+</body>
+</html>
