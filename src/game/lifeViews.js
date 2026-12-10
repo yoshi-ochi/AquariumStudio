@@ -6,6 +6,7 @@ import { octagrams } from '../ui/octagram.js';
 import { NOTES } from '../expedition/creatureNotes.js';
 import { WATER, ensureCare, feed, feedCost, hasLife, isHungry, predatorConflict, tankHealth, waterMismatch, nextFeedIn, crowdFactor, zoneOf, FEED_INTERVAL } from '../expedition/husbandry.js';
 import { EVENTS } from './gameData.js';
+import { touchAppeal } from '../tanks/appealVersion.js';
 import { monthEnd } from './monthly.js';
 import { growPanel, growSpecies, shownCount } from '../ui/growPanel.js';
 import { updateQty } from '../ui/creatureGrid.js';
@@ -50,6 +51,7 @@ export class CareView {
       const [uid, water] = id.split(':');
       const t = this.manager.objects.get(+uid);
       if (t) ensureCare(t).water = water;
+      touchAppeal(); // 水温が合うかで集客力が変わる
       return true;
     }
     if (act !== 'care-feed') return false;

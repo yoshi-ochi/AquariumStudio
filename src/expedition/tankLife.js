@@ -10,6 +10,7 @@ import { LeapFx } from './leapFx.js';
 import { FORMS } from './creatureForms.js';
 import { variantList } from '../breeding/variants.js';
 import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
+import { touchAppeal } from '../tanks/appealVersion.js';
 
 /** 水槽内の展示生物：収容枠の計算、モデルの同期、遊泳アニメーション */
 const LIFE = 'life';
@@ -84,6 +85,7 @@ export function shallowSpecies(tank) {
 
 /** tank.userData.creatures に合わせてモデルを作り直す。動きは種ごとの行動（lifeMotion.js）で決める */
 export function syncLife(tank) {
+  touchAppeal(); // 生き物の出し入れ・成長で集客力が変わる
   for (const name of [LIFE, FX]) {
     const old = tank.getObjectByName(name);
     if (old) {
