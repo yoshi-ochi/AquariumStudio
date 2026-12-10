@@ -49,7 +49,10 @@ function swimBox(I) {
   const base = I.tunnel ? I.tunnel.straightH + I.tunnel.r + 0.08 : I.floorY + 0.03;
   const y0 = Math.min(base, Math.max(I.floorY + Math.min(0.03, depth * 0.25), top - 0.06));
   const y1 = Math.max(y0 + 0.002, top - Math.min(0.03, depth * 0.25));
-  return { cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, round: I.shape === 'cylinder', shallow: depth < SHALLOW };
+  // 自由形（L字など）は輪郭の内側だけを泳ぐ。pad はガラスから離す幅（箱の水槽の 0.86 倍に相当）
+  const poly = Array.isArray(I.poly) ? I.poly : null;
+  const pad = poly ? Math.min(0.12, Math.min(I.halfW, I.halfD) * 0.1) : 0;
+  return { cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, round: I.shape === 'cylinder', shallow: depth < SHALLOW, poly, pad };
 }
 /** これより浅い水（m）では跳躍しない */
 const SHALLOW = 0.12;

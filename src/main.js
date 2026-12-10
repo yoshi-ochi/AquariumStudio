@@ -1159,6 +1159,7 @@ async function boot() {
     document.body.classList.add('visiting');
     $('visit-label').textContent = `${name} さんの水族館`;
     $('visit-bar').hidden = false;
+    hud.setVisit({ name });
     await splash.close();
   }
 
@@ -1591,6 +1592,7 @@ async function boot() {
     applySnapshot(mine);
     document.body.classList.remove('visiting');
     $('visit-bar').hidden = true;
+    hud.setVisit(null);
     toast('自分の水族館に戻りました');
   });
 
@@ -1607,7 +1609,7 @@ async function boot() {
   goHome();
 
   // 開発時だけ：ブラウザのコンソールから状態を調べられるようにする
-  if (import.meta.env.DEV) window.__app = { sceneMgr, manager, room, economy, inventory, expeditions, ops, get life() { return life; }, snapshot, applySnapshot, get views() { return views; }, startNewAquarium, openTank: (t) => openTank(t), get cameraCtl() { return cameraCtl; } };
+  if (import.meta.env.DEV) window.__app = { sceneMgr, manager, room, economy, inventory, expeditions, ops, get life() { return life; }, snapshot, applySnapshot, hud, get views() { return views; }, startNewAquarium, openTank: (t) => openTank(t), get cameraCtl() { return cameraCtl; } };
 
   // ---- ループ ---------------------------------------------------------------
   /**

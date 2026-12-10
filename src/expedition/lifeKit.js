@@ -1,6 +1,8 @@
 /**
  * 水槽内の生き物の動き（lifeMotion.js）の共通部品：角度・緩急・水槽の範囲・目標へ泳ぐ。
  */
+import { inPolyMargin, clampPoly } from '../tanks/polyInside.js';
+
 export const TAU = Math.PI * 2;
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const wrap = (a) => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
@@ -18,12 +20,14 @@ export const span = (r, [a, b]) => a + r() * (b - a);
 // ---- 水槽の範囲 ----------------------------------------------------------
 
 export function insideXZ(box, x, z, margin) {
+  if (box.poly) return inPolyMargin(box.poly, x, z, margin + box.pad);
   const u = (x - box.cx) / Math.max(0.005, box.hx - margin);
   const v = z / Math.max(0.005, box.hz - margin);
   return box.round ? u * u + v * v <= 1 : Math.abs(u) <= 1 && Math.abs(v) <= 1;
 }
 
 export function clampXZ(box, p, margin) {
+  if (box.poly) return void clampPoly(box.poly, p, margin + box.pad);
   const hx = Math.max(0.005, box.hx - margin);
   const hz = Math.max(0.005, box.hz - margin);
   let u = (p.x - box.cx) / hx;

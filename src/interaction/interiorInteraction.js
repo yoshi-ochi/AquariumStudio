@@ -9,6 +9,7 @@ import { REFUND_RATE } from '../management/stageData.js';
 import { createBrushCursor } from '../interior/brushCursor.js';
 import { ROCK_SHAPES } from '../tanks/interiorBuilder.js';
 import { askConfirm } from '../ui/dialog.js';
+import { clampPoly } from '../tanks/polyInside.js';
 
 const CLICK_TOLERANCE = 5; // px
 const ROTATE_STEP = Math.PI / 4;
@@ -160,6 +161,8 @@ export class InteriorInteraction {
         x *= I.radius / len;
         z *= I.radius / len;
       }
+    } else if (Array.isArray(I.poly)) {
+      ({ x, z } = clampPoly(I.poly, { x, z })); // 自由形（L字など）は輪郭の内側
     } else {
       x = THREE.MathUtils.clamp(x, -I.halfW, I.halfW);
       z = THREE.MathUtils.clamp(z, -I.halfD, I.halfD);
