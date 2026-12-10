@@ -174,6 +174,7 @@ export class TankCustomizer {
       ${obj.userData.interiorItem && obj.userData.locked ? '<p class="note">ロック中です。「ロック解除」で移動・回転・編集ができます（解除できるのは1つだけ。ほかの物は自動でロックされます）</p>' : `
       ${def.shape === 'liveRock' && obj.userData.interiorItem && !obj.userData.locked ? this._rockShapeSection(obj) : ''}
       ${def.flora && this.getGrowMode ? this._floraSection(obj, def) : def.growth && this.getGrowMode ? this._growthSection(obj) : ''}`}
+      ${obj.userData.interiorItem && !obj.userData.locked && !def.flora ? `<div class="section"><h4>埋め込み</h4>${slider('item-sink', '沈める', 0, 0.9, 0.05, obj.userData.sink ?? 0, '%')}<small class="note">底砂・底面・下の岩へ沈めます。壁や底から出た部分は見えなくなります</small></div>` : ''}
       ${def.bubbles ? `<div class="section"><h4>泡の量</h4>${slider('bubbles', '泡', 0, 1, 0.05, obj.userData.bubbles ?? 0.5, '%')}</div>` : ''}`;
   }
 

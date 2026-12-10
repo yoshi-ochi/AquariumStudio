@@ -62,7 +62,7 @@ export class TankManager {
     // 以前は床に置くとき高さの12%ほど沈めていた。床（砂の上面）より下にある物は床まで上げる
     for (const item of contents.length ? this.interiorItems(obj) : []) {
       const floor = floorAt(obj.userData.interior, item.position.x);
-      if (item.position.y < floor - 1e-4) item.position.y = floor;
+      if (item.userData.sink === undefined && item.position.y < floor - 1e-4) item.position.y = floor; // 「埋め込み」で沈めた物はそのまま
     }
     // 以前の形式の生き物オブジェは、岩などがそろってから地形に沿わせ直す
     for (const item of contents.length ? this.interiorItems(obj) : []) {
@@ -93,7 +93,7 @@ export class TankManager {
   }
 
   /** 水槽内オブジェを生成してクリップを適用する（座標は水槽ローカル） */
-  createInterior(tank, defId, { x = 0, y, z = 0, rotY = 0, seed, shape, growth, bubbles, locked } = {}) {
+  createInterior(tank, defId, { x = 0, y, z = 0, rotY = 0, seed, shape, growth, bubbles, locked, sink } = {}) {
     y ??= floorAt(tank.userData.interior, x); // 高さの指定が無ければ床（底砂を敷いていれば砂の上面）
     const def = getDef(defId);
     // 新しく置く岩は形の種類をくじで選ぶ。保存から読む岩で形の指定が無いもの（以前の版）は丸い岩
@@ -102,6 +102,7 @@ export class TankManager {
     const item = buildObject(def, { seed: seed ?? Math.floor(Math.random() * 2 ** 31), growth, shape });
     if (bubbles !== undefined) item.userData.bubbles = bubbles;
     if (locked) item.userData.locked = true;
+    if (sink !== undefined) item.userData.sink = sink;
     item.position.set(x, y, z);
     item.rotation.y = rotY;
     applyClip(item, tank.userData.clip);
@@ -151,6 +152,7 @@ export class TankManager {
       ...(c.userData.locked && { locked: true }),
       ...(c.userData.bubbles !== undefined && { bubbles: c.userData.bubbles }),
       ...(c.userData.shape && { shape: c.userData.shape }),
+      ...(c.userData.sink !== undefined && { sink: round(c.userData.sink) }),
     }));
   }
 

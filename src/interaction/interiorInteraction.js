@@ -19,7 +19,7 @@ const EMBED = 0.12; // 岩などを他のオブジェの上に積むとき、少
  * 水槽内モードの操作。座標はすべて水槽ローカルで扱う。
  * - 移動先は「他の水槽内オブジェの表面」または「底砂の面」へのレイキャスト → 積み上げ可能
  * - 中心点は水槽の内側にクランプするが、はみ出した部分はシェーダーでクリップされる
- * - 高さ（Y）は制限しない
+ * - 高さ（Y）は制限しない。「埋め込み」（userData.sink：高さに対する割合）で、置いた面（底砂・底のガラス・他の物）へ沈められる
  */
 export class InteriorInteraction {
   constructor({ sceneMgr, cameraCtl, manager, economy, customizer, toast, onPlacementChange, onChanged, onExitRequest, onGrowChange, onHistory }) {
@@ -167,11 +167,14 @@ export class InteriorInteraction {
       x = THREE.MathUtils.clamp(x, -I.halfW, I.halfW);
       z = THREE.MathUtils.clamp(z, -I.halfD, I.halfD);
     }
-    // 床（底砂を敷いていれば砂の上面）に置くときは、その面から立ち上げる（砂の中・ガラスの下へ沈めない）。
-    // 他の岩などの上に積むときだけ少し沈めてかみ合わせる。生き物は面の上に付く
+    // 置いた面（底砂を敷いていれば砂の上面・他の岩などの表面）から、「埋め込み」の割合だけ沈める。
+    // 指定が無ければ、床にはそのまま置き、他の物の上に積むときだけ少し沈めてかみ合わせる。生き物は面の上に付く
     const floor = floorAt(I, x);
     const stacked = local.y > floor + 0.002;
-    const y = stacked && !def.flora ? Math.max(floor, local.y - def.size.h * EMBED) : Math.max(local.y, floor);
+    const base = stacked ? local.y : Math.max(local.y, floor);
+    const arch = I.tunnel && Math.abs(x) < I.tunnel.r; // トンネルのアーチの上は、通路へ突き出るので沈めない
+    const sink = def.flora ? 0 : (obj.userData.sink ?? (stacked ? EMBED : 0));
+    const y = Math.max(arch || obj.userData.sink === undefined ? floor : -Infinity, base - def.size.h * sink);
     obj.position.set(x, y, z);
   }
 
@@ -216,6 +219,17 @@ export class InteriorInteraction {
     this.cursor.visible = false;
     this.onGrowChange?.(mode);
     this.customizer.renderPanel();
+  }
+
+  /** 「埋め込み」：置いた面へ沈める割合（0〜SINK_MAX。高さに対する割合）を変える。壁・底のガラスから出た部分は描かれない */
+  setSink(item, v) {
+    const def = getDef(item?.userData.defId);
+    if (!item?.userData.interiorItem || item.userData.locked || !def || def.flora) return;
+    this.history.record('埋め込み', `sink:${item.uuid}`);
+    item.position.y += def.size.h * ((item.userData.sink ?? 0) - v);
+    item.userData.sink = v;
+    for (const o of this.manager.interiorItems(this.tank)) if (o !== item) this._conform(o); // 上に付いたサンゴ・海藻を沿わせ直す
+    this.onChanged?.();
   }
 
   /** 生き物オブジェの成長の度合い（群体の大きさ・海藻の高さ）を変えて作り直す */
