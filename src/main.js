@@ -57,6 +57,7 @@ import { ExpeditionView } from './ui/expeditionViews.js';
 import { CreatureView } from './ui/creatureView.js';
 import { StockView } from './ui/stockView.js';
 import { showVisitSplash } from './ui/visitSplash.js';
+import { createVisitWalk } from './visit/visitWalk.js';
 import { welcomeBack } from './ui/welcomeBack.js';
 import { Expeditions } from './expedition/expeditions.js';
 import { Operations } from './management/operations.js';
@@ -597,7 +598,7 @@ async function boot() {
     onStairsTap: (stairs, e) => openStairsMenu(stairs, e),
     // 部屋の床を長押し：部屋の中から見渡すプレビュー
     onFloorLongPress: (e) => {
-      if (roomView) return;
+      if (roomView || visitWalk.walking) return;
       const zone = floorZoneAt(e);
       if (zone && zone.type !== 'outdoor') enterRoomView(zone.id);
     },
@@ -638,6 +639,8 @@ async function boot() {
   });
   hall.isBusy = () => inPlace.active;
   const interiorCam = new InteriorCamera(cameraCtl);
+  // 訪問中は、エントランスから観客の目線で館内を歩く（src/visit/）
+  const visitWalk = createVisitWalk({ sceneMgr, cameraCtl, room, manager, views, getUnlocked: () => unlocked, getFloor: () => economy.floor, stairsTo });
   const interior = new InteriorInteraction({
     sceneMgr, cameraCtl, manager, economy, customizer, toast,
     onPlacementChange: (id) => {
@@ -1157,6 +1160,11 @@ async function boot() {
       await splash.close();
       return toast(`${name} さんはまだ水族館を保存していません`, { error: true });
     }
+    beginVisit(data, name);
+    await splash.close();
+  }
+  /** 読み込んだ相手のセーブで訪問を始める（エントランスから観客の目線で入館する） */
+  function beginVisit(data, name) {
     if (!visiting) visiting = { mine: snapshot() };
     gameSheet.close();
     mapPage.close();
@@ -1165,7 +1173,7 @@ async function boot() {
     $('visit-label').textContent = `${name} さんの水族館`;
     $('visit-bar').hidden = false;
     hud.setVisit({ name });
-    await splash.close();
+    visitWalk.start();
   }
 
   const autoSave = new AutoSave({
@@ -1611,7 +1619,8 @@ async function boot() {
     if (!visiting) return;
     const mine = visiting.mine;
     visiting = null;
-    applySnapshot(mine);
+    visitWalk.stop();
+    applySnapshot(mine); // 自分の館の俯瞰に戻る（applyRoom で全体が収まる位置へ）
     document.body.classList.remove('visiting');
     $('visit-bar').hidden = true;
     hud.setVisit(null);
@@ -1646,7 +1655,7 @@ async function boot() {
   goHome();
 
   // 開発時だけ：ブラウザのコンソールから状態を調べられるようにする
-  if (import.meta.env.DEV) window.__app = { sceneMgr, manager, room, economy, inventory, expeditions, ops, get life() { return life; }, snapshot, applySnapshot, hud, get views() { return views; }, startNewAquarium, openTank: (t) => openTank(t), get cameraCtl() { return cameraCtl; } };
+  if (import.meta.env.DEV) window.__app = { sceneMgr, manager, room, economy, inventory, expeditions, ops, get life() { return life; }, snapshot, applySnapshot, hud, get views() { return views; }, startNewAquarium, openTank: (t) => openTank(t), get cameraCtl() { return cameraCtl; }, visitWalk, beginVisit };
 
   // ---- ループ ---------------------------------------------------------------
   /**
@@ -1716,6 +1725,7 @@ async function boot() {
     interiorCam.update(dt);
     updateWater(clock.elapsedTime);
     cameraCtl.update();
+    visitWalk.update(dt, mode !== 'home' || interiorCam.busy || views.mode !== 'floor' || !!roomView || mapPage.isOpen);
     manager.updateClips();
     manager.updateLod(sceneMgr.camera, window.innerHeight); // 遠くの水槽の生き物・置き物は描かない・動かさない
     manager.updateAeration(clock.elapsedTime);
