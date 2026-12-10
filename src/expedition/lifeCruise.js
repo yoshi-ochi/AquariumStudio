@@ -1,13 +1,15 @@
-import { TAU, clamp, smooth, bell, env, span, layerY, keepInside, sprintFactor, kickFactor, tailOf } from './lifeKit.js';
+import { TAU, clamp, smooth, bell, env, span, ease, layerY, keepInside, sprintFactor, kickFactor, tailOf, solidPush } from './lifeKit.js';
+import { FORMS } from './creatureForms.js';
 import { canLeap, stepLeap } from './lifeLeap.js';
 import { fitRect } from '../tanks/polyInside.js';
 
 // ---- 周回（外洋性・群れ） ------------------------------------------------
 
-function newPath(m, ctx) {
+/** 周回の道。shrink（0〜1）を小さくすると、輪を左右に短くし、中心も水槽の中でずらす（岩をよける道の候補。奥行きは縮めず、端の曲がりをきつくしない） */
+function newPath(m, ctx, shrink = 1) {
   const { box } = ctx;
   const r = m.r;
-  let ax = Math.max(0.01, (box.hx - m.margin) * (0.55 + r() * 0.45));
+  let ax = Math.max(0.01, (box.hx - m.margin) * (0.55 + r() * 0.45) * shrink);
   let az = Math.max(0.01, (box.hz - m.margin) * (0.55 + r() * 0.45));
   // 自由形：道（周回の範囲の長方形）が輪郭に収まる中心と大きさを選ぶ
   let cx;
@@ -17,6 +19,9 @@ function newPath(m, ctx) {
     ({ cx, cz } = f);
     ax = Math.max(0.01, ax * f.s);
     az = Math.max(0.01, az * f.s);
+  } else if (shrink < 1 && !box.round) {
+    cx = box.cx + (r() * 2 - 1) * Math.max(0, box.hx - m.margin - ax);
+    cz = (r() * 2 - 1) * Math.max(0, box.hz - m.margin - az);
   }
   const cy = layerY(ctx, m);
   const room = Math.min(cy - box.y0, box.y1 - cy);
@@ -47,9 +52,71 @@ const SOLO_OK = new Set(['leap', 'glide']);
 const A = { x: 0, y: 0, z: 0 };
 const N = { x: 0, y: 0, z: 0 };
 
+/**
+ * 道が硬い物を通る度合い（小さいほどよい）。道の上（2周ぶんを48か所）で、体が中心線で入る所を重く、
+ * 群れの左右の端（中心線から spread の7割）で入る所を軽く数える
+ */
+function pathCost(P, ctx, solids, m, spread) {
+  const pad = m.L * 0.5;
+  const w = spread * 0.7;
+  let n = 0;
+  for (let k = 0; k < 48; k++) {
+    const phi = (k / 24) * TAU;
+    pathPos(P, phi, ctx.box.cx, A);
+    if (solidPush(solids, A.x, A.y, A.z, pad)) n += 4;
+    if (!w) continue;
+    pathPos(P, phi + 0.02, ctx.box.cx, N);
+    const hl = Math.hypot(N.x - A.x, N.z - A.z) || 1;
+    const sx = (-(N.z - A.z) / hl) * w;
+    const sz = ((N.x - A.x) / hl) * w;
+    if (solidPush(solids, A.x + sx, A.y, A.z + sz, pad)) n++;
+    if (solidPush(solids, A.x - sx, A.y, A.z - sz, pad)) n++;
+  }
+  return n;
+}
+
+/**
+ * 魚の周回の道は、岩・硬いサンゴ・流木を通らないものを選ぶ（水面まで届く岩は、ずらしても越えても抜けられないため）。
+ * 候補は、岩の外側を大きく回る輪と、小さめにして中心をずらした輪を交互に作り、通る度合いがいちばん小さいものにする。
+ * 魚以外（ウミガメ・クジラなど）は今までどおり
+ */
+function clearPath(m, ctx, spread) {
+  const solids = ctx.anchors?.solids;
+  let best = newPath(m, ctx);
+  if (!solids?.length || !FORMS[m.c.form]) return best;
+  let cost = pathCost(best, ctx, solids, m, spread);
+  for (let i = 1; i <= 48 && cost > 0; i++) {
+    const P = newPath(m, ctx, i % 3 ? 0.25 + 0.75 * m.r() : 1);
+    // 小さな輪では群れを輪の大きさに合わせて詰める（P.sq：群れの広がりの倍率）
+    P.sq = clamp((Math.min(P.ax, P.az) * 0.8) / (spread || 1), 0.4, 1);
+    const c = pathCost(P, ctx, solids, m, spread * P.sq);
+    if (c < cost) (best = P), (cost = c);
+  }
+  return best;
+}
+
+const spreadOf = (m, sh) => (m.beh.school && sh ? m.L * (m.beh.tight ? 0.45 : 0.9) * Math.cbrt(sh.n) : 0);
+
+/**
+ * 岩などの配置が変わったとき、今の道が硬い物を通るなら選び直す（群れは共有の道を1度だけ）。
+ * 新しい道へはその場から滑らかに移る（m.rejoin：前の位置とのずれを少しずつ0にする）
+ */
+export function repath(m, ctx) {
+  const P = m.path;
+  if (P.sig !== ctx.sig) {
+    P.sig = ctx.sig;
+    const solids = ctx.anchors?.solids;
+    const spread = spreadOf(m, m.sh);
+    if (!solids?.length || !FORMS[m.c.form] || !pathCost(P, ctx, solids, m, spread * (P.sq ?? 1))) return;
+    const { phi, last, v } = P;
+    Object.assign(P, { sq: 1 }, clearPath(m, ctx, spread), { phi, last, v, sig: ctx.sig, moved: ctx.sig });
+  }
+  if (P.moved === ctx.sig && m.x !== undefined) m.rejoin = { x: m.x, y: m.y, z: m.z };
+}
+
 export function initCruise(m, ctx, sh) {
-  m.path = m.beh.school && sh ? (sh.path ??= newPath(m, ctx)) : newPath(m, ctx);
-  const spread = m.beh.school && sh ? m.L * (m.beh.tight ? 0.45 : 0.9) * Math.cbrt(sh.n) : 0;
+  const spread = spreadOf(m, sh);
+  m.path = m.beh.school && sh ? (sh.path ??= clearPath(m, ctx, spread)) : clearPath(m, ctx, spread);
   m.off = [(m.r() * 2 - 1) * spread, (m.r() * 2 - 1) * spread * 0.4, (m.r() * 2 - 1) * spread];
   m.evs = (m.beh.events ?? []).filter((e) => EVENTS[e] && (!m.beh.school || SOLO_OK.has(e)));
   m.evT = span(m.r, [8, 30]);
@@ -146,7 +213,7 @@ export function cruise(m, ctx, dt, time) {
   const hz = N.z - A.z;
   const hl = Math.hypot(hx, hz) || 1;
   // 群れの中の位置（進行方向に対する前後・左右・上下）。少し伸び縮みさせる
-  const k = 1 + 0.15 * Math.sin(time * 0.5 + m.ph);
+  const k = (1 + 0.15 * Math.sin(time * 0.5 + m.ph)) * (P.sq ?? 1);
   const [f, u, s] = m.off;
   m.x = A.x + ((hx / hl) * f - (hz / hl) * s) * k;
   m.z = A.z + ((hz / hl) * f + (hx / hl) * s) * k;
@@ -181,13 +248,25 @@ export function cruise(m, ctx, dt, time) {
     }
     tail = ev.tail ?? 1;
   }
-  m.y = y;
+  if (m.rejoin) rejoin(m, dt, y);
+  else m.y = y;
   m.pitch = pitch;
   m.roll = roll;
   m.v = v;
   m.kickTail = P.kickTail;
   m.tail = tailOf(m, v) * tail;
   keepInside(m, ctx);
+}
+
+/** 道を選び直したあと、前の位置からのずれを約1秒で0にする */
+function rejoin(m, dt, y) {
+  const J = m.rejoin;
+  if (J.dx === undefined) Object.assign(J, { dx: J.x - m.x, dy: J.y - y, dz: J.z - m.z, k: 1 });
+  J.k = ease(J.k, 0, 3, dt);
+  m.x += J.dx * J.k;
+  m.y = y + J.dy * J.k;
+  m.z += J.dz * J.k;
+  if (J.k < 0.01) m.rejoin = null;
 }
 
 /**
