@@ -170,7 +170,13 @@ export function steer(m, ctx, dt, tx, ty, tz, speed, { turn = m.turn, side = fal
   const dz = tz - m.z;
   const dh = Math.hypot(dx, dz);
   const near = Math.hypot(dh, dy);
-  if (dh > 1e-4) {
+  // 岩をよけて舵を切っているあいだ（lifeAvoid.js）は、向きをそちらに任せて速さを落とす。目標は先読みのために覚えておく
+  const dodge = m.dodgeT > 0;
+  m.aimX = tx;
+  m.aimZ = tz;
+  m.aimT = ctx.last;
+  if (dodge) speed *= m.dodgeSlow ?? 1;
+  if (dh > 1e-4 && !dodge) {
     const want = Math.atan2(-dz, dx);
     let face = rev ? want + Math.PI : want;
     if (side) {
@@ -194,7 +200,7 @@ export function steer(m, ctx, dt, tx, ty, tz, speed, { turn = m.turn, side = fal
   } else {
     // 体の向きに進む（曲がりながら近づく）。向きが大きくずれている間は減速する
     const err = dh > 1e-4 ? Math.abs(wrap(Math.atan2(-dz, dx) - m.yaw)) : 0;
-    const s = step * (err > 1.2 ? 0.4 : 1);
+    const s = step * (err > 1.2 && !dodge ? 0.4 : 1);
     m.x += Math.cos(m.yaw) * s;
     m.z -= Math.sin(m.yaw) * s;
     m.y += clamp(dy, -s * 0.7, s * 0.7);
