@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { inPolyMargin } from './polyInside.js';
 
 /**
  * 切り口のふたの描画（tankClip.js から使う）。
@@ -31,7 +32,11 @@ export function capPassMaterials(mark, fill) {
   return { mark, fill };
 }
 
-/** メッシュの外接球が水槽の壁（円形は半径、箱型は XZ の範囲）にかかっているか */
+/** 自由形の輪郭（uniform から作り、水槽ごとに覚える） */
+const POLYS = new WeakMap();
+const polyOf = (u) => POLYS.get(u) ?? POLYS.set(u, u.uClipPoly.value.slice(0, u.uClipN.value).map((v) => [v.x, v.y])).get(u);
+
+/** メッシュの外接球が水槽の壁（円形は半径、箱型は XZ の範囲、自由形は輪郭）にかかっているか */
 function straddles(mesh, geometry, uniforms) {
   const s = geometry.boundingSphere ?? (geometry.computeBoundingSphere(), geometry.boundingSphere);
   const inv = uniforms.uClipInv.value;
@@ -39,6 +44,7 @@ function straddles(mesh, geometry, uniforms) {
   const r = s.radius * mesh.matrixWorld.getMaxScaleOnAxis() * inv.getMaxScaleOnAxis();
   const half = uniforms.uClipHalf.value;
   if (uniforms.uClipShape.value === 1) return Math.hypot(_c.x, _c.z) + r > half.z;
+  if (uniforms.uClipShape.value === 2) return !inPolyMargin(polyOf(uniforms), _c.x, _c.z, r);
   return Math.abs(_c.x) + r > half.x || Math.abs(_c.z) + r > half.y;
 }
 
