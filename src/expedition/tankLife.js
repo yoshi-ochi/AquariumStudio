@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { disposeObject } from '../tanks/tankBuilder.js';
 import { mulberry32 } from '../tanks/random.js';
 import { getCreature } from './creatureData.js';
-import { buildCreature } from './creatureBuilder.js';
+import { buildCreature, bodyBox } from './creatureBuilder.js';
+import { fishBody } from './lifeAvoid.js';
 import { createMotion, stepMotion, reanchor } from './lifeMotion.js';
 import { lifeAnchors, anchorSig } from './lifeAnchors.js';
 import { speciesPieces, sizeOf, appealOf } from './growth.js';
@@ -115,7 +116,9 @@ export function syncLife(tank) {
       const rand = mulberry32(tank.userData.uid * 131 + index++ * 977);
       const scale = lifeScale(box, c, id);
       fish.scale.setScalar(scale);
-      fish.userData.motion = createMotion(c, c.len * scale, ctx, rand, shared, i);
+      const m = (fish.userData.motion = createMotion(c, c.len * scale, ctx, rand, shared, i));
+      // 魚は体の長さと太さを覆う当たり判定（縦の姿勢で静止する魚は除く）。大きさはモデルの外接箱から
+      if (FORMS[c.form] && m.mode !== 'vertical') m.body = fishBody(bodyBox(c), c.len * scale);
       group.add(fish);
     }
   }

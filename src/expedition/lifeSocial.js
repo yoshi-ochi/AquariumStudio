@@ -2,6 +2,7 @@ import { clamp, span, turnTo, wrap, clampXZ, ease, solidTop, solidPush } from '.
 import { pickWander } from './lifeRoam.js';
 import { forceEvent } from './lifeCruise.js';
 import { hideInHost } from './lifeHost.js';
+import { avoidFish, avoidPath } from './lifeAvoid.js';
 
 /**
  * 水槽の中の生き物どうしの関わり。行動ごとの動き（lifeMotion.js の mode）の上に「ずれ」を重ねて表す。
@@ -187,9 +188,11 @@ function avoidSolids(m, ctx, y, dt) {
   const solids = ctx.anchors?.solids;
   const off = m.mode === 'cruise' || !!m.partner;
   if (!solids?.length || !m.visible || m.air || PASS.has(m.mode)) {
-    if (off) (m.ax = ease(m.ax ?? 0, 0, 4, dt)), (m.az = ease(m.az ?? 0, 0, 4, dt));
+    if (off) (m.ax = ease(m.ax ?? 0, 0, 4, dt)), (m.az = ease(m.az ?? 0, 0, 4, dt)), m.ay && (m.ay = ease(m.ay, 0, 2, dt));
     return;
   }
+  // 魚（体形を持つ生き物）は体全体の当たり判定と、早めに舵を切るよけ方（lifeAvoid.js）
+  if (m.body) return off ? avoidPath(m, ctx, solids, y, dt) : avoidFish(m, ctx, solids, y, dt, repick);
   const pad = m.L * 0.25;
   if (off) {
     // 周回する魚・並走する魚は、決まった道筋の上を泳ぐ（位置は毎フレーム道筋から決まる）。
@@ -222,11 +225,17 @@ function avoidSolids(m, ctx, y, dt) {
   m.x += (hit.tx - (m.x + m.ox)) * k;
   m.z += (hit.tz - (m.z + m.oz)) * k;
   m.blockT = (m.blockT ?? 0) + dt;
-  if (m.blockT > 1.2 && m.mode === 'wander') {
+  if (m.blockT > 1.2) {
     m.blockT = 0;
-    const lead = m.lead ?? m;
-    if (lead.st === 'go') pickWander(lead, ctx);
+    repick(m, ctx);
   }
+}
+
+/** ふらふら泳ぐ魚の目的地が硬い物の向こうで進めないとき、目的地を選び直す */
+function repick(m, ctx) {
+  if (m.mode !== 'wander') return;
+  const lead = m.lead ?? m;
+  if (lead.st === 'go') pickWander(lead, ctx);
 }
 
 /**
@@ -265,6 +274,7 @@ export function social(m, ctx, dt, time) {
   if (y !== m.y + m.oy) (m.oy = y - m.y), (m.ovy *= 0.3);
   if (CLIMB.has(m.mode)) y += bodyLift(m, ctx, m.x + m.ox, m.z + m.oz, y, dt);
   else avoidSolids(m, ctx, y, dt);
+  if (m.ay) y = Math.min(box.y1, y + m.ay); // 岩とガラスのすき間に入れない周回の魚は、岩の上を越える（lifeAvoid.js）
   m.px = m.rx;
   m.py = m.ry;
   m.pz = m.rz;
