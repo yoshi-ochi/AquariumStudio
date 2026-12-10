@@ -36,13 +36,17 @@ export class MapPage {
     return !this.el.hidden;
   }
 
-  /** 採取地のピンの画面上の位置（操作の案内で指し示す）。地図を閉じていれば null */
+  /** 採取地のピンの画面上の位置（操作の案内で指し示す）。地図を閉じていれば null。画面の外なら地図をそのピンへ寄せる */
   pinRect(destId) {
     if (!this.isOpen) return null;
     const d = DESTINATIONS.find((x) => x.id === destId);
     if (!d || !this.map.view) return null;
     const c = this.map.canvas.getBoundingClientRect();
-    const p = this.map._screen(d.lat, d.lon);
+    let p = this.map._screen(d.lat, d.lon);
+    if (this.map.w && (p.x < 32 || p.x > this.map.w - 72 || p.y < 32 || p.y > this.map.h - 48)) {
+      this.map.centerOn(d.lat, d.lon); // 立地を中心に開くので、案内の採取地が外れていることがある
+      p = this.map._screen(d.lat, d.lon);
+    }
     const x = c.left + p.x;
     const y = c.top + p.y;
     return new DOMRect(x - 16, y - 16, 32, 32);

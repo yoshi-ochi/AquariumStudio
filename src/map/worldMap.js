@@ -104,11 +104,7 @@ export class WorldMap {
   _frame() {
     this._framed = true;
     this.showJapan();
-    if (!this._start) return;
-    const p = toWorld(this._start.lat, this._start.lon);
-    this.view.x = p.x;
-    this.view.y = p.y;
-    this.draw();
+    if (this._start) this.centerOn(this._start.lat, this._start.lon);
   }
 
   /** 緯度経度の範囲が画面に収まるように表示する */
@@ -116,6 +112,14 @@ export class WorldMap {
     const a = toWorld(lat1, lon0);
     const b = toWorld(lat0, lon1);
     this.view = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, s: Math.min(this.w / (b.x - a.x), this.h / (b.y - a.y)) };
+    this.draw();
+  }
+
+  /** 緯度経度を画面の中心へ移す（縮尺はそのまま） */
+  centerOn(lat, lon) {
+    const p = toWorld(lat, lon);
+    this.view.x = p.x;
+    this.view.y = p.y;
     this.draw();
   }
 
