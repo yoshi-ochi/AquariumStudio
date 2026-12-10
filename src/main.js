@@ -31,7 +31,7 @@ import { Catalog } from './ui/catalog.js';
 import { AppShell } from './ui/shell.js';
 import { RoomPanel } from './ui/roomPanel.js';
 import { toast } from './ui/toast.js';
-import { gain, setRewardPreviews, rewardBusy } from './ui/rewardReveal.js';
+import { gain, setRewardPreviews, rewardBusy, creatureGains } from './ui/rewardReveal.js';
 import { setupRenderSettings } from './ui/renderSettings.js';
 import { segToggle } from './ui/segToggle.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
@@ -114,8 +114,6 @@ import { Builder } from './building/builder.js';
 import { Daily } from './game/daily.js';
 import { OFFLINE_MAX_HOURS } from './game/gameData.js';
 import { Purchases } from './online/purchases.js';
-import { onPromoColors } from './promo/promoColors.js';
-import { syncLife } from './expedition/tankLife.js';
 import { StoreView } from './ui/storeView.js';
 import { Gacha } from './gacha/gacha.js';
 import { Decor } from './decor/decor.js';
@@ -1251,8 +1249,12 @@ async function boot() {
   let dailyReady = false; // セーブを反映してスプラッシュを閉じてから（ログインボーナスなどを渡す）
   daily.isActive = () => !visiting && dailyReady;
   const purchases = new Purchases({ wallet, items, online, decor });
-  // 配布コードの色違いを受け取ったら、その種のいる水槽を描き直す
-  onPromoColors(() => manager.tanks.forEach((t) => t.userData.creatures && syncLife(t)));
+  // 配布コードの限定種（色違い）：サーバーで受け取った数だけ在庫へ入れ、獲得アイテム一覧に出す
+  purchases.onPromo = (list) => {
+    const seenBefore = { ...expeditions.seen };
+    for (const [id, n] of list) for (let i = 0; i < n; i++) expeditions.discover(id);
+    gain(creatureGains(list.flatMap(([id, n]) => Array(n).fill(id)), false, seenBefore));
+  };
   // ウミウシ館の権利があれば1Fを建てる（セーブに無いときだけ。他人の水族館を見ているときは何もしない）
   purchases.onSlugStage = () => {
     slugOwned = true;

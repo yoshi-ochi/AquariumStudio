@@ -113,7 +113,7 @@ export function applyConfig(cfg = {}) {
   });
 
   // 存在しない・削除した魚種は捕れないようにする（在庫・展示中の個体はそのまま残る）。水族館スタンプ限定種は管理者設定で足しても採取に入れない
-  const alive = new Set(CREATURES.filter((c) => !c.retired && !c.visit).map((c) => c.id));
+  const alive = new Set(CREATURES.filter((c) => !c.retired && !c.visit && !c.promo).map((c) => c.id));
   for (const d of [...DESTINATIONS, ...JOINT_PROJECTS]) d.pool = [...new Set(d.pool.filter((id) => alive.has(id)))];
 
   // レア度ごとの採取の重み

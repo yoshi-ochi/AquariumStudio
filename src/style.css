@@ -232,7 +232,6 @@ body.has-selection #room-panel, body.has-selection #build-panel { display: none;
 .fp-head { justify-content: space-between; }
 .fp-row.end { justify-content: flex-end; }
 #fp-code { flex: 1; min-width: 0; text-transform: uppercase; }
-.fp-colors { margin: 4px 0 0; padding-left: 18px; }
 .fp-policy { margin: 14px 2px 2px; font-size: 12px; }
 .fp-policy a { display: inline-block; padding: 10px 0; color: var(--accent); }
 .fp-code { font-family: monospace; font-size: 16px; letter-spacing: .1em; flex: 1; }
