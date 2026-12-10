@@ -46,8 +46,9 @@ export const SPECS = {
   euphyllia: cover(E.euphyllia, 0.05, { up: 0.5 }),
   // ソフトコーラル・イソギンチャク
   tosaka: grow(S.tosaka, [0.06, 1.0], { dim: '高さ', flat: true }),
-  akayagi: grow(S.akayagi, [0.1, 0.6], { dim: '高さ', up: 1, tilt: 0.04 }),
-  junceella: grow(S.junceella, [0.25, 1.5], { dim: '高さ', flat: false }),
+  // ヤギ類は岩壁から面に対して垂直に近く張り出す（up を小さくして面の向きどおりに。少しだけ上へ反る）
+  akayagi: grow(S.akayagi, [0.1, 0.6], { dim: '高さ', up: 0.25, tilt: 0.04 }),
+  junceella: grow(S.junceella, [0.25, 1.5], { dim: '高さ', up: 0.25, flat: false }),
   sarcophyton: grow(S.sarcophyton, [0.06, 0.8], { flat: false }),
   heteractis: grow(S.heteractis, [0.1, 1.0], { s0: 0.2, flat: false, up: 0.6 }),
   stichodactyla: grow(S.stichodactyla, [0.1, 0.5], { flat: false, up: 0.3 }),
