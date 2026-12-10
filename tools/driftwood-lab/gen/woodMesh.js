@@ -38,7 +38,9 @@ function addBranch(ch, S, res, seed, buf) {
   const n = ring.length, L = ring[n - 1].s, r0 = Math.max(...ring.map((q) => q.r));
   const segMin = r0 >= 0.04 ? 10 : r0 >= 0.02 ? 7 : 5; // 太い幹が角柱に見えないよう、太さに応じた下限
   const seg = THREE.MathUtils.clamp(Math.round((4 + r0 * 110) * res), segMin, 18);
-  const ell = pick(S.ell), psi = r() * Math.PI, nf = Math.round(pick(S.nf)), depth = pick(S.depth), phi = r() * 6.28;
+  const ellR = pick(S.ell), psiR = r() * Math.PI, nf = Math.round(pick(S.nf)), depth = pick(S.depth), phi = r() * 6.28;
+  const slab = ch.ell != null, ell = ch.ell ?? ellR; // 枝に ell の指定があれば板状（本当の楕円）にする
+  let psi = psiR;
   const tw = (r() - 0.5) * 2 * S.twist;
   const kh = THREE.MathUtils.clamp(r0 / 0.05, 0.4, 1);
   const knots = Array.from({ length: Math.floor(r() * (S.knots + 0.6)) }, () => ({ s: (0.15 + r() * 0.75) * L, a: r() * 6.28, h: (0.5 + r() * 0.5) * S.knotH * kh }));
@@ -51,6 +53,8 @@ function addBranch(ch, S, res, seed, buf) {
   N.set(0, 1, 0);
   if (Math.abs(T.dot(N)) > 0.9) N.set(1, 0, 0);
   N.sub(tmp.copy(T).multiplyScalar(T.dot(N))).normalize();
+  if (ch.wide) psi = Math.atan2(ch.wide.dot(B.crossVectors(T, N)), ch.wide.dot(N)); // 板の広い向きを指定の向きに合わせる
+  const ea = 1 + ell, eb = 1 - ell;
   for (let i = 0; i < n; i++) {
     T.subVectors(ring[Math.min(n - 1, i + 1)].p, ring[Math.max(0, i - 1)].p).normalize();
     N.sub(tmp.copy(T).multiplyScalar(T.dot(N))).normalize();
@@ -58,7 +62,8 @@ function addBranch(ch, S, res, seed, buf) {
     frames.push(T.clone());
     const { p, s } = ring[i];
     let rad = ring[i].r;
-    if (!ch.capStart) rad *= s < 1.2 * r0 ? THREE.MathUtils.lerp(0.7, 1.3, smooth01(0, 1.2 * r0, s)) : 1 + 0.3 * Math.exp(-(s - 1.2 * r0) / (2 * r0));
+    if (ch.swell === false) rad *= THREE.MathUtils.lerp(0.7, 1, smooth01(0, 1.2 * r0, s)); // 相手の中から出るだけで、ふくらませない
+    else if (!ch.capStart) rad *= s < 1.2 * r0 ? THREE.MathUtils.lerp(0.7, 1.3, smooth01(0, 1.2 * r0, s)) : 1 + 0.3 * Math.exp(-(s - 1.2 * r0) / (2 * r0));
     else if (baseFlare) rad *= 1 + 0.25 * Math.exp(-s / (1.5 * r0)); // 輪ごとの高さで判定すると最初の輪だけ広がってつばになる
     const toEnd = L - s;
     if (tip === 'taper') rad *= THREE.MathUtils.lerp(0.5, 1, smooth01(0, 3 * r0, toEnd));
@@ -67,7 +72,8 @@ function addBranch(ch, S, res, seed, buf) {
     for (let k = 0; k <= seg; k++) {
       const th = (k / seg) * Math.PI * 2, thw = th + tw * s;
       const g = Math.pow(0.5 + 0.5 * Math.cos(nf * thw + phi + 1.4 * noise3(s * 6, 0, 0, seed + 7)), 4) * dVar;
-      let f = 1 + ell * Math.cos(2 * (th - psi)) - g * depth + S.bump * noise3(Math.cos(th) * 2, Math.sin(th) * 2, s * 18, seed + 9);
+      const shape = slab ? (ea * eb) / Math.hypot(eb * Math.cos(th - psi), ea * Math.sin(th - psi)) : 1 + ell * Math.cos(2 * (th - psi));
+      let f = shape - g * depth * (slab ? Math.min(1, shape) : 1) + S.bump * noise3(Math.cos(th) * 2, Math.sin(th) * 2, s * 18, seed + 9);
       for (const kn of knots) {
         const da = Math.atan2(Math.sin(th - kn.a), Math.cos(th - kn.a));
         f += kn.h * Math.exp(-((s - kn.s) ** 2) / (2 * (r0 * 0.9) ** 2) - (da * da) / 0.35);
@@ -110,7 +116,7 @@ function addBranch(ch, S, res, seed, buf) {
       outward ? buf.idx.push(ci, a, b) : buf.idx.push(ci, b, a);
     }
   };
-  if (tip !== 'sharp') cap(n - 1, true); // とがった先は細いのでふさがない（裏は見えない）
+  if (tip !== 'sharp' && tip !== 'join') cap(n - 1, true); // とがった先は細いので、join は相手に埋まるので、ふさがない（裏は見えない）
   if (ch.capStart) cap(0, false); // 床から浮いた根元も切り口でふさぐ（開いた穴が見えないように）
 }
 

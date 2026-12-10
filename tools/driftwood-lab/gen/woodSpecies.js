@@ -1,4 +1,5 @@
 import { V, forkFrom, heading, limb } from './woodSkeleton.js';
+import { EXTRA_SPECIES } from './woodSpeciesExtra.js';
 
 /**
  * 水草レイアウトでよく使う流木5種（調べた特徴は tools/driftwood-lab/RESEARCH.md）。
@@ -118,6 +119,8 @@ export const WOOD_SPECIES = {
       tex: { fiber: 0.9, crack: 0.7, pit: 1.3, fine: 0.6, bump: 2.6 }, pal: { dark: 0x120c08, mid: 0x2e2118, light: 0x56412f, end: 0x7a5a40 } },
   },
 };
+
+Object.assign(WOOD_SPECIES, EXTRA_SPECIES); // 参考写真から足した種類（本体の形には当てていない）
 
 /** 大型流木の形（def.wood）から種類を引く */
 export const speciesForForm = (form) => Object.entries(WOOD_SPECIES).find(([, s]) => s.form === form)?.[0];
