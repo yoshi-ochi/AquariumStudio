@@ -57,6 +57,7 @@ uniform int uClipN;
 uniform vec2 uTunnel;
 uniform float uWaterTop;
 uniform vec3 uCapColor;
+uniform float uCapOrder;
 #ifdef CLIP_PASS
 uniform mat4 projectionMatrix;
 #endif
@@ -172,7 +173,7 @@ const FRAG_BODY = `#include <clipping_planes_fragment>
   gClipPos = vClipWorld;
   gCap = false;
 #ifdef CLIP_PASS
-  // 補助の描画（clipCapPass.js）：視線が水槽へ入る点より奥にある面だけを使う。
+  // 補助の描画（clipCapPass.js）：視線が水槽へ入る点より奥にある面だけを使う（表と裏の枚数の差で、入る点が岩の中かを決める）。
   // 入る点は壁より少し内側に取る（水・ガラスの色がふつうの岩肌と同じように重なる）
   float t = clipCapHit(lp, mat3(uClipInv) * dw, 0.003 + (uClipShape == 1 ? 0.006 * uClipHalf.z : 0.0), nl);
   if (!(t > 0.0 && t < tMax)) discard;
@@ -185,7 +186,8 @@ const FRAG_BODY = `#include <clipping_planes_fragment>
     vec4 cp = projectionMatrix * viewMatrix * vec4(gClipPos, 1.0);
     // 水・ガラスは polygonOffset で奥へずらして描くので、同じ傾きぶん切り口も奥へ送る（斜めから見た壁際で色の重なりが縞にならない）
     float z = cp.z / cp.w * 0.5 + 0.5;
-    gl_FragDepth = z + 3.0 * fwidth(z);
+    // 重なった岩の切り口は同じ壁の面に並ぶ。岩ごとにごくわずかに奥へずらして、どちらが手前かを決める（砂嵐のようなちらつきを防ぐ）
+    gl_FragDepth = z + 3.0 * fwidth(z) + uCapOrder * 2e-7;
   #endif
 #else
   if (uClipShape == 2) {
@@ -249,23 +251,22 @@ function clipMaterial(material, uniforms, mesh) {
   m.userData.clipped = !!reuse;
   if (mats) mats.set(material, m);
   m.side = THREE.DoubleSide; // 切り口から内側が抜けて見えないように
-  const cfg = { extend, key, uniforms, uCapColor };
+  const cfg = { extend, key, uniforms, uCapColor, uCapOrder: { value: (mesh.id ?? 0) % 31 } };
   install(m, cfg);
   // すき間なく閉じた形（userData.solid：岩）は、壁をまたいだとき補助の描画で切り口をふさぐ
   if (mesh.userData?.solid && !mesh.isInstancedMesh && !m.transparent && uCapColor.value.isColor) {
-    attachCapPass(mesh, m, uniforms, () =>
-      capPassMaterials(install(m.clone(), cfg, { CLIP_PASS: '', CLIP_MARK: '' }), install(m.clone(), cfg, { CLIP_PASS: '' })),
-    );
+    const mark = () => install(m.clone(), cfg, { CLIP_PASS: '', CLIP_MARK: '' });
+    attachCapPass(mesh, m, uniforms, () => capPassMaterials(mark(), mark(), install(m.clone(), cfg, { CLIP_PASS: '' })));
   }
   return m;
 }
 
 /** 材質にクリップ・切り口・水紋のシェーダーを組み込む。defines：補助の描画（clipCapPass.js）用の切り替え */
-function install(m, { extend, key, uniforms, uCapColor }, defines) {
+function install(m, { extend, key, uniforms, uCapColor, uCapOrder }, defines) {
   if (defines) m.defines = { ...m.defines, ...defines };
   m.onBeforeCompile = (shader) => {
     extend?.(shader);
-    Object.assign(shader.uniforms, uniforms, { uCapColor });
+    Object.assign(shader.uniforms, uniforms, { uCapColor, uCapOrder });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', VERT_DECL)
       .replace('#include <project_vertex>', VERT_BODY);
