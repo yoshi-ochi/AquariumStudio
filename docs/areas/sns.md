@@ -12,11 +12,13 @@
 - 生き物の話のシリーズ（入りは光が集まって生まれる場面）：Day 1 カクレクマノミ（`docs/sns/reel-02.md`）、Day 2 ナンヨウハギ・ツノダシ、Day 3 オニイトマキエイ・サンマ・マンボウ（`docs/sns/reel-03.md`）は投稿済み（12/6〜12/8、Instagram・Threads）。道具は `tools/reel/reelStage.js`・`reelActor.js` と回ごとの `reel03.js`〜`reel05.js`。
 - Day 4 リュウグウノツカイ・シーラカンス（立ち泳ぎと逆立ち。台本と裏取りは `docs/sns/reel-05.md`）は動画・表紙・Threads 用の画像・投稿文まで出来ている（`docs/sns/reel-05/`、`docs/sns/posts/reel-05.json`）。予約に下書きで入れた（2026-12-10 19:00、Instagram・Threads、承認待ち）。
 - プレー画面の動画2本は投稿済み（2026-12-07。`tools/reel/playRecord.mjs`・`playStage.js`・`playLayout.js`・`playEdit.py`。手順は `docs/sns/reel-03.md`）。① は実際の地図・出港・漁の画面のあと、飼育員が魚を運び入れて水槽へ。② は操作画面を映さず、飼育員が手で石と海藻を入れるプロモーション用の演出。チュートリアル風の説明・手順の題・タップの印は付けない。飼育員の場面はゲームにない演出で、投稿文にそう書く。
+- Day 5 バショウカジキ・クロマグロ・シイラ、Day 6 アカシュモクザメ・ジンベエザメ・コバンザメ、Day 7 ニシキフウライウオ・カミソリウオ（台本と裏取りは `docs/sns/reel-06.md`、道具は `reel06.js`〜`reel08.js`）は動画・表紙・Threads 用の画像・投稿文まで出来ている（`docs/sns/reel-06/`〜`reel-08/`、`docs/sns/posts/reel-06.json`〜`reel-08.json`）。予約にはまだ入れていない（動画をユーザーが見てから）。撮影用の開発サーバーは `dev-reel`（5178）。
 
 ## 次にやること
 - 承認待ちの Day 4（Instagram・Threads）を、動画を音つきで見てから管理者ツールで承認する（Claude は音を聞いて確かめていない）。
+- Day 5〜Day 7 の動画を音つきで見て、よければ `npm run sns:add -- docs/sns/posts/reel-06.json`（07・08 も）で予約に入れ、管理者ツールで承認する。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
-- 生き物の話は Day 5 から続ける。プレー画面は続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）を作れる。
+- 生き物の話は Day 8 から続ける。プレー画面は続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）を作れる。
 
 ## 決まりごと
 - コンセプト：ゲームの公式であり、かつ「水産系の大学院生が作っている」ことを出す（詳しくは `docs/sns/profiles.md` の「コンセプト」）。「ひとりで作っている」「個人開発」とは書かない。大学名・研究室・研究の中身・本名はユーザーが決めるまで出さない。
@@ -29,11 +31,11 @@
 - iPhone 版の App Store リンクを `docs/sns/profiles.md` に追加済み。Instagram・Threads のプロフィール（2つ目のリンクと自己紹介）はユーザーが手で直す。
 
 ## 関連ファイル
-- 設定と台本：`docs/sns/profiles.md`、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`、予約の下書き `docs/sns/posts/`
+- 設定と台本：`docs/sns/profiles.md`、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
-- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel05.js`、実画面の録画 `playRecord.mjs`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
+- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel08.js`、実画面の録画 `playRecord.mjs`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
 
 ## 起動
-- `dev`（5173）を開き、ブラウザのコンソールから撮影の道具を読み込む（使い方は各ファイルの先頭）。
+- `dev`（5173）か `dev-reel`（5178）を開き、ブラウザのコンソールから撮影の道具を読み込む（使い方は各ファイルの先頭）。
 - 予約の確認は `admin`（5181）の「SNS予約」タブ（管理者ログインが要る）。

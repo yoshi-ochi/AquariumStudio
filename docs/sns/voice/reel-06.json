@@ -1,0 +1,42 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-06/reel-06.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-06/reel-06-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.4,
+      "text": "新しい仲間。"
+    },
+    {
+      "at": 2.7,
+      "text": "バショウカジキ。"
+    },
+    {
+      "at": 4.5,
+      "text": "帆のような、大きな背びれ。"
+    },
+    {
+      "at": 7.5,
+      "text": "クロマグロ。"
+    },
+    {
+      "at": 9.2,
+      "text": "泳ぎつづけて、海を旅する。"
+    },
+    {
+      "at": 12.1,
+      "text": "シイラ。"
+    },
+    {
+      "at": 13.7,
+      "text": "オスは、おでこが張り出す。"
+    },
+    {
+      "at": 16.5,
+      "text": "外洋の旅人も、あなたの水槽に。"
+    }
+  ],
+  "speed": 1.25
+}
