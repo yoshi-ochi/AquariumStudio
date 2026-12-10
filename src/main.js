@@ -476,6 +476,7 @@ async function boot() {
     else if (action.startsWith('look-framecolor-')) manager.setTankLook(tank, { frameColor: action.slice(16) });
     else if (action === 'look-light') manager.setTankLook(tank, { light: { on: !look.light.on } });
     else if (action.startsWith('look-lightpreset-')) manager.setTankLook(tank, { light: { color: action.slice(17) } });
+    else if (action.startsWith('look-lighttype-')) manager.setTankLook(tank, { light: { type: action.slice(15) } });
     else if (action === 'look-color-lightColor') {
       manager.setTankLook(tank, { light: { color: value } });
       rerender = false;
