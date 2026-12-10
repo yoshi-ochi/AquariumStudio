@@ -8,6 +8,7 @@ import { countIds } from './catchBlocks.js';
 import { TAB_OF, gradeOf } from '../game/mailbox.js';
 import { coin as yen, coinText } from './currency.js';
 import { gain, creatureGains } from './rewardReveal.js';
+import { groupMails, groupRow, groupAct, pendingBundle, tagBundle } from './mailBundle.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const num = (n) => Math.floor(n).toLocaleString('ja-JP');
@@ -23,7 +24,7 @@ const TABS = [['system', 'システム'], ['report', '報告'], ['ally', '同盟
 /**
  * メール画面。タブで分ける：
  *   システム … 1日の報告（評価・まとめ）・留守中の報告・掃除やエサの依頼
- *   報告     … 調査隊の採取結果（プレゼント）。1隊ずつ、またはすべてまとめて受け取る
+ *   報告     … 調査隊の採取結果（プレゼント）。1隊ずつ、またはすべてまとめて受け取る。2隊以上たまると1件のまとめにする（mailBundle.js）
  *   同盟     … 同盟の活動記録（設立・加入・合同調査の完了と受け取り）
  * scan() を毎秒呼ぶと、帰還した調査隊・空腹の水槽をメールで知らせる。汚れた水槽は「掃除が滞っている」1通にまとめる。
  */
@@ -101,6 +102,7 @@ export class MailView {
     const ex = this.expeditions;
     const seenBefore = { ...ex.seen }; // 初めての種に NEW を付けるため、受け取る前の図鑑の記録
     const all = { got: [], released: [], trips: 0 };
+    const mails = [];
     for (const seed of seeds) {
       const i = ex.trips.findIndex((x) => x.seed === seed);
       if (i < 0 || !ex.isDone(ex.trips[i])) continue;
@@ -111,13 +113,15 @@ export class MailView {
       all.trips++;
       const mail = this.mailbox.items.find((m) => m.key === `trip:${seed}`);
       if (mail) {
+        mails.push(mail);
         mail.data.got = countIds(got);
         mail.data.released = countIds(released);
         this.mailbox.finish(mail.id, got.length || released.length ? '受け取りました' : '持ち帰れる生き物はいませんでした');
       }
     }
     gain([...creatureGains(all.got, false, seenBefore), ...creatureGains(all.released, true)]); // 受け取った物は獲得アイテム一覧で見せる
-    return { got: countIds(all.got), released: countIds(all.released), trips: all.trips };
+    const bundle = tagBundle(mails); // まとめて受け取った分は、受け取ったあとも1件のまとめで見せる
+    return { got: countIds(all.got), released: countIds(all.released), trips: all.trips, bundle };
   }
 
   get readyTrips() {
@@ -128,20 +132,23 @@ export class MailView {
 
   html() {
     const mb = this.mailbox;
-    const unread = (id) => mb.items.filter((m) => !m.read && TAB_OF(m.kind) === id).length;
+    // 未読はまとめを1件と数える
+    const unread = (id) => groupMails(mb.items.filter((m) => TAB_OF(m.kind) === id)).filter((e) => (e.group ? e.group.mails.some((m) => !m.read) : !e.mail.read)).length;
     const tabs = TABS.map(([id, name]) => {
       const n = unread(id);
       return `<button data-act="mail-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${name}${n ? `<i class="ml-count">${n}</i>` : ''}</button>`;
     }).join('');
-    const list = mb.items.filter((m) => TAB_OF(m.kind) === this.tab);
+    const list = groupMails(mb.items.filter((m) => TAB_OF(m.kind) === this.tab));
     const tools = list.length ? `<div class="ml-tools"><small>${list.length}件 ・ 未読 ${unread(this.tab)}件</small><button data-act="mail-read-all" ${unread(this.tab) ? '' : 'disabled'}>すべて既読</button><button data-act="mail-clear">既読を整理</button></div>` : '';
-    const top = this.tab === 'report' ? this._gift() : this.tab === 'ally' ? this._allyGift() : '';
+    // まとめの行に「まとめて受け取る」があるときは、上部の受け取り欄は出さない
+    const top = this.tab === 'report' && !pendingBundle(mb.items, 'trip') ? this._gift() : this.tab === 'ally' && !pendingBundle(mb.items, 'allyrun') ? this._allyGift() : '';
     const empty = {
       system: '1日の報告（評価・まとめ）や留守中の報告、水槽の掃除・エサやりの依頼が届きます。',
       report: '調査隊が帰還すると、採取結果がここに届きます。',
       ally: '同盟の設立・加入や、合同調査の完了と成果の受け取りが記録されます。',
     }[this.tab];
-    const rows = list.map((m) => this._row(m)).join('');
+    const ctx = { busy: this.busy, when, expeditions: this.expeditions, previews: this.previews };
+    const rows = list.map((e) => (e.group ? groupRow(e.group, { ...ctx, open: this.open === e.group.key }) : this._row(e.mail))).join('');
     return `<div class="gs-tabs ml-tabs">${tabs}</div>${top}${tools}${rows || (this.tab === 'report' && this.readyTrips.length ? '' : `<p class="gs-empty">${empty}</p>`)}`;
   }
 
@@ -172,6 +179,8 @@ export class MailView {
     this.busy = true;
     rerender?.();
     const mails = this.pendingRuns;
+    const bundle = tagBundle(mails);
+    if (bundle && this.open === 'pending:allyrun') this.open = `done:${bundle}`;
     try {
       const lists = await this.allianceView.claimMany(mails.map((m) => m.data));
       lists.forEach((list, i) => {
@@ -246,7 +255,12 @@ export class MailView {
     if (act === 'mail-tab') return (this.tab = id), (this.open = null), true;
     if (act === 'mail-read-all') return mb.items.forEach((m) => TAB_OF(m.kind) === this.tab && mb.read(m.id)), true;
     if (act === 'mail-clear') return mb.clearDone((m) => TAB_OF(m.kind) === this.tab), (this.open = null), true;
-    if (act === 'mail-gift-all') return this.claimTrips(this.readyTrips.map((t) => t.seed)), true;
+    if (act === 'mail-gift-all') {
+      const { bundle } = this.claimTrips(this.readyTrips.map((t) => t.seed));
+      if (bundle && this.open === 'pending:trip') this.open = `done:${bundle}`; // 受け取った結果をまとめのまま開いておく
+      return true;
+    }
+    if (act.startsWith('mail-group')) return groupAct(this, act, id, (m) => TAB_OF(m.kind) === this.tab), true;
     if (act === 'mail-ally-all') return this.claimAllRuns(rerender), true;
     const m = mb.get(+id);
     if (!m) return true;

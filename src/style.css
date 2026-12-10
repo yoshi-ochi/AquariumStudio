@@ -1026,3 +1026,10 @@ button.lack { opacity: 0.55; }
 .stamp-sp em { margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #d0403a; color: #fff; font-style: normal; font-size: 10px; }
 .stamp-sp.soon { opacity: .6; padding-left: 6px; }
 .stamp-sp.next { border-color: #d0403a; }
+/* 帰還報告のまとめ（mailBundle.js）：隊ごとの成果の一覧 */
+.mb-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; padding: 0; list-style: none; }
+.mb-item { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 6px 8px; background: #f3f8fb; border-radius: 8px; }
+.mb-name { font-weight: 700; }
+.mb-thumbs { display: flex; gap: 2px; }
+.mb-thumbs img { width: 26px; height: 26px; object-fit: contain; border-radius: 6px; background: #fff; }
+.mb-item small { flex-basis: 100%; color: var(--muted); font-size: 11px; line-height: 1.45; }
