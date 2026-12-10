@@ -375,7 +375,7 @@ body.editing #hud-save, body[data-mode=tank] #hud-save { left: 18px; top: 15px; 
 #side-actions { position: fixed; right: 8px; bottom: calc(var(--nav-h) + 56px + var(--safe-bottom)); z-index: 16; display: none; flex-direction: column; gap: 8px; }
 body[data-mode=home] #side-actions { display: flex; }
 body.visiting #side-actions { display: none; }
-#side-actions button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 58px; min-height: 58px; padding: 4px 2px; color: #fff; background: var(--bar); border: 2px solid var(--bar-line); border-radius: 14px; font-size: 11px; font-weight: 700; white-space: normal; line-height: 1.15; }
+#side-actions button, #map-actions button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 58px; min-height: 58px; padding: 4px 2px; color: #fff; background: var(--bar); border: 2px solid var(--bar-line); border-radius: 14px; font-size: 11px; font-weight: 700; white-space: normal; line-height: 1.15; }
 .sa-ico { display: block; height: 24px; color: var(--aqua); }
 #clean-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 4px; color: #fff; background: #ef3b3b; border: 2px solid #fff; border-radius: 10px; font-size: 11px; font-style: normal; line-height: 16px; text-align: center; }
 #clean-badge[hidden] { display: none; }
@@ -401,9 +401,11 @@ body.visiting #side-actions { display: none; }
 #map-page { position: fixed; left: 0; right: 0; top: calc(var(--hud-h) + var(--safe-top)); bottom: calc(var(--nav-h) + var(--safe-bottom)); z-index: 16; background: #123f60; }
 #map-page[hidden] { display: none; }
 #map-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-#map-tools { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
-#map-tools button { min-height: 36px; padding: 4px 12px; pointer-events: auto; font-weight: 700; }
-#map-note { position: absolute; top: 56px; left: 8px; right: 8px; margin: 0; padding: 8px 10px; color: #fff; background: var(--bar); border: 1px solid var(--aqua); border-radius: 8px; font-size: 12px; }
+/* 地図の操作ボタン：ホームの右側のボタン列（#side-actions）と同じ見た目・位置 */
+#map-actions { position: absolute; right: 8px; bottom: 56px; display: flex; flex-direction: column; }
+#map-actions button.active { border-color: var(--aqua); background: #1d5a80; }
+#map-actions .ma-label { white-space: nowrap; letter-spacing: -0.06em; }
+#map-note { position: absolute; top: 8px; left: 8px; right: 8px; margin: 0; padding: 8px 10px; color: #fff; background: var(--bar); border: 1px solid var(--aqua); border-radius: 8px; font-size: 12px; }
 #map-note[hidden] { display: none; }
 #map-legend { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 4px; margin: 0; padding: 4px 8px; color: #fff; background: rgba(15, 53, 80, .86); border-radius: 8px; font-size: 11px; pointer-events: none; }
 #map-legend i { display: inline-block; width: 9px; height: 9px; margin-left: 6px; border-radius: 50%; }
@@ -900,10 +902,10 @@ button.lack { opacity: 0.55; }
 .gc-soon-note { align-self: flex-start; padding: 2px 10px; color: var(--muted); background: #eef4f8; border-radius: 10px; font-size: 12px; font-style: normal; font-weight: 700; }
 
 /* ---------- 操作性：右側のボタン列を小さく（館内を隠しすぎない） ---------- */
-#side-actions { gap: 5px; }
-#side-actions button { width: 50px; min-height: 46px; padding: 3px 2px; font-size: 11px; border-radius: 12px; }
-#side-actions .sa-ico { height: 20px; }
-#side-actions .sa-ico svg { width: 20px; height: 20px; }
+#side-actions, #map-actions { gap: 5px; }
+#side-actions button, #map-actions button { width: 50px; min-height: 46px; padding: 3px 2px; font-size: 11px; border-radius: 12px; }
+#side-actions .sa-ico, #map-actions .sa-ico { height: 20px; }
+#side-actions .sa-ico svg, #map-actions .sa-ico svg { width: 20px; height: 20px; }
 /* カタログ：持っていない水槽は値段を出す（押すと取引先） */
 .card .price .card-buy { color: var(--accent); font-weight: 700; }
 /* PC 幅：下部メニューのボタンは中央 720px に寄せる（背景は横いっぱい） */
@@ -1024,3 +1026,10 @@ button.lack { opacity: 0.55; }
 .stamp-sp em { margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #d0403a; color: #fff; font-style: normal; font-size: 10px; }
 .stamp-sp.soon { opacity: .6; padding-left: 6px; }
 .stamp-sp.next { border-color: #d0403a; }
+/* 帰還報告のまとめ（mailBundle.js）：隊ごとの成果の一覧 */
+.mb-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; padding: 0; list-style: none; }
+.mb-item { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 6px 8px; background: #f3f8fb; border-radius: 8px; }
+.mb-name { font-weight: 700; }
+.mb-thumbs { display: flex; gap: 2px; }
+.mb-thumbs img { width: 26px; height: 26px; object-fit: contain; border-radius: 6px; background: #fff; }
+.mb-item small { flex-basis: 100%; color: var(--muted); font-size: 11px; line-height: 1.45; }

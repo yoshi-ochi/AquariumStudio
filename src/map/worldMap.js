@@ -90,11 +90,21 @@ export class WorldMap {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(r.width * this.dpr);
     this.canvas.height = Math.round(r.height * this.dpr);
-    if (!this._framed && r.width) {
-      this._framed = true;
-      this.showJapan();
-    }
+    if (!this._framed && r.width) this._frame();
     this.draw();
+  }
+
+  /** 開いたときの表示：center（自分の立地 { lat, lon }）があればそこを中心に日本全体と同じ縮尺で、なければ日本全体 */
+  frameStart(center) {
+    this._start = center ?? null;
+    this._framed = false;
+    if (this.w) this._frame();
+  }
+
+  _frame() {
+    this._framed = true;
+    this.showJapan();
+    if (this._start) this.centerOn(this._start.lat, this._start.lon);
   }
 
   /** 緯度経度の範囲が画面に収まるように表示する */
@@ -105,12 +115,16 @@ export class WorldMap {
     this.draw();
   }
 
-  showJapan() {
-    this.fit(24, 46, 124, 149);
+  /** 緯度経度を画面の中心へ移す（縮尺はそのまま） */
+  centerOn(lat, lon) {
+    const p = toWorld(lat, lon);
+    this.view.x = p.x;
+    this.view.y = p.y;
+    this.draw();
   }
 
-  showWorld() {
-    this.fit(-60, 75, -180, 180);
+  showJapan() {
+    this.fit(24, 46, 124, 149);
   }
 
   setPins(pins) {

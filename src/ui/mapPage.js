@@ -1,8 +1,13 @@
 import { DESTINATIONS } from '../expedition/creatureData.js';
 import { WorldMap } from '../map/worldMap.js';
+import { icon } from './icons.js';
+
+/** 右側の操作ボタン（ホームのメールなどと同じ線アイコン＋短いラベル） */
+const TOOLS = [['home', 'move', '立地'], ['trips', 'survey', '調査隊'], ['stamps', 'stamp', 'スタンプ']];
 
 /**
  * 地図ページ：採取地・自分の立地・同盟の仲間とフレンドの水族館を表示する。「スタンプ」で現実の水族館のスタンプ帳（stampView.js）を開く。
+ * 開くと自分の立地を中心に表示する（立地が無ければ日本全体）。世界全体はピンチ・ホイールで縮小して見る。
  * ピンをタップすると onDest / onPlace を呼ぶ。
  */
 export class MapPage {
@@ -11,10 +16,7 @@ export class MapPage {
     this.picking = false;
     this.places = [];
     el.innerHTML = `<canvas id="map-canvas" aria-label="地図"></canvas>
-      <div id="map-tools">
-        <button data-map="japan">日本</button><button data-map="world">世界</button>
-        <button data-map="home">立地を設定</button><button data-map="trips">調査隊</button><button data-map="stamps">スタンプ</button>
-      </div>
+      <div id="map-actions">${TOOLS.map(([id, ic, label]) => `<button data-map="${id}" aria-label="${label}"><span class="sa-ico">${icon(ic, 24)}</span><span class="ma-label">${label}</span></button>`).join('')}</div>
       <p id="map-note" hidden>水族館を建てる場所をタップしてください（0.1度単位で公開されます）</p>
       <p id="map-legend"><i style="background:#ffd36b"></i>自分<i style="background:#ff9f2e"></i>採取地<i style="background:#35c98b"></i>同盟<i style="background:#58b7ff"></i>フレンド</p>`;
     this.map = new WorldMap({
@@ -22,11 +24,9 @@ export class MapPage {
       onPin: (pin) => this._pin(pin),
       onPoint: (p) => this._point(p),
     });
-    el.querySelector('#map-tools').addEventListener('click', (e) => {
+    el.querySelector('#map-actions').addEventListener('click', (e) => {
       const id = e.target.closest('button[data-map]')?.dataset.map;
-      if (id === 'japan') this.map.showJapan();
-      else if (id === 'world') this.map.showWorld();
-      else if (id === 'home') this._setPicking(!this.picking);
+      if (id === 'home') this._setPicking(!this.picking);
       else if (id === 'trips') this.onTrips();
       else if (id === 'stamps') this.onStamps();
     });
@@ -36,13 +36,17 @@ export class MapPage {
     return !this.el.hidden;
   }
 
-  /** 採取地のピンの画面上の位置（操作の案内で指し示す）。地図を閉じていれば null */
+  /** 採取地のピンの画面上の位置（操作の案内で指し示す）。地図を閉じていれば null。画面の外なら地図をそのピンへ寄せる */
   pinRect(destId) {
     if (!this.isOpen) return null;
     const d = DESTINATIONS.find((x) => x.id === destId);
     if (!d || !this.map.view) return null;
     const c = this.map.canvas.getBoundingClientRect();
-    const p = this.map._screen(d.lat, d.lon);
+    let p = this.map._screen(d.lat, d.lon);
+    if (this.map.w && (p.x < 32 || p.x > this.map.w - 72 || p.y < 32 || p.y > this.map.h - 48)) {
+      this.map.centerOn(d.lat, d.lon); // 立地を中心に開くので、案内の採取地が外れていることがある
+      p = this.map._screen(d.lat, d.lon);
+    }
     const x = c.left + p.x;
     const y = c.top + p.y;
     return new DOMRect(x - 16, y - 16, 32, 32);
@@ -52,6 +56,7 @@ export class MapPage {
     this.el.hidden = false;
     document.body.classList.add('map-open');
     this.refresh();
+    this.map.frameStart(this.getHome());
     this.map.resize();
     try {
       await this.map.ensureLand();
@@ -89,7 +94,9 @@ export class MapPage {
     for (const p of this.places) if (p.lat != null) pins.push({ kind: p.kind, id: p.id, lat: p.lat, lon: p.lon, label: p.name });
     const home = this.getHome();
     if (home) pins.push({ kind: 'me', id: 'me', lat: home.lat, lon: home.lon, label: '自分の水族館' });
-    this.el.querySelector('[data-map=home]').textContent = home ? '立地を移転' : '立地を設定';
+    const btn = this.el.querySelector('[data-map=home]');
+    btn.querySelector('.ma-label').textContent = home ? '移転' : '立地';
+    btn.setAttribute('aria-label', home ? '立地を移転' : '立地を設定');
     this.map.setPins(pins);
   }
 

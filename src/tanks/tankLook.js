@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { MATERIALS } from './materials.js';
 import { applySand } from './sandLook.js';
+import { buildTankLight } from './tankLights.js';
+import { DEFAULT_LIGHT_TYPE, lightTypeOf } from './tankLightData.js';
 
 /**
  * 水槽ごとの見た目：背面・左右側面のバックスクリーン（色＋透明度）、フレーム（あり＋色／フレームレス）、水槽用ライト。
  * look = {
  *   back|left|right|bottom: { color: '#rrggbb', alpha: 0..1 },   // alpha 0 = 透明（貼っていないのと同じ）。bottom は水槽の内側の底面
  *   frame: boolean, frameColor: '#rrggbb',
- *   light: { on, color, intensity },
+ *   light: { on, type, color, intensity }（type は tankLightData.js の種類。無い古いセーブは蛍光灯）,
  *   sand: { on, type, depth }（depth: 砂の厚さ m。null なら水槽の大きさに合わせた標準）,
  *   caustics: 水面のゆらぎが底に映す光の模様,
  * }
@@ -38,7 +40,7 @@ export function defaultTankLook() {
     bottom: { ...side },
     frame: true,
     frameColor: FRAME_COLORS[0],
-    light: { on: false, color: '#e8f4ff', intensity: 1.6 }, // 光量は 0.2 刻みの20段階（0.2〜4.0）
+    light: { on: false, type: DEFAULT_LIGHT_TYPE, color: '#e8f4ff', intensity: 1.6 }, // 光量は 0.2 刻みの20段階（0.2〜4.0）
     sand: { on: true, type: 'fine', depth: null },
     caustics: true,
   };
@@ -64,6 +66,7 @@ export function normalizeLook(look = {}) {
     light: (() => {
       const l = { ...d.light, ...(look.light ?? {}) };
       l.intensity = Math.min(4, Math.max(0.2, Math.round(l.intensity / 0.2) * 0.2)); // 20段階にそろえる
+      l.type = lightTypeOf(l.type);
       return l;
     })(),
     sand: { ...d.sand, ...(look.sand ?? {}) },
@@ -142,30 +145,6 @@ export function applyTankLook(tank, def, lookIn) {
     }
   }
 
-  // 水槽用ライト（上部の照明器具 + 下向きスポット）
-  if (look.light.on) {
-    const g = new THREE.Group();
-    g.name = 'look-light';
-    const lw = Math.min(w * 0.9, 1.6);
-    const ld = Math.min(d * 0.35, 0.14);
-    const y = h + 0.07;
-    const housingMat = new THREE.MeshStandardMaterial({ color: 0x222831, roughness: 0.4, metalness: 0.5 });
-    const housing = new THREE.Mesh(new THREE.BoxGeometry(lw, 0.025, ld), housingMat);
-    housing.position.y = y;
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(lw * 0.95, ld * 0.8), new THREE.MeshBasicMaterial({ color: look.light.color }));
-    panel.rotation.x = Math.PI / 2;
-    panel.position.y = y - 0.0135;
-    g.add(housing, panel);
-    for (const sx of [-1, 1]) {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.07, 0.01), housingMat);
-      leg.position.set(sx * lw * 0.45, h + 0.035, 0);
-      g.add(leg);
-    }
-    const spot = new THREE.SpotLight(look.light.color, look.light.intensity * 2, h + 1, 1, 0.5, 0);
-    spot.angle = Math.min(1.3, Math.atan(Math.max(w, d) / 2 / 0.3) * 1.1);
-    spot.position.set(0, y - 0.02, 0);
-    spot.target.position.set(0, 0, 0);
-    g.add(spot, spot.target);
-    body.add(g);
-  }
+  // 水槽用ライト（種類ごとの照明器具 + 下向きスポット1灯。tankLights.js）
+  if (look.light.on) body.add(buildTankLight(def, look.light));
 }
