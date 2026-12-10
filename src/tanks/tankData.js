@@ -95,6 +95,7 @@ const ROCK_DEFS = ROCK_PALETTES.flatMap((p) =>
     price: r.price,
     appeal: r.appeal,
     group: 'rock',
+    rockRev: 2, // 岩の作り方の版（rockShape.js）。変えるとカタログのサムネイルを撮り直す
   })),
 );
 
