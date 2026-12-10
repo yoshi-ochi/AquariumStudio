@@ -1598,12 +1598,27 @@ async function boot() {
     toast('自分の水族館に戻りました');
   });
 
-  // 建造した水槽のサムネイルを撮る
-  setCustomHandler(async (def) => {
-    const shot = await generatePreviews([def], buildObject, { dispose: disposeObject });
-    previews.set(def.id, shot.get(def.id));
-    catalog.refresh();
-    if (gameSheet.view) gameSheet.render();
+  // 建造した水槽のサムネイルを撮る。まとめて1つの描画で順に撮る
+  // （水槽ごとに描画を作ると、建造水槽の多いセーブで WebGL の上限を超えて本体の描画が切られ、読み込み直しを繰り返す）
+  const pendingShots = [];
+  let shooting = false;
+  async function shootCustom() {
+    shooting = true;
+    try {
+      await null; // 同じ読み込みで登録される水槽をまとめる
+      while (pendingShots.length) {
+        const shots = await generatePreviews(pendingShots.splice(0), buildObject, { dispose: disposeObject });
+        shots.forEach((url, id) => previews.set(id, url));
+        catalog.refresh();
+        if (gameSheet.view) gameSheet.render();
+      }
+    } finally {
+      shooting = false;
+    }
+  }
+  setCustomHandler((def) => {
+    pendingShots.push(def);
+    if (!shooting) shootCustom().catch((err) => console.warn(err));
   });
 
   // 初期レイアウト（無料）：エントランスに水槽台＋60cm水槽
