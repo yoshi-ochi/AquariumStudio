@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { rand } from '../noise.js';
+import { rand } from '../../../src/decor/wood/noise.js';
 import { buildTubes } from './tubeMesh.js';
 
 /**

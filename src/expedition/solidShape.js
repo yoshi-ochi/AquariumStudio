@@ -151,10 +151,20 @@ export function shapeSolid(item, tankInv, K, M, mean = false) {
   return { t: 'shape', S, m: mat.elements, i: mat.clone().invert().elements, sc, x: _v.x, y: _v.y, z: _v.z, br: Math.hypot(S.rad, S.h / 2) * sc };
 }
 
-/** 流木（管のメッシュ）を、中心線に沿った球の列にして out に足す */
+/** 流木（管のメッシュ）を、中心線に沿った球の列にして out に足す。大型流木は作るときに球の列を持たせてある（userData.balls） */
 export function tubeBalls(item, tankInv, out) {
   item.updateWorldMatrix(true, true);
   item.traverse((o) => {
+    const balls = o.isMesh && o.userData.balls;
+    if (balls) {
+      _rel.multiplyMatrices(tankInv, o.matrixWorld);
+      const k = Math.cbrt(Math.abs(_rel.determinant()));
+      for (let i = 0; i < balls.length; i += 4) {
+        _v.set(balls[i], balls[i + 1], balls[i + 2]).applyMatrix4(_rel);
+        out.push({ t: 'ball', x: _v.x, y: _v.y, z: _v.z, r: balls[i + 3] * k });
+      }
+      return;
+    }
     const g = o.geometry?.parameters;
     if (!o.isMesh || !g?.path || !(g.radius > 0)) return;
     _rel.multiplyMatrices(tankInv, o.matrixWorld);

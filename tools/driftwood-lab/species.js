@@ -1,16 +1,16 @@
 import * as THREE from 'three';
 import { INTERIOR_DEFS } from '../../src/tanks/tankData.js';
-import { WOOD_SPECIES } from './gen/woodSpecies.js';
-import { woodSpeciesMesh } from './gen/woodMesh.js';
+import { WOOD_SPECIES, speciesForForm } from '../../src/decor/wood/woodSpecies.js';
+import { woodSpeciesMesh } from '../../src/decor/wood/woodMesh.js';
 import { stats } from './deform.js';
 
-/** 水槽用流木10種を並べるページ（開発用。本体には入れない）。?id=mopani で1種だけを大きく */
+/** 本体の大型流木10形（src/decor/wood/）を並べて全方向から見るページ（開発用）。?id=mopani で1種だけを大きく */
 
 const q = new URLSearchParams(location.search);
 const ONLY = q.get('id');
 const opts = { wire: false, spin: q.get('spin') !== '0', seed: Number(q.get('seed')) || 1, target: Number(q.get('target')) || 3000 };
 const IDS = Object.keys(WOOD_SPECIES).filter((id) => !ONLY || id === ONLY);
-const defOf = (id) => INTERIOR_DEFS.find((d) => d.shape === 'bigwood' && d.wood === WOOD_SPECIES[id].form) ?? { name: WOOD_SPECIES[id].shape, size: WOOD_SPECIES[id].size }; // 本体の形に当てていない種類は自分の大きさを使う
+const defOf = (id) => INTERIOR_DEFS.find((d) => d.shape === 'bigwood' && speciesForForm(d.wood) === id);
 
 const grid = document.getElementById('dl-grid');
 grid.style.gridTemplateColumns = IDS.length === 1 ? '1fr' : 'repeat(3, 1fr)';

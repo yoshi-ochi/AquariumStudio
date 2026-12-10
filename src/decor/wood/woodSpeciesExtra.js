@@ -2,7 +2,7 @@ import { V, heading, limb, pointAt, span } from './woodSkeleton.js';
 
 /**
  * 参考写真（沈木・切り株の流木）を基に足した5種。形の特徴は tools/driftwood-lab/RESEARCH.md の「写真から足した5種」。
- * 本体の大型流木の形（def.wood）には当てていないので、大きさ（size）と形の呼び名（shape）を自分で持つ。
+ * 本体では大型流木の新しい5形（def.wood が id）。大きさ（size）は tankData.js の定義と同じ。shape は流木ラボでの呼び名。
  */
 
 const pick = (r, a, b) => a + r() * (b - a);
