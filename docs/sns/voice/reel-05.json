@@ -1,0 +1,38 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-05/reel-05.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-05/reel-05-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.4,
+      "text": "新しい仲間。"
+    },
+    {
+      "at": 2.7,
+      "text": "リュウグウノツカイ。"
+    },
+    {
+      "at": 4.6,
+      "text": "頭を上に、立って泳ぐ。"
+    },
+    {
+      "at": 8.9,
+      "text": "シーラカンス。"
+    },
+    {
+      "at": 10.7,
+      "text": "生きた化石とよばれる魚。"
+    },
+    {
+      "at": 13.4,
+      "text": "ときどき、逆立ちをする。"
+    },
+    {
+      "at": 16.5,
+      "text": "深海のにしゅも、あなたの水槽に。"
+    }
+  ],
+  "speed": 1.25
+}
