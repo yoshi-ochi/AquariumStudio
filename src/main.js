@@ -416,6 +416,7 @@ async function boot() {
       if (action.startsWith('rockshape-')) return interior.setRockShape(obj, action === 'rockshape-random' ? 'random' : +action.slice(10));
       if (action.startsWith('grow-')) return interior.setGrowMode(action === 'grow-off' ? null : action.slice(5));
       if (action === 'param-flora-size') return interior.setFloraSize(obj, value);
+      if (action === 'param-item-sink') return interior.setSink(obj, value);
       if (action === 'param-flora-radius') return (interior.floraRadius = value);
       if (action === 'param-embed-ratio') return hall.setEmbedParam(obj, 'ratio', value);
       if (action === 'param-embed-bottom') return hall.setEmbedParam(obj, 'bottom', value);
@@ -1729,7 +1730,7 @@ async function boot() {
     tankShots.update(); // 本描画の前に（隅に描いた写真を上書きする）
     sceneMgr.render();
   }
-  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, frame, setManual: (v) => (manual = v), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots });
+  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, frame, setManual: (v) => (manual = v), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots, interior, customizer });
 
   const wait = MIN_SPLASH_MS - (performance.now() - startedAt);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));

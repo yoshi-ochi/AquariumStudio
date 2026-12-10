@@ -134,7 +134,10 @@ export function applySand(tank, look) {
   // 水紋：底・水槽内の物・生き物の材質が、この水槽の uCauOn を見て水紋を映す
   const floorY = base.y0 + (s.on ? depth : 0.002);
   // 水紋は水槽ライトを付けているときだけ（ライトの光が水面で揺らいで底に映る）
-  if (tank.userData.clip) tank.userData.clip.uCauOn.value = look.caustics && look.light.on ? 1 : 0;
+  if (tank.userData.clip) {
+    tank.userData.clip.uCauOn.value = look.caustics && look.light.on ? 1 : 0;
+    tank.userData.clip.uClipFloor.value = floorY - 0.001; // 底面へ埋め込んだ物は、床（砂の上面）より下を描かない（砂と壁のすき間から見えないように）
+  }
   const old = body.getObjectByName('caustics'); // 以前の版の、底に重ねた水紋の板
   if (old) {
     body.remove(old);
