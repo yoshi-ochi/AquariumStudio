@@ -3,7 +3,7 @@ import { PACKS, PASS, TEAM_UNLOCK, STORE_IDS } from '../management/walletData.js
 import { BIGWOOD_SET, objKey } from '../decor/decorData.js';
 import { INTERIOR_DEFS } from '../tanks/tankData.js';
 import { SLUG_STAGE } from '../building/slugHall.js';
-import { setPromoColors } from '../promo/promoColors.js';
+import { promoSpecies } from '../promo/promoColors.js';
 
 /**
  * 購入の窓口。有償ダイヤ・館長パス・調査隊の永久解放・大型流木セット・ウミウシ館はサーバー（supabase/wallet.sql・iap.sql）で管理する。
@@ -45,6 +45,7 @@ export class Purchases {
     this.prices = {}; // App Store の表示価格 { 商品ID: '¥480' }
     this.slugStage = false; // ウミウシ館の権利（main.js の onSlugStage でエリアを解放する）
     this.onSlugStage = null;
+    this.onPromo = null; // 配布コードの限定種を受け取ったとき（[[種id, 数], …]）
   }
 
   get mode() {
@@ -95,8 +96,12 @@ export class Purchases {
   /** サーバー（開発中は端末内）の残高と権利を読み込む。パスの採取倍カードと大型流木セットもここで受け取る */
   async load() {
     if (this.mode === 'dev') {
-      this._setSlug(!!readDev().slugStage);
-      setPromoColors(readDev().colors ?? []);
+      const d = readDev();
+      this._setSlug(!!d.slugStage);
+      if (d.colors?.length) {
+        writeDev({ ...d, colors: [] }); // 開発中のテスト：受け取ったら空にする（二重に受け取らない）
+        this._givePromo(Object.fromEntries(d.colors.map((p) => [p, 1])));
+      }
       return this.wallet.applyServer(readDev());
     }
     const sb = this.online?.sb;
@@ -113,7 +118,11 @@ export class Purchases {
       this.wallet.applyServer({ paid: w.data?.paid ?? 0, passUntil: pass?.expires_at ? Date.parse(pass.expires_at) : 0, teams: row(TEAM_UNLOCK.id)?.count ?? 0 });
       if (row(BIGWOOD_SET.id)?.count > 0) this.decor?.grant(BIGWOOD_KEYS());
       this._setSlug(row(SLUG_STAGE.id)?.count > 0);
-      setPromoColors(rows.map((r) => r.product));
+      if (rows.some((r) => r.product.startsWith('color_') && r.count > 0)) {
+        // 配布コードの限定種：サーバーで0に戻してから在庫へ（二重に受け取らない）
+        const { data, error } = await sb.rpc('claim_promo_creatures');
+        if (!error && data) this._givePromo(data);
+      }
       if (row('pass_cards')?.count > 0) {
         // 館長パスの採取倍カード：サーバーで0に戻してから持ち物へ（二重に受け取らない）
         const { data: n, error } = await sb.rpc('claim_pass_cards');
@@ -140,6 +149,12 @@ export class Purchases {
     if (error) throw new Error(error.message);
     await this.load();
     return data;
+  }
+
+  /** 配布コードの限定種を在庫へ（grants：{ product: 数 }）。main の onPromo が図鑑と獲得アイテム一覧に出す */
+  _givePromo(grants) {
+    const list = Object.entries(grants).map(([p, n]) => [promoSpecies(p), n | 0]).filter(([id, n]) => id && n > 0);
+    if (list.length) this.onPromo?.(list);
   }
 
   /** ウミウシ館の権利（返金で消えても、建てたウミウシ館はそのまま残す） */

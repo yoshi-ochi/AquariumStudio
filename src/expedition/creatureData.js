@@ -150,6 +150,8 @@ export const CREATURES = [
   c('bandou', 'バンドウイルカ', 'whale', 2.8, 4, 10, 70, 0x5a6270, 0xe8eaee, 0x4e5664),
   c('shiroiruka', 'シロイルカ', 'whale', 4, 4, 10, 90, 0xecebe3, 0xf2f1ea, 0xe4e2d8),
   c('togecho', 'トゲチョウチョウウオ', 'disc', 0.2, 2, 1, 2.4, 0xf2f0ea, 0xf4f2ee, 0xe8a030, { pat: 'mask', mark: 0x2e2a28 }),
+  // 配布コードの限定種（src/promo/promoColors.js。base の体の形・泳ぎを使い、look の色にする。図鑑・目標・採取地の達成に数えない）
+  c('kakure_midnight', 'カクレクマノミ（ミッドナイト）', 'clown', 0.07, 3, 1, 2, 0x2a1a14, 0x3a2a20, 0x24160f, { pat: 'clown', mark: 0xffffff, base: 'kakure', look: 'midnight', promo: true, school: true }),
   c('fuuraicho', 'フウライチョウチョウウオ', 'disc', 0.18, 2, 1, 2.4, 0xece8e0, 0xf2f0ea, 0xe8b830, { pat: 'mask', mark: 0x1a1a24 }),
 ];
 

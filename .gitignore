@@ -8,7 +8,7 @@ dist
 backup/
 reference/
 tools/fish-intake/.token
-promo/
+/promo/
 dist-admin
 dist-app
 ios/App/App/public

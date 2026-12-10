@@ -27,7 +27,7 @@ export class StampsTab {
     const waiting = PLANNED.filter((p) => p.visit && !getCreature(p.id));
     const chips = on.map((c) => `<span class="ad-chip r${c.rarity}">${esc(c.name)}<small>${RARITY_NAME[c.rarity]}</small><button data-unlimit="${c.id}" aria-label="${esc(c.name)}を限定から外す">×</button></span>`).join('')
       + waiting.map((p) => `<span class="ad-chip">${esc(p.name)}<small>モデル待ち</small></span>`).join('');
-    const options = activeCreatures().filter((c) => !c.visit && !c.gacha).map((c) => `<option value="${c.id}">${esc(c.name)}（${RARITY_NAME[c.rarity]}）</option>`).join('');
+    const options = activeCreatures().filter((c) => !c.visit && !c.gacha && !c.promo).map((c) => `<option value="${c.id}">${esc(c.name)}（${RARITY_NAME[c.rarity]}）</option>`).join('');
     return `<section class="ad-card"><h3>スタンプ限定種 ${on.length + waiting.length}種</h3>
       <p class="ad-note">限定にすると、採取地・合同調査・卵ガチャから外れ、図鑑・目標の発見数と達成報酬に数えません。モデル待ちの種はモデルが出来てから外せます。</p>
       <div class="ad-chips">${chips || '<span class="ad-note">いません</span>'}</div>
@@ -42,7 +42,7 @@ export class StampsTab {
       return `<span class="ad-chip ${c ? `r${c.rarity}` : ''}">${i + 1}. ${esc(nameOf(id))}<small>${tag}</small>${up}<button data-drop="${a.id}:${i}" aria-label="${esc(nameOf(id))}を外す">×</button></span>`;
     }).join('');
     const options = [
-      ...activeCreatures().filter((c) => !a.species.includes(c.id) && !c.gacha).map((c) => `<option value="${c.id}">${esc(c.name)}（${RARITY_NAME[c.rarity]}${c.visit ? '・限定' : ''}）</option>`),
+      ...activeCreatures().filter((c) => !a.species.includes(c.id) && !c.gacha && !c.promo).map((c) => `<option value="${c.id}">${esc(c.name)}（${RARITY_NAME[c.rarity]}${c.visit ? '・限定' : ''}）</option>`),
       ...PLANNED.filter((p) => !getCreature(p.id) && !p.gacha && !a.species.includes(p.id)).map((p) => `<option value="${p.id}">${esc(p.name)}（モデル待ち）</option>`),
     ].join('');
     return `<section class="ad-card"><h3>${esc(a.name)} <small>${esc(a.pref)}</small></h3>
