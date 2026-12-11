@@ -1,0 +1,42 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-07/reel-07.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-07/reel-07-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.4,
+      "text": "新しい仲間。"
+    },
+    {
+      "at": 2.7,
+      "text": "アカシュモクザメ。"
+    },
+    {
+      "at": 4.5,
+      "text": "ハンマーのような頭。"
+    },
+    {
+      "at": 7.5,
+      "text": "ジンベエザメ。"
+    },
+    {
+      "at": 9.2,
+      "text": "世界でいちばん大きな魚。"
+    },
+    {
+      "at": 12.1,
+      "text": "コバンザメ。"
+    },
+    {
+      "at": 13.7,
+      "text": "名前はサメでも、サメじゃない。"
+    },
+    {
+      "at": 16.5,
+      "text": "このさんしゅも、あなたの水槽に。"
+    }
+  ],
+  "speed": 1.25
+}
