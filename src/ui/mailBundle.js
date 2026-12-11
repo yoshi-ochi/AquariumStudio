@@ -5,7 +5,7 @@ import { icon } from './icons.js';
 /**
  * 帰還報告のまとめ（メール画面の一覧の見せ方だけ。受け取りの仕組みは mailView.js・allianceView.js のまま）。
  *   ・受け取っていない帰還報告（調査隊 trip・合同調査 allyrun）が2通以上あれば、種類ごとに1件のまとめにする。
- *     開くと隊ごとの成果（調査隊は受け取る前の見込み、合同調査は件名）を一覧で出し、1回でまとめて受け取れる。
+ *     開くと隊ごとの成果（調査隊は受け取る前の見込み、合同調査は件名）を一覧で出し、1回でまとめて受け取れる。隊ごとにも受け取れる。
  *   ・まとめて受け取った分（data.bundle が同じメール）は、受け取ったあとも1件のまとめのまま、隊ごとの成果を出す。
  */
 export const BUNDLE_KINDS = ['trip', 'allyrun'];
@@ -62,8 +62,8 @@ function creatureList(counts) {
   return `${known.length}種${total}匹：${names}`;
 }
 
-/** まとめの中の1隊分の行 */
-function itemRow(m, { expeditions, previews }) {
+/** まとめの中の1隊分の行。受け取り待ちなら、その隊だけ受け取るボタンも出す */
+function itemRow(m, { expeditions, previews, busy }) {
   const d = m.data;
   let counts = d.got;
   // 受け取る前の調査隊は、seed で決まっている成果を見込みとして出す
@@ -81,7 +81,8 @@ function itemRow(m, { expeditions, previews }) {
     })
     .join('');
   const text = counts ? creatureList(counts) : m.kind === 'allyrun' ? '成果は受け取ると分かります' : '';
-  return `<li class="mb-item"><span class="mb-name">${esc(name)}</span>${thumbs ? `<span class="mb-thumbs">${thumbs}</span>` : ''}<small>${esc(text)}</small></li>`;
+  const claim = pending(m) ? `<button class="mb-claim primary" data-act="${m.kind === 'trip' ? 'mail-claim' : 'mail-ally-claim'}" data-id="${m.id}" ${busy ? 'disabled' : ''}>受け取る</button>` : '';
+  return `<li class="mb-item"><span class="mb-name">${esc(name)}</span>${thumbs ? `<span class="mb-thumbs">${thumbs}</span>` : ''}${claim}<small>${esc(text)}</small></li>`;
 }
 
 /** まとめの行（一覧の1件分）。open なら隊ごとの一覧と、まとめて受け取るボタン・削除を出す */
@@ -96,7 +97,7 @@ export function groupRow(g, { open, busy, when, expeditions, previews }) {
   const head = `<button class="ml-head ${unread ? 'unread' : ''}" data-act="mail-group" data-id="${g.key}"><span class="ml-ico">${icon(trip ? 'expedition' : 'ally', 20)}</span><span class="ml-text"><span class="ml-title">${esc(title)}</span><span class="ml-snip">${esc(snip)}</span></span>${g.pending ? '<i class="ml-todo">要対応</i>' : ''}<small>${when(at)}</small></button>`;
   if (!open) return `<div class="ml-mail ml-bundle">${head}</div>`;
   const lead = g.pending ? `帰還した${n}件の報告をまとめています。隊ごとの成果は下のとおりです。まとめて受け取れます。` : `まとめて受け取った${n}件の成果です。`;
-  const list = `<ul class="mb-list">${g.mails.map((m) => itemRow(m, { expeditions, previews })).join('')}</ul>`;
+  const list = `<ul class="mb-list">${g.mails.map((m) => itemRow(m, { expeditions, previews, busy })).join('')}</ul>`;
   const claim = g.pending ? `<button data-act="${trip ? 'mail-gift-all' : 'mail-ally-all'}" class="primary" ${busy ? 'disabled' : ''}>${busy ? '受け取り中…' : `${n}件をまとめて受け取る`}</button>` : '';
   const del = g.pending ? '' : `<button data-act="mail-group-del" data-id="${g.key}">削除</button>`;
   return `<div class="ml-mail ml-bundle open">${head}<div class="ml-body"><p>${lead}</p>${list}<div class="gs-btns">${claim}${del}</div></div></div>`;
