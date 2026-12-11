@@ -10,13 +10,12 @@
 - 承認制の予約投稿を作った（#132・#133。定期実行の呼び出しに公開キーを付ける修正あり。仕組みと最初の設定は `docs/sns/auto-post.md`）。Claude が `npm run sns:add` で下書きを入れ、ユーザーが管理者ツールの「SNS予約」で承認したものだけが Supabase（pg_cron + Edge Function `sns-publish`）から投稿される。本番の Supabase に SQL・Vault・Function・Secrets を入れ、Instagram（統合ログイン）と Threads の両方につながった（2026-11-29、@aqu.sta_aquarium）。Threads は承認制の自動投稿が本番で通った（2026-12-04、最初のリールと同日の文）。Instagram のリールは撮り直し（凹型レイアウト・赤いアカヤギ・上部照明・水紋・ずんだもんの声＋曲）を下書きに入れ、承認待ち。Threads の画像つき投稿は投稿済み（2026-12-05、URL なし）。Web版の URL は返信で足す：予約に `reply_to` を足した（`docs/sns/posts/reel-01-reply.json`）。Function は置き直し済み。Instagram のリールと Threads の URL の投稿も出た（2026-12-05）。
 
 - 生き物の話のシリーズ（入りは光が集まって生まれる場面）：Day 1 カクレクマノミ（`docs/sns/reel-02.md`）、Day 2 ナンヨウハギ・ツノダシ、Day 3 オニイトマキエイ・サンマ・マンボウ（`docs/sns/reel-03.md`）は投稿済み（12/6〜12/8、Instagram・Threads）。道具は `tools/reel/reelStage.js`・`reelActor.js` と回ごとの `reel03.js`〜`reel05.js`。
-- Day 4 リュウグウノツカイ・シーラカンス（立ち泳ぎと逆立ち。台本と裏取りは `docs/sns/reel-05.md`）は動画・表紙・Threads 用の画像・投稿文まで出来ている（`docs/sns/reel-05/`、`docs/sns/posts/reel-05.json`）。予約に下書きで入れた（2026-12-10 19:00、Instagram・Threads、承認待ち）。
+- Day 4 リュウグウノツカイ・シーラカンス（立ち泳ぎと逆立ち。台本と裏取りは `docs/sns/reel-05.md`）は投稿済み（2026-12-09）。
 - プレー画面の動画2本は投稿済み（2026-12-07。`tools/reel/playRecord.mjs`・`playStage.js`・`playLayout.js`・`playEdit.py`。手順は `docs/sns/reel-03.md`）。① は実際の地図・出港・漁の画面のあと、飼育員が魚を運び入れて水槽へ。② は操作画面を映さず、飼育員が手で石と海藻を入れるプロモーション用の演出。チュートリアル風の説明・手順の題・タップの印は付けない。飼育員の場面はゲームにない演出で、投稿文にそう書く。
-- Day 5 バショウカジキ・クロマグロ・シイラ、Day 6 アカシュモクザメ・ジンベエザメ・コバンザメ、Day 7 ニシキフウライウオ・カミソリウオ（台本と裏取りは `docs/sns/reel-06.md`、道具は `reel06.js`〜`reel08.js`）は動画・表紙・Threads 用の画像・投稿文まで出来ている（`docs/sns/reel-06/`〜`reel-08/`、`docs/sns/posts/reel-06.json`〜`reel-08.json`）。予約にはまだ入れていない（動画をユーザーが見てから）。撮影用の開発サーバーは `dev-reel`（5178）。
+- Day 5 バショウカジキ・クロマグロ・シイラ、Day 6 アカシュモクザメ・ジンベエザメ・コバンザメ、Day 7 ニシキフウライウオ・カミソリウオ（台本と裏取りは `docs/sns/reel-06.md`、道具は `reel06.js`〜`reel08.js`）は予約に下書きで入れた（承認待ち。Day 5 は 12/12 12:00、Day 6 は 12/12 19:00、Day 7 は 12/13 19:00。Instagram リールと Threads の画像）。撮影用の開発サーバーは `dev-reel`（5178）。
 
 ## 次にやること
-- 承認待ちの Day 4（Instagram・Threads）を、動画を音つきで見てから管理者ツールで承認する（Claude は音を聞いて確かめていない）。
-- Day 5〜Day 7 の動画を音つきで見て、よければ `npm run sns:add -- docs/sns/posts/reel-06.json`（07・08 も）で予約に入れ、管理者ツールで承認する。
+- 承認待ちの Day 5〜Day 7（Instagram・Threads）を、動画を音つきで見てから管理者ツールで承認する（Claude は音を聞いて確かめていない）。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
 - 生き物の話は Day 8 から続ける。プレー画面は続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）を作れる。
 
