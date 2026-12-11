@@ -162,7 +162,7 @@ export class MailView {
     return this.mailbox.items.filter((m) => m.kind === 'offline' && m.actionable && !m.done);
   }
 
-  /** タブの上部：受け取れる物の件数と「まとめて受け取る」（受け取れる物が無くても置く） */
+  /** タブの上部：受け取れる物の件数と「まとめて受け取る」（受け取れる物が無いときは出さない） */
   _claimBox() {
     const [label, n, sub] = {
       system: () => {
@@ -178,9 +178,9 @@ export class MailView {
         return ['合同調査の成果', runs.length, [...new Set(runs.map((m) => m.title.replace(/^合同調査「(.+)」.*$/, '$1')))].join('・')];
       },
     }[this.tab]();
+    if (!n) return '';
     const busy = this.tab === 'ally' && this.busy;
-    const head = n ? `🎁 受け取れる${label} ${n}件` : `受け取れる${label}はありません`;
-    return `<div class="st-sum gf-ready ml-claim ${n ? '' : 'none'}"><b>${head}</b>${n && sub ? `<small>${esc(sub)}</small>` : ''}<button data-act="mail-claim-all" class="primary tv-wide" ${n && !busy ? '' : 'disabled'}>${busy ? '受け取り中…' : 'まとめて受け取る'}</button></div>`;
+    return `<div class="st-sum gf-ready"><b>🎁 受け取れる${label} ${n}件</b>${sub ? `<small>${esc(sub)}</small>` : ''}<button data-act="mail-claim-all" class="primary tv-wide" ${busy ? 'disabled' : ''}>${busy ? '受け取り中…' : 'まとめて受け取る'}</button></div>`;
   }
 
   /** 留守中の売上を受け取る（1通でも、まとめてでも） */
