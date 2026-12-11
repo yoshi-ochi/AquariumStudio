@@ -1034,10 +1034,7 @@ button.lack { opacity: 0.55; }
 .mb-thumbs img { width: 26px; height: 26px; object-fit: contain; border-radius: 6px; background: #fff; }
 .mb-item small { flex-basis: 100%; color: var(--muted); font-size: 11px; line-height: 1.45; }
 .mb-claim { margin-left: auto; padding: 4px 10px; font-size: 12px; }
-/* 一覧の行から開かずに受け取るボタン・タブ上部のまとめて受け取る（受け取れる物が無いときは細く） */
+/* 一覧の行から開かずに受け取るボタン */
 .ml-line { display: flex; align-items: center; }
 .ml-line .ml-head { flex: 1; min-width: 0; }
 .ml-quick { flex: none; margin-right: 8px; padding: 5px 10px; font-size: 12px; }
-.ml-claim.none { flex-direction: row; align-items: center; padding: 6px 10px; }
-.ml-claim.none b { flex: 1; font-weight: 400; color: var(--muted); font-size: 12px; }
-.ml-claim.none button { width: auto; flex: none; }
