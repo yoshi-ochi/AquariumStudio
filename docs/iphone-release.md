@@ -156,6 +156,13 @@ ACCOUNT DELETION
 - ログインなしで遊べる：あり（アプリ版のログイン画面の「ログインせずに始める」。Supabase の匿名アカウント。課金もゲストのままできる）（5.1.1(v)）
 - 期間で切れる商品は非更新サブスクリプション：館長パスは `aquastu.pass.30days`（非更新サブスクリプション）。ショップに「自動更新はありません」と期限を出す
 
+## 6. アップデートを出す（2回目以降）
+1. `ios/App/App.xcodeproj/project.pbxproj` の `MARKETING_VERSION`（2か所）を上げて main に入れる。公開済みの版と同じだと送信で失敗する
+2. App Store Connect に同じ番号の版を作る（ユーザーの作業）
+3. Codemagic で main をビルド（`codemagic` スキル）→ TestFlight で確かめる
+4. `asc` で、版にビルドを付ける → 「このバージョンの新機能」を入れる（「★」など使えない文字がある）→ `asc validate` → `asc review submit`。デモアカウントと審査メモは前の版から引き継がれる。新しい App内課金があれば提出に足す
+5. 公開は手動（releaseType MANUAL）。審査に通ったら `asc versions release --version-id … --confirm`
+
 ## まだのこと
 - プライバシーの申告（App Store Connect の「Appのプライバシー」）。`ios/App/App/PrivacyInfo.xcprivacy` と同じ内容にする
   - 追跡：しない
