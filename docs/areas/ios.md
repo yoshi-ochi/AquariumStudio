@@ -1,6 +1,6 @@
 # アプリ化（iOS）
 
-最終更新：2026-12-11
+最終更新：2026-12-13
 
 ## いまの状態
 - コード側は入っている：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）、RevenueCat の購入（`src/online/purchases.js`）、付与のサーバー処理（`supabase/iap.sql`、`supabase/functions/revenuecat`）。
@@ -9,7 +9,7 @@
 - プライバシーマニフェスト（`ios/App/App/PrivacyInfo.xcprivacy`）がある。申告は、追跡なし／集めるデータ＝メールアドレス・ユーザーID（表示名・フレンドコード）・ゲームの進行・購入履歴・正確な位置／おおよその位置（水族館スタンプ）（どれも本人にひも付く・用途はアプリの機能）・製品の操作（ログインの記録。本人にひも付く・用途は分析。管理者ツールの「ログイン」で集計）／UserDefaults（CA92.1）。Codemagic のビルドではまだ確かめていない。
 - 描画（WebGL）が切られたときは読み込み直して復帰する（`src/core/contextGuard.js`）。読み込み直してすぐまた切られたら、2回目で画質を「省エネ」に下げ、3回目は知らせを出して止まる。画質は メニュー → 画質 で 標準／省エネ を選べる（`src/core/quality.js`。省エネ＝ピクセル比 1・影 1.5 秒ごと・30 コマ/秒）。ブラウザでは確かめた。実機は未確認。
 - 外部サービス（2026-12-02 時点）：Apple Developer Program・有料アプリ契約は有効。App Store Connect のアプリ登録・RevenueCat・Codemagic の連携は済みで、TestFlight へのビルドは通っている。
-- App Store：1.0 は審査を通った（READY_FOR_DISTRIBUTION）。次の版 1.1.0 を App Store Connect で準備中（PREPARE_FOR_SUBMISSION）。ビルドの版は `project.pbxproj` の `MARKETING_VERSION`（いまは 1.1.0）。2026-12-10 の Codemagic #17 は版が 1.0 のままだったので、App Store Connect への送信で失敗した。
+- App Store：1.1.0（ビルド 12、main の 9f06ada＝#268 まで）を 2026-12-12 に審査に出し、通ったので 12-13 に公開した（READY_FOR_DISTRIBUTION）。出し方は `docs/iphone-release.md` の手順6。ビルドの版は `project.pbxproj` の `MARKETING_VERSION`（いまは 1.1.0）。
 - 課金：TestFlight（Sandbox）で、ダイヤの購入・調査隊の解放・「購入を復元」が通ることを実機で確かめた（2026-12-02）。以前「RevenueCat を準備しています…」で止まっていた原因は、Capacitor のプラグインを async 関数の戻り値にしていたこと（下の決まりごと）。
 - 購入・復元の間は、画面全体を待ち画面に切り替える（`src/ui/purchaseWait.js`・`purchaseWait.css`。起動画面と同じ紺に泡とダイヤ、段階の点「準備→商品→支払い→反映」）。できなかったときは見出し・原因・「閉じる」を出したまま待つ。買えたら閉じて獲得アイテム一覧を出す。ブラウザで確かめた。実機は次のビルドで確かめる。
 - Web版でショップの購入ボタンを押すと、同じ海の画面で「Web版では購入できません」と出し、App Store のアプリ版へ案内する（`showAppOnly`）。App Store のリンクは `src/online/appLinks.js` の `APP_STORE_URL`（`appStoreUrl(source)` で `utm_source` を付ける）。
@@ -27,7 +27,7 @@
 - 次の Codemagic のビルドの前に、App ID の Sign In with Apple を ON にする（`docs/social-login.md`）。署名のエラーが出たら古いプロファイルを消してビルドし直す。
 - 次の Codemagic のビルドで確かめる：Apple のシートでのログイン・Google の Safari からアプリへ戻ること・連携・アカウント削除（Apple の取り消し）／購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか／水族館スタンプで位置の許可の確認が出て現在地が取れるか／ログイン画面とユーザー設定の「プライバシーポリシー」が Safari で開くか（以前は `capacitor://` の相対リンクで開けなかった、#198）（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）
 - プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする。位置情報＝正確・おおよその両方、製品の操作＝アナリティクス、追跡なし。項目は `docs/iphone-release.md` の「まだのこと」）。ポリシーの URL は `https://yoshi-ochi.github.io/AquariumStudio/privacy.html`（main へのマージ後に入れる）
-- 1.1.0 を審査に出す（ユーザーの作業。`docs/iphone-release.md` の手順5）：1.1.0 のビルドが TestFlight に届いたら、版 1.1.0 にそのビルドを付け、「このバージョンの新機能」を書いて提出する。デモアカウント・審査メモは1.0と同じ。新しく付ける App内課金があれば版に付ける。貼る文と画像は `docs/appstore-listing.md` と `store/appstore/`（撮り直しは `node tools/appstore/shots.mjs`）
+- 次の版を出すとき：先に `MARKETING_VERSION` を上げる（公開済みの 1.1.0 のままだと Codemagic の送信で失敗する）。2027年4月から、送るビルドは iOS 27 SDK 以降が必要（`codemagic.yaml` は `xcode: latest`）。
 - 審査の前にユーザーがやること（この PR のマージの前後）：本番の SQL Editor で `supabase/iap.sql` を実行し直す（マージの前）／Supabase の **Allow anonymous sign-ins** をオン／App Store Connect に非更新サブスクリプション `aquastu.pass.30days`（¥720、表示名・説明・審査用画像は `docs/appstore-listing.md`）を作り、RevenueCat の Products にも足す。旧 `aquastu.pass30` は版に付けない
 - 次のビルドで確かめる：ログインせずに始める → 遊ぶ → ダイヤを買う → ユーザー設定で Apple を登録 → ログアウトして Apple でログインし直して同じ水族館に入れるか／館長パス（新しい ID）の購入と期限の表示
 
