@@ -34,7 +34,7 @@
 - 表示名・アイコン・自己紹介：Instagram と同じ。
 - リンク（プロフィール）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=tiktok&utm_medium=social&utm_campaign=profile`
 - App Store：`https://apps.apple.com/jp/app/id6840069551?utm_source=tiktok&utm_medium=social&utm_campaign=profile`
-- プロフィールのリンクは、一般アカウントだとフォロワー 1,000人から。投稿文の URL は押せないので書かない（`docs/sns/short-video.md`）。
+- 一般アカウントで始める（2026-12-14 ユーザーの決定）。プロフィールのリンクはフォロワー 1,000人から置ける。それまでは自己紹介に「アクスタで検索」など、押せなくても伝わる書き方にする。投稿文の URL は押せないので書かない（`docs/sns/short-video.md`）。
 
 ## YouTube（チャンネルはまだない。作成と設定はユーザー）
 - チャンネル名・アイコン・説明：Instagram と同じ。
