@@ -1,4 +1,5 @@
 import { behaviorOf } from './behaviorData.js';
+import { inPolyMargin, clampPoly } from '../tanks/polyInside.js';
 
 /**
  * 泳げる範囲の区画（水槽ローカル）。ふつうの水槽は1つ（tankLife.js の swimBox そのまま）。
@@ -16,10 +17,11 @@ import { behaviorOf } from './behaviorData.js';
  *   ・ほかの泳ぐ生き物は top か side。横の通路は狭いので、向きを変えられる体長の種だけ（SIDE_FIT）。大きな種はアーチの上
  *   ・横の通路にしか入れられない大きな種（底で暮らす種・水位が低くアーチの上が無いとき）は、通路に収まる大きさに小さく見せる
  *   ・つがい・小さな群れは1つの区画にまとめ、大きな群れは2つに分ける。ほかは水量の比で1匹ずつ振り分ける
- * 体の収め方（zoneFit → m.fit、毎フレーム zoneKeep）
- *   ・泳ぐあいだは背を水面から出さない（跳躍・滑空・呼吸などの特別な行動のあいだは除く）
- *   ・アーチの上では腹をアーチに付けない。around では頭と尾をガラスから出さない（通路では体をガラスと平行に近づけられるよう、
- *     ガラスから離す幅 margin を体長の半分より小さくしているため）
+ * 体の収め方（zoneFit → m.fit、毎フレーム zoneKeep）。どの水槽にも掛ける
+ *   ・泳ぐあいだは背を水面から出さない（跳躍・滑空・呼吸などの特別な行動のあいだと、水面に浮かぶ種 AFLOAT・底にいる種 GROUNDED は除く）
+ *   ・体（向きに合わせた長方形）をガラスから出さない。around では、通路で体をガラスと平行に近づけられるよう、
+ *     ガラスから離す幅 margin を体長の半分より小さくする
+ *   ・アーチの上では腹をアーチに付けない
  */
 const SIDE_FIT = 0.75; // 横の通路に入れる体長（通路の内幅に対する倍率）
 const FILL = 0.85; // 体の高さが区画の水深のこの割合を超える種は、収まる大きさまで小さく見せる
@@ -27,7 +29,10 @@ const SPLIT = 16; // これ以上の群れは2つの区画に分ける
 const SLOPE = 1.4; // 丘（アーチ）の斜面の急さの上限（高さ/水平）。通路の壁の真横は、この斜面より下へは降りない
 const BLEND = 0.16; // 道を丘へ持ち上げるときの角の丸め（m）
 const TURN_R = 1.2; // around の輪の曲がりの半径の目安（m）。まっすぐな体の頭と尾が輪の外へはみ出す量の見積もりに使う
-const GLASS = 0.04; // 頭と尾をガラスの内面から離す幅（m）
+const GLASS = 0.04; // 体をガラスの内面から離す幅の上限（m。小さな水槽は内寸の5%）
+const SURF = 0.005; // 泳ぐあいだ、背と水面のあいだに空ける幅（m）
+const AFLOAT = 0.85; // 泳ぐ層の下端（behaviorData.js の layer）がこれ以上の種は、水面に浮かぶ生き物（ラッコ・カツオノエボシなど）：背を水面から出してよい
+const GROUNDED = new Set(['walk', 'burrow', 'crevice']); // 底にいる生き物（水が浅ければ体が水面から出る。水鳥・ペンギンなど）：水面の決まりを掛けない
 const BOTTOM = new Set(['rest', 'crevice', 'burrow', 'cling', 'walk', 'host', 'station']);
 
 /** 区画の一覧（それぞれ swimBox と同じ形。kind と、通路の内幅 width を足す） */
@@ -40,7 +45,7 @@ export function swimZones(I, box) {
   const depth = Math.max(0, box.surf - I.floorY);
   const y0 = Math.min(I.floorY + 0.03, Math.max(I.floorY + Math.min(0.03, depth * 0.25), box.surf - 0.06));
   if (box.y1 - yTop > 0.08) {
-    zones.push({ ...box, y0, kind: 'around', room: box.y1 - yTop, hill: T, gx: I.halfW - GLASS, gz: I.halfD - GLASS });
+    zones.push({ ...box, y0, kind: 'around', room: box.y1 - yTop, hill: T });
     zones.push({ ...box, y0: yTop, kind: 'top' });
   }
   const half = (I.halfW - T.r) / 2;
@@ -97,38 +102,108 @@ export function hillLift(h, x, y) {
   return 0.5 * (y + b + Math.sqrt((y - b) ** 2 + BLEND * BLEND));
 }
 
-/** 体（外接箱 bb、水槽での体長 L）の区画への収め方。同じ種・同じ区画で共有する（tankLife.js → m.fit） */
-export function zoneFit(zone, bb, L) {
-  const keel = -bb.min.y * L * 0.9;
-  const F = { roof: bb.max.y * L * 0.9 };
+/**
+ * 体（外接箱 bb：全長1にそろえた寸法、水槽での体長 L）の水槽への収め方。同じ種・同じ区画で共有する（tankLife.js → m.fit）。
+ * どの水槽でも作る。I は水槽の内寸（tankBuilder.js の interior）
+ */
+export function zoneFit(zone, bb, L, I, c) {
+  const k = L * 0.9; // ひれの先はやわらかいので、外接箱の9割を体とみなす
+  const keel = -bb.min.y * k;
+  const F = { fore: bb.max.x * k, aft: -bb.min.x * k, wide: ((bb.max.z - bb.min.z) / 2) * L * 0.8 };
+  const beh = behaviorOf(c);
+  if (!(beh.layer?.[0] >= AFLOAT) && !GROUNDED.has(beh.mode)) F.roof = bb.max.y * k;
+  const g = Math.min(GLASS, Math.min(I.halfW, I.halfD) * 0.05);
+  if (zone.poly) (F.poly = zone.poly), (F.g = g);
+  else {
+    if (zone.round) F.gr = (I.radius ?? I.halfW) - g;
+    else (F.cx = I.swim?.cx ?? 0), (F.gx = (I.swim?.halfW ?? I.halfW) - g), (F.gz = I.halfD - g);
+  }
   if (zone.kind === 'top') F.keel = keel;
   if (zone.kind !== 'around') return F;
-  const half = ((bb.max.z - bb.min.z) / 2) * L * 0.8;
-  const A = zone.hill.r + half + 0.04;
+  const A = zone.hill.r + F.wide + 0.04;
   const B = zone.hill.r + keel + 0.04;
   const q = (SLOPE * A) / B;
   const u = q / Math.sqrt(1 + q * q);
   F.hill = { A, B, y: zone.hill.straightH, xt: A * u, yt: zone.hill.straightH + B * Math.sqrt(1 - u * u) };
-  F.gx = zone.gx;
-  F.gz = zone.gz;
   // 道の上では体はガラスとほぼ平行：体の幅と、曲がりで頭と尾が外へ出るぶんだけ離せばよい（範囲はもともとガラスの内側にある）
-  F.margin = Math.min(L / 2, Math.max(0.06, half + (L * L) / (8 * TURN_R) + 0.05 - (zone.gx - zone.hx)));
+  F.margin = Math.min(L / 2, Math.max(0.06, F.wide + (L * L) / (8 * TURN_R) + 0.05 - (F.gx - zone.hx)));
   return F;
 }
 
-/** 描く位置（m.rx, m.ry, m.rz）を、水面の下・アーチの外・ガラスの内に収める（lifeMotion.js の stepMotion が毎フレーム呼ぶ） */
+/** 軸に沿った位置 p（水槽の中心から）を、体の端（lo〜hi：中心からのずれ）がガラス ±g の内に入るよう動かす。体のほうが長ければ中央へ */
+const inGlass = (p, lo, hi, g) => (hi - lo >= 2 * g ? -(lo + hi) / 2 : Math.min(Math.max(p, -g - lo), g - hi));
+
+/** 円形水槽：体の角（中心からのずれ ox, oz）が半径 gr の内に入るよう、中心を水槽の中心へ寄せる割合（今の s 以下） */
+function inRound(m, gr, ox, oz, s) {
+  const pp = m.rx * m.rx + m.rz * m.rz;
+  const po = m.rx * ox + m.rz * oz;
+  const oo = ox * ox + oz * oz - gr * gr;
+  if (pp * s * s + 2 * po * s + oo <= 0) return s;
+  const disc = po * po - pp * oo;
+  return disc > 0 ? Math.max(0, Math.min(s, (-po + Math.sqrt(disc)) / pp)) : 0;
+}
+
+const Q = { x: 0, z: 0 };
+/** 自由形の水槽：体の角（中心からのずれ ox, oz）が輪郭の外なら、内へ戻るぶんだけ中心を動かす（動かしたら 1） */
+function inPolyGlass(m, F, ox, oz) {
+  const x = m.rx + ox;
+  const z = m.rz + oz;
+  if (inPolyMargin(F.poly, x, z, F.g)) return 0;
+  Q.x = x;
+  Q.z = z;
+  clampPoly(F.poly, Q, F.g);
+  m.rx += Q.x - x;
+  m.rz += Q.z - z;
+  return 1;
+}
+
+/**
+ * 描く位置（m.rx, m.ry, m.rz）を、ガラスの内・水面の下・アーチの外に収める（lifeMotion.js の stepMotion が毎フレーム呼ぶ）。
+ * 体は、向き（m.ryaw・m.rpitch）に合わせた長方形（頭 fore・尾 aft・幅 wide）として扱う
+ */
 export function zoneKeep(m, box) {
   const F = m.fit;
-  if (F.gx) {
-    const c = Math.cos(m.rpitch) * m.L * 0.45;
-    const dx = Math.min(F.gx, Math.abs(Math.cos(m.ryaw)) * c);
-    const dz = Math.min(F.gz, Math.abs(Math.sin(m.ryaw)) * c);
-    m.rx = Math.min(Math.max(m.rx, dx - F.gx), F.gx - dx);
-    m.rz = Math.min(Math.max(m.rz, dz - F.gz), F.gz - dz);
+  const cp = Math.abs(Math.cos(m.rpitch));
+  const ux = Math.cos(m.ryaw);
+  const uz = -Math.sin(m.ryaw);
+  const a1 = F.fore * cp;
+  const a0 = -F.aft * cp;
+  if (F.gx !== undefined) {
+    const wx = F.wide * Math.abs(uz);
+    const wz = F.wide * Math.abs(ux);
+    m.rx = F.cx + inGlass(m.rx - F.cx, Math.min(a0 * ux, a1 * ux) - wx, Math.max(a0 * ux, a1 * ux) + wx, F.gx);
+    m.rz = inGlass(m.rz, Math.min(a0 * uz, a1 * uz) - wz, Math.max(a0 * uz, a1 * uz) + wz, F.gz);
+  } else if (F.gr !== undefined && m.rx * m.rx + m.rz * m.rz > 1e-8) {
+    const vx = -uz * F.wide;
+    const vz = ux * F.wide;
+    let t = inRound(m, F.gr, a1 * ux + vx, a1 * uz + vz, 1);
+    t = inRound(m, F.gr, a1 * ux - vx, a1 * uz - vz, t);
+    t = inRound(m, F.gr, a0 * ux + vx, a0 * uz + vz, t);
+    t = inRound(m, F.gr, a0 * ux - vx, a0 * uz - vz, t);
+    if (t < 1) (m.rx *= t), (m.rz *= t);
+  } else if (F.poly) {
+    const vx = -uz * F.wide;
+    const vz = ux * F.wide;
+    // 動かしたときだけ、もう1度確かめる（1つの角を戻すと、ほかの角が出ることがある）
+    for (let k = 0; k < 2; k++) {
+      const moved = inPolyGlass(m, F, a1 * ux + vx, a1 * uz + vz) | inPolyGlass(m, F, a1 * ux - vx, a1 * uz - vz) | inPolyGlass(m, F, a0 * ux + vx, a0 * uz + vz) | inPolyGlass(m, F, a0 * ux - vx, a0 * uz - vz);
+      if (!moved) break;
+    }
   }
-  const swim = !m.air && !m.ev; // 跳躍・滑空・呼吸などのあいだは水面から出てよい
-  const top = box.y1 - F.roof;
+  // 跳躍・滑空・呼吸などのあいだは水面から出てよい（つがいの後ろの個体は、前の個体に合わせる）
+  const lead = m.partner ?? m;
+  const swim = !m.air && !lead.air && !lead.ev;
   const low = F.hill ? hillY(F.hill, m.rx) : F.keel !== undefined ? box.y0 + F.keel : -Infinity;
+  let sp = Math.abs(Math.sin(m.rpitch));
+  let up = F.roof === undefined ? -Infinity : F.roof * cp + (m.rpitch > 0 ? F.fore : F.aft) * sp;
+  if (swim && low > -Infinity && low + up > box.surf - SURF) {
+    // アーチと水面のあいだが体の傾きに足りない：収まる角度まで体を水平に戻す（長い魚がアーチを越えるとき）
+    const ext = m.rpitch > 0 ? F.fore : F.aft;
+    sp = Math.min(sp, Math.max(0, (box.surf - SURF - low - F.roof) / ext));
+    m.rpitch = Math.sign(m.rpitch) * Math.asin(sp);
+    up = F.roof * Math.cos(m.rpitch) + ext * sp;
+  }
+  const top = box.surf - SURF - up;
   if (m.ry < low) {
     // 丘に押し上げられているあいだは、体を斜面に沿わせる（狩り・逃避で道を外れて丘を越えるとき）
     if (F.hill) {
@@ -136,7 +211,7 @@ export function zoneKeep(m, box) {
       m.rpitch += (Math.atan(along) * 0.8 - m.rpitch) * Math.min(1, (low - m.ry) / 0.12);
     }
     m.ry = swim ? Math.min(low, Math.max(top, m.ry)) : low;
-  } else if (swim && m.ry > top) m.ry = top;
+  } else if (swim && m.ry > top) m.ry = Math.max(top, Math.min(m.ry, low > -Infinity ? low : box.y0 + m.ground)); // 水が浅くて収まらないときは底まで
 }
 
 /** 区画にかかる置き物だけ（当たり判定の solids はそのまま全部） */

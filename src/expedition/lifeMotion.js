@@ -82,7 +82,7 @@ export function stepMotion(fish, m, ctx, dt, time) {
   if (m.partner) followPartner(m, ctx, time);
   else MODES[m.mode][1](m, ctx, dt, time);
   social(m, ctx, dt, time);
-  if (m.fit) zoneKeep(m, ctx.box); // 区画に分けた水槽：体を水面の下・アーチの外・ガラスの内に収める
+  if (m.fit) zoneKeep(m, ctx.box); // 体をガラスの内・水面の下・（トンネル水槽では）アーチの外に収める
   fish.position.set(m.rx, m.ry, m.rz);
   fish.rotation.set(m.roll, m.ryaw, m.rpitch, 'YZX');
   fish.visible = m.visible;

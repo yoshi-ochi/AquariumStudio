@@ -124,10 +124,10 @@ export function syncLife(tank) {
 
 /** 同じ種の count 匹を、区画 zone に入れる（sub は区画に分けた水槽：体を区画に収まる大きさにする） */
 function addGroup(tank, group, c, count, zone, ctx, sub, base, nextLook, nextIndex) {
-  const bb = sub || FORMS[c.form] ? bodyBox(c) : null;
+  const bb = bodyBox(c);
   const scale = sub ? zoneScale(zone, bb, c.len, base) : base;
-  // 同じ種の群れ・コロニーで共有する状態。fit は区画に分けた水槽での体の収め方（水面・アーチ・ガラス。swimZones.js）
-  const shared = { n: count, fit: sub ? zoneFit(zone, bb, c.len * scale) : undefined };
+  // 同じ種の群れ・コロニーで共有する状態。fit は体の収め方（水面・ガラス・アーチ。swimZones.js）
+  const shared = { n: count, fit: zoneFit(zone, bb, c.len * scale, tank.userData.interior, c) };
   for (let i = 0; i < count; i++) {
     const fish = buildCreature(c, nextLook());
     // 水槽の水紋（ON/OFF と、この水槽の真上をくり抜いた模様）を使う
