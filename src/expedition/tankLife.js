@@ -2,14 +2,16 @@ import * as THREE from 'three';
 import { disposeObject } from '../tanks/tankBuilder.js';
 import { mulberry32 } from '../tanks/random.js';
 import { getCreature } from './creatureData.js';
-import { buildCreature } from './creatureBuilder.js';
+import { buildCreature, bodyBox } from './creatureBuilder.js';
+import { fishBody } from './lifeAvoid.js';
 import { createMotion, stepMotion, reanchor } from './lifeMotion.js';
 import { lifeAnchors, anchorSig } from './lifeAnchors.js';
 import { speciesPieces, sizeOf, appealOf } from './growth.js';
 import { LeapFx } from './leapFx.js';
 import { FORMS } from './creatureForms.js';
 import { variantList } from '../breeding/variants.js';
-import { promoVariant } from '../promo/promoColors.js';
+import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
+import { touchAppeal } from '../tanks/appealVersion.js';
 
 /** 水槽内の展示生物：収容枠の計算、モデルの同期、遊泳アニメーション */
 const LIFE = 'life';
@@ -49,7 +51,10 @@ function swimBox(I) {
   const base = I.tunnel ? I.tunnel.straightH + I.tunnel.r + 0.08 : I.floorY + 0.03;
   const y0 = Math.min(base, Math.max(I.floorY + Math.min(0.03, depth * 0.25), top - 0.06));
   const y1 = Math.max(y0 + 0.002, top - Math.min(0.03, depth * 0.25));
-  return { cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, round: I.shape === 'cylinder', shallow: depth < SHALLOW };
+  // 自由形（L字など）は輪郭の内側だけを泳ぐ。pad はガラスから離す幅（箱の水槽の 0.86 倍に相当）
+  const poly = Array.isArray(I.poly) ? I.poly : null;
+  const pad = poly ? Math.min(0.12, Math.min(I.halfW, I.halfD) * 0.1) : 0;
+  return { cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, round: I.shape === 'cylinder', shallow: depth < SHALLOW, poly, pad };
 }
 /** これより浅い水（m）では跳躍しない */
 const SHALLOW = 0.12;
@@ -81,6 +86,7 @@ export function shallowSpecies(tank) {
 
 /** tank.userData.creatures に合わせてモデルを作り直す。動きは種ごとの行動（lifeMotion.js）で決める */
 export function syncLife(tank) {
+  touchAppeal(); // 生き物の出し入れ・成長で集客力が変わる
   for (const name of [LIFE, FX]) {
     const old = tank.getObjectByName(name);
     if (old) {
@@ -103,8 +109,6 @@ export function syncLife(tank) {
     const shown = total <= MAX_MODELS ? n : Math.max(1, Math.round((n / total) * MAX_MODELS));
     const shared = { n: shown }; // 同じ種の群れ・コロニーで共有する状態
     const looks = variantList(tank, id); // アルビノ・変色個体は先頭から（数を絞っても見えるように）
-    const promo = promoVariant(id); // 配布コードの色違い（在庫の内数ではなく、1匹目の見た目だけ変える）
-    if (promo) looks.unshift(promo);
     for (let i = 0; i < shown; i++) {
       const fish = buildCreature(c, looks[i] ?? null);
       // 水槽の水紋（ON/OFF と、この水槽の真上をくり抜いた模様）を使う
@@ -112,16 +116,23 @@ export function syncLife(tank) {
       const rand = mulberry32(tank.userData.uid * 131 + index++ * 977);
       const scale = lifeScale(box, c, id);
       fish.scale.setScalar(scale);
-      fish.userData.motion = createMotion(c, c.len * scale, ctx, rand, shared, i);
+      const m = (fish.userData.motion = createMotion(c, c.len * scale, ctx, rand, shared, i));
+      // 魚は体の長さと太さを覆う当たり判定（縦の姿勢で静止する魚は除く）。大きさはモデルの外接箱から
+      if (FORMS[c.form] && m.mode !== 'vertical') m.body = fishBody(bodyBox(c), c.len * scale);
       group.add(fish);
     }
   }
 }
 
 export function updateLife(tank, time) {
-  const group = tank.getObjectByName(LIFE);
+  const group = lifeOf(tank);
   if (!group) return;
   const ctx = group.userData.ctx;
+  // 遠くて画面で数ピクセルにしかならない個体は、泳ぎを計算せず描かない（tanks/tankLod.js）。全部がそうなら水槽ごと飛ばす
+  const minL = lodMinSize(tank);
+  ctx.maxL ??= group.children.reduce((a, f) => Math.max(a, f.userData.motion.L), 0);
+  group.visible = ctx.maxL >= minL;
+  if (!group.visible) return;
   const dt = ctx.last === null ? 0 : Math.min(0.1, Math.max(0, time - ctx.last));
   ctx.last = time;
   // 岩・海藻の配置が変わったら、巣や掴まる場所を選び直す（1秒ごとに確認）
@@ -135,6 +146,10 @@ export function updateLife(tank, time) {
     }
   }
   for (const fish of group.children) {
+    if (fish.userData.motion.L < minL) {
+      fish.visible = false;
+      continue;
+    }
     stepMotion(fish, fish.userData.motion, ctx, dt, time);
     surfaceSplash(tank, ctx, fish.userData.motion, dt);
   }

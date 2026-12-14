@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Unit, V, at, rgb, mix, stick, tube, blade, disc, blob, bead, swayBy } from './floraKit.js';
+import { Unit, V, at, rgb, mix, stick, tube, blade, disc, blob, bead, swayBy as baseSway } from './floraKit.js';
 
 /**
  * 海藻・海草・水草の1株の形（S は高さ m）。高さを上げると、葉を引き伸ばすのではなく節・葉の枚数が増える。
@@ -14,6 +14,9 @@ import { Unit, V, at, rgb, mix, stick, tube, blade, disc, blob, bead, swayBy } f
  */
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const TAU = Math.PI * 2;
+/** 海藻・水草の揺れの大きさ（各種の値に掛ける）。大きく揺れると落ち着かないので控えめにする */
+const WEED_SWAY = 0.5;
+const swayBy = (H, amp, pow) => baseSway(H, amp * WEED_SWAY, pow);
 /** 葉の向き：tilt だけ倒し、yaw だけ回す */
 const lean = (tilt, yaw) => [tilt, yaw, 0, 'YXZ'];
 
@@ -65,7 +68,7 @@ export function kelp(S, lv, r) {
     const out = V(Math.cos(yaw), 0.4, -Math.sin(yaw)).normalize();
     u.add(float, rgb(0xa88a38), at(p.clone().addScaledVector(out, bl * 0.07), out, [bl * 0.05, bl * 0.09, bl * 0.05]), sw);
     const g = blade(bl * (0.8 + r() * 0.4), bl * 0.26, { bend: 0.3 + r() * 0.3, taper: 'oval', segs: 3, ruffle: bl * 0.02 });
-    u.add(g, rgb(0x8a6a28, 0.9 + r() * 0.25), at(p.clone().addScaledVector(out, bl * 0.12), lean(0.9 + r() * 0.5, yaw + Math.PI / 2)), (v) => sw(v) + bl * 0.05);
+    u.add(g, rgb(0x8a6a28, 0.9 + r() * 0.25), at(p.clone().addScaledVector(out, bl * 0.12), lean(0.9 + r() * 0.5, yaw + Math.PI / 2)), (v) => sw(v) + bl * 0.05 * WEED_SWAY);
     g.dispose();
   }
   return u;

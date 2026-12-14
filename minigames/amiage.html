@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>網あげ拍子</title>
+<style>
+/* VOICE: 威勢のいい漁港の遊び。明るく、塩気があって、手触りのあるおもちゃ
+   IDEA: 小型船の網あげ。船首のローラーで刺し網をたぐり、結果は水揚げ伝票
+   PICTURE: ローポリの漁船が青緑の海を右上へ。網と浮きと獲物が右上から船首へ流れてくる
+   COLOUR and TYPE: 深い海の青緑・白い伝票・浮きの橙。カニ=青、エビ=赤、レア=金。Dela Gothic One + Zen Kaku Gothic New
+   LAYOUT: 全面に3D海面、左上に水揚げ額、右上に網の残り、下に3つの網あげパッド */
+:root{color-scheme:dark;--sea:#0b3f52;--ink:#0b2230;--paper:#fff;--buoy:#ff6a1f;--crab:#2f8cff;--ise:#ff4b2b;--rare:#ffc21a;--star:#b9b3c7;--mut:#566a75}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--sea);color:#fff;font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.D{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400}
+.hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.plate{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:6px 14px 8px}
+.plate small{display:block;font-size:13px;font-weight:700;color:var(--mut)}
+#yen{font-size:clamp(24px,4vw,34px);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#combo{font-weight:900;font-size:15px;white-space:nowrap}
+#combo b{font:400 22px "Dela Gothic One",sans-serif;color:var(--buoy);margin-right:4px}
+.rt{display:flex;gap:8px;align-items:flex-start}
+.gauge{width:clamp(120px,22vw,210px)}
+.bar{height:12px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#dfe9ec;margin-top:2px}
+.bar i{display:block;height:100%;width:0;background:var(--buoy)}
+.lamp{display:flex;gap:6px;margin-top:7px}
+.lamp b{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.lamp b.on{background:var(--buoy)}
+.ib{pointer-events:auto;width:44px;height:44px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);font:400 18px "Dela Gothic One",sans-serif;cursor:pointer}
+.pads{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pad{height:78px;border:3px solid var(--ink);border-radius:14px;color:var(--ink);font:900 16px/1.2 "Zen Kaku Gothic New",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:transform .06s,filter .06s;touch-action:none}
+.pad kbd{font:400 13px "Dela Gothic One",sans-serif;background:var(--ink);color:#fff;border-radius:6px;padding:1px 9px}
+.pad.on{transform:translateY(4px);filter:brightness(1.2)}
+.p0{background:var(--crab)}.p1{background:var(--ise)}.p2{background:var(--rare)}
+button:focus-visible{outline:3px solid var(--rare);outline-offset:2px}
+#pops{position:absolute;left:0;top:0;pointer-events:none}
+.pop{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:3px 14px;white-space:nowrap;font-weight:900;font-size:14px;display:flex;gap:8px;align-items:baseline;animation:up .8s ease-out forwards}
+.pop b{font:400 20px "Dela Gothic One",sans-serif}
+.pop.j0 b{color:#e85d00}.pop.j1 b{color:#1f6fd1}.pop.j2 b{color:#566a75}.pop.x{background:#2b3940;color:#fff}.pop.x b{color:#ff8a70}.pop.rare{background:var(--rare)}
+@keyframes up{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}15%{opacity:1;transform:translate(-50%,-100%) scale(1.06)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-230%)}}
+.ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(6,28,38,.5);overflow:auto}
+.ov[hidden],.hud[hidden],.pads[hidden],#err[hidden]{display:none}
+.card{width:min(560px,100%);background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:clamp(18px,4vw,30px)}
+h1{font-size:clamp(38px,8vw,54px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:30px;line-height:1.1;margin:0}
+.lead{margin:0 0 16px;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.seg button{min-height:56px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:900 16px/1.15 "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.seg button small{display:block;font-weight:700;font-size:13px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}.seg button[aria-pressed=true] small{color:#bcd}
+.leg{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.leg li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:700}
+.leg li span:last-child{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap;text-align:right}
+.key{font:400 13px "Dela Gothic One",sans-serif;border:3px solid var(--ink);border-radius:8px;text-align:center;padding:3px 0;color:var(--ink)}
+.go{width:100%;min-height:58px;border:3px solid var(--ink);border-radius:14px;background:var(--buoy);color:var(--ink);font:400 22px "Dela Gothic One",sans-serif;cursor:pointer}
+.go.alt{background:#fff;font-size:17px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;font-size:14px;font-weight:700;color:var(--mut)}
+.off{display:flex;align-items:center;gap:6px}
+.off button{width:44px;height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font-weight:900;font-size:18px;cursor:pointer}
+.off output{min-width:64px;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.slip-h{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:10px;margin-bottom:8px}
+.stamp{width:96px;height:96px;flex:none;border:4px solid var(--ise);color:var(--ise);border-radius:50%;display:grid;place-content:center;text-align:center;transform:rotate(-12deg);line-height:1}
+.stamp b{font:400 40px "Dela Gothic One",sans-serif}.stamp span{font-weight:900;font-size:13px;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:6px 4px;border-bottom:1px solid #c9d3d8;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mut)}
+tfoot td{border-bottom:0;border-top:3px solid var(--ink);font:400 20px "Dela Gothic One",sans-serif}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 14px;font-weight:700;font-size:14px}
+.stats b{color:var(--buoy)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.newb{color:var(--ise);font-weight:900}
+#err{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+@media(min-width:960px){#title{place-items:center start;padding-left:6vw}}
+@media(max-width:600px){.pad{height:66px;font-size:14px}.leg li{grid-template-columns:64px minmax(0,1fr) auto;font-size:14px}.plate{padding:4px 10px 6px}.btns{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.pop{animation:fade .8s forwards}@keyframes fade{0%,70%{opacity:1}100%{opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="c" aria-label="漁船と刺し網の3D海面"></canvas>
+<div id="pops"></div>
+<div class="hud" id="hud" hidden>
+  <div class="plate"><small>水揚げ</small><div id="yen" class="D">¥0</div><div id="combo"><b>0</b>コンボ</div></div>
+  <div class="rt">
+    <div class="plate gauge"><small>網の残り</small><div class="bar"><i id="prog"></i></div><div class="lamp" id="lamp"><b></b><b></b><b></b><b></b></div></div>
+    <button class="ib" id="pz" aria-label="一時停止">II</button>
+  </div>
+</div>
+<div class="pads" id="pads" hidden>
+  <button class="pad p0" data-b="0"><kbd>F</kbd>カニ</button>
+  <button class="pad p1" data-b="1"><kbd>J</kbd>エビ</button>
+  <button class="pad p2" data-b="2"><kbd>SPACE</kbd>レア</button>
+</div>
+
+<section class="ov" id="title">
+  <div class="card">
+    <h1 class="D">網あげ拍子</h1>
+    <p class="lead">刺し網にかかった獲物が、拍に合わせて船首のローラーへ上がってくる。ローラーの輪に重なった瞬間、色の合うボタンでたぐり込め。</p>
+    <div class="seg" id="dif"></div>
+    <ul class="leg">
+      <li><span class="key" style="background:var(--crab)">F / D</span><span>ワタリガニ</span><span>¥800</span></li>
+      <li><span class="key" style="background:var(--ise)">J / K</span><span>伊勢海老</span><span>¥4,500</span></li>
+      <li><span class="key" style="background:var(--rare)">SPACE</span><span>アサヒガニ・ウチワエビ・セミエビ</span><span>¥2,500〜8,000</span></li>
+      <li><span class="key" style="background:var(--star)">押さない</span><span>ヒトデ（灰色の輪）は見送る</span><span>−¥300</span></li>
+    </ul>
+    <button class="go" id="start">網あげ開始</button>
+    <div class="row"><span id="bestT">自己ベスト —</span>
+      <span class="off">判定補正<button id="om" aria-label="判定を早めに">−</button><output id="ov">0ms</output><button id="op" aria-label="判定を遅めに">＋</button></span></div>
+    <p class="note">浮きは1拍ごと、白い浮きが小節の頭。相場はゲーム用の架空値。Esc で一時停止。</p>
+  </div>
+</section>
+
+<section class="ov" id="pause" hidden>
+  <div class="card"><h2 class="D">一時停止</h2><p class="lead">船はその場で待っている。</p>
+    <div class="btns"><button class="go" id="resume">再開</button><button class="go alt" id="quit">港へ戻る</button></div></div>
+</section>
+
+<section class="ov" id="result" hidden>
+  <div class="card">
+    <div class="slip-h"><div><small style="font-weight:700;color:var(--mut)" id="rdiff"></small><h2 class="D">水揚げ伝票</h2><div id="rnew" class="newb"></div></div><div class="stamp" id="stamp"><b></b><span></span></div></div>
+    <table><thead><tr><th>種類</th><th>水揚げ</th><th>逃し</th><th>金額</th></tr></thead><tbody id="rbody"></tbody><tfoot><tr><td>合計</td><td></td><td></td><td id="rtot"></td></tr></tfoot></table>
+    <div class="stats" id="rstats"></div>
+    <div class="btns"><button class="go" id="again">もう一度</button><button class="go alt" id="back">難易度を変える</button></div>
+  </div>
+</section>
+<div id="err" hidden><p>3D描画ライブラリを読み込めなかった。通信環境を確認して再読み込みしてほしい。</p></div>
+</div>
+
+<script type="module" src="/src/minigames/amiage/main.js"></script>
+</body>
+</html>

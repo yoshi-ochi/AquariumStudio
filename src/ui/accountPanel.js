@@ -7,7 +7,6 @@ import { accountHtml, accountAction } from './accountView.js';
 import { Cancelled } from '../online/socialAuth.js';
 import { privacyUrl } from '../online/appLinks.js';
 import { Capacitor } from '@capacitor/core';
-import { ownedPromoColors } from '../promo/promoColors.js';
 
 /** どの画面からもプライバシーポリシーを開けるようにする（審査ガイドライン 5.1.1） */
 const policy = () => `<p class="fp-policy"><a href="${privacyUrl()}" target="_blank" rel="noopener">プライバシーポリシー</a></p>`;
@@ -64,14 +63,12 @@ export class AccountPanel {
       ${this._codeHtml()}${out}${policy()}`;
   }
 
-  /** 配布コード：入力は Web 版だけ（App Store ガイドライン 3.1.1）。受け取ったカラーはアプリにも同期される */
+  /** 配布コード：入力は Web 版だけ（App Store ガイドライン 3.1.1）。受け取った生き物はセーブでアプリにも同期される */
   _codeHtml() {
-    const have = ownedPromoColors().map((p) => `<li>${esc(p.name)}</li>`).join('');
-    const list = have ? `<ul class="fp-colors">${have}</ul>` : '';
-    if (Capacitor.isNativePlatform()) return have ? `<h4>受け取った色違い</h4>${list}` : '';
+    if (Capacitor.isNativePlatform()) return '';
     return `<h4>プレゼントコード</h4>
-      <p class="muted">SNS などで配ったコードで、色違いを受け取れます。同じアカウントでログインすると、アプリ版の水槽にも出ます。</p>
-      <div class="fp-row"><input id="fp-code" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="コード"><button data-act="redeem">受け取る</button></div>${list}`;
+      <p class="muted">SNS などで配ったコードで、限定の生き物（色違い）を受け取れます。同じアカウントでログインすると、アプリ版にも入っています。</p>
+      <div class="fp-row"><input id="fp-code" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="コード"><button data-act="redeem">受け取る</button></div>`;
   }
 
   _head() {
@@ -110,7 +107,7 @@ export class AccountPanel {
         const code = val('code');
         if (!code) return this.toast('コードを入力してください', { error: true });
         await this.onRedeem(code);
-        this.toast('色違いを受け取りました。展示している水槽で泳ぎます');
+        this.toast('受け取りました。生物の在庫から水槽に入れられます');
       } else if (act === 'save') return await this.onSave();
       else if (act === 'load') return await this.onLoad();
       this.render();

@@ -1,4 +1,5 @@
 import { TAU, clamp, ease, turnTo, span, clampXZ, randXZ, layerY, bottomY, keepInside, sprintFactor, kickFactor, steer, solidPush } from './lifeKit.js';
+import { pathClear } from './lifeAvoid.js';
 
 // ---- 目標へ泳いでは止まる（サンゴ礁・沿岸の魚） ---------------------------
 
@@ -20,7 +21,10 @@ export function pickWander(m, ctx) {
   if (m.peck) y = box.y0 + m.L * 0.35;
   // 目的地が岩・硬いサンゴの中なら選び直す（横へよける当たり判定と合わせ、岩を突き抜けようとしない）
   const solids = ctx.anchors?.solids;
-  for (let i = 0; i < 8 && solids?.length && solidPush(solids, p.x, y, p.z, m.L * 0.3); i++) p = randXZ(ctx, m, m.home, radius);
+  // 魚（体の当たり判定を持つ）は、体が収まって向きを変えられる余裕があり、まっすぐ泳いで行ける所を選ぶ（岩の向こうへ行こうとして詰まらない）
+  const pad = m.body ? m.body.r + m.L * 0.5 : m.L * 0.3;
+  const bad = (q) => solidPush(solids, q.x, y, q.z, pad) || (m.body && !pathClear(solids, m, q.x, y, q.z));
+  for (let i = 0; i < (m.body ? 12 : 8) && solids?.length && bad(p); i++) p = randXZ(ctx, m, m.home, radius);
   m.tx = p.x;
   m.ty = y;
   m.tz = p.z;

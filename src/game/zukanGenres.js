@@ -36,7 +36,9 @@ export function modeTabs(mode, act = 'zk-mode') {
 export function genreTabs(genres, active, previews, dots, act = 'zk-genre') {
   const tabs = genres.map((g) => {
     // 代表の生き物の絵を形だけ使い、灰色のシルエットにする（選んでいるタブは青）
-    const img = previews.get(`creature:${g.rep}`) ?? '';
+    // 変数の中の url() は CSS ファイル（assets/）基準で解決されるため、アプリ版（base './'）の相対パスは絶対 URL にする
+    const src = previews.get(`creature:${g.rep}`);
+    const img = src ? new URL(src, document.baseURI).href : '';
     const sil = img ? `<i class="zk-sil" style="--img:url('${img}')"></i>` : `<b class="zk-sil-text">${esc(g.name.slice(0, 2))}</b>`;
     return `<button data-act="${act}" data-id="${g.key}" class="zk-genre ${g.key === active ? 'active' : ''}" role="tab" aria-selected="${g.key === active}" aria-label="${esc(g.name)}" title="${esc(g.name)}">${sil}${dots.has(g.key) ? '<i class="zk-dot" aria-label="お知らせあり"></i>' : ''}</button>`;
   }).join('');

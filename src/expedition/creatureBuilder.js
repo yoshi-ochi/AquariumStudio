@@ -509,6 +509,7 @@ if (uMode < 0.5) {
 const SHAPES = new Map();
 /** 形と色（variant：アルビノ・変色個体は部品の色を変えてから陰影を焼き込む） */
 function shapeOf(c, variant = null) {
+  variant ??= c.look ?? null; // 配布コードの限定種：base の形を look の色で
   const key = variant ? `${c.id}|${variant}` : c.id;
   let s = SHAPES.get(key);
   if (s) return s;
@@ -535,12 +536,20 @@ function shapeOf(c, variant = null) {
     parts.forEach((g) => g.dispose());
     return { geo, clearGeo, clearAlpha, glowGeo, mode, opacity };
   };
-  s = make(ANATOMY[c.id]);
-  const lite = ANATOMY[`${c.id}__lite`];
+  const aid = ANATOMY[c.id] ? c.id : c.base ?? c.id;
+  s = make(ANATOMY[aid]);
+  const lite = ANATOMY[`${aid}__lite`];
   if (lite) s.lite = make(lite);
   s.wave = f?.wave ?? 1;
   SHAPES.set(key, s);
   return s;
+}
+
+/** 体（透けるひれ・発光器を除く）の外接箱。全長1にそろえた寸法で、頭が +x。水槽の当たり判定の大きさに使う（lifeAvoid.js） */
+export function bodyBox(c, variant = null) {
+  const g = shapeOf(c, variant).geo;
+  if (!g.boundingBox) g.computeBoundingBox();
+  return g.boundingBox;
 }
 
 /** 詳しい形に切り替える距離（体長の何倍まで近づいたら） */

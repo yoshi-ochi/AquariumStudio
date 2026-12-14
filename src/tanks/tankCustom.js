@@ -4,6 +4,7 @@ import { CATEGORY, CATEGORY_LABELS } from './tankData.js';
 import { EMBED_RATIO_MIN, EMBED_RATIO_MAX } from '../room/embed.js';
 import { normalizeLook, PALETTE, FRAME_COLORS } from './tankLook.js';
 import { SAND_TYPES } from './sandLook.js';
+import { LIGHT_TYPES } from './tankLightData.js';
 import { floorLabel } from '../building/blueprint.js';
 import { specOf, pointCount, LEVELS } from '../flora/floraBuilder.js';
 import { levelLabel, snapLevel } from './waterLevel.js';
@@ -174,6 +175,7 @@ export class TankCustomizer {
       ${obj.userData.interiorItem && obj.userData.locked ? '<p class="note">ロック中です。「ロック解除」で移動・回転・編集ができます（解除できるのは1つだけ。ほかの物は自動でロックされます）</p>' : `
       ${def.shape === 'liveRock' && obj.userData.interiorItem && !obj.userData.locked ? this._rockShapeSection(obj) : ''}
       ${def.flora && this.getGrowMode ? this._floraSection(obj, def) : def.growth && this.getGrowMode ? this._growthSection(obj) : ''}`}
+      ${obj.userData.interiorItem && !obj.userData.locked && !def.flora ? `<div class="section"><h4>埋め込み</h4>${slider('item-sink', '沈める', 0, 0.9, 0.05, obj.userData.sink ?? 0, '%')}<small class="note">底砂・底面・下の岩へ沈めます。壁や底から出た部分は見えなくなります</small></div>` : ''}
       ${def.bubbles ? `<div class="section"><h4>泡の量</h4>${slider('bubbles', '泡', 0, 1, 0.05, obj.userData.bubbles ?? 0.5, '%')}</div>` : ''}`;
   }
 
@@ -230,6 +232,8 @@ export class TankCustomizer {
       <div class="section"><h4>水槽ライト</h4>
       <div class="seg"><button data-action="look-light" class="${look.light.on ? 'active' : ''}">💡 ${look.light.on ? 'ON' : 'OFF'}</button></div>
       ${look.light.on ? `
+      <div class="seg wrap">${LIGHT_TYPES.map((t) => `<button data-action="look-lighttype-${t.id}" class="${look.light.type === t.id ? 'active' : ''}">${t.label}</button>`).join('')}</div>
+      <small class="note">${LIGHT_TYPES.find((t) => t.id === look.light.type).note}</small>
       <div class="look-row"><span>ライト色</span><input type="color" data-look="lightColor" value="${look.light.color}">
         <button data-action="look-lightpreset-#e8f4ff">白</button><button data-action="look-lightpreset-#7fb4ff">青</button><button data-action="look-lightpreset-#ffe2b0">暖色</button></div>
       ${slider('tanklight-intensity', '光量', 0.2, 4, 0.2, look.light.intensity, 'lv')}<small class="note">光量が強いほど水紋が深くまで届く（n段階で水深 n m までほぼ届く）</small>` : ''}</div>`;

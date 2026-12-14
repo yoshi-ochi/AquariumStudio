@@ -1,16 +1,16 @@
 import * as THREE from 'three';
 import { INTERIOR_DEFS } from '../../src/tanks/tankData.js';
-import { WOOD_SPECIES } from './gen/woodSpecies.js';
-import { woodSpeciesMesh } from './gen/woodMesh.js';
+import { WOOD_SPECIES, speciesForForm } from '../../src/decor/wood/woodSpecies.js';
+import { woodSpeciesMesh } from '../../src/decor/wood/woodMesh.js';
 import { stats } from './deform.js';
 
-/** 水槽用流木5種を並べるページ（開発用。本体には入れない）。?id=mopani で1種だけを大きく */
+/** 本体の大型流木10形（src/decor/wood/）を並べて全方向から見るページ（開発用）。?id=mopani で1種だけを大きく */
 
 const q = new URLSearchParams(location.search);
 const ONLY = q.get('id');
 const opts = { wire: false, spin: q.get('spin') !== '0', seed: Number(q.get('seed')) || 1, target: Number(q.get('target')) || 3000 };
 const IDS = Object.keys(WOOD_SPECIES).filter((id) => !ONLY || id === ONLY);
-const defOf = (id) => INTERIOR_DEFS.find((d) => d.shape === 'bigwood' && d.wood === WOOD_SPECIES[id].form);
+const defOf = (id) => INTERIOR_DEFS.find((d) => d.shape === 'bigwood' && speciesForForm(d.wood) === id);
 
 const grid = document.getElementById('dl-grid');
 grid.style.gridTemplateColumns = IDS.length === 1 ? '1fr' : 'repeat(3, 1fr)';
@@ -68,8 +68,8 @@ addEventListener('pointermove', (e) => {
 });
 
 function place(cam, def, a, aspect, { el = 0.45, dist = 1.55, zoom = 1 } = {}) {
-  const { w, h, d } = def.size, L = Math.max(w, h, d);
-  floor.scale.setScalar(L * 0.75);
+  const { w, h, d } = def.size, L = Math.max(w, h, d) * Math.max(1, (h / Math.max(w, d)) * 1.2); // 背の高い種類は離れて、上が切れないようにする
+  floor.scale.setScalar(Math.max(w, h, d) * 0.75);
   cam.fov = 32 / zoom;
   cam.aspect = aspect;
   cam.position.set(Math.sin(a) * L * dist, h * 0.5 + L * el, Math.cos(a) * L * dist);

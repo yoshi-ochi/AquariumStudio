@@ -1,3 +1,4 @@
+import { touchAppeal } from './appealVersion.js';
 /**
  * 水槽ごとの水位（tank.userData.waterLevel：0〜1、5%刻み）。
  * 未設定なら作ったときの標準の高さ（以前の固定の水位）のまま。
@@ -33,6 +34,7 @@ function topOf(tank, span, I) {
  * 作成時・底砂の厚さを変えたとき（床の高さが変わる）・水位を変えたときに呼ぶ
  */
 export function applyWater(tank) {
+  touchAppeal(); // 水深が体高より浅いと集客力が下がる
   const body = tank.getObjectByName('body');
   const span = body?.userData.waterSpan;
   const I = tank.userData.interior;

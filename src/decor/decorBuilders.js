@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { speciesForForm } from './wood/woodSpecies.js';
+import { woodSpeciesMesh } from './wood/woodMesh.js';
 
 /**
  * 内装の形：水槽台のデザイン違い・説明プレート・大型観葉植物・和風オブジェ・大型流木。
@@ -270,52 +272,11 @@ function buildToro(g, def) {
 
 // ---- 大型流木 ---------------------------------------------------------------------
 
-/** 形ごとの枝（正規化した座標 [x, y, z]・太さ）。def.size に合わせて伸ばす */
-function bigwoodParts(kind, r) {
-  const j = () => (r() - 0.5) * 0.08;
-  switch (kind) {
-    case 'root': // 根張り：中央の株から四方へ根が広がる
-      return [
-        { pts: [[0, 0.1, 0], [0.02, 0.6, 0], [0.05, 1, 0.05]], r: 0.09 },
-        ...Array.from({ length: 6 }, (_, i) => {
-          const a = (i / 6) * Math.PI * 2 + j();
-          return { pts: [[0, 0.15, 0], [Math.cos(a) * 0.25, 0.08, Math.sin(a) * 0.4], [Math.cos(a) * 0.5, 0.02, Math.sin(a) * 0.5]], r: 0.04 };
-        }),
-      ];
-    case 'arch': // アーチ：両端を床に付けて弧を描く
-      return [
-        { pts: [[-0.5, 0, 0], [-0.4, 0.6, j()], [-0.1, 0.95, 0], [0.2, 0.9, j()], [0.45, 0.4, 0], [0.5, 0, 0]], r: 0.06 },
-        { pts: [[-0.1, 0.95, 0], [0.0, 1.0, 0.3], [0.1, 0.8, 0.45]], r: 0.025 },
-      ];
-    case 'log': // 倒木：太い幹が横たわり、折れた枝が少し立つ
-      return [
-        { pts: [[-0.5, 0.35, 0], [-0.1, 0.4, j()], [0.3, 0.35, 0], [0.5, 0.3, j()]], r: 0.14 },
-        { pts: [[-0.15, 0.45, 0], [-0.1, 0.8, 0.1], [-0.05, 1, 0.05]], r: 0.04 },
-        { pts: [[0.25, 0.4, 0], [0.3, 0.7, -0.2]], r: 0.035 },
-      ];
-    case 'twist': // ねじれ：らせん状に立ち上がる
-      return [{ pts: Array.from({ length: 8 }, (_, i) => [Math.sin(i * 0.9) * 0.3, i / 7, Math.cos(i * 0.9) * 0.3]), r: 0.06 }, { pts: [[0.2, 0.7, 0.1], [0.45, 0.85, 0.2]], r: 0.025 }];
-    default: // 枝分かれ：太い幹から枝が何本も伸びる
-      return [
-        { pts: [[-0.5, 0.05, 0], [-0.2, 0.25, 0], [0.1, 0.55, j()], [0.35, 1, 0]], r: 0.07 },
-        { pts: [[-0.2, 0.25, 0], [-0.25, 0.6, 0.2], [-0.35, 0.95, 0.3]], r: 0.035 },
-        { pts: [[0.1, 0.55, 0], [0.35, 0.6, -0.25], [0.5, 0.75, -0.4]], r: 0.03 },
-        { pts: [[-0.05, 0.4, 0], [0.2, 0.3, 0.3], [0.45, 0.35, 0.45]], r: 0.03 },
-      ];
-  }
-}
-
+/** 形（def.wood）ごとの流木の種類を、seed ごとに違う個体で作る。形・質感は wood/（woodSpecies.js・woodMesh.js） */
 function buildBigwood(g, def, { seed = 1 } = {}) {
-  const { w, h, d } = def.size;
-  const r = rand(seed * 977 + 13);
-  const woodMat = mat(0x5a3a24, { roughness: 0.95 });
-  for (const part of bigwoodParts(def.wood, r)) {
-    const pts = part.pts.map(([x, y, z]) => new THREE.Vector3(x * w, y * h, z * d));
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const rad = part.r * Math.min(w, h) * 2;
-    add(g, new THREE.TubeGeometry(curve, Math.max(8, Math.round(curve.getLength() * 40)), rad, 7), woodMat);
-    for (const p of [pts[0], pts[pts.length - 1]]) add(g, new THREE.SphereGeometry(rad, 7, 5), woodMat, p.x, p.y, p.z);
-  }
+  const m = woodSpeciesMesh(speciesForForm(def.wood) ?? 'branchwood', def.size, seed);
+  m.castShadow = m.receiveShadow = true;
+  g.add(m);
 }
 
 export const DECOR_BUILDERS = {

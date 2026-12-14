@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Dolphin Show</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: #0b2238; color: #fff; touch-action: none;
+    overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #hud button { pointer-events: auto; font: inherit; color: inherit; cursor: pointer; border: 0;
+    -webkit-tap-highlight-color: transparent; }
+  .panel { position: absolute; top: calc(16px + env(safe-area-inset-top)); width: 190px; padding: 10px 12px; border-radius: 10px;
+    background: rgba(8, 30, 52, .74); font-size: 12px; }
+  #left { left: calc(12px + env(safe-area-inset-left)); } #right { right: calc(12px + env(safe-area-inset-right)); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.16); overflow: hidden; margin-bottom: 8px; }
+  .bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0);
+    background: #7fd8ee; transition: transform .2s; }
+  .bar.ex { height: 12px; } .bar.ex i { background: #ffcc33; }
+  .fever .bar.ex i { background: #ff6b8b; }
+  #exLabel { color: #ff9db3; }
+  #score { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  #combo { min-height: 16px; color: #ffcc33; }
+  #assist, #music { width: 100%; padding: 6px; margin-top: 6px; border-radius: 6px; background: rgba(255,255,255,.16); font-size: 12px; }
+
+  #prog { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,.18); }
+  #prog i { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
+  button.jump { background: #ffcc33; } button.spin { background: #4fd1c5; } button.flip { background: #ff7aa2; }
+
+  #judge { position: absolute; top: 76%; left: 50%; transform: translate(-50%, -50%); padding: 6px 22px;
+    border-radius: 999px; font-size: 30px; font-weight: 800; letter-spacing: .04em; opacity: 0; white-space: nowrap; }
+  #judge small { display: block; margin-top: -2px; font-size: 13px; letter-spacing: .14em; opacity: .9; text-align: center; }
+  #judge.show { animation: pop .9s ease-out forwards; }
+  #judge.perfect { background: #1f8f5f; } #judge.good { background: #2f6fb0; } #judge.miss { background: #8a3344; }
+  @keyframes pop { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.7); }
+    15% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+    70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%) scale(1); } }
+
+  #hint { position: absolute; bottom: calc(92px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    padding: 4px 14px; border-radius: 999px; background: rgba(8, 30, 52, .8); font-size: 13px; white-space: nowrap;
+    opacity: 0; transition: opacity .15s; }
+  #hint.on { opacity: 1; }
+
+  #cues { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    display: flex; gap: 10px; }
+  #cues button { width: 150px; padding: 14px 2px; border-radius: 12px; border: 3px solid transparent; color: #0b2238;
+    font-weight: 700; font-size: 16px; line-height: 1.25; touch-action: none; }
+  #cues button.want { border-color: #fff; }
+  #cues button.down { transform: translateY(2px); filter: brightness(.88); }
+  #cues small { display: block; font-size: 10px; font-weight: 600; opacity: .75; }
+  #cues kbd { font: 700 10px/1 monospace; margin-left: 4px; }
+  @media (pointer: coarse) { #cues kbd { display: none; } }
+
+  #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(6, 22, 40, .55); }
+  #overlay.hide { display: none; }
+  .box { width: min(480px, 92vw); max-height: 94dvh; overflow: auto; touch-action: pan-y; padding: 20px 24px;
+    border-radius: 14px; background: rgba(8, 30, 52, .92); text-align: center; line-height: 1.6; font-size: 13px; }
+  .box h1 { font-size: 20px; margin-bottom: 6px; }
+  .box .rank { font-size: 60px; font-weight: 800; line-height: 1.1; color: #ffcc33; }
+  .box ul { text-align: left; margin: 6px 0 12px 18px; padding: 0; }
+  .box table { margin: 6px auto 12px; border-spacing: 14px 2px; }
+  .box p { margin: 4px 0 10px; }
+  .box p.sub { font-size: 12px; opacity: .8; }
+  .ovBtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .ovBtns button { padding: 12px 22px; border: 0; border-radius: 10px; font: 700 15px inherit; cursor: pointer; }
+  #start { background: #ffcc33; color: #0b2238; }
+  #calib { background: rgba(255,255,255,.16); color: #fff; }
+
+  /* スマホ縦持ち：ボタンを横いっぱいの3列に */
+  @media (max-width: 720px) and (orientation: portrait) {
+    .panel { width: 128px; top: calc(12px + env(safe-area-inset-top)); padding: 8px; font-size: 11px; }
+    #score { font-size: 20px; }
+    #cues { left: 8px; right: 8px; transform: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    #cues button { width: auto; padding: 18px 0; font-size: 15px; }
+    #hint { bottom: calc(98px + env(safe-area-inset-bottom)); }
+    #judge { top: 70%; font-size: 24px; }
+  }
+  /* スマホ横持ち：ジャンプは左端、バックフリップは右端、スピンは真ん中 */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .panel { top: 10px; width: 150px; padding: 6px 8px; font-size: 11px; }
+    #score { font-size: 18px; } .bar { margin-bottom: 5px; }
+    #cues { left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right));
+      bottom: 10px; transform: none; justify-content: space-between; }
+    #cues button { width: 128px; padding: 14px 2px; font-size: 14px; }
+    #hint { bottom: 74px; font-size: 12px; }
+    #judge { top: 62%; font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="prog"><i id="progBar"></i></div>
+  <div id="left" class="panel">
+    <div class="row"><span>HYPE</span><b id="exLabel"></b></div>
+    <div class="bar ex"><i id="exBar"></i></div>
+    <div id="score">0</div>
+    <div id="combo"></div>
+  </div>
+  <div id="right" class="panel">
+    <div class="row"><span>TRUST</span></div><div class="bar"><i id="trustBar"></i></div>
+    <button id="assist">ASSIST ON</button>
+    <button id="music">MUSIC ON</button>
+  </div>
+  <div id="judge"></div>
+  <div id="hint"></div>
+  <div id="cues">
+    <button data-cue="jump" class="jump">JUMP<small><kbd>J</kbd></small></button>
+    <button data-cue="spin" class="spin">SPIN<small><kbd>K</kbd></small></button>
+    <button data-cue="flip" class="flip">FLIP<small><kbd>L</kbd></small></button>
+  </div>
+</div>
+<div id="overlay">
+  <div class="box">
+    <div id="ovBody">
+      <h1>DOLPHIN SHOW</h1>
+      <ul>
+        <li><b>リングと同じ色のボタン</b>を、外側の輪がリングに重なった瞬間に押す。</li>
+        <li>同じ色のリングが同時に出たら、1回押せば全員跳ぶ。</li>
+        <li>はじめての人は <b>タイミング調整</b>（約10秒）から。</li>
+      </ul>
+    </div>
+    <div class="ovBtns">
+      <button id="calib">タイミング調整</button>
+      <button id="start">スタート</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="/src/minigames/dolphin/main.js"></script>
+</body>
+</html>

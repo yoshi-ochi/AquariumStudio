@@ -5,20 +5,28 @@ import { attachCapPass, capPassMaterials } from './clipCapPass.js';
 /**
  * 水槽内オブジェの側面クリッピング。
  * フラグメントのワールド座標を水槽のローカル座標に戻し、
- * 円形水槽なら半径の外、箱型なら XZ の範囲外を discard する。Y（上方向）は制限しない。
+ * 円形水槽なら半径の外、箱型なら XZ の範囲外、自由形（polyTank.js）なら輪郭の外を discard する。Y（上方向）は制限しない。
  * 水槽の水紋（caustics.js）も、ここで一緒に組み込む（水槽ごとの uCauOn で ON/OFF）。
  * 切り口は、裏面を「ガラス面の位置にある平らな面」として素材の色で塗って埋める。
  * 壁をまたぐ岩などは、さらに補助の描画（clipCapPass.js）で穴の残らない切り口にする。
  */
 
+/** 自由形の輪郭の頂点の上限（建造で置ける角の数。buildInPlace.js） */
+export const CLIP_POLY_MAX = 40;
+
 /** 水槽ごとに1つ作る共有 uniform */
 export function createClipUniforms(interior) {
+  const poly = Array.isArray(interior.poly) ? interior.poly.slice(0, CLIP_POLY_MAX) : null;
   return {
     uClipInv: { value: new THREE.Matrix4() },
-    uClipShape: { value: interior.shape === 'cylinder' ? 1 : 0 },
+    uClipShape: { value: poly ? 2 : interior.shape === 'cylinder' ? 1 : 0 },
+    // 自由形の輪郭（水槽ローカルの x, z）。L字などの凹んだ形も、囲む箱ではなく輪郭で切る
+    uClipPoly: { value: Array.from({ length: CLIP_POLY_MAX }, (_, i) => new THREE.Vector2(...(poly?.[i] ?? [0, 0]))) },
+    uClipN: { value: poly?.length ?? 0 },
     uClipHalf: { value: new THREE.Vector3(interior.halfW, interior.halfD, interior.radius ?? 0) },
     uTunnel: { value: new THREE.Vector2(interior.tunnel?.r ?? 0, interior.tunnel?.straightH ?? 0) },
     ...causticUniforms(1), // 水紋（uCauOn：水槽の見た目の「底のゆらめく光」の ON/OFF、uCauTex：この水槽の真上をくり抜いた水紋）
+    uClipFloor: { value: -1e3 }, // 床（砂の上面。砂が無ければ底のガラス）の高さ。底面へ埋め込んだ物の、これより下を消す（sandLook.js が入れる）
     uWaterTop: { value: interior.waterTop ?? 1e3 }, // 水面の高さ（水槽ローカル）。これより上には水紋を映さない
   };
 }
@@ -44,9 +52,14 @@ varying vec3 vClipWorld;
 uniform mat4 uClipInv;
 uniform int uClipShape;
 uniform vec3 uClipHalf;
+#define CLIP_POLY_MAX ${CLIP_POLY_MAX}
+uniform vec2 uClipPoly[CLIP_POLY_MAX];
+uniform int uClipN;
 uniform vec2 uTunnel;
 uniform float uWaterTop;
 uniform vec3 uCapColor;
+uniform float uCapOrder;
+uniform float uClipFloor;
 #ifdef CLIP_PASS
 uniform mat4 projectionMatrix;
 #endif
@@ -55,10 +68,52 @@ vec3 gCapN; // 切り口の面の向き（ビュー空間）
 bool gCap; // 切り口として塗るフラグメント
 // 視線が水槽の壁へ入る点（＝切り口の面）を求める。戻り値はフラグメントから d の何倍手前か（当たらなければ 1e9）、
 // n はその面の向き（水槽ローカル・外向き）。lp：フラグメント、d：視線（カメラ→フラグメント）、shrink：壁を内側へ寄せる量
+// 自由形：点 p が輪郭の内側か（偶奇判定）
+bool clipInPoly(vec2 p) {
+  bool c = false;
+  for (int i = 0; i < CLIP_POLY_MAX; i++) {
+    if (i >= uClipN) break;
+    vec2 a = uClipPoly[i];
+    vec2 b = uClipPoly[i + 1 == uClipN ? 0 : i + 1];
+    if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
+}
+// 自由形：p から r の向きへ進んだとき、tMin より先で最初に輪郭の辺を横切る位置（何倍か）と、その辺の向き e
+float clipPolyCross(vec2 p, vec2 r, float tMin, out vec2 e) {
+  float t = 1e9;
+  e = vec2(1.0, 0.0);
+  for (int i = 0; i < CLIP_POLY_MAX; i++) {
+    if (i >= uClipN) break;
+    vec2 a = uClipPoly[i];
+    vec2 ed = uClipPoly[i + 1 == uClipN ? 0 : i + 1] - a;
+    float den = r.x * ed.y - r.y * ed.x;
+    if (abs(den) < 1e-12) continue;
+    vec2 w = a - p;
+    float tt = (w.x * ed.y - w.y * ed.x) / den;
+    float ss = (w.x * r.y - w.y * r.x) / den;
+    if (ss >= 0.0 && ss <= 1.0 && tt > tMin && tt < t) {
+      t = tt;
+      e = ed;
+    }
+  }
+  return t;
+}
 float clipCapHit(vec3 lp, vec3 d, float shrink, out vec3 n) {
   float t = 1e9;
   n = vec3(0.0);
-  if (uClipShape == 1) {
+  if (uClipShape == 2) {
+    // カメラ側へたどって、フラグメントにいちばん近い「水槽へ入る辺」。外にいるなら、まず入ってから次に出る所
+    vec2 e;
+    float tc = clipPolyCross(lp.xz, -d.xz, 0.0, e);
+    if (!clipInPoly(lp.xz) && tc < 1e8) tc = clipPolyCross(lp.xz, -d.xz, tc * 1.0001 + 1e-6, e);
+    if (tc < 1e8) {
+      vec2 nn = normalize(vec2(e.y, -e.x));
+      if (dot(nn, d.xz) > 0.0) nn = -nn; // 外向き（カメラ側）
+      t = tc - shrink / max(1e-6, abs(dot(nn, d.xz)));
+      n = vec3(nn.x, 0.0, nn.y);
+    }
+  } else if (uClipShape == 1) {
     float R = uClipHalf.z - shrink;
     float a = dot(d.xz, d.xz);
     float b = dot(lp.xz, d.xz);
@@ -120,10 +175,10 @@ const FRAG_BODY = `#include <clipping_planes_fragment>
   gClipPos = vClipWorld;
   gCap = false;
 #ifdef CLIP_PASS
-  // 補助の描画（clipCapPass.js）：視線が水槽へ入る点より奥にある面だけを使う。
+  // 補助の描画（clipCapPass.js）：視線が水槽へ入る点より奥にある面だけを使う（表と裏の枚数の差で、入る点が岩の中かを決める）。
   // 入る点は壁より少し内側に取る（水・ガラスの色がふつうの岩肌と同じように重なる）
   float t = clipCapHit(lp, mat3(uClipInv) * dw, 0.003 + (uClipShape == 1 ? 0.006 * uClipHalf.z : 0.0), nl);
-  if (!(t > 0.0 && t < tMax)) discard;
+  if (!(t > 0.0 && t < tMax) || lp.y - (mat3(uClipInv) * dw).y * t < uClipFloor) discard;
   #ifdef CLIP_MARK
     gl_FragColor = vec4(0.0);
     return;
@@ -133,10 +188,14 @@ const FRAG_BODY = `#include <clipping_planes_fragment>
     vec4 cp = projectionMatrix * viewMatrix * vec4(gClipPos, 1.0);
     // 水・ガラスは polygonOffset で奥へずらして描くので、同じ傾きぶん切り口も奥へ送る（斜めから見た壁際で色の重なりが縞にならない）
     float z = cp.z / cp.w * 0.5 + 0.5;
-    gl_FragDepth = z + 3.0 * fwidth(z);
+    // 重なった岩の切り口は同じ壁の面に並ぶ。岩ごとにごくわずかに奥へずらして、どちらが手前かを決める（砂嵐のようなちらつきを防ぐ）
+    gl_FragDepth = z + 3.0 * fwidth(z) + uCapOrder * 2e-7;
   #endif
 #else
-  if (uClipShape == 1) {
+  if (lp.y < uClipFloor) discard; // 底面へ埋め込んだ物は、床より下を描かない
+  if (uClipShape == 2) {
+    if (!clipInPoly(lp.xz)) discard;
+  } else if (uClipShape == 1) {
     if (length(lp.xz) > uClipHalf.z) discard;
   } else if (abs(lp.x) > uClipHalf.x || abs(lp.z) > uClipHalf.y) {
     discard;
@@ -195,23 +254,22 @@ function clipMaterial(material, uniforms, mesh) {
   m.userData.clipped = !!reuse;
   if (mats) mats.set(material, m);
   m.side = THREE.DoubleSide; // 切り口から内側が抜けて見えないように
-  const cfg = { extend, key, uniforms, uCapColor };
+  const cfg = { extend, key, uniforms, uCapColor, uCapOrder: { value: (mesh.id ?? 0) % 31 } };
   install(m, cfg);
   // すき間なく閉じた形（userData.solid：岩）は、壁をまたいだとき補助の描画で切り口をふさぐ
   if (mesh.userData?.solid && !mesh.isInstancedMesh && !m.transparent && uCapColor.value.isColor) {
-    attachCapPass(mesh, m, uniforms, () =>
-      capPassMaterials(install(m.clone(), cfg, { CLIP_PASS: '', CLIP_MARK: '' }), install(m.clone(), cfg, { CLIP_PASS: '' })),
-    );
+    const mark = () => install(m.clone(), cfg, { CLIP_PASS: '', CLIP_MARK: '' });
+    attachCapPass(mesh, m, uniforms, () => capPassMaterials(mark(), mark(), install(m.clone(), cfg, { CLIP_PASS: '' })));
   }
   return m;
 }
 
 /** 材質にクリップ・切り口・水紋のシェーダーを組み込む。defines：補助の描画（clipCapPass.js）用の切り替え */
-function install(m, { extend, key, uniforms, uCapColor }, defines) {
+function install(m, { extend, key, uniforms, uCapColor, uCapOrder }, defines) {
   if (defines) m.defines = { ...m.defines, ...defines };
   m.onBeforeCompile = (shader) => {
     extend?.(shader);
-    Object.assign(shader.uniforms, uniforms, { uCapColor });
+    Object.assign(shader.uniforms, uniforms, { uCapColor, uCapOrder });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', VERT_DECL)
       .replace('#include <project_vertex>', VERT_BODY);

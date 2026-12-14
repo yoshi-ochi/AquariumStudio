@@ -76,7 +76,7 @@ export class StoreView {
     const teams = `<div class="gs-row"><div class="gs-info"><b>調査隊の永久解放</b><small>同時に出せる調査隊が1隊ずつ増えます（${TEAM_UNLOCK.max}隊まで） ・ 解放済み ${w.teams}/${TEAM_UNLOCK.max}</small></div>${buy(TEAM_UNLOCK.id, TEAM_UNLOCK.yen, w.teams < TEAM_UNLOCK.max)}</div>`;
     const woodOwned = INTERIOR_DEFS.filter((d) => d.unlock === 'dia');
     const woodLeft = woodOwned.filter((d) => !this.purchases.decor?.ownsDef(d)).length;
-    const wood = `<div class="gs-row"><div class="gs-info"><b>大型流木セット</b><small>大型流木5形（枝分かれ・根張り・アーチ・倒木・ねじれ）をまとめて解放。1形ずつならカタログから${BIGWOOD_SET.dia ?? 300}ダイヤ ・ 未解放 ${woodLeft}/${woodOwned.length}</small></div>${buy(BIGWOOD_SET.id, BIGWOOD_SET.yen, woodLeft > 0)}</div>`;
+    const wood = `<div class="gs-row"><div class="gs-info"><b>大型流木セット</b><small>大型流木${woodOwned.length}形（${woodOwned.map((d) => d.name.replace('大型流木：', '')).join('・')}）をまとめて解放。1形ずつならカタログから${BIGWOOD_SET.dia ?? 300}ダイヤ ・ 未解放 ${woodLeft}/${woodOwned.length}</small></div>${buy(BIGWOOD_SET.id, BIGWOOD_SET.yen, woodLeft > 0)}</div>`;
     const owned = this.purchases.slugStage;
     const slug = `<div class="gs-row"><div class="gs-info"><b>ウミウシ館</b><small>ウミウシだけを展示する専用の棟（2Fから上はコインで建て増し）と、ウミウシだけを捕る調査隊の「ウミウシモード」を解放。ウミウシは通常の調査隊では捕れません</small><small>${owned ? '解放済み' : '未購入'}</small></div>${buy(SLUG_STAGE.id, SLUG_STAGE.yen, !owned)}</div>`;
     // 一番小さいパックの単価を基準にした「お得」の割合

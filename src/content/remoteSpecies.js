@@ -38,7 +38,7 @@ export function addSpecies(entry, placeDefs = new Map()) {
 
 /** 加え終わったら呼ぶ：捕れる種がそろった採取地を地図に出し、派生値と管理者設定の土台を作り直す */
 export function finishSpecies() {
-  const alive = new Set(CREATURES.filter((c) => !c.visit && !c.retired).map((c) => c.id));
+  const alive = new Set(CREATURES.filter((c) => !c.visit && !c.promo && !c.retired).map((c) => c.id));
   for (const d of [...DESTINATIONS, ...HIDDEN_PLACES]) d.pool = d.pool.filter((id) => alive.has(id));
   for (let i = HIDDEN_PLACES.length - 1; i >= 0; i--) if (HIDDEN_PLACES[i].pool.length >= MIN_POOL) DESTINATIONS.push(...HIDDEN_PLACES.splice(i, 1));
   recomputeDerived();

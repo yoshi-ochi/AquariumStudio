@@ -1,0 +1,34 @@
+/* ---------- 訪問中に館内を歩く（src/visit/） ---------- */
+#walk-ui[hidden], #walk-map[hidden] { display: none; }
+#walk-ui { position: fixed; inset: 0; z-index: 24; pointer-events: none; }
+#walk-ui > * { pointer-events: auto; }
+.walk-stick {
+  position: absolute; left: calc(18px + var(--safe-left, 0px)); bottom: calc(72px + var(--safe-bottom)); width: 120px; height: 120px;
+  display: grid; place-items: center; border-radius: 50%; background: rgba(8, 30, 48, .35); border: 2px solid rgba(255, 255, 255, .55); touch-action: none;
+}
+.walk-stick i { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .85); border: 2px solid var(--bar-line, #0b3a57); transition: transform .08s; }
+.walk-stick.on i { transition: none; background: #fff; }
+.walk-btns { position: absolute; right: calc(12px + var(--safe-right, 0px)); bottom: calc(72px + var(--safe-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.walk-btns button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 14px; color: #fff; background: var(--bar); border: 2px solid var(--bar-line); border-radius: 20px; font-size: 13px; font-weight: 700; }
+.walk-stairs { position: absolute; left: 50%; bottom: calc(210px + var(--safe-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 24px; }
+.walk-stairs[hidden] { display: none; }
+.walk-stairs b { white-space: nowrap; }
+.walk-stairs button { min-height: 36px; white-space: nowrap; }
+.walk-hint { position: absolute; left: 50%; top: calc(var(--hud-h) + 44px + var(--safe-top)); transform: translateX(-50%); margin: 0; padding: 4px 12px; color: #fff; background: rgba(8, 30, 48, .55); border-radius: 14px; font-size: 12px; white-space: nowrap; pointer-events: none !important; animation: walk-hint-out 1s 6s forwards; }
+@keyframes walk-hint-out { to { opacity: 0; } }
+#walk-ui.bird .walk-stick, #walk-ui.bird .walk-stairs, #walk-ui.bird .walk-hint { display: none; }
+/* 歩いている間は表示の切り替え（全館・外観・階）を隠す。階はマップと階段で移る */
+body.walking #view-rail, body.walking #hint { display: none; }
+body:not([data-mode=home]) #walk-ui { display: none; }
+
+#walk-map { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4, 16, 28, .55); }
+.wm-panel { display: flex; flex-direction: column; gap: 8px; width: min(600px, calc(100vw - 16px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
+.wm-panel header { display: flex; align-items: baseline; gap: 8px; }
+.wm-panel header small { flex: 1; opacity: .7; }
+.wm-close { min-width: 36px; min-height: 36px; border-radius: 18px; }
+.wm-floors { display: flex; gap: 6px; flex-wrap: wrap; }
+.wm-floors button { min-height: 34px; padding: 2px 14px; border-radius: 17px; font-weight: 700; }
+.wm-floors button.active { color: #fff; background: var(--bar); border-color: var(--bar-line); }
+#walk-map canvas { align-self: center; border-radius: 8px; background: #123247; touch-action: manipulation; }
+.wm-zones { display: flex; gap: 6px; flex-wrap: wrap; }
+.wm-zones button { min-height: 34px; padding: 2px 12px; border-radius: 17px; border-left: 8px solid var(--zc); font-size: 13px; }

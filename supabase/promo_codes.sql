@@ -1,7 +1,8 @@
--- 配布コード（SNS のプレゼントなど）。コードを使うと、色違いのカラー（entitlements.product = 'color_…'）をアカウントに記録する。
+-- 配布コード（SNS のプレゼントなど）。コードを使うと、限定種（色違い。entitlements.product = 'color_…'）の受け取り待ちを1つ積む。
+-- 端末は claim_promo_creatures で受け取り待ちを0に戻し、その数だけ在庫へ入れる（セーブでほかの端末にも同期される）。
 -- SQL Editor で Run。何度実行しても安全。先に wallet.sql（entitlements）と admin_config.sql（is_admin）を実行しておくこと。
 -- 付与はサーバーだけ（redeem_promo_code）。1アカウント1コード1回・期限・回数の上限はここで判定する。
--- 色違いは図鑑・目標・採取地の達成に数えない（端末側は在庫の生き物を増やさず、見た目だけを変える）。
+-- 色違いは別の生物（creatureData.js の promo: true）。図鑑・目標の発見数と採取地の達成に数えない。
 
 create table if not exists public.promo_codes (
   code text primary key check (code ~ '^[A-Z0-9-]{4,32}$'),
@@ -47,7 +48,7 @@ begin
   insert into promo_redemptions (code, user_id) values (v_code, v_uid);
   update promo_codes set uses = uses + 1 where code = v_code;
   insert into entitlements (user_id, product, count) values (v_uid, v_row.product, 1)
-    on conflict (user_id, product) do update set updated_at = now();
+    on conflict (user_id, product) do update set count = entitlements.count + 1, updated_at = now();
   return v_row.product;
 end $$;
 revoke all on function public.redeem_promo_code(text) from public, anon;
@@ -64,3 +65,22 @@ begin
 end $$;
 revoke all on function public.admin_promo_upsert(text, text, integer, timestamptz, text) from public, anon;
 grant execute on function public.admin_promo_upsert(text, text, integer, timestamptz, text) to authenticated;
+
+/** 本人の受け取り待ちの限定種を0に戻し、{ product: 数 } を返す（二重に受け取らない） */
+create or replace function public.claim_promo_creatures() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_uid uuid := auth.uid();
+  v_out jsonb;
+begin
+  if v_uid is null then raise exception 'ログインが必要です'; end if;
+  with c as (
+    select product, count from entitlements where user_id = v_uid and product like 'color_%' and count > 0 for update
+  ), u as (
+    update entitlements e set count = 0, updated_at = now() from c where e.user_id = v_uid and e.product = c.product returning c.product, c.count
+  )
+  select coalesce(jsonb_object_agg(product, count), '{}'::jsonb) into v_out from u;
+  return v_out;
+end $$;
+revoke all on function public.claim_promo_creatures() from public, anon;
+grant execute on function public.claim_promo_creatures() to authenticated;

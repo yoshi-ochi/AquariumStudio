@@ -12,6 +12,9 @@ const woff2Only = {
 };
 
 const page = (name) => fileURLToPath(new URL(`./${name}`, import.meta.url));
+/** ミニゲーム（イベントのミニゲームのタブから全画面の枠で開く。ゲームごとに別ページ） */
+const MINIGAMES = ['dolphin', 'toami', 'amiage', 'katsuo', 'rov'];
+const minigamePages = Object.fromEntries(MINIGAMES.map((id) => [`mg_${id}`, page(`minigames/${id}.html`)]));
 
 export default defineConfig(({ command, mode }) => {
   // iPhone アプリ（Capacitor）用：`npm run app:build`（--mode app）。アプリの中から相対パスで読み込み、dist-app に出す
@@ -31,7 +34,7 @@ export default defineConfig(({ command, mode }) => {
       outDir: app ? 'dist-app' : 'dist',
       // 文字の分割ファイルは CSS に埋め込まない（CSS が重くなり、最初の表示が遅れる）。使う文字の分だけ後から読む
       assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
-      rollupOptions: { input: app ? { main: page('index.html') } : { main: page('index.html'), share: page('share.html') } },
+      rollupOptions: { input: app ? { main: page('index.html'), ...minigamePages } : { main: page('index.html'), share: page('share.html'), ...minigamePages } },
     },
   };
 });

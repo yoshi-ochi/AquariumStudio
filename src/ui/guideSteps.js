@@ -87,7 +87,7 @@ export function goalSteps(goal, env) {
     catch: catchMore, zukan10: catchMore, c2_zukan25: catchMore, c3_zukan50: catchMore, c4_zukan80: catchMore, c5_zukan120: catchMore,
     show: [...toHome, ...showCreature],
     feed: [...toHome, { text: '左の「飼育」をタップしましょう。', target: '#side-care' }, { text: '「エサをあげる」をタップ。', target: 'button[data-act="care-feed"]:not([disabled])', done: (c) => c.flags.fed }],
-    home: [...toHome.slice(1), openMap, { text: '「立地を設定」をタップしてから、地図で水族館を建てる場所をタップします。', target: '[data-map="home"]', done: (c) => c.hasHome }],
+    home: [...toHome.slice(1), openMap, { text: '右の「立地」をタップしてから、地図で水族館を建てる場所をタップします。', target: '[data-map="home"]', done: (c) => c.hasHome }],
     shop: [...toHome, ...openMenu, { text: '「館内エリア」をタップして、売店のエリアを開きましょう。', target: '#btn-zones', wait: 'メニューを開いてください。' }],
     event: [...toHome, { text: '下の「イベント」をタップしましょう。', target: '#nav-event' }, { text: '開きたいイベントの「開催」をタップ。', target: 'button[data-act="event-start"]:not([disabled])', done: (c) => c.flags.event }],
     c3_events: [...toHome, { text: '下の「イベント」をタップしましょう。', target: '#nav-event' }, { text: '開きたいイベントの「開催」をタップ。', target: 'button[data-act="event-start"]:not([disabled])' }],
