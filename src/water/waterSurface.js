@@ -32,7 +32,12 @@ const uniforms = {
   uSkyHorizon: { value: new THREE.Color(0x8fb8cc) },
   uSunDir: { value: new THREE.Vector3(0.4, 0.8, 0.35).normalize() },
   uOpacity: { value: 0.55 },
+  // 流れのある水槽だけ（tanks/tankFlow.js）：模様のずれ（ワールド m）と、波の傾きの強さの倍率
+  uOffset: { value: new THREE.Vector2() },
+  uChop: { value: 1 },
 };
+/** 流れのずれを折り返す長さ（m）。2つの大きさの模様（TILE と TILE / 2.37）の両方の周期の整数倍で、折り返しても継ぎ目が出ない */
+export const FLOW_WRAP = TILE * 100;
 
 const vertexShader = /* glsl */ `
   varying vec3 vWorld;
@@ -46,8 +51,9 @@ const vertexShader = /* glsl */ `
 const fragmentShader = /* glsl */ `
   precision highp sampler2DArray;
   uniform sampler2DArray uWaves;
-  uniform float uFrames, uFrame, uTile, uStrength, uOpacity;
+  uniform float uFrames, uFrame, uTile, uStrength, uOpacity, uChop;
   uniform vec3 uShallow, uDeep, uSkyTop, uSkyHorizon, uSunDir;
+  uniform vec2 uOffset;
   varying vec3 vWorld;
 
   // フレーム間を線形補間して滑らかに再生
@@ -58,11 +64,12 @@ const fragmentShader = /* glsl */ `
   }
 
   void main() {
-    vec2 uv = vWorld.xz / uTile;
+    vec2 uv = (vWorld.xz - uOffset) / uTile;
     vec4 a = waveAt(uv, uFrame);
     vec4 b = waveAt(uv * 2.37 + vec2(0.31, 0.73), uFrame * 1.0 + uFrames * 0.5);
     vec2 slope = (a.xy - 0.5) * 2.0 + (b.xy - 0.5);
-    vec3 n = normalize(vec3(-slope.x * uStrength, 1.0, -slope.y * uStrength));
+    float k = uStrength * uChop;
+    vec3 n = normalize(vec3(-slope.x * k, 1.0, -slope.y * k));
 
     vec3 V = normalize(cameraPosition - vWorld);
     float ndv = max(dot(n, V), 0.0);
@@ -93,6 +100,20 @@ export const waterSurfaceMaterial = new THREE.ShaderMaterial({
   side: THREE.DoubleSide,
 });
 waterSurfaceMaterial.userData.shared = true;
+
+/** 流れのある水槽の水面の材質（水槽ごと）。波の模様・時間などは共有の uniform をそのまま使い、ずれだけ自分で持つ */
+export function flowSurfaceMaterial() {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { ...uniforms, uOffset: { value: new THREE.Vector2() }, uChop: { value: 1 } },
+    vertexShader,
+    fragmentShader,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  m.userData.flow = true;
+  return m;
+}
 
 /** ベイク結果をテクスチャに設定する */
 export function setWaveData(data, { size, frames } = WAVE_PARAMS) {

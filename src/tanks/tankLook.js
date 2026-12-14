@@ -3,6 +3,7 @@ import { MATERIALS } from './materials.js';
 import { applySand } from './sandLook.js';
 import { buildTankLight } from './tankLights.js';
 import { DEFAULT_LIGHT_TYPE, lightTypeOf } from './tankLightData.js';
+import { applyFlow, defaultFlow, normalizeFlow } from './tankFlow.js';
 
 /**
  * 水槽ごとの見た目：背面・左右側面のバックスクリーン（色＋透明度）、フレーム（あり＋色／フレームレス）、水槽用ライト。
@@ -12,6 +13,7 @@ import { DEFAULT_LIGHT_TYPE, lightTypeOf } from './tankLightData.js';
  *   light: { on, type, color, intensity }（type は tankLightData.js の種類。無い古いセーブは蛍光灯）,
  *   sand: { on, type, depth }（depth: 砂の厚さ m。null なら水槽の大きさに合わせた標準）,
  *   caustics: 水面のゆらぎが底に映す光の模様,
+ *   flow: { on, dir, strength }（水の流れ。dir は流れていく向き（度）、strength 0.1〜1。tankFlow.js）,
  * }
  */
 
@@ -43,6 +45,7 @@ export function defaultTankLook() {
     light: { on: false, type: DEFAULT_LIGHT_TYPE, color: '#e8f4ff', intensity: 1.6 }, // 光量は 0.2 刻みの20段階（0.2〜4.0）
     sand: { on: true, type: 'fine', depth: null },
     caustics: true,
+    flow: defaultFlow(),
   };
 }
 
@@ -71,6 +74,7 @@ export function normalizeLook(look = {}) {
     })(),
     sand: { ...d.sand, ...(look.sand ?? {}) },
     caustics: look.caustics ?? d.caustics,
+    flow: normalizeFlow(look.flow),
   };
 }
 
@@ -147,4 +151,7 @@ export function applyTankLook(tank, def, lookIn) {
 
   // 水槽用ライト（種類ごとの照明器具 + 下向きスポット1灯。tankLights.js）
   if (look.light.on) body.add(buildTankLight(def, look.light));
+
+  // 水の流れ（水面のさざ波・泡や粒・水草のなびき）
+  applyFlow(tank, look.flow);
 }

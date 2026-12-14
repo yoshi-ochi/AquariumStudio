@@ -25,6 +25,7 @@ export const SKINS = {
   ],
   light: [
     { id: 'pendant', name: 'ペンダント（標準）', free: true, chip: '#3a4148' },
+    { id: 'tube', name: '光る円筒', free: true, chip: '#bfe8ff' }, // 大きさ（直径・高さ）を選べる。src/room/tubeLight.js
     { id: 'globe', name: '球形ペンダント', rarity: 1, chip: '#f6f0e0' },
     { id: 'chochin', name: '提灯（和風）', rarity: 3, chip: '#f0d8a0' },
     { id: 'downlight', name: 'ダウンライト（広告の天井照明）', rarity: 4, chip: '#ffffff' },

@@ -5,9 +5,11 @@ import { TAU, wrap, clamp, ease, turnTo } from './lifeKit.js';
  * 水槽の形から、その場所で「上流へ頭を向ける向き（yaw）」を決める。渓流魚の定位（lifeStation.js）が使う。
  *   四角・自由形 … 長い辺に沿って流れる（渓流水槽は端から端へ水を流す）。どちら向きかは ctx.current に近い方
  *   円柱         … 壁に沿って回る流れ。回る向きは ctx.current で決まり、中心ではまっすぐな流れに近づく
+ * 水槽の見た目で「水の流れ」を ON にした水槽（tanks/tankFlow.js）は、その向きの上流（ctx.flowYaw。tankLife.js が入れる）にそろえる。
  * 向きの決まりは lifeKit.js と同じ：前 = (cos yaw, -sin yaw)
  */
 export function flowYaw(ctx, x, z) {
+  if (ctx.flowYaw != null) return ctx.flowYaw;
   const { box } = ctx;
   const cur = ctx.current ?? 0;
   if (box.round) {

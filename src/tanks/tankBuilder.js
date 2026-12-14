@@ -9,7 +9,7 @@ import { buildPolyTank } from './polyTank.js';
 import { normalizeGrowth } from './growth.js';
 import { waterSurfaceMesh } from '../water/waterSurface.js';
 import { markWater, markSurface } from './waterLevel.js';
-import { tunnelShape, tunnelWater, tunnelSurface } from './tunnelShape.js';
+import { tunnelShape, tunnelWater, tunnelSurface, tunnelDims } from './tunnelShape.js';
 import { DECOR_BUILDERS, buildStandSkin } from '../decor/decorBuilders.js';
 
 /** 水平な水面ジオメトリ（XZ 平面）を高さ y に置く */
@@ -190,8 +190,7 @@ function buildCylinderTank(g, def) {
 
 function buildTunnelTank(g, def) {
   const { w, h, d } = def.size;
-  const r = Math.min(w * 0.28, h * 0.38);
-  const straightH = Math.min(0.9, h - r - 0.5);
+  const { r, straightH } = tunnelDims(def.size);
 
   // 水（アーチ穴付きの押し出し）。水位を変えたら作り直す（waterLevel.js）
   const remake = (top) => tunnelWater(w - 0.04, d - 0.04, r + 0.01, straightH, top);

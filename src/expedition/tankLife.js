@@ -13,6 +13,7 @@ import { variantList } from '../breeding/variants.js';
 import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
 import { swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
+import { faceFlow } from './lifeFace.js';
 
 /** 水槽内の展示生物：収容枠の計算、モデルの同期、遊泳アニメーション */
 const LIFE = 'life';
@@ -163,12 +164,19 @@ export function updateLife(tank, time) {
       for (const fish of group.children) reanchor(fish.userData.motion, fish.userData.ctx ?? ctx);
     }
   }
+  // 水の流れ（水槽の見た目。tanks/tankFlow.js）：うろつく・休む魚が上流を向き（lifeFace.js）、
+  // 渓流魚の定位（lifeFlow.js の flowYaw）と、流れに頭を向ける種（チンアナゴなど）の向きも流れに合わせる
+  const flow = tank.userData.flow;
+  ctx.current0 ??= ctx.current;
+  ctx.flowYaw = flow ? (flow.dir * Math.PI) / 180 + Math.PI : null;
+  ctx.current = ctx.flowYaw ?? ctx.current0;
   for (const fish of group.children) {
     if (fish.userData.motion.L < minL) {
       fish.visible = false;
       continue;
     }
     stepMotion(fish, fish.userData.motion, fish.userData.ctx ?? ctx, dt, time);
+    if (flow) faceFlow(fish, fish.userData.motion, flow, dt);
     surfaceSplash(tank, ctx, fish.userData.motion, dt);
   }
   ctx.fx?.update(dt);
