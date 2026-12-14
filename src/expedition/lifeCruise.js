@@ -5,15 +5,21 @@ import { fitRect } from '../tanks/polyInside.js';
 import { joinFlock, stepFlock } from './lifeFlock.js';
 import { FLOCK } from './flockData.js';
 import { turnTable, pathSlow } from './lifeTurn.js';
+import { hillLift } from './swimZones.js';
 
 // ---- 周回（外洋性・群れ） ------------------------------------------------
 
-/** 周回の道。shrink（0〜1）を小さくすると、輪を左右に短くし、中心も水槽の中でずらす（岩をよける道の候補。奥行きは縮めず、端の曲がりをきつくしない） */
+/**
+ * 周回の道。shrink（0〜1）を小さくすると、輪を左右に短くし、中心も水槽の中でずらす（岩をよける道の候補。奥行きは縮めず、端の曲がりをきつくしない）。
+ * トンネル水槽の回り込む区画（swimZones.js）では、輪を大きめにして通路の横まで届かせ、アーチの上は道ごと持ち上げる（P.hill）
+ */
 function newPath(m, ctx, shrink = 1) {
   const { box } = ctx;
   const r = m.r;
-  let ax = Math.max(0.01, (box.hx - m.margin) * (0.55 + r() * 0.45) * shrink);
-  let az = Math.max(0.01, (box.hz - m.margin) * (0.55 + r() * 0.45));
+  const hill = m.fit?.hill;
+  const wide = hill ? 0.78 : 0.55;
+  let ax = Math.max(0.01, (box.hx - m.margin) * (wide + r() * (1 - wide)) * shrink);
+  let az = Math.max(0.01, (box.hz - m.margin) * (wide + r() * (1 - wide)));
   // 自由形：道（周回の範囲の長方形）が輪郭に収まる中心と大きさを選ぶ
   let cx;
   let cz;
@@ -28,13 +34,14 @@ function newPath(m, ctx, shrink = 1) {
   }
   const cy = layerY(ctx, m);
   const room = Math.min(cy - box.y0, box.y1 - cy);
-  return { cx, cz, ax, az, R: (ax + az) / 2, p1: r() * TAU, p2: r() * TAU, p3: r() * TAU, dir: r() < 0.5 ? 1 : -1, cy, ay: Math.max(0, Math.min((box.y1 - box.y0) * 0.12, room - m.L * 0.1)), phi: 0, last: -1, v: 0, sprintT: m.beh.every * r() };
+  return { hill, cx, cz, ax, az, R: (ax + az) / 2, p1: r() * TAU, p2: r() * TAU, p3: r() * TAU, dir: r() < 0.5 ? 1 : -1, cy, ay: Math.max(0, Math.min((box.y1 - box.y0) * 0.12, room - m.L * 0.1)), phi: 0, last: -1, v: 0, sprintT: m.beh.every * r() };
 }
 
 function pathPos(P, phi, cx, out) {
   out.x = (P.cx ?? cx) + Math.cos(phi + P.p1) * P.ax;
   out.z = (P.cz ?? 0) + Math.sin(phi + P.p1 + Math.sin(phi * 0.5 + P.p2) * 0.4) * P.az;
   out.y = P.cy + Math.sin(phi * 1.7 + P.p3) * P.ay;
+  if (P.hill) out.y = hillLift(P.hill, out.x, out.y);
   return out;
 }
 

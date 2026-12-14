@@ -9,6 +9,7 @@ import { initSocial, followPartner, social } from './lifeSocial.js';
 import { flexBody } from './lifeTurn.js';
 import { initStation, station, restation } from './lifeStation.js';
 import { swimParams } from './swimStyles.js';
+import { zoneKeep } from './swimZones.js';
 /**
  * 水槽内の生き物の動きの入口。行動の種類（behaviorData.js の mode）ごとに状態を持って毎フレーム進める。
  * 座標は水槽ローカル。向きは yaw（水平の向き）・pitch（頭の上下）・roll（体軸まわりの傾き）。
@@ -63,7 +64,8 @@ export function createMotion(c, L, ctx, r, sh, index) {
     kickP: r(),
     kickPeriod: clamp(0.4 * (c.len / 0.05) ** 0.4, 0.35, 2.5),
     turn: clamp(1.2 / Math.sqrt(Math.max(c.len, 0.03) / 0.2), 0.5, 4),
-    margin: Math.min(L / 2, Math.min(box.hx, box.hz) * 0.9),
+    margin: sh?.fit?.margin ?? Math.min(L / 2, Math.min(box.hx, box.hz) * 0.9),
+    fit: sh?.fit,
     ground: groundOf(c, beh) * L,
     sw: swimParams(c),
     gw: -1,
@@ -80,6 +82,7 @@ export function stepMotion(fish, m, ctx, dt, time) {
   if (m.partner) followPartner(m, ctx, time);
   else MODES[m.mode][1](m, ctx, dt, time);
   social(m, ctx, dt, time);
+  if (m.fit) zoneKeep(m, ctx.box); // 区画に分けた水槽：体を水面の下・アーチの外・ガラスの内に収める
   fish.position.set(m.rx, m.ry, m.rz);
   fish.rotation.set(m.roll, m.ryaw, m.rpitch, 'YZX');
   fish.visible = m.visible;
