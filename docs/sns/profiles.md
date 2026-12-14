@@ -30,11 +30,24 @@
 - 2つ目のリンク（App Store）：`https://apps.apple.com/jp/app/id6840069551?utm_source=threads&utm_medium=social&utm_campaign=profile`
 - 投稿に付けるリンク（本文または `link_attachment`）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post`
 
+## TikTok（アカウントはまだない。作成と設定はユーザー）
+- 表示名・アイコン・自己紹介：Instagram と同じ。
+- リンク（プロフィール）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=tiktok&utm_medium=social&utm_campaign=profile`
+- App Store：`https://apps.apple.com/jp/app/id6840069551?utm_source=tiktok&utm_medium=social&utm_campaign=profile`
+- プロフィールのリンクは、一般アカウントだとフォロワー 1,000人から。投稿文の URL は押せないので書かない（`docs/sns/short-video.md`）。
+
+## YouTube（チャンネルはまだない。作成と設定はユーザー）
+- チャンネル名・アイコン・説明：Instagram と同じ。
+- リンク（チャンネルのプロフィール）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=youtube&utm_medium=social&utm_campaign=profile`
+- 2つ目のリンク（App Store）：`https://apps.apple.com/jp/app/id6840069551?utm_source=youtube&utm_medium=social&utm_campaign=profile`（表示名「iPhone アプリ」）
+- ショートの説明・コメントの URL は押せないので書かない（「チャンネルのリンクから」と書く）。
+
 ## どのSNSに何を出すか
 | SNS | 出すもの | 頻度 |
 |---|---|---|
 | Instagram | リール（癒しの水槽・新種）、ストーリーズ（アンケート・実況） | リール 毎日1本、ストーリーズ 毎日 |
 | Threads | 開発日記・生き物の話（水産系の大学院生の目線）・館長のつぶやき・お知らせ・#マイ水槽 の紹介 | 1日1〜3回 |
+| TikTok・YouTube ショート | 生き物の話のリール（Instagram と同じ動画） | 未定（ユーザーが決める） |
 
 ## App Store のリンク
 - アプリのページ：`https://apps.apple.com/jp/app/id6840069551`。App Store の URL にも `utm_source` を付ける（管理者ツールの集計には出ない。見分け用）。
