@@ -456,17 +456,20 @@ function softParts(c) {
   return { parts, mode: 1 };
 }
 
-const VERT_DECL = 'uniform float uTime;\nuniform float uMode;\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nattribute float aFin;\nattribute float aFinT;\n#include <common>';
+const VERT_DECL = 'uniform float uTime;\nuniform float uMode;\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nattribute float aFin;\nattribute float aFinT;\n#include <common>';
 const VERT_BODY = `#include <begin_vertex>
 if (uMode < 0.5) {
   // 魚：泳法ごとに、体の波（頭→尾へ進む）・尾びれ・背びれと尻びれ・胸びれを別々に動かす（swimStyles.js）
   float ph = uTime * 6.2832 * uSwimA.x;
   float x = position.x;
-  float amp = uSwimA.z * (1.0 - smoothstep(-0.5, uSwimA.y, x));
+  float amp = uSwimA.z * uKick * (1.0 - smoothstep(-0.5, uSwimA.y, x));
   transformed.z += sin(ph - (0.5 - x) * 6.2832 * uSwimA.w) * amp;
+  // 旋回：頭の後ろから尾へ、体を旋回の内側へ C 字に曲げる（lifeTurn.js）
+  float sb = max(0.0, 0.25 - x);
+  transformed.z += uBend * sb * sb;
   if (aFin > 2.5 && aFin < 3.5) {
     // 尾びれ：体の波より少し遅れて、先ほど大きく振る
-    transformed.z += sin(ph - 1.2) * uSwimB.x * aFinT;
+    transformed.z += sin(ph - 1.2) * uSwimB.x * uKick * aFinT;
   } else if (aFin > 0.5 && aFin < 2.5) {
     // 背びれ・尻びれ：波を流す（モンガラ・リュウグウノツカイ）か、同じ側へそろえて羽ばたく（マンボウ・シーラカンス）
     if (uSwimB.z < 0.5) transformed.z += sin(ph - (0.5 - x) * 6.2832 * uSwimB.w) * uSwimB.y * aFinT;
@@ -499,7 +502,12 @@ if (uMode < 0.5) {
 } else if (uMode > 4.5 && uMode < 5.5) {
   // イルカ・クジラ：体を上下にうねらせ、尾びれで水をかく
   float amp = smoothstep(0.15, -0.5, position.x);
-  transformed.y += sin(position.x * 4.0 + uTime * 6.0) * 0.06 * amp; // 尾びれは約1回/秒（イルカの巡航 0.5〜2.9回/秒）
+  transformed.y += sin(position.x * 4.0 + uTime * 6.0) * 0.06 * uKick * amp; // 尾びれは約1回/秒（イルカの巡航 0.5〜2.9回/秒）
+}
+if (uArch != 0.0 && (uMode < 1.5 || (uMode > 4.5 && uMode < 5.5))) {
+  // 上下の向きを変えているあいだ、体を軌道に沿って弓なりにする（背骨を y = -uArch·x² に。断面は背骨に垂直のまま。lifeTurn.js）
+  transformed.x += transformed.y * 2.0 * uArch * position.x;
+  transformed.y -= uArch * position.x * position.x;
 }`;
 
 /**
@@ -564,7 +572,7 @@ export function buildCreature(c, variant = null) {
   const { geo, clearGeo, glowGeo, mode, opacity } = shape;
   const sw = swimOf(c);
   // 水紋の uniform（uCauOn など）：水槽に入れたら、その水槽のものに差し替える（tankLife.js）
-  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
+  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
   // 色は焼き込み済みなので、館内の照明に左右されない
   const addMesh = (g, alpha, parent = root) => {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1 });

@@ -7,7 +7,7 @@ import { lodMinSize } from './tankLod.js';
  * 水槽の水の流れ（渓流など）。水槽の見た目 look.flow = { on, dir, strength } で決める。
  *   dir：流れていく向き（度。真上から見て 0° = 水槽の右（ローカル +x）、90° = 奥（-z））、strength：0.1〜1
  * 見せ方：水面のさざ波が流れの向きへ動く（水面の材質を水槽ごとに複製）、細かな泡や粒が流れる（Points 1つ）、
- *   水草・ソフトコーラルが下流へなびく（floraMaterial.js の揺れに uFlowW を足す）、魚が流れに頭を向ける（lifeFlow.js）。
+ *   水草・ソフトコーラルが下流へなびく（floraMaterial.js の揺れに uFlowW を足す）、魚が流れに頭を向ける（expedition/lifeFace.js。渓流魚の定位も lifeFlow.js の flowYaw でこの向きにそろう）。
  * 泡や粒は水槽のローカル座標の子で、数は水量に合わせて 50〜260。遠くて小さく見える水槽では動かさない。
  */
 export const FLOW_DIRS = [0, 45, 90, 135, 180, 225, 270, 315];
