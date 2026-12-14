@@ -23,7 +23,11 @@
  *   walk    海底を歩いては止まる（カニは横歩き）
  *   host    宿主（イソギンチャク代わりの柔らかいサンゴ）の上で定位し、飛び出しては戻る（クマノミ）。range は宿主から離れる
  *           最大距離（体長の倍数）、nestle は触手に潜り込む割合
+ *   station 流れに頭を向けて定位し、流れてくる餌へ飛び出して戻る（渓流魚。lifeStation.js・数値の出典は stationData.js）。
+ *           flow は定位点の流れの速さ（体長/秒）、reach は飛び出す距離（体長の倍数）、feed は飛び出す平均間隔（秒）、
+ *           terr はなわばりの間隔（体長の倍数。混んだ水槽では詰める）、graze は石の藻を食む（アユ）、shoal は群れで定位する
  * layer は泳ぐ高さの範囲（水底0〜水面1）。events は周回中に起こす特別な行動
+ * school の群れは、群れの中の位置を分離・整列・結合で変え続け、ときどき分かれて合流する（lifeFlock.js・flockData.js）
  * 生き物どうし（lifeSocial.js）
  *   hunt    狩りの平均間隔（秒）。自分の2.5分の1以下の別の種の群れへ突っ込む（0 は狩らない）
  *   escape  捕食者から逃げる速さ（体長/秒）。小魚の逃避の初速は体長の10倍/秒を超える（標準8）
@@ -104,7 +108,7 @@ export const ID_BEH = {
   sake: B('cruise', 1.0, { burst: 2.5, every: 45, events: ['leap'], leapH: 0.6 }), // 海でも水面から跳ねる
   tobiuo: B('cruise', 1.6, { burst: 4, every: 20, school: true, layer: [0.82, 0.97], events: ['glide'], escape: 10 }), // 追われると水面から飛び出して滑空する
   akamanbou: B('cruise', 0.8, { layer: [0.3, 0.8] }),
-  arowana: B('cruise', 0.5, { burst: 4, every: 60, layer: [0.8, 0.97], hunt: 60, events: ['leap'], leapH: 0.8 }), // 水面上の虫を跳んで捕る
+  arowana: B('cruise', 0.5, { burst: 4, every: 60, layer: [0.8, 0.97], hunt: 60 }), // 水面のすぐ下をゆったり泳ぐ（水槽では跳ばせない）
   // 群れる小魚（一斉に向きを変え、驚くと散って加速する）
   maiwashi: B('cruise', 1.5, { burst: 3, every: 20, school: true, tight: true, escape: 10 }),
   maaji: B('cruise', 1.3, { burst: 3, every: 25, school: true }),
@@ -181,6 +185,14 @@ export const ID_BEH = {
   tsubame: B('wander', 0.4, { pause: 0.3, school: true }),
   nodoguro: B('wander', 0.4, { layer: [0.05, 0.4], pause: 0.4 }),
   piranha: B('wander', 0.6, { burst: 5, every: 40, school: true, pause: 0.4, hunt: 45 }),
+  // 渓流魚：流れに頭を向けて定位する。イワナは底近く、ヤマメ・アマゴは中層で、餌へ飛び出す回数はヤマメの方がずっと多い
+  iwana: B('station', 1.1, { burst: 4, flow: 0.6, reach: 2, feed: 35, terr: 5, layer: [0.03, 0.22] }),
+  yamame: B('station', 1.3, { burst: 4.5, flow: 1.1, reach: 3, feed: 15, terr: 5, layer: [0.3, 0.65] }),
+  amago: B('station', 1.3, { burst: 4.5, flow: 1.1, reach: 3, feed: 15, terr: 5, layer: [0.3, 0.65] }),
+  // アユ：石の藻のなわばりを守り、入ってきた仲間に体当たりする。なわばりを持てない数は群れになる（群れアユ）
+  ayu: B('station', 1.5, { burst: 4, flow: 1.5, reach: 1.6, feed: 7, terr: 4, graze: true, school: true, layer: [0.03, 0.25] }),
+  kawamutsu: B('station', 1.0, { burst: 3.5, flow: 0.8, reach: 2.5, feed: 20, terr: 2.5, layer: [0.35, 0.75] }), // 流れの中で流下物を待ち、定位する個体どうしで争う
+  oikawa: B('station', 1.2, { burst: 3.5, flow: 1.0, reach: 2, feed: 18, shoal: true, layer: [0.4, 0.8] }), // ゆるい群れで流れに向かう
   // 縦の姿勢
   ryugu: B('vertical', 0.1, { pitch: 1.45 }), // 頭を上にして長い背びれを波打たせ、立ち泳ぎで静止する
   tachiuo: B('vertical', 0.3, { pitch: 1.4, school: true }), // 頭を上にした「立ち泳ぎ」で漂う
@@ -233,6 +245,7 @@ export const ID_BEH = {
 export const MODE_NAMES = {
   cruise: '周回（外洋性）', wander: '泳いでは止まる', rest: '底で待ち伏せ・休む', crevice: '岩穴から顔を出す', burrow: '砂の巣穴から出入り',
   cling: '海藻に尾を巻き付ける', pulse: '拍動で漂う', vertical: '縦の姿勢で静止', walk: '海底を歩く', host: '住みかの周りで暮らす（クマノミ）',
+  station: '流れに向かって定位（渓流魚）',
 };
 /** 管理者が魚種ごとに上書きできる値（c.beh）。layer は [下, 上]（水底0〜水面1） */
 export const BEH_KEYS = ['mode', 'cruise', 'burst', 'every', 'kick', 'pause', 'range', 'nestle', 'hunt', 'escape', 'gap', 'leapH', 'pair', 'layer'];
