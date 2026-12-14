@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-15T10:00+09:00",
+      "media": [
+        "docs/sns/reel-09/reel-09-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-09/cover.jpg",
+      "caption": "Day 8｜模様が派手な、モンガラの仲間3種🐠\n\nモンガラカワハギは、黒い体に白い水玉と黄色い網目。\nムラサメモンガラは、英語で「ピカソ・トリガーフィッシュ」と呼ばれます。\nゴマモンガラは、産卵期に巣を守り、近づくものを追い払います。\n3種とも、背びれのトゲを立てて固定できる仲間です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\nいちばん好きな模様はどれですか？コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #モンガラカワハギ #ムラサメモンガラ #ゴマモンガラ #サンゴ礁 #熱帯魚 #水族館 #海の生き物 #生き物豆知識 #indiegame",
+      "note": "reel-09（Day 8 モンガラカワハギ・ムラサメモンガラ・ゴマモンガラ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-15T10:00+09:00",
+      "media": [
+        "docs/sns/reel-09/threads.jpg"
+      ],
+      "caption": "モンガラカワハギの仲間は、背びれの1本目のトゲを立てると、2本目のトゲで固定できます。\n英語の名前 triggerfish（引き金の魚）は、このしくみから。\nゲーム「アクスタ」に、モンガラカワハギ・ムラサメモンガラ・ゴマモンガラがいます🐠\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-09（Day 8 モンガラカワハギ・ムラサメモンガラ・ゴマモンガラ）（Threads）"
+    }
+  ]
+}

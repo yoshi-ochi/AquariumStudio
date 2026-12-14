@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-17T10:00+09:00",
+      "media": [
+        "docs/sns/reel-11/reel-11-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-11/cover.jpg",
+      "caption": "Day 10｜日本の川から、3種がやってきました🏞️\n\nヤマメは、体の横に小判形のもようが並ぶ渓流の魚。海へ下ると、サクラマスと呼ばれます。\nアマゴは、ヤマメによく似ていますが、朱色の点があるのが目じるし。\nオイカワは、ヤマメやアマゴより下流にすむ魚。産卵期のオスは、青緑と赤に色づきます。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n川で見たことがある魚はいますか？コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #ヤマメ #アマゴ #オイカワ #渓流 #川魚 #日本の淡水魚 #水族館 #生き物豆知識 #indiegame",
+      "note": "reel-11（Day 10 ヤマメ・アマゴ・オイカワ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-17T10:00+09:00",
+      "media": [
+        "docs/sns/reel-11/threads.jpg"
+      ],
+      "caption": "ヤマメとアマゴは、よく似た渓流の魚。\n見分け方は、体の朱色の点。あるのがアマゴ、ないのがヤマメです。\n海へ下ると、ヤマメはサクラマス、アマゴはサツキマスと呼ばれます。\nゲーム「アクスタ」に、ヤマメ・アマゴ・オイカワがいます🏞️\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-11（Day 10 ヤマメ・アマゴ・オイカワ）（Threads）"
+    }
+  ]
+}
