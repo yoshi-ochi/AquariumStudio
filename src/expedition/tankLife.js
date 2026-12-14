@@ -12,6 +12,7 @@ import { FORMS } from './creatureForms.js';
 import { variantList } from '../breeding/variants.js';
 import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
+import { faceFlow } from './lifeFlow.js';
 
 /** 水槽内の展示生物：収容枠の計算、モデルの同期、遊泳アニメーション */
 const LIFE = 'life';
@@ -145,12 +146,15 @@ export function updateLife(tank, time) {
       for (const fish of group.children) reanchor(fish.userData.motion, ctx);
     }
   }
+  const flow = tank.userData.flow; // 水の流れ（魚が上流を向く。lifeFlow.js）
+  if (flow) ctx.current = (flow.dir * Math.PI) / 180 + Math.PI; // 流れに頭を向ける種（チンアナゴなど）の向きも合わせる
   for (const fish of group.children) {
     if (fish.userData.motion.L < minL) {
       fish.visible = false;
       continue;
     }
     stepMotion(fish, fish.userData.motion, ctx, dt, time);
+    if (flow) faceFlow(fish, fish.userData.motion, flow, dt);
     surfaceSplash(tank, ctx, fish.userData.motion, dt);
   }
   ctx.fx?.update(dt);

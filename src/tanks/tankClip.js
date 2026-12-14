@@ -28,6 +28,7 @@ export function createClipUniforms(interior) {
     ...causticUniforms(1), // 水紋（uCauOn：水槽の見た目の「底のゆらめく光」の ON/OFF、uCauTex：この水槽の真上をくり抜いた水紋）
     uClipFloor: { value: -1e3 }, // 床（砂の上面。砂が無ければ底のガラス）の高さ。底面へ埋め込んだ物の、これより下を消す（sandLook.js が入れる）
     uWaterTop: { value: interior.waterTop ?? 1e3 }, // 水面の高さ（水槽ローカル）。これより上には水紋を映さない
+    uFlowW: { value: new THREE.Vector3() }, // 水の流れ（ワールドの向き × 強さ）。水草がなびく（tankFlow.js・floraMaterial.js）
   };
 }
 

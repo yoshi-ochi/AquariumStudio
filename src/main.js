@@ -26,6 +26,7 @@ import { CELL } from './room/floorPlan.js';
 import { defaultRoomSettings, defaultLight, normalizeLight } from './room/roomData.js';
 import { findRunByKey, placeEmbedded, holeFor } from './room/embed.js';
 import { normalizeLook } from './tanks/tankLook.js';
+import { flowPatch } from './tanks/tankFlowUi.js';
 import { Splash } from './ui/splash.js';
 import { Catalog } from './ui/catalog.js';
 import { AppShell } from './ui/shell.js';
@@ -428,7 +429,7 @@ async function boot() {
       if (action === 'embed') return hall.embed(obj);
       if (action === 'tank-edit') return openTankSheet(obj, 'manage');
       if (action === 'param-bubbles') return (obj.userData.bubbles = value);
-      if (action.startsWith('look-') || action === 'param-tanklight-intensity' || action === 'param-side-alpha' || action === 'param-sand-depth') return changeTankLook(obj, action, value);
+      if (action.startsWith('look-') || action === 'param-tanklight-intensity' || action === 'param-side-alpha' || action === 'param-sand-depth' || action === 'param-flow-strength') return changeTankLook(obj, action, value);
       if (action === 'unembed') return hall.unembed(obj);
       if (action === 'stairs-up' || action === 'stairs-down') {
         const to = stairsTo(obj.userData.floor, action === 'stairs-up' ? 'up' : 'down');
@@ -458,7 +459,11 @@ async function boot() {
     const look = normalizeLook(tank.userData.look);
     const side = customizer.lookSide;
     let rerender = true;
-    if (action.startsWith('look-side-')) customizer.lookSide = action.slice(10);
+    const flow = flowPatch(look, action, value); // 水の流れ（tankFlowUi.js）
+    if (flow) {
+      manager.setTankLook(tank, { flow });
+      rerender = action !== 'param-flow-strength';
+    } else if (action.startsWith('look-side-')) customizer.lookSide = action.slice(10);
     else if (action.startsWith('look-swatch-')) {
       // 透明（0%）のまま色を選んだら、見えるように不透明にする
       manager.setTankLook(tank, { [side]: { color: action.slice(12), alpha: look[side].alpha > 0 ? look[side].alpha : 1 } });

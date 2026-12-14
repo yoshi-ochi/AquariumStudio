@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { WALKABLE } from '../room/floorPlan.js';
 import { TankManager } from '../tanks/tankManager.js';
+import { inTunnelPass } from '../tanks/tunnelShape.js';
 
 /**
  * 館内を歩く来館者。InstancedMesh で描くのでスマホでも軽い。
@@ -116,9 +117,12 @@ export class Crowd {
     this.plan = plan;
     const blocked = new Set();
     for (const o of objects) {
-      const { hx, hz } = TankManager.footprintHalf(this.manager.defOf(o), o.rotation.y);
+      const def = this.manager.defOf(o);
+      const { hx, hz } = TankManager.footprintHalf(def, o.rotation.y);
       for (let j = 0; j < plan.GZ; j++) for (let i = 0; i < plan.GX; i++) {
-        if (plan.rectOverlapsCell(o.position.x, o.position.z, hx, hz, i, j)) blocked.add(plan.idx(i, j));
+        if (!plan.rectOverlapsCell(o.position.x, o.position.z, hx, hz, i, j)) continue;
+        // トンネル水槽の通路（マスの中心が通路の中）は歩いてくぐれる
+        if (!inTunnelPass(def, o, ...this._centerOf(plan, i, j), 0.35)) blocked.add(plan.idx(i, j));
       }
     }
     this.blocked = blocked;
@@ -136,8 +140,12 @@ export class Crowd {
   }
 
   _center(i, j) {
-    const [x, z] = this.plan.cellMin(i, j);
-    return [x + this.plan.cell / 2, z + this.plan.cell / 2];
+    return this._centerOf(this.plan, i, j);
+  }
+
+  _centerOf(plan, i, j) {
+    const [x, z] = plan.cellMin(i, j);
+    return [x + plan.cell / 2, z + plan.cell / 2];
   }
 
   /** 幅優先探索で経路を求める */
