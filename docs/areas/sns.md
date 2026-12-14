@@ -1,9 +1,9 @@
 # SNS
 
-最終更新：2026-12-10
+最終更新：2026-12-14
 
 ## いまの状態
-- 使う SNS は Instagram と Threads の2つだけ（X・TikTok・YouTube は使わない）。
+- 運用中の SNS は Instagram と Threads。2026-12-14 に SNS のセッションを「Instagram・Threads」「X（Twitter）」「その他の SNS」の3つに分けた。X とその他の SNS は、アカウントも投稿の仕組みもまだない（始めるかどうか・どれを使うかはユーザーが決める）。
 - 表示名「アクスタ｜水族館づくりゲーム」。アイコンは夜の紺の円形水槽（`docs/sns/headers/profile_icon_1024.png`）。設定の文面は `docs/sns/profiles.md`。
 - 最初のリール「空っぽの水槽に、3匹がやってくる」は台本（`docs/sns/reel-01.md`）と動画・表紙（`docs/sns/reel-01/`、git 管理外）まで出来ている。投稿したかどうかは未確認。
 - リールのコマは `tools/reel/reel01.js` で作る（開発サーバーのブラウザで撮り、ffmpeg で MP4 にする）。
@@ -28,10 +28,11 @@
 - リンクには SNS ごとの `utm_source` を付ける（貼る URL は `docs/sns/profiles.md`。`npm run sns:add` の点検は付いていないゲームの URL を通さない）。どこから何回来たかは管理者ツールの「アクセス」タブの「来た元」で見る。
 - 投稿は「Claude が用意し、ユーザーの承認で仕組みが投稿する」。Claude は承認しない・承認の画面を操作しない・アカウントの設定を変えない。鍵はチャットにも git にも入れない。
 - ゲームの画面にない機能や、未公開の生き物を「遊べる」と書かない。
+- PR 用動画の撮影の決まりは `docs/sns/pr-video.md`（全 SNS 共通）。水槽・展示・館内の紹介は俯瞰で撮らず、来館者が館内を歩いて見て回る視点で撮る。
 - iPhone 版の App Store リンクを `docs/sns/profiles.md` に追加済み。Instagram・Threads のプロフィール（2つ目のリンクと自己紹介）はユーザーが手で直す。
 
 ## 関連ファイル
-- 設定と台本：`docs/sns/profiles.md`、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`、予約の下書き `docs/sns/posts/`
+- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
 - 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel11.js`、実画面の録画 `playRecord.mjs`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`

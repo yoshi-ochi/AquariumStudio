@@ -8,7 +8,8 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
 最初に `docs/areas/sns.md` だけ読む。設定の文面は `docs/sns/profiles.md`、リールの台本の手本は `docs/sns/reel-01.md`（必要なときだけ読む）。
 
 ## 0. 前提
-- 使うのは Instagram と Threads だけ。
+- 運用中は Instagram と Threads。セッションは「Instagram・Threads」「X（Twitter）」「その他の SNS」の3つ（X とその他は、アカウントと投稿の仕組みがまだない）。
+- PR 用の動画を撮る前に `docs/sns/pr-video.md` を読む。水槽・展示・館内の紹介は俯瞰で撮らず、館内を歩いて見て回る視点で撮る。
 - **投稿は「Claude が用意し、ユーザーの承認で仕組みが投稿する」。** Claude は文面・台本・素材を作り、予約に下書きとして入れるまで。承認・承認の画面（管理者ツールの「SNS予約」）の操作・返信・アカウントの設定変更はしない。テストの投稿もユーザーの承認で出す。
 - 鍵（トークン・秘密鍵・service_role）はチャットにも git にも書かない。仕組みと最初の設定は `docs/sns/auto-post.md`。
 - 書いてよいのは、本番で実際に遊べる内容だけ。未公開の生き物や機能は「予定」と書く。数字（種の数など）は `docs/areas/model.md` かコードで確かめる。
