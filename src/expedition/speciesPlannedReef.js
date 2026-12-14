@@ -155,7 +155,7 @@ export const PLANNED_REEF = [
   q('osagame', 'オサガメ', 'Dermochelys coriacea', 'turtle', 2.0, 4, 80, 0x2a2a30, 0x8a8a90, 0x2a2a30, 'diving', 'ocean', '甲羅が硬くなく、革のような皮におおわれた最大のカメ。クラゲを主に食べる。', { pat: 'spots', mark: 0xe8e8e8 }),
   q('taimai', 'タイマイ', 'Eretmochelys imbricata', 'turtle', 0.9, 4, 50, 0x8a5a2a, 0xe8c880, 0x7a4a1a, 'diving', 'reef palau caribbean', 'くちばしのようにとがった口で海綿を食べる。甲羅はべっこうの原料だった。', { pat: 'mottle', mark: 0xe8b050 }),
   q('himeumigame', 'ヒメウミガメ', 'Lepidochelys olivacea', 'turtle', 0.7, 4, 40, 0x6a6a48, 0xd8d0b0, 0x5a5a38, 'diving', 'ocean', '最も小型のウミガメの仲間。何万匹もが一斉に上陸して産卵する。'),
-  q('katsuonoeboshi', 'カツオノエボシ', 'Physalia physalis', 'jelly', 0.3, 3, 6, 0x6a8ae8, 0xa8c0f8, 0x3a5ad8, 'diving', 'ocean iso', '青い浮き袋で海面をただよう。多くの個体が集まった群体で、触手の毒が強い。', { model: true, mark: 0xd88ac8, jelly: { kind: 'physalia' } }),
+  q('katsuonoeboshi', 'カツオノエボシ', 'Physalia physalis', 'jelly', 0.3, 3, 6, 0x6a8ae8, 0xa8c0f8, 0x3a5ad8, 'diving', 'ocean iso', '青い浮き袋を水面の上に出し、帆で風を受けて海面をただよう。多くの個体が集まった群体で、触手の毒が強い。', { model: true, mark: 0xd88ac8, jelly: { kind: 'physalia' } }),
   q('urikurage', 'ウリクラゲ', 'Beroe cucumis', 'jelly', 0.1, 2, 2.5, 0xf0d8e0, 0xf8ecf0, 0xe8c0d0, 'diving', 'iso okhotsk', '瓜のような形のクシクラゲ。他のクシクラゲを丸のみにする。'),
   q('oumugai', 'オウムガイ', 'Nautilus pompilius', 'cuttle', 0.2, 4, 25, 0xf0ece0, 0xf8f4ec, 0xc8602a, 'pots', 'palau', '5億年前から姿を変えない「生きた化石」。殻の中のガスで浮き沈みを調節する。', { model: true, kind: 'nautilus', mark: 0x8a3430 }),
   q('hanaika', 'ハナイカ', 'Metasepia tullbergi', 'cuttle', 0.07, 3, 6, 0x5a2a26, 0xf2ece4, 0xd0306a, 'diving', 'iso reef', '体色を波打つように変えて警告する小さなコウイカ。泳ぐより海底を歩く。', { model: true, kind: 'flamboyant', mark: 0xf0c428 }),

@@ -16,6 +16,8 @@
  *   clown クマノミ型 … 丸く縦横比の小さい胸びれを前後に漕いで（抗力型）ゆっくり進む。尾は飛び出すときだけ使う
  *     （胸びれの縦横比が小さい魚ほど漕ぎ型で遅い：Fulton ら 2005・Wainwright ら 2002）
  *   clio クリオネ … 左右の翼足を同時に背側・腹側へ羽ばたかせる（ゆっくり泳ぐとき約1〜2回/秒）
+ *   poly ポリプテルス … 細長いがウナギのようには波打たない。ゆっくり進むときは胸びれを漕ぎ、速いときだけ体の後ろをくねらせる
+ *     （ポリプテルスとアミアは低速では主に胸びれで進む：SICB 抄録「Bichirs, Bowfins, and Gars」）
  *
  * gait：胸びれ泳ぎから体と尾びれの泳ぎに切り替わる速さ（体長/秒）。ブルーギルは約1.1（Gibb ら 1994）
  * pelv：腹びれの動き（胸びれの振れに対する割合）。腹びれは姿勢の安定・制動に使い、巡航ではほとんど動かさない（0.15）。
@@ -39,13 +41,14 @@ const STYLES = {
   mola: { f: 0.45, ref: 1.8, start: -0.5, body: 0, waves: 0.5, caudal: 0.02, median: 0.18, mMode: 1, mWaves: 1, pect: 0.04, pMode: 0, pMul: 1 },
   coel: { f: 0.5, ref: 1.8, start: -0.2, body: 0.01, waves: 0.6, caudal: 0.02, median: 0.07, mMode: 1, mWaves: 1, pect: 0.08, pMode: 2, pMul: 1, pelv: 1 },
   clio: { f: 1.6, ref: 0.03, start: -0.5, body: 0, waves: 0.5, caudal: 0, median: 0.16, mMode: 1, mWaves: 1, pect: 0, pMode: 0, pMul: 1 },
+  poly: { f: 1.6, ref: 0.3, start: 0.1, body: 0.015, waves: 0.9, caudal: 0.025, median: 0.015, mMode: 0, mWaves: 2, pect: 0.12, pMode: 0, pMul: 1.5, gait: 1.0, idle: 0.5 },
 };
 
 /** 管理者ツールの表示名 */
 export const STYLE_NAMES = {
   sub: '亜鯵型（タイ・ハタ）', car: '鯵型（アジ・イワシ）', thu: 'マグロ型（カツオ・カジキ）', ang: 'ウナギ型', shark: 'サメ',
   lab: 'ベラ型（胸びれで漕ぐ）', bal: 'モンガラ型（背・尻びれの波）', ost: 'ハコフグ型', amii: 'アミア型（長い背びれの波）',
-  mola: 'マンボウ', coel: 'シーラカンス', clown: 'クマノミ型（丸い胸びれで漕ぐ）', clio: 'クリオネ（翼足で羽ばたく）',
+  mola: 'マンボウ', coel: 'シーラカンス', clown: 'クマノミ型（丸い胸びれで漕ぐ）', clio: 'クリオネ（翼足で羽ばたく）', poly: 'ポリプテルス（胸びれで漕ぎ、速いときだけくねる）',
 };
 /** 管理者が魚種ごとに上書きできる値（c.swim）。hz は実際の振動数（回/秒）で、空なら体長から求める */
 export const SWIM_KEYS = ['hz', 'start', 'body', 'waves', 'caudal', 'median', 'mMode', 'mWaves', 'pect', 'pMode', 'pMul', 'pelv', 'gait', 'idle'];
@@ -72,6 +75,7 @@ const ID_STYLE = {
   // ウナギ型
   ookamiuo: 'ang', utsubo: 'ang', hanahige: 'ang',
   clione: 'clio',
+  polypterus: 'poly',
   // クマノミ類（スズメダイ科でも、デバスズメダイなど縦横比の大きい胸びれで羽ばたく種は lab のまま）
   kakure: 'clown', kumanomi: 'clown',
 };
