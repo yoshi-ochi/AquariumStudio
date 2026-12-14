@@ -44,7 +44,7 @@ export function followPartner(m, ctx, time) {
   m.z = p.rz + fx * gap * m.side - fz * m.L * 0.25;
   m.y = p.ry + Math.sin(time * 0.5 + m.ph) * m.L * 0.12;
   m.yaw = p.ryaw + Math.sin(time * 0.8 + m.ph) * 0.08;
-  Object.assign(m, { pitch: p.rpitch, roll: p.roll, v: p.v + Math.hypot(p.ovx, p.ovz), tail: p.tail, visible: p.visible, air: p.air });
+  Object.assign(m, { pitch: p.rpitch, roll: p.roll, v: p.v + Math.hypot(p.ovx, p.ovz), tail: p.tail, kick: p.kick, archT: p.archT, visible: p.visible, air: p.air });
   // 跳躍で相手の体が立っているあいだは、相手と同じ割合でガラスから離す幅を狭める（空中でだけ枠を外すと、位置が飛ぶ）
   clampXZ(ctx.box, m, m.margin * (p.wall !== undefined ? p.wk : 1));
 }

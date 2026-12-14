@@ -6,6 +6,7 @@ import { den, initCrevice, crevice, initBurrow, burrow, holdPoint, initCling, cl
 import { initPulse, pulse, initVertical, vertical } from './lifeDrift.js';
 import { initHost, host, rehost } from './lifeHost.js';
 import { initSocial, followPartner, social } from './lifeSocial.js';
+import { flexBody } from './lifeTurn.js';
 import { initStation, station, restation } from './lifeStation.js';
 import { swimParams } from './swimStyles.js';
 /**
@@ -87,6 +88,13 @@ export function stepMotion(fish, m, ctx, dt, time) {
   const u = fish.userData.uni;
   u.uTime.value = m.clock;
   if (u.uBend) u.uBend.value = m.bend ?? 0;
+  m.dv ??= u.uMode?.value > 0.5; // イルカ・クジラ・エイ：体を上下に振って泳ぐ（跳躍の体の使い方が違う。lifeLeap.js）
+  if (u.uArch && m.kick !== undefined) {
+    // 跳んだことのある個体だけ：体の弓なりと尾の振り幅
+    flexBody(m, dt);
+    u.uArch.value = m.arch;
+    u.uKick.value = m.kickR;
+  }
   if (m.sw.gait > 0) gaitShift(m, u);
 }
 

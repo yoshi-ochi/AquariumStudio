@@ -10,6 +10,20 @@ import { turnRate } from './lifeTurn.js';
  * 跳ぶ前に、水面を抜ける所から先のまっすぐな余地（ガラスまでの距離）と道の曲がりを調べ、収まるように
  * 跳ぶ角度を立て、それでも足りなければ高さを下げる（狭い水槽では、ほぼ真上へ低く跳ぶ）。収まらない所では跳ばない。
  * 高さは水槽ローカル。周回の道の上の位置は呼び出し側（lifeCruise.js）が、魚の真横に並ぶよう vh・adv に合わせて進める
+ *
+ * 体の使い方（尾の振り幅 kick と上下の弓なり arch。描画は lifeTurn.js の flexBody とシェーダーの uKick・uArch）
+ *   助走  尾を速く（3倍）大きく（KICK 倍）振る。水面を抜ける直前がいちばん強い
+ *   空中  水を抜けると尾は効かないので、振りをすぐ止めて体を伸ばし、惰性で飛ぶ。体は放物線の弧に沿って反る
+ *         （頂点を越えるとき背中が丸くなる。イルカ・エイはよく反り、魚は上下にはあまり曲がらない）
+ *   着水  頭から入り、尾の振りを戻しながら引き起こす
+ * もとにした知見（調査は Gemini。書誌は DOI で確かめた。本文は読んでおらず、数値は見た目で合わせている）：
+ *   ・イルカの尾びれの振れ幅は体長の約2割でほぼ一定、速さは振る回数で上げる（Fish 1993 doi:10.1242/jeb.185.1.179）。
+ *     跳ぶ前の加速では約3.7回/秒で強く打つ（カマイルカ：Tanaka ほか 2019 doi:10.1371/journal.pone.0210860）
+ *   ・水面を抜けたあとは打たずに弾道で飛ぶ（Au・Weihs 1980 doi:10.1038/284548a0）。頂点で頭を下げるとき体はゆるく弓なりになる
+ *     （数値モデル：Bergmann 2022 doi:10.1088/1748-3190/ac8fc8）
+ *   ・魚は水中の強いしなり（S字の踏み切り）で加速し、空中では体を伸ばして惰性で飛ぶ（ベニザケ：Lauritzen ほか 2005
+ *     doi:10.1111/j.0022-1112.2005.00799.x、アロワナ：Lowry ほか 2005 doi:10.1007/s10641-005-3214-4）。体が水を抜けるにつれ
+ *     尾の振れ幅は小さくなる（テッポウウオ：Shih ほか 2017 doi:10.1242/jeb.145623）
  */
 
 const LEAP_FROM = 0.5; // 水底0〜水面1 で、これより上にいるときだけ跳ぶ（低層からは跳ばない）
@@ -19,6 +33,13 @@ const STEEP = 6; // 水面を抜ける角度の上限（tan。約80度）
 const DRIFT = 0.6; // 空中をまっすぐ進むあいだに、曲がっていく道から離れてよい幅（体長の倍数）
 const LOW = 0.3; // 高さをこの割合より下げないと収まらないときは跳ばない
 const SINK = 0.4; // 着水してから沈みきるまでの時間の下限（秒。浅い水槽では、これに収まる高さまで下げる）
+const KICK = 1.8; // 助走の終わり（水面を抜ける直前）に、尾の振り幅を巡航の何倍にするか（振る速さは3倍）
+const STILL = 0.12; // 水面を抜けてから、尾の振りが収まるまでの時間（秒）
+const STILL_AMP = 0.12; // 空中での尾の振り幅（巡航に対する割合。ほぼ止まる）
+// 上下の弓なり：体の反り ÷（軌道の上下の曲率 × 体長 ÷ 2）と、その上限（頭と尾の先が体長の 上限÷4 倍 下がる）。
+// 体を上下に振って泳ぐ種（イルカ・エイ）は軌道の弧によく沿い、魚は上下にはあまり曲がらない
+const ARCH = [0.5, 0.2];
+const ARCH_DV = [1, 0.45];
 const TIP = 8; // 空中で頭が下がる速さの上限（ラジアン/秒。ほぼ真上へ跳ぶとき、頂点で急に裏返らない）
 const LAG = 0.3; // 体の向きが道の向きからこれより遅れているあいだ（曲がり角を回った直後）は跳ばない（ラジアン）
 const ALIGN = 1.6; // 助走のあいだに道の向きがこれより変わる所からは跳ばない（ラジアン。体が回りきれる量 turnRate×助走の時間 まで）
@@ -126,6 +147,7 @@ export function stepLeap(m, ctx, ev, dt, b) {
   let dy;
   let h = vh;
   let tail = 1;
+  let kick = 1; // 尾の振り幅の倍率
   let blend = 1;
   let ret = 0; // 着水してから、周回の道へ戻った割合
   if (t < T1) {
@@ -136,16 +158,21 @@ export function stepLeap(m, ctx, ev, dt, b) {
     dy = (P.D * (3 * (s - 2) * u * u + 2 * (3 - s) * u)) / T1;
     h = b.v + (vh - b.v) * u * u;
     tail = 1 + 2 * u;
+    kick = 1 + (KICK - 1) * smooth(u * 2);
     blend = smooth(u / 0.2);
   } else if ((t -= T1) < Ta) {
     // 空中：放物線
     y = top + vy * t - (P.g * t * t) / 2;
     dy = vy - P.g * t;
-    tail = 0.3;
+    // 空中：水を抜けると尾は効かないので、振りをすぐ弱めて体を伸ばし、惰性で飛ぶ（弧に沿う反りだけが残る）
+    tail = 3 - 2 * smooth(t / STILL);
+    kick = STILL_AMP + (KICK - STILL_AMP) * (1 - smooth(t / STILL));
   } else {
     t -= Ta;
     ret = clamp(t / (T3 + T4), 0, 1);
     h = b.v + (vh - b.v) * (1 - ret) ** 2;
+    tail = 1 + 0.8 * (1 - ret) ** 2;
+    kick = 1 + (KICK - 1) * 0.7 * (1 - ret) ** 2;
     if (t < T3) {
       // 着水：水の抵抗で縦の速さが0へ
       const k = 1 - t / T3;
@@ -163,7 +190,14 @@ export function stepLeap(m, ctx, ev, dt, b) {
   m.air = y > ctx.box.y1 - m.L * 0.3;
   // 頭は速度の向き。助走で沈むあいだだけは、下げすぎない（約35度まで）
   const lean = Math.atan2(dy, Math.max(h, ev.t < T1 ? -dy * 1.4 : 0, P.g / TIP));
-  const out = { y, pitch: b.pitch + (lean - b.pitch) * blend, vh: h, tail, done: false };
+  const out = { y, pitch: b.pitch + (lean - b.pitch) * blend, vh: h, tail, kick, arch: 0, done: false };
+  // 頭の上下の向きが変わる速さから、体を軌道の弧に沿って反らせる（頂点を越えるとき背中が丸く、引き起こすとき反る）
+  if (dt > 0) {
+    const [gain, max] = m.dv ? ARCH_DV : ARCH;
+    const w = (out.pitch - (ev.pp ?? out.pitch)) / dt;
+    out.arch = clamp(((-w * m.L) / (2 * Math.max(Math.hypot(h, dy), m.cs * 0.4))) * gain, -max, max);
+  }
+  ev.pp = out.pitch;
   if (ev.t >= T1) {
     // 水面を抜けた所の向きのまま、まっすぐ進む。着水してからは、道の少し先を目指して舵を切る
     if (P.x === undefined) Object.assign(P, { x: b.x, z: b.z, yaw: Math.atan2(-b.dz, b.dx) });
@@ -222,6 +256,8 @@ export function leapStep(m, ctx, ev, dt, y, pitch, dx, dz, hl, wait) {
   const extra = ((st.vh + (st.adv ?? 0) - v0) / J) * dt;
   if (m.beh.school) m.lphi = (m.lphi ?? 0) + extra;
   else P.phi += extra * P.dir;
+  m.kick = st.done ? 1 : st.kick;
+  m.archT = st.done ? 0 : st.arch;
   if (st.done) {
     m.ev = null;
     m.evT = span(m.r, wait);

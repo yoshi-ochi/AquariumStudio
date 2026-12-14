@@ -27,6 +27,12 @@ export function turnBody(m, want, sp, dt) {
   m.bend = ease(m.bend ?? 0, clamp(k * TURN.bend, -TURN.bendMax, TURN.bendMax), TURN.bendRate, dt);
 }
 
+/** 跳躍（lifeLeap.js）が決めた上下の弓なり m.archT と尾の振り幅の倍率 m.kick に、描画の値（シェーダーの uArch・uKick）を追いつかせる */
+export function flexBody(m, dt) {
+  m.arch = ease(m.arch ?? 0, m.archT ?? 0, TURN.archRate, dt);
+  m.kickR = ease(m.kickR ?? 1, m.kick, TURN.kickRate, dt);
+}
+
 const N = 160; // 曲がりの表の点の数（道の2周ぶん。z の揺れが2周で1巡する）
 const H = (TAU * 2) / N;
 const Q0 = { x: 0, y: 0, z: 0 };
