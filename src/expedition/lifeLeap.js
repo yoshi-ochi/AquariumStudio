@@ -1,4 +1,4 @@
-import { clamp, smooth, wrap, insideXZ } from './lifeKit.js';
+import { clamp, smooth, wrap, ease, span, insideXZ } from './lifeKit.js';
 import { turnRate } from './lifeTurn.js';
 
 /**
@@ -51,6 +51,17 @@ export function pathAhead(at, phi, dir, s) {
  * 狭い水槽でも、ほぼ真上へなら跳べる
  */
 export const leapMargin = (pitch) => clamp(Math.cos(pitch), 0.3, 1);
+
+/**
+ * ガラスから離す幅（m.margin）を、もとの幅（m.wall）の k 倍へ寄せる。狭めるのはすぐ、戻すのはゆっくり（急に押し戻さない）。
+ * 跳躍が終わったあとも、戻りきるまで周回（lifeCruise.js）が k = 1 で呼ぶ
+ */
+export function leapWall(m, k, dt) {
+  if (m.wall === undefined) (m.wall = m.margin), (m.wk = 1);
+  m.wk = k < m.wk ? k : ease(m.wk, k, 1.2, dt);
+  m.margin = m.wall * m.wk;
+  if (k >= 1 && m.wk > 0.995) (m.margin = m.wall), (m.wall = undefined);
+}
 
 /** 点 o から向き (dx, dz) へ、水槽の中をまっすぐ進める距離（need まで調べる）。margin はガラスから離す幅 */
 function room(box, m, o, need, margin) {
@@ -175,4 +186,46 @@ export function stepLeap(m, ctx, ev, dt, b) {
     out.done = end >= 0 && (Math.hypot(P.x - b.x, P.z - b.z) < m.L * 0.12 || end > 2.5);
   }
   return out;
+}
+
+/**
+ * 周回（lifeCruise.js）から呼ぶ、跳躍の計画。狩りで道から離れているあいだは跳ばない。
+ * at(角度, 出力) は道の上の位置、(ax, az) は道の上の今の位置、hl は道の角度 0.02 あたりの水平の長さ
+ */
+export function leapPlan(m, ctx, at, phi, y, hl, ax, az) {
+  if (m.hunt || Math.hypot(m.ox ?? 0, m.oz ?? 0) > m.L * 0.3) return null;
+  const P = m.path;
+  const ox = m.x - ax;
+  const oz = m.z - az;
+  return planLeap(m, ctx, y, (P.w * hl) / 0.02, (s) => {
+    const o = pathAhead(at, phi, P.dir, s);
+    o.x += ox;
+    o.z += oz;
+    return o;
+  });
+}
+
+/**
+ * 周回から呼ぶ、跳躍の1フレーム。魚の水平の速さに合わせて、道を余分に進める。
+ * 群れの魚は共有の道を動かせないので、自分だけ先へ出たぶんを m.lphi に持つ。
+ * 水面を抜けてからは道を離れてまっすぐ進むので、位置と向きを上書きする。wait は次の跳躍までの間隔（秒の範囲）
+ */
+export function leapStep(m, ctx, ev, dt, y, pitch, dx, dz, hl, wait) {
+  const P = m.path;
+  const J = hl / 0.02; // 道の角度1あたりの水平の長さ（m）
+  const v0 = P.w * J; // 今の水平の速さ
+  const st = stepLeap(m, ctx, ev, dt, { x: m.x, z: m.z, y, pitch, dx, dz, v: v0 });
+  leapWall(m, leapMargin(st.pitch), dt);
+  // 終わるときは、道の位置とのずれの残りを約1秒でならす（rejoin）
+  if (st.done && st.yaw !== undefined) m.rejoin = { dx: st.x - m.x, dy: 0, dz: st.z - m.z, k: 1 };
+  else if (st.yaw !== undefined) (m.x = st.x), (m.z = st.z), (m.yaw = st.yaw);
+  const extra = ((st.vh + (st.adv ?? 0) - v0) / J) * dt;
+  if (m.beh.school) m.lphi = (m.lphi ?? 0) + extra;
+  else P.phi += extra * P.dir;
+  if (st.done) {
+    m.ev = null;
+    m.evT = span(m.r, wait);
+    m.air = false;
+  }
+  return { y: st.y, pitch: st.pitch, v: st.vh, tail: st.tail };
 }

@@ -1,6 +1,6 @@
 import { TAU, clamp, smooth, bell, env, span, ease, layerY, keepInside, sprintFactor, kickFactor, tailOf, solidPush } from './lifeKit.js';
 import { FORMS } from './creatureForms.js';
-import { planLeap, stepLeap, pathAhead, leapMargin } from './lifeLeap.js';
+import { leapPlan, leapStep, leapWall } from './lifeLeap.js';
 import { fitRect } from '../tanks/polyInside.js';
 import { joinFlock, stepFlock } from './lifeFlock.js';
 import { FLOCK } from './flockData.js';
@@ -205,7 +205,7 @@ function stepPath(P, m, dt, time, speedMul, cx) {
   const key = P.ax * 31 + P.az * 17 + P.p1 * 7 + P.p2;
   if (P.tk !== key) (P.tk = key), (P.turns = turnTable((p, o) => pathPos(P, p, cx, o)));
   const F = m.sh?.flock;
-  const ext = F ? Math.min(2.6, (F.S * FLOCK.rear) / P.R) : m.beh.school ? Math.abs(m.off[0]) / P.R : 0;
+  const ext = F ? Math.min(0.8, (F.S * FLOCK.rear) / P.R) : m.beh.school ? Math.abs(m.off[0]) / P.R : 0;
   P.w = (v / P.R) * pathSlow(P, m, v / P.R, ext, dt);
   P.v = P.w * P.R;
   P.phi += dt * P.w * P.dir;
@@ -216,7 +216,7 @@ export function cruise(m, ctx, dt, time) {
   let ev = cruiseEvent(m, ctx, dt);
   const leap = ev?.type === 'leap' ? ev : null;
   if (leap) ev = null;
-  else if (m.wall !== undefined) (m.margin = m.wall), (m.wall = undefined); // 跳躍のあいだ狭めた、ガラスから離す幅を戻す
+  else if (m.wall !== undefined) leapWall(m, 1, dt); // 跳躍のあいだ狭めた、ガラスから離す幅を戻す
   let speedMul = ev?.speed ?? 1;
   if (m.beh.hover) speedMul *= 0.55 + 0.45 * Math.sin(time * 0.07 + m.ph);
   stepPath(P, m, dt, time, speedMul, ctx.box.cx);
@@ -258,12 +258,12 @@ export function cruise(m, ctx, dt, time) {
   let tail = 1;
   // 跳躍は、表層〜中層の上部にいて、まっすぐ跳べる余地があるときだけ始める（lifeLeap.js）。
   // だめなら、跳べる所へ来るまで少しずつ待つ（20回ほどであきらめて、ほかの行動も選び直す）
-  if (leap && !(leap.plan ??= leapPlan(m, ctx, phi, y, hl))) {
+  if (leap && !(leap.plan ??= leapPlan(m, ctx, (p, o) => pathPos(P, p, ctx.box.cx, o), phi, y, hl, A.x, A.z))) {
     m.ev = null;
     m.evT = span(m.r, [0.3, 0.9]);
     m.evTry = ((m.evTry ?? 0) + 1) % 20;
     if (m.evTry) m.evWant = 'leap';
-  } else if (leap) ({ y, pitch, v, tail } = leapStep(m, ctx, leap, dt, y, pitch, hx / hl, hz / hl, hl));
+  } else if (leap) ({ y, pitch, v, tail } = leapStep(m, ctx, leap, dt, y, pitch, hx / hl, hz / hl, hl, EVENTS.leap[1]));
   else if (m.lphi) {
     // 跳んだあとは少しゆっくり泳いで群れの位置へ戻る
     const back = 0.35 * P.w * dt;
@@ -310,48 +310,4 @@ function rejoin(m, dt, y) {
   m.y = y + J.dy * J.k;
   m.z += J.dz * J.k;
   if (J.k < 0.01) m.rejoin = null;
-}
-
-/** 跳躍の計画（lifeLeap.js）。狩りで道から離れているあいだは跳ばない。A は道の上の今の位置（cruise が入れた） */
-function leapPlan(m, ctx, phi, y, hl) {
-  if (m.hunt || Math.hypot(m.ox ?? 0, m.oz ?? 0) > m.L * 0.3) return null;
-  const P = m.path;
-  const at = (p, o) => pathPos(P, p, ctx.box.cx, o);
-  const ox = m.x - A.x;
-  const oz = m.z - A.z;
-  return planLeap(m, ctx, y, (P.w * hl) / 0.02, (s) => {
-    const o = pathAhead(at, phi, P.dir, s);
-    o.x += ox;
-    o.z += oz;
-    return o;
-  });
-}
-
-/**
- * 跳躍を1フレーム進める（lifeLeap.js）。魚の水平の速さに合わせて、道を余分に進める。
- * 群れの魚は共有の道を動かせないので、自分だけ先へ出たぶんを m.lphi に持つ。
- * 水面を抜けてからは道を離れてまっすぐ進むので、位置と向きを上書きする
- */
-function leapStep(m, ctx, ev, dt, y, pitch, dx, dz, hl) {
-  const P = m.path;
-  const J = hl / 0.02; // 道の角度1あたりの水平の長さ（m）
-  const v0 = P.w * J; // 今の水平の速さ
-  const st = stepLeap(m, ctx, ev, dt, { x: m.x, z: m.z, y, pitch, dx, dz, v: v0 });
-  // 体が立っているあいだは、ガラスから離す幅を狭める（戻すのはゆっくり。急に押し戻さない）
-  if (m.wall === undefined) (m.wall = m.margin), (m.wk = 1);
-  const k = leapMargin(st.pitch);
-  m.wk = k < m.wk ? k : ease(m.wk, k, 1.2, dt);
-  m.margin = m.wall * m.wk;
-  // 終わるときは、道の位置とのずれの残りを約1秒でならす（rejoin）
-  if (st.done && st.yaw !== undefined) m.rejoin = { dx: st.x - m.x, dy: 0, dz: st.z - m.z, k: 1 };
-  else if (st.yaw !== undefined) (m.x = st.x), (m.z = st.z), (m.yaw = st.yaw);
-  const extra = ((st.vh + (st.adv ?? 0) - v0) / J) * dt;
-  if (m.beh.school) m.lphi = (m.lphi ?? 0) + extra;
-  else P.phi += extra * P.dir;
-  if (st.done) {
-    m.ev = null;
-    m.evT = span(m.r, EVENTS.leap[1]);
-    m.air = false;
-  }
-  return { y: st.y, pitch: st.pitch, v: st.vh, tail: st.tail };
 }

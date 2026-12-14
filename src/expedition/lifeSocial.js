@@ -45,7 +45,8 @@ export function followPartner(m, ctx, time) {
   m.y = p.ry + Math.sin(time * 0.5 + m.ph) * m.L * 0.12;
   m.yaw = p.ryaw + Math.sin(time * 0.8 + m.ph) * 0.08;
   Object.assign(m, { pitch: p.rpitch, roll: p.roll, v: p.v + Math.hypot(p.ovx, p.ovz), tail: p.tail, visible: p.visible, air: p.air });
-  if (!m.air) clampXZ(ctx.box, m, m.margin);
+  // 跳躍で相手の体が立っているあいだは、相手と同じ割合でガラスから離す幅を狭める（空中でだけ枠を外すと、位置が飛ぶ）
+  clampXZ(ctx.box, m, m.margin * (p.wall !== undefined ? p.wk : 1));
 }
 
 /** 群れの中心（同じ群れの個体の描画位置の平均）。1フレームに1回だけ計算する */
