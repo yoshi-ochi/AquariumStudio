@@ -6,6 +6,7 @@ import { den, initCrevice, crevice, initBurrow, burrow, holdPoint, initCling, cl
 import { initPulse, pulse, initVertical, vertical } from './lifeDrift.js';
 import { initHost, host, rehost } from './lifeHost.js';
 import { initSocial, followPartner, social } from './lifeSocial.js';
+import { initStation, station, restation } from './lifeStation.js';
 import { swimParams } from './swimStyles.js';
 /**
  * 水槽内の生き物の動きの入口。行動の種類（behaviorData.js の mode）ごとに状態を持って毎フレーム進める。
@@ -14,6 +15,7 @@ import { swimParams } from './swimStyles.js';
  *   lifeHide.js 岩穴・砂の巣穴・海藻に掴まる          lifeDrift.js 拍動で漂う・縦の姿勢
  *   lifeHost.js 宿主（イソギンチャク代わりのサンゴ）の周りで暮らす（クマノミ）
  *   lifeSocial.js 生き物どうし：つがいの並走・捕食者の狩り・獲物の逃避と再集合
+ *   lifeStation.js 流れに頭を向けて定位する（渓流魚）  lifeFlock.js 群れの中の位置取り（分離・整列・結合、分裂と合流）
  */
 
 const MODES = {
@@ -27,6 +29,7 @@ const MODES = {
   vertical: [initVertical, vertical],
   walk: [initWalk, walk],
   host: [initHost, host],
+  station: [initStation, station],
 };
 
 /**
@@ -111,6 +114,8 @@ export function reanchor(m, ctx) {
     rehost(m, ctx);
   } else if (m.mode === 'cruise') {
     repath(m, ctx);
+  } else if (m.mode === 'station') {
+    restation(m, ctx);
   } else if (m.mode === 'cling') {
     m.H2 = holdPoint(m, ctx);
     m.st = 'swim';

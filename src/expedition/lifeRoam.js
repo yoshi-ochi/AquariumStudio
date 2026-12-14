@@ -1,5 +1,7 @@
 import { TAU, clamp, ease, turnTo, span, clampXZ, randXZ, layerY, bottomY, keepInside, sprintFactor, kickFactor, steer, solidPush } from './lifeKit.js';
 import { pathClear } from './lifeAvoid.js';
+import { joinFlock, stepFlock } from './lifeFlock.js';
+import { FLOCK } from './flockData.js';
 
 // ---- 目標へ泳いでは止まる（サンゴ礁・沿岸の魚） ---------------------------
 
@@ -44,6 +46,8 @@ export function initWander(m, ctx, sh) {
     m.lead = sh.lead;
     const sp = m.L * (m.beh.tight ? 0.4 : 0.8) * Math.cbrt(sh.n);
     m.off = [(m.r() * 2 - 1) * sp, (m.r() * 2 - 1) * sp * 0.5, (m.r() * 2 - 1) * sp];
+    // 群れの中の位置は、近くの仲間との分離・整列・結合で変わり続ける（lifeFlock.js）
+    if (sh.n > 1) joinFlock(m, sh, sp, m.off);
     m.x = sh.lead.x + m.off[0];
     m.y = sh.lead.y + m.off[1];
     m.z = sh.lead.z + m.off[2];
@@ -94,10 +98,21 @@ export function wander(m, ctx, dt, time) {
     L.last = time;
     wanderSelf(L, ctx, dt, time);
   }
-  const k = 1 + 0.2 * Math.sin(time * 0.4 + m.ph);
-  const tx = L.x + m.off[0] * k;
-  const ty = L.y + m.off[1] * k;
-  const tz = L.z + m.off[2] * k;
+  const fk = m.fk;
+  if (fk) {
+    const F = m.sh.flock;
+    F.tall = clamp(((ctx.box.y1 - ctx.box.y0) * 0.45) / (F.S * FLOCK.flat), 0.25, 1); // 水が浅いときは群れを薄く、横へ広げる
+    stepFlock(F, dt, time, !!L.sprint, L.st === 'pause');
+  }
+  const k = fk ? 1 : 1 + 0.2 * Math.sin(time * 0.4 + m.ph);
+  const tx = L.x + (fk ? fk.a : m.off[0]) * k;
+  let ty = L.y + (fk ? fk.u : m.off[1]) * k;
+  if (fk) {
+    // 群れの上下の広がりは水の中に収める
+    const yc = clamp(ty, Math.min(L.y, ctx.box.y0 + m.L * 0.15), Math.max(L.y, ctx.box.y1 - m.L * 0.1));
+    if (yc !== ty) (fk.u = yc - L.y), (fk.wu *= 0.5), (ty = yc);
+  }
+  const tz = L.z + (fk ? fk.b : m.off[2]) * k;
   const d = Math.hypot(tx - m.x, ty - m.y, tz - m.z);
   if (L.st === 'pause' && d < m.L * 1.2) {
     m.v = ease(m.v, 0, 2, dt);

@@ -2,6 +2,8 @@ import { TAU, clamp, smooth, bell, env, span, ease, layerY, keepInside, sprintFa
 import { FORMS } from './creatureForms.js';
 import { canLeap, stepLeap } from './lifeLeap.js';
 import { fitRect } from '../tanks/polyInside.js';
+import { joinFlock, stepFlock } from './lifeFlock.js';
+import { FLOCK } from './flockData.js';
 
 // ---- 周回（外洋性・群れ） ------------------------------------------------
 
@@ -118,6 +120,8 @@ export function initCruise(m, ctx, sh) {
   const spread = spreadOf(m, sh);
   m.path = m.beh.school && sh ? (sh.path ??= clearPath(m, ctx, spread)) : clearPath(m, ctx, spread);
   m.off = [(m.r() * 2 - 1) * spread, (m.r() * 2 - 1) * spread * 0.4, (m.r() * 2 - 1) * spread];
+  // 群れの中の位置は、近くの仲間との分離・整列・結合で変わり続ける（lifeFlock.js）
+  if (spread && sh.n > 1) joinFlock(m, sh, spread, m.off);
   m.evs = (m.beh.events ?? []).filter((e) => EVENTS[e] && (!m.beh.school || SOLO_OK.has(e)));
   m.evT = span(m.r, [8, 30]);
   m.ev = null;
@@ -205,19 +209,37 @@ export function cruise(m, ctx, dt, time) {
   let speedMul = ev?.speed ?? 1;
   if (m.beh.hover) speedMul *= 0.55 + 0.45 * Math.sin(time * 0.07 + m.ph);
   stepPath(P, m, dt, time, speedMul);
-  // m.lphi：跳躍で群れより先へ出たぶん（道の角度）
-  const phi = P.phi + (m.lphi ?? 0) * P.dir;
+  // 群れの魚：群れの中の位置（前後は道に沿わせ、曲がり角では群れも曲がる）
+  const fk = m.fk;
+  const sq = P.sq ?? 1;
+  if (fk) {
+    // 輪が狭い・水が浅いときは、群れを詰めずに前後へ伸ばす（wide・tall は左右・上下に使える割合。span は前後の上限）
+    const F = m.sh.flock;
+    F.wide = clamp((Math.min(P.ax, P.az) * 0.8) / F.S, 0.3, 1);
+    F.tall = clamp(((ctx.box.y1 - ctx.box.y0) * 0.45) / (F.S * FLOCK.flat), 0.25, 1);
+    F.span = P.R * 2.2;
+    stepFlock(F, dt, time, !!P.sprint);
+  }
+  // m.lphi：跳躍で群れより先へ出たぶん（道の角度）。群れの前後の位置も道の角度に直す（離れた小群も輪を1周はしない）
+  const phi = P.phi + ((m.lphi ?? 0) + (fk ? clamp(fk.a / P.R, -2.6, 2.6) : 0)) * P.dir;
   pathPos(P, phi, ctx.box.cx, A);
   pathPos(P, phi + 0.02 * P.dir, ctx.box.cx, N);
   const hx = N.x - A.x;
   const hz = N.z - A.z;
   const hl = Math.hypot(hx, hz) || 1;
   // 群れの中の位置（進行方向に対する前後・左右・上下）。少し伸び縮みさせる
-  const k = (1 + 0.15 * Math.sin(time * 0.5 + m.ph)) * (P.sq ?? 1);
-  const [f, u, s] = m.off;
+  const k = fk ? 1 : (1 + 0.15 * Math.sin(time * 0.5 + m.ph)) * sq;
+  const f = fk ? 0 : m.off[0];
+  const u = fk ? fk.u : m.off[1];
+  const s = fk ? fk.b : m.off[2];
   m.x = A.x + ((hx / hl) * f - (hz / hl) * s) * k;
   m.z = A.z + ((hz / hl) * f + (hx / hl) * s) * k;
   let y = A.y + u * k;
+  if (fk) {
+    // 群れの上下の広がりは水の中に収める（はみ出したぶんは群れの中の位置へ戻す）
+    const yc = clamp(y, Math.min(A.y, ctx.box.y0 + m.L * 0.15), Math.max(A.y, ctx.box.y1 - m.L * 0.1));
+    if (yc !== y) (fk.u = (yc - A.y) / k), (fk.wu *= 0.5), (y = yc);
+  }
   m.yaw = Math.atan2(-hz, hx);
   let pitch = clamp(Math.atan2(N.y - A.y, hl), -0.5, 0.5);
   let roll = 0;
@@ -247,6 +269,13 @@ export function cruise(m, ctx, dt, time) {
       y += (1 - Math.cos(ev.loop)) * R;
     }
     tail = ev.tail ?? 1;
+  }
+  if (fk && !leap) {
+    // 群れの中で横・上下へ動いているぶん、体をその向きへ少し向ける。前後の動きは尾びれの速さに出る
+    const V = Math.max(P.v + fk.wa, m.cs * 0.3);
+    m.yaw -= clamp(Math.atan2(fk.wb, V), -0.45, 0.45);
+    pitch += clamp(fk.wu / V, -0.3, 0.3);
+    v = Math.max(0, v + fk.wa);
   }
   if (m.rejoin) rejoin(m, dt, y);
   else m.y = y;
