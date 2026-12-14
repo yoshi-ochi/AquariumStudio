@@ -456,7 +456,7 @@ function softParts(c) {
   return { parts, mode: 1 };
 }
 
-const VERT_DECL = 'uniform float uTime;\nuniform float uMode;\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nattribute float aFin;\nattribute float aFinT;\n#include <common>';
+const VERT_DECL = 'uniform float uTime;\nuniform float uMode;\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nattribute float aFin;\nattribute float aFinT;\n#include <common>';
 const VERT_BODY = `#include <begin_vertex>
 if (uMode < 0.5) {
   // 魚：泳法ごとに、体の波（頭→尾へ進む）・尾びれ・背びれと尻びれ・胸びれを別々に動かす（swimStyles.js）
@@ -464,6 +464,9 @@ if (uMode < 0.5) {
   float x = position.x;
   float amp = uSwimA.z * (1.0 - smoothstep(-0.5, uSwimA.y, x));
   transformed.z += sin(ph - (0.5 - x) * 6.2832 * uSwimA.w) * amp;
+  // 旋回：頭の後ろから尾へ、体を旋回の内側へ C 字に曲げる（lifeTurn.js）
+  float sb = max(0.0, 0.25 - x);
+  transformed.z += uBend * sb * sb;
   if (aFin > 2.5 && aFin < 3.5) {
     // 尾びれ：体の波より少し遅れて、先ほど大きく振る
     transformed.z += sin(ph - 1.2) * uSwimB.x * aFinT;
@@ -564,7 +567,7 @@ export function buildCreature(c, variant = null) {
   const { geo, clearGeo, glowGeo, mode, opacity } = shape;
   const sw = swimOf(c);
   // 水紋の uniform（uCauOn など）：水槽に入れたら、その水槽のものに差し替える（tankLife.js）
-  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
+  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
   // 色は焼き込み済みなので、館内の照明に左右されない
   const addMesh = (g, alpha, parent = root) => {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1 });

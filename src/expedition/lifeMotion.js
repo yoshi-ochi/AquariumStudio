@@ -86,6 +86,7 @@ export function stepMotion(fish, m, ctx, dt, time) {
   m.clock += dt * m.tempo * Math.max(m.tail, m.sw.idle ?? 0);
   const u = fish.userData.uni;
   u.uTime.value = m.clock;
+  if (u.uBend) u.uBend.value = m.bend ?? 0;
   if (m.sw.gait > 0) gaitShift(m, u);
 }
 

@@ -1,5 +1,5 @@
-import { clamp, ease, turnTo, span, smooth, randXZ, clampXZ, keepInside, steer, solidPush, solidTop } from './lifeKit.js';
-import { flowYaw } from './lifeFlow.js';
+import { clamp, ease, turnTo, span, smooth, randXZ, clampXZ, keepInside, solidPush, solidTop } from './lifeKit.js';
+import { flowYaw, drift, ferry } from './lifeFlow.js';
 import { initCruise } from './lifeCruise.js';
 import { STATION } from './stationData.js';
 
@@ -101,6 +101,9 @@ export function initStation(m, ctx, sh, index = 0) {
   m.moveT = span(m.r, STATION.shift) * (0.3 + 0.7 * m.r());
   // 尾びれの速さ：定位中も流れの速さぶん泳いでいる（Bainbridge の式から、巡航に対する比）
   m.holdTail = clamp(((beh.flow ?? 1) + 1) / (beh.cruise + 1), 0.4, 2);
+  // 流れの速さ（m/秒）と、地面に対する今の速さ（lifeFlow.js の drift）
+  m.U = m.L * (beh.flow ?? 1);
+  m.gx = m.gy = m.gz = 0;
 }
 
 /** 岩の配置が変わった：定位点が岩の中になったら選び直す */
@@ -185,6 +188,7 @@ function hold(m, ctx, dt, time) {
   m.pitch = ease(m.pitch, 0.04 * Math.sin(time * 0.9 + m.ph), 3, dt);
   m.roll = ease(m.roll, 0, 4, dt);
   m.v = 0;
+  m.gx = m.gy = m.gz = 0;
   m.tail = m.holdTail * (kick ? 1.5 : 0.85) * (F.lee ? STATION.leeTail : 1);
   m.t -= dt;
   m.moveT -= dt;
@@ -213,45 +217,42 @@ function hold(m, ctx, dt, time) {
 export function station(m, ctx, dt, time) {
   const F = m.F;
   const burst = Math.max(1.5, m.beh.burst ?? 4);
+  const U = m.U;
   m.t -= m.st === 'hold' ? 0 : dt;
   if (m.st === 'hold') hold(m, ctx, dt, time);
   else if (m.st === 'dart') {
-    // 飛び出し：すばやく向きを変えて一気に寄る
-    if (steer(m, ctx, dt, m.T.x, m.T.y, m.T.z, m.cs * burst * 0.8, { turn: m.turn * 4 }) || m.t <= 0) go(m, 'snap', m.T, span(m.r, STATION.snap));
+    // 飛び出し：体を餌の方へ振って加速し、寄りながら減速する（下流の餌へは向き直って追う）
+    if (ferry(m, ctx, dt, m.T.x, m.T.y, m.T.z, m.cs * burst * STATION.dart, U, Infinity) || m.t <= 0) go(m, 'snap', m.T, span(m.r, STATION.snap));
   } else if (m.st === 'snap') {
     // 餌をくわえる：頭を少し上げ、流れに押されて下がり始める
     const yaw = flowYaw(ctx, m.x, m.z);
-    m.v = ease(m.v, 0, 6, dt);
-    m.pitch = ease(m.pitch, 0.3, 8, dt);
-    m.x -= Math.cos(yaw) * m.L * 0.5 * dt;
-    m.z += Math.sin(yaw) * m.L * 0.5 * dt;
-    m.tail = 0.6;
+    drift(m, ctx, dt, -Math.cos(yaw) * U * 0.45, 0, Math.sin(yaw) * U * 0.45, U, 4);
+    m.pitch = ease(m.pitch, 0.25, 6, dt);
     if (m.t <= 0) go(m, 'back', null, 6);
   } else if (m.st === 'graze') {
     // 藻を食む：石・底へ降り、体を横倒しにしてこすりながら少し進む
     if (!m.scr) {
-      if (steer(m, ctx, dt, m.T.x, m.T.y, m.T.z, m.cs * 1.4, { turn: m.turn * 3 }) || m.t <= 0) (m.scr = (m.r() < 0.5 ? -1 : 1) * span(m.r, STATION.grazeRoll)), (m.t = span(m.r, STATION.grazeT)), (m.t0 = m.t);
+      if (ferry(m, ctx, dt, m.T.x, m.T.y, m.T.z, m.cs * 1.2, U) || m.t <= 0) (m.scr = (m.r() < 0.5 ? -1 : 1) * span(m.r, STATION.grazeRoll)), (m.t = span(m.r, STATION.grazeT)), (m.t0 = m.t);
     } else {
       const p = 1 - m.t / m.t0;
       m.roll = m.scr * Math.sin(Math.PI * clamp(p, 0, 1));
       m.pitch = ease(m.pitch, -0.25, 8, dt);
-      m.x += Math.cos(m.yaw) * m.L * 1.2 * dt;
-      m.z -= Math.sin(m.yaw) * m.L * 1.2 * dt;
+      m.gx = Math.cos(m.yaw) * m.L * 1.2;
+      m.gz = -Math.sin(m.yaw) * m.L * 1.2;
+      m.gy = 0;
+      m.x += m.gx * dt;
+      m.z += m.gz * dt;
       m.tail = 1.6;
       if (m.t <= 0) (m.scr = 0), go(m, 'back', null, 6);
     }
   } else if (m.st === 'chase') {
     const o = m.foe;
     const far = Math.hypot(m.x - F.x, m.z - F.z) > m.gap * STATION.chaseReach;
-    if (!o || far || m.t <= 0 || steer(m, ctx, dt, o.rx, o.ry, o.rz, m.cs * burst, { turn: m.turn * 4 })) (m.foe = null), go(m, 'back', null, 6);
+    if (!o || far || m.t <= 0 || ferry(m, ctx, dt, o.rx, o.ry, o.rz, m.cs * burst * STATION.chase, U, Infinity)) (m.foe = null), go(m, 'back', null, 6);
   } else {
-    // 戻る：定位点の少し下流へ回り込み、下流側から流れに向かって定位点へ入る
-    const yaw = flowYaw(ctx, F.x, F.z);
-    const ahead = (m.x - F.x) * Math.cos(yaw) - (m.z - F.z) * Math.sin(yaw);
-    const d = Math.hypot(m.x - F.x, m.y - F.y, m.z - F.z);
-    const via = ahead > -m.L * 0.2 && d > m.L * 0.6 ? m.L * STATION.behind : 0;
-    const sp = m.cs * (m.hurry ?? STATION.backSpeed) * (d < m.L ? 0.6 : 1);
-    if (steer(m, ctx, dt, F.x - Math.cos(yaw) * via, F.y, F.z + Math.sin(yaw) * via, sp, { turn: m.turn * 2.5 }) ? !via : m.t <= 0) {
+    // 戻る：頭を上流に向けたまま、上流からは流されて下がり、横・下流からは体を少し振って泳ぎ上がる
+    const sp = Math.min(m.cs, U) * STATION.backSpeed * (m.hurry ?? 1);
+    if (ferry(m, ctx, dt, F.x, F.y, F.z, sp, U) || m.t <= 0) {
       m.st = 'hold';
       m.hurry = null;
       m.t = span(m.r, [0.5, 1.5]) * feedGap(m);
