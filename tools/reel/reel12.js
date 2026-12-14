@@ -15,6 +15,8 @@
 import * as THREE from 'three';
 import { createStage, orbitCam, smooth, FPS } from './reelStage.js';
 import { createActor } from './reelActor.js';
+import { getCreature } from '../../src/expedition/creatureData.js';
+import { behaviorOf } from '../../src/expedition/behaviorData.js';
 
 export { FPS };
 export const DURATION = 20;
@@ -53,15 +55,16 @@ export function createReel({ cover = false } = {}) {
   // サカサクラゲ：右手前の砂の上でじっとする（拍動だけ）
   const SAKA = at(0.2, 0.37, 0.02);
   const saka = createActor(stage, { ...base, id: 'sakasakurage', sc: 2.0, born: 6.0, birth: 1.8, at: SAKA, path: () => SAKA.clone(), n: 220, spread: 0.7, seed: 23, join: 1.0, sway: 0 });
-  // カツオノエボシ：浮き袋を水面から少し出し、風に流されるように右へゆっくり
-  const EY = 0.74;
-  const eboshi = createActor(stage, { ...base, id: 'katsuonoeboshi', sc: 1.3, born: 10.6, birth: 1.8, at: at(-0.14, 0.05, EY), path: (t) => at(-0.14 + 0.025 * Math.max(0, t - 12.4), 0.05 + 0.02 * Math.sin(0.5 * t), EY + 0.006 * Math.sin(1.3 * t)), n: 240, spread: 0.6, seed: 41, join: 2.0, sway: 0.01, turn: (t) => 0.15 * Math.sin(0.4 * t) });
+  // カツオノエボシ：ゲームと同じく浮き袋を水面の上に出し（behaviorData.js の afloat）、風に流されるように右へゆっくり
+  const EBO = 1.3;
+  const EY = stage.interior.waterTop - F - behaviorOf(getCreature('katsuonoeboshi')).afloat * getCreature('katsuonoeboshi').len * EBO;
+  const eboshi = createActor(stage, { ...base, id: 'katsuonoeboshi', sc: EBO, born: 10.6, birth: 1.8, at: at(-0.14, -0.22, EY), path: (t) => at(-0.14 + 0.025 * Math.max(0, t - 12.4), -0.22 + 0.02 * Math.sin(0.5 * t), EY + 0.006 * Math.sin(1.3 * t)), n: 240, spread: 0.6, seed: 41, join: 2.0, sway: 0.01, turn: (t) => 0.15 * Math.sin(0.4 * t) });
   const actors = [...jelly, saka, eboshi];
 
   const WIDE = new THREE.Vector3(0, 0.8, 0);
   // 全体 → ミズクラゲの誕生 → 追う → サカサクラゲ → カツオノエボシ → 全体
   const view = (t) => {
-    if (cover) return orbitCam(jelly[0].pos(t).add(saka.pos(t)).add(eboshi.pos(t)).multiplyScalar(1 / 3).setY(0.8), TH - 0.16 + 0.018 * t, 0.3, 4.6);
+    if (cover) return orbitCam(jelly[0].pos(t).add(saka.pos(t)).add(eboshi.pos(t)).multiplyScalar(1 / 3).setY(0.98), TH - 0.16 + 0.018 * t, 0.3, 4.6);
     const shots = [
       [1 - smooth(2.8, 4.4, t), jelly[0].at, 2.2],
       [smooth(4.0, 5.2, t) * (1 - smooth(5.8, 6.8, t)), jelly[0].pos(t), 3.4],
