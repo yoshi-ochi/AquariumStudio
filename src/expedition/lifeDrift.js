@@ -63,6 +63,8 @@ export function pulse(m, ctx, dt) {
   m.roll = 0;
   keepInside(m, ctx);
   m.y = clamp(m.y, box.y0 + (m.beh.sit ? m.ground : L * 0.1), box.y1 - L * 0.1);
+  // カツオノエボシ：浮き袋が水面の上に出る高さに保ち、波で少し上下する（浅い水槽では底より下へは行かない）
+  if (m.beh.afloat != null) m.y = Math.max(box.y0, (box.surf ?? box.y1 + 0.03) - m.beh.afloat * L + 0.01 * L * Math.sin(m.pp * 1.3));
 }
 
 // ---- 縦の姿勢で静止（リュウグウノツカイ・タチウオ・ヘラヤガラ） -------------

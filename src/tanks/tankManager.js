@@ -14,6 +14,7 @@ import { tankHealth } from '../expedition/husbandry.js';
 import { FLOOR_COUNT, STORY_H } from '../building/blueprint.js';
 import { applyWater, snapLevel } from './waterLevel.js';
 import { updateTankLod } from './tankLod.js';
+import { updateFlow } from './tankFlow.js';
 import { touchAppeal, appealVersion } from './appealVersion.js';
 
 /**
@@ -247,7 +248,13 @@ export class TankManager {
 
   /** 現在の階の展示生物を泳がせる */
   updateLife(time) {
-    for (const tank of this.objects.values()) if (tank.userData.clip && tank.visible) updateLife(tank, time);
+    const dt = this._lifeT == null ? 0 : Math.min(0.1, Math.max(0, time - this._lifeT));
+    this._lifeT = time;
+    for (const tank of this.objects.values()) {
+      if (!tank.userData.clip || !tank.visible) continue;
+      updateLife(tank, time);
+      updateFlow(tank, dt); // 水の流れ（tankFlow.js）
+    }
   }
 
   /** 全水槽のクリップ用逆行列を更新（水槽の移動・回転に追従） */

@@ -3,6 +3,23 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 /** トンネル水槽の断面と、水位に合わせた水・水面の形 */
 
+/** トンネル水槽のアーチの半径 r と、アーチの下の直線部の高さ straightH（size は def.size） */
+export function tunnelDims({ w, h }) {
+  const r = Math.min(w * 0.28, h * 0.38);
+  return { r, straightH: Math.min(0.9, h - r - 0.5) };
+}
+
+/**
+ * 床に置いたトンネル水槽 o（def はその定義）の通路の中か。通路は水槽のローカル z 方向に抜けていて、
+ * 中心線から横へ |x| < r - margin なら通れる（通路の向きの長さは問わない：入口の手前・つないだ隣のトンネルへ続く）
+ */
+export function inTunnelPass(def, o, x, z, margin = 0) {
+  if (def?.shape !== 'tunnel' || o.position.y > 0.05) return false;
+  const { r } = tunnelDims(def.size);
+  const a = o.rotation.y;
+  return Math.abs((x - o.position.x) * Math.cos(a) - (z - o.position.z) * Math.sin(a)) < r - margin;
+}
+
 /** 断面（幅 w・高さ topH）にアーチ状の穴をあけた Shape */
 export function tunnelShape(w, topH, r, straightH) {
   const s = new THREE.Shape();

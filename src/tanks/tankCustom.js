@@ -5,6 +5,7 @@ import { EMBED_RATIO_MIN, EMBED_RATIO_MAX } from '../room/embed.js';
 import { normalizeLook, PALETTE, FRAME_COLORS } from './tankLook.js';
 import { SAND_TYPES } from './sandLook.js';
 import { LIGHT_TYPES } from './tankLightData.js';
+import { flowSection } from './tankFlowUi.js';
 import { floorLabel } from '../building/blueprint.js';
 import { specOf, pointCount, LEVELS } from '../flora/floraBuilder.js';
 import { levelLabel, snapLevel } from './waterLevel.js';
@@ -229,6 +230,7 @@ export class TankCustomizer {
       ${look.frame ? `<div class="palette frames">${frameSw}</div>` : ''}
       </div>
       ${def.shape === 'box' || def.shape === 'cylinder' || def.shape === 'poly' ? this._sandSection(obj, look) : ''}
+      ${flowSection(look, slider)}
       <div class="section"><h4>水槽ライト</h4>
       <div class="seg"><button data-action="look-light" class="${look.light.on ? 'active' : ''}">💡 ${look.light.on ? 'ON' : 'OFF'}</button></div>
       ${look.light.on ? `
