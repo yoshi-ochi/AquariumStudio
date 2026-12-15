@@ -4,7 +4,7 @@
  * 使い方（dev-reel のブラウザのコンソール。オフラインのゲスト）:
  *   const { buildXHall } = await import('/tools/reel/xHall.js');
  *   await buildXHall(window.__app, saveCopy); // 訪問として開き、歩く視点で入口に立つ
- * 1F の道順：エントランス（円形水槽を正6角形に＋光る円筒）→ 大水槽ホール（40m の大水槽のパノラマ）
+ * 1F の道順：エントランス（円形水槽を正6角形に＋光る円筒）→ 大水槽ホール（特注の 40m の大水槽1つ）
  *   → 西の通路 → 近海エリア（トンネル2本をくぐる → 奥にアマゾン、手前に流れのある渓流）
  */
 import { registerCustom } from '/src/tanks/customTanks.js';
@@ -12,10 +12,29 @@ import { getDef } from '/src/tanks/tankData.js';
 import { ensureCare } from '/src/expedition/husbandry.js';
 import { syncLife } from '/src/expedition/tankLife.js';
 import { mulberry32 } from '/src/tanks/random.js';
+import { setWaterLevel } from '/src/tanks/waterControl.js';
 
 const rand = mulberry32(20261215);
 const pick = (a) => a[Math.floor(rand() * a.length)];
 const TUBE_COLOR = '#7fd6ff';
+const STREAM_WATER = 0.45; // 渓流の水位（0〜1）
+
+/**
+ * 撮影のルール（docs/sns/x.md）：四角い水槽はフレームレス。水槽ライトは水深に合わせ、底に水紋の線が薄く見える強さにする。
+ * 水紋は「光量 × 5 m」の深さでほぼ消える（caustics.js）ので、光量 = 水深 × 0.4 で底の水紋が約 4 割の濃さになる
+ */
+const lightFor = (depth) => Math.min(4, Math.max(0.2, Math.round((depth * 0.4) / 0.2) * 0.2));
+function tuneTanks(manager) {
+  for (const t of manager.tanks) {
+    const I = t.userData.interior;
+    if (!I || t.userData.floor !== manager.currentFloor) continue;
+    const look = t.userData.look ?? {};
+    manager.setTankLook(t, {
+      ...(I.shape === 'box' && { frame: false }),
+      light: { on: true, ...(look.light?.on ? {} : { type: 'tube', color: '#e8f4ff' }), intensity: lightFor(I.waterTop - I.floorY) },
+    });
+  }
+}
 
 // ---- エントランス：中央の円形水槽を中心に、小さい円形水槽6つを正6角形の頂点へ ----
 const HEX_R = 7;
@@ -86,32 +105,26 @@ export async function buildXHall(app, save) {
   };
   const put = (tank, id, x, z, o = {}) => manager.createInterior(tank, id, { x, z, rotY: o.rotY ?? rand() * 6.28, ...(o.y != null && { y: o.y }), ...(o.growth && { growth: o.growth }) });
 
-  // ---- 大水槽ホール：幅10m・高さ4m・奥行き4m の水槽を4つ並べ、40m のガラスの壁にする。
-  //      1つの水槽に描く生き物は120体までなので、もとの40m×30mの1つでは魚がまばらになる。前面のガラスはもとと同じ z=7.5 ----
-  const panoDef = registerCustom({ shape: 'box', w: 1000, h: 400, d: 400 });
-  const PANO = [
-    { maiwashi: 220, gingame: 40, hammer: 3, napoleon: 1, aoumigame: 1 },
-    { gingame: 80, katsuo: 16, jinbei: 1, rouninaji: 6, tsumaguro: 2 },
-    { maiwashi: 200, buri: 14, manta: 1, madaraotobi: 3, akaumigame: 1 },
-    { gingame: 60, katsuo: 12, hammer: 4, tamakai: 1, rouninaji: 6, tsumaguro: 2 },
-  ];
-  tanks.panorama = PANO.map((mix, i) => {
-    const t = manager.add(panoDef.id, { x: 1.2 + (i - 1.5) * 10, z: 5.5, rotY: 0, floor: 0 });
-    manager.setTankLook(t, {
-      back: { color: '#0f4f86', alpha: 1 }, left: { color: '#0f4f86', alpha: 0 }, right: { color: '#0f4f86', alpha: 0 },
-      sand: { on: true, type: 'coral', depth: 0.08 }, light: { on: true, type: 'tube', color: '#e8f4ff', intensity: 2.4 },
-    });
-    const I = t.userData.interior;
-    for (let x = -4.4; x <= 4.4; x += 2.2) {
-      const z = -I.halfD + 0.6 + rand() * 0.4;
-      put(t, pick(['rock100', 'rock100_base', 'rock100_gray']), x + rand() * 0.6, z);
-      put(t, pick(['rock50', 'rock50_base']), x + 1.1, z + 0.7);
-      put(t, pick(['akayagi', 'umieda', 'acropora', 'tosaka', 'euphyllia', 'sarcophyton']), x + 0.4, z + 1.1);
-      put(t, pick(['brain', 'tama', 'shakogai', 'kikumeishi', 'pocillopora']), x - 0.6, z + 1.5);
-    }
-    stock(t, mix, 'tropical');
-    return t;
+  // ---- 大水槽ホール：特注の1つの水槽（幅40m・高さ6m・奥行き5m）。前のガラスは z=0 で、手前に 11m の引きがとれる。
+  //      1つの水槽に描く生き物は120体までなので、小魚の大群ではなく大きな生き物を中心にする ----
+  const panoDef = registerCustom({ shape: 'box', w: 4000, h: 600, d: 500 });
+  const pano = manager.add(panoDef.id, { x: 0, z: -2.5, rotY: 0, floor: 0 });
+  tanks.panorama = pano;
+  manager.setTankLook(pano, {
+    back: { color: '#0f4f86', alpha: 1 }, left: { color: '#0f4f86', alpha: 1 }, right: { color: '#0f4f86', alpha: 1 },
+    sand: { on: true, type: 'coral', depth: 0.08 }, light: { on: true, type: 'tube', color: '#e8f4ff' },
   });
+  {
+    const I = pano.userData.interior;
+    for (let x = -I.halfW + 1.2; x <= I.halfW - 1.2; x += 2.4) {
+      const z = -I.halfD + 0.6 + rand() * 0.4;
+      put(pano, pick(['rock100', 'rock100_base', 'rock100_gray']), x + rand() * 0.6, z);
+      put(pano, pick(['rock50', 'rock50_base']), x + 1.1, z + 0.8);
+      put(pano, pick(['akayagi', 'umieda', 'acropora', 'tosaka', 'euphyllia', 'sarcophyton']), x + 0.4, z + 1.3);
+      put(pano, pick(['brain', 'tama', 'shakogai', 'kikumeishi', 'pocillopora']), x - 0.6, z + 1.9);
+    }
+    stock(pano, { jinbei: 2, manta: 3, hammer: 8, napoleon: 2, aoumigame: 2, akaumigame: 2, tamakai: 2, madaraotobi: 4, rouninaji: 15, buri: 20, katsuo: 20, tsumaguro: 4, gingame: 36 }, 'tropical');
+  }
 
   // ---- 近海エリア：トンネル水槽2本を東西につなぐ（大水槽ホールの西の出入口から、そのまままっすぐくぐる） ----
   const DOOR_Z = -12.65;
@@ -168,10 +181,12 @@ export async function buildXHall(app, save) {
     for (let k = 0; k < 8; k++) put(stream, pick(['rock30_seiryu', 'rock30_gray', 'rock10_seiryu']), (rand() * 2 - 1) * W, -0.1 + rand() * 0.3);
     for (let k = 0; k < 24; k++) put(stream, pick(['cobble', 'rock10_gray', 'rock10_seiryu']), (rand() * 2 - 1) * W, 0.1 + rand() * 0.5);
     for (let k = 0; k < 8; k++) put(stream, 'vallisneria', (rand() * 2 - 1) * W, -0.35 + rand() * 0.2);
-    stock(stream, { yamame: 12, amago: 10, iwana: 8, oikawa: 24, kawamutsu: 12, ayu: 18 }, 'cold');
+    setWaterLevel(stream, STREAM_WATER); // 渓流らしく浅く
+    stock(stream, { yamame: 18, amago: 14, iwana: 12, oikawa: 34, kawamutsu: 18, ayu: 24 }, 'cold');
   }
 
   manager.refreshElevations(0);
+  tuneTanks(manager);
   return { center, tanks, data };
 }
 

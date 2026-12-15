@@ -10,19 +10,26 @@ export const H = 1350;
 export const FPS = 30;
 const FONT = '"Yu Gothic", "YuGothic", "Meiryo", sans-serif';
 const P = Math.PI;
+const DARK_SKY = '#050b16';
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const ease = (k) => k * k * (3 - 2 * k);
 const lerp = (a, b, k) => a + (b - a) * k;
 
-/** 道順：区間ごとに、始めと終わりの立ち位置・向き（yaw 0 = -Z）・見上げ（pitch）。途中の見上げは peak で山にする */
-export const ROUTE = [
-  { t: 7, from: [0.3, 31.0, -0.15, 0.14], to: [0.3, 26.2, 0.35, 0.06], cap: 'ゲームで建てた水族館を\n歩いてみる' },
-  { t: 8, from: [-15, 9.4, 0.62, 0.1], to: [1, 9.4, 0.48, 0.1], cap: '40m続く大水槽' },
-  { t: 8, from: [-21.4, -12.65, -P / 2, 0.05], to: [-31.4, -12.65, -P / 2, 0.12], peak: 0.5, cap: 'トンネル水槽をくぐる' },
-  { t: 6.5, from: [-34.4, -17.0, 0.05, -0.04], to: [-28.8, -17.0, -0.05, -0.04], cap: 'アマゾンの大型魚' },
-  { t: 9, from: [-29.0, -6.3, P - 0.1, -0.3], to: [-33.6, -6.3, P + 0.05, -0.3], cap: '流れのある渓流', end: 3.5 },
+/**
+ * 道順：区間ごとに、始めと終わりの立ち位置・向き（yaw 0 = -Z）・見上げ（pitch）。途中の見上げは peak で山にする。
+ * 撮影のルール（docs/sns/x.md）：歩く速さは全区間で同じ（SPEED m/秒）にし、緩急をつけない。区間の長さは距離 ÷ SPEED で決まる
+ */
+const SPEED = 0.8;
+const SEGS = [
+  { from: [0.3, 31.0, -0.15, 0.14], to: [0.3, 26.2, 0.35, 0.06], cap: 'ゲームで建てた水族館を\n歩いてみる' },
+  { from: [21.0, 10.8, -1.02, 0.12], to: [17.4, 9.0, -1.05, 0.1], cap: '幅40mの大水槽' },
+  { from: [-12.0, 1.9, 0.62, 0.1], to: [-5.6, 1.9, 0.5, 0.1], cap: '' },
+  { from: [-22.4, -12.65, -P / 2, 0.05], to: [-30.4, -12.65, -P / 2, 0.12], peak: 0.5, cap: 'トンネル水槽をくぐる' },
+  { from: [-34.4, -17.0, 0.05, -0.04], to: [-28.8, -17.0, -0.05, -0.04], cap: 'アマゾンの大型魚' },
+  { from: [-28.4, -5.6, P - 0.1, -0.8], to: [-34.0, -5.6, P + 0.05, -0.8], cap: '流れのある渓流', end: 3.5 },
 ];
+export const ROUTE = SEGS.map((r) => ({ ...r, t: +(Math.hypot(r.to[0] - r.from[0], r.to[1] - r.from[1]) / SPEED).toFixed(2) }));
 export const DURATION = ROUTE.reduce((s, r) => s + r.t, 0);
 
 /** 時刻 t の区間と区間内の割合 */
@@ -35,15 +42,14 @@ function segAt(t) {
   }
 }
 
-/** 時刻 t のカメラ（歩く速さはそろえ、出だしと終わりだけゆるめる） */
+/** 時刻 t のカメラ（位置・向き・見上げとも一定の速さで動かす。トンネルの見上げだけ山にする） */
 export function camAt(t) {
   const { r, u } = segAt(t);
-  const k = u < 0.12 ? ease(u / 0.12) * 0.12 : u > 0.88 ? 0.88 + (1 - ease((1 - u) / 0.12)) * 0.12 : u;
   const [x0, z0, y0, p0] = r.from;
   const [x1, z1, y1, p1] = r.to;
-  let pitch = lerp(p0, p1, ease(u));
+  let pitch = lerp(p0, p1, u);
   if (r.peak != null) pitch += (r.peak - Math.max(p0, p1)) * Math.sin(P * u) ** 2;
-  return { x: lerp(x0, x1, k), z: lerp(z0, z1, k), yaw: lerp(y0, y1, ease(u)), pitch };
+  return { x: lerp(x0, x1, u), z: lerp(z0, z1, u), yaw: lerp(y0, y1, u), pitch };
 }
 
 function makeOverlay() {
@@ -70,7 +76,7 @@ function makeOverlay() {
     ctx.fillStyle = '#fff';
     const capEnd = r.end ? r.t - r.end : r.t - 0.35;
     const ca = Math.min(ease(clamp01((lt - 0.25) / 0.3)), 1 - ease(clamp01((lt - capEnd + 0.3) / 0.3)));
-    if (ca > 0) {
+    if (ca > 0 && r.cap) {
       ctx.globalAlpha = ca;
       ctx.font = `700 64px ${FONT}`;
       r.cap.split('\n').forEach((line, n, all) => ctx.fillText(line, W / 2, 170 + (n - (all.length - 1) / 2) * 84));
@@ -103,6 +109,15 @@ export const progress = () => ({ ...state });
 
 /** 1コマ分を進めて描く（t は動画の秒） */
 function step(app, t) {
+  const crowd = app.life?.crowd;
+  if (crowd && !crowd.__hidden) {
+    crowd.setVisible = () => (crowd.group.visible = false); // 撮影では来館者を出さない
+    crowd.__hidden = true;
+  }
+  // 大水槽ホールは吹き抜けで、歩く視点では上の階を描かないので空が見える。撮影では暗い天井の色にする
+  const s = app.sceneMgr.scene;
+  s.background?.set?.(DARK_SKY);
+  s.fog?.color.set(DARK_SKY);
   const w = app.visitWalk.walk;
   const c = camAt(t);
   w.pos = { x: c.x, z: c.z };
