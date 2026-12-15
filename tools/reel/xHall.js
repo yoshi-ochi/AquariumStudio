@@ -14,6 +14,7 @@ import { ensureCare } from '/src/expedition/husbandry.js';
 import { syncLife } from '/src/expedition/tankLife.js';
 import { mulberry32 } from '/src/tanks/random.js';
 import { setWaterLevel } from '/src/tanks/waterControl.js';
+import { clearCruise, calmHunters } from './xPaths.js';
 import { reefSlope, tunnelBanks, amazonBank, streamRapids, weedGrove, eelGarden, softPinnacle } from './xTanks.js';
 
 const STREAM_WATER = 0.45; // 渓流の水位（0〜1）
@@ -186,7 +187,10 @@ export async function buildXHall(app, save) {
 
   manager.refreshElevations(0);
   tuneTanks(manager);
-  return { center, tanks, data, counts };
+  // 周回する生き物の道を、積んだ岩に当たらない開けた水へ引き直し、狩りの突進を止める（岩に押されて横すべりしない。xPaths.js）
+  const paths = manager.tanks.map((t) => clearCruise(t)).reduce((a, b) => ({ paths: a.paths + b.paths, moved: a.moved + b.moved, left: [...a.left, ...b.left] }));
+  paths.calmed = manager.tanks.reduce((n, t) => n + calmHunters(t), 0);
+  return { center, tanks, data, counts, paths };
 }
 
 /** 歩く視点で (x,z) の近くの立てる所へ立ち、向きと見上げを決める */
