@@ -4,7 +4,7 @@ X のセッションが読む資料。撮影の決まりは `docs/sns/pr-video.m
 
 ## 決まったこと（2026-12-14 ユーザー）
 - アカウント：`@natureadvdev`（作成済み。作成と設定はユーザー）。
-- 動画は Instagram・Threads のリールとは別に、X 用に作る（リールをそのまま流用しない）。
+- 動画は Instagram・Threads のリールとは別に、X 用に作る（リールをそのまま流用しない）。逆に、X 用の動画を Instagram・Threads へ出すのはよい（2026-12-15 ユーザー：1本目を両方にも投稿。下書きは `docs/sns/posts/x-walk-01.json`、素材は `docs/sns/x-walk-01/`。4:5 のままリールと動画の投稿にする）。
 - 投稿は手動。Claude が動画と投稿文を用意し、ユーザーが X のアプリか Web で投稿する。予約投稿の仕組み（`npm run sns:add`・`sns-publish`）は X に対応させない。
 - 動画の形は縦 4:5（1080×1350）。
 
