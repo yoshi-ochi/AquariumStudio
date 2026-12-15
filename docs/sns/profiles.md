@@ -14,7 +14,7 @@
 
 ## 共通
 - 表示名：`アクスタ｜水族館づくりゲーム`
-- 使うSNSは Instagram と Threads の2つだけ（X・TikTok・YouTube は使わない）
+- 運用中の SNS は Instagram と Threads。X（Twitter）とその他の SNS は 2026-12-14 にセッションを分けたが、アカウントはまだない
 - ハッシュタグ：`#アクスタ` `#マイ水槽`（投稿の募集用） `#水族館` `#アクアリウム` `#indiegame`
 
 ## Instagram

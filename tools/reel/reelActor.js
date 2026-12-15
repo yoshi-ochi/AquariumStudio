@@ -20,8 +20,10 @@ import { smooth, back } from './reelStage.js';
  * @param {number} [o.n] 光の粒の数 @param {number} [o.spread] 光の散らばる半径 @param {number} [o.seed]
  * @param {number} [o.sway] 漂う幅 @param {number} [o.size] 光の粒の大きさ
  * @param {number} [o.roll] 体を傾ける角度（平たいエイの背中をカメラへ見せる）
+ * @param {(t: number) => number} [o.pitch] 頭を上げ下げする角度を足す（立ち泳ぎ・逆立ち）
+ * @param {(t: number) => number} [o.turn] 体の向きを道の向きから決めず、face からの角度で決める（その場で漂う種）
  */
-export function createActor(stage, { id, sc, born, birth = 2.3, at, path, face, join = 2.2, n = 200, spread = 0.7, seed = 7, sway = 0.05, size = 0.05, roll = 0 }) {
+export function createActor(stage, { id, sc, born, birth = 2.3, at, path, face, join = 2.2, n = 200, spread = 0.7, seed = 7, sway = 0.05, size = 0.05, roll = 0, pitch = null, turn: turnAt = null }) {
   const o = stage.addCreature(id);
   const fx = createBirth({ n, spread, seed, at, size });
   stage.scene.add(fx.group);
@@ -43,9 +45,9 @@ export function createActor(stage, { id, sc, born, birth = 2.3, at, path, face, 
     o.scale.setScalar(sc * Math.max(0.001, back(k)));
     const go = smooth(done + 0.3, done + 0.9, t);
     const head = Math.atan2(-d.z, d.x);
-    const turn = Math.atan2(Math.sin(head - face), Math.cos(head - face));
+    const turn = turnAt ? turnAt(t) : Math.atan2(Math.sin(head - face), Math.cos(head - face));
     // 傾きは進む向きで左右を入れ替える（いつも背中がカメラ側を向く）
-    o.rotation.set(roll * Math.cos(turn * go), face + turn * go, go * Math.max(-0.7, Math.min(0.7, Math.atan2(d.y, Math.hypot(d.x, d.z)))));
+    o.rotation.set(roll * Math.cos(turn * go), face + turn * go, (turnAt ? 0 : go * Math.max(-0.7, Math.min(0.7, Math.atan2(d.y, Math.hypot(d.x, d.z))))) + (pitch ? pitch(t) : 0));
     o.userData.uni.uTime.value = t + seed;
   }
   return { o, born, done, at, pos, update };

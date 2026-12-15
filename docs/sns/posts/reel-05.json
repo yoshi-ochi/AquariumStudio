@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-10T19:00+09:00",
+      "media": [
+        "docs/sns/reel-05/reel-05-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-05/cover.jpg",
+      "caption": "Day 4｜深海から、2種がやってきました🌊\n\nリュウグウノツカイは、頭を上にして立った姿勢で泳ぐ魚。\n長い背びれを波打たせて進みます。\nシーラカンスは「生きた化石」とよばれ、ときどき逆立ちをします。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n水族館で会ってみたい深海の生き物は？コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #リュウグウノツカイ #シーラカンス #深海魚 #深海 #生きた化石 #水族館 #海の生き物 #生き物豆知識 #indiegame",
+      "note": "reel-05（Day 4 リュウグウノツカイ・シーラカンス）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-10T19:00+09:00",
+      "media": [
+        "docs/sns/reel-05/threads.jpg"
+      ],
+      "caption": "リュウグウノツカイは、海の中では頭を上にして、立った姿勢で泳ぎます。\n長い背びれを波打たせて進むんです。\nゲーム「アクスタ」に、リュウグウノツカイとシーラカンスがいます🌊\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-05（Day 4 リュウグウノツカイ・シーラカンス）（Threads）"
+    }
+  ]
+}

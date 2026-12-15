@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-12T19:00+09:00",
+      "media": [
+        "docs/sns/reel-07/reel-07-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-07/cover.jpg",
+      "caption": "Day 6｜この中に、サメじゃない魚が1種います🦈\n\nアカシュモクザメは、ハンマーのような頭をもつサメ。\nジンベエザメは、世界でいちばん大きな魚。\nコバンザメは、名前にサメと付きますが、サメの仲間ではありません。頭の吸盤は、背びれが変化したものです。\n\n※コバンザメがジンベエザメに寄りそう場面は、動画のための演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n水族館で見たことがあるのは、どの種ですか？コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #アカシュモクザメ #シュモクザメ #ジンベエザメ #コバンザメ #サメ #水族館 #海の生き物 #生き物豆知識 #indiegame",
+      "note": "reel-07（Day 6 アカシュモクザメ・ジンベエザメ・コバンザメ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-12T19:00+09:00",
+      "media": [
+        "docs/sns/reel-07/threads.jpg"
+      ],
+      "caption": "コバンザメは、サメではありません。\n頭の上の小判形の吸盤は、背びれが変化したもの。大きな魚やウミガメにくっついて旅をします。\nゲーム「アクスタ」に、コバンザメ・ジンベエザメ・アカシュモクザメがいます🦈\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-07（Day 6 アカシュモクザメ・ジンベエザメ・コバンザメ）（Threads）"
+    }
+  ]
+}

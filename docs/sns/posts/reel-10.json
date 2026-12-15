@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-16T10:00+09:00",
+      "media": [
+        "docs/sns/reel-10/reel-10-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-10/cover.jpg",
+      "caption": "Day 9｜アマゾン川から、淡水魚がやってきました🌿\n\nピラルクは、世界最大級の淡水魚。えらだけでは足りず、水面で空気を吸います。\nポルカドットスティングレイは、一生を川でくらすエイ。ブラジルのシングー川にすんでいます。\nピラニア・ナッテリーは、じつは用心深い魚。群れるのは、身を守るためと考えられています。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n水族館で見てみたいのは、どの魚ですか？コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #ピラルク #ポルカドットスティングレイ #淡水エイ #ピラニア #アマゾン川 #淡水魚 #水族館 #生き物豆知識 #indiegame",
+      "note": "reel-10（Day 9 ピラルク・ポルカドットスティングレイ・ピラニア）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-16T10:00+09:00",
+      "media": [
+        "docs/sns/reel-10/threads.jpg"
+      ],
+      "caption": "ピラニアは、じつは用心深い魚です。\n群れをつくるのは、獲物をおそうためではなく、敵から身を守るためと考えられています。\nゲーム「アクスタ」に、ピラニア・ピラルク・ポルカドットスティングレイがいます🌿\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-10（Day 9 ピラルク・ポルカドットスティングレイ・ピラニア）（Threads）"
+    }
+  ]
+}

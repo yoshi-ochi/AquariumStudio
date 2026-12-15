@@ -29,6 +29,15 @@
       "port": 5176
     },
     {
+      "name": "dev-reel",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "process.env.VITE_SUPABASE_URL='';process.env.VITE_SUPABASE_ANON_KEY='';import('vite').then(async v=>{const s=await v.createServer({server:{port:5178,strictPort:true}});await s.listen()})"
+      ],
+      "port": 5178
+    },
+    {
       "name": "fish-intake",
       "runtimeExecutable": "node",
       "runtimeArgs": [
