@@ -50,6 +50,9 @@ function detailTexture() {
 
 const VERT_DECL = '#include <common>\nvarying vec3 vRockP;\nvarying vec3 vRockN;';
 const VERT_BODY = '#include <begin_vertex>\nvRockP = transformed;\nvRockN = objectNormal;';
+// まとめた岩（rockBatch.js）：水槽の座標に並べた形に、岩ごとの元の座標と向きを属性で持たせる（模様が1個ずつのときと同じになる）
+const VERT_DECL_BATCH = '#include <common>\nattribute vec3 rockP;\nattribute vec3 rockN;\nvarying vec3 vRockP;\nvarying vec3 vRockN;';
+const VERT_BODY_BATCH = '#include <begin_vertex>\nvRockP = rockP;\nvRockN = rockN;';
 const FRAG_DECL = `#include <common>
 varying vec3 vRockP;
 varying vec3 vRockN;
@@ -90,11 +93,11 @@ const FRAG_NORMAL = `normal = rockPerturb(-vViewPosition, normal, vec2(dFdx(rock
 #include <normal_fragment_maps>`;
 
 /**
- * 岩の材質（岩1つにつき1つ。切り口の色を頂点カラーから決めるため共有しない）。
+ * 岩の材質（岩1つにつき1つ。切り口の色を頂点カラーから決めるため共有しない）。batched：まとめた岩（rockBatch.js）用。
  * look：{ scale（1m あたりの繰り返し）, bump（凹凸の高さ m）, pit（穴の強さ 0..1）, mottle（色むら）, speck（粒：正で明るく負で暗く）,
  *        vein（白い筋の色。無ければ筋なし）, veinAmt（筋の濃さ）, roughness }
  */
-export function rockMaterial(look) {
+export function rockMaterial(look, { batched = false } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: look.roughness ?? 0.95 });
   const uniforms = {
     uRockTex: { value: detailTexture() },
@@ -107,15 +110,17 @@ export function rockMaterial(look) {
   };
   const extend = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', VERT_DECL).replace('#include <begin_vertex>', VERT_BODY);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', batched ? VERT_DECL_BATCH : VERT_DECL)
+      .replace('#include <begin_vertex>', batched ? VERT_BODY_BATCH : VERT_BODY);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', FRAG_DECL)
       .replace('#include <color_fragment>', FRAG_COLOR)
       .replace('#include <normal_fragment_maps>', FRAG_NORMAL);
   };
   m.userData.extend = extend;
-  m.userData.programKey = '-rock';
+  m.userData.programKey = batched ? '-rockb' : '-rock';
   m.onBeforeCompile = extend;
-  m.customProgramCacheKey = () => 'rock-detail';
+  m.customProgramCacheKey = () => (batched ? 'rock-detail-b' : 'rock-detail');
   return m;
 }
