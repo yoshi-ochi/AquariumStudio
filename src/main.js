@@ -14,6 +14,7 @@ import { HALL_DEFS, INTERIOR_DEFS, ALL_DEFS, CATEGORY, getDef } from './tanks/ta
 import { buildObject, disposeObject } from './tanks/tankBuilder.js';
 import { setSwayTime } from './flora/floraMaterial.js';
 import { TankManager } from './tanks/tankManager.js';
+import { setRockBatch } from './tanks/rockLod.js';
 import { TankCustomizer, format as formatParam } from './tanks/tankCustom.js';
 import { HallInteraction } from './interaction/hallInteraction.js';
 import { InteriorInteraction } from './interaction/interiorInteraction.js';
@@ -1733,6 +1734,7 @@ async function boot() {
     cameraCtl.update();
     visitWalk.update(dt, mode !== 'home' || interiorCam.busy || views.mode !== 'floor' || !!roomView || mapPage.isOpen);
     manager.updateClips();
+    setRockBatch(mode !== 'interior-edit'); // 遠くの岩をまとめて描く（tanks/rockBatch.js）。編集中は1個ずつ
     manager.updateLod(sceneMgr.camera, window.innerHeight); // 遠くの水槽の生き物・置き物は描かない・動かさない
     manager.updateAeration(clock.elapsedTime);
     setSwayTime(clock.elapsedTime); // ソフトコーラル・海藻の揺れ

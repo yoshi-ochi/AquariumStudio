@@ -1,5 +1,6 @@
 import { QUALITY } from '../core/quality.js';
 import { rockGeometry } from './rockShape.js';
+import { chunksOf, updateChunks, dropChunks } from './rockBatch.js';
 
 /**
  * 岩の簡略化。画面で QUALITY.rockPx ピクセルより小さく映る岩は、同じ式で分割を粗くした形（三角形 約1/9）に替える。
@@ -8,14 +9,24 @@ import { rockGeometry } from './rockShape.js';
  *   ・距離は岩ごとに測る（40m の水槽でも、手前の岩だけ細かくする）
  *   ・粗い形の間は、切り口のふたの補助の描画（clipCapPass.js）も省く（数ピクセルの穴は見えない）
  *   ・当たり判定（expedition/solidShape.js）は、いつも細かい形（solidGeometry）から作る
+ *   ・区画の岩が全部粗い形なら、まとめて描く（rockBatch.js。水槽内の編集中は使わない：setRockBatch）
  */
 const STATE = new WeakMap(); // 岩のメッシュ → { def, opts, full, coarse, size }
-const LISTS = new WeakMap(); // 水槽の contents → { n, rev, list: [[置き物, 岩のメッシュ]], x, y, z, at, todo }
+const LISTS = new WeakMap(); // 水槽の contents → { n, rev, list: [[置き物, 岩のメッシュ]], chunks, x, y, z, at, todo, epoch }
 let rev = 0; // 岩が作られる・捨てられるたびに増える（一覧の作り直しの合図）
 const BUDGET_MS = 6; // 粗い形を作るのに1コマで使う時間の上限（1個 約1.3ms・パソコン）
 const HYST = 1.2;
 const MOVE = 0.25; // カメラがこれ（m）より動くか、RECHECK コマたったら選び直す（物を動かしている間も追いつく）
 const RECHECK = 30;
+let batchOn = true; // まとめた岩を使うか（水槽内の編集中は使わない）
+let epoch = 0; // batchOn が変わったら増える（全部の水槽で選び直す）
+
+/** まとめた岩（rockBatch.js）を使うか。main.js が毎コマ呼ぶ */
+export function setRockBatch(on) {
+  if (on === batchOn) return;
+  batchOn = on;
+  epoch++;
+}
 
 /** 岩のメッシュ（interiorBuilder.js の buildLiveRock）を簡略化の対象にする */
 export function setupRockLod(mesh, def, opts) {
@@ -42,7 +53,14 @@ function rocksIn(contents) {
   if (c && c.n === contents.children.length && c.rev === rev) return c;
   const list = [];
   for (const item of contents.children) item.traverse((o) => STATE.has(o) && list.push([item, o]));
-  const fresh = { n: contents.children.length, rev, list, x: 0, y: 0, z: 0, at: -Infinity, todo: true };
+  // ほかの水槽で岩が増減した・岩でない物を出し入れしただけなら、この水槽の一覧（とまとめた岩）はそのまま使う
+  if (c && c.list.length === list.length && c.list.every((e, i) => e[1] === list[i][1])) {
+    c.rev = rev;
+    c.n = contents.children.length;
+    return c;
+  }
+  dropChunks(c?.chunks);
+  const fresh = { n: contents.children.length, rev, list, chunks: chunksOf(list, contents.parent?.userData.interior), x: 0, y: 0, z: 0, at: -Infinity, todo: true, epoch: -1 };
   LISTS.set(contents, fresh);
   return fresh;
 }
@@ -78,16 +96,17 @@ export function updateRockLod(contents, k, cam, frame, full = false) {
   if (!full) {
     // カメラがほとんど動いていなければ、選び直さない（毎コマ全部の岩を測らない）
     const still = Math.hypot(cam.x - c.x, cam.y - c.y, cam.z - c.z) < MOVE && frame - c.at < RECHECK;
-    if (still && !c.todo && c.px === px) return;
+    if (still && !c.todo && c.px === px && c.epoch === epoch) return;
     c.x = cam.x;
     c.y = cam.y;
     c.z = cam.z;
     c.at = frame;
     c.px = px;
+    c.epoch = epoch;
   } else c.at = -Infinity; // 全部細かくしたあとは、次のコマで選び直す
   c.todo = false;
   for (const [item, mesh] of c.list) {
-    if (!item.visible || item.userData.ghost) continue;
+    if (item.userData.ghost) continue; // 遠くて隠した置き物（tankLod.js）の岩も粗くする（区画をまとめられるように）
     const s = STATE.get(mesh);
     if (!s.size) {
       const b = s.full.boundingSphere ?? (s.full.computeBoundingSphere(), s.full.boundingSphere);
@@ -113,4 +132,12 @@ export function updateRockLod(contents, k, cam, frame, full = false) {
     const g = want ? s.coarse : s.full;
     if (mesh.geometry !== g) mesh.geometry = g;
   }
+  const todo = updateChunks(c.chunks, contents.parent, batchOn && !full, {
+    isCoarse,
+    coarseOf: (m) => STATE.get(m).coarse,
+    defOf: (m) => STATE.get(m).def,
+    budget: () => spent <= BUDGET_MS,
+    spend: (ms) => (spent += ms),
+  });
+  if (todo) c.todo = true;
 }
