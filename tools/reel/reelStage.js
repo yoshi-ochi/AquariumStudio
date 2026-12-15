@@ -35,12 +35,13 @@ export const back = (k) => 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2;
  * @param {object} o
  * @param {string|object} o.tank 水槽の id（'round'）か、建造水槽の寸法 { shape, w, h, d }（cm）
  * @param {string|null} o.layout reel01Layouts.js のレイアウト名。null なら砂だけ
+ * @param {string[]} [o.skip] レイアウトから抜く置き物の id（底をはう生き物の通り道を手前に空けるとき）
  * @param {number} o.k 水槽の大きさの倍率（円形水槽＝1）。照明の届く距離とカメラの描く範囲に掛ける
  * @param {number} o.duration 秒
  * @param {Array} o.captions [出る秒, 消える秒, 文]
  * @param {[number, number]} o.tagline 最後の「水族館をつくるゲーム『アクスタ』」を出す秒・消す秒
  */
-export function createStage({ tank: tankSpec = 'round', layout = 'valley', k = 1, duration, captions, tagline }) {
+export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip = [], k = 1, duration, captions, tagline }) {
   const gl = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -84,7 +85,8 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', k = 1
   };
   const HOME = new THREE.Vector3(0, F + 0.3, 0);
   if (layout) {
-    const { objects, home } = getLayout(layout);
+    const { objects: all, home } = getLayout(layout);
+    const objects = all.filter((r) => !skip.includes(r[1]));
     const build = ([, id, x, z, { y = 0, ry = 0, s = 1, seed = 1, g } = {}]) => {
       const def = getDef(id);
       let o = put(def, { seed, growth: g == null ? undefined : { s: g } }, x, F + y, z, ry, s);
