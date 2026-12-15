@@ -11,6 +11,12 @@ export const FPS = 30;
 const FONT = '"Yu Gothic", "YuGothic", "Meiryo", sans-serif';
 const P = Math.PI;
 const DARK_SKY = '#050b16';
+/**
+ * 色の仕上げ（動画の編集）。ゲームの描画は館全体の明かりで水槽の中が白っぽく写るので、暗め・濃いめに寄せて水槽の光を引き立てる。
+ * そのうえで区間ごとの色（tint）を soft-light で薄く重ね、四隅を少し落とす
+ */
+const GRADE = 'brightness(0.92) contrast(1.36) saturate(1.8)';
+const TINT = { sea: ['#1438ff', 0.16], jungle: ['#ff9a2e', 0.1], stream: ['#35ffb0', 0.07] };
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const ease = (k) => k * k * (3 - 2 * k);
@@ -26,8 +32,8 @@ const SEGS = [
   { from: [21.0, 10.8, -1.02, 0.12], to: [17.4, 9.0, -1.05, 0.1], cap: '幅40mの大水槽' },
   { from: [-12.0, 1.9, 0.62, 0.1], to: [-5.6, 1.9, 0.5, 0.1], cap: '' },
   { from: [-22.4, -12.65, -P / 2, 0.05], to: [-30.4, -12.65, -P / 2, 0.12], peak: 0.5, cap: 'トンネル水槽をくぐる' },
-  { from: [-34.4, -17.0, 0.05, -0.04], to: [-28.8, -17.0, -0.05, -0.04], cap: 'アマゾンの大型魚' },
-  { from: [-28.4, -5.6, P - 0.1, -0.8], to: [-34.0, -5.6, P + 0.05, -0.8], cap: '流れのある渓流', end: 3.5 },
+  { from: [-34.4, -15.3, 0.05, -0.04], to: [-28.8, -15.3, -0.05, -0.04], cap: 'アマゾンの大型魚', tint: 'jungle' },
+  { from: [-28.8, -7.7, P - 0.1, -0.5], to: [-34.4, -7.7, P + 0.05, -0.5], cap: '流れのある渓流', end: 3.5, tint: 'stream' },
 ];
 export const ROUTE = SEGS.map((r) => ({ ...r, t: +(Math.hypot(r.to[0] - r.from[0], r.to[1] - r.from[1]) / SPEED).toFixed(2) }));
 export const DURATION = ROUTE.reduce((s, r) => s + r.t, 0);
@@ -59,10 +65,22 @@ function makeOverlay() {
   const ctx = out.getContext('2d');
   function draw(src, t) {
     ctx.globalAlpha = 1;
-    ctx.filter = 'saturate(1.12) contrast(1.04)';
+    const { i, r, t0 } = segAt(t);
+    ctx.filter = GRADE;
     ctx.drawImage(src, 0, 0, W, H);
     ctx.filter = 'none';
-    const { i, r, t0 } = segAt(t);
+    const [tint, ta0] = TINT[r.tint ?? 'sea'];
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.globalAlpha = ta0;
+    ctx.fillStyle = tint;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    const vg = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.36, W / 2, H * 0.55, H * 0.86);
+    vg.addColorStop(0, 'rgba(2,6,20,0)');
+    vg.addColorStop(1, 'rgba(2,6,20,0.42)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
     const lt = t - t0;
     // 字幕の後ろを少し暗くする
     const band = ctx.createLinearGradient(0, 0, 0, 380);
