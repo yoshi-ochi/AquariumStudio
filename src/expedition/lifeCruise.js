@@ -1,16 +1,25 @@
 import { TAU, clamp, smooth, bell, env, span, ease, layerY, keepInside, sprintFactor, kickFactor, tailOf, solidPush } from './lifeKit.js';
 import { FORMS } from './creatureForms.js';
-import { canLeap, stepLeap } from './lifeLeap.js';
+import { leapPlan, leapStep, leapWall } from './lifeLeap.js';
 import { fitRect } from '../tanks/polyInside.js';
+import { joinFlock, stepFlock } from './lifeFlock.js';
+import { FLOCK } from './flockData.js';
+import { turnTable, pathSlow } from './lifeTurn.js';
+import { hillLift } from './swimZones.js';
 
 // ---- 周回（外洋性・群れ） ------------------------------------------------
 
-/** 周回の道。shrink（0〜1）を小さくすると、輪を左右に短くし、中心も水槽の中でずらす（岩をよける道の候補。奥行きは縮めず、端の曲がりをきつくしない） */
+/**
+ * 周回の道。shrink（0〜1）を小さくすると、輪を左右に短くし、中心も水槽の中でずらす（岩をよける道の候補。奥行きは縮めず、端の曲がりをきつくしない）。
+ * トンネル水槽の回り込む区画（swimZones.js）では、輪を大きめにして通路の横まで届かせ、アーチの上は道ごと持ち上げる（P.hill）
+ */
 function newPath(m, ctx, shrink = 1) {
   const { box } = ctx;
   const r = m.r;
-  let ax = Math.max(0.01, (box.hx - m.margin) * (0.55 + r() * 0.45) * shrink);
-  let az = Math.max(0.01, (box.hz - m.margin) * (0.55 + r() * 0.45));
+  const hill = m.fit?.hill;
+  const wide = hill ? 0.78 : 0.55;
+  let ax = Math.max(0.01, (box.hx - m.margin) * (wide + r() * (1 - wide)) * shrink);
+  let az = Math.max(0.01, (box.hz - m.margin) * (wide + r() * (1 - wide)));
   // 自由形：道（周回の範囲の長方形）が輪郭に収まる中心と大きさを選ぶ
   let cx;
   let cz;
@@ -25,13 +34,14 @@ function newPath(m, ctx, shrink = 1) {
   }
   const cy = layerY(ctx, m);
   const room = Math.min(cy - box.y0, box.y1 - cy);
-  return { cx, cz, ax, az, R: (ax + az) / 2, p1: r() * TAU, p2: r() * TAU, p3: r() * TAU, dir: r() < 0.5 ? 1 : -1, cy, ay: Math.max(0, Math.min((box.y1 - box.y0) * 0.12, room - m.L * 0.1)), phi: 0, last: -1, v: 0, sprintT: m.beh.every * r() };
+  return { hill, cx, cz, ax, az, R: (ax + az) / 2, p1: r() * TAU, p2: r() * TAU, p3: r() * TAU, dir: r() < 0.5 ? 1 : -1, cy, ay: Math.max(0, Math.min((box.y1 - box.y0) * 0.12, room - m.L * 0.1)), phi: 0, last: -1, v: 0, sprintT: m.beh.every * r() };
 }
 
 function pathPos(P, phi, cx, out) {
   out.x = (P.cx ?? cx) + Math.cos(phi + P.p1) * P.ax;
   out.z = (P.cz ?? 0) + Math.sin(phi + P.p1 + Math.sin(phi * 0.5 + P.p2) * 0.4) * P.az;
   out.y = P.cy + Math.sin(phi * 1.7 + P.p3) * P.ay;
+  if (P.hill) out.y = hillLift(P.hill, out.x, out.y);
   return out;
 }
 
@@ -118,6 +128,9 @@ export function initCruise(m, ctx, sh) {
   const spread = spreadOf(m, sh);
   m.path = m.beh.school && sh ? (sh.path ??= clearPath(m, ctx, spread)) : clearPath(m, ctx, spread);
   m.off = [(m.r() * 2 - 1) * spread, (m.r() * 2 - 1) * spread * 0.4, (m.r() * 2 - 1) * spread];
+  // 群れの中の位置は、近くの仲間との分離・整列・結合で変わり続ける（lifeFlock.js）
+  if (spread && sh.n > 1) joinFlock(m, sh, spread, m.off);
+  if (m.wall !== undefined) (m.margin = m.wall), (m.wall = undefined);
   m.evs = (m.beh.events ?? []).filter((e) => EVENTS[e] && (!m.beh.school || SOLO_OK.has(e)));
   m.evT = span(m.r, [8, 30]);
   m.ev = null;
@@ -148,7 +161,8 @@ function cruiseEvent(m, ctx, dt) {
   if (!m.ev) {
     m.evT -= dt;
     if (m.evT > 0) return null;
-    const type = m.evs[Math.floor(m.r() * m.evs.length)];
+    const type = m.evWant ?? m.evs[Math.floor(m.r() * m.evs.length)];
+    m.evWant = null;
     m.ev = { type, t: 0, dur: span(m.r, EVENTS[type][0]) };
   }
   const ev = m.ev;
@@ -187,14 +201,21 @@ function cruiseEvent(m, ctx, dt) {
   }
 }
 
-function stepPath(P, m, dt, time, speedMul) {
+function stepPath(P, m, dt, time, speedMul, cx) {
   if (P.last === time) return;
   P.last = time;
   const f = sprintFactor(P, m.beh, dt, m.r) * kickFactor(P, m.beh, dt, m.kickPeriod);
   const lap = TAU * P.R;
   const base = Math.min(m.cs * (1 + 0.1 * Math.sin(time * 0.23 + P.p2)), lap / 4); // 小さな水槽でも1周4秒以上
-  P.v = Math.min(base * f, lap / 1.5) * speedMul;
-  P.phi += ((dt * P.v) / P.R) * P.dir;
+  const v = Math.min(base * f, lap / 1.5) * speedMul;
+  // 急な曲がり角では、向きを変える速さが上限を超えないよう減速する（lifeTurn.js）。P.w は道の角度の進む速さ
+  const key = P.ax * 31 + P.az * 17 + P.p1 * 7 + P.p2;
+  if (P.tk !== key) (P.tk = key), (P.turns = turnTable((p, o) => pathPos(P, p, cx, o)));
+  const F = m.sh?.flock;
+  const ext = F ? Math.min(0.8, (F.S * FLOCK.rear) / P.R) : m.beh.school ? Math.abs(m.off[0]) / P.R : 0;
+  P.w = (v / P.R) * pathSlow(P, m, v / P.R, ext, dt);
+  P.v = P.w * P.R;
+  P.phi += dt * P.w * P.dir;
 }
 
 export function cruise(m, ctx, dt, time) {
@@ -202,35 +223,57 @@ export function cruise(m, ctx, dt, time) {
   let ev = cruiseEvent(m, ctx, dt);
   const leap = ev?.type === 'leap' ? ev : null;
   if (leap) ev = null;
+  else if (m.wall !== undefined) leapWall(m, 1, dt); // 跳躍のあいだ狭めた、ガラスから離す幅を戻す
   let speedMul = ev?.speed ?? 1;
   if (m.beh.hover) speedMul *= 0.55 + 0.45 * Math.sin(time * 0.07 + m.ph);
-  stepPath(P, m, dt, time, speedMul);
-  // m.lphi：跳躍で群れより先へ出たぶん（道の角度）
-  const phi = P.phi + (m.lphi ?? 0) * P.dir;
+  stepPath(P, m, dt, time, speedMul, ctx.box.cx);
+  // 群れの魚：群れの中の位置（前後は道に沿わせ、曲がり角では群れも曲がる）
+  const fk = m.fk;
+  const sq = P.sq ?? 1;
+  if (fk) {
+    // 輪が狭い・水が浅いときは、群れを詰めずに前後へ伸ばす（wide・tall は左右・上下に使える割合。span は前後の上限）
+    const F = m.sh.flock;
+    F.wide = clamp((Math.min(P.ax, P.az) * 0.8) / F.S, 0.3, 1);
+    F.tall = clamp(((ctx.box.y1 - ctx.box.y0) * 0.45) / (F.S * FLOCK.flat), 0.25, 1);
+    F.span = P.R * 2.2;
+    stepFlock(F, dt, time, !!P.sprint);
+  }
+  // m.lphi：跳躍で群れより先へ出たぶん（道の角度）。群れの前後の位置も道の角度に直す（離れた小群も輪を1周はしない）
+  const phi = P.phi + ((m.lphi ?? 0) + (fk ? clamp(fk.a / P.R, -2.6, 2.6) : 0)) * P.dir;
   pathPos(P, phi, ctx.box.cx, A);
   pathPos(P, phi + 0.02 * P.dir, ctx.box.cx, N);
   const hx = N.x - A.x;
   const hz = N.z - A.z;
   const hl = Math.hypot(hx, hz) || 1;
   // 群れの中の位置（進行方向に対する前後・左右・上下）。少し伸び縮みさせる
-  const k = (1 + 0.15 * Math.sin(time * 0.5 + m.ph)) * (P.sq ?? 1);
-  const [f, u, s] = m.off;
+  const k = fk ? 1 : (1 + 0.15 * Math.sin(time * 0.5 + m.ph)) * sq;
+  const f = fk ? 0 : m.off[0];
+  const u = fk ? fk.u : m.off[1];
+  const s = fk ? fk.b : m.off[2];
   m.x = A.x + ((hx / hl) * f - (hz / hl) * s) * k;
   m.z = A.z + ((hz / hl) * f + (hx / hl) * s) * k;
   let y = A.y + u * k;
+  if (fk) {
+    // 群れの上下の広がりは水の中に収める（はみ出したぶんは群れの中の位置へ戻す）
+    const yc = clamp(y, Math.min(A.y, ctx.box.y0 + m.L * 0.15), Math.max(A.y, ctx.box.y1 - m.L * 0.1));
+    if (yc !== y) (fk.u = (yc - A.y) / k), (fk.wu *= 0.5), (y = yc);
+  }
   m.yaw = Math.atan2(-hz, hx);
   let pitch = clamp(Math.atan2(N.y - A.y, hl), -0.5, 0.5);
   let roll = 0;
   let v = P.v;
   let tail = 1;
-  // 跳躍は表層〜中層の上部にいるときだけ始める。低いときは少し待って選び直す
-  if (leap && !leap.plan && !canLeap(ctx, y)) {
+  // 跳躍は、表層〜中層の上部にいて、まっすぐ跳べる余地があるときだけ始める（lifeLeap.js）。
+  // だめなら、跳べる所へ来るまで少しずつ待つ（20回ほどであきらめて、ほかの行動も選び直す）
+  if (leap && !(leap.plan ??= leapPlan(m, ctx, (p, o) => pathPos(P, p, ctx.box.cx, o), phi, y, hl, A.x, A.z))) {
     m.ev = null;
-    m.evT = span(m.r, [2, 5]);
-  } else if (leap) ({ y, pitch, v, tail } = leapStep(m, ctx, leap, dt, y, pitch, hl));
+    m.evT = span(m.r, [0.3, 0.9]);
+    m.evTry = ((m.evTry ?? 0) + 1) % 20;
+    if (m.evTry) m.evWant = 'leap';
+  } else if (leap) ({ y, pitch, v, tail } = leapStep(m, ctx, leap, dt, y, pitch, hx / hl, hz / hl, hl, EVENTS.leap[1]));
   else if (m.lphi) {
     // 跳んだあとは少しゆっくり泳いで群れの位置へ戻る
-    const back = ((0.35 * P.v) / P.R) * dt;
+    const back = 0.35 * P.w * dt;
     m.lphi -= Math.sign(m.lphi) * Math.min(Math.abs(m.lphi), back);
   }
   if (ev) {
@@ -247,6 +290,13 @@ export function cruise(m, ctx, dt, time) {
       y += (1 - Math.cos(ev.loop)) * R;
     }
     tail = ev.tail ?? 1;
+  }
+  if (fk && !leap) {
+    // 群れの中で横・上下へ動いているぶん、体をその向きへ少し向ける。前後の動きは尾びれの速さに出る
+    const V = Math.max(P.v + fk.wa, m.cs * 0.3);
+    m.yaw -= clamp(Math.atan2(fk.wb, V), -0.45, 0.45);
+    pitch += clamp(fk.wu / V, -0.3, 0.3);
+    v = Math.max(0, v + fk.wa);
   }
   if (m.rejoin) rejoin(m, dt, y);
   else m.y = y;
@@ -267,24 +317,4 @@ function rejoin(m, dt, y) {
   m.y = y + J.dy * J.k;
   m.z += J.dz * J.k;
   if (J.k < 0.01) m.rejoin = null;
-}
-
-/**
- * 跳躍を1フレーム進める（lifeLeap.js）。水平の速さは道を余分に進めて出す。
- * 群れの魚は共有の道を動かせないので、自分だけ先へ出たぶんを m.lphi に持つ
- */
-function leapStep(m, ctx, ev, dt, y, pitch, hl) {
-  const P = m.path;
-  const J = hl / 0.02; // 道の角度1あたりの水平の長さ（m）
-  const v0 = (P.v * J) / P.R; // 今の水平の速さ
-  const st = stepLeap(m, ctx, ev, dt, y, pitch, v0);
-  const extra = ((st.vh - v0) / J) * dt;
-  if (m.beh.school) m.lphi = (m.lphi ?? 0) + extra;
-  else P.phi += extra * P.dir;
-  if (st.done) {
-    m.ev = null;
-    m.evT = span(m.r, EVENTS.leap[1]);
-    m.air = false;
-  }
-  return { y: st.y, pitch: st.pitch, v: st.vh, tail: st.tail };
 }

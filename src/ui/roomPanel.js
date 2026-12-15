@@ -1,5 +1,6 @@
 import { FLOOR_TYPES, WALL_TYPES, defaultLight } from '../room/roomData.js';
 import { getZone, zoneCenter } from '../building/blueprint.js';
+import { TUBE, tubeSize } from '../room/tubeLight.js';
 
 /** 壁を自由に編集できるレベル */
 export const WALL_EDIT_LEVEL = 4;
@@ -136,6 +137,8 @@ export class RoomPanel {
       ${range('intensity', '光量', 0, 4, 0.05, l.intensity, '')}
       ${range('angle', '照射角', 20, 150, 5, l.angle, '°')}
       ${this._fixtureRow(l)}
+      ${l.fixture === 'tube' ? `${range('tubeD', '直径', TUBE.d[0], TUBE.d[1], 0.1, tubeSize(l).d, 'm')}${range('tubeH', '筒の高さ', TUBE.h[0], TUBE.h[1], 0.1, tubeSize(l).h, 'm')}
+      <p class="note">光る円筒は、筒の底が「高さ」の位置に来ます（天井に収まらなければ上げます）。影は落としません。天井・壁を暗くすると映えます。</p>` : ''}
       <div class="row"><span class="label">色調</span><input type="color" data-field="light-color" value="${l.color}">
         <button data-act="light-preset" data-v="#ffd9a8">電球色</button>
         <button data-act="light-preset" data-v="#fff6e8">温白色</button>

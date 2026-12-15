@@ -3,6 +3,7 @@ import { pickWander } from './lifeRoam.js';
 import { forceEvent } from './lifeCruise.js';
 import { hideInHost } from './lifeHost.js';
 import { avoidFish, avoidPath } from './lifeAvoid.js';
+import { turnBody } from './lifeTurn.js';
 
 /**
  * 水槽の中の生き物どうしの関わり。行動ごとの動き（lifeMotion.js の mode）の上に「ずれ」を重ねて表す。
@@ -43,8 +44,9 @@ export function followPartner(m, ctx, time) {
   m.z = p.rz + fx * gap * m.side - fz * m.L * 0.25;
   m.y = p.ry + Math.sin(time * 0.5 + m.ph) * m.L * 0.12;
   m.yaw = p.ryaw + Math.sin(time * 0.8 + m.ph) * 0.08;
-  Object.assign(m, { pitch: p.rpitch, roll: p.roll, v: p.v + Math.hypot(p.ovx, p.ovz), tail: p.tail, visible: p.visible, air: p.air });
-  if (!m.air) clampXZ(ctx.box, m, m.margin);
+  Object.assign(m, { pitch: p.rpitch, roll: p.roll, v: p.v + Math.hypot(p.ovx, p.ovz), tail: p.tail, kick: p.kick, archT: p.archT, visible: p.visible, air: p.air });
+  // 跳躍で相手の体が立っているあいだは、相手と同じ割合でガラスから離す幅を狭める（空中でだけ枠を外すと、位置が飛ぶ）
+  clampXZ(ctx.box, m, m.margin * (p.wall !== undefined ? p.wk : 1));
 }
 
 /** 群れの中心（同じ群れの個体の描画位置の平均）。1フレームに1回だけ計算する */
@@ -86,7 +88,7 @@ function hunt(m, ctx, dt, time) {
   if (!m.hunt) {
     m.huntT -= dt;
     settle(m, dt);
-    if (m.huntT > 0) return;
+    if (m.huntT > 0 || m.ev?.type === 'leap') return; // 跳躍のあいだは狩りを始めない
     // 群れの狩りは最初の個体が獲物を決め、仲間は0〜1.5秒遅れて同じ群れへ向かう
     const fresh = school?.huntTarget && time - school.huntAt < 3 ? school.huntTarget : null;
     const target = fresh ?? pickPrey(m, ctx);
@@ -290,7 +292,9 @@ export function social(m, ctx, dt, time) {
   const vx = (m.rx - m.px) / dt;
   const vz = (m.rz - m.pz) / dt;
   const want = w > 0.05 && Math.hypot(vx, vz) > 1e-5 ? m.yaw + wrap(Math.atan2(-vz, vx) - m.yaw) * w : m.yaw;
-  m.ryaw = turnTo(m.ryaw, want, 9 * dt);
+  // 体形を持つ魚は、角速度をなめらかにし、体を曲げて旋回する（lifeTurn.js）
+  if (m.body) turnBody(m, want, Math.hypot(vx, vz), dt);
+  else m.ryaw = turnTo(m.ryaw, want, 9 * dt);
   m.rpitch = m.pitch + clamp(m.ovy / Math.max(ov + Math.abs(m.ovy), 1e-4), -1, 1) * 0.5 * w;
   if (w > 0.05) m.tail = Math.max(m.tail, clamp((ov / Math.max(m.cs, 1e-4)) ** 0.8, 0, 4));
 }

@@ -1,5 +1,6 @@
 import { WALKABLE } from '../room/floorPlan.js';
 import { TankManager } from '../tanks/tankManager.js';
+import { inTunnelPass } from '../tanks/tunnelShape.js';
 
 /** 観客の体の半径(m)。壁・水槽からこれだけ離れて歩く */
 export const BODY_R = 0.28;
@@ -7,7 +8,7 @@ export const BODY_R = 0.28;
 /**
  * 訪問中に館内を歩くときの、1フロア分の歩ける範囲。
  * 来館者の歩ける床（展示室・屋外）の上だけを動け、部屋の境は出入口（と自由に外した壁）だけ通れる。
- * 置いた物（水槽・オブジェ・階段。壁に埋め込んだ物を除く）は通り抜けない。
+ * 置いた物（水槽・オブジェ・階段。壁に埋め込んだ物を除く）は通り抜けない。ただしトンネル水槽は通路（アーチの内側）だけくぐれる。
  */
 export class WalkNav {
   /** plan: FloorPlan、objects: その階の物（Object3D） */
@@ -15,7 +16,7 @@ export class WalkNav {
     this.plan = plan;
     this.boxes = objects.filter((o) => !o.userData.embed).map((o) => {
       const { hx, hz } = TankManager.footprintHalf(manager.defOf(o), o.rotation.y);
-      return { x: o.position.x, z: o.position.z, hx, hz, obj: o };
+      return { x: o.position.x, z: o.position.z, hx, hz, obj: o, def: manager.defOf(o) };
     });
     this._blocked = new Set();
     for (const b of this.boxes) {
@@ -59,7 +60,7 @@ export class WalkNav {
       if (!this._reach(i, j, a, b)) return false;
     }
     for (const b of this.boxes) {
-      if (Math.abs(x - b.x) < b.hx + r && Math.abs(z - b.z) < b.hz + r) return false;
+      if (Math.abs(x - b.x) < b.hx + r && Math.abs(z - b.z) < b.hz + r && !inTunnelPass(b.def, b.obj, x, z, r)) return false;
     }
     return true;
   }
