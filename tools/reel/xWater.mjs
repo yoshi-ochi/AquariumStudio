@@ -1,15 +1,16 @@
 /**
- * X の「館内を歩く紹介」動画に付ける水の音を作る（docs/sns/x.md の「音」）。録音や素材は使わず、計算で作る（権利の心配がない）。
- * 使い方：node tools/reel/xWater.mjs <出力.wav>   → 48kHz・ステレオ・動画と同じ長さ（xWalk.js の DURATION）
- * 音は3つの重ね：
+ * X の「館内を歩く紹介」動画に付ける水の音を作る（docs/sns/x.md の「音」）。
+ * 使い方：node tools/reel/xWater.mjs <出力.wav> --river <川の録音> --bird <鳥の録音>   → 48kHz・ステレオ・動画と同じ長さ（xWalk.js の DURATION）
+ * 水槽の区間は計算で作る（録音や素材を使わない）：
  *   こもった低い水の響き … 低い雑音をゆっくり揺らす（水槽の前・水中トンネルの「ゴー」）
  *   泡                 … 1つの泡 = 音程が少し上がりながらすぐ消える正弦波。高さは泡の大きさで決まる（半径 r[m] で約 3/r Hz）。
  *                        消える速さと上がり方は van den Doel「Physically Based Models for Liquid Sounds」(2005) の式
- *   せせらぎ           … 帯ごとに強さが不規則にゆらぐ雑音（流れのサラサラ）を主に、ごく小さな泡の粒立ちと、ときどきの「コポ」を薄く。
- *                        渓流の区間で鳴らし、アマゾンではろ過の水の落ちる音としてごく小さく
+ * 渓流の区間は実際の録音を重ねる（ffmpeg で読む。録音は git に入れない。出どころとライセンスは docs/sns/x.md）：
+ *   川の流れの「ザー」と、鳥の声（ウグイス）。アマゾンでは川の音をろ過の水の落ちる音としてごく小さく
  * 区間（xWalk.js の ROUTE と同じ順）ごとに重ね方を変え、切り替わりは 0.5 秒でつなぐ。
  */
 import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { ROUTE, DURATION } from './xWalk.js';
 
 const SR = 48000;
@@ -51,7 +52,7 @@ const L = new Float32Array(N);
 const R = new Float32Array(N);
 const pair = () => [new Float32Array(N), new Float32Array(N)];
 const DB = (db) => 10 ** (db / 20);
-/** 層の大きさ（層ごとに測ってそろえる）：低い響きは場面の強さ1での実効値、泡は大きい泡の山（せせらぎは BROOK） */
+/** 層の大きさ（層ごとに測ってそろえる）：低い響きは場面の強さ1での実効値、泡は大きい泡の山（渓流の録音は STREAM） */
 const LEVEL = { hum: DB(-23.5), bubble: DB(-10.5) };
 const rms = (b, n0 = 0, n1 = N) => {
   let e = 0;
@@ -165,109 +166,70 @@ function tankBubbles() {
   add(bus, LEVEL.bubble / (top || 1));
 }
 
-// ---- せせらぎ：流れの「サラサラ」（帯ごとに強さがゆらぐ雑音）に、ごく小さな泡の粒立ちと、ときどきの「コポ」を薄く重ねる。
-//      泡の正弦波を前に出すと電子音のように聞こえるので、雑音の層を主にする。ゆらぎは決まった周期にしない ----
-/** ゆっくり不規則に揺れる値（平均 0・実効値 1）。hz：揺れの速さ。200Hz で作って間を直線でつなぐ */
-function drift(hz) {
-  const CR = 200;
-  const M = Math.ceil(DURATION * CR) + 2;
-  const a = 1 - Math.exp((-2 * Math.PI * hz) / CR);
-  const v = new Float32Array(M);
-  let s1 = 0, s2 = 0, e = 0;
-  for (let k = -CR; k < M; k++) {
-    s1 += (rand() * 2 - 1 - s1) * a;
-    s2 += (s1 - s2) * a;
-    if (k >= 0) e += (v[k] = s2) ** 2;
+// ---- 渓流：実際の録音を使う（合成のせせらぎは電子音・雑音のように聞こえた：2026-12-15 ユーザー）。録音は git に入れない ----
+/** 録音を ffmpeg で読み、48kHz・ステレオの [左, 右] にする（pre：-i の前に置く引数。切り出しの -ss / -t） */
+function decode(file, af, pre = []) {
+  const raw = execFileSync('ffmpeg', ['-v', 'error', ...pre, '-i', file, '-map', '0:a:0', '-af', af, '-ac', '2', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 2 ** 29 });
+  const f = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length - (raw.length % 8)));
+  const l = new Float32Array(f.length / 2);
+  const r = new Float32Array(f.length / 2);
+  for (let n = 0; n < l.length; n++) {
+    l[n] = f[n * 2];
+    r[n] = f[n * 2 + 1];
   }
-  const g = 1 / Math.sqrt(e / M);
-  return (t) => {
-    const x = Math.min(M - 2, Math.max(0, t * CR));
-    const k = Math.floor(x);
-    return (v[k] + (v[k + 1] - v[k]) * (x - k)) * g;
-  };
-}
-/** ピンクノイズ（Paul Kellet の簡易版） */
-function pink() {
-  let b0 = 0, b1 = 0, b2 = 0;
-  return () => {
-    const w = rand() * 2 - 1;
-    b0 = 0.99765 * b0 + w * 0.099046;
-    b1 = 0.963 * b1 + w * 0.2965164;
-    b2 = 0.57 * b2 + w * 1.0526913;
-    return b0 + b1 + b2 + w * 0.1848;
-  };
-}
-/** 帯域通過（中心 fc・鋭さ q。RBJ の式） */
-function bandpass(fc, q) {
-  const w0 = (2 * Math.PI * fc) / SR;
-  const al = Math.sin(w0) / (2 * q);
-  const b0 = al / (1 + al);
-  const a1 = (-2 * Math.cos(w0)) / (1 + al);
-  const a2 = (1 - al) / (1 + al);
-  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  return (x) => {
-    const y = b0 * (x - x2) - a1 * y1 - a2 * y2;
-    x2 = x1;
-    x1 = x;
-    y2 = y1;
-    y1 = y;
-    return y;
-  };
+  return [l, r];
 }
 /** 渓流の区間（切り替わりを除く）のサンプルの範囲 */
 function streamSpan() {
   const i = SCENES.findIndex((sc) => sc.brook === 1);
   return [Math.round((starts[i] + XFADE) * SR), Math.min(N, Math.round((starts[i + 1] - 1.6) * SR))];
 }
-const BROOK = { bed: DB(-25.5), babble: DB(-31.5), gurgle: DB(-18) }; // 流れは実効値、粒立ちも実効値、コポは山
-function brook() {
-  const env = (t) => mixAt('brook', t);
-  const span = streamSpan();
-  // 流れ：帯ごとに別々にゆらぐ雑音。左右は別の雑音・同じゆらぎ
-  const bed = pair();
-  const BANDS = [[420, 0.5], [700, 0.8], [1100, 1], [1700, 1], [2600, 0.8], [4000, 0.5], [6000, 0.25]];
-  const noise = [pink(), pink()];
-  const filt = BANDS.map(([fc]) => [bandpass(fc, 1.2), bandpass(fc, 1.2)]);
-  const sway = BANDS.map((_, k) => drift(1.5 + k * 0.9));
-  const whole = drift(0.6);
-  for (let n = 0; n < N; n++) {
-    const t = n / SR;
-    const wl = noise[0]();
-    const wr = noise[1]();
-    const all = 1 + 0.18 * Math.max(-2, Math.min(2, whole(t)));
-    let l = 0, r = 0;
-    for (let k = 0; k < BANDS.length; k++) {
-      const g = BANDS[k][1] * Math.max(0.15, 1 + 0.45 * Math.max(-2, Math.min(2, sway[k](t)))) * all;
-      l += filt[k][0](wl) * g;
-      r += filt[k][1](wr) * g;
+const STREAM = { river: DB(-24.5), bird: DB(-12) }; // 川の音は渓流の区間の実効値、鳥は1声めの山
+/** 川の流れの録音（「ザー」）。brook の強さで鳴らす（渓流で 1、アマゾンではごく小さく）。風や橋の低いゴロゴロだけ切る */
+function river(file) {
+  const [l, r] = decode(file, 'highpass=f=110');
+  const i = SCENES.findIndex((sc) => sc.brook > 0);
+  const n0 = Math.max(0, Math.round((starts[i] - XFADE) * SR));
+  if (N - n0 > l.length) throw new Error(`川の録音が短い（${((N - n0) / SR).toFixed(1)} 秒ぶん要る）`);
+  const bus = pair();
+  for (let n = n0; n < N; n++) {
+    bus[0][n] = l[n - n0];
+    bus[1][n] = r[n - n0];
+  }
+  add(bus, STREAM.river / rms(bus, ...streamSpan()), (t) => mixAt('brook', t));
+}
+/**
+ * 鳥の声を渓流の区間に入れる。BIRD_CUTS：[録音の中の開始秒, 長さ, 渓流の区間の頭からの秒, 大きさ（1声めを 1）, 左右（-1〜1）]。
+ * いまの値は Wikimedia Commons の SND 4458a.ogg（ウグイス）の「ホーホケキョ」2回ぶん。別の録音に替えたら時刻を直す。
+ * 声より低い雑音を切り、遠くで鳴いているように小さな反響を足す
+ */
+const BIRD_CUTS = [[5.95, 2.0, 0.35, 1, -0.35], [49.8, 2.0, 3.1, 0.6, 0.45]];
+function bird(file) {
+  const at = starts[SCENES.findIndex((sc) => sc.brook === 1)];
+  for (const [ss, len, t0, gain, pan] of BIRD_CUTS) {
+    const [m] = decode(file, `highpass=f=1300,highpass=f=1300,lowpass=f=5200,afade=t=in:d=0.12,afade=t=out:st=${len - 0.25}:d=0.25`, ['-ss', String(ss), '-t', String(len)]);
+    let top = 0;
+    for (const v of m) top = Math.max(top, Math.abs(v));
+    const g = (STREAM.bird * gain) / (top || 1);
+    const gl = g * Math.cos(((pan + 1) * Math.PI) / 4);
+    const gr = g * Math.sin(((pan + 1) * Math.PI) / 4);
+    const n0 = Math.round((at + t0) * SR);
+    for (const [delay, k, swap] of [[0, 1, false], [0.07, 0.22, true], [0.16, 0.12, false]]) {
+      const d = Math.round(delay * SR);
+      for (let n = 0; n < m.length && n0 + d + n < N; n++) {
+        L[n0 + d + n] += m[n] * k * (swap ? gr : gl);
+        R[n0 + d + n] += m[n] * k * (swap ? gl : gr);
+      }
     }
-    bed[0][n] = l;
-    bed[1][n] = r;
   }
-  add(bed, BROOK.bed / rms(bed, ...span), env);
-  // 粒立ち：半径 0.55〜2.2mm のごく小さな泡を毎秒 260 個ほど（1つずつは聞き分けられない大きさ）
-  const babble = pair();
-  const many = drift(2.2);
-  for (const t of poisson((x) => env(x) * Math.max(0.3, 0.72 + 0.22 * many(x)) * 260, 380)) {
-    if (t >= DURATION - 0.01) continue;
-    bubble(babble, t, 0.00055 * 4 ** (rand() ** 1.5), rand() ** 2, rand() * 2 - 1, rand() * 0.15);
-  }
-  add(babble, BROOK.babble / rms(babble, ...span));
-  // コポ：岩の間で空気を巻き込む少し大きな泡（半径 2.2〜4.5mm）を、ときどき
-  const gurgle = pair();
-  const some = drift(0.9);
-  for (const t of poisson((x) => env(x) * Math.max(0.2, 1 + 0.6 * some(x)) * 5, 14)) {
-    if (t >= DURATION - 0.05) continue;
-    bubble(gurgle, t, 0.0022 * (4.5 / 2.2) ** rand(), 0.35 + rand() * 0.65, rand() * 1.4 - 0.7, 0.1 + rand() * 0.2);
-  }
-  let top = 0;
-  for (let n = 0; n < N; n++) top = Math.max(top, Math.abs(gurgle[0][n]), Math.abs(gurgle[1][n]));
-  add(gurgle, BROOK.gurgle / (top || 1));
 }
 
+const opt = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
 hum();
 tankBubbles();
-brook();
+if (opt('--river')) river(opt('--river'));
+else console.warn('--river が無いので、渓流の区間は低い響きだけになる');
+if (opt('--bird')) bird(opt('--bird'));
 
 // ---- 仕上げ：入り 0.8秒・終わり 1.5秒でなじませる。山が -3dB を超えるときだけ全体を下げる（上げはしない） ----
 let peak = 0;
@@ -297,6 +259,6 @@ for (let n = 0; n < N; n++) {
   pcm.writeInt16LE(Math.round(R[n] * k * 32767), 46 + n * 4);
 }
 const out = process.argv[2];
-if (!out) throw new Error('使い方：node tools/reel/xWater.mjs <出力.wav>');
+if (!out || out.startsWith('--')) throw new Error('使い方：node tools/reel/xWater.mjs <出力.wav> [--river <川の録音>] [--bird <鳥の録音>]');
 writeFileSync(out, pcm);
 console.log(`${out}  ${DURATION.toFixed(2)}秒  区間 ${starts.map((s) => s.toFixed(1)).join(' / ')}`);
