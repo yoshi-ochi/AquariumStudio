@@ -3,7 +3,7 @@
 最終更新：2026-12-15
 
 ## いまの状態
-- 運用中の SNS は Instagram と Threads。2026-12-14 に SNS のセッションを「Instagram・Threads」「X（Twitter）」「その他の SNS」の3つに分けた。X とその他の SNS は、アカウントも投稿の仕組みもまだない（始めるかどうか・どれを使うかはユーザーが決める）。
+- 運用中の SNS は Instagram と Threads。2026-12-14 に SNS のセッションを「Instagram・Threads」「X（Twitter）」「その他の SNS」の3つに分けた。X は `@natureadvdev` を作った（ユーザー）。動画は Instagram・Threads とは別に X 用に作り、投稿は手動（予約の仕組みは使わない。運用と仕様は `docs/sns/x.md`）。その他の SNS は、アカウントも投稿の仕組みもまだない（始めるかどうか・どれを使うかはユーザーが決める）。
 - 表示名「アクスタ｜水族館づくりゲーム」。アイコンは夜の紺の円形水槽（`docs/sns/headers/profile_icon_1024.png`）。設定の文面は `docs/sns/profiles.md`。
 - 最初のリール「空っぽの水槽に、3匹がやってくる」は台本（`docs/sns/reel-01.md`）と動画・表紙（`docs/sns/reel-01/`、git 管理外）まで出来ている。投稿したかどうかは未確認。
 - リールのコマは `tools/reel/reel01.js` で作る（開発サーバーのブラウザで撮り、ffmpeg で MP4 にする）。
@@ -19,6 +19,7 @@
 ## 次にやること
 - 承認待ちの Day 11・Day 12（Instagram・Threads）を、動画を音つきで見てから管理者ツールで承認する（Claude は音を聞いて確かめていない）。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
+- X：動画は 4:5（1080×1350）。1本目「館内を歩く紹介」（43秒・水の音つき）は撮影用の館で撮り、ユーザーの確認が済んだ（館・撮影のルール・水槽の中の作り込み・音は `docs/sns/x.md`）。投稿はユーザーが手動でする（本文と、URL を付ける1つ目の返信は用意済み）。表示名・自己紹介・ヘッダーはユーザーが決める。
 - 生き物の話は Day 13 から続ける（候補：ウミウシ、海の哺乳類）。プレー画面は続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）を作れる。
 
 ## 決まりごと
@@ -33,7 +34,7 @@
 - iPhone 版の App Store リンクを `docs/sns/profiles.md` に追加済み。Instagram・Threads のプロフィール（2つ目のリンクと自己紹介）はユーザーが手で直す。
 
 ## 関連ファイル
-- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`、予約の下書き `docs/sns/posts/`
+- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
 - 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel13.js`、実画面の録画 `playRecord.mjs`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
