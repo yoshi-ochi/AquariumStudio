@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { inPolyMargin } from './polyInside.js';
+import { isCoarse } from './rockLod.js';
 
 /**
  * 切り口のふたの描画（tankClip.js から使う）。
@@ -63,7 +64,8 @@ export function attachCapPass(mesh, main, uniforms, make) {
     PASSES.delete(main);
   }
   mesh.onAfterRender = (renderer, scene, camera, geometry, material) => {
-    if (material !== main || renderer.getRenderTarget() || !straddles(mesh, geometry, uniforms)) return;
+    // 遠くて粗い形に替えた岩（rockLod.js）は省く
+    if (material !== main || renderer.getRenderTarget() || isCoarse(mesh) || !straddles(mesh, geometry, uniforms)) return;
     let ok = HAS_STENCIL.get(renderer);
     if (ok === undefined) HAS_STENCIL.set(renderer, (ok = !!renderer.getContextAttributes().stencil));
     if (!ok) return;
