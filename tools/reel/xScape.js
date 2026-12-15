@@ -31,10 +31,16 @@ export function scaper(manager, tank, rand) {
   /**
    * 高さの関数 h(x, z)（砂からの高さ m）に沿って岩を積む。表面の1層と、となりより高い分の下支えだけを置く（中は空洞）。
    * rocks：岩の id、rh：その岩の高さ、step：並べる間隔、fill：下へ積む間隔
+   * xs：列の位置を決め打ちにする（x0〜x1 を step で刻む代わり）、after：置いた岩ごとに呼ぶ（fitX で寄せるなど）
    */
-  function terrain(h, { x0, x1, z0, z1, step, rocks, rh, fill = rh * 0.7 }) {
+  function terrain(h, { x0, x1, z0, z1, step, rocks, rh, fill = rh * 0.7, xs, after }) {
     let n = 0;
-    for (let x = x0; x <= x1 + 1e-6; x += step) {
+    const put = (...a) => {
+      const it = rock(...a);
+      after?.(it);
+    };
+    if (!xs) for (let x = (xs = [], x0); x <= x1 + 1e-6; x += step) xs.push(x);
+    for (const x of xs) {
       for (let z = z0; z <= z1 + 1e-6; z += step) {
         const px = x + (rand() - 0.5) * step * 0.45;
         const pz = z + (rand() - 0.5) * step * 0.45;
@@ -42,12 +48,42 @@ export function scaper(manager, tank, rand) {
         if (v < rh * 0.3) continue;
         const low = Math.max(0, Math.min(h(px + step, pz), h(px - step, pz), h(px, pz + step), h(px, pz - step)));
         let y = I.floorY + v - rh;
-        rock(pick(rocks), px, y, pz);
+        put(pick(rocks), px, y, pz);
         n++;
-        for (y -= fill; y > I.floorY + low - rh && y > I.floorY - rh * 0.6; y -= fill, n++) rock(pick(rocks), px + (rand() - 0.5) * step * 0.3, y, pz + (rand() - 0.5) * step * 0.3);
+        for (y -= fill; y > I.floorY + low - rh && y > I.floorY - rh * 0.6; y -= fill, n++) put(pick(rocks), px + (rand() - 0.5) * step * 0.3, y, pz + (rand() - 0.5) * step * 0.3);
       }
     }
     return n;
+  }
+
+  /**
+   * 置いた物を、x の範囲 [lo, hi] に収まるよう横へ寄せる（ガラスを突き抜けると、ガラスの位置に平らな切り口が出る）。
+   * 幅が範囲より広いときは guard 側（'lo' か 'hi'。見る側のガラス）を守る
+   */
+  function fitX(item, lo, hi, guard = 'lo') {
+    tank.updateWorldMatrix(true, false);
+    item.updateWorldMatrix(true, true);
+    const inv = new THREE.Matrix4().copy(tank.matrixWorld).invert();
+    const v = new THREE.Vector3();
+    let a = Infinity;
+    let b = -Infinity;
+    item.traverse((m) => {
+      const pos = m.isMesh && m.geometry.attributes.position;
+      for (let i = 0; pos && i < pos.count; i++) {
+        const x = v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv).x;
+        a = Math.min(a, x);
+        b = Math.max(b, x);
+      }
+    });
+    let dx = 0;
+    if (b - a > hi - lo) dx = guard === 'lo' ? lo - a : hi - b;
+    else if (a < lo) dx = lo - a;
+    else if (b > hi) dx = hi - b;
+    if (dx) {
+      item.position.x += dx;
+      targets = null;
+    }
+    return dx;
   }
 
   /** 真上から落として当たる面（岩・流木の上面か砂）。{ p, n } */
@@ -99,5 +135,5 @@ export function scaper(manager, tank, rand) {
     return hit && manager.createInterior(tank, id, { x, y: hit.p.y - sink, z, rotY, seed: seed() });
   }
 
-  return { I, rand, pick, span, rock, rockOn, terrain, drop, face, grow, growOnFace, cover, setOn };
+  return { I, rand, pick, span, rock, rockOn, fitX, terrain, drop, face, grow, growOnFace, cover, setOn };
 }

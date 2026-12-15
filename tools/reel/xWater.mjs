@@ -5,7 +5,8 @@
  *   こもった低い水の響き … 低い雑音をゆっくり揺らす（水槽の前・水中トンネルの「ゴー」）
  *   泡                 … 1つの泡 = 音程が少し上がりながらすぐ消える正弦波。高さは泡の大きさで決まる（半径 r[m] で約 3/r Hz）。
  *                        消える速さと上がり方は van den Doel「Physically Based Models for Liquid Sounds」(2005) の式
- *   せせらぎ           … 小さな泡を毎秒数百個と、高い「サー」。渓流の区間で大きく、アマゾンではろ過の水の落ちる音としてごく小さく
+ *   せせらぎ           … 帯ごとに強さが不規則にゆらぐ雑音（流れのサラサラ）を主に、ごく小さな泡の粒立ちと、ときどきの「コポ」を薄く。
+ *                        渓流の区間で鳴らし、アマゾンではろ過の水の落ちる音としてごく小さく
  * 区間（xWalk.js の ROUTE と同じ順）ごとに重ね方を変え、切り替わりは 0.5 秒でつなぐ。
  */
 import { writeFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ const SCENES = [
   { name: 'sea', hum: 0.9, bub: 5, r: [2, 7], brook: 0 },
   { name: 'sea', hum: 0.9, bub: 5.5, r: [2, 7], brook: 0 },
   { name: 'tunnel', hum: 1.0, bub: 10, r: [1.6, 6], brook: 0 },
-  { name: 'river', hum: 0.5, bub: 7, r: [1, 3], brook: 0.12 },
+  { name: 'river', hum: 0.5, bub: 7, r: [1, 3], brook: 0.18 },
   { name: 'stream', hum: 0.22, bub: 0, r: [1, 3], brook: 1 },
 ];
 if (SCENES.length !== ROUTE.length) throw new Error('SCENES を xWalk.js の ROUTE の区間数に合わせる');
@@ -50,8 +51,8 @@ const L = new Float32Array(N);
 const R = new Float32Array(N);
 const pair = () => [new Float32Array(N), new Float32Array(N)];
 const DB = (db) => 10 ** (db / 20);
-/** 層の大きさ（層ごとに測ってそろえる）：低い響きは場面の強さ1での実効値、泡は大きい泡の山、せせらぎは渓流の区間の実効値 */
-const LEVEL = { hum: DB(-19), bubble: DB(-6), brook: DB(-16) };
+/** 層の大きさ（層ごとに測ってそろえる）：低い響きは場面の強さ1での実効値、泡は大きい泡の山（せせらぎは BROOK） */
+const LEVEL = { hum: DB(-23.5), bubble: DB(-10.5) };
 const rms = (b, n0 = 0, n1 = N) => {
   let e = 0;
   for (let n = n0; n < n1; n++) e += b[0][n] ** 2 + b[1][n] ** 2;
@@ -164,37 +165,104 @@ function tankBubbles() {
   add(bus, LEVEL.bubble / (top || 1));
 }
 
-// ---- せせらぎ：小さな泡をたくさん（数はゆっくり揺らす）と、高い「サー」 ----
-function brook() {
-  const bus = pair();
-  const ph = [rand() * 6.28, rand() * 6.28, rand() * 6.28];
-  const swell = (t) => 0.62 + 0.2 * Math.sin(t * 1.9 + ph[0]) + 0.12 * Math.sin(t * 4.3 + ph[1]) + 0.06 * Math.sin(t * 9.1 + ph[2]);
-  for (const t of poisson((x) => mixAt('brook', x) * swell(x) * 520, 520)) {
-    if (t >= DURATION - 0.01) continue;
-    // 半径 0.45〜5mm。小さい泡ほど多い
-    const r = 0.00045 * (5 / 0.45) ** (rand() ** 2.4);
-    bubble(bus, t, r, rand() ** 2 * (r / 0.002) ** 0.6 * 0.11, rand() * 2 - 1, rand() * 0.12);
+// ---- せせらぎ：流れの「サラサラ」（帯ごとに強さがゆらぐ雑音）に、ごく小さな泡の粒立ちと、ときどきの「コポ」を薄く重ねる。
+//      泡の正弦波を前に出すと電子音のように聞こえるので、雑音の層を主にする。ゆらぎは決まった周期にしない ----
+/** ゆっくり不規則に揺れる値（平均 0・実効値 1）。hz：揺れの速さ。200Hz で作って間を直線でつなぐ */
+function drift(hz) {
+  const CR = 200;
+  const M = Math.ceil(DURATION * CR) + 2;
+  const a = 1 - Math.exp((-2 * Math.PI * hz) / CR);
+  const v = new Float32Array(M);
+  let s1 = 0, s2 = 0, e = 0;
+  for (let k = -CR; k < M; k++) {
+    s1 += (rand() * 2 - 1 - s1) * a;
+    s2 += (s1 - s2) * a;
+    if (k >= 0) e += (v[k] = s2) ** 2;
   }
-  const hp = lp(1500);
-  const top = lp(7000);
-  let a1 = 0, a2 = 0, b1 = 0, b2 = 0;
+  const g = 1 / Math.sqrt(e / M);
+  return (t) => {
+    const x = Math.min(M - 2, Math.max(0, t * CR));
+    const k = Math.floor(x);
+    return (v[k] + (v[k + 1] - v[k]) * (x - k)) * g;
+  };
+}
+/** ピンクノイズ（Paul Kellet の簡易版） */
+function pink() {
+  let b0 = 0, b1 = 0, b2 = 0;
+  return () => {
+    const w = rand() * 2 - 1;
+    b0 = 0.99765 * b0 + w * 0.099046;
+    b1 = 0.963 * b1 + w * 0.2965164;
+    b2 = 0.57 * b2 + w * 1.0526913;
+    return b0 + b1 + b2 + w * 0.1848;
+  };
+}
+/** 帯域通過（中心 fc・鋭さ q。RBJ の式） */
+function bandpass(fc, q) {
+  const w0 = (2 * Math.PI * fc) / SR;
+  const al = Math.sin(w0) / (2 * q);
+  const b0 = al / (1 + al);
+  const a1 = (-2 * Math.cos(w0)) / (1 + al);
+  const a2 = (1 - al) / (1 + al);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  return (x) => {
+    const y = b0 * (x - x2) - a1 * y1 - a2 * y2;
+    x2 = x1;
+    x1 = x;
+    y2 = y1;
+    y1 = y;
+    return y;
+  };
+}
+/** 渓流の区間（切り替わりを除く）のサンプルの範囲 */
+function streamSpan() {
+  const i = SCENES.findIndex((sc) => sc.brook === 1);
+  return [Math.round((starts[i] + XFADE) * SR), Math.min(N, Math.round((starts[i + 1] - 1.6) * SR))];
+}
+const BROOK = { bed: DB(-25.5), babble: DB(-31.5), gurgle: DB(-18) }; // 流れは実効値、粒立ちも実効値、コポは山
+function brook() {
+  const env = (t) => mixAt('brook', t);
+  const span = streamSpan();
+  // 流れ：帯ごとに別々にゆらぐ雑音。左右は別の雑音・同じゆらぎ
+  const bed = pair();
+  const BANDS = [[420, 0.5], [700, 0.8], [1100, 1], [1700, 1], [2600, 0.8], [4000, 0.5], [6000, 0.25]];
+  const noise = [pink(), pink()];
+  const filt = BANDS.map(([fc]) => [bandpass(fc, 1.2), bandpass(fc, 1.2)]);
+  const sway = BANDS.map((_, k) => drift(1.5 + k * 0.9));
+  const whole = drift(0.6);
   for (let n = 0; n < N; n++) {
     const t = n / SR;
-    const g = mixAt('brook', t) * swell(t) * 0.1;
-    const wl = rand() * 2 - 1;
-    const wr = rand() * 2 - 1;
-    a1 += (wl - a1) * top;
-    a2 += (a1 - a2) * hp;
-    b1 += (wr - b1) * top;
-    b2 += (b1 - b2) * hp;
-    bus[0][n] += (a1 - a2) * g;
-    bus[1][n] += (b1 - b2) * g;
+    const wl = noise[0]();
+    const wr = noise[1]();
+    const all = 1 + 0.18 * Math.max(-2, Math.min(2, whole(t)));
+    let l = 0, r = 0;
+    for (let k = 0; k < BANDS.length; k++) {
+      const g = BANDS[k][1] * Math.max(0.15, 1 + 0.45 * Math.max(-2, Math.min(2, sway[k](t)))) * all;
+      l += filt[k][0](wl) * g;
+      r += filt[k][1](wr) * g;
+    }
+    bed[0][n] = l;
+    bed[1][n] = r;
   }
-  // 渓流の区間（最後の場面の、切り替わりを除いた前半）の実効値でそろえる
-  const i = SCENES.findIndex((sc) => sc.brook === 1);
-  const n0 = Math.round((starts[i] + XFADE) * SR);
-  const n1 = Math.min(N, Math.round((starts[i] + XFADE + 2.5) * SR));
-  add(bus, LEVEL.brook / rms(bus, n0, n1));
+  add(bed, BROOK.bed / rms(bed, ...span), env);
+  // 粒立ち：半径 0.55〜2.2mm のごく小さな泡を毎秒 260 個ほど（1つずつは聞き分けられない大きさ）
+  const babble = pair();
+  const many = drift(2.2);
+  for (const t of poisson((x) => env(x) * Math.max(0.3, 0.72 + 0.22 * many(x)) * 260, 380)) {
+    if (t >= DURATION - 0.01) continue;
+    bubble(babble, t, 0.00055 * 4 ** (rand() ** 1.5), rand() ** 2, rand() * 2 - 1, rand() * 0.15);
+  }
+  add(babble, BROOK.babble / rms(babble, ...span));
+  // コポ：岩の間で空気を巻き込む少し大きな泡（半径 2.2〜4.5mm）を、ときどき
+  const gurgle = pair();
+  const some = drift(0.9);
+  for (const t of poisson((x) => env(x) * Math.max(0.2, 1 + 0.6 * some(x)) * 5, 14)) {
+    if (t >= DURATION - 0.05) continue;
+    bubble(gurgle, t, 0.0022 * (4.5 / 2.2) ** rand(), 0.35 + rand() * 0.65, rand() * 1.4 - 0.7, 0.1 + rand() * 0.2);
+  }
+  let top = 0;
+  for (let n = 0; n < N; n++) top = Math.max(top, Math.abs(gurgle[0][n]), Math.abs(gurgle[1][n]));
+  add(gurgle, BROOK.gurgle / (top || 1));
 }
 
 hum();

@@ -59,7 +59,11 @@ export function reefSlope(manager, tank, rand) {
   return rocks;
 }
 
-/** トンネル水槽：通路の左右に、外のガラスへ向かってせり上がる岩の斜面。通路側の面にヤギ、上にサンゴとイソギンチャク */
+/**
+ * トンネル水槽：通路の中から見る（外からは見ない）ので、左右とも通路側を砂地にあけ、外のガラス沿いに岩を積んでせり上げる。
+ * 岩の列は外のガラスから数えて決め（左右で同じ形になる）、通路のガラスを突き抜けた岩は外へ寄せる（突き抜けると切り口が通路から見える）。
+ * 通路側の面にヤギ、上にサンゴとイソギンチャク
+ */
 export function tunnelBanks(manager, tank, rand, phase = 0) {
   const S = scaper(manager, tank, rand);
   const { halfW: W, halfD: D } = S.I;
@@ -68,12 +72,15 @@ export function tunnelBanks(manager, tank, rand, phase = 0) {
     const a = Math.abs(x);
     if (a < r0 || a > W - 0.05 || Math.abs(z) > D - 0.1) return 0;
     const t = (a - r0) / (W - r0);
-    return (0.45 + 1.25 * t ** 1.1) * (0.72 + 0.28 * Math.sin(z * 1.5 + phase + (x > 0 ? 1.7 : 0)));
+    // 右（+x）は低くする：左右とも高いと、上を回るトビエイの通り道が岩に当たって横すべりする（xPaths.js の left に出る）
+    return (0.45 + 1.25 * t ** 1.1) * (0.72 + 0.28 * Math.sin(z * 1.5 + phase + (x > 0 ? 1.7 : 0))) * (x > 0 ? 0.62 : 1);
   };
   let rocks = 0;
   for (const sx of [-1, 1]) {
-    const [a, b] = sx < 0 ? [-W + 0.25, -r0 - 0.2] : [r0 + 0.2, W - 0.25];
-    rocks += S.terrain(h, { x0: a, x1: b, z0: -D + 0.3, z1: D - 0.3, step: 0.36, rocks: ['rock50', 'rock50', 'rock50_base', 'rock30'], rh: 0.35, fill: 0.26 });
+    const xs = [];
+    for (let a = W - 0.25; a >= r0 + 0.45; a -= 0.36) xs.push(sx * a);
+    const keep = sx < 0 ? [-W - 0.3, -r0 + 0.04, 'hi'] : [r0 - 0.04, W + 0.3, 'lo']; // 通路のガラスの手前で止める（外のガラス側は少しはみ出してよい）
+    rocks += S.terrain(h, { xs, z0: -D + 0.3, z1: D - 0.3, step: 0.36, rocks: ['rock50', 'rock50', 'rock50_base', 'rock30'], rh: 0.35, fill: 0.26, after: (it) => S.fitX(it, ...keep) });
     const x = (t) => sx * (r0 + 0.12 + t * (W - r0 - 0.3));
     for (let z = -D + 0.4; z < D - 0.3; z += 0.42 + rand() * 0.3) {
       S.grow(S.pick(['acropora', 'pocillopora', 'umieda', 'montipora', 'brain', 'sarcophyton', 'tosaka']), x(S.span(0.35, 1)), z, S.span(0.2, 0.42));
