@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mulberry32 } from './random.js';
 import { rockGeometry, rockPalette } from './rockShape.js';
 import { rockMaterial } from './rockMaterial.js';
+import { setupRockLod } from './rockLod.js';
 
 export { mulberry32 };
 
@@ -30,6 +31,7 @@ export function buildLiveRock(g, def, { seed = 1, shape = 0 } = {}) {
   const mesh = finish(new THREE.Mesh(geo, rockMaterial(rockPalette(def.palette).look)));
   mesh.name = 'rock';
   mesh.userData.solid = true; // すき間なく閉じた形（tankClip.js：切り口をふたでふさげる）
+  setupRockLod(mesh, def, { seed, shape }); // 遠くでは粗い形に替える（rockLod.js）
   g.add(mesh);
 }
 

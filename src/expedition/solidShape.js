@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { solidGeometry } from '../tanks/rockLod.js';
 
 /**
  * 当たり判定の形（生き物が入り込めない硬い物）を、置き物の実際の形から作る。座標は水槽ローカル。
@@ -28,11 +29,11 @@ function collect(item, meshes) {
   item.updateWorldMatrix(true, true);
   _inv.copy(item.matrixWorld).invert();
   let total = 0;
-  for (const o of meshes) total += o.geometry.attributes.position.count * (o.isInstancedMesh ? o.count : 1);
+  for (const o of meshes) total += solidGeometry(o).attributes.position.count * (o.isInstancedMesh ? o.count : 1);
   const step = Math.max(1, Math.ceil(total / MAX_PTS));
   const out = [];
   for (const o of meshes) {
-    const pos = o.geometry.attributes.position;
+    const pos = solidGeometry(o).attributes.position; // 遠くで粗い形に替えた岩も、細かい形で（tanks/rockLod.js）
     _rel.multiplyMatrices(_inv, o.matrixWorld);
     const n = o.isInstancedMesh ? o.count : 1;
     for (let k = 0; k < n; k++) {
@@ -139,7 +140,7 @@ function radius(S, ly, a) {
 export function shapeSolid(item, tankInv, K, M, mean = false) {
   const meshes = meshesOf(item);
   let key = `${K}:${M}:${mean}`;
-  for (const o of meshes) key += `|${o.geometry.uuid}:${o.isInstancedMesh ? `${o.count}:${o.instanceMatrix.version}` : 1}:${o.geometry.attributes.position.version}`;
+  for (const o of meshes) key += `|${solidGeometry(o).uuid}:${o.isInstancedMesh ? `${o.count}:${o.instanceMatrix.version}` : 1}:${solidGeometry(o).attributes.position.version}`;
   let hit = CACHE.get(item);
   if (hit?.key !== key) CACHE.set(item, (hit = { key, S: build(collect(item, meshes), K, M, mean) }));
   const S = hit.S;

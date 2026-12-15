@@ -45,14 +45,22 @@ function detailOf(w, facet) {
   if (facet) return w <= 0.1 ? 5 : 9;
   return w <= 0.1 ? 6 : 14;
 }
+/** 粗い形（遠くの岩。rockLod.js）の分割：三角形は 10cm 180・30cm〜 500（角ばった石 320） */
+function coarseDetailOf(w, facet) {
+  if (w <= 0.1) return 2;
+  return facet ? 3 : 4;
+}
 
-/** 岩の形（頂点カラー付き）。shape は ROCK_SHAPES の番号 */
-export function rockGeometry(def, { seed = 1, shape = 0 } = {}) {
+/**
+ * 岩の形（頂点カラー付き）。shape は ROCK_SHAPES の番号。
+ * coarse：分割を粗くした同じ形（遠くの岩。rockLod.js）。lift：底を合わせる持ち上げ量（細かい形の geo.userData.lift を渡すと、粗い形も同じ高さに置ける）
+ */
+export function rockGeometry(def, { seed = 1, shape = 0, coarse = false, lift } = {}) {
   const rand = mulberry32(seed);
   const pal = rockPalette(def.palette);
   const { w, h, d } = def.size;
   const facet = !!pal.facet || shape === 5;
-  let geo = new THREE.IcosahedronGeometry(0.5, detailOf(w, facet));
+  let geo = new THREE.IcosahedronGeometry(0.5, (coarse ? coarseDetailOf : detailOf)(w, facet));
   geo.deleteAttribute('normal');
   geo.deleteAttribute('uv');
   geo = mergeVertices(geo);
@@ -153,7 +161,9 @@ export function rockGeometry(def, { seed = 1, shape = 0 } = {}) {
 
   geo.setAttribute('color', new THREE.BufferAttribute(rockColors(geo, pal, nrm, dent, ns), 3));
   geo.computeBoundingBox();
-  geo.translate(0, -geo.boundingBox.min.y, 0);
+  const up = lift ?? -geo.boundingBox.min.y;
+  geo.translate(0, up, 0);
+  geo.userData.lift = up;
   // 角ばった石は、切った面どうしの境（35°以上の折れ目）だけ鋭く、面の中はなめらかに陰影を付ける
   if (facet) geo = toCreasedNormals(geo, (35 * Math.PI) / 180);
   else geo.computeVertexNormals();
