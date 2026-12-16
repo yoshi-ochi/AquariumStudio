@@ -104,8 +104,7 @@ export class FieldView {
     this.renderer.forceContextLoss(); // この画面だけの描画（WebGL）を手放す
     this.$('.rf-view').replaceChildren();
     this.renderer = this.stage = this.tank = null;
-    this.dive.stick = { x: 0, y: 0 };
-    this.dive.rise = 0;
+    this._releaseStick?.();
     this.dive.keys.clear();
     this.id = null;
     this.onClose?.();
@@ -126,6 +125,7 @@ export class FieldView {
   }
 
   _panel(on) {
+    if (on) this._releaseStick?.(); // 一覧の間はスティックと ▲▼ を隠すので、押したままにしない
     this.$('.rf-panel').hidden = !on;
     this.el.classList.toggle('panel-open', on);
     if (on) this._renderPanel();
@@ -182,8 +182,10 @@ export class FieldView {
       const g = m < 0.12 ? 0 : (m - 0.12) / 0.88 / (m || 1); // 中心付近は遊び
       this.dive.stick = { x: (x / STICK_R) * g, y: (y / STICK_R) * g };
     };
+    // 押している指の「離した」が届かないこと（押したまま一覧を開く・戻る、iPhone の割り込みなど）があるので、
+    // 前の指がもう押さえていなければ新しいタッチで取り直す（でないとスティックが効かないままになる）
     base.addEventListener('pointerdown', (e) => {
-      if (id !== null) return;
+      if (id !== null && id !== e.pointerId && base.hasPointerCapture?.(id)) return;
       id = e.pointerId;
       const r = base.getBoundingClientRect();
       [cx, cy] = [r.left + r.width / 2, r.top + r.height / 2];
@@ -195,15 +197,15 @@ export class FieldView {
       e.preventDefault();
     });
     base.addEventListener('pointermove', (e) => e.pointerId === id && set(e.clientX - cx, e.clientY - cy));
-    const end = (e) => {
-      if (e.pointerId !== id) return;
+    const release = () => {
       id = null;
       base.classList.remove('on');
       knob.style.transform = '';
-      this.dive.stick = { x: 0, y: 0 };
+      if (this.dive) [this.dive.stick, this.dive.rise] = [{ x: 0, y: 0 }, 0];
     };
-    base.addEventListener('pointerup', end);
-    base.addEventListener('pointercancel', end);
+    this._releaseStick = release;
+    const end = (e) => e.pointerId === id && release();
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) base.addEventListener(t, end);
     for (const b of this.el.querySelectorAll('.rf-rise button')) {
       const stop = () => (this.dive.rise = 0);
       b.addEventListener('pointerdown', (e) => {
