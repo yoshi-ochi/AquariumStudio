@@ -9,7 +9,9 @@ import { chunksOf, updateChunks, dropChunks } from './rockBatch.js';
  *   ・距離は岩ごとに測る（40m の水槽でも、手前の岩だけ細かくする）
  *   ・粗い形の間は、切り口のふたの補助の描画（clipCapPass.js）も省く（数ピクセルの穴は見えない）
  *   ・当たり判定（expedition/solidShape.js）は、いつも細かい形（solidGeometry）から作る
- *   ・区画の岩が全部粗い形なら、まとめて描く（rockBatch.js。水槽内の編集中は使わない：setRockBatch）
+ *   ・区画の岩が全部粗い形なら、まとめて描く（rockBatch.js）
+ *   ・水槽内の編集中（setRockEdit）：編集している水槽だけ、岩を1個ずつ描く（動かすたびにまとめ直さない）。
+ *     ほかの水槽は、編集中もまとめたまま描く
  */
 const STATE = new WeakMap(); // 岩のメッシュ → { def, opts, full, coarse, size }
 const LISTS = new WeakMap(); // 水槽の contents → { n, rev, list: [[置き物, 岩のメッシュ]], chunks, x, y, z, at, todo, epoch }
@@ -19,13 +21,13 @@ const BUDGET_MAX = 80; // コマが遅い間（細かい形のままの岩が多
 const HYST = 1.2;
 const MOVE = 0.25; // カメラがこれ（m）より動くか、RECHECK コマたったら選び直す（物を動かしている間も追いつく）
 const RECHECK = 30;
-let batchOn = true; // まとめた岩を使うか（水槽内の編集中は使わない）
-let epoch = 0; // batchOn が変わったら増える（全部の水槽で選び直す）
+let editing = null; // 水槽内の編集中の水槽（編集していなければ null）
+let epoch = 0; // editing が変わったら増える（全部の水槽で選び直す）
 
-/** まとめた岩（rockBatch.js）を使うか。main.js が毎コマ呼ぶ */
-export function setRockBatch(on) {
-  if (on === batchOn) return;
-  batchOn = on;
+/** 水槽内の編集中の水槽（していなければ null）。main.js が毎コマ呼ぶ */
+export function setRockEdit(tank) {
+  if (tank === editing) return;
+  editing = tank;
   epoch++;
 }
 
@@ -100,6 +102,7 @@ export function updateRockLod(contents, k, cam, frame, full = false) {
   }
   const px = QUALITY.rockPx;
   const c = rocksIn(contents);
+  const mine = !!editing && contents.parent === editing; // 編集中の水槽：1個ずつ描く
   if (!full) {
     // カメラがほとんど動いていなければ、選び直さない（毎コマ全部の岩を測らない）
     const still = Math.hypot(cam.x - c.x, cam.y - c.y, cam.z - c.z) < MOVE && frame - c.at < RECHECK;
@@ -139,7 +142,7 @@ export function updateRockLod(contents, k, cam, frame, full = false) {
     const g = want ? s.coarse : s.full;
     if (mesh.geometry !== g) mesh.geometry = g;
   }
-  const todo = updateChunks(c.chunks, contents.parent, batchOn && !full, {
+  const todo = updateChunks(c.chunks, contents.parent, !mine && !full, {
     isCoarse,
     coarseOf: (m) => STATE.get(m).coarse,
     defOf: (m) => STATE.get(m).def,
