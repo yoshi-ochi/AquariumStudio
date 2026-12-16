@@ -8,7 +8,8 @@ import { WATER, ensureCare, feed, feedCost, hasLife, isHungry, predatorConflict,
 import { EVENTS } from './gameData.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
 import { monthEnd } from './monthly.js';
-import { growPanel, growSpecies, shownCount } from '../ui/growPanel.js';
+import { growPanel, growSpecies, shownCounts } from '../ui/growPanel.js';
+import { part } from '../ui/sheetPatch.js';
 import { updateQty } from '../ui/creatureGrid.js';
 import { coin as yen, dia } from '../ui/currency.js';
 import { gain } from '../ui/rewardReveal.js';
@@ -97,7 +98,8 @@ export class ZukanView {
   /** 育成：在庫があるか展示している魚種を、ピースの多い順に */
   get growGroups() {
     const ex = this.expeditions;
-    const ids = CREATURES.filter((c) => ex.count(c.id) > 0 || shownCount(this.manager, c.id) > 0)
+    const shown = shownCounts(this.manager);
+    const ids = CREATURES.filter((c) => ex.count(c.id) > 0 || shown(c.id) > 0)
       .sort((a, b) => b.rarity - a.rarity || ex.pieces(b.id) - ex.pieces(a.id)).map((c) => c.id); // レア度の高い順、同じならピースの多い順
     return [{ id: 'grow', name: '育てられる魚種（ピースの多い順）', ids }];
   }
@@ -120,7 +122,8 @@ export class ZukanView {
     // ジャンルのタブ（成長できる種・受け取れる達成報酬があるジャンルに赤い点）
     const genres = zukanGenres((c) => !c.retired || seen(c.id));
     if (!genres.some((g) => g.key === this.genre)) this.genre = genres[0]?.key;
-    const canUp = (id) => seen(id) && ex.canLevelUp(id, shownCount(this.manager, id));
+    const shown = shownCounts(this.manager); // 展示中の数は1回で数える（種ごとに館の物を全部見直さない）
+    const canUp = (id) => seen(id) && ex.canLevelUp(id, shown(id));
     const claimable = this.groups.filter((g) => g.reward && !this.state.zukan.includes(g.id) && (g.need ?? g.ids).length && (g.need ?? g.ids).every(seen));
     const dots = new Set(genres.filter((g) => g.ids.some(canUp) || claimable.some((c) => (c.need ?? c.ids).some((id) => genreOf(id) === g.key))).map((g) => g.key));
     const genre = genres.find((g) => g.key === this.genre);
@@ -144,9 +147,10 @@ export class ZukanView {
       const rowEnd = at >= 0 ? Math.min(g.ids.length - 1, Math.floor(at / 4) * 4 + 3) : -1;
       const cells = g.ids.map((id, i) => {
         const cell = seen(id)
-          ? `<button class="zk-cell ${this.pick === id && (!home || g.id === home) ? 'sel' : ''}" data-act="zk-pick" data-id="${g.id}|${id}">${creatureThumb(this.previews, id, `<i class="oct-badge">${octagrams(ex.pieces(id), { mini: true })}</i>`)}${ex.canLevelUp(id, shownCount(this.manager, id)) ? '<i class="zk-up" aria-label="成長できます"></i>' : ''}<small>${getCreature(id).name}</small></button>`
+          ? `<button class="zk-cell ${this.pick === id && (!home || g.id === home) ? 'sel' : ''}" data-act="zk-pick" data-id="${g.id}|${id}">${creatureThumb(this.previews, id, `<i class="oct-badge">${octagrams(ex.pieces(id), { mini: true })}</i>`)}${ex.canLevelUp(id, shown(id)) ? '<i class="zk-up" aria-label="成長できます"></i>' : ''}<small>${getCreature(id).name}</small></button>`
           : '<div class="zk-cell unknown"><span>？</span><small>未発見</small></div>';
-        return i === rowEnd ? cell + this._pop(this.pick, at % 4) : cell;
+        // マスと詳細のカードは1つずつ部品にする（シートが変わった所だけ差し替える。sheetPatch.js）
+        return i === rowEnd ? part(cell) + part(this._pop(this.pick, at % 4)) : part(cell);
       }).join('');
       const reward = done && !claimed && g.reward ? `<button data-act="zk-claim" data-id="${g.id}" class="primary">達成報酬 ${yen(g.reward)} ＋ ${dia(EARN.place)}</button>` : '';
       const count = mode === 'grow' ? `${g.ids.length}種` : `${got}/${g.ids.length}`;

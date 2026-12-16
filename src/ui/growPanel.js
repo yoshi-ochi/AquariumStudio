@@ -9,6 +9,13 @@ const num = (n) => Math.round(n).toLocaleString('ja-JP');
 /** 展示している匹数（全水槽） */
 export const shownCount = (manager, id) => manager.exhibits.reduce((s, t) => s + (t.userData.creatures?.[id] ?? 0), 0);
 
+/** 全部の種の展示中の数を1回で数える（一覧を作るとき、種ごとに館の物を全部見直さないため）。返すのは id → 数 を引く関数 */
+export function shownCounts(manager) {
+  const by = new Map();
+  for (const t of manager.exhibits) for (const [id, n] of Object.entries(t.userData.creatures ?? {})) by.set(id, (by.get(id) ?? 0) + n);
+  return (id) => by.get(id) ?? 0;
+}
+
 /** 6つの8角星形と、次のピースまでのバー */
 export function growBar(expeditions, id) {
   const p = progressOf(expeditions.xp[id] ?? 0);

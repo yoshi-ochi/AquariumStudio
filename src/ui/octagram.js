@@ -22,8 +22,16 @@ function star(filled, k) {
   return `<svg class="oct s${k + 1}${done}" viewBox="-10 -10 20 20" aria-hidden="true">${parts}</svg>`;
 }
 
+const rows = new Map(); // 同じピース数の HTML は使い回す（一覧では数百マス分を毎回作るため）
+
 /** pieces（0〜48）を6つの星形で表す */
 export function octagrams(pieces, { mini = false } = {}) {
+  const key = `${mini ? 'm' : ''}${pieces}`;
+  if (!rows.has(key)) rows.set(key, row(pieces, mini));
+  return rows.get(key);
+}
+
+function row(pieces, mini) {
   const stars = Array.from({ length: STAR_COUNT }, (_, k) => star(Math.max(0, Math.min(PIECES_PER_STAR, pieces - k * PIECES_PER_STAR)), k));
   const label = `成長 ${pieces}/${STAR_COUNT * PIECES_PER_STAR}ピース`;
   return `<span class="oct-row${mini ? ' mini' : ''}" role="img" aria-label="${label}" title="${label}">${stars.join('')}</span>`;

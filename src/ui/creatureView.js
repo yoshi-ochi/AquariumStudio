@@ -6,7 +6,7 @@ import { CREATURES, DESTINATIONS, JOINT_PROJECTS, RARITY_LIST, RARITY_NAME, getC
 import { tankCapacity, usedCapacity, syncLife } from '../expedition/tankLife.js';
 import { slugHallBlock } from '../expedition/slugMode.js';
 import { coinText } from './currency.js';
-import { shownCount } from './growPanel.js';
+import { shownCount, shownCounts } from './growPanel.js';
 import { zukanGenres, genreTabs, genreOf, modeTabs, byRarity } from '../game/zukanGenres.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -39,11 +39,6 @@ export class CreatureView {
     return this.picking ? this._picker() : this._list();
   }
 
-  /** 持っている数：在庫＋展示中 */
-  _total(id) {
-    return this.expeditions.count(id) + shownCount(this.manager, id);
-  }
-
   /** 並べ方ごとのまとまり（選んだジャンルの、持っている種だけ） */
   _groups(owned) {
     if (this.mode === 'star') {
@@ -66,8 +61,10 @@ export class CreatureView {
 
   _list() {
     const ex = this.expeditions;
-    const ownedAll = CREATURES.filter((c) => this._total(c.id) > 0).map((c) => c.id);
-    if (this.sel && !this._total(this.sel)) this.sel = null;
+    const shown = shownCounts(this.manager); // 展示中の数は1回で数える
+    const total = (id) => ex.count(id) + shown(id); // 持っている数：在庫＋展示中
+    const ownedAll = CREATURES.filter((c) => total(c.id) > 0).map((c) => c.id);
+    if (this.sel && !total(this.sel)) this.sel = null;
     if (!ownedAll.length) return '<p class="gs-empty">生物を持っていません。採取遠征で捕まえましょう。</p>';
     const set = new Set(ownedAll);
     const genres = zukanGenres((c) => set.has(c.id));
@@ -79,7 +76,7 @@ export class CreatureView {
     const panel = this.sel ? this._panel(this.sel) : '';
     const tabs = `<div class="gs-sticky">${genreTabs(genres, this.genre, this.previews, new Set(), 'cg-genre')}${modeTabs(this.mode, 'cg-mode')}</div>`;
     const sections = groups.map((g) => {
-      const items = g.ids.map((id) => ({ id, n: this._total(id), pieces: ex.pieces(id) }));
+      const items = g.ids.map((id) => ({ id, n: total(id), pieces: ex.pieces(id) }));
       return `<h4 class="gs-sub">${g.name} ${g.ids.length}種</h4>${creatureGrid(this.previews, items, { sel: g === home ? this.sel : null, panel, group: g.id })}`;
     });
     return `${tabs}${sections.join('')}`;
