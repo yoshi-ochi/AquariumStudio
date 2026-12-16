@@ -59,6 +59,11 @@ export class TankShots {
     this.queue.add(tank);
   }
 
+  /** 撮る予約が残っているか */
+  get pending() {
+    return this.queue.size > 0;
+  }
+
   /** 毎コマ、本描画の前に呼ぶ。予約があれば1基だけ撮る */
   update() {
     const tank = this.queue.values().next().value;

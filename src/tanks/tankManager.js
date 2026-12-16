@@ -207,7 +207,7 @@ export class TankManager {
   /** 現在の階のエアレーションの泡を動かす */
   updateAeration(time) {
     for (const tank of this.objects.values()) {
-      if (!tank.userData.clip || !tank.visible) continue;
+      if (!tank.userData.clip || !tank.visible || tank.userData.offscreen) continue;
       const top = tank.userData.interior.waterTop;
       for (const item of this.contentsOf(tank).children) {
         if (item.visible && getDef(item.userData.defId).bubbles) updateBubbles(item, time, top - item.position.y); // 遠くて隠した物（tankLod.js）は動かさない
@@ -242,8 +242,8 @@ export class TankManager {
   }
 
   /** 遠くの水槽の生き物・置き物を簡略化する（tankLod.js）。viewH：画面の高さ（CSS ピクセル） */
-  updateLod(camera, viewH) {
-    updateTankLod(this.objects.values(), camera, viewH);
+  updateLod(camera, viewH, frustum = null) {
+    updateTankLod(this.objects.values(), camera, viewH, frustum);
   }
 
   /** 現在の階の展示生物を泳がせる */
@@ -251,7 +251,7 @@ export class TankManager {
     const dt = this._lifeT == null ? 0 : Math.min(0.1, Math.max(0, time - this._lifeT));
     this._lifeT = time;
     for (const tank of this.objects.values()) {
-      if (!tank.userData.clip || !tank.visible) continue;
+      if (!tank.userData.clip || !tank.visible || tank.userData.offscreen) continue; // 画面の外の水槽は泳がせない（tanks/objectLod.js）
       updateLife(tank, time);
       updateFlow(tank, dt); // 水の流れ（tankFlow.js）
     }
