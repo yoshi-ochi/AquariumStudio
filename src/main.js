@@ -15,6 +15,7 @@ import { buildObject, disposeObject } from './tanks/tankBuilder.js';
 import { setSwayTime } from './flora/floraMaterial.js';
 import { TankManager } from './tanks/tankManager.js';
 import { setRockBatch } from './tanks/rockLod.js';
+import { viewCover } from './core/viewCover.js';
 import { TankCustomizer, format as formatParam } from './tanks/tankCustom.js';
 import { HallInteraction } from './interaction/hallInteraction.js';
 import { InteriorInteraction } from './interaction/interiorInteraction.js';
@@ -1713,16 +1714,37 @@ async function boot() {
   let introDone = false; // 起動時のお知らせ（新しい生き物）を閉じてからチュートリアルを出す（重ねない）
   let manual = false; // 開発用：録画中は時計を止め、frame() を外から1コマずつ呼ぶ
   let lastFrame = 0;
+  let cover = { state: 'show', top: 0, bottom: Infinity }; // 3D の画面のうち UI に隠れていない範囲（core/viewCover.js）
+  const FROZEN_MS = 500; // 暗い幕・画面いっぱいのシートの下にある間、描き直す間隔
+  let lastDrawn = 0;
   sceneMgr.renderer.setAnimationLoop((t) => {
     // 間取りを選んでいる間・ミニゲームを遊んでいる間は裏の館内を描画しない
     if (!$('layout-picker').hidden || manual || mgView.player.isOpen) return;
     // 120Hz の画面でも 60 コマ/秒まで（発熱を抑える。core/quality.js）
     if (t - lastFrame < 1000 / QUALITY.maxFps - 2) return;
     lastFrame = t;
+    // 地図などで 3D の画面が全部隠れている間は描かず、経営だけ進める。暗い幕や画面いっぱいのシートの下にある間は
+    // FROZEN_MS ごとに1コマだけ描く（読み込み直後・画面の向きを変えたあとも、幕の下の絵が古いままにならないように）。
+    // 水槽の写真（掃除の一覧）の予約があるときは、隅に撮ったあと見えている所を描き直すので、いつもの1コマにする
+    cover = viewCover();
+    const still = cover.state === 'hidden' || (cover.state === 'frozen' && !tankShots.pending && t - lastDrawn < FROZEN_MS);
+    if (still) return idleFrame(Math.min(clock.getDelta(), 0.1), clock.elapsedTime, cover.state === 'hidden');
+    lastDrawn = t;
     // 館内・水槽内の編集で物を動かしている間は、影を毎コマ計算する
     sceneMgr.shadowsLive = mode === 'hall-edit' || mode === 'interior-edit';
     frame(Math.min(clock.getDelta(), 0.1), clock.elapsedTime);
   });
+  /** 来館者の集まりやすさ（水槽の魅力 × 経営・同盟・イベントの倍率） */
+  const visitorPower = () => manager.totalAppeal() * (visiting ? 1 : ops.visitorMult * allyBonus() * life.visitorMult * reserve.visitorMult);
+  /** 3D を描かない間の1コマ：来館者・経営・案内だけ進める。shots：水槽の写真も撮る（画面が全部隠れていて、描き直しが要らないとき） */
+  function idleFrame(dt, time, shots) {
+    clock.elapsedTime = time;
+    economy.update(dt, visitorPower());
+    if (!visiting && introDone && !rewardBusy()) tutorial.check();
+    if (guide.active) guide.update(guideState(time), !visiting && splashDone);
+    if (!visiting) ops.update(dt, opsContext, economy);
+    if (shots) tankShots.update();
+  }
   /** これより引いて見ている間（m）は、影の計算の間隔を空ける（core/quality.js の farShadowInterval） */
   const FAR_VIEW = 30;
   /** 1コマ分の更新と描画（dt: 前のコマからの秒、time: 経過秒） */
@@ -1736,7 +1758,7 @@ async function boot() {
     visitWalk.update(dt, mode !== 'home' || interiorCam.busy || views.mode !== 'floor' || !!roomView || mapPage.isOpen);
     manager.updateClips();
     setRockBatch(mode !== 'interior-edit'); // 遠くの岩をまとめて描く（tanks/rockBatch.js）。編集中は1個ずつ
-    manager.updateLod(sceneMgr.camera, window.innerHeight); // 遠くの水槽の生き物・置き物は描かない・動かさない
+    manager.updateLod(sceneMgr.camera, window.innerHeight, sceneMgr.viewFrustum(cover)); // 遠くの水槽・画面の外の水槽は、生き物・置き物を描かない・動かさない
     manager.updateAeration(clock.elapsedTime);
     setSwayTime(clock.elapsedTime); // ソフトコーラル・海藻の揺れ
     manager.updateLife(clock.elapsedTime);
@@ -1745,7 +1767,7 @@ async function boot() {
     pool.update(clock.elapsedTime);
     scenery.update(clock.elapsedTime);
     interior.update();
-    economy.update(dt, manager.totalAppeal() * (visiting ? 1 : ops.visitorMult * allyBonus() * life.visitorMult * reserve.visitorMult));
+    economy.update(dt, visitorPower());
     views.update(dt);
     room.updateCeiling(sceneMgr.camera.position.y);
     const camDist = sceneMgr.camera.position.distanceTo(cameraCtl.controls.target);
@@ -1759,9 +1781,9 @@ async function boot() {
     if (!visiting) ops.update(dt, opsContext, economy);
     customizer.update();
     tankShots.update(); // 本描画の前に（隅に描いた写真を上書きする）
-    sceneMgr.render();
+    sceneMgr.render(cover);
   }
-  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, frame, setManual: (v) => (manual = v), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots, interior, customizer });
+  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, frame, setManual: (v) => (manual = v), setCover: (c) => (cover = c ?? viewCover()), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots, interior, customizer });
 
   const wait = MIN_SPLASH_MS - (performance.now() - startedAt);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));

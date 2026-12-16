@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { QUALITY } from '../core/quality.js';
 import { updateRockLod } from './rockLod.js';
+import { updateObjectLod, showObjectParts } from './objectLod.js';
 
 /**
  * 遠くの水槽の簡略化。画面で数ピクセルにしかならない生き物・置き物は描かず、動きの計算もしない。
@@ -50,6 +51,7 @@ export function applyTankLod(tank, ppm) {
   }
   // 全部出すときは、生き物も今すぐ戻す（ふだんは updateLife が毎コマ決める）。岩も細かい形に戻す（rockLod.js）
   const life = lifeOf(tank);
+  if (min <= 0) showObjectParts(tank);
   if (contents && min <= 0) updateRockLod(contents, 0, null, -1, true);
   if (life && min <= 0) {
     life.visible = true;
@@ -59,22 +61,25 @@ export function applyTankLod(tank, ppm) {
 
 /**
  * 毎コマ：見えている水槽それぞれの ppm を求めて簡略化する。
- * viewH：画面の高さ（CSS ピクセル）。距離は水槽の外側まで（大きな水槽の中や近くでは簡略化しない）
+ * viewH：画面の高さ（CSS ピクセル）。距離は水槽の外側まで（大きな水槽の中や近くでは簡略化しない）。
+ * frustum：カメラに映る範囲（UI に隠れた所を除く）。外にある水槽は userData.offscreen にして、岩の選び直しを飛ばす
  */
 let frame = 0;
-export function updateTankLod(tanks, camera, viewH) {
+export function updateTankLod(tanks, camera, viewH, frustum = null) {
   frame++;
   const k = (viewH * (camera.zoom || 1)) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   const c = camera.position;
   for (const tank of tanks) {
+    if (!tank.visible) continue;
+    updateObjectLod(tank, k, c, frustum); // 水槽でない物（台・設備）も
     const I = tank.userData.interior;
-    if (!tank.userData.clip || !tank.visible || !I) continue;
+    if (!tank.userData.clip || !I) continue;
     const e = tank.matrixWorld.elements;
     const r = Math.hypot(I.radius ?? I.halfW ?? 0, I.radius ?? I.halfD ?? 0);
     const d = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) - r;
     applyTankLod(tank, k / Math.max(0.5, d));
     // 岩は1個ずつの距離で、遠い物を粗い形にする（rockLod.js）
     const contents = child(tank, CONTENTS);
-    if (contents) updateRockLod(contents, k, c, frame);
+    if (contents && !tank.userData.offscreen) updateRockLod(contents, k, c, frame);
   }
 }
