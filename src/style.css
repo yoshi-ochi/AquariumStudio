@@ -169,15 +169,19 @@ input[type=color] { width: 44px; height: 32px; border: none; padding: 0; backgro
 #build-panel { padding: 0 12px 12px; max-height: 42vh; overflow-y: auto; }
 #build-panel .note { color: var(--muted); font-size: 12px; margin: 4px 0; }
 #build-panel .bip-ng { color: #d64545; }
-#move-panel { padding: 10px 12px 12px; max-height: 42vh; overflow-y: auto; }
-#move-panel[hidden] { display: none; }
-#move-panel h3 { margin: 0 0 4px; font-size: 15px; }
-#move-panel .note { color: var(--muted); font-size: 12px; margin: 4px 0; }
+#move-panel, #renovate-panel { padding: 10px 12px 12px; max-height: 42vh; overflow-y: auto; }
+#move-panel[hidden], #renovate-panel[hidden] { display: none; }
+#move-panel h3, #renovate-panel h3 { margin: 0 0 4px; font-size: 15px; }
+#move-panel .note, #renovate-panel .note { color: var(--muted); font-size: 12px; margin: 4px 0; }
+#renovate-panel .note b:not(.bip-ng) { color: var(--text); }
+#renovate-panel .bip-ng { color: #d64545; }
 #move-panel .gm-count { margin: 4px 0 8px; font-size: 13px; color: var(--text); }
 #move-panel .bip-ng { color: #d64545; }
 /* 一括移築の間はカタログ・部屋・建造・詳細のパネルを閉じる */
 body.group-moving #catalog-tabs, body.group-moving #catalog-cards, body.group-moving #room-panel,
 body.group-moving #build-panel, body.group-moving #expand-panel, body.group-moving #detail-panel, body.group-moving #gizmo { display: none; }
+body.renovating #catalog-tabs, body.renovating #catalog-cards, body.renovating #room-panel,
+body.renovating #build-panel, body.renovating #expand-panel, body.renovating #detail-panel, body.renovating #gizmo { display: none; }
 
 /* ---------- ギズモ ---------- */
 #gizmo {

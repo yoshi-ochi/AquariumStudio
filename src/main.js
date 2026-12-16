@@ -113,6 +113,7 @@ import { MinigamePlayer } from './ui/minigamePlayer.js';
 import { MinigameView } from './ui/minigameView.js';
 import { BuildInPlace } from './interaction/buildInPlace.js';
 import { GroupMover } from './interaction/groupMover.js';
+import { Renovator } from './interaction/renovator.js';
 import { setCustomHandler, registerCustomIds } from './tanks/customTanks.js';
 import { touchAppeal } from './tanks/appealVersion.js';
 import { tankLabel } from './tanks/tankLabel.js';
@@ -446,6 +447,10 @@ async function boot() {
         customizer.renderPanel();
         return;
       }
+      if (action === 'renovate') {
+        customizer.deselect();
+        return renovator.open(obj); // 改修工事（renovator.js）
+      }
       if (action === 'group-move') {
         customizer.deselect();
         return mover.start(obj); // 一括移築（groupMover.js）
@@ -662,7 +667,18 @@ async function boot() {
       autoSave.flush().catch((err) => console.warn(err.message));
     },
   });
-  hall.isBusy = () => inPlace.active || mover.active;
+  // 改修工事：建造水槽の寸法を変える（確定までは水槽を変えない）
+  const renovator = new Renovator({
+    sceneMgr, manager, hall, economy, toast,
+    panelEl: $('renovate-panel'),
+    onCommit: (tank) => {
+      tankShots.invalidate(tank); // 大きさが変わったので写真を撮り直す
+      shell.update();
+      customizer.select(tank);
+      autoSave.flush().catch((err) => console.warn(err.message));
+    },
+  });
+  hall.isBusy = () => inPlace.active || mover.active || renovator.active;
   const interiorCam = new InteriorCamera(cameraCtl);
   // 訪問中は、エントランスから観客の目線で館内を歩く（src/visit/）
   const visitWalk = createVisitWalk({ sceneMgr, cameraCtl, room, manager, views, getUnlocked: () => unlocked, getFloor: () => economy.floor, stairsTo });
@@ -709,6 +725,7 @@ async function boot() {
     expandPanel.setVisible(false);
     inPlace.setActive(false);
     mover.end();
+    renovator.close();
     customizer.deselect();
     view.enabled = views.mode === 'floor';
     shell.setMode('home');
@@ -781,6 +798,7 @@ async function boot() {
     expandPanel.setVisible(false);
     inPlace.setActive(false);
     mover.end();
+    renovator.close();
     customizer.deselect();
     customizer.allowEmbed = false;
     gameSheet.close();
@@ -823,6 +841,7 @@ async function boot() {
     const b = room.plan.bounds(CELL.FLOOR);
     const t = cameraCtl.controls.target;
     if (t.x < b.x0 - 4 || t.x > b.x1 + 4 || t.z < b.z0 - 4 || t.z > b.z1 + 4) cameraCtl.frameBounds(b);
+    renovator.close();
     mover.refresh(); // 一括移築の途中なら、移す先の見本をこの階で調べ直す
   }
 
@@ -974,6 +993,7 @@ async function boot() {
     roomPanel.setFocus(null);
     roomBackBtn.hidden = true;
     inPlace.setActive(false);
+    renovator.close();
     if (mode === 'hall-edit') {
       hall.setEnabled(false);
       shell.setHint(HINT.pick);
@@ -987,7 +1007,7 @@ async function boot() {
     dom.addEventListener('pointerup', (e) => {
       const d = down;
       down = null;
-      if (!d || mode !== 'hall-edit' || editRoom || views.mode !== 'floor' || inPlace.active || mover.active) return;
+      if (!d || mode !== 'hall-edit' || editRoom || views.mode !== 'floor' || inPlace.active || mover.active || renovator.active) return;
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || performance.now() - d.t > 500) return;
       const zone = floorZoneAt(e);
       if (zone) enterRoomEdit(zone.id);
