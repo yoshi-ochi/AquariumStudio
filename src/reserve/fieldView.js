@@ -204,8 +204,13 @@ export class FieldView {
       if (this.dive) [this.dive.stick, this.dive.rise] = [{ x: 0, y: 0 }, 0];
     };
     this._releaseStick = release;
-    const end = (e) => e.pointerId === id && release();
-    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) base.addEventListener(t, end);
+    // 離した知らせは画面のどこに届いても受け取る（つまみが指を受け取った・掴み直しに失敗したときも、離せば止まる）。
+    // 手放した知らせ（lostpointercapture）は、スティック自身が手放したときだけ（つまみから移ったときのものは数えない）
+    const end = (e) => id !== null && e.pointerId === id && release();
+    for (const t of ['pointerup', 'pointercancel']) addEventListener(t, end, true);
+    base.addEventListener('lostpointercapture', (e) => e.target === base && end(e));
+    // iPhone で指の知らせが欠けても、画面から指が全部離れたら止める
+    for (const t of ['touchend', 'touchcancel']) addEventListener(t, (e) => id !== null && e.touches.length === 0 && release(), true);
     for (const b of this.el.querySelectorAll('.rf-rise button')) {
       const stop = () => (this.dive.rise = 0);
       b.addEventListener('pointerdown', (e) => {
