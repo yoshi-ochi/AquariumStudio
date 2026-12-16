@@ -1,4 +1,4 @@
-import { packJSON, unpackJSON } from './saveCodec.js';
+import { packJSON, packJSONAsync, unpackJSON } from './saveCodec.js';
 
 /**
  * 端末内の控え（localStorage）。クラウドへの保存は通信なので、急にサイトを閉じると間に合わないことがある。
@@ -9,9 +9,11 @@ import { packJSON, unpackJSON } from './saveCodec.js';
  */
 const key = (uid) => `aq.journal.${uid}`;
 
-export function writeJournal(uid, data, rev, synced = false) {
+let seq = 0; // 書き込みの順番（小分けの圧縮が終わる前に、新しい書き込み・保存済みの印が来たら古い方は捨てる）
+
+function put(uid, data, rev, synced, z) {
   try {
-    localStorage.setItem(key(uid), JSON.stringify({ v: 1, rev: rev ?? null, synced, savedAt: data.savedAt, z: packJSON(data, 6) }));
+    localStorage.setItem(key(uid), JSON.stringify({ v: 1, rev: rev ?? null, synced, savedAt: data.savedAt, z }));
     return true;
   } catch (err) {
     console.warn('端末への控えを書けませんでした', err.message);
@@ -19,8 +21,23 @@ export function writeJournal(uid, data, rev, synced = false) {
   }
 }
 
+/** その場で圧縮して書く（画面を閉じる瞬間。同期） */
+export function writeJournal(uid, data, rev, synced = false) {
+  seq++;
+  return put(uid, data, rev, synced, packJSON(data));
+}
+
+/** 小分けに圧縮してから書く（操作中の控え。画面を止めない）。書けたら true */
+export async function writeJournalLater(uid, data, rev, synced = false) {
+  const mine = ++seq;
+  const z = await packJSONAsync(data);
+  if (mine !== seq) return false; // 圧縮の間に、もっと新しい控えが書かれた
+  return put(uid, data, rev, synced, z);
+}
+
 /** クラウドへ保存できたら印を付ける（中身は書き直さない） */
 export function markJournalSynced(uid, rev) {
+  seq++; // 圧縮の途中の古い控えは捨てる（保存済みの印を消さない）
   try {
     const j = JSON.parse(localStorage.getItem(key(uid)));
     if (!j) return;

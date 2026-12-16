@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { getDef, hasDef, CATEGORY } from './tankData.js';
 import { buildObject, disposeObject, rebuildBody } from './tankBuilder.js';
+import { isDefaultGrowth } from './growthDefault.js';
 import { createClipUniforms, updateClipUniforms, applyClip, floorAt } from './tankClip.js';
 import { conformFlora } from '../flora/floraSurface.js';
 import { ROCK_SHAPES } from './interiorBuilder.js';
@@ -153,7 +154,8 @@ export class TankManager {
       y: round(c.position.y),
       z: round(c.position.z),
       rotY: round(c.rotation.y),
-      ...(c.userData.growth && { growth: roundGrowth(c.userData.growth) }),
+      // 置いたときのままの成長データは書かない（読み込むと定義と seed から同じ形になる。growthDefault.js）
+      ...(c.userData.growth && !isDefaultGrowth(getDef(c.userData.defId), c.userData.seed, c.userData.growth) && { growth: roundGrowth(c.userData.growth) }),
       ...(c.userData.locked && { locked: true }),
       ...(c.userData.bubbles !== undefined && { bubbles: c.userData.bubbles }),
       ...(c.userData.shape && { shape: c.userData.shape }),

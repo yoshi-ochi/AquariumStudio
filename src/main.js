@@ -41,7 +41,7 @@ import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
 import { loadCached, saveCached, loadShipped } from './water/waveCache.js';
 import { setWaveData, updateWater } from './water/waterSurface.js';
 import { LAYOUT_VERSION } from './io/layoutIO.js';
-import { writeJournal, markJournalSynced, pendingJournal } from './online/localJournal.js';
+import { writeJournal, writeJournalLater, markJournalSynced, pendingJournal } from './online/localJournal.js';
 import { ShareApi, sendUrl } from './share/shareTank.js';
 import { shareUrl } from './share/shareData.js';
 import { choose, askConfirm } from './ui/dialog.js';
@@ -1185,13 +1185,14 @@ async function boot() {
   }
 
   const autoSave = new AutoSave({
-    save: (data, force) => online.save(data, force),
+    save: (data, force, urgent) => online.save(data, force, urgent),
     getSnapshot: () => snapshot(),
     isPaused: () => !!visiting || !online.user,
     onState: (s) => hud.setSaveState(s),
     onConflict: () => ($('save-conflict').hidden = false),
     // 端末内の控え（急に閉じてもクラウドへ届かなかった変更を次回に送り直す）
-    keep: (s) => online.user && writeJournal(online.user.id, s, online.rev),
+    // ふだんは小分けに圧縮して書く（画面を止めない）。閉じる瞬間（urgent）はその場で書く
+    keep: (s, urgent) => online.user && (urgent ? writeJournal(online.user.id, s, online.rev) : writeJournalLater(online.user.id, s, online.rev).catch((err) => console.warn(err.message))),
     onSaved: () => online.user && markJournalSynced(online.user.id, online.rev),
   });
   $('btn-conflict-load').addEventListener('click', async () => {
