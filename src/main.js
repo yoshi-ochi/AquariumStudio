@@ -137,6 +137,7 @@ import { returnTankToStock } from './breeding/variants.js';
 import { GachaView } from './ui/gachaView.js';
 import { StampView } from './ui/stampView.js';
 import { StampBook } from './stamps/stampBook.js';
+import { startNews, deliverNews } from './online/news.js';
 
 countPageView('game'); // Web版を開いた回数（日ごとの合計。supabase/page_views.sql）
 
@@ -1948,6 +1949,10 @@ async function boot() {
   tankShots.request(manager.tanks); // 一覧の写真を先に撮っておく
   // ダイヤ：有償の残高と権利を読み、閉じている間の1日の評価・今日のログインボーナスを渡す
   await purchases.load();
+  // 運営からのお知らせ：メールの「システム」タブへ（他人の水族館を見ているときは届けない）
+  const news = startNews({ sb: online.enabled ? online.sb : null, mailbox: life.mail, enabled: () => !visiting && !!online.user });
+  news.check(true);
+  if (import.meta.env.DEV) window.__news = (rows) => deliverNews(life.mail, rows);
   dailyReady = true;
   daily.catchUp();
   daily.tick();

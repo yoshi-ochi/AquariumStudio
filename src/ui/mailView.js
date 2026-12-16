@@ -18,7 +18,7 @@ const when = (t) => {
   const hm = d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
   return sameDay ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
 };
-const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', discovery: 'coin' };
+const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', discovery: 'coin', news: 'event' };
 const TABS = [['system', 'システム'], ['report', '報告'], ['ally', '同盟']];
 
 /**
@@ -143,7 +143,7 @@ export class MailView {
     const tools = list.length ? `<div class="ml-tools"><small>${list.length}件 ・ 未読 ${unread(this.tab)}件</small><button data-act="mail-read-all" ${unread(this.tab) ? '' : 'disabled'}>すべて既読</button><button data-act="mail-clear">既読を整理</button></div>` : '';
     const top = this._claimBox();
     const empty = {
-      system: '1日の報告（評価・まとめ）や留守中の報告、水槽の掃除・エサやりの依頼が届きます。',
+      system: '運営からのお知らせ、1日の報告（評価・まとめ）や留守中の報告、水槽の掃除・エサやりの依頼が届きます。',
       report: '調査隊が帰還すると、採取結果がここに届きます。',
       ally: '同盟の設立・加入や、合同調査の完了と成果の受け取りが記録されます。',
     }[this.tab];

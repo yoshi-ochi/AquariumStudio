@@ -6,6 +6,7 @@ import { EARN } from '../management/walletData.js';
 
 const MAX_MAILS = 60;
 const MAX_KEYS = 300;
+const MAX_NEWS = 200; // 届けた運営のお知らせの id（src/online/news.js）
 const today = (t = Date.now()) => {
   const d = new Date(t);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -26,6 +27,7 @@ export class Mailbox extends EventTarget {
     super();
     this.items = [];
     this.keys = []; // 届けたことのある key（削除後も同じ出来事で再送しない）
+    this.news = []; // 届けた運営のお知らせの id（ほかの key に押し出されないよう別に持つ）
     this.seq = 0;
     this.day = newDay();
   }
@@ -59,6 +61,12 @@ export class Mailbox extends EventTarget {
     }
     this._emit();
     return mail;
+  }
+
+  /** 運営のお知らせを届けたことを残す */
+  markNews(id) {
+    this.news.push(id);
+    if (this.news.length > MAX_NEWS) this.news.splice(0, this.news.length - MAX_NEWS);
   }
 
   get(id) {
@@ -136,13 +144,14 @@ export class Mailbox extends EventTarget {
   // ---- 保存 ------------------------------------------------------------------
 
   toJSON() {
-    return { items: this.items, keys: this.keys, seq: this.seq, day: this.day };
+    return { items: this.items, keys: this.keys, news: this.news, seq: this.seq, day: this.day };
   }
 
   fromJSON(data) {
     // 合同調査の出資の記録はメールに残さない（以前のセーブに残っている分も消す）
     this.items = Array.isArray(data?.items) ? data.items.filter((m) => !(m.kind === 'ally' && /に出資しました$/.test(m.title ?? ''))).slice(0, MAX_MAILS) : [];
     this.keys = Array.isArray(data?.keys) ? data.keys.slice(-MAX_KEYS) : [];
+    this.news = Array.isArray(data?.news) ? data.news.slice(-MAX_NEWS) : [];
     this.seq = Math.max(data?.seq ?? 0, ...this.items.map((m) => m.id ?? 0));
     this.day = data?.day?.date ? { ...newDay(data.day.date), ...data.day } : newDay();
     // 閉じている間に日付が変わっていれば、その日の報告を届ける
