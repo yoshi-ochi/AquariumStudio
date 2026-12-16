@@ -52,6 +52,23 @@ function coarseDetailOf(w, facet) {
 }
 
 /**
+ * 変形する前の球（頂点をまとめたインデックス付き）。分割ごとに1回だけ作り、岩ごとに写して使う。
+ * 球を作って頂点をまとめる処理は岩1個の形づくりの半分を占めるうえ、どの岩でも同じ結果になる（読み込みを速くする）。
+ */
+const SPHERES = new Map();
+function unitSphere(detail) {
+  let base = SPHERES.get(detail);
+  if (!base) {
+    base = new THREE.IcosahedronGeometry(0.5, detail);
+    base.deleteAttribute('normal');
+    base.deleteAttribute('uv');
+    base = mergeVertices(base);
+    SPHERES.set(detail, base);
+  }
+  return base.clone();
+}
+
+/**
  * 岩の形（頂点カラー付き）。shape は ROCK_SHAPES の番号。
  * coarse：分割を粗くした同じ形（遠くの岩。rockLod.js）。lift：底を合わせる持ち上げ量（細かい形の geo.userData.lift を渡すと、粗い形も同じ高さに置ける）
  */
@@ -60,10 +77,7 @@ export function rockGeometry(def, { seed = 1, shape = 0, coarse = false, lift } 
   const pal = rockPalette(def.palette);
   const { w, h, d } = def.size;
   const facet = !!pal.facet || shape === 5;
-  let geo = new THREE.IcosahedronGeometry(0.5, (coarse ? coarseDetailOf : detailOf)(w, facet));
-  geo.deleteAttribute('normal');
-  geo.deleteAttribute('uv');
-  geo = mergeVertices(geo);
+  let geo = unitSphere((coarse ? coarseDetailOf : detailOf)(w, facet));
 
   // 以前の岩と同じ順で乱数を引く（外形が変わらない）
   const ph = Array.from({ length: 10 }, () => rand() * Math.PI * 2);
