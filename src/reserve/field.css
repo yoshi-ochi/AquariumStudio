@@ -9,6 +9,7 @@
 .rf-top small { opacity: .85; }
 .rf-add { position: absolute; right: calc(12px + var(--safe-right, 0px)); top: calc(10px + var(--safe-top, 0px)); display: grid; place-items: center; width: 52px; height: 52px; padding: 0; color: #fff; background: rgba(8, 30, 48, .55); border: 2px solid rgba(255, 255, 255, .7); border-radius: 50%; }
 .rf-stick { bottom: calc(28px + var(--safe-bottom, 0px)); }
+.rf-stick i { pointer-events: none; } /* 指はいつもスティック本体が受け取る（つまみに渡さない） */
 .rf-rise { position: absolute; right: calc(16px + var(--safe-right, 0px)); bottom: calc(28px + var(--safe-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; }
 .rf-rise button { width: 52px; height: 52px; padding: 0; color: #fff; font-size: 18px; background: rgba(8, 30, 48, .35); border: 2px solid rgba(255, 255, 255, .55); border-radius: 50%; touch-action: none; }
 .rf-rise button:active { background: rgba(255, 255, 255, .3); }
