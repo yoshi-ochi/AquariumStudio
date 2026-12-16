@@ -132,6 +132,7 @@ import { Gacha } from './gacha/gacha.js';
 import { Decor } from './decor/decor.js';
 import { Reserve } from './reserve/reserve.js';
 import { ReserveView } from './reserve/reserveView.js';
+import { FieldView } from './reserve/fieldView.js';
 import { returnTankToStock } from './breeding/variants.js';
 import { GachaView } from './ui/gachaView.js';
 import { StampView } from './ui/stampView.js';
@@ -1539,6 +1540,20 @@ async function boot() {
   });
   // スクロールする画面は開くたびに先頭から表示する
   watchScrollReset(['editor', 'detail-panel', 'room-panel', 'build-panel', 'expand-panel', 'menu-sheet', 'friend-sheet', 'layout-picker', 'map-page', 'fishing-scene', 'offline-report']);
+  // 環境保護区：フィールドのある区画のカードをタップすると、全画面のフィールドに入って泳いで見て回る。生き物の追加はフィールドの中の一覧から
+  const reserveView = new ReserveView({
+    reserve, expeditions, economy, previews, builder, toast,
+    onEnter: (id) => {
+      gameSheet.close();
+      fieldView.open(id);
+    },
+  });
+  const fieldView = new FieldView($('reserve-field'), { reserve, panel: { html: (id) => reserveView.parcelHtml(id), act: (act, id) => reserveView.act(act, id) } });
+  fieldView.onClose = () => {
+    reserveView.sel = null;
+    gameSheet.openPanel('reserve');
+  };
+  if (import.meta.env.DEV) window.__field = fieldView;
   const gameSheet = new GameSheet({
     el: $('game-sheet'), economy, inventory, expeditions, ops, previews, toast,
     panels: {
@@ -1572,7 +1587,7 @@ async function boot() {
           },
         }),
       },
-      reserve: { title: '環境保護区', live: true, view: new ReserveView({ reserve, expeditions, economy, previews, builder, toast }) },
+      reserve: { title: '環境保護区', live: true, view: reserveView },
       zones: {
         title: '館内エリア',
         view: new ZoneView({

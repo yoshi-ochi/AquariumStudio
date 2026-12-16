@@ -1,9 +1,10 @@
-import { createSchool, stepSchool, packSchool } from './schoolSim.js';
+import { createSchool, stepSchool } from './schoolSim.js';
+import { packSchool } from './schoolPack.js';
 
 /**
  * 群れの計算の Worker（試作）。全部の群れを決まった回数（hz）で進め、位置と速度を Int16 に詰めて送る。
  * 送ったバッファーは表示側が使い終わったら返してくる（recycle）ので、使い回す（毎回の確保をしない）。
- *   受け取る：init { id, o, hz } ・ pause { id, on } ・ drop { id } ・ recycle { id, buf }
+ *   受け取る：init { id, o, hz } ・ pause { id, on } ・ drop { id } ・ recycle { id, buf } ・ avoid { id, p }（よける相手の位置。null で無し）
  *   送る    ：frame { id, t, buf, ms }（ms は計算にかかった時間）
  */
 const schools = new Map();
@@ -29,6 +30,9 @@ self.onmessage = ({ data: m }) => {
   } else if (m.type === 'pause') {
     const e = schools.get(m.id);
     if (e) e.paused = m.on;
+  } else if (m.type === 'avoid') {
+    const e = schools.get(m.id);
+    if (e) e.s.avoid = m.p;
   } else if (m.type === 'recycle') {
     const e = schools.get(m.id);
     if (e && e.pool.length < 3) e.pool.push(m.buf);

@@ -3,7 +3,8 @@ import { FORMS } from '../creatureForms.js';
 import { lodMinSize } from '../../tanks/tankLod.js';
 import { SCHOOL } from './schoolOption.js';
 import { buildSchoolMesh } from './schoolMesh.js';
-import { createSchool, stepSchool, packSchool, packScale } from './schoolSim.js';
+import { createSchool, stepSchool } from './schoolSim.js';
+import { packSchool, packScale } from './schoolPack.js';
 
 /**
  * 水槽の群れをインスタンス描画で出す（試作。schoolOption.js で入にしたときだけ）。tankLife.js の syncLife・updateLife から呼ぶ。
@@ -50,8 +51,11 @@ export function schoolable(c, n) {
   return !!(beh.school && beh.mode === 'cruise' && FORMS[c.form] && (SCHOOL.forceN || n) >= SCHOOL.min);
 }
 
-/** 群れ1つを水槽に出す。box は泳げる範囲（tankLife.js の swimBox）、scale は水槽で見せる大きさの倍率 */
-export function addSchool(tank, c, n0, box, scale) {
+/**
+ * 群れ1つを水槽に出す。box は泳げる範囲（tankLife.js の swimBox）、scale は水槽で見せる大きさの倍率。
+ * roam：広い海（保護区のフィールド）。群れは小さな渦にまとまって巡る（schoolSim.js）
+ */
+export function addSchool(tank, c, n0, box, scale, roam = false) {
   const n = Math.min(SCHOOL.max, SCHOOL.forceN || n0);
   const L = c.len * scale;
   const cruise = Math.max(0.002, behaviorOf(c).cruise * L);
@@ -62,9 +66,10 @@ export function addSchool(tank, c, n0, box, scale) {
   mesh.group.name = NAME;
   mesh.group.visible = false; // 最初の結果が届くまで
   tank.add(mesh.group);
-  const o = { n, L, cruise, tight: !!behaviorOf(c).tight, box: sbox, seed: (tank.userData.uid ?? 1) * 977 + n };
+  const o = { n, L, cruise, tight: !!behaviorOf(c).tight, box: sbox, seed: (tank.userData.uid ?? 1) * 977 + n, roam };
   const e = { id: nextId++, tank, mesh, n, L, recv: 0, seen: performance.now(), paused: false, sim: null, acc: 0, buf: null, last: null };
-  if (SCHOOL.mode === 'inst') getWorker().postMessage({ type: 'init', id: e.id, o, hz: SCHOOL.hz });
+  // 計算は Worker（比べ用の mode 'main' のときだけメインスレッド）。保護区のフィールドは mode が切でもここへ来る
+  if (SCHOOL.mode !== 'main') getWorker().postMessage({ type: 'init', id: e.id, o, hz: SCHOOL.hz });
   else {
     e.sim = createSchool(o);
     e.buf = new Int16Array(n * 6);
@@ -87,6 +92,15 @@ function drop(e) {
 /** 水槽の群れを全部片付ける（syncLife で作り直す前） */
 export function dropSchools(tank) {
   for (const e of [...live.values()]) if (e.tank === tank) drop(e);
+}
+
+/** tank の群れがよける相手の位置（水槽のローカル座標 [x, y, z]。null で無し）。保護区のフィールドで泳いでいる人 */
+export function setSchoolAvoid(tank, p) {
+  for (const e of live.values()) {
+    if (e.tank !== tank) continue;
+    if (e.sim) e.sim.avoid = p;
+    else worker?.postMessage({ type: 'avoid', id: e.id, p });
+  }
 }
 
 /** 毎コマ：補間の割合・泳ぎの時間を進め、見えない群れは計算を止める */
