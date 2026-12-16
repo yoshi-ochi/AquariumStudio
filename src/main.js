@@ -663,11 +663,38 @@ async function boot() {
     getFloor: () => economy.floor,
     getFloorOrder: () => floorOrder(unlocked),
     goFloor: (f) => views.goFloor(f),
-    onCommit: () => {
+    topView: (v) => moverTopView(v),
+    lockCamera: (on) => cameraCtl.setEnabled(!on), // 見本をドラッグしている間はカメラを動かさない
+    onEnd: () => {
+      cameraCtl.setEnabled(true);
+      if (moverCam) camRestore(moverCam); // 別の階を見ていたら、移築を始める前の引きの画面へ
+      moverCam = null;
+    },
+    onCommit: (at) => {
+      // 別の階へ移したときは、移した先の部屋を真上から見た編集の画面にする
+      const zone = !editRoom && zoneAt(at.floor, at.x, at.z);
+      if (zone && unlocked.has(zone.id)) enterRoomEdit(zone.id);
       shell.update();
       autoSave.flush().catch((err) => console.warn(err.message));
     },
   });
+  /** 一括移築で別の階を選んだとき：見本のまわりを、部屋の編集と同じく真上から見る（タップした所に見本が来る） */
+  let moverCam = null;
+  function moverTopView({ x, z, w, d }) {
+    if (!moverCam) moverCam = camSave();
+    const cam = sceneMgr.camera;
+    const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const half = Math.max(w, d, 6) / 2 + 3;
+    const h = Math.max(half / t, half / (t * cam.aspect)) * 1.25 + 4;
+    const c = cameraCtl.controls;
+    Object.assign(c, { minDistance: 4, maxDistance: Math.max(h * 3, 40), minPolarAngle: 0, maxPolarAngle: 0.0001, enablePan: true, enableZoom: true, enableRotate: false, screenSpacePanning: true });
+    c.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
+    c.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+    // 下のパネルに隠れないよう、見本が画面の上寄りに来るように注視点を手前へずらす
+    c.target.set(x, 0, z + h * t * 0.15);
+    cam.position.set(c.target.x, h, c.target.z + 0.001);
+    c.update();
+  }
   // 改修工事：建造水槽の寸法を変える（確定までは水槽を変えない）
   const renovator = new Renovator({
     sceneMgr, manager, hall, economy, toast,

@@ -3,7 +3,7 @@ import { buildObject, disposeObject } from '../tanks/tankBuilder.js';
 import { TankManager } from '../tanks/tankManager.js';
 import { cannotMove, expandGroup, groupLayout, placeLayout, checkSlots, applyMove } from '../tanks/groupMove.js';
 import { zoneAt } from '../building/blueprint.js';
-import { TAP } from '../map/mapGesture.js';
+import { GroupAim } from './groupAim.js';
 
 const SNAP = 0.05; // m
 const OK = 0x4cd18a;
@@ -13,25 +13,27 @@ const PICK = 0xffb300;
 /**
  * 一括移築の操作（館内レイアウト編集）。
  *   選ぶ：物をタップして足す・外す → 「次へ」
- *   移す先：階を選び、置きたい場所をタップ（候補の見本が緑／赤）→「ここに移築する」で確定
- * タップは1本指で短く・ほとんど動かさなかったときだけ（地図の mapGesture.js と同じ基準）。
+ *   移す先：見本は最初から今の位置（別の階ならその真上・真下）に出る。階を選び、置きたい場所をタップするか
+ *           見本をドラッグして動かす（緑／赤）→「ここに移築する」で確定。別の階では真上から見た画面にする（topView）
+ * 指の操作は groupAim.js。
  * 確定するまで物は元の場所のまま（途中で閉じてもセーブは変わらない）。
  */
 export class GroupMover {
-  constructor({ sceneMgr, manager, hall, panelEl, toast, getFloor, getFloorOrder, floorLabel, goFloor, onCommit, onEnd }) {
-    Object.assign(this, { sceneMgr, manager, hall, panelEl, toast, getFloor, getFloorOrder, floorLabel, goFloor, onCommit, onEnd });
-    this.dom = sceneMgr.renderer.domElement;
-    this.raycaster = new THREE.Raycaster();
-    this.plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  constructor({ sceneMgr, manager, hall, panelEl, toast, getFloor, getFloorOrder, floorLabel, goFloor, topView, lockCamera, onCommit, onEnd }) {
+    Object.assign(this, { sceneMgr, manager, hall, panelEl, toast, getFloor, getFloorOrder, floorLabel, goFloor, topView, onCommit, onEnd });
     this.active = false;
     this.picked = new Set();
     this.marks = new Map(); // 選んだ物の枠
     this.ghosts = [];
-    this.pts = new Map();
-    this.tap = null;
-    this.dom.addEventListener('pointerdown', this._onDown);
-    window.addEventListener('pointerup', this._onUp);
-    window.addEventListener('pointercancel', this._onCancel);
+    this.aim = new GroupAim({
+      dom: sceneMgr.renderer.domElement,
+      camera: sceneMgr.camera,
+      isActive: () => this.active,
+      onTap: (ray, p) => this._onTap(ray, p),
+      onGrab: (p) => this._grab(p),
+      onDrag: (p) => this._dragTo(p),
+      lockCamera,
+    });
     panelEl.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-act]');
       if (b && this.active) this._act(b.dataset.act, b.dataset.v);
@@ -53,9 +55,13 @@ export class GroupMover {
   }
 
   /** やめる・終える（物は確定していなければ元のまま） */
-  end() {
+  end(cancel = false) {
     if (!this.active) return;
     this.active = false;
+    // やめたときは、見本を見に行った階から元の階へ戻す
+    const from = this.phase === 'place' ? this.origin?.floor : undefined;
+    if (cancel && from != null && this.getFloor() !== from) this.goFloor(from);
+    this.origin = null;
     this._clearGhosts();
     for (const m of this.marks.values()) this._dropHelper(m);
     this.marks.clear();
@@ -70,8 +76,22 @@ export class GroupMover {
   refresh() {
     if (!this.active) return;
     this._syncMarks();
-    if (this.phase === 'place') this._update();
-    else this.render();
+    if (this.phase !== 'place') return this.render();
+    this.topView?.(this._view()); // 階を移ったら、見本のまわりを真上から見る
+    this._update();
+  }
+
+  /** 真上から見る範囲：見本のまとまりの中心と大きさ */
+  _view() {
+    let w = 0;
+    let d = 0;
+    for (const l of this.layout) {
+      const { hx, hz } = TankManager.footprintHalf(l.def, l.rotY);
+      w = Math.max(w, Math.abs(l.dx) + hx);
+      d = Math.max(d, Math.abs(l.dz) + hz);
+    }
+    const r = Math.max(w, d) * 2;
+    return { x: this.anchor?.x ?? this.origin.x, z: this.anchor?.z ?? this.origin.z, w: r, d: r };
   }
 
   // ---- 選ぶ -------------------------------------------------------------------
@@ -142,7 +162,10 @@ export class GroupMover {
     if (!group.length) return;
     this.layout = groupLayout(this.manager, group);
     this.phase = 'place';
-    this.anchor = null;
+    const c = this.layout[0];
+    // 元の位置（まとまりの中心）。見本は最初ここに出し、別の階へ移っても同じ位置（真上・真下）に出す
+    this.origin = { floor: group[0].userData.floor, x: c.obj.position.x - c.dx, z: c.obj.position.z - c.dz };
+    this.anchor = { x: this.origin.x, z: this.origin.z };
     this.turns = 0;
     this._clearGhosts();
     for (const l of this.layout) {
@@ -155,7 +178,7 @@ export class GroupMover {
       this.sceneMgr.scene.add(root, helper);
       this.ghosts.push({ root, helper });
     }
-    this.render();
+    this._update();
   }
 
   _clearGhosts() {
@@ -184,7 +207,7 @@ export class GroupMover {
       const { root, helper } = this.ghosts[i];
       root.position.set(s.x, s.y, s.z);
       root.rotation.y = s.rotY;
-      root.visible = true;
+      root.visible = !this._unmoved; // 元の場所のままなら、本物と重なるので枠だけ
       const { hx, hz } = TankManager.footprintHalf(s.def, s.rotY);
       helper.box.min.set(s.x - hx, s.y, s.z - hz);
       helper.box.max.set(s.x + hx, s.y + s.def.size.h, s.z + hz);
@@ -194,8 +217,14 @@ export class GroupMover {
     this.render();
   }
 
+  /** 元の場所・向きのまま（動かしていない） */
+  get _unmoved() {
+    const o = this.origin;
+    return !!(o && this.anchor && this.getFloor() === o.floor && this.anchor.x === o.x && this.anchor.z === o.z && !this.turns);
+  }
+
   get _ready() {
-    return !!(this.slots && this.status && this.status.every((r) => !r));
+    return !!(this.slots && this.status && this.status.every((r) => !r) && !this._unmoved);
   }
 
   _commit() {
@@ -203,11 +232,12 @@ export class GroupMover {
     this.busy = true; // 2回続けて押しても1回だけ
     const floor = this.getFloor();
     const n = this.slots.length;
+    const at = { floor, ...this.anchor };
     applyMove(this.manager, this.slots, floor);
     this.toast(`${n}点を${this.floorLabel(floor)}へ移築しました`);
     this.end();
     this.busy = false;
-    this.onCommit?.();
+    this.onCommit?.(at);
   }
 
   // ---- パネル -----------------------------------------------------------------
@@ -227,13 +257,13 @@ export class GroupMover {
     const cur = this.getFloor();
     const floors = this.getFloorOrder().map((f) => `<button data-act="floor" data-v="${f}" class="${f === cur ? 'active' : ''}">${this.floorLabel(f)}</button>`).join('');
     const ng = (k) => (this.status ?? []).filter((r) => r === k).length;
-    const msg = !this.slots
-      ? '置きたい場所（まとまりの中心）をタップしてください'
+    const msg = !this.slots || this._unmoved
+      ? '置きたい場所をタップするか、見本をドラッグしてください'
       : this._ready
         ? `${this.floorLabel(cur)}へ ${group.length}点を移築できます（費用はかかりません）`
         : `<b class="bip-ng">赤い物は置けません</b>${ng('wall') ? `・壁や床の外にかかる ${ng('wall')}点` : ''}${ng('overlap') ? `・ほかの物と重なる ${ng('overlap')}点` : ''}。場所か向きを変えてください`;
     this.panelEl.innerHTML = `<h3>🚚 まとめて移築（${group.length}点）</h3>
-      <p class="note">移す先の階を選び、置きたい場所をタップします。互いの位置と向きはそのまま保ちます。</p>
+      <p class="note">移す先の階を選び、置きたい場所をタップするか見本をドラッグします。別の階では、今と同じ位置（真上・真下）に見本が出ます。互いの位置と向きはそのまま保ちます。</p>
       <div class="seg wrap">${floors}</div>
       <div class="seg"><button data-act="turn" data-v="1">⟲ 90°</button><button data-act="turn" data-v="-1">⟳ 90°</button></div>
       <p class="note">${msg}</p>
@@ -241,7 +271,7 @@ export class GroupMover {
   }
 
   _act(act, v) {
-    if (act === 'cancel') return this.end();
+    if (act === 'cancel') return this.end(true);
     if (act === 'clear') {
       this.picked.clear();
       this._syncMarks();
@@ -262,44 +292,39 @@ export class GroupMover {
     if (act === 'commit') return this._commit();
   }
 
-  // ---- タップ -----------------------------------------------------------------
+  // ---- タップ・ドラッグ（groupAim.js から） ---------------------------------
 
-  _ray(e) {
-    const r = this.dom.getBoundingClientRect();
-    this.raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), this.sceneMgr.camera);
-  }
-
-  _onDown = (e) => {
-    if (!this.active) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    this.pts.set(e.pointerId, true);
-    // 2本目の指が触れた操作はタップにしない（カメラの操作）
-    this.tap = this.pts.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), slop: e.pointerType === 'mouse' ? TAP.slop.mouse : TAP.slop.touch } : null;
-  };
-
-  _onCancel = (e) => {
-    this.pts.delete(e.pointerId);
-    this.tap = null;
-  };
-
-  _onUp = (e) => {
-    if (!this.pts.delete(e.pointerId) || !this.active) return;
-    const t = this.tap;
-    this.tap = null;
-    if (!t || t.id !== e.pointerId || e.target !== this.dom) return;
-    if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > t.slop || performance.now() - t.t > TAP.ms) return;
-    this._ray(e);
+  _onTap(ray, p) {
     if (this.phase === 'pick') {
       const floor = this.getFloor();
-      for (const h of this.raycaster.intersectObjects(this.manager.getPickables(), true)) {
+      for (const h of ray.intersectObjects(this.manager.getPickables(), true)) {
         const root = this.manager.findRoot(h.object);
         if (root && root.userData.floor === floor) return this._toggle(root);
       }
       return;
     }
-    const p = this.raycaster.ray.intersectPlane(this.plane, new THREE.Vector3());
     if (!p) return;
-    this.anchor = { x: Math.round(p.x / SNAP) * SNAP, z: Math.round(p.z / SNAP) * SNAP };
+    this.anchor = { x: snap(p.x), z: snap(p.z) };
     this._update();
-  };
+  }
+
+  /** 見本の足もとの上から触れたら、つかんで動かす（指と中心のずれを保つ） */
+  _grab(p) {
+    if (this.phase !== 'place' || !this.slots) return false;
+    const hit = this.slots.some((s) => {
+      const { hx, hz } = TankManager.footprintHalf(s.def, s.rotY);
+      return Math.abs(p.x - s.x) <= hx + 0.1 && Math.abs(p.z - s.z) <= hz + 0.1;
+    });
+    if (hit) this.grip = { dx: this.anchor.x - p.x, dz: this.anchor.z - p.z };
+    return hit;
+  }
+
+  _dragTo(p) {
+    const a = { x: snap(p.x + this.grip.dx), z: snap(p.z + this.grip.dz) };
+    if (a.x === this.anchor.x && a.z === this.anchor.z) return;
+    this.anchor = a;
+    this._update();
+  }
 }
+
+const snap = (v) => Math.round(v / SNAP) * SNAP;
