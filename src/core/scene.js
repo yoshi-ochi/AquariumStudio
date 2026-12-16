@@ -5,6 +5,10 @@ import { guardContext } from './contextGuard.js';
 const SKY = 0xbfe6ff;
 
 /** レンダラー・シーン・カメラ・屋外の光（太陽と空）を管理する。部屋は room/room.js */
+const _size = new THREE.Vector2();
+const _frustum = new THREE.Frustum();
+const _proj = new THREE.Matrix4();
+
 export class SceneManager {
   constructor(container) {
     this.container = container;
@@ -78,13 +82,56 @@ export class SceneManager {
     this._shadowAt = -Infinity;
   }
 
-  render() {
+  /** カメラに映る範囲。strip（render() と同じ）を渡すと、その帯に絞る。返す入れ物は使い回す */
+  viewFrustum(strip = null) {
+    const cam = this.camera;
+    cam.updateMatrixWorld();
+    const restore = this._toStrip(strip);
+    _frustum.setFromProjectionMatrix(_proj.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    restore?.();
+    return _frustum;
+  }
+
+  /** カメラの映る範囲を帯に絞る。戻す関数を返す（絞らなかったら null）。帯の位置（px）は this._strip に置く */
+  _toStrip(strip) {
+    const cam = this.camera;
+    const { x: w, y: h } = this.renderer.getSize(_size);
+    if (!strip || (strip.top <= 0 && strip.bottom >= h)) return null;
+    const top = Math.max(0, strip.top);
+    const sh = Math.min(h, strip.bottom) - top;
+    // いまの映る範囲（編集パネルを避けてずらしていることがある：main.js の updateViewShift）を覚えて、帯に絞る
+    const v = cam.view?.enabled ? { ...cam.view } : null;
+    const ky = (v?.height ?? h) / h;
+    cam.setViewOffset(v?.fullWidth ?? w, v?.fullHeight ?? h, v?.offsetX ?? 0, (v?.offsetY ?? 0) + top * ky, v?.width ?? w, sh * ky);
+    this._strip = { w, h, top, sh };
+    return () => (v ? cam.setViewOffset(v.fullWidth, v.fullHeight, v.offsetX, v.offsetY, v.width, v.height) : cam.clearViewOffset());
+  }
+
+  /**
+   * 1コマ描く。strip：{ top, bottom }（画面の上からの px）を渡すと、その帯だけ描く（core/viewCover.js）。
+   * 帯の外は UI に隠れているので描かない。カメラの映る範囲も帯に絞るので、帯の外の物は描画命令ごと省かれる。
+   * 絵の位置と大きさは全体を描いたときと同じ。カメラは描き終えたら元に戻す（当たり判定などは全体のまま）
+   */
+  render(strip = null) {
     if (this.renderer.getContext().isContextLost()) return; // 切られている間は描かない（復帰は core/contextGuard.js）
     const now = performance.now() / 1000;
     if (this.shadowsLive || now - this._shadowAt >= (this.farView ? QUALITY.farShadowInterval : QUALITY.shadowInterval)) {
       this.renderer.shadowMap.needsUpdate = true;
       this._shadowAt = now;
     }
-    this.renderer.render(this.scene, this.camera);
+    const r = this.renderer;
+    const restore = this._toStrip(strip);
+    if (!restore) {
+      r.render(this.scene, this.camera);
+      return;
+    }
+    const { w, h, top, sh } = this._strip;
+    r.setViewport(0, h - top - sh, w, sh);
+    r.setScissor(0, h - top - sh, w, sh);
+    r.setScissorTest(true);
+    r.render(this.scene, this.camera);
+    r.setScissorTest(false);
+    r.setViewport(0, 0, w, h);
+    restore();
   }
 }

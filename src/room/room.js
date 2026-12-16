@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FloorPlan, CELL } from './floorPlan.js';
 import { getTexture } from './textures.js';
 import { runTheta } from './embed.js';
+import { WallBatch } from './wallBatch.js';
 import { tubeParts, tubeSize, tintTube } from './tubeLight.js';
 import { ATRIUM_VOID, STORY_H, ZONES, getZone, zoneHas, zoneAt } from '../building/blueprint.js';
 
@@ -123,6 +124,7 @@ export class Room {
     scene.add(grass);
 
     this.built = new THREE.Group();
+    this.wallBatch = new WallBatch();
     this.lightGroup = new THREE.Group();
     this.helperGroup = new THREE.Group();
     this.helperGroup.visible = false;
@@ -475,6 +477,7 @@ export class Room {
     this.ceiling.visible = this.ceilingOn;
     this.built.add(this.ceiling);
     if (this.allLights && this.lightsFloor !== plan.floor) this.setLights(this.allLights); // 階が変わったら、その階の照明に
+    this.wallBatch.rebuild(this.built); // 壁を材質ごとにまとめて描く（wallBatch.js）
     const b = plan.bounds();
     this.built.add(this._dirtMesh(b));
     this.sceneMgr.fitShadow(b.cx, b.cz, Math.max(b.w, b.d) / 2 + DIRT_MARGIN);
@@ -608,6 +611,7 @@ export class Room {
       const s = m.scale.y + (want - m.scale.y) * k;
       m.scale.y = Math.abs(s - want) < 0.002 ? want : s;
     }
+    this.wallBatch.update(); // 低くした壁だけ、まとめから抜いて1枚ずつ描く
   }
 
   /** 注視点が、この壁に埋め込んだ水槽（壁の穴とその奥）にあり、カメラが水槽の正面の側にいるか */

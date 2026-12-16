@@ -74,6 +74,7 @@ function buildCare(tank) {
   const I = tank.userData.interior;
   const group = new THREE.Group();
   group.name = CARE;
+  group.visible = !tank.userData.lodTiny; // 遠くて体を描いていない水槽（tanks/objectLod.js）には出さない
   const dot = new THREE.Sprite(getDotMaterial());
   dot.scale.setScalar(0.022);
   dot.position.y = Math.max(I.waterTop + 0.12, tank.userData.topY ?? 0);
