@@ -3,6 +3,7 @@ import { mulberry32 } from './random.js';
 import { rockGeometry, rockPalette } from './rockShape.js';
 import { rockMaterial } from './rockMaterial.js';
 import { setupRockLod } from './rockLod.js';
+import { takePrebuiltRock } from './rockPrebuild.js';
 
 export { mulberry32 };
 
@@ -27,7 +28,8 @@ export const ROCK_SHAPES = [
 
 /** ライブロック：形と頂点カラーは rockShape.js、細かな凹凸と色むらは rockMaterial.js。shape は ROCK_SHAPES の番号 */
 export function buildLiveRock(g, def, { seed = 1, shape = 0 } = {}) {
-  const geo = rockGeometry(def, { seed, shape });
+  // 読み込みのときは、先に作っておいた形を使う（rockPrebuild.js）
+  const geo = takePrebuiltRock(def, seed, shape) ?? rockGeometry(def, { seed, shape });
   const mesh = finish(new THREE.Mesh(geo, rockMaterial(rockPalette(def.palette).look)));
   mesh.name = 'rock';
   mesh.userData.solid = true; // すき間なく閉じた形（tankClip.js：切り口をふたでふさげる）

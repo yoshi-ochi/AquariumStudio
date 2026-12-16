@@ -15,6 +15,7 @@ import { buildObject, disposeObject } from './tanks/tankBuilder.js';
 import { setSwayTime } from './flora/floraMaterial.js';
 import { TankManager } from './tanks/tankManager.js';
 import { setRockBatch } from './tanks/rockLod.js';
+import { prebuildRocks, clearPrebuiltRocks } from './tanks/rockPrebuild.js';
 import { viewCover } from './core/viewCover.js';
 import { TankCustomizer, format as formatParam } from './tanks/tankCustom.js';
 import { HallInteraction } from './interaction/hallInteraction.js';
@@ -1168,7 +1169,9 @@ async function boot() {
       await splash.close();
       return toast(`${name} さんはまだ水族館を保存していません`, { error: true });
     }
+    await prebuildRocks(data.objects); // 岩の形を少しずつ先に作る（反映のあいだ読み込み画面が止まる時間を短くする）
     beginVisit(data, name);
+    clearPrebuiltRocks();
     await splash.close();
   }
   /** 読み込んだ相手のセーブで訪問を始める（エントランスから観客の目線で入館する） */
@@ -1624,12 +1627,17 @@ async function boot() {
     $('zukan-badge').hidden = !growable;
     $('zukan-badge').textContent = growable;
   }, 1000);
-  $('btn-visit-end').addEventListener('click', () => {
-    if (!visiting) return;
+  let returning = false; // 自分の館へ戻る準備の途中（もう一度押しても何もしない）
+  $('btn-visit-end').addEventListener('click', async () => {
+    if (!visiting || returning) return;
+    returning = true;
     const mine = visiting.mine;
+    await prebuildRocks(mine.objects).catch((err) => console.warn(err)); // 岩の形を先に少しずつ作る（戻る瞬間に長く止まらない）
+    returning = false;
     visiting = null;
     visitWalk.stop();
     applySnapshot(mine); // 自分の館の俯瞰に戻る（applyRoom で全体が収まる位置へ）
+    clearPrebuiltRocks();
     document.body.classList.remove('visiting');
     $('visit-bar').hidden = true;
     hud.setVisit(null);
@@ -1813,10 +1821,13 @@ async function boot() {
         const kept = pendingJournal(online.user.id, data, online.rev);
         if (kept) restored = true;
         const use = kept ?? data;
+        // 岩の形を少しずつ先に作る（反映は1回のかたまりなので、岩の多い館で読み込み画面が長く止まらないように）
+        if (use) await prebuildRocks(use.objects, (i, n) => n > 50 && splash.setProgress(i / n, `水族館を読み込み中… ${Math.round((i / n) * 100)}%`));
         if (use && applySnapshot(use)) {
           creatureResetDone = true;
           life.mail.add({ key: `reset:creature${CREATURE_RESET}`, kind: 'room', title: '生き物のデータをリセットしました', body: 'β版の仕様変更（レア度・成長の見直し）にともない、捕まえた生き物・図鑑・成長と合同調査の記録をリセットしました。水族館のレイアウト・資金・同盟はそのまま残っています。' });
         } else if (!use) startNewAquarium(pendingLayout ?? DEFAULT_LAYOUT);
+        clearPrebuiltRocks();
         lastSavedAt = use?.savedAt ?? null;
       },
     });
