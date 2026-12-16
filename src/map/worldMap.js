@@ -1,7 +1,10 @@
 /**
  * 世界地図（メルカトル図法の Canvas）。ドラッグで移動、ピンチ・ホイールで拡大縮小、タップでピン選択。
+ * どの操作が移動・拡大縮小・タップになるかは mapGesture.js。
  * 地形データは Natural Earth（world-atlas）。初回に開くときだけ読み込む。
  */
+import { MapGesture } from './mapGesture.js';
+
 const RAD = Math.PI / 180;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -15,7 +18,7 @@ export const toLatLon = (x, y) => ({
 });
 
 const PIN = { dest: '#ff9f2e', done: '#ef3b3b', locked: '#8796a3', ally: '#35c98b', friend: '#58b7ff', me: '#ffd36b', joint: '#c98bff' };
-const TAP_PX = 8;
+const MARK = '#63d7e6';
 
 async function loadLand() {
   const [{ feature }, topo] = await Promise.all([import('topojson-client'), import('world-atlas/land-50m.json')]);
@@ -64,16 +67,13 @@ export class WorldMap {
     this.pins = [];
     this.land = null;
     this.view = { x: 0.5, y: 0.5, s: 400 };
-    this.pointers = new Map();
+    this.mark = null;
     this._queued = false;
-    canvas.addEventListener('pointerdown', (e) => this._down(e));
-    canvas.addEventListener('pointermove', (e) => this._move(e));
-    canvas.addEventListener('pointerup', (e) => this._up(e));
-    canvas.addEventListener('pointercancel', (e) => this.pointers.delete(e.pointerId));
-    canvas.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      this._zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015));
-    }, { passive: false });
+    this.gesture = new MapGesture(canvas, {
+      onPan: (dx, dy) => this._pan(dx, dy),
+      onZoom: (x, y, k) => this._zoomAt(x, y, k),
+      onTap: (x, y) => this._tap(x, y),
+    });
     this._ro = new ResizeObserver(() => this.resize());
     this._ro.observe(canvas);
   }
@@ -132,6 +132,12 @@ export class WorldMap {
     this.draw();
   }
 
+  /** 仮の印（位置決めの候補地 { lat, lon, label }）。null で消す。ピンより手前に描き、タップには反応しない */
+  setMark(mark) {
+    this.mark = mark;
+    this.draw();
+  }
+
   _screen(lat, lon) {
     const p = toWorld(lat, lon);
     return { x: (p.x - this.view.x) * this.view.s + this.w / 2, y: (p.y - this.view.y) * this.view.s + this.h / 2 };
@@ -149,37 +155,14 @@ export class WorldMap {
     this.draw();
   }
 
-  _down(e) {
-    this.canvas.setPointerCapture(e.pointerId);
-    this.pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
-    this.tap = this.pointers.size === 1 ? { x: e.offsetX, y: e.offsetY } : null;
+  _pan(dx, dy) {
+    this.view.x = clamp(this.view.x - dx / this.view.s, 0, 1);
+    this.view.y = clamp(this.view.y - dy / this.view.s, 0, 1);
+    this.draw();
   }
 
-  _move(e) {
-    const prev = this.pointers.get(e.pointerId);
-    if (!prev) return;
-    const pts = [...this.pointers.entries()];
-    if (pts.length === 2) {
-      const other = pts.find(([id]) => id !== e.pointerId)[1];
-      const before = Math.hypot(prev.x - other.x, prev.y - other.y);
-      const after = Math.hypot(e.offsetX - other.x, e.offsetY - other.y);
-      if (before > 0) this._zoomAt((e.offsetX + other.x) / 2, (e.offsetY + other.y) / 2, after / before);
-    } else {
-      if (this.tap && Math.hypot(e.offsetX - this.tap.x, e.offsetY - this.tap.y) > TAP_PX) this.tap = null;
-      if (!this.tap) {
-        this.view.x = clamp(this.view.x - (e.offsetX - prev.x) / this.view.s, 0, 1);
-        this.view.y = clamp(this.view.y - (e.offsetY - prev.y) / this.view.s, 0, 1);
-        this.draw();
-      }
-    }
-    this.pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
-  }
-
-  _up(e) {
-    this.pointers.delete(e.pointerId);
-    if (!this.tap) return;
-    const { x, y } = this.tap;
-    this.tap = null;
+  /** タップ：onPoint が true を返せば（位置決め中）そこで終わり、そうでなければ近くのピンを選ぶ */
+  _tap(x, y) {
     const world = toLatLon(this.view.x + (x - this.w / 2) / this.view.s, this.view.y + (y - this.h / 2) / this.view.s);
     if (this.onPoint?.(world)) return;
     let best = null;
@@ -252,5 +235,31 @@ export class WorldMap {
       ctx.fillStyle = '#fff';
       ctx.fillText(pin.label, p.x, p.y + pin.labelDy);
     }
+    if (this.mark) this._paintMark(this.mark);
+  }
+
+  /** 候補地の印：点線の輪と中心の点、名前は上に出す（ピンの名前は下が基本なので重なりにくい） */
+  _paintMark(mark) {
+    const { ctx } = this;
+    const p = this._screen(mark.lat, mark.lon);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#fff';
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = MARK;
+    ctx.fill();
+    ctx.stroke();
+    if (!mark.label) return;
+    ctx.font = '700 12px system-ui, sans-serif';
+    const half = ctx.measureText(mark.label).width / 2 + 6;
+    ctx.fillStyle = '#0d2c44';
+    ctx.fillRect(p.x - half, p.y - 40, half * 2, 19); // ほかのピンの名前に重なっても読めるように地を敷く
+    ctx.fillStyle = '#fff';
+    ctx.fillText(mark.label, p.x, p.y - 26);
   }
 }

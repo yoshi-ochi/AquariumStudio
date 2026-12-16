@@ -1410,14 +1410,14 @@ async function boot() {
     },
     onStamps: () => gameSheet.openPanel('stamps'),
     getMoveCost: () => relocateCost(economy.stage.level),
-    onHomeSet: async (p) => {
-      if (visiting) return toast('訪問中は立地を変えられません', { error: true });
+    canAfford: (cost) => economy.canAfford(cost),
+    // 地図の確認ボタン（費用を出した「ここに移転する」）を押したときだけ呼ばれる。できなかったら false
+    onHomeSet: (p) => {
+      if (visiting) return toast('訪問中は立地を変えられません', { error: true }), false;
       const old = home;
       if (old) {
-        // 移転は高額。確認してから支払う
         const cost = relocateCost(economy.stage.level);
-        if (!economy.canAfford(cost)) return toast(`移転には ${cost.toLocaleString('ja-JP')}コインが必要です`, { error: true });
-        if (!(await askConfirm({ title: '水族館の立地を移転', text: `費用 ${cost.toLocaleString('ja-JP')}コイン\n航海中の調査隊の残り時間も、新しい距離に合わせて変わります。`, ok: '移転する' }))) return;
+        if (!economy.canAfford(cost)) return toast(`移転には ${cost.toLocaleString('ja-JP')}コインが必要です`, { error: true }), false;
         economy.spend(cost);
       }
       home = p;
@@ -1425,7 +1425,8 @@ async function boot() {
       mapPage.refresh();
       if (gameSheet.view === 'expedition') gameSheet.render();
       toast(old ? '立地を移転しました。採取地までの時間と費用が変わります' : '立地を設定しました');
-      if (online.user) await allianceApi.setLocation(p).catch((err) => console.error(err));
+      if (online.user) allianceApi.setLocation(p).catch((err) => console.error(err));
+      return true;
     },
   });
   const cleanView = new CleanView({ manager, economy, ops, toast, getTanks: () => manager.tanks, onChanged: () => shell.update(), thumb: (t) => tankShots.url(t) });
