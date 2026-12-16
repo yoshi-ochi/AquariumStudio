@@ -36,6 +36,7 @@ import { RoomPanel } from './ui/roomPanel.js';
 import { toast } from './ui/toast.js';
 import { gain, setRewardPreviews, rewardBusy, creatureGains } from './ui/rewardReveal.js';
 import { setupRenderSettings } from './ui/renderSettings.js';
+import { setupSchoolLab } from './expedition/school/schoolLab.js';
 import { segToggle } from './ui/segToggle.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
 import { loadCached, saveCached, loadShipped } from './water/waveCache.js';
@@ -1432,6 +1433,7 @@ async function boot() {
   });
   setVisitors(showVisitors ? 0 : 1);
   setupRenderSettings({ sceneMgr, buttons: [$('btn-quality-std'), $('btn-quality-low')], lostBox: $('gl-lost'), reloadButton: $('btn-gl-reload') });
+  setupSchoolLab($('btn-quality-std').closest('.menu-row'), sceneMgr.renderer); // 群れのインスタンス描画の試作（隠しメニュー。expedition/school/）
   const allianceApi = new AllianceApi(online);
   const fishingScene = new FishingScene($('fishing-scene')); // 漁法と合同調査の採取の再現（全画面）
   const allianceView = new AllianceView({

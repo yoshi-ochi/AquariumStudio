@@ -14,6 +14,8 @@ import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
 import { swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
 import { faceFlow } from './lifeFace.js';
+import { SCHOOL, schoolOn } from './school/schoolOption.js';
+import { schoolable, addSchool, dropSchools, updateSchools } from './school/schoolLife.js';
 
 /** 水槽内の展示生物：収容枠の計算、モデルの同期、遊泳アニメーション */
 const LIFE = 'life';
@@ -40,7 +42,7 @@ export const lifeAppeal = (tank) => Object.entries(tank.userData.creatures ?? {}
 export const crowding = (tank, def) => usedCapacity(tank) / tankCapacity(def);
 
 /** 描画する個体数の上限（それ以上は数だけ持つ）。群れは多めに見せる */
-const MAX_MODELS = 120;
+const MAX_MODELS = SCHOOL.lifeMax || 120;
 
 /**
  * 泳げる範囲（水槽ローカル）。哺乳類用は水域のみ。トンネル水槽はここではアーチより上で、横の通路は区画として足す（swimZones.js）。
@@ -89,6 +91,7 @@ export function shallowSpecies(tank) {
 /** tank.userData.creatures に合わせてモデルを作り直す。動きは種ごとの行動（lifeMotion.js）で決める */
 export function syncLife(tank) {
   touchAppeal(); // 生き物の出し入れ・成長で集客力が変わる
+  dropSchools(tank);
   for (const name of [LIFE, FX]) {
     const old = tank.getObjectByName(name);
     if (old) {
@@ -108,7 +111,13 @@ export function syncLife(tank) {
   group.userData.ctx = ctx;
   const zctx = zones.map((z) => (zones.length > 1 ? zoneCtx(ctx, z) : ctx));
   let index = 0;
-  const entries = Object.entries(tank.userData.creatures ?? {}).filter(([id]) => getCreature(id));
+  let entries = Object.entries(tank.userData.creatures ?? {}).filter(([id]) => getCreature(id));
+  // 群れのインスタンス描画（試作。既定は切）：群れで周回する種は1つの描画命令で全数を出し、1匹ずつのモデルの上限に数えない
+  if (schoolOn()) {
+    const big = entries.filter(([id, n]) => schoolable(getCreature(id), n));
+    for (const [id, n] of big) addSchool(tank, getCreature(id), n, box, lifeScale(box, getCreature(id), id));
+    entries = entries.filter((e) => !big.includes(e));
+  }
   const total = entries.reduce((s, [, n]) => s + n, 0);
   for (const [id, n] of entries) {
     const c = getCreature(id);
@@ -146,6 +155,7 @@ function addGroup(tank, group, c, count, zone, ctx, sub, base, nextLook, nextInd
 export function updateLife(tank, time) {
   const group = lifeOf(tank);
   if (!group) return;
+  if (schoolOn()) updateSchools(tank, time);
   const ctx = group.userData.ctx;
   // 遠くて画面で数ピクセルにしかならない個体は、泳ぎを計算せず描かない（tanks/tankLod.js）。全部がそうなら水槽ごと飛ばす
   const minL = lodMinSize(tank);

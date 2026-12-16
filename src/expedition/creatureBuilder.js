@@ -456,8 +456,8 @@ function softParts(c) {
   return { parts, mode: 1 };
 }
 
-const VERT_DECL = 'uniform float uTime;\nuniform float uMode;\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nattribute float aFin;\nattribute float aFinT;\n#include <common>';
-const VERT_BODY = `#include <begin_vertex>
+export const VERT_DECL = 'uniform float uTime;\nuniform float uMode;\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nattribute float aFin;\nattribute float aFinT;\n#include <common>';
+export const VERT_BODY = `#include <begin_vertex>
 if (uMode < 0.5) {
   // 魚：泳法ごとに、体の波（頭→尾へ進む）・尾びれ・背びれと尻びれ・胸びれを別々に動かす（swimStyles.js）
   float ph = uTime * 6.2832 * uSwimA.x;
@@ -516,7 +516,7 @@ if (uArch != 0.0 && (uMode < 1.5 || (uMode > 4.5 && uMode < 5.5))) {
  */
 const SHAPES = new Map();
 /** 形と色（variant：アルビノ・変色個体は部品の色を変えてから陰影を焼き込む） */
-function shapeOf(c, variant = null) {
+export function shapeOf(c, variant = null) {
   variant ??= c.look ?? null; // 配布コードの限定種：base の形を look の色で
   const key = variant ? `${c.id}|${variant}` : c.id;
   let s = SHAPES.get(key);
