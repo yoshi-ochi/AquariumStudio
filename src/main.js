@@ -14,7 +14,7 @@ import { HALL_DEFS, INTERIOR_DEFS, ALL_DEFS, CATEGORY, getDef } from './tanks/ta
 import { buildObject, disposeObject } from './tanks/tankBuilder.js';
 import { setSwayTime } from './flora/floraMaterial.js';
 import { TankManager } from './tanks/tankManager.js';
-import { setRockBatch } from './tanks/rockLod.js';
+import { setRockEdit } from './tanks/rockLod.js';
 import { viewCover } from './core/viewCover.js';
 import { TankCustomizer, format as formatParam } from './tanks/tankCustom.js';
 import { HallInteraction } from './interaction/hallInteraction.js';
@@ -1806,8 +1806,9 @@ async function boot() {
     cameraCtl.update();
     visitWalk.update(dt, mode !== 'home' || interiorCam.busy || views.mode !== 'floor' || !!roomView || mapPage.isOpen);
     manager.updateClips();
-    setRockBatch(mode !== 'interior-edit'); // 遠くの岩をまとめて描く（tanks/rockBatch.js）。編集中は1個ずつ
-    manager.updateLod(sceneMgr.camera, window.innerHeight, sceneMgr.viewFrustum(cover)); // 遠くの水槽・画面の外の水槽は、生き物・置き物を描かない・動かさない
+    const editTank = mode === 'interior-edit' ? interior.tank : null;
+    setRockEdit(editTank); // 水槽内の編集中：手元の水槽だけ岩を1個ずつ描く（tanks/rockLod.js）
+    manager.updateLod(sceneMgr.camera, window.innerHeight, sceneMgr.viewFrustum(cover), editTank); // 遠くの水槽・画面の外の水槽は、生き物・置き物を描かない・動かさない。水槽内の編集中は、離れた水槽の中身も描かない
     manager.updateAeration(clock.elapsedTime);
     setSwayTime(clock.elapsedTime); // ソフトコーラル・海藻の揺れ
     manager.updateLife(clock.elapsedTime);
