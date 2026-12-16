@@ -327,15 +327,18 @@ export class TankManager {
 
   _sumAppeal() {
     let sum = 0;
-    for (const o of this.objects.values()) {
-      let value = this.defOf(o).appeal ?? 0;
-      if (o.userData.clip) {
-        for (const c of this.interiorItems(o)) value += getDef(c.userData.defId).appeal ?? 0;
-        value = (value + lifeAppeal(o) * tankHealth(o) * this.themeBonus(o)) * cleanAppealFactor(o); // 汚れた水槽は魅力が下がる
-      }
-      sum += value;
-    }
+    for (const o of this.objects.values()) sum += this.appealOf(o);
     return sum;
+  }
+
+  /** 1つの物の集客力。水槽そのものには無く（tankData.js）、中の置き物と生き物（幸福度・テーマ・汚れを掛ける）で決まる */
+  appealOf(o) {
+    let value = this.defOf(o).appeal ?? 0;
+    if (o.userData.clip) {
+      for (const c of this.interiorItems(o)) value += getDef(c.userData.defId).appeal ?? 0;
+      value = (value + lifeAppeal(o) * tankHealth(o) * this.themeBonus(o)) * cleanAppealFactor(o); // 汚れた水槽は魅力が下がる
+    }
+    return value;
   }
 
   // ---- 階 -------------------------------------------------------------------

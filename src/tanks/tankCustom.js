@@ -41,8 +41,8 @@ export function format(fmt, v) {
  * パネルの追加セクション：岩肌ブラシ（ライブロック）、成長（サンゴ・流木・海藻）、壁埋め込み（水槽・館内編集時）
  */
 export class TankCustomizer {
-  constructor({ scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins }) {
-    Object.assign(this, { scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins });
+  constructor({ scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins, getAppeal }) {
+    Object.assign(this, { scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins, getAppeal });
     // 水位のスライダーはここで処理する（詳細パネルと編集シートの「見た目」タブのどちらからも onAction で届く）
     this.onAction = (action, obj, value) => (action === 'param-water-level' ? this._setWater(obj, value) : onAction(action, obj, value));
     this.selected = null;
@@ -158,7 +158,7 @@ export class TankCustomizer {
         <dt>サイズ</dt><dd>${cm(w)}×${cm(d)}×${cm(h)}cm</dd>
         <dt>回転</dt><dd>${deg}°</dd>
         <dt>価格</dt><dd>${yen(def.price)}</dd>
-        ${isTank ? `<dt>集客</dt><dd>${def.appeal}</dd>` : ''}
+        ${isTank && this.getAppeal ? `<dt>集客</dt><dd>${Math.round(this.getAppeal(obj) * 10) / 10}</dd>` : ''}
       </dl>
       <div class="actions">
         ${obj.userData.interiorItem ? `<button data-action="lock">${obj.userData.locked ? '🔒 ロック解除' : '🔓 ロック'}</button>` : ''}

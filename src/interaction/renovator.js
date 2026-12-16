@@ -114,7 +114,7 @@ export class Renovator {
     if (!info) return;
     const e = this.est;
     const vol = Math.round(volumeOf(this.spec) * 1000).toLocaleString('ja-JP');
-    const lines = [`<b>${e.def.name}</b> ・ 水量 ${vol}L ・ 収容枠 ${e.used} / ${e.cap} ・ 集客 ${e.def.appeal}`];
+    const lines = [`<b>${e.def.name}</b> ・ 水量 ${vol}L ・ 収容枠 ${e.used} / ${e.cap}`];
     if (e.used > e.cap) lines.push('<b class="bip-ng">過密になります</b>（展示はそのまま。過密のあいだ生き物の幸福度が下がります）');
     if (!e.changed) lines.push('スライダーで新しい寸法を決めてください');
     else {
