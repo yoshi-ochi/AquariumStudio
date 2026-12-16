@@ -1,11 +1,15 @@
 /** 同盟・立地のサーバー通信（supabase/alliance.sql の表と関数を使う） */
 const NOT_READY = /alliance|joint|lat|schema cache|does not exist/i;
+/** まとめて通信する関数（supabase/alliance_batch.sql）がまだ無いデータベースか */
+const missingFn = (error) => !!error && (error.code === 'PGRST202' || /could not find the function/i.test(error.message));
+const CLAIM_CHUNK = 300;
 
 export class AllianceApi {
   constructor(online) {
     this.online = online;
     this.state = null; // { alliance, members, runs, contribs }
     this.ready = true;
+    this.noBatch = false; // alliance_batch.sql が未適用なら true（従来の通信に切り替える）
   }
 
   get sb() {
@@ -23,9 +27,21 @@ export class AllianceApi {
     return res.data;
   }
 
-  /** 自分の同盟の情報を読み直す。未加入なら state = null */
+  /** 自分の同盟の情報を読み直す。未加入なら state = null。通信は1回（alliance_state）。未適用なら従来の読み方 */
   async refresh() {
     if (!this.online.user) throw new Error('同盟機能にはログインが必要です');
+    if (!this.noBatch) {
+      const res = await this.sb.rpc('alliance_state');
+      if (!missingFn(res.error)) {
+        const s = this._check(res);
+        return (this.state = s ? { alliance: s.alliance, members: s.members, runs: s.runs, contribs: s.contribs, joinedAt: s.joined_at } : null);
+      }
+      this.noBatch = true;
+    }
+    return this._refreshLegacy();
+  }
+
+  async _refreshLegacy() {
     const me = this.online.user.id;
     const rows = this._check(await this.sb.from('alliance_members').select('alliance_id, joined_at').eq('user_id', me).limit(1));
     if (!rows.length) return (this.state = null);
@@ -94,6 +110,21 @@ export class AllianceApi {
     const ok = this._check(await this.sb.rpc('claim_joint', { p_run: runId }));
     if (refresh) await this.refresh();
     return ok;
+  }
+
+  /** 複数の回を1回の通信でまとめて受け取る。受け取れた回の id の配列を返す。関数が未適用なら null（呼ぶ側が1件ずつ受け取る） */
+  async claimMany(runIds) {
+    if (this.noBatch) return null;
+    const out = [];
+    for (let i = 0; i < runIds.length; i += CLAIM_CHUNK) {
+      const res = await this.sb.rpc('claim_joint_many', { p_runs: runIds.slice(i, i + CLAIM_CHUNK) });
+      if (missingFn(res.error)) {
+        if (!i) return null;
+        throw new Error(res.error.message);
+      }
+      out.push(...(this._check(res) ?? []));
+    }
+    return out;
   }
 
   /** 自分の立地を公開する（0.1度に丸める） */

@@ -91,6 +91,13 @@ export class AllianceView {
 
   async _claim(pid, runId, { quiet = false, refresh = true } = {}) {
     if (!(await this.api.claim(runId, { refresh }))) return [];
+    const got = this._reward(pid, runId);
+    if (!quiet) this.onChanged();
+    return got;
+  }
+
+  /** サーバーで受け取りが済んだ回の成果を、図鑑・獲得アイテム一覧・メールに反映する */
+  _reward(pid, runId) {
     const project = JOINT_PROJECTS.find((p) => p.id === pid);
     const got = rollReward(project, runId, this.online.user.id);
     const seenBefore = { ...this.expeditions.seen }; // 初めての種に NEW を付けるため
@@ -103,11 +110,11 @@ export class AllianceView {
     } else {
       this.mailbox?.add({ key: `allyrun:${runId}`, kind: 'allyrun', title: `合同調査「${project.name}」の成果を受け取りました`, body: '合同調査で見つかった生き物を受け取りました。', data: { project: pid, run: runId, got: countIds(got) } });
     }
-    if (!quiet) this.onChanged();
     return got;
   }
 
-  /** 複数の回をまとめて受け取る。サーバーへは数件ずつ並行で問い合わせ、最後に1回だけ読み直す。
+  /** 複数の回をまとめて受け取る。サーバーへは1回の通信でまとめて確認し（supabase/alliance_batch.sql。
+   *  未適用のデータベースでは数件ずつ並行で問い合わせる）、最後に1回だけ読み直す。
    *  そのあいだ、含まれる調査の採取の様子を順に再生する。
    *  返り値は回ごとの成果（失敗で中断した回は undefined）。失敗はトーストで知らせる */
   claimMany(items, parallel = 8) {
@@ -119,6 +126,17 @@ export class AllianceView {
     const out = new Array(items.length);
     let next = 0;
     let error = null;
+    let batched = false;
+    try {
+      const claimed = await this.api.claimMany(items.map((x) => x.run)); // まとめての受け取りが使えなければ null
+      if (claimed) {
+        batched = true;
+        const ok = new Set(claimed);
+        items.forEach((x, i) => (out[i] = ok.has(x.run) ? this._reward(x.project, x.run) : []));
+      }
+    } catch (err) {
+      error = err;
+    }
     const worker = async () => {
       while (next < items.length && !error) {
         const i = next++;
@@ -129,7 +147,7 @@ export class AllianceView {
         }
       }
     };
-    await Promise.all(Array.from({ length: Math.min(parallel, items.length) }, worker));
+    if (!batched && !error) await Promise.all(Array.from({ length: Math.min(parallel, items.length) }, worker));
     await this.api.refresh().catch(() => {});
     this.onChanged();
     if (error) this.toast(error.message, { error: true });

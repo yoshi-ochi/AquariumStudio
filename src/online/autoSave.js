@@ -1,12 +1,14 @@
 /**
  * クラウドへの自動保存。
- * レイアウト等の変更は操作が落ち着いてから保存し、資金だけの変化は5分ごとにまとめる。
+ * レイアウト等の変更は操作が落ち着いてから保存し（前の保存から2分は空ける）、資金だけの変化は5分ごとにまとめる。
  * 画面を閉じる・裏へ回すときにも保存する。別の端末の新しいデータは上書きしない。
  * keep(s) があれば、変更のたびと閉じる瞬間に端末内の控えへ書く（通信が間に合わなくても失わない）。
  */
 const KEEP_MONEY_MS = 60_000;
 const TICK_MS = 10_000;
 const MAX_WAIT_MS = 30_000;
+// クラウドへの保存どうしの最短の間隔（通信の回数を抑える。そのあいだの変更は端末内の控えが守る）
+const MIN_GAP_MS = 120_000;
 const MONEY_INTERVAL_MS = 300_000;
 
 export class SaveConflict extends Error {}
@@ -73,7 +75,7 @@ export class AutoSave {
       this.dirtySince ??= t;
       const settled = fp === this.lastFp || t - this.dirtySince >= MAX_WAIT_MS;
       this.lastFp = fp;
-      if (settled) return this._write(s, fp);
+      if (settled && t - this.savedAt >= MIN_GAP_MS) return this._write(s, fp);
       return this.onState('dirty');
     }
     // 資金だけの変化の定期保存は、画面が見えている間だけ（裏に回すときは flush で保存する）
