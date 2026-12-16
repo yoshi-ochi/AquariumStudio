@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { createClient } from '@supabase/supabase-js';
 import { SaveConflict } from './autoSave.js';
-import { encodeRow, decodeRow } from './saveCodec.js';
+import { encodeRow, encodeRowAsync, decodeRow } from './saveCodec.js';
 import { socialSignIn, socialLink, afterRedirect, revokeApple } from './socialAuth.js';
 
 /** データベースに zdata 列がまだ無い（compress.sql 未実行） */
@@ -218,9 +218,10 @@ export class Online {
   // ---- セーブ ----------------------------------------------------------------
 
   /** 前回の読込・保存以降に別の端末が更新していたら SaveConflict。force なら上書き */
-  async save(data, force = false) {
-    // 圧縮の列（zdata）がまだ無いデータベースでは、圧縮せずに保存する
-    const body = this.noZ ? { data } : encodeRow(data);
+  async save(data, force = false, urgent = false) {
+    // 圧縮の列（zdata）がまだ無いデータベースでは、圧縮せずに保存する。
+    // urgent（画面を閉じる・裏へ回す瞬間）はその場で圧縮して、すぐ送る。ふだんは小分けに圧縮して画面を止めない
+    const body = this.noZ ? { data } : urgent ? encodeRow(data) : await encodeRowAsync(data);
     const row = { user_id: this.user.id, ...body, updated_at: new Date().toISOString() };
     const table = this.sb.from('saves');
     let res;
@@ -229,7 +230,7 @@ export class Online {
     else res = await table.insert(row).select('updated_at');
     if (!this.noZ && missingColumn(res.error)) {
       this.noZ = true;
-      return this.save(data, force);
+      return this.save(data, force, urgent);
     }
     if (res.error?.code === '23505') throw new SaveConflict('別の端末で更新されています');
     const rows = this._check(res);
