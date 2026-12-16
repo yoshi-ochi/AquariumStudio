@@ -6,7 +6,7 @@ import { buildCreature, bodyBox } from './creatureBuilder.js';
 import { fishBody } from './lifeAvoid.js';
 import { createMotion, stepMotion, reanchor } from './lifeMotion.js';
 import { lifeAnchors, anchorSig } from './lifeAnchors.js';
-import { speciesPieces, sizeOf, appealOf } from './growth.js';
+import { speciesPieces, sizeOf, speciesAppeal } from './growth.js';
 import { LeapFx } from './leapFx.js';
 import { FORMS } from './creatureForms.js';
 import { variantList } from '../breeding/variants.js';
@@ -37,7 +37,7 @@ const sumBy = (tank, key) => Object.entries(tank.userData.creatures ?? {}).reduc
 export const usedCapacity = (tank) => sumBy(tank, 'slots');
 /** 同じ種を増やすほど1匹あたりの魅力は少しずつ下がる（群れは見栄えするが青天井にはしない） */
 /** 育った魚種ほど集客力が上がる（growth.js） */
-export const lifeAppeal = (tank) => Object.entries(tank.userData.creatures ?? {}).reduce((s, [id, n]) => s + (getCreature(id)?.appeal ?? 0) * n ** 0.75 * appealOf(speciesPieces(id)), 0);
+export const lifeAppeal = (tank) => Object.entries(tank.userData.creatures ?? {}).reduce((s, [id, n]) => s + (getCreature(id) ? speciesAppeal(getCreature(id), id, n) : 0), 0);
 /** 混み具合（1 を超えると過密） */
 export const crowding = (tank, def) => usedCapacity(tank) / tankCapacity(def);
 

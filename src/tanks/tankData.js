@@ -15,17 +15,18 @@ export const CATEGORY_LABELS = {
 
 const withCategory = (category) => (def) => ({ requiredStage: 1, ...def, category });
 
+// 水槽そのものに集客は無い（水量はいくらでも増やせるので）。館の集客は中の生き物と置き物で決まる
 export const TANK_DEFS = [
-  { id: 'cube30', name: '30cmキューブ', shape: 'box', size: { w: 0.3, h: 0.3, d: 0.3 }, price: 3000, appeal: 1 },
-  { id: 'tank45', name: '45cm水槽', shape: 'box', size: { w: 0.45, h: 0.3, d: 0.3 }, price: 6000, appeal: 2 },
-  { id: 'tank60', name: '60cm水槽', shape: 'box', size: { w: 0.6, h: 0.36, d: 0.3 }, price: 12000, appeal: 3 },
-  { id: 'tank120', name: '120cm水槽', shape: 'box', size: { w: 1.2, h: 0.45, d: 0.45 }, price: 45000, appeal: 8 },
-  { id: 'tank180', name: '180cm水槽', shape: 'box', size: { w: 1.8, h: 0.6, d: 0.6 }, price: 90000, appeal: 15 },
-  { id: 'round', name: '円形水槽', shape: 'cylinder', size: { w: 1.2, h: 1.2, d: 1.2 }, price: 80000, appeal: 14 },
-  { id: 'tunnel', name: '大型トンネル水槽', shape: 'tunnel', size: { w: 4, h: 3, d: 5 }, price: 600000, appeal: 120, requiredStage: 2 },
+  { id: 'cube30', name: '30cmキューブ', shape: 'box', size: { w: 0.3, h: 0.3, d: 0.3 }, price: 3000 },
+  { id: 'tank45', name: '45cm水槽', shape: 'box', size: { w: 0.45, h: 0.3, d: 0.3 }, price: 6000 },
+  { id: 'tank60', name: '60cm水槽', shape: 'box', size: { w: 0.6, h: 0.36, d: 0.3 }, price: 12000 },
+  { id: 'tank120', name: '120cm水槽', shape: 'box', size: { w: 1.2, h: 0.45, d: 0.45 }, price: 45000 },
+  { id: 'tank180', name: '180cm水槽', shape: 'box', size: { w: 1.8, h: 0.6, d: 0.6 }, price: 90000 },
+  { id: 'round', name: '円形水槽', shape: 'cylinder', size: { w: 1.2, h: 1.2, d: 1.2 }, price: 80000 },
+  { id: 'tunnel', name: '大型トンネル水槽', shape: 'tunnel', size: { w: 4, h: 3, d: 5 }, price: 600000, requiredStage: 2 },
   // 世界の大型水族館の主水槽の上位約5%（約12,000m³）に合わせた 幅40×奥行30×高さ10m
-  { id: 'atriumTank', name: '吹き抜け大水槽', shape: 'box', size: { w: 40, h: 10, d: 30 }, price: 0, appeal: 400, hidden: true, atrium: true },
-  { id: 'mammal', name: '海生哺乳類用水槽', shape: 'mammal', size: { w: 5, h: 1.6, d: 4 }, landRatio: 0.35, price: 900000, appeal: 160, requiredStage: 2 },
+  { id: 'atriumTank', name: '吹き抜け大水槽', shape: 'box', size: { w: 40, h: 10, d: 30 }, price: 0, hidden: true, atrium: true },
+  { id: 'mammal', name: '海生哺乳類用水槽', shape: 'mammal', size: { w: 5, h: 1.6, d: 4 }, landRatio: 0.35, price: 900000, requiredStage: 2 },
 ].map(withCategory(CATEGORY.TANK));
 
 export const STRUCTURE_DEFS = [
