@@ -71,9 +71,8 @@ export function volumeOf(spec) {
   return spec.shape === 'cylinder' ? Math.PI * (w / 2) ** 2 * h : w * h * d;
 }
 
-/** 特注なので既製品より2割高い。集客は水量に応じる */
+/** 特注なので既製品より2割高い（水槽そのものに集客は無い） */
 export const buildPrice = (spec) => Math.round((1.2 * (3000 + 140000 * volumeOf(spec) ** 0.9)) / 100) * 100;
-export const buildAppeal = (spec) => Math.max(1, Math.round(22 * volumeOf(spec) ** 0.8 * 10) / 10);
 
 export function customDef(spec) {
   const s = normalizeSpec(spec);
@@ -82,10 +81,10 @@ export function customDef(spec) {
     const w = Math.max(...poly.map((p) => p[0])) * 2;
     const d = Math.max(...poly.map((p) => p[1])) * 2;
     // 描いた形は手間がかかるので、さらに1割高い
-    return { id: customId(s), name: `特注 自由形 ${s.pts.length}角・高さ${s.h}cm`, shape: 'poly', poly, size: { w, h: s.h / 100, d }, volume: volumeOf(s), price: Math.round((buildPrice(s) * 1.1) / 100) * 100, appeal: buildAppeal(s), custom: true };
+    return { id: customId(s), name: `特注 自由形 ${s.pts.length}角・高さ${s.h}cm`, shape: 'poly', poly, size: { w, h: s.h / 100, d }, volume: volumeOf(s), price: Math.round((buildPrice(s) * 1.1) / 100) * 100, custom: true };
   }
   const name = s.shape === 'cylinder' ? `特注円形 Φ${s.w}×高さ${s.h}cm` : `特注 ${s.w}×${s.d}×${s.h}cm`;
-  return { id: customId(s), name, shape: s.shape, size: { w: s.w / 100, h: s.h / 100, d: s.d / 100 }, price: buildPrice(s), appeal: buildAppeal(s), custom: true };
+  return { id: customId(s), name, shape: s.shape, size: { w: s.w / 100, h: s.h / 100, d: s.d / 100 }, price: buildPrice(s), custom: true };
 }
 
 let onNew = () => {};

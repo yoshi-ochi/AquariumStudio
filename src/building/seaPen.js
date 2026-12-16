@@ -1,5 +1,5 @@
 import { getCreature } from '../expedition/creatureData.js';
-import { appealOf, speciesPieces } from '../expedition/growth.js';
+import { speciesAppeal } from '../expedition/growth.js';
 
 /**
  * 屋外の生け簀（100m × 100m）。水族館レベル5で解放し、5m 格子で自由に区画を切って生き物を展示する。
@@ -127,7 +127,7 @@ export class SeaPen extends EventTarget {
     for (const s of this.sections) {
       for (const [id, n] of Object.entries(s.creatures)) {
         const c = getCreature(id);
-        if (c && n > 0) sum += c.appeal * n ** 0.75 * appealOf(speciesPieces(id)) * 1.2;
+        if (c && n > 0) sum += speciesAppeal(c, id, n) * 1.2;
       }
     }
     return sum;

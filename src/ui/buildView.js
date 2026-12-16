@@ -26,7 +26,7 @@ export class BuildView {
     const spec = this._spec;
     if (!spec) return this.pts.length >= 3 ? '<em class="gs-alert">辺が交差しています。1つ戻すかクリアしてください</em>' : '<small>格子をタップして、水槽の輪郭の角を3つ以上置いてください</small>';
     const def = customDef(spec);
-    return `<b>${def.name}</b><small>水量 ${Math.round(volumeOf(spec) * 1000).toLocaleString('ja-JP')}L ・ 収容枠 ${tankCapacity(def)} ・ 集客 ${def.appeal}</small><small>建造費 <b>${yen(def.price)}</b></small>`;
+    return `<b>${def.name}</b><small>水量 ${Math.round(volumeOf(spec) * 1000).toLocaleString('ja-JP')}L ・ 収容枠 ${tankCapacity(def)}</small><small>建造費 <b>${yen(def.price)}</b></small>`;
   }
 
   html() {

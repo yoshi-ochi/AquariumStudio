@@ -50,6 +50,10 @@ export function fishToNext(used = 0) {
 export const sizeOf = (pieces) => 0.6 + 0.4 * Math.sqrt(Math.min(MAX_PIECES, pieces) / MAX_PIECES);
 /** 集客力の倍率（0ピースで 1、48ピースで 1.5） */
 export const appealOf = (pieces) => 1 + 0.5 * (Math.min(MAX_PIECES, pieces) / MAX_PIECES);
+/** 生き物の集客の重み。水槽そのものの集客を無くした分、館の集客はほぼ生き物で決まる */
+export const LIFE_WEIGHT = 3;
+/** 1種 n 匹の集客：種の集客力 × 重み × n^0.75（増やすほど1匹あたりは下がる）× 育成の倍率 */
+export const speciesAppeal = (c, id, n) => c.appeal * LIFE_WEIGHT * n ** 0.75 * appealOf(speciesPieces(id));
 
 /** ランキングでレア度にかける倍率（緑1・青3・紫5・金10） */
 export const RANK_WEIGHT = { 1: 1, 2: 3, 3: 5, 4: 10 };

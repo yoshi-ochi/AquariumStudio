@@ -409,6 +409,7 @@ async function boot() {
 
   // ---- 選択パネル・カタログ ---------------------------------------------------
   const customizer = new TankCustomizer({
+    getAppeal: (o) => manager.appealOf(o), // 詳細パネルの「集客」：その水槽の中の生き物と置き物の分
     scene: sceneMgr.scene,
     camera: sceneMgr.camera,
     panelEl: $('detail-panel'),
