@@ -1,5 +1,6 @@
 import { TAU, clamp, wrap, ease } from './lifeKit.js';
 import { TURN } from './turnData.js';
+import { PANIC } from './flockData.js';
 
 /**
  * 魚の旋回の見た目（体形を持つ魚。数値と出典は turnData.js）。行動ごとの動き（lifeMotion.js の mode）が決めた向きに、
@@ -14,7 +15,7 @@ export const turnRate = (m) => clamp(m.turn * TURN.rate, TURN.rateMin, TURN.rate
 
 /** 描画の向き m.ryaw を want へ追いつかせ、体の曲がり m.bend を決める。sp は描画の速さ（m/秒） */
 export function turnBody(m, want, sp, dt) {
-  const W = turnRate(m);
+  const W = turnRate(m) * (1 + PANIC.turn * (m.panic ?? 0)); // 驚いているあいだは速く向きを変える（lifePanic.js）
   // 目標の向きが続けて回っているぶんは先回りし（遅れて外を向かない）、急に変わったぶんはなめらかに追う
   const step = wrap(want - (m.wantYaw ?? want));
   m.wantYaw = want;
