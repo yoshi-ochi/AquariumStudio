@@ -745,10 +745,8 @@ button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; us
 .oct path { fill: #e3eaef; stroke: #9fb1bd; stroke-width: .5; stroke-linejoin: round; }
 .oct path.on { fill: #f2b632; stroke: #a8740c; }
 .oct.done path.on { fill: #ffc93c; }
-.oct-row.mini { gap: 1px; }
-.oct-row.mini .oct { width: 9px; height: 9px; }
-.oct-row.mini .oct path { fill: rgba(255, 255, 255, .3); stroke: none; }
-.oct-row.mini .oct path.on { fill: #ffd36b; }
+/* 小さい版は星を要素にしない。絵は octagram.js がピース数ごとの背景画像（星 9px・間 1px・色もそちら）で入れる */
+.oct-row.mini { display: inline-block; width: 59px; height: 9px; background: no-repeat center / 100% 100%; }
 .oct-detail { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 4px 0 6px; }
 .oct-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .oct-col .oct { width: 100%; max-width: 40px; height: auto; aspect-ratio: 1; }

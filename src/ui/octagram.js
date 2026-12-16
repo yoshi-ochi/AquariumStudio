@@ -31,10 +31,38 @@ export function octagrams(pieces, { mini = false } = {}) {
   return rows.get(key);
 }
 
+const filledOf = (pieces, k) => Math.max(0, Math.min(PIECES_PER_STAR, pieces - k * PIECES_PER_STAR));
+
 function row(pieces, mini) {
-  const stars = Array.from({ length: STAR_COUNT }, (_, k) => star(Math.max(0, Math.min(PIECES_PER_STAR, pieces - k * PIECES_PER_STAR)), k));
   const label = `成長 ${pieces}/${STAR_COUNT * PIECES_PER_STAR}ピース`;
-  return `<span class="oct-row${mini ? ' mini' : ''}" role="img" aria-label="${label}" title="${label}">${stars.join('')}</span>`;
+  if (mini) return `<span class="oct-row mini ${miniClass(pieces)}" role="img" aria-label="${label}" title="${label}"></span>`;
+  const stars = Array.from({ length: STAR_COUNT }, (_, k) => star(filledOf(pieces, k), k));
+  return `<span class="oct-row" role="img" aria-label="${label}" title="${label}">${stars.join('')}</span>`;
+}
+
+/**
+ * 小さい版は一覧で数百マスに並ぶ。マスごとに SVG を6個（54要素）置くと開くたびに重いので、
+ * ピース数ごとに1枚の背景画像にして、マスには要素を1個だけ置く。大きさは style.css の .oct-row.mini（星 9px・間 1px）。
+ */
+const MINI = { star: 9, gap: 1, on: '#ffd36b', off: 'rgba(255,255,255,.3)' };
+const miniDone = new Set();
+let miniSheet = null;
+
+function miniClass(pieces) {
+  const cls = `m${pieces}`;
+  if (miniDone.has(pieces)) return cls;
+  miniDone.add(pieces);
+  const { star: s, gap, on, off } = MINI;
+  const stars = Array.from({ length: STAR_COUNT }, (_, k) => {
+    const filled = filledOf(pieces, k);
+    const paths = PIECE_PATHS.map((d, i) => `<path d='${d}'${i < filled ? ` fill='${on}'` : ''}/>`).join('');
+    return `<g transform='translate(${k * (s + gap) + s / 2} ${s / 2}) scale(${s / 20})'>${paths}</g>`;
+  });
+  const w = STAR_COUNT * s + (STAR_COUNT - 1) * gap;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${s}' viewBox='0 0 ${w} ${s}' fill='${off}'>${stars.join('')}</svg>`;
+  if (!miniSheet) miniSheet = document.head.appendChild(document.createElement('style')).sheet;
+  miniSheet.insertRule(`.oct-row.mini.${cls}{background-image:url("data:image/svg+xml,${encodeURIComponent(svg)}")}`, miniSheet.cssRules.length);
+  return cls;
 }
 
 /** 育成カード用：6つの星形を大きく並べる */
