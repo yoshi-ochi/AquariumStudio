@@ -8,7 +8,7 @@ import { FLOCK } from '../flockData.js';
  *   結合 … 近くの仲間の中心へ寄る
  * 群れ全体は水槽の中心を回る輪（ドーナツ形。ミリング）に沿って泳ぐ。輪の太さは匹数から決める（1匹あたり FLOCK.pack × d0³）。
  * 近傍は格子（セル＝整列の半径。空間ハッシュで匹数の2倍の表に入れる）を数え上げソートで作るので、計算量は匹数に比例する。1匹が見る仲間は SCAN 匹まで。
- * 位置・速度は Float32Array（x,y,z を並べる）。pack() で水槽の箱に対する Int16 に詰める（転送と GPU への送りを半分に）
+ * 位置・速度は Float32Array（x,y,z を並べる）。schoolPack.js で水槽の箱に対する Int16 に詰める（転送と GPU への送りを半分に）
  */
 const NB = 10; // 近くの仲間の和の数（1匹あたり）
 const SCAN = 48; // 1匹が調べる仲間の上限（密集しても計算量が増えすぎない）
@@ -27,23 +27,42 @@ function rng(seed) {
 }
 
 /**
- * o = { n, L（体長 m）, cruise（巡航 m/秒）, tight（密な群れ）, box: { cx, hx, hz, y0, y1, round }, seed }
+ * o = { n, L（体長 m）, cruise（巡航 m/秒）, tight（密な群れ）, box: { cx, hx, hz, y0, y1, round }, seed, roam }
+ * roam（広い海。保護区のフィールド）：輪を水槽いっぱいに広げず、群れが収まる縦長の渦（イワシのトルネード）にまとめ、渦ごと海の中をゆっくり巡る。
+ *   間隔は密な群れでも体長の約1倍に広げ、ゆったり大きく見せる
  */
 export function createSchool(o) {
   const { n, L, box } = o;
   const r = rng(o.seed ?? 1);
-  const d0 = L * (o.tight ? FLOCK.repTight : FLOCK.rep);
+  const d0 = L * (o.tight && !o.roam ? FLOCK.repTight : FLOCK.rep);
   const cy = (box.y0 + box.y1) / 2;
   const hy = Math.max(1e-3, (box.y1 - box.y0) / 2);
   // 輪は水槽の形に合わせただ円（半径 ra・rb）。太さは群れの体積（匹数 × 1匹あたり）が収まる太さで、水深と輪の半径を超えない
   const margin = Math.max(L * 3, Math.min(box.hx, box.hz) * 0.12);
   const R0 = Math.hypot(box.hx, box.hz) * 0.4;
-  const vol = n * FLOCK.pack * d0 ** 3 * 4; // 群れの中はすき間も多い（詰めた体積の約4倍。見た目で決めた）
-  const tube = Math.min(Math.min(box.hx, box.hz) * 0.45, hy * 0.9, Math.max(L * 2, Math.sqrt(vol / (2 * Math.PI ** 2 * R0))));
-  const ra = Math.max(box.hx * 0.25, box.hx - tube - margin);
-  const rb = Math.max(box.hz * 0.25, box.hz - tube - margin);
+  const vol = n * FLOCK.pack * d0 ** 3 * (o.roam ? 14 : 4); // 群れの中はすき間も多い（詰めた体積の約4倍。広い海ではもっとゆったり。見た目で決めた）
+  let tube = Math.min(Math.min(box.hx, box.hz) * 0.45, hy * 0.9, Math.max(L * 2, Math.sqrt(vol / (2 * Math.PI ** 2 * R0))));
+  let ra = Math.max(box.hx * 0.25, box.hx - tube - margin);
+  let rb = Math.max(box.hz * 0.25, box.hz - tube - margin);
+  // 巡る渦：輪の断面を、横は半径の 0.5 倍・縦は 1.1 倍のだ円にして、体積から半径を決める（体積 = 2π²·R·0.5R·1.1R）。渦の中心は wander の幅で動く
+  let wander = null;
+  let yk = 1; // 断面の縦の伸び（横 ÷ 縦）
+  if (o.roam) {
+    const R = Math.min(Math.min(box.hx, box.hz) * 0.5, Math.max(L * 4, Math.cbrt(vol / (2 * Math.PI ** 2 * 0.55))));
+    tube = R * 0.5;
+    const tubeY = Math.min(R * 1.1, hy * 0.8);
+    yk = tube / tubeY;
+    ra = rb = R;
+    const ax = Math.max(0, box.hx - R - tube - margin);
+    const az = Math.max(0, box.hz - R - tube - margin);
+    const ay = Math.max(0, hy - tubeY - Math.min(margin, hy * 0.4));
+    const w = (o.cruise * 0.4) / Math.max(1, ax, az); // 渦の中心は巡航の4割までの速さで動く
+    wander = { ax, ay, az, w, p1: r() * 6.28, p2: r() * 6.28, p3: r() * 6.28 };
+  }
   const s = {
-    n, L, box, d0, cy, hy, ra, rb, tube, margin,
+    n, L, box, d0, cy, hy, ra, rb, tube, margin, wander, yk,
+    ox: box.cx, oy: cy, oz: 0, // 輪の中心（roam では動く）
+    avoid: null, // よける相手（保護区で泳いでいる人の位置 [x, y, z]）
     cruise: o.cruise,
     dir: r() < 0.5 ? 1 : -1,
     p: new Float32Array(n * 3),
@@ -55,13 +74,14 @@ export function createSchool(o) {
     time: 0,
     ms: 0, // 直近の1回の計算時間
   };
+  if (wander) moveCenter(s);
   for (let i = 0; i < n; i++) {
     const a = r() * Math.PI * 2;
     const rr = Math.sqrt(r()) * tube;
     const b = r() * Math.PI * 2;
-    s.p[i * 3] = box.cx + Math.cos(a) * (ra + rr * Math.cos(b));
-    s.p[i * 3 + 1] = cy + rr * Math.sin(b) * 0.7;
-    s.p[i * 3 + 2] = Math.sin(a) * (rb + rr * Math.cos(b));
+    s.p[i * 3] = s.ox + Math.cos(a) * (ra + rr * Math.cos(b));
+    s.p[i * 3 + 1] = s.oy + (rr * Math.sin(b) * 0.7) / yk;
+    s.p[i * 3 + 2] = s.oz + Math.sin(a) * (rb + rr * Math.cos(b));
     s.v[i * 3] = -Math.sin(a) * s.dir * o.cruise;
     s.v[i * 3 + 2] = Math.cos(a) * s.dir * o.cruise;
     s.ph[i] = r() * 100;
@@ -72,6 +92,15 @@ export function createSchool(o) {
   while (T < n * 2) T *= 2;
   Object.assign(s, { cs, T, start: new Int32Array(T + 1), cur: new Int32Array(T + 1), cell: new Int32Array(n), order: new Int32Array(n), sp: new Float32Array(n * 3), sv: new Float32Array(n * 3) });
   return s;
+}
+
+/** 巡る渦の中心を、いまの時刻の位置へ（ゆっくりした8の字。フィールドの端までは行かない） */
+function moveCenter(s) {
+  const w = s.wander;
+  const t = s.time * w.w;
+  s.ox = s.box.cx + w.ax * Math.sin(t + w.p1);
+  s.oz = w.az * Math.sin(t * 0.73 + w.p2);
+  s.oy = s.cy + w.ay * Math.sin(t * 0.41 + w.p3);
 }
 
 /**
@@ -176,6 +205,9 @@ function step(s, dt) {
   const { n, p, v, box, cy, ra, rb, tube, margin, cruise, dir, nb } = s;
   s.time += dt;
   s.tick++;
+  if (s.wander) moveCenter(s);
+  const { ox, oy, oz, avoid, yk } = s;
+  const avR = Math.max(1.5, s.L * 8); // よける相手からこの距離（m）より近いと逃げる
   const tau = 0.6; // 目標の速度に近づく時間（秒）
   const vmin = cruise * 0.5;
   const vmax = cruise * 2.2;
@@ -193,23 +225,27 @@ function step(s, dt) {
     const an = nb[o + 9];
     // 輪（だ円）に沿う向き（水平に回る）と、輪の芯へ戻す力
     const rx = px - box.cx;
+    const qx = px - ox;
+    const qz = pz - oz;
     const rl = Math.sqrt(rx * rx + pz * pz) || 1e-6;
-    const ex = rx / ra;
-    const ez = pz / rb;
+    const ql = Math.sqrt(qx * qx + qz * qz) || 1e-6;
+    const ex = qx / ra;
+    const ez = qz / rb;
     const el = Math.sqrt(ex * ex + ez * ez) || 1e-6;
     const gl = Math.sqrt(ez * ra * ez * ra + ex * rb * ex * rb) || 1e-6;
     let tx = ((-ez * ra) / gl) * dir * cruise;
     let ty = 0;
     let tz = ((ex * rb) / gl) * dir * cruise;
-    const er = rl * (1 - 1 / el); // 輪の芯からの外向きのずれ（m）
-    const ey = py - cy;
-    const off = Math.hypot(er, ey);
+    const er = ql * (1 - 1 / el); // 輪の芯からの外向きのずれ（m）
+    const eo = (py - oy) * yk;
+    const off = Math.hypot(er, eo);
     if (off > tube * 0.6) {
       const k = ((off - tube * 0.6) / tube) * cruise * 1.5;
-      tx -= (rx / rl) * (er / off) * k;
-      tz -= (pz / rl) * (er / off) * k;
-      ty -= (ey / off) * k;
+      tx -= (qx / ql) * (er / off) * k;
+      tz -= (qz / ql) * (er / off) * k;
+      ty -= (eo / off) * k * yk;
     }
+    const ey = py - cy;
     if (an) {
       const w = 0.55;
       const kc = FLOCK.kCoh * 2;
@@ -226,6 +262,20 @@ function step(s, dt) {
     tx += Math.sin(ph) * wob;
     ty += Math.sin(ph * 1.3 + 2) * wob * 0.3;
     tz += Math.cos(ph * 0.9) * wob;
+    // 泳いでいる人が近づいたら、離れる向きへ逃げる（群れが割れて通り道ができる）
+    if (avoid) {
+      const ax = px - avoid[0];
+      const ay = py - avoid[1];
+      const az = pz - avoid[2];
+      const d2 = ax * ax + ay * ay + az * az;
+      if (d2 < avR * avR) {
+        const d = Math.sqrt(d2) || 1e-6;
+        const k = ((1 - d / avR) * cruise * 5) / d;
+        tx += ax * k;
+        ty += ay * k;
+        tz += az * k;
+      }
+    }
     // ガラス・底・水面から離す
     if (box.round) {
       const lim = Math.min(box.hx, box.hz) - margin;
@@ -259,25 +309,4 @@ function step(s, dt) {
     p[i3 + 1] = Math.min(cy + s.hy, Math.max(cy - s.hy, p[i3 + 1] + v[i3 + 1] * dt));
     p[i3 + 2] = Math.min(box.hz, Math.max(-box.hz, p[i3 + 2] + v[i3 + 2] * dt));
   }
-}
-
-/** 詰める範囲：位置は水槽の箱（中心と半幅）、速度は vs（m/秒）を 1 として Int16 にする */
-export const packScale = (box, cruise) => ({ center: [box.cx, (box.y0 + box.y1) / 2, 0], half: [box.hx, Math.max(1e-3, (box.y1 - box.y0) / 2), box.hz], vs: cruise * 2.5 });
-
-/** 位置・速度を Int16（x,y,z,vx,vy,vz を並べる）に詰める */
-export function packSchool(s, out) {
-  const { n, p, v } = s;
-  const { center, half, vs } = packScale(s.box, s.cruise);
-  const q = (x) => Math.max(-32767, Math.min(32767, Math.round(x * 32767)));
-  for (let i = 0; i < n; i++) {
-    const i3 = i * 3;
-    const o = i * 6;
-    out[o] = q((p[i3] - center[0]) / half[0]);
-    out[o + 1] = q((p[i3 + 1] - center[1]) / half[1]);
-    out[o + 2] = q((p[i3 + 2] - center[2]) / half[2]);
-    out[o + 3] = q(v[i3] / vs);
-    out[o + 4] = q(v[i3 + 1] / vs);
-    out[o + 5] = q(v[i3 + 2] / vs);
-  }
-  return out;
 }

@@ -2,15 +2,19 @@ import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { creatureThumb } from '../ui/creatureThumb.js';
 import { coin } from '../ui/currency.js';
 import { jobHtml, boostButton, timeNote } from '../building/builder.js';
-import { PARCELS, getParcel, PARCEL_CAPACITY, RESERVE_LEVEL, PARCEL_BUILD_SECONDS, MAX_BONUS, canProtect } from './reserveData.js';
+import { PARCELS, getParcel, RESERVE_LEVEL, PARCEL_BUILD_SECONDS, MAX_BONUS, canProtect } from './reserveData.js';
 
 const num = (n) => Math.round(n).toLocaleString('ja-JP');
 const pct = (x) => `${Math.round(x * 100)}%`;
 
-/** 環境保護区の画面：収支と効果・区画の地図・選んだ区画の生き物の出し入れ */
+/**
+ * 環境保護区の画面：収支と効果・区画の地図・選んだ区画の生き物の出し入れ。
+ * フィールドのある区画（reserveData.js の field）は、整備が済んでいればカードをタップするとフィールドに入る（onEnter）。
+ * フィールドの中の「生き物を追加」も、この画面の区画の一覧（parcelHtml）と操作（act）を使う
+ */
 export class ReserveView {
-  constructor({ reserve, expeditions, economy, previews, builder, toast }) {
-    Object.assign(this, { reserve, expeditions, economy, previews, builder, toast });
+  constructor({ reserve, expeditions, economy, previews, builder, toast, onEnter }) {
+    Object.assign(this, { reserve, expeditions, economy, previews, builder, toast, onEnter });
     this.sel = null; // 選んでいる区画
   }
 
@@ -29,17 +33,23 @@ export class ReserveView {
       const job = this.builder.job('reserve', p.id);
       const ids = Object.keys(r.creaturesOf(p.id));
       const icons = ids.slice(0, 3).map((id) => creatureThumb(this.previews, id)).join('');
-      return `<button class="rv-cell ${p.kind} ${open ? 'open' : ''} ${this.sel === p.id ? 'sel' : ''}" data-act="rv-pick" data-id="${p.id}"><b>${p.name}</b><span class="rv-icons">${icons}</span><small>${job ? '工事中' : open ? `${num(r.used(p.id))}/${PARCEL_CAPACITY}枠` : '未整備'}</small></button>`;
+      return `<button class="rv-cell ${p.kind} ${open ? 'open' : ''} ${this.sel === p.id ? 'sel' : ''}" data-act="rv-pick" data-id="${p.id}"><b>${p.name}</b><span class="rv-icons">${icons}</span><small>${job ? '工事中' : open ? `${num(r.count(p.id))}匹${p.field ? ' ・ 入る' : ''}` : '未整備'}</small></button>`;
     };
     const row = (kind) => PARCELS.filter((p) => p.kind === kind).map(cell).join('');
     const map = `<div class="rv-map"><div class="rv-sea">${row('sea')}</div><div class="rv-land">${row('land')}</div></div>`;
-    return `${sum}<p class="gs-empty">上の8区画が海域、下の4区画が陸域です。区画をタップして整備・保護する生き物を選びます。</p>${map}${this.sel ? this._parcel(getParcel(this.sel)) : ''}`;
+    return `${sum}<p class="gs-empty">上の8区画が海域、下の4区画が陸域です。区画をタップして整備します。入り江・サンゴ礁の海・海藻の森・外洋は、整備が済むとタップで中に入れます（泳いで見て回り、中で生き物を追加します）。</p>${map}${this.sel ? this._parcel(getParcel(this.sel)) : ''}`;
   }
 
-  _parcel(p) {
+  /** フィールドの中で出す一覧：その区画の生き物と、在庫から入れられる生き物 */
+  parcelHtml(id) {
+    this.sel = id;
+    return this._parcel(getParcel(id), true);
+  }
+
+  _parcel(p, inField = false) {
     const r = this.reserve;
     const job = this.builder.job('reserve', p.id);
-    const head = `<h4 class="gs-sub">${p.name}（${p.kind === 'sea' ? '海域' : '陸域'}）</h4><p class="gs-empty">${p.text} ・ 維持費 毎時 ${coin(p.upkeep)}</p>`;
+    const head = inField ? '' : `<h4 class="gs-sub">${p.name}（${p.kind === 'sea' ? '海域' : '陸域'}）</h4><p class="gs-empty">${p.text} ・ 維持費 毎時 ${coin(p.upkeep)}</p>`;
     if (job) return `${head}<div class="gs-row"><div class="gs-info"><b>整備中</b>${jobHtml(job)}</div>${boostButton(job)}</div>`;
     if (!r.isOpen(p.id)) {
       return `${head}<button data-act="rv-open" data-id="${p.id}" class="primary tv-wide" ${this.economy.canAfford(p.cost) ? '' : 'disabled'}>整備する ${coin(p.cost)}${timeNote(PARCEL_BUILD_SECONDS)}</button>`;
@@ -47,17 +57,23 @@ export class ReserveView {
     const inside = Object.entries(r.creaturesOf(p.id)).map(([id, n]) => `<div class="gs-row wrap">${creatureThumb(this.previews, id)}<div class="gs-info"><b>${getCreature(id)?.name ?? id} ×${n}</b></div>
       <div class="gs-btns"><button data-act="rv-out" data-id="${id}:1">1匹戻す</button><button data-act="rv-out" data-id="${id}:${n}">全部戻す</button></div></div>`).join('');
     const owned = CREATURES.filter((c) => this.expeditions.count(c.id) > 0 && canProtect(p, c.id)).map((c) => {
-      const fit = Math.min(this.expeditions.count(c.id) - this.expeditions.variantTotal(c.id), r.room(p.id, c.id));
-      return `<div class="gs-row wrap">${creatureThumb(this.previews, c.id)}<div class="gs-info"><b>${c.name}</b><small>在庫 ${this.expeditions.count(c.id)} ・ 1匹 ${c.slots}枠</small></div>
-        <div class="gs-btns"><button data-act="rv-in" data-id="${c.id}:1" ${fit >= 1 ? '' : 'disabled'}>1匹入れる</button><button data-act="rv-in" data-id="${c.id}:${Math.max(1, fit)}" class="primary" ${fit >= 1 ? '' : 'disabled'}>${fit}匹入れる</button></div></div>`;
+      const fit = this.expeditions.count(c.id) - this.expeditions.variantTotal(c.id);
+      return `<div class="gs-row wrap">${creatureThumb(this.previews, c.id)}<div class="gs-info"><b>${c.name}</b><small>在庫 ${num(this.expeditions.count(c.id))}</small></div>
+        <div class="gs-btns"><button data-act="rv-in" data-id="${c.id}:1" ${fit >= 1 ? '' : 'disabled'}>1匹入れる</button><button data-act="rv-in" data-id="${c.id}:${Math.max(1, fit)}" class="primary" ${fit >= 1 ? '' : 'disabled'}>${num(fit)}匹入れる</button></div></div>`;
     }).join('');
-    const hint = p.kind === 'sea' ? 'クジラ・イルカ・大型のサメやエイ・ウミガメなど、大きな海の生き物を保護できます' : '陸や水辺で暮らす生き物と、産卵に上陸するウミガメを保護できます';
-    return `${head}<h4 class="gs-sub">保護している生き物（${num(r.used(p.id))}/${PARCEL_CAPACITY}枠）</h4>${inside || '<p class="gs-empty">まだいません。</p>'}
-      <h4 class="gs-sub">在庫から保護する</h4><p class="gs-empty">${hint}。アルビノなどは入れません。</p>${owned || '<p class="gs-empty">この区画で保護できる生き物が在庫にいません。</p>'}`;
+    const hint = p.kind === 'sea' ? '海の生き物を保護できます（川・湖の生き物は大型のものだけ）。数に上限はありません' : '陸や水辺で暮らす生き物と、産卵に上陸するウミガメを保護できます';
+    const inHtml = `<h4 class="gs-sub">保護している生き物（${num(r.count(p.id))}匹）</h4>${inside || '<p class="gs-empty">まだいません。</p>'}`;
+    const addHtml = `<h4 class="gs-sub">在庫から保護する</h4><p class="gs-empty">${hint}。アルビノなどは入れません。</p>${owned || '<p class="gs-empty">この区画で保護できる生き物が在庫にいません。</p>'}`;
+    // フィールドの中（「生き物を追加」）では、入れる一覧を先に出す
+    return inField ? `${addHtml}${inHtml}` : `${head}${inHtml}${addHtml}`;
   }
 
   act(act, id) {
-    if (act === 'rv-pick') this.sel = this.sel === id ? null : id;
+    if (act === 'rv-pick') {
+      // フィールドのある区画は、整備が済んでいれば中に入る
+      if (getParcel(id)?.field && this.reserve.isOpen(id) && this.onEnter) return this.onEnter(id), true;
+      this.sel = this.sel === id ? null : id;
+    }
     else if (act === 'rv-open') this.builder.orderReserve(id);
     else if (act === 'build-boost') {
       const [kind, jid] = id.split('|');
@@ -76,7 +92,7 @@ export class ReserveView {
     const ex = this.expeditions;
     const r = this.reserve;
     if (into) {
-      const m = Math.min(n, ex.count(id) - ex.variantTotal(id), r.room(p.id, id));
+      const m = Math.min(n, ex.count(id) - ex.variantTotal(id));
       if (m > 0 && canProtect(p, id) && ex.take(id, m)) r.add(p.id, id, m);
     } else {
       const room = Math.floor((ex.getCapacity() - ex.usedSlots) / (getCreature(id)?.slots ?? 1));

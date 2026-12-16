@@ -1,0 +1,22 @@
+/* ---------- 環境保護区のフィールド（src/reserve/fieldView.js）。スティックの見た目は visit/walk.css の .walk-stick ---------- */
+#reserve-field { position: fixed; inset: 0; z-index: 80; background: #0a2438; color: #fff; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#reserve-field[hidden] { display: none; }
+.rf-view { position: absolute; inset: 0; }
+.rf-view canvas { display: block; width: 100%; height: 100%; }
+.rf-top { position: absolute; left: calc(10px + var(--safe-left, 0px)); top: calc(10px + var(--safe-top, 0px)); display: flex; align-items: center; gap: 10px; }
+.rf-top .rf-back { height: 40px; padding: 0 16px; color: #fff; background: rgba(8, 30, 48, .55); border: 2px solid rgba(255, 255, 255, .6); }
+.rf-top b { font-size: 16px; }
+.rf-top small { opacity: .85; }
+.rf-add { position: absolute; right: calc(12px + var(--safe-right, 0px)); top: calc(10px + var(--safe-top, 0px)); display: grid; place-items: center; width: 52px; height: 52px; padding: 0; color: #fff; background: rgba(8, 30, 48, .55); border: 2px solid rgba(255, 255, 255, .7); border-radius: 50%; }
+.rf-stick { bottom: calc(28px + var(--safe-bottom, 0px)); }
+.rf-rise { position: absolute; right: calc(16px + var(--safe-right, 0px)); bottom: calc(28px + var(--safe-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; }
+.rf-rise button { width: 52px; height: 52px; padding: 0; color: #fff; font-size: 18px; background: rgba(8, 30, 48, .35); border: 2px solid rgba(255, 255, 255, .55); border-radius: 50%; touch-action: none; }
+.rf-rise button:active { background: rgba(255, 255, 255, .3); }
+.rf-hint { position: absolute; left: 50%; top: calc(64px + var(--safe-top, 0px)); transform: translateX(-50%); margin: 0; padding: 4px 12px; white-space: nowrap; font-size: 12px; background: rgba(8, 30, 48, .55); border-radius: 14px; pointer-events: none; animation: walk-hint-out .6s 5s forwards; }
+.rf-panel { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: 62%; padding: 10px 12px calc(12px + var(--safe-bottom, 0px)); color: var(--text, #123); background: #f4fafd; border-radius: 16px 16px 0 0; user-select: auto; -webkit-user-select: auto; }
+.rf-panel[hidden] { display: none; }
+.rf-panel header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; }
+.rf-close { min-width: 36px; min-height: 36px; border-radius: 18px; }
+.rf-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; touch-action: pan-y; }
+#reserve-field.panel-open .rf-stick, #reserve-field.panel-open .rf-rise, #reserve-field.panel-open .rf-hint { display: none; }
+@media (min-width: 900px) { .rf-panel { left: auto; right: 12px; bottom: 12px; width: 440px; max-height: 76%; border-radius: 16px; } }

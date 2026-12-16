@@ -112,10 +112,14 @@ export function syncLife(tank) {
   const zctx = zones.map((z) => (zones.length > 1 ? zoneCtx(ctx, z) : ctx));
   let index = 0;
   let entries = Object.entries(tank.userData.creatures ?? {}).filter(([id]) => getCreature(id));
-  // 群れのインスタンス描画（試作。既定は切）：群れで周回する種は1つの描画命令で全数を出し、1匹ずつのモデルの上限に数えない
-  if (schoolOn()) {
+  // 群れのインスタンス描画：群れで周回する種は1つの描画命令で出し、1匹ずつのモデルの上限に数えない。
+  // 水槽では試作（既定は切）。保護区のフィールド（userData.field）ではいつも使い、出す数は合計で field.schoolMax まで（種の数の割合で分ける）
+  const field = tank.userData.field;
+  if (schoolOn() || field) {
     const big = entries.filter(([id, n]) => schoolable(getCreature(id), n));
-    for (const [id, n] of big) addSchool(tank, getCreature(id), n, box, lifeScale(box, getCreature(id), id));
+    const sum = big.reduce((s, [, n]) => s + n, 0);
+    const cap = field?.schoolMax ?? Infinity;
+    for (const [id, n] of big) addSchool(tank, getCreature(id), sum <= cap ? n : Math.max(SCHOOL.min, Math.round((n / sum) * cap)), box, lifeScale(box, getCreature(id), id), !!field);
     entries = entries.filter((e) => !big.includes(e));
   }
   const total = entries.reduce((s, [, n]) => s + n, 0);
@@ -155,7 +159,7 @@ function addGroup(tank, group, c, count, zone, ctx, sub, base, nextLook, nextInd
 export function updateLife(tank, time) {
   const group = lifeOf(tank);
   if (!group) return;
-  if (schoolOn()) updateSchools(tank, time);
+  if (schoolOn() || tank.userData.field) updateSchools(tank, time);
   const ctx = group.userData.ctx;
   // 遠くて画面で数ピクセルにしかならない個体は、泳ぎを計算せず描かない（tanks/tankLod.js）。全部がそうなら水槽ごと飛ばす
   const minL = lodMinSize(tank);
