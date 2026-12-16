@@ -167,6 +167,7 @@ export class TankCustomizer {
         ${isTank ? '<button data-action="tank-edit" class="primary">🐟 水槽を編集</button><button data-action="interior">✎ 水槽内</button>' : ''}
         ${isTank ? '<button data-action="share" title="URL で水槽を見せる（LINE・インスタなど）">🔗 共有</button>' : ''}
         ${isTank && !def.atrium && this.allowEmbed ? '<button data-action="copy" title="サイズ・見た目・水槽内レイアウトを複製（展示生物は除く）">📋 コピー</button>' : ''}
+        ${this.allowEmbed && !obj.userData.interiorItem && !def.stairs && !def.atrium ? '<button data-action="group-move" title="複数の物を、位置関係を保ったまま別の場所・別の階へ移す">🚚 まとめて移築</button>' : ''}
         ${def.stairs ? '' : '<button data-action="delete" class="danger">🗑 撤去</button>'}
       </div>
       ${def.stairs ? this._stairsSection(obj) : ''}
