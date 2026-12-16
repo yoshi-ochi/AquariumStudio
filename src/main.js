@@ -14,7 +14,7 @@ import { HALL_DEFS, INTERIOR_DEFS, ALL_DEFS, CATEGORY, getDef } from './tanks/ta
 import { buildObject, disposeObject } from './tanks/tankBuilder.js';
 import { setSwayTime } from './flora/floraMaterial.js';
 import { TankManager } from './tanks/tankManager.js';
-import { setRockBatch } from './tanks/rockLod.js';
+import { setRockEdit } from './tanks/rockLod.js';
 import { viewCover } from './core/viewCover.js';
 import { TankCustomizer, format as formatParam } from './tanks/tankCustom.js';
 import { HallInteraction } from './interaction/hallInteraction.js';
@@ -41,7 +41,7 @@ import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
 import { loadCached, saveCached, loadShipped } from './water/waveCache.js';
 import { setWaveData, updateWater } from './water/waterSurface.js';
 import { LAYOUT_VERSION } from './io/layoutIO.js';
-import { writeJournal, markJournalSynced, pendingJournal } from './online/localJournal.js';
+import { writeJournal, writeJournalLater, markJournalSynced, pendingJournal } from './online/localJournal.js';
 import { ShareApi, sendUrl } from './share/shareTank.js';
 import { shareUrl } from './share/shareData.js';
 import { choose, askConfirm } from './ui/dialog.js';
@@ -117,6 +117,7 @@ import { Renovator } from './interaction/renovator.js';
 import { setCustomHandler, registerCustomIds } from './tanks/customTanks.js';
 import { touchAppeal } from './tanks/appealVersion.js';
 import { tankLabel } from './tanks/tankLabel.js';
+import { prebuildRocks, clearPrebuiltRocks } from './tanks/rockPrebuild.js';
 import { Wallet } from './management/wallet.js';
 import { Items } from './management/items.js';
 import { Construction } from './management/construction.js';
@@ -1208,7 +1209,9 @@ async function boot() {
       await splash.close();
       return toast(`${name} さんはまだ水族館を保存していません`, { error: true });
     }
+    await prebuildRocks(data.objects); // 岩の形を少しずつ先に作る（反映のあいだ読み込み画面が止まる時間を短くする）
     beginVisit(data, name);
+    clearPrebuiltRocks();
     await splash.close();
   }
   /** 読み込んだ相手のセーブで訪問を始める（エントランスから観客の目線で入館する） */
@@ -1225,13 +1228,14 @@ async function boot() {
   }
 
   const autoSave = new AutoSave({
-    save: (data, force) => online.save(data, force),
+    save: (data, force, urgent) => online.save(data, force, urgent),
     getSnapshot: () => snapshot(),
     isPaused: () => !!visiting || !online.user,
     onState: (s) => hud.setSaveState(s),
     onConflict: () => ($('save-conflict').hidden = false),
     // 端末内の控え（急に閉じてもクラウドへ届かなかった変更を次回に送り直す）
-    keep: (s) => online.user && writeJournal(online.user.id, s, online.rev),
+    // ふだんは小分けに圧縮して書く（画面を止めない）。閉じる瞬間（urgent）はその場で書く
+    keep: (s, urgent) => online.user && (urgent ? writeJournal(online.user.id, s, online.rev) : writeJournalLater(online.user.id, s, online.rev).catch((err) => console.warn(err.message))),
     onSaved: () => online.user && markJournalSynced(online.user.id, online.rev),
   });
   $('btn-conflict-load').addEventListener('click', async () => {
@@ -1664,12 +1668,17 @@ async function boot() {
     $('zukan-badge').hidden = !growable;
     $('zukan-badge').textContent = growable;
   }, 1000);
-  $('btn-visit-end').addEventListener('click', () => {
-    if (!visiting) return;
+  let returning = false; // 自分の館へ戻る準備の途中（もう一度押しても何もしない）
+  $('btn-visit-end').addEventListener('click', async () => {
+    if (!visiting || returning) return;
+    returning = true;
     const mine = visiting.mine;
+    await prebuildRocks(mine.objects).catch((err) => console.warn(err)); // 岩の形を先に少しずつ作る（戻る瞬間に長く止まらない）
+    returning = false;
     visiting = null;
     visitWalk.stop();
     applySnapshot(mine); // 自分の館の俯瞰に戻る（applyRoom で全体が収まる位置へ）
+    clearPrebuiltRocks();
     document.body.classList.remove('visiting');
     $('visit-bar').hidden = true;
     hud.setVisit(null);
@@ -1797,8 +1806,9 @@ async function boot() {
     cameraCtl.update();
     visitWalk.update(dt, mode !== 'home' || interiorCam.busy || views.mode !== 'floor' || !!roomView || mapPage.isOpen);
     manager.updateClips();
-    setRockBatch(mode !== 'interior-edit'); // 遠くの岩をまとめて描く（tanks/rockBatch.js）。編集中は1個ずつ
-    manager.updateLod(sceneMgr.camera, window.innerHeight, sceneMgr.viewFrustum(cover)); // 遠くの水槽・画面の外の水槽は、生き物・置き物を描かない・動かさない
+    const editTank = mode === 'interior-edit' ? interior.tank : null;
+    setRockEdit(editTank); // 水槽内の編集中：手元の水槽だけ岩を1個ずつ描く（tanks/rockLod.js）
+    manager.updateLod(sceneMgr.camera, window.innerHeight, sceneMgr.viewFrustum(cover), editTank); // 遠くの水槽・画面の外の水槽は、生き物・置き物を描かない・動かさない。水槽内の編集中は、離れた水槽の中身も描かない
     manager.updateAeration(clock.elapsedTime);
     setSwayTime(clock.elapsedTime); // ソフトコーラル・海藻の揺れ
     manager.updateLife(clock.elapsedTime);
@@ -1853,10 +1863,13 @@ async function boot() {
         const kept = pendingJournal(online.user.id, data, online.rev);
         if (kept) restored = true;
         const use = kept ?? data;
+        // 岩の形を少しずつ先に作る（反映は1回のかたまりなので、岩の多い館で読み込み画面が長く止まらないように）
+        if (use) await prebuildRocks(use.objects, (i, n) => n > 50 && splash.setProgress(i / n, `水族館を読み込み中… ${Math.round((i / n) * 100)}%`));
         if (use && applySnapshot(use)) {
           creatureResetDone = true;
           life.mail.add({ key: `reset:creature${CREATURE_RESET}`, kind: 'room', title: '生き物のデータをリセットしました', body: 'β版の仕様変更（レア度・成長の見直し）にともない、捕まえた生き物・図鑑・成長と合同調査の記録をリセットしました。水族館のレイアウト・資金・同盟はそのまま残っています。' });
         } else if (!use) startNewAquarium(pendingLayout ?? DEFAULT_LAYOUT);
+        clearPrebuiltRocks();
         lastSavedAt = use?.savedAt ?? null;
       },
     });

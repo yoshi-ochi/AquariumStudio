@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { getDef, hasDef, CATEGORY } from './tankData.js';
 import { buildObject, disposeObject, rebuildBody } from './tankBuilder.js';
+import { isDefaultGrowth } from './growthDefault.js';
 import { createClipUniforms, updateClipUniforms, applyClip, floorAt } from './tankClip.js';
 import { conformFlora } from '../flora/floraSurface.js';
 import { ROCK_SHAPES } from './interiorBuilder.js';
@@ -153,7 +154,8 @@ export class TankManager {
       y: round(c.position.y),
       z: round(c.position.z),
       rotY: round(c.rotation.y),
-      ...(c.userData.growth && { growth: roundGrowth(c.userData.growth) }),
+      // 置いたときのままの成長データは書かない（読み込むと定義と seed から同じ形になる。growthDefault.js）
+      ...(c.userData.growth && !isDefaultGrowth(getDef(c.userData.defId), c.userData.seed, c.userData.growth) && { growth: roundGrowth(c.userData.growth) }),
       ...(c.userData.locked && { locked: true }),
       ...(c.userData.bubbles !== undefined && { bubbles: c.userData.bubbles }),
       ...(c.userData.shape && { shape: c.userData.shape }),
@@ -207,7 +209,7 @@ export class TankManager {
   /** 現在の階のエアレーションの泡を動かす */
   updateAeration(time) {
     for (const tank of this.objects.values()) {
-      if (!tank.userData.clip || !tank.visible || tank.userData.offscreen) continue;
+      if (!tank.userData.clip || !tank.visible || tank.userData.offscreen || tank.userData.muted) continue;
       const top = tank.userData.interior.waterTop;
       for (const item of this.contentsOf(tank).children) {
         if (item.visible && getDef(item.userData.defId).bubbles) updateBubbles(item, time, top - item.position.y); // 遠くて隠した物（tankLod.js）は動かさない
@@ -242,8 +244,8 @@ export class TankManager {
   }
 
   /** 遠くの水槽の生き物・置き物を簡略化する（tankLod.js）。viewH：画面の高さ（CSS ピクセル） */
-  updateLod(camera, viewH, frustum = null) {
-    updateTankLod(this.objects.values(), camera, viewH, frustum);
+  updateLod(camera, viewH, frustum = null, focus = null) {
+    updateTankLod(this.objects.values(), camera, viewH, frustum, focus);
   }
 
   /** 現在の階の展示生物を泳がせる */
@@ -251,7 +253,7 @@ export class TankManager {
     const dt = this._lifeT == null ? 0 : Math.min(0.1, Math.max(0, time - this._lifeT));
     this._lifeT = time;
     for (const tank of this.objects.values()) {
-      if (!tank.userData.clip || !tank.visible || tank.userData.offscreen) continue; // 画面の外の水槽は泳がせない（tanks/objectLod.js）
+      if (!tank.userData.clip || !tank.visible || tank.userData.offscreen || tank.userData.muted) continue; // 画面の外の水槽・編集中に中身を隠した水槽（tanks/tankLod.js）は泳がせない
       updateLife(tank, time);
       updateFlow(tank, dt); // 水の流れ（tankFlow.js）
     }
