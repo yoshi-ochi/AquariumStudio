@@ -37,6 +37,7 @@
 - アプリ版はログインなしでも始められる（ゲスト＝匿名アカウント。5.1.1(v)）。ログインはメールとパスワード・Google・Apple。Google を出すので Apple も必ず出す（審査ガイドライン 4.8）。アカウント削除では Apple の連携も取り消す（5.1.1(v)）。
 - 共有の閲覧ページ（`share.html`）はアプリに入れない（`vite.config.js` の `--mode app`）。
 - Capacitor のプラグイン（`registerPlugin` の戻り値）を、async 関数の戻り値や `resolve()` の値にしない。`then` を持つように見えるので、Promise がそれを呼んで止まる。`{ RC }` のように包むか、プロパティに置く。
+- 起動画面の右上の版は `MARKETING_VERSION` から入る（`vite.config.js`）。上げれば表示も変わる。
 - App Store で版を出したら、次のビルドの前に `MARKETING_VERSION`（`project.pbxproj` の2か所）を App Store Connect の次の版と同じにする。公開済みの版の番号では TestFlight に送れない。
 - Mac が無いので、ビルドの失敗は Codemagic のログを見て直す。鍵や証明書の値はチャットに書かない。
 - Xcode に入れるファイルを足すときは `ios/App/App.xcodeproj/project.pbxproj` を手で編集する（`cap sync` はこのファイルを書き換えない）。

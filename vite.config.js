@@ -1,6 +1,11 @@
 import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { contentPlugin } from './tools/content/vitePlugin.mjs';
+
+// 起動画面の右上に出す版。iPhone アプリの版（Xcode の MARKETING_VERSION）を Web版にも同じに出す
+const appVersion = readFileSync(new URL('./ios/App/App.xcodeproj/project.pbxproj', import.meta.url), 'utf8').match(/MARKETING_VERSION = ([\d.]+);/)?.[1] ?? '';
+const versionTag = { name: 'app-version', transformIndexHtml: (html) => html.replaceAll('%APP_VERSION%', appVersion) };
 
 // 丸ゴシック（@fontsource）は woff2 だけ使う（対応する端末はすべて woff2 を読める。予備の woff を外してアプリの容量を減らす）
 const woff2Only = {
@@ -26,7 +31,7 @@ export default defineConfig(({ command, mode }) => {
     // 依存の事前バンドルを行わない。three は ESM なのでそのまま読み込める。
     optimizeDeps: { noDiscovery: true, include: [] },
     // 配信コンテンツ（content/。アプリへ審査なしで生き物を届ける）を Web版のビルドに書き出し、開発サーバーでも返す。アプリの中には入れない
-    plugins: app ? [woff2Only] : [woff2Only, contentPlugin()],
+    plugins: app ? [woff2Only, versionTag] : [woff2Only, versionTag, contentPlugin()],
     // PORT：デスクトップアプリが、既定のポートが使用中のときに割り当てる空きポート（複数のセッションで同時に開ける）
     server: { port: Number(process.env.PORT) || 5173, strictPort: true },
     // ゲーム本体と、共有された水槽の閲覧ページ（share.html。ログインなしで1つの水槽を見る。アプリには入れない）
