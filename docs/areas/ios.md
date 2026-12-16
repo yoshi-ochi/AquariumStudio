@@ -1,6 +1,6 @@
 # アプリ化（iOS）
 
-最終更新：2026-12-16
+最終更新：2026-12-17
 
 ## いまの状態
 - コード側は入っている：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）、RevenueCat の購入（`src/online/purchases.js`）、付与のサーバー処理（`supabase/iap.sql`、`supabase/functions/revenuecat`）。
@@ -9,7 +9,7 @@
 - プライバシーマニフェスト（`ios/App/App/PrivacyInfo.xcprivacy`）がある。申告は、追跡なし／集めるデータ＝メールアドレス・ユーザーID（表示名・フレンドコード）・ゲームの進行・購入履歴・正確な位置／おおよその位置（水族館スタンプ）（どれも本人にひも付く・用途はアプリの機能）・製品の操作（ログインの記録。本人にひも付く・用途は分析。管理者ツールの「ログイン」で集計）／UserDefaults（CA92.1）。Codemagic のビルドではまだ確かめていない。
 - 描画（WebGL）が切られたときは読み込み直して復帰する（`src/core/contextGuard.js`）。読み込み直してすぐまた切られたら、2回目で画質を「省エネ」に下げ、3回目は知らせを出して止まる。画質は メニュー → 画質 で 標準／省エネ を選べる（`src/core/quality.js`。省エネ＝ピクセル比 1・影 1.5 秒ごと・30 コマ/秒）。ブラウザでは確かめた。実機は未確認。
 - 外部サービス（2026-12-02 時点）：Apple Developer Program・有料アプリ契約は有効。App Store Connect のアプリ登録・RevenueCat・Codemagic の連携は済みで、TestFlight へのビルドは通っている。
-- App Store：1.1.0（ビルド 12、main の 9f06ada＝#268 まで）を 2026-12-12 に審査に出し、通ったので 12-13 に公開した（READY_FOR_DISTRIBUTION）。出し方は `docs/iphone-release.md` の手順6。ビルドの版は `project.pbxproj` の `MARKETING_VERSION`（いまは 1.1.1。スマホの軽量化 #284・#286 を入れた TestFlight 用。App Store Connect にはまだ 1.1.1 の版を作っていない）。
+- App Store：1.1.0（ビルド 12）を 2026-12-13 に公開した。1.1.1（ビルド 14、main の e68f391＝#332 まで）を 2026-12-17 に審査に出した（WAITING_FOR_REVIEW。新機能の文は環境保護区のフィールド・運営のお知らせ・一括移築・改修工事など）。公開は手動（releaseType MANUAL）：通ったら `asc versions release --version-id a87e8bb5-e61e-45ea-be85-8a7ba681c4d8 --confirm`。出し方は `docs/iphone-release.md` の手順6。次の版の前に `MARKETING_VERSION`（いまは 1.1.1）を上げる。旧館長パス `aquastu.pass30`（READY_TO_SUBMIT のまま）は返金用なので提出に足さない。
 - 課金：TestFlight（Sandbox）で、ダイヤの購入・調査隊の解放・「購入を復元」が通ることを実機で確かめた（2026-12-02）。以前「RevenueCat を準備しています…」で止まっていた原因は、Capacitor のプラグインを async 関数の戻り値にしていたこと（下の決まりごと）。
 - 購入・復元の間は、画面全体を待ち画面に切り替える（`src/ui/purchaseWait.js`・`purchaseWait.css`。起動画面と同じ紺に泡とダイヤ、段階の点「準備→商品→支払い→反映」）。できなかったときは見出し・原因・「閉じる」を出したまま待つ。買えたら閉じて獲得アイテム一覧を出す。ブラウザで確かめた。実機は次のビルドで確かめる。
 - Web版でショップの購入ボタンを押すと、同じ海の画面で「Web版では購入できません」と出し、App Store のアプリ版へ案内する（`showAppOnly`）。App Store のリンクは `src/online/appLinks.js` の `APP_STORE_URL`（`appStoreUrl(source)` で `utm_source` を付ける）。
