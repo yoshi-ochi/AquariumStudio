@@ -1804,11 +1804,11 @@ async function boot() {
       life.settleOffline(lastSavedAt, ops.visitorMult);
       autoSave.flush(); // 受け取り待ちの収入をすぐ保存（同じ時間を二重に数えない）
     }
-    // 同盟ボーナスの反映と、完了した合同調査のメール（5分ごとに確認）
+    // 同盟ボーナスの反映と、完了した合同調査のメール（10分ごとに確認。通信は1回）
     const checkAlliance = () => allianceApi.refresh().then(() => allianceView.notifyRuns()).catch((err) => console.warn(err.message));
     checkAlliance();
     // 同盟に入っていない人は確認しない（加入したら同盟画面を開いた時点で state が入る）
-    setInterval(() => allianceApi.state && !visiting && document.visibilityState === 'visible' && checkAlliance(), 300000);
+    setInterval(() => allianceApi.state && !visiting && document.visibilityState === 'visible' && checkAlliance(), 600000);
     if (online.recovery) friendPanel.open(); // 再設定メールから来たら新しいパスワードの入力へ
     // 別タブでログアウトしたらこのタブも閉じる
     online.sb.auth.onAuthStateChange((event) => event === 'SIGNED_OUT' && location.reload());
