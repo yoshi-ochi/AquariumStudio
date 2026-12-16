@@ -7,7 +7,7 @@ import { SceneManager } from './core/scene.js';
 import { QUALITY } from './core/quality.js';
 import { CameraController } from './core/controls.js';
 import { generatePreviews } from './core/previewRenderer.js';
-import { loadThumbManifest, splitThumbs, takeCachedShots, keepShots } from './core/thumbCache.js';
+import { loadThumbManifest, splitThumbs, takeCachedShots, keepShots, putShot } from './core/thumbCache.js';
 import { Economy } from './management/economy.js';
 import { Inventory } from './management/inventory.js';
 import { HALL_DEFS, INTERIOR_DEFS, ALL_DEFS, CATEGORY, getDef } from './tanks/tankData.js';
@@ -205,14 +205,14 @@ async function boot() {
   // 配信画像が無い物は、前に端末で撮って保存した画像を使う（2回目からの起動を速くする）
   const objLocal = await takeCachedShots('d', objThumbs.missing);
   const fishLocal = await takeCachedShots('c', fishThumbs.missing);
-  for (const [id, url] of objLocal.cached) previews.set(id, url);
-  for (const [id, url] of fishLocal.cached) previews.set(`creature:${id}`, url);
+  for (const [id, url] of objLocal.cached) putShot(previews, id, url);
+  for (const [id, url] of fishLocal.cached) putShot(previews, `creature:${id}`, url);
   const shoot = objLocal.rest.length + fishLocal.rest.length;
   const progress = (off) => (i, n, def) => splash.setProgress((off + i) / shoot, `${def.name} を撮影中… (${off + i}/${shoot})`);
   const objShots = await generatePreviews(objLocal.rest, buildObject, { dispose: disposeObject, onProgress: progress(0) });
-  for (const [id, url] of objShots) previews.set(id, url);
+  for (const [id, url] of objShots) putShot(previews, id, url);
   const creatureShots = await generatePreviews(fishLocal.rest, buildCreature, { dispose: disposeObject, transparent: true, onProgress: progress(objLocal.rest.length) });
-  for (const [id, url] of creatureShots) previews.set(`creature:${id}`, url);
+  for (const [id, url] of creatureShots) putShot(previews, `creature:${id}`, url);
   keepShots('d', objLocal.rest, objShots);
   keepShots('c', fishLocal.rest, creatureShots);
   const waveKey = waveCacheKey();
@@ -1646,7 +1646,7 @@ async function boot() {
       await null; // 同じ読み込みで登録される水槽をまとめる
       while (pendingShots.length) {
         const shots = await generatePreviews(pendingShots.splice(0), buildObject, { dispose: disposeObject });
-        shots.forEach((url, id) => previews.set(id, url));
+        shots.forEach((url, id) => putShot(previews, id, url));
         catalog.refresh();
         if (gameSheet.view) gameSheet.render();
       }

@@ -66,6 +66,33 @@ export async function takeCachedShots(kind, defs) {
 /** 撮った画像を端末に保存する（次の起動から撮り直さない） */
 export const keepShots = (kind, defs, shots) => saveMany(defs.filter((d) => shots.has(d.id)).map((d) => [shotKey(kind, d), shots.get(d.id)]));
 
+/**
+ * 端末で撮った画像（data URL。1枚 約2万文字）を短い blob: URL にする。
+ * 一覧の HTML に画像の中身を何百枚ぶんも埋め込むと、シートを開くたびの流し込みが重くなるため。
+ * 端末への保存（keepShots）は data URL のまま行う（blob: URL は読み込み直すと無効になる）。
+ */
+export function shortUrl(url) {
+  if (typeof url !== 'string' || !url.startsWith('data:')) return url;
+  try {
+    const comma = url.indexOf(',');
+    const head = url.slice(5, comma);
+    if (!head.endsWith(';base64')) return url;
+    const bin = atob(url.slice(comma + 1));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: head.slice(0, -7) }));
+  } catch {
+    return url;
+  }
+}
+
+/** サムネイルの一覧（Map）に入れる。撮り直しで置き換わる前の blob: URL は手放す */
+export function putShot(previews, id, url) {
+  const old = previews.get(id);
+  previews.set(id, shortUrl(url));
+  if (old?.startsWith('blob:')) URL.revokeObjectURL(old);
+}
+
 /** 配信画像を使える物（URL）と、端末で撮影する物に分ける */
 export function splitThumbs(kind, defs, manifest) {
   const urls = new Map();
