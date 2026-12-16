@@ -1548,7 +1548,7 @@ async function boot() {
       fieldView.open(id);
     },
   });
-  const fieldView = new FieldView($('reserve-field'), { reserve, panel: { html: (id) => reserveView.parcelHtml(id), act: (act, id) => reserveView.act(act, id) } });
+  const fieldView = new FieldView($('reserve-field'), { reserve, panel: { html: (id) => reserveView.parcelHtml(id), act: (act, id) => reserveView.act(act, id), input: (el) => reserveView.input(el) } });
   fieldView.onClose = () => {
     reserveView.sel = null;
     gameSheet.openPanel('reserve');

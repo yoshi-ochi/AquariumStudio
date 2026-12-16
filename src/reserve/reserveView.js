@@ -1,5 +1,6 @@
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { creatureThumb } from '../ui/creatureThumb.js';
+import { creatureGrid, qtyPanel, updateQty, creatureInfo } from '../ui/creatureGrid.js';
 import { coin } from '../ui/currency.js';
 import { jobHtml, boostButton, timeNote } from '../building/builder.js';
 import { PARCELS, getParcel, RESERVE_LEVEL, PARCEL_BUILD_SECONDS, MAX_BONUS, canProtect } from './reserveData.js';
@@ -16,6 +17,8 @@ export class ReserveView {
   constructor({ reserve, expeditions, economy, previews, builder, toast, onEnter }) {
     Object.assign(this, { reserve, expeditions, economy, previews, builder, toast, onEnter });
     this.sel = null; // 選んでいる区画
+    this.pick = null; // 区画の一覧で選んでいる生き物
+    this.qty = 1;
   }
 
   html() {
@@ -42,6 +45,7 @@ export class ReserveView {
 
   /** フィールドの中で出す一覧：その区画の生き物と、在庫から入れられる生き物 */
   parcelHtml(id) {
+    if (this.sel !== id) [this.pick, this.qty] = [null, 1];
     this.sel = id;
     return this._parcel(getParcel(id), true);
   }
@@ -54,31 +58,62 @@ export class ReserveView {
     if (!r.isOpen(p.id)) {
       return `${head}<button data-act="rv-open" data-id="${p.id}" class="primary tv-wide" ${this.economy.canAfford(p.cost) ? '' : 'disabled'}>整備する ${coin(p.cost)}${timeNote(PARCEL_BUILD_SECONDS)}</button>`;
     }
-    const inside = Object.entries(r.creaturesOf(p.id)).map(([id, n]) => `<div class="gs-row wrap">${creatureThumb(this.previews, id)}<div class="gs-info"><b>${getCreature(id)?.name ?? id} ×${n}</b></div>
-      <div class="gs-btns"><button data-act="rv-out" data-id="${id}:1">1匹戻す</button><button data-act="rv-out" data-id="${id}:${n}">全部戻す</button></div></div>`).join('');
-    const owned = CREATURES.filter((c) => this.expeditions.count(c.id) > 0 && canProtect(p, c.id)).map((c) => {
-      const fit = this.expeditions.count(c.id) - this.expeditions.variantTotal(c.id);
-      return `<div class="gs-row wrap">${creatureThumb(this.previews, c.id)}<div class="gs-info"><b>${c.name}</b><small>在庫 ${num(this.expeditions.count(c.id))}</small></div>
-        <div class="gs-btns"><button data-act="rv-in" data-id="${c.id}:1" ${fit >= 1 ? '' : 'disabled'}>1匹入れる</button><button data-act="rv-in" data-id="${c.id}:${Math.max(1, fit)}" class="primary" ${fit >= 1 ? '' : 'disabled'}>${num(fit)}匹入れる</button></div></div>`;
-    }).join('');
+    // 在庫にいて保護できる種と、区画にいる種を4列のブロックで（区画にいる種が先、そのあとレア度の高い順）。左上に在庫、右上に「保護 n」
+    const ex = this.expeditions;
+    const inside = r.creaturesOf(p.id);
+    const list = CREATURES.filter((c) => inside[c.id] > 0 || (ex.count(c.id) > 0 && canProtect(p, c.id)))
+      .sort((a, b) => (inside[b.id] > 0) - (inside[a.id] > 0) || b.rarity - a.rarity);
+    if (this.pick && !list.some((c) => c.id === this.pick)) this.pick = null;
+    const items = list.map((c) => ({ id: c.id, n: ex.count(c.id), shown: inside[c.id] ?? 0 }));
+    const grid = items.length
+      ? creatureGrid(this.previews, items, { sel: this.pick, panel: this.pick ? this._pickPanel(p, this.pick) : '', shownLabel: '保護', shownLow: true })
+      : '<p class="gs-empty">この区画で保護できる生き物が在庫にいません。</p>';
     const hint = p.kind === 'sea' ? '海の生き物を保護できます（川・湖の生き物は大型のものだけ）。数に上限はありません' : '陸や水辺で暮らす生き物と、産卵に上陸するウミガメを保護できます';
-    const inHtml = `<h4 class="gs-sub">保護している生き物（${num(r.count(p.id))}匹）</h4>${inside || '<p class="gs-empty">まだいません。</p>'}`;
-    const addHtml = `<h4 class="gs-sub">在庫から保護する</h4><p class="gs-empty">${hint}。アルビノなどは入れません。</p>${owned || '<p class="gs-empty">この区画で保護できる生き物が在庫にいません。</p>'}`;
-    // フィールドの中（「生き物を追加」）では、入れる一覧を先に出す
-    return inField ? `${addHtml}${inHtml}` : `${head}${inHtml}${addHtml}`;
+    const body = `<p class="gs-empty">${hint}。アルビノなどは入れません。生き物をタップして、数を選んで入れたり戻したりします。</p>${grid}`;
+    return inField ? body : `${head}<h4 class="gs-sub">保護している生き物（${num(r.count(p.id))}匹）</h4>${body}`;
+  }
+
+  /** ブロックをタップしたときのカード：数を選んで保護する・戻す */
+  _pickPanel(p, id) {
+    const ex = this.expeditions;
+    const have = ex.count(id);
+    const fit = have - ex.variantTotal(id);
+    const inn = this.reserve.creaturesOf(p.id)[id] ?? 0;
+    const ok = canProtect(p, id);
+    const back = inn ? `<div class="gs-btns rv-back"><button data-act="rv-out" data-id="${id}:1" data-repeat>1匹戻す</button><button data-act="rv-out" data-id="${id}:${inn}">全部戻す（${num(inn)}匹）</button></div>` : '';
+    return qtyPanel({
+      title: getCreature(id)?.name ?? id, info: creatureInfo(id, `在庫 ${num(have)} ・ 保護 ${num(inn)}`), max: Math.max(1, fit), qty: this.qty,
+      buttons: [{ act: 'rv-in', id: `${id}:{n}`, label: '{n}匹 保護する', primary: true, disabled: fit < 1 || !ok }],
+      after: back,
+    });
+  }
+
+  /** 数のスライダー（再描画しない） */
+  input(el) {
+    if (el.dataset.field === 'cg-qty') this.qty = updateQty(el);
   }
 
   act(act, id) {
+    if (act === 'cg-pick') {
+      const cid = id.includes('|') ? id.split('|')[1] : id;
+      [this.pick, this.qty] = [this.pick === cid ? null : cid, 1];
+      return true;
+    }
+    if (act === 'cg-qty') return (this.qty = +id), true;
     if (act === 'rv-pick') {
       // フィールドのある区画は、整備が済んでいれば中に入る
       if (getParcel(id)?.field && this.reserve.isOpen(id) && this.onEnter) return this.onEnter(id), true;
       this.sel = this.sel === id ? null : id;
+      [this.pick, this.qty] = [null, 1];
     }
     else if (act === 'rv-open') this.builder.orderReserve(id);
     else if (act === 'build-boost') {
       const [kind, jid] = id.split('|');
       this.builder.boost(kind, jid);
-    } else if (act === 'rv-in' || act === 'rv-out') this._move(id, act === 'rv-in');
+    } else if (act === 'rv-in' || act === 'rv-out') {
+      this._move(id, act === 'rv-in');
+      this.qty = 1;
+    }
     else return false;
     return true;
   }
