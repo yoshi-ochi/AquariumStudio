@@ -198,7 +198,7 @@ async function boot() {
   // ---- 事前準備（スプラッシュの裏で）：サムネイル撮影と水面モーション ----------
   // 配信サムネイル（GitHub Pages）を使い、無い物・形が変わった物だけ端末で撮影する
   // 管理者が編集した生物の設定（レア度・採取地・成長など）を先に反映する
-  splash.setProgress(0, '生き物のデータを読み込み中…');
+  splash.step('data', 0, '生き物のデータを読み込み中…');
   await loadRemoteContent(); // アプリに入っていない新しい生き物を取り寄せる（管理者設定より前）
   await loadCreatureConfig();
   const manifest = await loadThumbManifest();
@@ -213,7 +213,8 @@ async function boot() {
   for (const [id, url] of objLocal.cached) putShot(previews, id, url);
   for (const [id, url] of fishLocal.cached) putShot(previews, `creature:${id}`, url);
   const shoot = objLocal.rest.length + fishLocal.rest.length;
-  const progress = (off) => (i, n, def) => splash.setProgress((off + i) / shoot, `${def.name} を撮影中… (${off + i}/${shoot})`);
+  splash.step('shots', 0);
+  const progress = (off) => (i, n, def) => splash.step('shots', (off + i) / shoot, `${def.name} を撮影中… (${off + i}/${shoot})`);
   const objShots = await generatePreviews(objLocal.rest, buildObject, { dispose: disposeObject, onProgress: progress(0) });
   for (const [id, url] of objShots) putShot(previews, id, url);
   const creatureShots = await generatePreviews(fishLocal.rest, buildCreature, { dispose: disposeObject, transparent: true, onProgress: progress(objLocal.rest.length) });
@@ -222,13 +223,15 @@ async function boot() {
   keepShots('c', fishLocal.rest, creatureShots);
   const waveKey = waveCacheKey();
   // 水面の動き：端末に保存した物 → 配信している計算済みの物（public/waves）→ 端末で計算、の順
+  splash.step('waves', 0, '水面の動きを読み込み中…');
   let waves = await loadCached(waveKey);
   if (!waves) {
     waves = await loadShipped(waveKey);
-    if (!waves) waves = await bakeWaves(WAVE_PARAMS, (r) => splash.setProgress(r, `水面の動きを計算中… ${Math.round(r * 100)}%`));
+    if (!waves) waves = await bakeWaves(WAVE_PARAMS, (r) => splash.step('waves', r, '水面の動きを計算中…'));
     await saveCached(waveKey, waves);
   }
   setWaveData(waves);
+  splash.step('setup', 0, '水族館を準備中…');
 
   // ---- 部屋 -----------------------------------------------------------------
   let wallsDirty = false;
@@ -1882,7 +1885,7 @@ async function boot() {
 
   const wait = MIN_SPLASH_MS - (performance.now() - startedAt);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-  splash.setProgress(1, '読み込み中…');
+  splash.step('login', 0, '読み込み中…');
   // 確認用：URL に ?splash を付けるとスプラッシュを閉じない
   if (new URLSearchParams(location.search).has('splash')) return;
 
@@ -1895,7 +1898,7 @@ async function boot() {
     await runLoginGate({
       online,
       host: $('login-host'),
-      setLabel: (t) => splash.setProgress(1, t),
+      setLabel: (t) => splash.step('login', 0, t),
       onReady: async () => {
         const data = await online.load();
         // 間取りが未設定なら最初に選んでもらう
@@ -1909,7 +1912,8 @@ async function boot() {
         if (kept) restored = true;
         const use = kept ?? data;
         // 岩の形を少しずつ先に作る（反映は1回のかたまりなので、岩の多い館で読み込み画面が長く止まらないように）
-        if (use) await prebuildRocks(use.objects, (i, n) => n > 50 && splash.setProgress(i / n, `水族館を読み込み中… ${Math.round((i / n) * 100)}%`));
+        if (use) await prebuildRocks(use.objects, (i, n) => n > 50 && splash.step('rocks', i / n, '水族館を読み込み中…'));
+        splash.step('apply', 0, '水族館を組み立て中…');
         if (use && applySnapshot(use)) {
           creatureResetDone = true;
           life.mail.add({ key: `reset:creature${CREATURE_RESET}`, kind: 'room', title: '生き物のデータをリセットしました', body: 'β版の仕様変更（レア度・成長の見直し）にともない、捕まえた生き物・図鑑・成長と合同調査の記録をリセットしました。水族館のレイアウト・資金・同盟はそのまま残っています。' });
@@ -1935,6 +1939,7 @@ async function boot() {
   } else if (import.meta.env.DEV && new URLSearchParams(location.search).has('layout')) {
     startNewAquarium(await pickLayout($('layout-picker'))); // 開発用：オフラインで間取りを試す
   }
+  splash.step('apply', 1);
   await splash.hide();
   splashDone = true;
   // 留守中の収入：スプラッシュのあとに「おかえりなさい、館長」で受け取る（メールには出さない）
