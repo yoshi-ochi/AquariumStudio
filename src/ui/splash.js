@@ -62,7 +62,7 @@ function starField(count, radius) {
 /**
  * 起動の段階と、1本のバーの中で受け持つ範囲（0〜1）。段階の中の進み具合を全体に直して出し、バーは前にしか進まない。
  * 範囲は時間の目安（プレビューで測った）。撮影済みのサムネイル・計算済みの水面がある2回目からは、その段階は一瞬で過ぎる（バーはそこを飛ばす）。
- * setup（館の部品を用意する）は途中で画面を描けない1つのかたまりなので、終わるとまとめて進む
+ * 重い処理の続く所（館の用意・セーブの反映）は、paint() で1コマ描かせてから次へ進む（バーと文字を画面に出すため）
  */
 const STAGES = {
   data: [0, 0.05], // 生き物の設定・サムネイルの一覧を読む
@@ -168,6 +168,34 @@ export class Splash {
   step(stage, r = 0, text) {
     const [a, b] = STAGES[stage];
     this.setProgress(a + (b - a) * Math.min(1, Math.max(0, r)), text);
+  }
+
+  /** step() のあと、画面に1コマ描かせてから戻る（重い処理の前に、バーと文字を出しておく）。裏のタブで描かれないときも 100ms で進む */
+  paint(stage, r, text) {
+    this.step(stage, r, text);
+    return new Promise((resolve) => {
+      let done = false;
+      const go = () => !done && ((done = true), setTimeout(resolve, 0));
+      requestAnimationFrame(go);
+      setTimeout(go, 100);
+    });
+  }
+
+  /** ms ミリ秒かけて、段階 stage の進み具合 r までバーを滑らかに進める（最低限見せる時間の待ちに使う） */
+  glide(stage, r, ms) {
+    const [a, b] = STAGES[stage];
+    const from = this.ratio;
+    const to = a + (b - a) * r;
+    const t0 = performance.now();
+    return new Promise((resolve) => {
+      const tick = () => {
+        const k = ms > 0 ? Math.min(1, (performance.now() - t0) / ms) : 1;
+        this.setProgress(from + (to - from) * k);
+        if (k < 1) setTimeout(tick, 50);
+        else resolve();
+      };
+      tick();
+    });
   }
 
   /** 全体の進み具合（0〜1）。前より小さい値では戻さない */

@@ -411,6 +411,7 @@ async function boot() {
     },
   });
   document.body.dataset.view = 'floor';
+  await splash.paint('setup', 0.5); // 部屋づくり（重い）のあとに1コマ描く。このあとの最初の館の配置も重い
 
   // ---- 選択パネル・カタログ ---------------------------------------------------
   const customizer = new TankCustomizer({
@@ -1883,8 +1884,8 @@ async function boot() {
   }
   if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, frame, setManual: (v) => (manual = v), setCover: (c) => (cover = c ?? viewCover()), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots, interior, customizer });
 
-  const wait = MIN_SPLASH_MS - (performance.now() - startedAt);
-  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  // 最低限見せる時間の残りは、バーを館の用意の終わりまで滑らかに進める
+  await splash.glide('setup', 1, MIN_SPLASH_MS - (performance.now() - startedAt));
   splash.step('login', 0, '読み込み中…');
   // 確認用：URL に ?splash を付けるとスプラッシュを閉じない
   if (new URLSearchParams(location.search).has('splash')) return;
@@ -1913,7 +1914,7 @@ async function boot() {
         const use = kept ?? data;
         // 岩の形を少しずつ先に作る（反映は1回のかたまりなので、岩の多い館で読み込み画面が長く止まらないように）
         if (use) await prebuildRocks(use.objects, (i, n) => n > 50 && splash.step('rocks', i / n, '水族館を読み込み中…'));
-        splash.step('apply', 0, '水族館を組み立て中…');
+        await splash.paint('apply', 0, '水族館を組み立て中…'); // 反映は1回のかたまりなので、先に文字とバーを出す
         if (use && applySnapshot(use)) {
           creatureResetDone = true;
           life.mail.add({ key: `reset:creature${CREATURE_RESET}`, kind: 'room', title: '生き物のデータをリセットしました', body: 'β版の仕様変更（レア度・成長の見直し）にともない、捕まえた生き物・図鑑・成長と合同調査の記録をリセットしました。水族館のレイアウト・資金・同盟はそのまま残っています。' });
