@@ -55,5 +55,6 @@ export function mailDetail(m, { ops }) {
   }
   if (m.kind === 'feed') return dl([['飼育員', `${ops.staff.keeper}/${ops.required.keeper}人`]]);
   if (m.kind === 'cleanAll') return dl([['掃除が必要な水槽', `${d.n}基`]]);
+  if (m.kind === 'news') return dl([['差出人', esc(d.from ?? 'アクスタ運営')], ['日付', stamp(d.at ?? m.at)]]);
   return '';
 }

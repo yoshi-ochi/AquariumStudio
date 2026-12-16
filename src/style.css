@@ -622,7 +622,7 @@ body:not([data-view=floor]) #side-actions, body:not([data-view=floor]) #goal-car
 .ml-head small { flex: none; color: #8a98a3; font-size: 11px; }
 .ml-todo { flex: none; padding: 1px 6px; border-radius: 8px; color: #fff; background: #e8862e; font-size: 10px; font-style: normal; font-weight: 700; }
 .ml-body { padding: 4px 12px 10px 50px; font-size: 13px; }
-.ml-body p { margin: 4px 0; }
+.ml-body p { margin: 4px 0; white-space: pre-line; } /* お知らせの改行をそのまま出す */
 .ml-result { color: #2a7d4f; font-weight: 700; }
 .ml-dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 6px 0; }
 .ml-dl dt { color: #6a7a86; }
