@@ -5,21 +5,23 @@ import { coin as yen, coinText } from './currency.js';
 import { part } from './sheetPatch.js';
 
 const COLS = 4;
+/** アイコンの上の小さな数：1万以上は「1.2万」 */
+const short = (n) => (n >= 10000 ? `${+(n / 10000).toFixed(n >= 100000 ? 0 : 1)}万` : n);
 
 /**
  * 生き物を4列のアイコンで並べる（種類が多くても一覧しやすい）。
  * タップで選ぶと、その行のすぐ下に操作カード（panel）を差し込む。カードの吹き出しの先が選んだアイコンを指す。
  * マスとカードは1つずつ部品（sheetPatch.js の part）にして、シートが変わった所だけ差し替えられるようにする。
  *   items: [{ id, n, pieces?, shown? }]（n は所持数など、アイコンの左上に ×n で出す。pieces は成長のピース数、
- *   shown はこの水槽で展示中の数（右上に「展示 n」）。n が 0 のアイコンは薄く出す）
+ *   shown はこの水槽で展示中の数（右上に「展示 n」。文字は shownLabel で変えられる。shownLow で絵の右下に出す＝大きな数が左上の数と重ならない）。n が 0 のアイコンは薄く出す）
  */
-export function creatureGrid(previews, items, { sel = null, panel = '', group = null } = {}) {
+export function creatureGrid(previews, items, { sel = null, panel = '', group = null, shownLabel = '展示', shownLow = false } = {}) {
   const at = items.findIndex((it) => it.id === sel);
   const out = [];
   items.forEach(({ id, n, pieces, shown }, i) => {
     const c = getCreature(id);
-    const showing = shown ? `<i class="cg-shown" title="この水槽で展示中">展示 ${shown}</i>` : '';
-    out.push(part(`<button class="cg-cell ${sel === id ? 'sel' : ''} ${n ? '' : 'none'}" data-act="cg-pick" data-id="${group ? `${group}|` : ''}${id}" aria-label="${c?.name ?? id} 所持${n}匹${shown ? ` 展示中${shown}匹` : ''}" aria-expanded="${sel === id}">${creatureThumb(previews, id, pieces != null ? `<i class="oct-badge">${octagrams(pieces, { mini: true })}</i>` : '')}<i class="cg-n">×${n}</i>${showing}<small>${c?.name ?? id}</small></button>`));
+    const showing = shown ? `<i class="cg-shown${shownLow ? ' low' : ''}" title="${shownLabel}中 ${shown}匹">${shownLabel} ${short(shown)}</i>` : '';
+    out.push(part(`<button class="cg-cell ${sel === id ? 'sel' : ''} ${n ? '' : 'none'}" data-act="cg-pick" data-id="${group ? `${group}|` : ''}${id}" aria-label="${c?.name ?? id} 所持${n}匹${shown ? ` ${shownLabel}中${shown}匹` : ''}" aria-expanded="${sel === id}">${creatureThumb(previews, id, pieces != null ? `<i class="oct-badge">${octagrams(pieces, { mini: true })}</i>` : '')}<i class="cg-n">×${short(n)}</i>${showing}<small>${c?.name ?? id}</small></button>`));
     // 選んだアイコンの行の最後（または一覧の最後）にカードを入れる
     const rowEnd = Math.min(items.length - 1, Math.floor(at / COLS) * COLS + COLS - 1);
     if (at >= 0 && panel && i === rowEnd) {

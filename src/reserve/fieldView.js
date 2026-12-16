@@ -19,7 +19,7 @@ const num = (n) => Math.round(n).toLocaleString('ja-JP');
  * 環境保護区のフィールド（全画面）。区画の海の中を泳いで見て回り、右上の「魚＋」で生き物を追加する。
  * 館内とは別のキャンバス・描画（漁法の再現 fishingScene.js と同じ作り）。開いている間、館内の 3D は描かれない（core/viewCover.js）。
  * 生き物は、水槽と同じ仕組み（tankLife.js）を 50m 四方の箱に当てはめて泳がせる。群れる魚はインスタンス描画（school/）。
- * reserve：区画の生き物、panel：生き物の一覧の HTML と操作（reserveView.js の parcelHtml・act）
+ * reserve：区画の生き物、panel：生き物の一覧の HTML と操作（reserveView.js の parcelHtml・act・input）
  */
 export class FieldView {
   constructor(el, { reserve, panel }) {
@@ -38,8 +38,9 @@ export class FieldView {
     this.$('.rf-close').addEventListener('click', () => this._panel(false));
     this.$('.rf-list').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-act]');
-      if (b && !b.disabled) this.panel.act(b.dataset.act, b.dataset.id);
+      if (b && !b.disabled && this.panel.act(b.dataset.act, b.dataset.id)) this._renderPanel();
     });
+    this.$('.rf-list').addEventListener('input', (e) => this.panel.input?.(e.target));
     reserve.addEventListener('change', () => this.isOpen && this._changed());
     window.addEventListener('resize', () => this.isOpen && this._resize());
   }
