@@ -40,8 +40,9 @@ export const back = (k) => 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2;
  * @param {number} o.duration 秒
  * @param {Array} o.captions [出る秒, 消える秒, 文]
  * @param {[number, number]} o.tagline 最後の「水族館をつくるゲーム『アクスタ』」を出す秒・消す秒
+ * @param {number} [o.captionY] 字幕の高さ（上にカードを置く回は下げる）
  */
-export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip = [], k = 1, duration, captions, tagline }) {
+export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip = [], k = 1, duration, captions, tagline, captionY = 300 }) {
   const gl = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -122,9 +123,10 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
 
   /**
    * 回ごとの動きを受け取り、コマを作る関数を返す。
-   * @param {{ view: (t: number) => { pos: THREE.Vector3, target: THREE.Vector3 }, light: (t: number) => number, update: (t: number) => void }} show
+   * @param {{ view: (t: number) => { pos: THREE.Vector3, target: THREE.Vector3 }, light: (t: number) => number, update: (t: number) => void, overlay?: (ctx: CanvasRenderingContext2D, t: number) => void }} show
+   *   overlay は字幕の上に重ねて描くもの（コメントのカードなど）。題だけのコマには描かない
    */
-  function run({ view, light, update }) {
+  function run({ view, light, update, overlay = null }) {
     function frame(t, title = null) {
       const v = view(t);
       cam.position.copy(v.pos);
@@ -152,12 +154,12 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
       ctx.filter = 'none';
 
       // 字幕の後ろを少し暗くして、水槽に重なっても読めるようにする
-      const band = ctx.createLinearGradient(0, 0, 0, 560);
+      const band = ctx.createLinearGradient(0, 0, 0, 260 + captionY);
       band.addColorStop(0, 'rgba(3,12,34,0.8)');
       band.addColorStop(0.6, 'rgba(3,12,34,0.5)');
       band.addColorStop(1, 'rgba(3,12,34,0)');
       ctx.fillStyle = band;
-      ctx.fillRect(0, 0, W, 560);
+      ctx.fillRect(0, 0, W, 260 + captionY);
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -172,14 +174,18 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
         if (al <= 0) continue;
         ctx.globalAlpha = al;
         ctx.font = `700 64px ${FONT}`;
-        s.split('\n').forEach((line, i) => ctx.fillText(line, W / 2, 300 + i * 84 - (1 - smooth(a, a + 0.25, t)) * 14));
+        s.split('\n').forEach((line, i) => ctx.fillText(line, W / 2, captionY + i * 84 - (1 - smooth(a, a + 0.25, t)) * 14));
       }
       const ta = smooth(tagline[0], tagline[0] + 0.4, t) * (1 - smooth(tagline[1] - 0.25, tagline[1], t));
       if (ta > 0) {
         ctx.globalAlpha = ta;
         ctx.fillStyle = '#bfe1ff';
         ctx.font = `700 46px ${FONT}`;
-        ctx.fillText('水族館をつくるゲーム「アクスタ」', W / 2, 396);
+        ctx.fillText('水族館をつくるゲーム「アクスタ」', W / 2, captionY + 96);
+      }
+      if (overlay) {
+        ctx.globalAlpha = 1;
+        overlay(ctx, t);
       }
       const fade = Math.max(1 - smooth(0, 0.35, t), smooth(duration - 0.4, duration, t));
       if (fade > 0) {

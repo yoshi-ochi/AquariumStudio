@@ -1,12 +1,12 @@
 {
-  "title": "海牛の仲間に、会える場所",
-  "seconds": 7,
+  "title": "海牛類に、会える場所",
+  "seconds": 6.2,
   "flags": [
-    { "at": 0.6, "lat": 24.0, "lon": -77.0, "place": "カリブ海", "name": "アメリカマナティー", "color": "#ffd24a", "anchor": "rt", "dx": -14, "dy": -30 },
-    { "at": 1.7, "lat": 27.2, "lon": 34.0, "place": "紅海", "name": "ジュゴン", "color": "#ff8fb0", "anchor": "lt", "dx": 16, "dy": 6 },
-    { "at": 2.1, "lat": 7.3, "lon": 134.4, "place": "パラオ", "name": "ジュゴン", "color": "#ff8fb0", "anchor": "rt", "dx": -14, "dy": -30 },
-    { "at": 2.5, "lat": -18.3, "lon": 147.7, "place": "グレートバリアリーフ", "name": "ジュゴン", "color": "#ff8fb0", "anchor": "rt", "dx": 30, "dy": 16 },
-    { "at": 3.6, "lat": -3.1, "lon": -60.0, "place": "アマゾン川", "name": "アマゾンマナティー", "color": "#7fe0a0", "anchor": "mt" },
-    { "at": 4.7, "lat": 4.0, "lon": 6.0, "place": "ギニア湾", "name": "アフリカマナティー", "color": "#8fc8ff", "anchor": "mt" }
+    {"at": 0.5, "lat": 24.0, "lon": -77.0, "place": "カリブ海", "name": "アメリカマナティー", "color": "#ffd24a", "anchor": "rt", "dx": -14, "dy": -30},
+    {"at": 1.5, "lat": 27.2, "lon": 34.0, "place": "紅海", "name": "ジュゴン", "color": "#ff8fb0", "anchor": "lt", "dx": 16, "dy": 6},
+    {"at": 1.85, "lat": 7.3, "lon": 134.4, "place": "パラオ", "name": "ジュゴン", "color": "#ff8fb0", "anchor": "rt", "dx": -14, "dy": -30},
+    {"at": 2.2, "lat": -18.3, "lon": 147.7, "place": "グレートバリアリーフ", "name": "ジュゴン", "color": "#ff8fb0", "anchor": "rt", "dx": 30, "dy": 16},
+    {"at": 3.2, "lat": -3.1, "lon": -60.0, "place": "アマゾン川", "name": "アマゾンマナティー", "color": "#7fe0a0", "anchor": "mt"},
+    {"at": 4.2, "lat": 4.0, "lon": 6.0, "place": "ギニア湾", "name": "アフリカマナティー", "color": "#8fc8ff", "anchor": "mt"}
   ]
 }
