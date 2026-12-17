@@ -56,7 +56,7 @@ export class BgmPlayer {
 
   /** 操作のたびと戻ったときに呼ぶ：流したいのに止まっていれば鳴らす */
   resume() {
-    if (!this.want || !this.core.running) return;
+    if (!this.want || !this.core.ctx || this.core.hidden) return; // ctx の再開（resume）を待たずに鳴らす（操作の中で play() を呼ぶため）
     if (!this.gain) this._build();
     clearTimeout(this._stopTimer);
     // iPhone の Safari は要素ごとに操作の中で一度 play() が要る。2つ目は音を消して一度だけ鳴らして止める
