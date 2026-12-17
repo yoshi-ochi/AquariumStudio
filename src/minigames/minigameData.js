@@ -1,3 +1,4 @@
+import { LOCALE } from '../i18n/i18n.js';
 // ミニゲームの定義と報酬（データのみ）。決まりは docs/spec.md の「ミニゲーム」
 
 /**
@@ -54,7 +55,7 @@ export function tierOf(game, score, info) {
 }
 
 /** ★の基準の説明 */
-export const starLabels = (game) => game.starText ?? game.stars.map((s) => `${s.toLocaleString('ja-JP')}${game.unit}`);
+export const starLabels = (game) => game.starText ?? game.stars.map((s) => `${s.toLocaleString(LOCALE)}${game.unit}`);
 
 /** 1日に遊べるゲームの数と、1つのゲームを本番で遊べる回数（それ以降は練習：記録・報酬なし） */
 export const DAILY_COUNT = 3;

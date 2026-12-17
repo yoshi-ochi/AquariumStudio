@@ -6,6 +6,7 @@ import { localBoxes } from '../tanks/renovateLayout.js';
 import { tankCapacity, usedCapacity } from '../expedition/tankLife.js';
 import { coin, coinText } from '../ui/currency.js';
 import { askConfirm } from '../ui/dialog.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 const OK = 0x4cd18a;
 const NG = 0xff6b6b;
@@ -113,7 +114,7 @@ export class Renovator {
     const btn = this.panelEl.querySelector('[data-act="commit"]');
     if (!info) return;
     const e = this.est;
-    const vol = Math.round(volumeOf(this.spec) * 1000).toLocaleString('ja-JP');
+    const vol = Math.round(volumeOf(this.spec) * 1000).toLocaleString(LOCALE);
     const lines = [`<b>${e.def.name}</b> ・ 水量 ${vol}L ・ 収容枠 ${e.used} / ${e.cap}`];
     if (e.used > e.cap) lines.push('<b class="bip-ng">過密になります</b>（展示はそのまま。過密のあいだ生き物の幸福度が下がります）');
     if (!e.changed) lines.push('スライダーで新しい寸法を決めてください');

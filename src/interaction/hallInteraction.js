@@ -7,6 +7,7 @@ import { CELL } from '../room/floorPlan.js';
 import { BASEMENT, zoneAt } from '../building/blueprint.js';
 import { findNearestRun, findRunByKey, placeEmbedded, alongOf, runTheta, EMBED_RATIO_MAX } from '../room/embed.js';
 import { AlignGuides } from './alignGuides.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 const CLICK_TOLERANCE = 6; // px
 const SNAP = 0.05; // m（Shift で無効）
@@ -179,7 +180,7 @@ export class HallInteraction {
     if (copy) {
       const { tank, layout } = this._pasteCost(def, copy);
       if (this.economy.canAfford(tank + layout)) return '';
-      const yen = (n) => `${n.toLocaleString('ja-JP')}コイン`;
+      const yen = (n) => `${n.toLocaleString(LOCALE)}コイン`;
       return `コインが足りません：${yen(tank + layout)}（${tank ? `水槽 ${yen(tank)} ＋ ` : ''}水槽内レイアウト ${yen(layout)}）`;
     }
     if (this.inventory.count(def.id) > 0) return '';

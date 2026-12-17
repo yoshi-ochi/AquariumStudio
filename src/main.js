@@ -138,6 +138,7 @@ import { GachaView } from './ui/gachaView.js';
 import { StampView } from './ui/stampView.js';
 import { StampBook } from './stamps/stampBook.js';
 import { startNews, deliverNews } from './online/news.js';
+import { t as tr, LOCALE, lang, setLang } from './i18n/i18n.js';
 
 countPageView('game'); // Web版を開いた回数（日ごとの合計。supabase/page_views.sql）
 
@@ -147,12 +148,12 @@ const POOL_APPEAL = 30; // プールの設備そのものの魅力（生き物�
 const OUTDOOR_APPEAL = { marine: 60, store: 20, diner: 30 };
 const THEME_BONUS = 1.25;
 const HINT = {
-  home: '水槽をタップすると名前・展示生物・エサ・掃除を管理できます ・ ドラッグで回転 / 2本指でズーム',
-  pick: '編集する部屋をタップしてください（真上から見た部屋で編集します）',
-  hall: 'タップで選択・ドラッグで移動 ・ 何もない所のドラッグで画面を移動 / 2本指でズーム',
-  place: '床をタップして設置 ・ もう一度カードを押すとキャンセル',
-  interior: 'ドラッグで移動（岩の上にも積める）・ はみ出した部分はガラス面でカット',
-  grow: 'パネルの説明どおりに本体をドラッグ ・ 2本指で視点操作',
+  home: tr('水槽をタップすると名前・展示生物・エサ・掃除を管理できます ・ ドラッグで回転 / 2本指でズーム'),
+  pick: tr('編集する部屋をタップしてください（真上から見た部屋で編集します）'),
+  hall: tr('タップで選択・ドラッグで移動 ・ 何もない所のドラッグで画面を移動 / 2本指でズーム'),
+  place: tr('床をタップして設置 ・ もう一度カードを押すとキャンセル'),
+  interior: tr('ドラッグで移動（岩の上にも積める）・ はみ出した部分はガラス面でカット'),
+  grow: tr('パネルの説明どおりに本体をドラッグ ・ 2本指で視点操作'),
 };
 
 // 古いブラウザ向け：角丸の描画を四角で代用する
@@ -199,7 +200,7 @@ async function boot() {
   // ---- 事前準備（スプラッシュの裏で）：サムネイル撮影と水面モーション ----------
   // 配信サムネイル（GitHub Pages）を使い、無い物・形が変わった物だけ端末で撮影する
   // 管理者が編集した生物の設定（レア度・採取地・成長など）を先に反映する
-  splash.step('data', 0, '生き物のデータを読み込み中…');
+  splash.step('data', 0, tr('生き物のデータを読み込み中…'));
   await loadRemoteContent(); // アプリに入っていない新しい生き物を取り寄せる（管理者設定より前）
   await loadCreatureConfig();
   const manifest = await loadThumbManifest();
@@ -215,7 +216,7 @@ async function boot() {
   for (const [id, url] of fishLocal.cached) putShot(previews, `creature:${id}`, url);
   const shoot = objLocal.rest.length + fishLocal.rest.length;
   splash.step('shots', 0);
-  const progress = (off) => (i, n, def) => splash.step('shots', (off + i) / shoot, `${def.name} を撮影中… (${off + i}/${shoot})`);
+  const progress = (off) => (i, n, def) => splash.step('shots', (off + i) / shoot, tr('{0} を撮影中… ({1}/{2})', [def.name, off + i, shoot]));
   const objShots = await generatePreviews(objLocal.rest, buildObject, { dispose: disposeObject, onProgress: progress(0) });
   for (const [id, url] of objShots) putShot(previews, id, url);
   const creatureShots = await generatePreviews(fishLocal.rest, buildCreature, { dispose: disposeObject, transparent: true, onProgress: progress(objLocal.rest.length) });
@@ -224,15 +225,15 @@ async function boot() {
   keepShots('c', fishLocal.rest, creatureShots);
   const waveKey = waveCacheKey();
   // 水面の動き：端末に保存した物 → 配信している計算済みの物（public/waves）→ 端末で計算、の順
-  splash.step('waves', 0, '水面の動きを読み込み中…');
+  splash.step('waves', 0, tr('水面の動きを読み込み中…'));
   let waves = await loadCached(waveKey);
   if (!waves) {
     waves = await loadShipped(waveKey);
-    if (!waves) waves = await bakeWaves(WAVE_PARAMS, (r) => splash.step('waves', r, '水面の動きを計算中…'));
+    if (!waves) waves = await bakeWaves(WAVE_PARAMS, (r) => splash.step('waves', r, tr('水面の動きを計算中…')));
     await saveCached(waveKey, waves);
   }
   setWaveData(waves);
-  splash.step('setup', 0, '水族館を準備中…');
+  splash.step('setup', 0, tr('水族館を準備中…'));
 
   // ---- 部屋 -----------------------------------------------------------------
   let wallsDirty = false;
@@ -301,10 +302,10 @@ async function boot() {
     }
     const item = (dir, mark) => {
       const to = stairsTo(stairs.userData.floor, dir);
-      return to == null ? '' : `<button data-floor="${to}">${mark} ${floorLabel(to)}へ</button>`;
+      return to == null ? '' : `<button data-floor="${to}">${tr('{0} {1}へ', [mark, floorLabel(to)])}</button>`;
     };
     const items = item('up', '▲') + item('down', '▼');
-    pop.innerHTML = `<b>階段</b>${items || '<small>ほかの階はまだありません</small>'}`;
+    pop.innerHTML = `<b>${tr('階段')}</b>${items || `<small>${tr('ほかの階はまだありません')}</small>`}`;
     pop.style.left = `${Math.min(e.clientX, innerWidth - 150)}px`;
     pop.style.top = `${Math.min(e.clientY, innerHeight - 130)}px`;
     pop.hidden = false;
@@ -323,12 +324,12 @@ async function boot() {
       } else if (def.wallMount) {
         manager.remove(tank);
         economy.earn(def.price);
-        toast(`${def.name} の取り付け先の壁がなくなったため、撤去しました（全額返金）`);
+        toast(tr('{0} の取り付け先の壁がなくなったため、撤去しました（全額返金）', [def.name]));
       } else {
         delete tank.userData.embed;
         const b = room.plan.bounds(CELL.FLOOR);
         tank.position.set(b.cx, 0, b.cz);
-        toast(`${def.name} の埋め込み先の壁がなくなったため、床に戻しました`);
+        toast(tr('{0} の埋め込み先の壁がなくなったため、床に戻しました', [def.name]));
       }
     }
     manager.refreshElevations();
@@ -464,7 +465,7 @@ async function boot() {
         customizer.deselect();
         return mover.start(obj); // 一括移築（groupMover.js）
       }
-      if (action === 'copy') return hall.enabled ? hall.copy(obj) : toast('館内レイアウト編集でコピーできます');
+      if (action === 'copy') return hall.enabled ? hall.copy(obj) : toast(tr('館内レイアウト編集でコピーできます'));
       if (action === 'share') return shareTank(obj);
       if (obj.userData.locked && (action.startsWith('rotate') || action === 'delete')) return;
       const target = obj.userData.interiorItem ? interior : hall;
@@ -544,15 +545,15 @@ async function boot() {
     onStage: () => finishStage(),
     onPen: () => {
       seaPen.unlock();
-      toast('屋外生け簀が完成しました');
+      toast(tr('屋外生け簀が完成しました'));
     },
     onReserve: (id) => {
       reserve.openParcel(id);
-      toast('環境保護区の区画が整備されました');
+      toast(tr('環境保護区の区画が整備されました'));
     },
     onPenCell: (r) => {
       if (seaPen.rectOf([r.x0, r.z0], [r.x1, r.z1])) seaPen.addSection(r);
-      toast('生け簀の区画が完成しました');
+      toast(tr('生け簀の区画が完成しました'));
     },
     onChange: () => {
       shell.update();
@@ -575,21 +576,21 @@ async function boot() {
       const active = mode === 'interior-edit' ? interior : hall;
       if (active.placing?.def.id === id) return active.cancelPlacement();
       // 水槽は在庫から設置する。無ければ取引先を開く
-      if (mode === 'hall-edit' && !editRoom) return toast('先に編集する部屋をタップしてください');
+      if (mode === 'hall-edit' && !editRoom) return toast(tr('先に編集する部屋をタップしてください'));
       if (mode === 'hall-edit' && getDef(id).category === CATEGORY.TANK && inventory.count(id) <= 0) {
-        toast('在庫がありません。取引先から購入できます');
+        toast(tr('在庫がありません。取引先から購入できます'));
         return gameSheet.openItems('supplier');
       }
       active.startPlacement(id);
     },
     // 水槽：持っていれば所持数、無ければ値段（押すと取引先が開く）
-    priceLabel: (def) => (def.category !== CATEGORY.TANK ? null : inventory.count(def.id) > 0 ? `所持 ${inventory.count(def.id)}` : `<b class="card-buy">購入 ${coin(def.price)}</b>`),
+    priceLabel: (def) => (def.category !== CATEGORY.TANK ? null : inventory.count(def.id) > 0 ? tr('所持 {0}', [inventory.count(def.id)]) : `<b class="card-buy">${tr('購入 {0}', [coin(def.price)])}</b>`),
     // 内装ガチャの物は出るまで並べない。大型流木はダイヤで解放してから置ける
     isOwned: (def) => decor.ownsDef(def),
     onUnlock: async (def) => {
-      if (!(await askConfirm({ title: `${def.name}を解放`, text: `${def.diaPrice}ダイヤで解放すると、以後はコインで何個でも置けます。`, ok: `${def.diaPrice}ダイヤで解放` }))) return;
-      if (decor.unlockWithDia(def)) toast(`${def.name}を解放しました`);
-      else toast('ダイヤが足りません', { error: true });
+      if (!(await askConfirm({ title: tr('{0}を解放', [def.name]), text: tr('{0}ダイヤで解放すると、以後はコインで何個でも置けます。', [def.diaPrice]), ok: tr('{0}ダイヤで解放', [def.diaPrice]) }))) return;
+      if (decor.unlockWithDia(def)) toast(tr('{0}を解放しました', [def.name]));
+      else toast(tr('ダイヤが足りません'), { error: true });
       catalog.refresh();
     },
     onTab: (id, extra) => {
@@ -652,7 +653,7 @@ async function boot() {
     onClipboard: (show) => {
       const b = $('btn-paste');
       b.hidden = !show;
-      b.textContent = hall.pasting ? '✓ 貼り付け終了' : hall.clipboards.length > 1 ? `📋 貼り付け（${hall.clipboards.length}）` : '📋 貼り付け';
+      b.textContent = hall.pasting ? tr('✓ 貼り付け終了') : hall.clipboards.length > 1 ? tr('📋 貼り付け（{0}）', [hall.clipboards.length]) : tr('📋 貼り付け');
     },
   });
   afterApplyRoom = () => hall.refreshCenters();
@@ -732,7 +733,7 @@ async function boot() {
       $('btn-clear').hidden = !h.tank;
       $('btn-undo').hidden = !h.tank;
       $('btn-undo').disabled = !h.size;
-      $('btn-undo').textContent = h.size ? `↶ 戻す ${h.size}` : '↶ 戻す';
+      $('btn-undo').textContent = h.size ? tr('↶ 戻す {0}', [h.size]) : tr('↶ 戻す');
     },
   });
   $('btn-undo').addEventListener('click', () => interior.undo());
@@ -741,7 +742,7 @@ async function boot() {
   $('btn-paste').addEventListener('click', async () => {
     if (hall.pasting) return hall.cancelPlacement();
     if (hall.clipboards.length < 2) return hall.paste();
-    const k = await choose({ title: 'どのレイアウトを貼り付けますか', text: '新しくコピーした順です（5件まで）。置いたあとも続けて置けます', buttons: hall.clipboards.map((c, i) => ({ key: String(i), label: c.label, kind: i === 0 ? 'primary' : '' })) });
+    const k = await choose({ title: tr('どのレイアウトを貼り付けますか'), text: tr('新しくコピーした順です（5件まで）。置いたあとも続けて置けます'), buttons: hall.clipboards.map((c, i) => ({ key: String(i), label: c.label, kind: i === 0 ? 'primary' : '' })) });
     if (k !== null) hall.paste(hall.clipboards[+k]);
   });
 
@@ -820,8 +821,8 @@ async function boot() {
     // 部屋を選んでから編集する（水槽内の編集から戻ったときは、その部屋の編集のまま）
     hall.setEnabled(!!editRoom);
     room.setEditVisible(true);
-    catalog.setDefs(HALL_DEFS, [{ id: 'build', label: '水槽建造' }, { id: 'room', label: '部屋' }, { id: 'expand', label: '増築' }]);
-    shell.setMode('hall-edit', '館内レイアウト編集');
+    catalog.setDefs(HALL_DEFS, [{ id: 'build', label: tr('水槽建造') }, { id: 'room', label: tr('部屋') }, { id: 'expand', label: tr('増築') }]);
+    shell.setMode('hall-edit', tr('館内レイアウト編集'));
     shell.setHint(editRoom ? HINT.hall : HINT.pick);
   }
 
@@ -843,7 +844,7 @@ async function boot() {
     mode = 'interior-edit';
     if (!visiting) life.state.flags.interior = true;
     catalog.setDefs(INTERIOR_DEFS);
-    shell.setMode('interior-edit', `${tankLabel(manager, tank)} の水槽内`);
+    shell.setMode('interior-edit', tr('{0} の水槽内', [tankLabel(manager, tank)]));
     shell.setHint(HINT.interior);
   }
 
@@ -916,10 +917,10 @@ async function boot() {
     const opened = zonesUpToLevel(economy.stage.level).filter((id) => !unlocked.has(id));
     opened.forEach((id) => unlocked.add(id));
     applyRoom(false);
-    if (opened.length) toast(`${opened.map((id) => getZone(id).name).join('、')} を解放しました`, { duration: 5000 });
+    if (opened.length) toast(tr('{0} を解放しました', [opened.map((id) => getZone(id).name).join('、')]), { duration: 5000 });
     if (gameSheet.view) gameSheet.render();
     shell.update();
-    toast(`「${economy.stage.name}」に拡張しました！`);
+    toast(tr('「{0}」に拡張しました！', [economy.stage.name]));
   }
 
   /** 現在の状態を保存用データにする */
@@ -969,9 +970,9 @@ async function boot() {
     cam.position.copy(c.target).addScaledVector(dir, -0.05);
     Object.assign(c, { minDistance: 0.05, maxDistance: 0.05, minPolarAngle: 0.15, maxPolarAngle: Math.PI - 0.15, enablePan: false, enableZoom: false, enableRotate: true, rotateSpeed: -0.45 });
     c.update();
-    previewBtn.textContent = `${zone.name} のプレビューを終わる`;
+    previewBtn.textContent = tr('{0} のプレビューを終わる', [zone.name]);
     previewBtn.hidden = false;
-    shell.setHint('ドラッグで部屋の中を見渡せます');
+    shell.setHint(tr('ドラッグで部屋の中を見渡せます'));
   }
   function exitRoomView() {
     if (!roomView) return;
@@ -987,7 +988,7 @@ async function boot() {
   const roomBackBtn = document.createElement('button');
   roomBackBtn.id = 'room-back';
   roomBackBtn.hidden = true;
-  roomBackBtn.textContent = '部屋を選び直す';
+  roomBackBtn.textContent = tr('部屋を選び直す');
   document.body.append(roomBackBtn);
   roomBackBtn.addEventListener('click', () => leaveRoomEdit());
   function enterRoomEdit(zoneId) {
@@ -1013,7 +1014,7 @@ async function boot() {
     roomPanel.setFocus(zoneId);
     hall.setEnabled(true);
     inPlace.setActive(catalog.activeTab === 'build');
-    roomBackBtn.textContent = `${zone.name} ・ 部屋を選び直す`;
+    roomBackBtn.textContent = tr('{0} ・ 部屋を選び直す', [zone.name]);
     roomBackBtn.hidden = false;
     shell.setHint(HINT.hall);
   }
@@ -1096,7 +1097,7 @@ async function boot() {
     if (yen > 0) {
       economy.earn(yen);
       saveAfterLoad = true;
-      life.mail.add({ key: 'shops-retired', kind: 'room', title: 'お土産店・カフェの置物を払い戻しました', body: `売店・食堂のエリアに置き換えたため、置物を撤去して ${yen.toLocaleString('ja-JP')}コインを払い戻しました。館内エリアで売店・食堂を開けます。` });
+      life.mail.add({ key: 'shops-retired', kind: 'room', title: tr('お土産店・カフェの置物を払い戻しました'), body: tr('売店・食堂のエリアに置き換えたため、置物を撤去して {0}コインを払い戻しました。館内エリアで売店・食堂を開けます。', [yen.toLocaleString(LOCALE)]) });
     }
   }
   let saveAfterLoad = false; // 読み込み時の救済で中身が変わった（すぐクラウドへ保存する）
@@ -1184,8 +1185,8 @@ async function boot() {
   const shareApi = new ShareApi(online);
   let sharing = false;
   async function shareTank(obj) {
-    if (visiting) return toast('自分の水族館の水槽だけ共有できます');
-    if (!online.user) return toast('共有するにはログインしてください', { error: true });
+    if (visiting) return toast(tr('自分の水族館の水槽だけ共有できます'));
+    if (!online.user) return toast(tr('共有するにはログインしてください'), { error: true });
     if (sharing) return;
     sharing = true;
     const title = obj.userData.name || getDef(obj.userData.defId).name;
@@ -1194,25 +1195,24 @@ async function boot() {
       let pick = 'update';
       if (old) {
         pick = await choose({
-          title: 'この水槽は共有中です',
-          text: `これまでに ${old.views} 回見られました。
-共有した時点の姿が表示されています。`,
-          buttons: [{ key: 'update', label: '今の水槽で更新して送る', kind: 'primary' }, { key: 'send', label: 'URL だけ送る' }, { key: 'stop', label: '共有をやめる', kind: 'danger' }],
+          title: tr('この水槽は共有中です'),
+          text: tr('これまでに {0} 回見られました。\n共有した時点の姿が表示されています。', [old.views]),
+          buttons: [{ key: 'update', label: tr('今の水槽で更新して送る'), kind: 'primary' }, { key: 'send', label: tr('URL だけ送る') }, { key: 'stop', label: tr('共有をやめる'), kind: 'danger' }],
         });
         if (!pick) return;
       }
       if (pick === 'stop') {
         await shareApi.unshare(obj.userData.uid);
-        return toast('共有をやめました。URL を開いても表示されなくなります');
+        return toast(tr('共有をやめました。URL を開いても表示されなくなります'));
       }
       let url = shareUrl(old?.id);
       if (pick === 'update') {
-        toast('共有の準備中…（水槽を撮影しています）', { duration: 4000 });
+        toast(tr('共有の準備中…（水槽を撮影しています）'), { duration: 4000 });
         url = await shareApi.share(manager, obj);
       }
       life.state.flags.shared = true; // 目標「水槽を共有する」
       const r = await sendUrl(url, title);
-      if (r === 'copied') toast('共有ページの URL をコピーしました。LINE やインスタに貼り付けて送れます', { duration: 4000 });
+      if (r === 'copied') toast(tr('共有ページの URL をコピーしました。LINE やインスタに貼り付けて送れます'), { duration: 4000 });
     } catch (e) {
       toast(e.message ?? String(e), { error: true, duration: 4000 });
     } finally {
@@ -1242,7 +1242,7 @@ async function boot() {
     }
     if (!data) {
       await splash.close();
-      return toast(`${name} さんはまだ水族館を保存していません`, { error: true });
+      return toast(tr('{0} さんはまだ水族館を保存していません', [name]), { error: true });
     }
     await prebuildRocks(data.objects); // 岩の形を少しずつ先に作る（反映のあいだ読み込み画面が止まる時間を短くする）
     beginVisit(data, name);
@@ -1256,7 +1256,7 @@ async function boot() {
     mapPage.close();
     applySnapshot(data);
     document.body.classList.add('visiting');
-    $('visit-label').textContent = `${name} さんの水族館`;
+    $('visit-label').textContent = tr('{0} さんの水族館', [name]);
     $('visit-bar').hidden = false;
     hud.setVisit({ name });
     visitWalk.start();
@@ -1279,15 +1279,15 @@ async function boot() {
       if (data) applySnapshot(data);
       autoSave.markLoaded();
       $('save-conflict').hidden = true;
-      toast('最新のデータを読み込みました');
+      toast(tr('最新のデータを読み込みました'));
     } catch (err) {
       toast(err.message, { error: true });
     }
   });
   $('btn-conflict-keep').addEventListener('click', async () => {
     $('save-conflict').hidden = true;
-    if (await autoSave.overwrite()) toast('この端末の内容で保存しました');
-    else toast('保存できませんでした', { error: true });
+    if (await autoSave.overwrite()) toast(tr('この端末の内容で保存しました'));
+    else toast(tr('保存できませんでした'), { error: true });
   });
   // ユーザー設定（メニュー → ユーザー設定）。フレンドは同盟の画面で扱う
   const friendPanel = new AccountPanel({
@@ -1295,17 +1295,17 @@ async function boot() {
     online,
     toast,
     onSave: async () => {
-      if (visiting) return toast('訪問中は保存できません', { error: true });
+      if (visiting) return toast(tr('訪問中は保存できません'), { error: true });
       await autoSave.saveNow();
-      toast('クラウドに保存しました');
+      toast(tr('クラウドに保存しました'));
     },
     onLoad: async () => {
-      if (visiting) return toast('訪問中は読み込めません', { error: true });
+      if (visiting) return toast(tr('訪問中は読み込めません'), { error: true });
       const data = await online.load();
-      if (!data) return toast('クラウドにまだ保存がありません');
+      if (!data) return toast(tr('クラウドにまだ保存がありません'));
       applySnapshot(data);
       autoSave.markLoaded();
-      toast('クラウドから読み込みました');
+      toast(tr('クラウドから読み込みました'));
     },
     beforeSignOut: () => autoSave.flush(),
     onSignOut: () => location.reload(), // スプラッシュのログインへ戻る
@@ -1332,7 +1332,7 @@ async function boot() {
     views.syncRail();
     shell.update();
     const z = getZone(id);
-    toast(z.wing || z.slug ? `${z.name} を建設しました` : `${z.name} を解放しました`);
+    toast(z.wing || z.slug ? tr('{0} を建設しました', [z.name]) : tr('{0} を解放しました', [z.name]));
     // 別館・ウミウシ館は建てたらその階へ移動して見せる（ウミウシ館はその棟を映す）
     if (z.wing || z.slug) {
       gameSheet.close();
@@ -1347,7 +1347,7 @@ async function boot() {
   });
   life.offlineHours = () => (wallet.hasPass() ? PASS.offlineHours : OFFLINE_MAX_HOURS);
   life.extraCostPerSec = () => reserve.stats().net / 3600;
-  reserve.addEventListener('unpaid', (e) => e.detail && life.mail.add({ key: `reserve-unpaid:${new Date().toDateString()}`, kind: 'room', title: '環境保護区の維持費が払えていません', body: 'コインが足りないため、保護区の効果（来館者の増加）が止まっています。収入を増やすか、保護している生き物を減らしてください。' }));
+  reserve.addEventListener('unpaid', (e) => e.detail && life.mail.add({ key: `reserve-unpaid:${new Date().toDateString()}`, kind: 'room', title: tr('環境保護区の維持費が払えていません'), body: tr('コインが足りないため、保護区の効果（来館者の増加）が止まっています。収入を増やすか、保護している生き物を減らしてください。') }));
   const daily = new Daily({ wallet, mail: life.mail, toast });
   let dailyReady = false; // セーブを反映してスプラッシュを閉じてから（ログインボーナスなどを渡す）
   daily.isActive = () => !visiting && dailyReady;
@@ -1439,6 +1439,9 @@ async function boot() {
     try { localStorage.setItem('aq.visitors', showVisitors ? 'on' : 'off'); } catch { /* 保存できない環境 */ }
   });
   setVisitors(showVisitors ? 0 : 1);
+  // 言語（選ぶと読み込み直す。src/i18n/i18n.js）
+  const LANG_IDS = ['ja', 'en'];
+  segToggle(LANG_IDS.map((l) => $(`btn-lang-${l}`)), (i) => setLang(LANG_IDS[i]))(LANG_IDS.indexOf(lang));
   setupRenderSettings({ sceneMgr, buttons: [$('btn-quality-std'), $('btn-quality-low')], lostBox: $('gl-lost'), reloadButton: $('btn-gl-reload') });
   setupSchoolLab($('btn-quality-std').closest('.menu-row'), sceneMgr.renderer); // 群れのインスタンス描画の試作（隠しメニュー。expedition/school/）
   const allianceApi = new AllianceApi(online);
@@ -1455,7 +1458,7 @@ async function boot() {
     pin: null,
     html() {
       const name = String(this.pin?.label ?? '').replace(/[&<>"']/g, '');
-      return `<div class="st-sum"><b>${name} さんの水族館</b><small>${this.pin?.kind === 'ally' ? '同盟の仲間' : 'フレンド'}</small><button data-act="place-visit" class="primary">訪問する</button></div>`;
+      return `<div class="st-sum"><b>${tr('{0} さんの水族館', [name])}</b><small>${this.pin?.kind === 'ally' ? tr('同盟の仲間') : tr('フレンド')}</small><button data-act="place-visit" class="primary">${tr('訪問する')}</button></div>`;
     },
     act(act) {
       if (act !== 'place-visit') return false;
@@ -1494,18 +1497,18 @@ async function boot() {
     canAfford: (cost) => economy.canAfford(cost),
     // 地図の確認ボタン（費用を出した「ここに移転する」）を押したときだけ呼ばれる。できなかったら false
     onHomeSet: (p) => {
-      if (visiting) return toast('訪問中は立地を変えられません', { error: true }), false;
+      if (visiting) return toast(tr('訪問中は立地を変えられません'), { error: true }), false;
       const old = home;
       if (old) {
         const cost = relocateCost(economy.stage.level);
-        if (!economy.canAfford(cost)) return toast(`移転には ${cost.toLocaleString('ja-JP')}コインが必要です`, { error: true }), false;
+        if (!economy.canAfford(cost)) return toast(tr('移転には {0}コインが必要です', [cost.toLocaleString(LOCALE)]), { error: true }), false;
         economy.spend(cost);
       }
       home = p;
       expeditions.rescaleTrips(old ?? DEFAULT_HOME, p);
       mapPage.refresh();
       if (gameSheet.view === 'expedition') gameSheet.render();
-      toast(old ? '立地を移転しました。採取地までの時間と費用が変わります' : '立地を設定しました');
+      toast(old ? tr('立地を移転しました。採取地までの時間と費用が変わります') : tr('立地を設定しました'));
       if (online.user) allianceApi.setLocation(p).catch((err) => console.error(err));
       return true;
     },
@@ -1562,23 +1565,23 @@ async function boot() {
   const gameSheet = new GameSheet({
     el: $('game-sheet'), economy, inventory, expeditions, ops, previews, toast,
     panels: {
-      expedition: { title: '採取遠征', view: expeditionView },
-      ally: { title: '同盟水族館', view: allianceView },
-      place: { title: '水族館', view: placeView },
-      clean: { title: '水槽の掃除', live: true, view: cleanView },
+      expedition: { title: tr('採取遠征'), view: expeditionView },
+      ally: { title: tr('同盟水族館'), view: allianceView },
+      place: { title: tr('水族館'), view: placeView },
+      clean: { title: tr('水槽の掃除'), live: true, view: cleanView },
       tank: { get title() { return tankView.title; }, view: tankView },
-      build: { title: '水槽建造', view: new BuildView({ economy, inventory, toast, onChange: () => gameSheet.view === 'build' && gameSheet.render() }) },
-      staff: { title: 'スタッフ', live: true, view: new StaffView({ ops }) },
-      shop: { title: '店舗運営', live: true, view: new ShopView({ ops, economy, inventory, onPlace: (id) => { gameSheet.close(); mapPage.close(); if (mode !== 'hall-edit') enterHallEdit(); hall.startPlacement(id); } }) },
+      build: { title: tr('水槽建造'), view: new BuildView({ economy, inventory, toast, onChange: () => gameSheet.view === 'build' && gameSheet.render() }) },
+      staff: { title: tr('スタッフ'), live: true, view: new StaffView({ ops }) },
+      shop: { title: tr('店舗運営'), live: true, view: new ShopView({ ops, economy, inventory, onPlace: (id) => { gameSheet.close(); mapPage.close(); if (mode !== 'hall-edit') enterHallEdit(); hall.startPlacement(id); } }) },
       ...life.panels,
-      stamps: { title: '水族館スタンプ', view: new StampView({ book: stamps, expeditions, economy, previews, toast, save: () => autoSave.flush().catch((err) => console.warn(err.message)), canStamp: () => !visiting }) },
-      gacha: { title: '卵ガチャ', live: true, view: new GachaView({ gacha, decor, wallet, items, purchases, previews, toast, onChange: () => gameSheet.view === 'gacha' && gameSheet.render() }) },
-      store: { title: 'ショップ', live: true, view: new StoreView({ wallet, items, daily, purchases, builder, toast, onChange: () => gameSheet.view && gameSheet.render() }) },
-      mail: { title: 'メール', live: true, view: mailView },
-      pool: { title: 'イルカプール', view: new PoolView({ pool, expeditions, previews, toast }) },
-      diner: { title: '食堂', view: new DinerView({ expeditions, economy, previews, isOpen: () => unlocked.has('diner') }) },
+      stamps: { title: tr('水族館スタンプ'), view: new StampView({ book: stamps, expeditions, economy, previews, toast, save: () => autoSave.flush().catch((err) => console.warn(err.message)), canStamp: () => !visiting }) },
+      gacha: { title: tr('卵ガチャ'), live: true, view: new GachaView({ gacha, decor, wallet, items, purchases, previews, toast, onChange: () => gameSheet.view === 'gacha' && gameSheet.render() }) },
+      store: { title: tr('ショップ'), live: true, view: new StoreView({ wallet, items, daily, purchases, builder, toast, onChange: () => gameSheet.view && gameSheet.render() }) },
+      mail: { title: tr('メール'), live: true, view: mailView },
+      pool: { title: tr('イルカプール'), view: new PoolView({ pool, expeditions, previews, toast }) },
+      diner: { title: tr('食堂'), view: new DinerView({ expeditions, economy, previews, isOpen: () => unlocked.has('diner') }) },
       seapen: {
-        title: '屋外生け簀',
+        title: tr('屋外生け簀'),
         view: new SeaPenView({
           pen: seaPen, economy, expeditions, previews, toast, builder,
           onLook: () => {
@@ -1592,9 +1595,9 @@ async function boot() {
           },
         }),
       },
-      reserve: { title: '環境保護区', live: true, view: reserveView },
+      reserve: { title: tr('環境保護区'), live: true, view: reserveView },
       zones: {
-        title: '館内エリア',
+        title: tr('館内エリア'),
         view: new ZoneView({
           economy, getUnlocked: () => unlocked, onUnlock: (id) => builder.orderZone(id), builder,
           getLook: (id) => ({ floor: roomSettings.floor.color, wall: roomSettings.wall.color, ceiling: roomSettings.ceiling.color, ...roomSettings.zoneLook?.[id] }),
@@ -1610,7 +1613,7 @@ async function boot() {
             roomSettings.zoneNames = setZoneNames({ ...roomSettings.zoneNames, [id]: name });
             zoneLabels.update(economy.floor, unlocked);
             gameSheet.render();
-            toast(`エリア名を「${getZone(id).name}」にしました`);
+            toast(tr('エリア名を「{0}」にしました', [getZone(id).name]));
           },
         }),
       },
@@ -1653,7 +1656,7 @@ async function boot() {
   // 地図を開いている間は、地図のボタンを「水族館」（戻る）にする
   new MutationObserver(() => {
     const open = !mapPage.el.hidden;
-    bottomNav.setButton('map', open ? 'layout' : 'map', open ? '水族館' : '地図');
+    bottomNav.setButton('map', open ? 'layout' : 'map', open ? tr('水族館') : tr('地図'));
   }).observe(mapPage.el, { attributes: true, attributeFilter: ['hidden'] });
   // 開き直したときは前回の受け取り結果を消す（下の開閉処理より先に動かす）
   // 開き直したときは未読のあるタブを開き、前回の受け取り結果を消す（下の開閉処理より先に動かす）
@@ -1699,7 +1702,7 @@ async function boot() {
     lastDirty = dirty;
     $('clean-badge').hidden = !dirty;
     $('clean-badge').textContent = dirty;
-    $('side-sat').textContent = `満足度${Math.round(ops.satisfaction)}%`;
+    $('side-sat').textContent = tr('満足度{0}%', [Math.round(ops.satisfaction)]);
     manager.updateCare();
     life.tick();
     reserve.tick(); // 環境保護区の維持費とエコツアー収入
@@ -1732,7 +1735,7 @@ async function boot() {
     document.body.classList.remove('visiting');
     $('visit-bar').hidden = true;
     hud.setVisit(null);
-    toast('自分の水族館に戻りました');
+    toast(tr('自分の水族館に戻りました'));
   });
 
   // 建造した水槽のサムネイルを撮る。まとめて1つの描画で順に撮る
@@ -1887,7 +1890,7 @@ async function boot() {
 
   // 最低限見せる時間の残りは、バーを館の用意の終わりまで滑らかに進める
   await splash.glide('setup', 1, MIN_SPLASH_MS - (performance.now() - startedAt));
-  splash.step('login', 0, '読み込み中…');
+  splash.step('login', 0, tr('読み込み中…'));
   // 確認用：URL に ?splash を付けるとスプラッシュを閉じない
   if (new URLSearchParams(location.search).has('splash')) return;
 
@@ -1914,11 +1917,11 @@ async function boot() {
         if (kept) restored = true;
         const use = kept ?? data;
         // 岩の形を少しずつ先に作る（反映は1回のかたまりなので、岩の多い館で読み込み画面が長く止まらないように）
-        if (use) await prebuildRocks(use.objects, (i, n) => n > 50 && splash.step('rocks', i / n, '水族館を読み込み中…'));
-        await splash.paint('apply', 0, '水族館を組み立て中…'); // 反映は1回のかたまりなので、先に文字とバーを出す
+        if (use) await prebuildRocks(use.objects, (i, n) => n > 50 && splash.step('rocks', i / n, tr('水族館を読み込み中…')));
+        await splash.paint('apply', 0, tr('水族館を組み立て中…')); // 反映は1回のかたまりなので、先に文字とバーを出す
         if (use && applySnapshot(use)) {
           creatureResetDone = true;
-          life.mail.add({ key: `reset:creature${CREATURE_RESET}`, kind: 'room', title: '生き物のデータをリセットしました', body: 'β版の仕様変更（レア度・成長の見直し）にともない、捕まえた生き物・図鑑・成長と合同調査の記録をリセットしました。水族館のレイアウト・資金・同盟はそのまま残っています。' });
+          life.mail.add({ key: `reset:creature${CREATURE_RESET}`, kind: 'room', title: tr('生き物のデータをリセットしました'), body: tr('β版の仕様変更（レア度・成長の見直し）にともない、捕まえた生き物・図鑑・成長と合同調査の記録をリセットしました。水族館のレイアウト・資金・同盟はそのまま残っています。') });
         } else if (!use) startNewAquarium(pendingLayout ?? DEFAULT_LAYOUT);
         clearPrebuiltRocks();
         lastSavedAt = use?.savedAt ?? null;
@@ -1967,11 +1970,11 @@ boot().catch((err) => {
   if (!label) return;
   // 3D（WebGL）が使えないときは日本語で案内し、読み込み直せるようにする
   const gl = /WebGL/i.test(err?.message ?? '');
-  label.textContent = gl ? '3D の表示を始められませんでした。ほかのアプリを閉じるか、端末を再起動してからお試しください。' : `起動に失敗しました：${err?.message ?? err}`;
+  label.textContent = gl ? tr('3D の表示を始められませんでした。ほかのアプリを閉じるか、端末を再起動してからお試しください。') : tr('起動に失敗しました：{0}', [err?.message ?? err]);
   const retry = document.createElement('button');
   retry.type = 'button';
   retry.className = 'primary splash-retry';
-  retry.textContent = '読み込み直す';
+  retry.textContent = tr('読み込み直す');
   retry.onclick = () => location.reload();
   label.after(retry);
 });

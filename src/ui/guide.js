@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n/i18n.js';
 /**
  * 操作の案内（チュートリアル・目標の進め方）。押す場所だけを明るく残して周りを暗くし、指のマークで示す。
  * 実際にそこをタップすると次へ進む。
@@ -125,7 +126,7 @@ export class Guide {
       const n = this.steps.length;
       const btn = st.next ? `<button data-gd="next" class="primary">${esc(st.next)}</button>` : '';
       this.card.innerHTML = `<small>${esc(this.label)}${n > 1 ? ` ${this.i + 1}/${n}` : ''}</small>${st.title ? `<b>${esc(st.title)}</b>` : ''}<p class="gd-text"></p>
-        <div class="gd-acts"><button data-gd="stop" class="gd-stop">やめる</button>${btn}</div>`;
+        <div class="gd-acts"><button data-gd="stop" class="gd-stop">${tr('やめる')}</button>${btn}</div>`;
     }
     const text = r || !st.wait ? st.text : st.wait;
     const p = this.card.querySelector('.gd-text');

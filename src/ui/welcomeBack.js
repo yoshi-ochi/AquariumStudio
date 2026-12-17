@@ -1,13 +1,14 @@
 import { coin } from './currency.js';
 import { gain } from './rewardReveal.js';
+import { t, LOCALE } from '../i18n/i18n.js';
 
-const num = (n) => Math.round(n).toLocaleString('ja-JP');
+const num = (n) => Math.round(n).toLocaleString(LOCALE);
 
 /** 留守にしていた時間の書き方（「3時間12分」「45分」） */
 function awayText(sec) {
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);
-  return `${h ? `${h}時間` : ''}${h && !m ? '' : `${m}分`}`;
+  return `${h ? t('{0}時間', [h]) : ''}${h && !m ? '' : t('{0}分', [m])}`;
 }
 
 /**
@@ -19,18 +20,18 @@ export function welcomeBack(el, { report, economy, save }) {
   if (!report) return Promise.resolve();
   const { away, visitors, income, wages, net, capped } = report;
   el.innerHTML = `<div class="wb-card" role="document">
-    <h3>おかえりなさい、館長</h3>
-    <p>留守のあいだ（${awayText(away)}）も営業していました。</p>
+    <h3>${t('おかえりなさい、館長')}</h3>
+    <p>${t('留守のあいだ（{0}）も営業していました。', [awayText(away)])}</p>
     <dl>
-      <dt>来館者</dt><dd>${num(visitors)}人</dd>
-      <dt>入館料</dt><dd>${coin(income)}</dd>
-      <dt>賃金</dt><dd>−${coin(wages)}</dd>
-      <dt class="wb-net">受け取り</dt><dd class="wb-net">${coin(net)}</dd>
+      <dt>${t('来館者')}</dt><dd>${t('{0}人', [num(visitors)])}</dd>
+      <dt>${t('入館料')}</dt><dd>${coin(income)}</dd>
+      <dt>${t('賃金')}</dt><dd>−${coin(wages)}</dd>
+      <dt class="wb-net">${t('受け取り')}</dt><dd class="wb-net">${coin(net)}</dd>
     </dl>
-    ${capped ? `<small>計算されるのは最大${capped}時間までです。</small>` : ''}
-    <button class="primary" data-wb="take">${net > 0 ? `受け取る ${coin(net)}` : '閉じる'}</button>
+    ${capped ? `<small>${t('計算されるのは最大{0}時間までです。', [capped])}</small>` : ''}
+    <button class="primary" data-wb="take">${net > 0 ? t('受け取る {0}', [coin(net)]) : t('閉じる')}</button>
   </div>`;
-  el.setAttribute('aria-label', 'おかえりなさい、館長');
+  el.setAttribute('aria-label', t('おかえりなさい、館長'));
   el.hidden = false;
   return new Promise((resolve) => {
     el.querySelector('[data-wb="take"]').addEventListener('click', () => {

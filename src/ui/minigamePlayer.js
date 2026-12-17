@@ -4,8 +4,9 @@ import { getItem } from '../management/walletData.js';
 import { coin, dia } from './currency.js';
 import { gain } from './rewardReveal.js';
 import { askConfirm } from './dialog.js';
+import { LOCALE } from '../i18n/i18n.js';
 
-const num = (n) => Math.round(n).toLocaleString('ja-JP');
+const num = (n) => Math.round(n).toLocaleString(LOCALE);
 export const starsHtml = (n) => `<span class="mg-stars" aria-label="★${n}">${'★'.repeat(n)}<i>${'★'.repeat(4 - n)}</i></span>`;
 export const scoreText = (game, n) => (game.yen ? `¥${num(n)}` : `${num(n)}${game.unit}`);
 

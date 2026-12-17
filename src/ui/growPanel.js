@@ -3,8 +3,9 @@ import { progressOf, fishToNext, sizeOf, MAX_PIECES, PIECES_PER_STAR } from '../
 import { octagramsDetail } from './octagram.js';
 import { syncLife } from '../expedition/tankLife.js';
 import { qtyPanel, creatureInfo } from './creatureGrid.js';
+import { LOCALE } from '../i18n/i18n.js';
 
-const num = (n) => Math.round(n).toLocaleString('ja-JP');
+const num = (n) => Math.round(n).toLocaleString(LOCALE);
 
 /** 展示している匹数（全水槽） */
 export const shownCount = (manager, id) => manager.exhibits.reduce((s, t) => s + (t.userData.creatures?.[id] ?? 0), 0);

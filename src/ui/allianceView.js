@@ -6,6 +6,7 @@ import { coin as yen } from './currency.js';
 import { gain, creatureGains } from './rewardReveal.js';
 import { AllianceFriends } from './allianceFriends.js';
 import { fundBurst } from './fundBurst.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const FUND_STEPS = [100000, 1000000, 10000000];
@@ -186,7 +187,7 @@ export class AllianceView {
     const projects = JOINT_PROJECTS.map((p) => this._project(p, level, runs, contribs));
     return `<div class="st-sum"><div class="st-head"><b>${esc(a.name)} Lv${level}</b><small>来館者 +${bonus}%</small></div>
         <div class="st-bar"><i style="width:${next ? Math.min(100, (a.xp / next) * 100) : 100}%"></i></div>
-        <small>${next ? `次のレベルまで ${(next - a.xp).toLocaleString('ja-JP')} 貢献` : '最大レベル'}</small></div>
+        <small>${next ? `次のレベルまで ${(next - a.xp).toLocaleString(LOCALE)} 貢献` : '最大レベル'}</small></div>
       <h4 class="gs-sub">合同調査</h4>${projects.join('')}
       <h4 class="gs-sub">メンバー ${members.length}人</h4>${memberRows.join('')}
       <button data-act="ally-leave" class="al-leave">同盟を脱退</button>`;

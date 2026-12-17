@@ -5,6 +5,7 @@ import { catchPool, isSlugId } from '../expedition/slugMode.js';
 import { coin as yen } from './currency.js';
 import { pickBoost, pickCatchMult } from './boostPicker.js';
 import { gain, creatureGains } from './rewardReveal.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 export const fmtTime = (s) => (s >= 60 ? `${Math.floor(s / 60)}分${s % 60 ? `${s % 60}秒` : ''}` : `${s}秒`);
 const until = (t) => `<span data-until="${t}">${fmtTime(Math.max(0, Math.ceil((t - Date.now()) / 1000)))}</span>`;
@@ -58,7 +59,7 @@ export class ExpeditionView {
     const locked = d.stage > level;
     const full = ex.usedSlots >= this.getCapacity();
     const ok = !locked && !full && ex.canDepart(level) && this.economy.canAfford(plan.cost);
-    return `<div class="st-sum"><div class="st-head"><b>${d.name}</b><small>立地から ${plan.km.toLocaleString('ja-JP')}km</small></div><small>${d.text}</small>${modeSeg}
+    return `<div class="st-sum"><div class="st-head"><b>${d.name}</b><small>立地から ${plan.km.toLocaleString(LOCALE)}km</small></div><small>${d.text}</small>${modeSeg}
       <h4 class="gs-sub">漁法を選ぶ</h4><div class="ex-methods">${tabs}</div>
       <small>${sel.method.how}</small>
       <button data-act="method-preview" data-id="${d.id}">▶ ${sel.method.name}の様子を見る</button>

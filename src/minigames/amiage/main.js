@@ -4,6 +4,7 @@ import '@fontsource/zen-kaku-gothic-new/500.css';
 import '@fontsource/zen-kaku-gothic-new/700.css';
 import '@fontsource/zen-kaku-gothic-new/900.css';
 import * as MG from '../bridge.js';
+import { LOCALE } from '../../i18n/i18n.js';
 
 {
 const $=s=>document.querySelector(s);
@@ -17,7 +18,7 @@ const CRUST=['crab','ise','asahi','uchiwa','semi'];
 const BC=[0x2f8cff,0xff4b2b,0xffc21a],STARC=0xb9b3c7;
 const DIFF=[{n:'凪',bpm:96,bars:26,e8:0,d:.55,seed:7},{n:'中潮',bpm:116,bars:32,e8:.16,d:.68,seed:21},{n:'時化',bpm:136,bars:38,e8:.34,d:.78,seed:44}];
 const WIN=[.05,.095,.145],JN=['ピタリ','上手い','ギリ'],JM=[1,.8,.5];
-const fmt=n=>(n<0?'−¥':'¥')+Math.abs(n).toLocaleString('ja-JP');
+const fmt=n=>(n<0?'−¥':'¥')+Math.abs(n).toLocaleString(LOCALE);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let best=store.get('amiage-best',{}),offMs=store.get('amiage-off',0),diff=store.get('amiage-diff',1);
 if(!(diff>=0&&diff<3))diff=1;
