@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { buildObject } from '../tanks/tankBuilder.js';
 import { getDef } from '../tanks/tankData.js';
 import { mulberry32 } from '../tanks/random.js';
-import { buildRays, buildSnow } from './fieldWater.js';
+import { buildSnow } from './fieldWater.js';
+import { buildRays } from './fieldRays.js';
 import { buildGround, groundHeight } from './fieldLand.js';
 import { buildWaterSurface } from './fieldSurface.js';
 import { buildSkyDome } from './fieldSky.js';
@@ -178,6 +179,8 @@ export function buildFieldScene(f, seed = 1) {
       su.uSurf.value = shore.any ? (f.sea.surf ?? 0) * Math.sqrt(wind.amp) : 0;
       dome.material.uniforms.uCloud.value = wind.cloud;
       su.uCloud.value = wind.cloud;
+      rays.material.uniforms.uCloud.value = wind.cloud;
+      rays.material.uniforms.uRough.value = wind.amp;
       if (camera) setAbove(camera.position.y > waterAt(camera.position.x, camera.position.z, time) + 0.03);
     },
     dispose() {

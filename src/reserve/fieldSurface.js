@@ -71,15 +71,29 @@ export function buildWaterSurface(f, uni, set, shore) {
         vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
       }
+      // 細かいさざ波（風で立つ小さな波。格子より細かいので法線だけ）。3つの細かさ（約 0.4・0.2・0.1m）の雑音の傾きを重ねる。
+      // 波の高さは細かいほど小さい（∝ 波長）ので、傾きはどの細かさもほぼ同じ大きさ。風の向きへ、細かいほど速く流れる
+      vec2 ripple(vec2 p, float t) {
+        vec2 g = vec2(0.0);
+        float amp = 1.0;
+        float fr = 2.6;
+        for (int i = 0; i < 3; i++) {
+          vec2 q = p * fr + vec2(0.55, 0.32) * t * (1.2 + float(i) * 0.9);
+          float h0 = vnoise(q);
+          g += vec2(vnoise(q + vec2(0.08, 0.0)) - h0, vnoise(q + vec2(0.0, 0.08)) - h0) / 0.08 * amp;
+          amp *= 0.7;
+          fr *= 2.1;
+        }
+        return g;
+      }
       void main() {
         vec3 d; vec3 N; float crest;
         gerstner(vP0, uTime, vAmp, d, N, crest);
-        // さざ波（格子より細かい揺れ。法線だけ）
-        vec2 q = vP0 * 1.7;
-        vec2 rip = vec2(sin(q.x * 1.3 + uTime * 1.9 + sin(q.y * 0.7)), cos(q.y * 1.1 - uTime * 1.6 + sin(q.x * 0.9))) + vec2(sin(q.y * 3.1 - uTime * 2.7), cos(q.x * 2.9 + uTime * 2.3)) * 0.5;
         float dist = distance(vW, cameraPosition);
-        vec3 Nw = N; // さざ波を足す前（下から見た映り込みはこちら。細かい規則的な揺れが格子模様に見えるので）
-        N = normalize(N + vec3(rip.x, 0.0, rip.y) * 0.05 * (1.0 - smoothstep(8.0, 60.0, dist)));
+        // さざ波：遠くは画素より細かくなってちらつくので弱める。風が強いほど強い
+        vec2 rip = ripple(vP0, uTime) * (1.0 - smoothstep(6.0, 45.0, dist)) * (0.6 + 0.4 * uWindAmp);
+        vec3 Nw = N; // さざ波を足す前（下から見た全反射の映り込みはこちら）
+        N = normalize(N - vec3(rip.x, 0.0, rip.y) * 0.035);
         // 泡：白波（風が強いほど低い尖りから出る）・岸の砕け波・泡の点。どれも 2 つの細かさのまだらで縁を崩す
         float grain = vnoise(vP0 * 0.9 + uTime * 0.3) * 0.6 + vnoise(vP0 * 3.1 - uTime * 0.2) * 0.4;
         float th = mix(0.95, 0.4, uFoamWind);
@@ -111,7 +125,7 @@ export function buildWaterSurface(f, uni, set, shore) {
         } else {
           vec3 I = normalize(vW - cameraPosition);
           // 下から見た面の法線は下向き。さざ波は下からだと強く効く（窓のふちが細かく揺れる）
-          vec3 Nd = -normalize(N + vec3(rip.x, 0.0, rip.y) * 0.04);
+          vec3 Nd = -normalize(N - vec3(rip.x, 0.0, rip.y) * 0.03);
           // 全反射：水の中が映る（下を向くほど深い色。浅い海では底の砂がうっすら）
           vec3 R = reflect(I, -Nw);
           vec3 mirror = mix(uFog, uDeepBelow, smoothstep(0.0, -0.7, R.y)) * (0.74 + 0.12 * grain);
