@@ -29,13 +29,14 @@ export function shoreHeight(f) {
     };
   }
   if (kind === 'cay') {
-    const [cx, cz, R] = [-30, -36, 16];
+    // 礁原（半径 1.8R）が泳げる範囲の角（中心から 35m）に掛からない所に置く
+    const [cx, cz, R] = [-44, -50, 16];
     return (x, z) => {
       const r = Math.hypot(x - cx, z - cz) / R;
-      // 島：浜（水面の少し上）→ 中ほどがわずかに高い。まわりはサンゴ礁の浅瀬（礁原）がゆっくり上がる
+      // 島：浜（水面の少し上）→ 中ほどがわずかに高い。まわりはサンゴ礁の浅瀬（礁原）。外の縁で急に深くなり、そこで波が砕ける
       const isle = top + 2.4 * (1 - r * r) + bumps(x, z) * 0.3;
-      const flat = top - 1.2 + (1 - r / 2.2) * 0.8;
-      return r < 1 ? isle : r < 2.2 ? Math.min(top - 0.2, flat + (1 - smooth(1, 2.2, r)) * 1.4) : -Infinity;
+      const flat = top - 1.2 + (1 - r / 1.8) * 0.8;
+      return r < 1 ? isle : r < 1.8 ? Math.min(top - 0.2, flat + (1 - smooth(1, 1.8, r)) * 1.4) : -Infinity;
     };
   }
   if (kind === 'rocky') {

@@ -7,6 +7,8 @@ import { buildGround, groundHeight } from './fieldLand.js';
 import { buildWaterSurface } from './fieldSurface.js';
 import { buildSkyDome } from './fieldSky.js';
 import { makeWaves, waveHeight } from './fieldWaves.js';
+import { bakeShore } from './fieldShore.js';
+import { Weather } from './fieldWeather.js';
 
 /**
  * 保護区のフィールドの景色（底と陸・波の立つ水面・空・光の筋・漂う粒・岩やサンゴや海藻）。
@@ -29,7 +31,10 @@ export function buildFieldScene(f, seed = 1) {
   const uni = { uTime: { value: 0 }, uFog: { value: new THREE.Color(f.fog) }, uNear: { value: f.near }, uFar: { value: f.far } };
   const waves = makeWaves(f.sea, seed);
   const dome = buildSkyDome(f);
-  const surface = buildWaterSurface(f, uni, waves);
+  const shore = bakeShore(f, heightAt);
+  const surface = buildWaterSurface(f, uni, waves, shore);
+  const weather = new Weather(f, seed);
+  let wind = weather.at(0);
   const rays = buildRays(f, uni, seed);
   const snow = buildSnow(f, uni, seed);
   const parts = [dome, surface, rays, snow];
@@ -150,17 +155,34 @@ export function buildFieldScene(f, seed = 1) {
     waves,
     waterAt,
     uni,
+    surface,
+    weather,
+    /** 崖で波しぶきが上がる所 [[x, z], …]（fieldNabura.js が使う） */
+    spray: shore.spray,
+    /** いまの風 { u（m/s）, amp, foam, cloud } */
+    get wind() {
+      return wind;
+    },
     get above() {
       return above;
     },
     update(time, camera) {
       uni.uTime.value = time;
       dome.material.uniforms.uTime.value = time;
+      // 風：風の波の高さ・白波・雲
+      wind = weather.at(time);
+      waves.windAmp = wind.amp;
+      const su = surface.material.uniforms;
+      su.uWindAmp.value = wind.amp;
+      su.uFoamWind.value = wind.foam;
+      su.uSurf.value = shore.any ? (f.sea.surf ?? 0) * Math.sqrt(wind.amp) : 0;
+      dome.material.uniforms.uCloud.value = wind.cloud;
       if (camera) setAbove(camera.position.y > waterAt(camera.position.x, camera.position.z, time) + 0.03);
     },
     dispose() {
       // 置き物の形・材質は水槽と共有の物もあるので、まとめた入れ物（InstancedMesh）だけ捨てる
       for (const m of decor.children) m.dispose();
+      shore.tex.dispose();
       for (const p of parts) {
         p.geometry?.dispose();
         p.material?.dispose();

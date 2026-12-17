@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { schoolSummary } from '../expedition/school/schoolLife.js';
+import { MAX_SPOTS } from './fieldSurface.js';
 
 /**
  * ナブラ（保護区のフィールド）：小魚の群れが下から追い上げられて水面で騒ぐ所。海鳥（fieldBirds.js）はここへ集まる。
@@ -7,6 +8,8 @@ import { schoolSummary } from '../expedition/school/schoolLife.js';
  *            泳いでいる人も捕食者なので、下から群れに突っ込めば同じようにナブラになる
  *   ナブラ：群れの上側（上から 1 割の魚）が水面から 2m 以内にあって、群れが驚いている間。水面に小さなしぶきが立ち続ける
  *   しぶき：splash(x, z, 強さ)。海鳥が飛び込んだ所にも立てる。点の粒（描画命令1回）
+ *   泡：ナブラの間はその上に、強いしぶき（飛び込み）の跡には数秒、水面に泡を出す（fieldSurface.js の uSpot）
+ *   崖の波しぶき：波が崖に当たる所（stage.spray）で、波の山が来るたびにしぶきを上げる（強さは岸の波 × 風）
  */
 // 追い上げ：every は次までの秒数（外洋は offshore）。群れが水面に着いてナブラになってから hold 秒続け、長くても max 秒でやめる
 const DRIVE = { every: [30, 80], offshore: [18, 45], hold: 12, max: 45, speed: 2.6, below: 4 };
@@ -18,6 +21,8 @@ export class Nabura {
     this.rand = ((s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646)(seed * 97 + 13);
     this.boils = []; // いま騒いでいる所 [{ x, z, r, power, on }]。群れごとに同じ物を使い続ける（海鳥が目当てにする）
     this.boilOf = [];
+    this.marks = []; // 飛び込みの泡の跡 [{ x, z, r, s, life }]
+    this.sprayAt = 0;
     this.drive = null;
     this.nextDrive = this._wait();
     this.drops = this._buildDrops();
@@ -83,12 +88,41 @@ export class Nabura {
         this.splash(b.x + Math.cos(a) * r, b.z + Math.sin(a) * r, 0.25 + 0.4 * this.rand() * b.power, 1, time);
       }
     }
+    this._cliffSpray(time);
+    this._spots(dt);
     this._stepDrops(dt, time);
     return threat;
   }
 
-  /** (x, z) の水面にしぶき。power は高さ（m/s の上向きの速さの目安）、n は粒の数 */
-  splash(x, z, power, n, time) {
+  /** 崖の波しぶき：0.1 秒ごとに崖の所を数か所見て、波の山が来ている所から上げる */
+  _cliffSpray(time) {
+    const pts = this.stage.spray;
+    const surf = this.stage.surface.material.uniforms.uSurf.value;
+    if (!pts.length || surf <= 0 || time - this.sprayAt < 0.1) return;
+    this.sprayAt = time;
+    const hs = this.f.sea.hs * this.stage.wind.amp;
+    for (let k = 0; k < 4; k++) {
+      const [x, z] = pts[Math.floor(this.rand() * pts.length)];
+      const up = (this.stage.waterAt(x, z, time) - this.f.depth) / Math.max(0.05, hs);
+      if (up > 0.25) this.splash(x, z, surf * (1.2 + up), 3, time, false);
+    }
+  }
+
+  /** 水面の泡の点：ナブラ（いま）と飛び込みの跡（数秒で消える）を、強い順に uSpot へ */
+  _spots(dt) {
+    for (const m of this.marks) m.life -= dt;
+    this.marks = this.marks.filter((m) => m.life > 0);
+    const list = [
+      ...this.boils.map((b) => [b.x, b.z, b.r * 1.3 + 0.5, Math.min(1, b.power * 0.9)]),
+      ...this.marks.map((m) => [m.x, m.z, m.r * (1.6 - m.life / m.max * 0.6), m.s * Math.min(1, m.life / 1.5)]),
+    ].sort((a, b) => b[3] - a[3]);
+    const u = this.stage.surface.material.uniforms.uSpot.value;
+    for (let i = 0; i < MAX_SPOTS; i++) u[i].set(...(list[i] ?? [0, 0, 0, 0]));
+  }
+
+  /** (x, z) の水面にしぶき。power は高さ（m/s の上向きの速さの目安）、n は粒の数。mark：泡の跡を残す（強いしぶきのとき） */
+  splash(x, z, power, n, time, mark = true) {
+    if (mark && n >= 4 && this.marks.length < 20) this.marks.push({ x, z, r: 0.4 + power * 0.3, s: Math.min(1, 0.45 + power * 0.25), life: 5, max: 5 });
     const y = this.stage.waterAt(x, z, time);
     const a = this.drops.geometry.attributes;
     for (let k = 0; k < n; k++) {

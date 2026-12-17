@@ -1,15 +1,20 @@
 import * as THREE from 'three';
 import { WAVE_GLSL } from './fieldWaves.js';
+import { SHORE_GLSL, SHORE_R } from './fieldShore.js';
+
+/** 水面に描く泡の点（ナブラ・海鳥が飛び込んだ跡）の最大数 */
+export const MAX_SPOTS = 12;
 import { isMobile, QUALITY } from '../core/quality.js';
 
 /**
  * 保護区のフィールドの水面。Gerstner 波で頂点を動かし、法線と白波は画素ごとに同じ波から計算し直す（格子より細かい波もくっきり出る）。
  *   上から：空の映り込み（フレネル）・太陽のきらめき・波の頂の白波・水の色（浅い・深い）。浅い海は少し透けて底が見える
  *   下から：真上の丸い窓（スネルの窓）に空が明るく透け、外は海の色。窓のふちは波で揺れる
+ * 泡は3種類：波の頂の白波（風が強いほど多い。uFoamWind）・岸の砕け波（shore：bakeShore の水深）・泡の点（uSpot：ナブラと飛び込みの跡）。泡は下から見ても明るく透ける
  * 格子は動かさない（泳げる範囲は 50m 四方なので）。中ほどが細かく外ほど粗い。遠くは波を弱めて平らにする
  * 透ける板なので depthWrite: false・DoubleSide。上から見る間はほかの透ける物（光の筋・粒）のあとに描く（renderOrder を切り替える）
  */
-export function buildWaterSurface(f, uni, set) {
+export function buildWaterSurface(f, uni, set, shore) {
   const seg = isMobile || QUALITY.low ? 110 : 170;
   const half = 160;
   const geo = new THREE.PlaneGeometry(2, 2, seg, seg).rotateX(-Math.PI / 2);
@@ -28,8 +33,11 @@ export function buildWaterSurface(f, uni, set) {
       uSkyTop: { value: new THREE.Color(a.top) }, uHorizon: { value: new THREE.Color(a.horizon) },
       uShallow: { value: new THREE.Color(a.shallow) }, uDeep: { value: new THREE.Color(a.deep) },
       uSun: { value: new THREE.Vector3(...a.sun).normalize() },
-      uSteep: { value: Math.max(0.05, f.sea.steep) },
+      uSteep: { value: Math.max(0.01, set.steep) },
       uClear: { value: a.clear ?? 0.8 },
+      uWindAmp: { value: 1 }, uFoamWind: { value: 0 },
+      uDepth: { value: shore.tex }, uShoreR: { value: SHORE_R }, uSurf: { value: shore.any ? (f.sea.surf ?? 0) : 0 },
+      uSpot: { value: Array.from({ length: MAX_SPOTS }, () => new THREE.Vector4()) },
     },
     vertexShader: `${WAVE_GLSL}
       uniform float uTime; uniform float uTop;
@@ -47,8 +55,9 @@ export function buildWaterSurface(f, uni, set) {
     fragmentShader: `${WAVE_GLSL}
       uniform float uTime; uniform vec3 uFog; uniform float uNear; uniform float uFar;
       uniform vec3 uSky; uniform vec3 uDeepBelow; uniform vec3 uSkyTop; uniform vec3 uHorizon; uniform vec3 uShallow; uniform vec3 uDeep; uniform vec3 uSun;
-      uniform float uSteep; uniform float uClear;
+      uniform float uSteep; uniform float uClear; uniform float uFoamWind; uniform vec4 uSpot[${MAX_SPOTS}];
       varying vec3 vW; varying vec2 vP0; varying float vAmp;
+      ${SHORE_GLSL}
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float vnoise(vec2 p) {
         vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -62,6 +71,19 @@ export function buildWaterSurface(f, uni, set) {
         vec2 rip = vec2(sin(q.x * 1.3 + uTime * 1.9 + sin(q.y * 0.7)), cos(q.y * 1.1 - uTime * 1.6 + sin(q.x * 0.9))) + vec2(sin(q.y * 3.1 - uTime * 2.7), cos(q.x * 2.9 + uTime * 2.3)) * 0.5;
         float dist = distance(vW, cameraPosition);
         N = normalize(N + vec3(rip.x, 0.0, rip.y) * 0.05 * (1.0 - smoothstep(8.0, 60.0, dist)));
+        // 泡：白波（風が強いほど低い尖りから出る）・岸の砕け波・泡の点。どれも 2 つの細かさのまだらで縁を崩す
+        float grain = vnoise(vP0 * 0.9 + uTime * 0.3) * 0.6 + vnoise(vP0 * 3.1 - uTime * 0.2) * 0.4;
+        float th = mix(0.95, 0.4, uFoamWind);
+        // 白波は細かくちぎれた筋にする（大きなまだらだけだと、近くで白い塊に見える）
+        float fine = vnoise(vP0 * 6.3 + vec2(uTime * 0.9, -uTime * 0.4)) * 0.6 + vnoise(vP0 * 13.0 - uTime * 0.7) * 0.4;
+        float foam = smoothstep(th, th + 0.35, crest / uSteep) * smoothstep(0.62 - 0.22 * uFoamWind, 0.85 - 0.2 * uFoamWind, grain * 0.45 + fine * 0.55) * (0.35 + 0.65 * uFoamWind);
+        foam = max(foam, shoreFoam(vP0, uTime, grain));
+        for (int i = 0; i < ${MAX_SPOTS}; i++) {
+          vec4 s = uSpot[i];
+          if (s.w <= 0.0) continue;
+          float k = smoothstep(s.z, s.z * 0.25, distance(vP0, s.xy));
+          foam = max(foam, k * s.w * smoothstep(0.25, 0.7, grain + 0.15 * s.w));
+        }
         vec3 col;
         float alpha = 1.0;
         if (gl_FrontFacing) {
@@ -75,9 +97,7 @@ export function buildWaterSurface(f, uni, set) {
           vec3 body = mix(uShallow, uDeep, smoothstep(0.15, 0.95, 1.0 - V.y));
           body = mix(body, uShallow * 1.15, clamp(d.y * 0.8, 0.0, 0.35));
           col = mix(body, sky, fres) + spec * vec3(1.0, 0.96, 0.88);
-          // 白波：波が尖って面が縮む所に、まだらに出す
-          float foam = smoothstep(0.55, 0.95, crest / uSteep) * smoothstep(0.35, 0.75, vnoise(vP0 * 0.9 + uTime * 0.3) * 0.6 + vnoise(vP0 * 3.1 - uTime * 0.2) * 0.4);
-          col = mix(col, vec3(0.93, 0.96, 0.97), foam * 0.85);
+          col = mix(col, vec3(0.93, 0.96, 0.97), foam * 0.9);
           alpha = clamp(mix(uClear, 1.0, fres) + foam, 0.0, 1.0);
         } else {
           vec3 dv = normalize(vW - cameraPosition);
@@ -88,6 +108,7 @@ export function buildWaterSurface(f, uni, set) {
           vec3 inside = mix(uSky * 0.72, uSky * 1.05, smoothstep(0.02, 0.22, tilt)) * (0.9 + 0.1 * sin(dot(vP0, vec2(0.9, 0.7)) + uTime));
           vec3 outside = mix(uDeepBelow, uFog, 0.55) * (0.8 + 0.6 * tilt);
           col = mix(outside, inside, window);
+          col = mix(col, uSky * 1.1, foam * 0.6); // 泡は下から見ると白く光る
         }
         col = mix(col, uFog, smoothstep(uNear, uFar, dist));
         gl_FragColor = vec4(col, alpha);

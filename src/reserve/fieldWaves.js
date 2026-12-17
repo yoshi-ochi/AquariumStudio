@@ -8,7 +8,8 @@ import { mulberry32 } from '../tanks/random.js';
  *   法線 = (−Σ D.x·kA·cos θ, 1 − Σ Q·kA·sin θ, −Σ D.z·kA·cos θ)
  * 波の成分は、有義波高（Hs）・波長の幅・風の向きとばらつきから決める（Hs ≈ 4σ、σ² = ΣA²/2）。
  * 頂の白波は、波が尖って面が縮む所（1 − Σ Q·kA·sin θ が小さい所）に出す。
- * 同じ波を、GPU（頂点シェーダー：WAVE_GLSL）と CPU（waveHeight：海鳥が波に揺られる・水の上か下かの判定）で計算する
+ * 同じ波を、GPU（頂点シェーダー：WAVE_GLSL）と CPU（waveHeight：海鳥が波に揺られる・水の上か下かの判定）で計算する。
+ * 風の波（うねりでない成分）は、いまの風（fieldWeather.js）で高さが変わる：set.windAmp 倍（シェーダーは uWindAmp）
  */
 export const MAX_WAVES = 8;
 const G = 9.81;
@@ -16,12 +17,12 @@ const G = 9.81;
 /**
  * sea = { hs（有義波高 m）, len: [最短, 最長]（波長 m）, n（波の数）, wind（風の向き rad）, spread（向きのばらつき rad）, steep（尖り 0〜1）, swell?: { hs, len, dir } }
  * swell：遠くから来るうねり（外洋）。風の波とは別の向き・長い波長の成分を足す
- * 返す物：{ waves: [{ dx, dz, k, a, w, ph, q }], uA（vec4 の配列：D.x, D.z, k, A）, uB（ω, φ, Q, 0）}
+ * 返す物：{ waves: [{ dx, dz, k, a, w, ph, q, wind }], uA（vec4 の配列：D.x, D.z, k, A）, uB（ω, φ, Q, 風の波なら 1）, windAmp, steep（実際の尖り）}
  */
 export function makeWaves(sea, seed = 1) {
   const r = mulberry32(seed * 613 + 11);
   const list = [];
-  const add = (hs, [l0, l1], n, dir, spread, steep) => {
+  const add = (hs, [l0, l1], n, dir, spread, steep, wind) => {
     if (!(hs > 0) || n <= 0) return;
     const part = [];
     for (let i = 0; i < n; i++) {
@@ -29,7 +30,7 @@ export function makeWaves(sea, seed = 1) {
       const t = n > 1 ? i / (n - 1) : 0.5;
       const len = l0 * (l1 / l0) ** t * (0.9 + r() * 0.2);
       const a = dir + (r() * 2 - 1) * spread;
-      part.push({ dx: Math.cos(a), dz: Math.sin(a), k: (2 * Math.PI) / len, a: len, ph: r() * Math.PI * 2 });
+      part.push({ dx: Math.cos(a), dz: Math.sin(a), k: (2 * Math.PI) / len, a: len, ph: r() * Math.PI * 2, wind });
     }
     // ΣA² = Hs²/8 になるよう揃え、1つの波の傾き kA は 0.13 まで（それより急な波は崩れる）
     const s = Math.sqrt(hs ** 2 / 8 / part.reduce((m, w) => m + w.a ** 2, 0));
@@ -43,22 +44,24 @@ export function makeWaves(sea, seed = 1) {
     list.push(...part);
   };
   const sw = sea.swell;
-  if (sw) add(sw.hs, sw.len, 2, sw.dir ?? sea.wind, 0.12, 0.35);
-  add(sea.hs, sea.len, Math.min(MAX_WAVES - list.length, sea.n ?? 6), sea.wind ?? 0, sea.spread ?? 0.6, sea.steep ?? 0.4);
+  if (sw) add(sw.hs, sw.len, 2, sw.dir ?? sea.wind, 0.12, 0.35, false);
+  add(sea.hs, sea.len, Math.min(MAX_WAVES - list.length, sea.n ?? 6), sea.wind ?? 0, sea.spread ?? 0.6, sea.steep ?? 0.4, true);
   const uA = [];
   const uB = [];
   for (let i = 0; i < MAX_WAVES; i++) {
     const w = list[i];
     uA.push(w ? [w.dx, w.dz, w.k, w.a] : [1, 0, 0, 0]);
-    uB.push(w ? [w.w, w.ph, w.q, 0] : [0, 0, 0, 0]);
+    uB.push(w ? [w.w, w.ph, w.q, w.wind ? 1 : 0] : [0, 0, 0, 0]);
   }
-  return { waves: list, uA, uB };
+  // 実際の尖り（Σ Q·k·A）。1つの波の Q は 1 までなので、sea.steep より小さいことがある。白波はこれに比べた尖りで出す
+  const steep = list.reduce((m, w) => m + w.q * w.k * w.a, 0);
+  return { waves: list, uA, uB, windAmp: 1, steep };
 }
 
 /** (x, z) の水面の高さ（水面の高さ 0 からのずれ m）。横のずれは小さいので無視する */
 export function waveHeight(set, x, z, t) {
   let y = 0;
-  for (const w of set.waves) y += w.a * Math.sin(w.k * (w.dx * x + w.dz * z) - w.w * t + w.ph);
+  for (const w of set.waves) y += w.a * (w.wind ? set.windAmp : 1) * Math.sin(w.k * (w.dx * x + w.dz * z) - w.w * t + w.ph);
   return y;
 }
 
@@ -67,7 +70,7 @@ export function waveSlope(set, x, z, t) {
   let sx = 0;
   let sz = 0;
   for (const w of set.waves) {
-    const c = w.k * w.a * Math.cos(w.k * (w.dx * x + w.dz * z) - w.w * t + w.ph);
+    const c = w.k * w.a * (w.wind ? set.windAmp : 1) * Math.cos(w.k * (w.dx * x + w.dz * z) - w.w * t + w.ph);
     sx += w.dx * c;
     sz += w.dz * c;
   }
@@ -78,6 +81,7 @@ export function waveSlope(set, x, z, t) {
 export const WAVE_GLSL = `
 uniform vec4 uWA[${MAX_WAVES}];
 uniform vec4 uWB[${MAX_WAVES}];
+uniform float uWindAmp;
 void gerstner(vec2 p, float t, float amp, out vec3 disp, out vec3 nrm, out float crest) {
   disp = vec3(0.0);
   vec3 n = vec3(0.0, 1.0, 0.0);
@@ -85,7 +89,7 @@ void gerstner(vec2 p, float t, float amp, out vec3 disp, out vec3 nrm, out float
   for (int i = 0; i < ${MAX_WAVES}; i++) {
     vec4 a = uWA[i];
     vec4 b = uWB[i];
-    float A = a.w * amp;
+    float A = a.w * amp * mix(1.0, uWindAmp, b.w);
     float th = a.z * dot(a.xy, p) - b.x * t + b.y;
     float s = sin(th);
     float c = cos(th);

@@ -196,6 +196,11 @@ export class FieldView {
     this._changed();
   }
 
+  /** 開発用：風速を決めたままにする（m/s。null で時間につれて変わる風に戻す） */
+  setWind(u) {
+    this.stage.weather.fixed = u;
+  }
+
   /** 左下のスティックと、右下の浮上・潜行ボタン（押している間だけ） */
   _bindStick() {
     if (this._stickBound) return;

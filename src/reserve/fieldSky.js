@@ -3,7 +3,7 @@ import * as THREE from 'three';
 /**
  * 保護区のフィールドのいちばん奥（背景の球）。水の上と下で中身を切り替える（uAbove）。
  *   水の下：見下ろした先は深い色、水平はかすみの色（今までどおり）
- *   水の上：地平は白っぽく、真上ほど青い空。太陽のまわりの光と、ゆっくり流れる薄い雲。地平より下は遠くの海の色
+ *   水の上：地平は白っぽく、真上ほど青い空。太陽のまわりの光と、ゆっくり流れる薄い雲（風が強いほど多い）。地平より下は遠くの海の色
  */
 export function buildSkyDome(f) {
   const a = f.air;
@@ -11,10 +11,10 @@ export function buildSkyDome(f) {
     uniforms: {
       uFog: { value: new THREE.Color(f.fog) }, uDeepBelow: { value: new THREE.Color(f.deep) },
       uTop: { value: new THREE.Color(a.top) }, uHorizon: { value: new THREE.Color(a.horizon) }, uSea: { value: new THREE.Color(a.deep) },
-      uSun: { value: new THREE.Vector3(...a.sun).normalize() }, uAbove: { value: 0 }, uTime: { value: 0 },
+      uSun: { value: new THREE.Vector3(...a.sun).normalize() }, uAbove: { value: 0 }, uTime: { value: 0 }, uCloud: { value: 0.5 },
     },
     vertexShader: `varying vec3 vD; void main() { vD = normalize(position); vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }`,
-    fragmentShader: `uniform vec3 uFog; uniform vec3 uDeepBelow; uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uSea; uniform vec3 uSun; uniform float uAbove; uniform float uTime; varying vec3 vD;
+    fragmentShader: `uniform vec3 uFog; uniform vec3 uDeepBelow; uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uSea; uniform vec3 uSun; uniform float uAbove; uniform float uTime; uniform float uCloud; varying vec3 vD;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float vnoise(vec2 p) {
         vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -34,7 +34,9 @@ export function buildSkyDome(f) {
           // 薄い雲：空を平面に写した座標で、2つのまだらを重ねる
           vec2 c = d.xz / max(d.y, 0.08) * 1.4 + vec2(uTime * 0.01, uTime * 0.004);
           float cl = vnoise(c) * 0.6 + vnoise(c * 2.7) * 0.3 + vnoise(c * 6.1) * 0.1;
-          col = mix(col, vec3(1.0), smoothstep(0.55, 0.85, cl) * 0.55 * smoothstep(0.02, 0.25, d.y));
+          // 雲の量は風につれて変わる（uCloud。fieldWeather.js）
+          float lo = mix(0.68, 0.42, uCloud);
+          col = mix(col, vec3(1.0), smoothstep(lo, lo + 0.3, cl) * 0.55 * smoothstep(0.02, 0.25, d.y));
         }
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
