@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { contentPlugin } from './tools/content/vitePlugin.mjs';
+import { buildInfo, marketingVersion } from './tools/ota/buildInfo.mjs';
 
-// 起動画面の右上に出す版。iPhone アプリの版（Xcode の MARKETING_VERSION）を Web版にも同じに出す
-const appVersion = readFileSync(new URL('./ios/App/App.xcodeproj/project.pbxproj', import.meta.url), 'utf8').match(/MARKETING_VERSION = ([\d.]+);/)?.[1] ?? '';
+// 起動画面の右上に出す版。iPhone アプリの版（Xcode の MARKETING_VERSION）を Web版にも同じに出す（アプリでは端末の版に置き換える：src/app/liveUpdate.js）
+const appVersion = marketingVersion();
 const versionTag = { name: 'app-version', transformIndexHtml: (html) => html.replaceAll('%APP_VERSION%', appVersion) };
 
 // 丸ゴシック（@fontsource）は woff2 だけ使う（対応する端末はすべて woff2 を読める。予備の woff を外してアプリの容量を減らす）
@@ -25,6 +25,8 @@ export default defineConfig(({ command, mode }) => {
   // iPhone アプリ（Capacitor）用：`npm run app:build`（--mode app）。アプリの中から相対パスで読み込み、dist-app に出す
   const app = mode === 'app';
   return {
+    // アプリの Web の版（ライブアップデートの新旧の比較と表示。tools/ota/buildInfo.mjs）。Web版では null
+    define: { __APP_BUILD__: JSON.stringify(app ? buildInfo() : null) },
     // GitHub Pages（https://yoshi-ochi.github.io/AquariumStudio/）で配信するため、本番ビルドはサブパスに置く
     base: app ? './' : command === 'build' ? '/AquariumStudio/' : '/',
     // 一部の環境（サンドボックス等）ではキャッシュへの書き込みが拒否されるため、

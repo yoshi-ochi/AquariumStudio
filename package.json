@@ -23,7 +23,9 @@
     "app:build": "vite build --mode app && cap sync ios",
     "app:ios": "cap open ios",
     "app:splash": "node tools/ios-splash.mjs",
-    "apple:secret": "node tools/apple-secret.mjs"
+    "apple:secret": "node tools/apple-secret.mjs",
+    "ota:native": "node tools/ota/native.mjs",
+    "ota:pack": "node tools/ota/pack.mjs"
   },
   "dependencies": {
     "@capacitor-community/apple-sign-in": "7.1.0",
@@ -31,6 +33,7 @@
     "@capacitor/browser": "8.0.5",
     "@capacitor/core": "8.6.2",
     "@capacitor/ios": "8.6.2",
+    "@capawesome/capacitor-live-update": "8.10.0",
     "@fontsource/dela-gothic-one": "^5.3.1",
     "@fontsource/m-plus-rounded-1c": "5.3.0",
     "@fontsource/zen-kaku-gothic-new": "^5.3.2",
