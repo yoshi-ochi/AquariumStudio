@@ -63,6 +63,9 @@ input[type=color] { width: 44px; height: 32px; border: none; padding: 0; backgro
 }
 #splash.fade { opacity: 0; pointer-events: none; }
 #splash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.splash-ver, .splash-credit { position: absolute; color: #8fa9c0; font-size: 11px; letter-spacing: 0.04em; pointer-events: none; }
+.splash-ver { top: calc(env(safe-area-inset-top) + 10px); right: calc(env(safe-area-inset-right) + 14px); }
+.splash-credit { left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 10px); text-align: center; }
 .splash-ui { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: min(420px, 86vw); text-align: center; }
 .splash-ui h1 { font-size: 26px; letter-spacing: 0.1em; margin: 0 0 16px; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
 .progress { height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
@@ -773,8 +776,10 @@ button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; us
 .sp-cell { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 1px; background: #2a7fa3; }
 .sp-cell.sec { background: hsl(var(--h) 60% 64%); }
 .sp-cell.sel { background: hsl(var(--h) 70% 45%); }
+.sp-cell.edit { background: hsl(var(--h) 45% 40%); }
 .sp-cell.pend { background: #ffd36b; }
 .sp-cell.anchor { background: #ffb020; outline: 2px solid #fff; outline-offset: -2px; }
+.sp-tools > button { flex: 1 1 auto; }
 
 /* レイアウト編集の「増築」タブ（expandPanel.js） */
 #expand-panel { padding: 0 12px 12px; max-height: 42vh; overflow-y: auto; }

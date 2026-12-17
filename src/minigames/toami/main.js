@@ -3,6 +3,7 @@ import '@fontsource/dela-gothic-one/400.css';
 import '@fontsource/zen-kaku-gothic-new/500.css';
 import '@fontsource/zen-kaku-gothic-new/700.css';
 import * as MG from '../bridge.js';
+import { t as tr } from '../../i18n/i18n.js';
 
 const $ = s => document.querySelector(s);
 const V3 = THREE.Vector3, UP = new V3(0, 1, 0);
@@ -411,9 +412,9 @@ function dropsStep(h) {
 
 // ---------- items (plain glowing discs; no models) ----------
 const ITEM = [
-  { name: '小魚', pt: 1, size: 0.2, col: [0.84, 0.95, 1.0], y: -0.38 },
-  { name: '金鮒', pt: 5, size: 0.28, col: [1.0, 0.78, 0.25], y: -0.5 },
-  { name: '桜鯛', pt: 15, size: 0.36, col: [1.0, 0.5, 0.64], y: -0.55 },
+  { name: tr('小魚'), pt: 1, size: 0.2, col: [0.84, 0.95, 1.0], y: -0.38 },
+  { name: tr('金鮒'), pt: 5, size: 0.28, col: [1.0, 0.78, 0.25], y: -0.5 },
+  { name: tr('桜鯛'), pt: 15, size: 0.36, col: [1.0, 0.5, 0.64], y: -0.55 },
 ];
 const schools = [], items = [];
 const placeSchool = s => { s.z = rnd(-13.5, -4.5); s.x = rnd(-1, 1) * (0.6 + -s.z * 0.3); s.h = rnd(Math.PI * 2); };
@@ -503,7 +504,7 @@ function evalTiming(psi = swing.psi, amp = swing.amp) {
   const a = Math.abs(psi);
   const tq = a < 0.6 ? 1 : a < 1.15 ? lerp(1, 0.74, (a - 0.6) / 0.55) : a < 1.8 ? lerp(0.74, 0.48, (a - 1.15) / 0.65) : Math.max(0.34, 0.48 - (a - 1.8) * 0.15);
   const ampQ = lerp(0.5, 1, sstep(0.08, 0.3, amp));
-  const label = ampQ < 0.72 ? '振りが浅い' : a < 0.6 ? 'ジャスト!' : a < 1.15 ? (psi < 0 ? '少し早い' : '少し遅い') : (psi < 0 ? '早すぎ' : '遅すぎ');
+  const label = ampQ < 0.72 ? tr('振りが浅い') : a < 0.6 ? tr('ジャスト!') : a < 1.15 ? (psi < 0 ? tr('少し早い') : tr('少し遅い')) : (psi < 0 ? tr('早すぎ') : tr('遅すぎ'));
   return { psi, amp, tq, ampQ, q: tq * ampQ, label, perfect: a < 0.6 && ampQ >= 0.72,
     early: psi < 0 ? clamp((-psi - 0.6) / 1.2, 0, 1) : 0, late: psi > 0 ? clamp((psi - 0.6) / 1.2, 0, 1) : 0 };
 }
@@ -557,7 +558,7 @@ function evalCatch() {
     for (let p = 1 + 2 * NS; p < RIM0; p++) { const dx = P[p * 3] - it.x, dz = P[p * 3 + 2] - it.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = p; } }
     it.caught = true; it.anchor = best; cast.caught.push(it);
   }
-  showSub(`開き ${Math.round(cast.open * 100)}%`);
+  showSub(tr('開き {0}%', [Math.round(cast.open * 100)]));
 }
 const restPose = new Float32Array(NP * 3); let netFade = 1;
 function netToHand() { // put the net back in the hand as the settled bundle (no simulation of the haul)
@@ -573,7 +574,7 @@ function retrieve() {
   if (pts > 0) {
     showJudge(`+${pts}`, pts >= 10); showSub(cnt.map((c, i) => c ? `${ITEM[i].name}×${c}` : '').filter(Boolean).join('  '), 1500);
     cast.caught.forEach((_, i) => tone(520 + i * 40, 0.1, 0.07, i * 0.045));
-  } else showJudge('からっぽ', false);
+  } else showJudge(tr('からっぽ'), false);
 }
 function retrieveStep(h) {
   cast.tR += h;
@@ -641,8 +642,8 @@ function fixedStep(h) {
 function gameOver() {
   G.state = 'over'; setHint('');
   if (G.score > G.best) { G.best = G.score; try { localStorage.setItem('toami.best', G.best); } catch (e) { /* storage unavailable */ } }
-  $('#final').textContent = G.score; $('#bestLine').textContent = `自己最高 ${G.best}点`;
-  $('#rank').textContent = G.score >= 70 ? '大漁旗が上がる' : G.score >= 40 ? '上々の漁' : G.score >= 15 ? 'まずまず' : 'ぼうず寸前';
+  $('#final').textContent = G.score; $('#bestLine').textContent = tr('自己最高 {0}点', [G.best]);
+  $('#rank').textContent = G.score >= 70 ? tr('大漁旗が上がる') : G.score >= 40 ? tr('上々の漁') : G.score >= 15 ? tr('まずまず') : tr('ぼうず寸前');
   $('#overPanel').hidden = false;
   MG.finish(G.score);
 }
@@ -704,7 +705,7 @@ touch.addEventListener('pointerup', e => endPointer(e, false));
 touch.addEventListener('pointercancel', e => endPointer(e, true));
 $('#startBtn').addEventListener('click', () => { audioInit(); newGame(false); });
 $('#againBtn').addEventListener('click', () => { audioInit(); newGame(false); });
-$('#snd').addEventListener('click', () => { audioInit(); muted = !muted; $('#snd').textContent = muted ? '無' : '音'; });
+$('#snd').addEventListener('click', () => { audioInit(); muted = !muted; $('#snd').textContent = muted ? tr('無') : tr('音'); });
 
 // ---------- camera / frame ----------
 const camPos = new V3(0, 5.0, 6.6), camTgt = new V3(0, 0.9, -4.2), _cp = new V3(), _ct = new V3();
@@ -738,7 +739,7 @@ function render(dt) {
   if (wound) {
     const u = (swing.psi < 0 ? -swing.psi : Math.PI * 2 - swing.psi) / (Math.PI * 2); // 0 at the apex, counts down to it
     ui.gRing.setAttribute('r', (sweet || !swinging ? 34 : 34 + 78 * clamp((u - 0.095) / 0.81, 0, 1)).toFixed(1));
-    if (sweet !== gNowOn) { gNowOn = sweet; ui.gUp.setAttribute('class', sweet ? 'now' : ''); ui.gNow.textContent = sweet ? '今!' : '待つ'; }
+    if (sweet !== gNowOn) { gNowOn = sweet; ui.gUp.setAttribute('class', sweet ? 'now' : ''); ui.gNow.textContent = sweet ? tr('今!') : tr('待つ'); }
   }
   setHint('');
   renderer.render(scene, camera);

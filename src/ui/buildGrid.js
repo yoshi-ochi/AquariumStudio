@@ -1,4 +1,5 @@
 import { DRAW_GRID } from '../tanks/customTanks.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 水槽建造の「自由に描く」の格子（上から見た形）。1マス10cm、50cmごとに太い目盛りと 1m ごとの数字。
@@ -63,7 +64,7 @@ export function paintBuildGrid(c, pts, { valid = true, active = -1, free = false
       g.stroke();
       g.fillStyle = free ? '#c0620c' : '#0f5f94';
       g.font = `bold ${Math.round(k * 1.7)}px system-ui, sans-serif`;
-      g.fillText(free ? 'フリー' : `${x * 10}, ${z * 10}cm`, x * k + 14, z * k - 14);
+      g.fillText(free ? t('フリー') : `${x * 10}, ${z * 10}cm`, x * k + 14, z * k - 14);
     }
   });
 }

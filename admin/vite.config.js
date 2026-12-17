@@ -18,5 +18,8 @@ export default defineConfig({
   server: { port: Number(process.env.PORT) || 5181, strictPort: true, host: true, fs: { allow: [ROOT] } },
   preview: { port: 5181, host: true },
   optimizeDeps: { noDiscovery: true, include: [] },
-  build: { outDir: OUT, emptyOutDir: true },
+  // 管理者ツールは日本語だけ（src/i18n/i18n.js は端末の言語を見ずに日本語にする）
+  define: { __AQ_FORCE_LANG__: JSON.stringify('ja') },
+  // top-level await（src/i18n/i18n.js）を使える出力にする
+  build: { outDir: OUT, emptyOutDir: true, target: ['es2022', 'chrome89', 'edge89', 'firefox89', 'safari15'] },
 });

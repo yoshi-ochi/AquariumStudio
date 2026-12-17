@@ -4,7 +4,7 @@ import { lodMinSize } from '../../tanks/tankLod.js';
 import { SCHOOL } from './schoolOption.js';
 import { buildSchoolMesh } from './schoolMesh.js';
 import { createSchool, stepSchool } from './schoolSim.js';
-import { packSchool, packScale } from './schoolPack.js';
+import { packSchool, packScale, summarize } from './schoolPack.js';
 
 /**
  * 水槽の群れをインスタンス描画で出す（試作。schoolOption.js で入にしたときだけ）。tankLife.js の syncLife・updateLife から呼ぶ。
@@ -31,6 +31,7 @@ function onFrame({ data: m }) {
     }
   }
   e.mesh.push(new Int16Array(m.buf));
+  if (m.sum) e.sum = m.sum;
   e.recv = performance.now();
   stats.simMs = m.ms;
   stats.frames++;
@@ -66,7 +67,7 @@ export function addSchool(tank, c, n0, box, scale, roam = false) {
   mesh.group.name = NAME;
   mesh.group.visible = false; // 最初の結果が届くまで
   tank.add(mesh.group);
-  const o = { n, L, cruise, tight: !!behaviorOf(c).tight, box: sbox, seed: (tank.userData.uid ?? 1) * 977 + n, roam };
+  const o = { n, L, cruise, escape: (behaviorOf(c).escape ?? 8) * L, tight: !!behaviorOf(c).tight, box: sbox, seed: (tank.userData.uid ?? 1) * 977 + n, roam };
   const e = { id: nextId++, tank, mesh, n, L, recv: 0, seen: performance.now(), paused: false, sim: null, acc: 0, buf: null, last: null };
   // 計算は Worker（比べ用の mode 'main' のときだけメインスレッド）。保護区のフィールドは mode が切でもここへ来る
   if (SCHOOL.mode !== 'main') getWorker().postMessage({ type: 'init', id: e.id, o, hz: SCHOOL.hz });
@@ -94,7 +95,7 @@ export function dropSchools(tank) {
   for (const e of [...live.values()]) if (e.tank === tank) drop(e);
 }
 
-/** tank の群れがよける相手の位置（水槽のローカル座標 [x, y, z]。null で無し）。保護区のフィールドで泳いでいる人 */
+/** tank の群れが逃げる捕食者（水槽のローカル座標 [x, y, z, vx, vy, vz]。null で無し）。保護区のフィールドで泳いでいる人 */
 export function setSchoolAvoid(tank, p) {
   for (const e of live.values()) {
     if (e.tank !== tank) continue;
@@ -124,6 +125,7 @@ export function updateSchools(tank, time) {
         e.acc = Math.min(e.acc - step, step);
         stepSchool(e.sim, step);
         e.mesh.push(packSchool(e.sim, e.buf));
+        if (e.sim.tick % 6 === 0) e.sum = summarize(e.sim);
         e.recv = performance.now();
         stats.simMs = e.sim.ms;
         stats.frames++;
@@ -134,6 +136,20 @@ export function updateSchools(tank, time) {
     e.mesh.uni.uTime.value = time;
     e.mesh.uni.uAlpha.value = Math.min(1, ((performance.now() - e.recv) * SCHOOL.hz) / 1000);
   }
+}
+
+/**
+ * tank の群れのまとめ（水槽のローカル座標）：[{ x, y, z, top, alarm, r, L, n }]。top は群れの上側の高さ、alarm は驚きの平均、r は広がり。
+ * 海鳥・ナブラ（保護区のフィールド）が使う。まだ届いていない群れは入れない
+ */
+export function schoolSummary(tank) {
+  const out = [];
+  for (const e of live.values()) {
+    if (e.tank !== tank || !e.sum) continue;
+    const [x, y, z, top, alarm, r] = e.sum;
+    out.push({ x, y, z, top, alarm, r, L: e.L, n: e.n });
+  }
+  return out;
 }
 
 /** 測るとき用：群れの数・匹数・直近の計算時間（ms/回） */

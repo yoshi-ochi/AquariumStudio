@@ -1,5 +1,6 @@
 import './purchaseWait.css';
 import { icon } from './icons.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 購入・復元の待ち画面（画面全体を切り替える。起動画面と同じ紺の海に泡が上る）。
@@ -28,7 +29,7 @@ export function openPurchaseWait({ title, steps = [] }) {
       <ol class="pw-steps" style="--n:${steps.length}">${steps.map((s) => `<li><b></b><span>${s}</span></li>`).join('')}</ol>
       <p class="pw-text"></p>
       <div class="pw-bar" aria-hidden="true"><span></span></div>
-      <button type="button" class="pw-close" hidden>閉じる</button>
+      <button type="button" class="pw-close" hidden>${t('閉じる')}</button>
     </div>`;
   document.body.appendChild(el);
   const $ = (s) => el.querySelector(s);
@@ -77,11 +78,11 @@ export function openPurchaseWait({ title, steps = [] }) {
 
 /** Web版で購入ボタンを押したとき：アプリ版で買うよう案内する（同じ海の画面）。url が空なら「準備中」 */
 export function showAppOnly(url) {
-  const w = openPurchaseWait({ title: 'Web版では購入できません' });
+  const w = openPurchaseWait({ title: t('Web版では購入できません') });
   w.el.classList.add('pw-guide');
-  if (url) w.el.querySelector('button.pw-close').insertAdjacentHTML('beforebegin', `<a class="pw-close pw-link" href="${url}" target="_blank" rel="noopener">App Store で見る</a>`);
+  if (url) w.el.querySelector('button.pw-close').insertAdjacentHTML('beforebegin', `<a class="pw-close pw-link" href="${url}" target="_blank" rel="noopener">${t('App Store で見る')}</a>`);
   const text = url
-    ? 'App Store からダウンロードしたアプリ版でプレイしてください。同じアカウントでログインすれば、買ったダイヤやパスはWeb版にも反映されます。'
-    : 'App Store のアプリ版で購入できるようになります（公開の準備中です）。同じアカウントでログインすれば、買ったダイヤやパスはWeb版にも反映されます。';
+    ? t('App Store からダウンロードしたアプリ版でプレイしてください。同じアカウントでログインすれば、買ったダイヤやパスはWeb版にも反映されます。')
+    : t('App Store のアプリ版で購入できるようになります（公開の準備中です）。同じアカウントでログインすれば、買ったダイヤやパスはWeb版にも反映されます。');
   return w.fail(text, { soft: true });
 }

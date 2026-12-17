@@ -1,5 +1,6 @@
 import { distanceKm, getCreature } from '../expedition/creatureData.js';
 import { AQUARIUMS, getAquarium } from './aquariums.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 水族館スタンプ帳。現地の位置情報で来館を判定し、スタンプを押して代表種を1匹わたす。
@@ -92,10 +93,10 @@ export class StampBook extends EventTarget {
 /** 端末の位置を1回だけ取る（{ lat, lon, accuracy }）。失敗したら日本語の理由で reject */
 export function currentPosition() {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error('この端末では位置情報を使えません'));
+    if (!navigator.geolocation) return reject(new Error(t('この端末では位置情報を使えません')));
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy }),
-      (e) => reject(new Error(e.code === 1 ? '位置情報の利用が許可されていません（設定で許可してください）' : '現在地を取得できませんでした。屋外や窓の近くで試してください')),
+      (e) => reject(new Error(e.code === 1 ? t('位置情報の利用が許可されていません（設定で許可してください）') : t('現在地を取得できませんでした。屋外や窓の近くで試してください'))),
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 },
     );
   });

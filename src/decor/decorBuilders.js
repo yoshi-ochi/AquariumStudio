@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { speciesForForm } from './wood/woodSpecies.js';
 import { woodSpeciesMesh } from './wood/woodMesh.js';
+import { t as tr } from '../i18n/i18n.js';
 
 /**
  * 内装の形：水槽台のデザイン違い・説明プレート・大型観葉植物・和風オブジェ・大型流木。
@@ -97,7 +98,7 @@ function plateTexture(skin) {
   ctx.fillRect(0, 0, 256, 160);
   ctx.fillStyle = p.text;
   ctx.font = 'bold 30px system-ui, sans-serif';
-  ctx.fillText(skin === 'washi' || skin === 'wood' ? 'いきもの解説' : 'GUIDE  解説', 18, 44);
+  ctx.fillText(skin === 'washi' || skin === 'wood' ? tr('いきもの解説') : tr('GUIDE  解説'), 18, 44);
   ctx.globalAlpha = 0.7;
   for (let i = 0; i < 4; i++) ctx.fillRect(18, 70 + i * 20, i === 3 ? 140 : 220, 7);
   // 魚のシルエット

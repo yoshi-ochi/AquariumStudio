@@ -20,7 +20,7 @@ const HOOK = process.argv.includes('--hook');
 const AREAS = [
   { id: 'model', doc: 'docs/areas/model.md', match: [/^src\/expedition\/(creature(Anatomy|Slug|Soft|Builder|Forms|Traced|Facet|Kit|Skin)|species|behaviorData)/, /^src\/gacha\/gachaSpecies\.js$/, /^tools\/(fish-intake|model-viewer)\//, /^tools\/species-/, /^src\/admin\/adminModeling\.js$/] },
   { id: 'sns', doc: 'docs/areas/sns.md', match: [/^docs\/sns\//, /^tools\/(reel|adVideo|sns)\//, /^supabase\/(sns\.sql|functions\/sns-)/, /^src\/admin\/adminSns\.js$/] },
-  { id: 'ios', doc: 'docs/areas/ios.md', match: [/^ios\//, /^capacitor\.config\.json$/, /^codemagic\.yaml$/, /^src\/online\/purchases\.js$/, /^supabase\/iap\.sql$/, /^supabase\/functions\//, /^docs\/iphone-release\.md$/] },
+  { id: 'ios', doc: 'docs/areas/ios.md', match: [/^ios\//, /^capacitor\.config\.json$/, /^codemagic\.yaml$/, /^src\/online\/purchases\.js$/, /^supabase\/iap\.sql$/, /^supabase\/functions\//, /^docs\/iphone-release\.md$/, /^src\/app\//, /^tools\/ota\//, /^release_notes\.json$/] },
   { id: 'dev', doc: 'docs/areas/dev.md', match: [/^src\//, /^admin\//, /^supabase\//, /^worker\//, /^(index|share)\.html$/, /^vite\.config\.js$/, /^\.github\//] },
 ];
 const LIMITS = [

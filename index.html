@@ -24,6 +24,8 @@
     <!-- スプラッシュ -->
     <div id="splash">
       <canvas id="splash-canvas"></canvas>
+      <span class="splash-ver">Ver. %APP_VERSION%</span>
+      <span class="splash-credit">Created by miiol</span>
       <div class="splash-ui">
         <div class="progress"><div id="splash-bar"></div></div>
         <p id="splash-label">準備中…</p>
@@ -92,6 +94,13 @@
         <div class="menu-seg" role="group" aria-label="画質">
           <button id="btn-quality-std" aria-pressed="true">標準</button>
           <button id="btn-quality-low" aria-pressed="false">省エネ</button>
+        </div>
+      </div>
+      <div class="menu-row">
+        <span>言語 / Language</span>
+        <div class="menu-seg" role="group" aria-label="言語 / Language">
+          <button id="btn-lang-ja" lang="ja" aria-pressed="true">日本語</button>
+          <button id="btn-lang-en" lang="en" aria-pressed="false">English</button>
         </div>
       </div>
       <div class="menu-row">

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { t } from '../i18n/i18n.js';
 
 /**
  * アルビノ・変色個体の体の色。部品をまとめて陰影を焼き込む前（creatureBuilder の shapeOf）に、部品の頂点色を変える。
@@ -50,4 +51,4 @@ export function recolorPart(geo, variant) {
   col.needsUpdate = true;
 }
 
-export const VARIANT_NAME = { albino: 'アルビノ', morph: '変色個体（黄変）' };
+export const VARIANT_NAME = { albino: t('アルビノ'), morph: t('変色個体（黄変）') };

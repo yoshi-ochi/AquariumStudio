@@ -1,18 +1,19 @@
+import { t } from '../i18n/i18n.js';
 // 部屋の見た目の選択肢と初期値（データのみ）
 
 export const FLOOR_TYPES = [
-  { id: 'flooring', label: 'フローリング' },
-  { id: 'carpet', label: '絨毯' },
-  { id: 'mat', label: 'マット' },
-  { id: 'tile', label: 'タイル' },
-  { id: 'solid', label: '塗りつぶし' },
+  { id: 'flooring', label: t('フローリング') },
+  { id: 'carpet', label: t('絨毯') },
+  { id: 'mat', label: t('マット') },
+  { id: 'tile', label: t('タイル') },
+  { id: 'solid', label: t('塗りつぶし') },
 ];
 
 export const WALL_TYPES = [
-  { id: 'plaster', label: '塗り壁' },
-  { id: 'wood', label: '木目' },
-  { id: 'wallTile', label: 'タイル' },
-  { id: 'brick', label: 'レンガ' },
+  { id: 'plaster', label: t('塗り壁') },
+  { id: 'wood', label: t('木目') },
+  { id: 'wallTile', label: t('タイル') },
+  { id: 'brick', label: t('レンガ') },
 ];
 
 

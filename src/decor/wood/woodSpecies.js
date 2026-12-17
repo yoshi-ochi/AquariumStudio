@@ -1,5 +1,6 @@
 import { V, forkFrom, heading, limb } from './woodSkeleton.js';
 import { EXTRA_SPECIES } from './woodSpeciesExtra.js';
+import { t as tr } from '../../i18n/i18n.js';
 
 /**
  * 水草レイアウトでよく使う流木5種（調べた特徴は tools/driftwood-lab/RESEARCH.md）。
@@ -12,7 +13,7 @@ const pick = (r, a, b) => a + r() * (b - a);
 export const WOOD_SPECIES = {
   // ブランチウッド：株から細かい枝がうねりながら何本も出る。株の下は切り口。こげ茶
   branchwood: {
-    name: 'ブランチウッド', form: 'branch',
+    name: tr('ブランチウッド'), form: 'branch',
     skeleton(r, out) {
       const trunk = limb(out, { p: V(-0.22, 0.02, 0), dir: V(0.6, 0.8, 0.15), len: 0.18, r0: 0.04, rEnd: 0.8, wig: 0.5, tip: 'broken', capStart: true, seed: 11 });
       for (let i = 0; i < 2; i++) { // 株の下の切られた根
@@ -39,7 +40,7 @@ export const WOOD_SPECIES = {
 
   // ホーンウッド：枝が少なく、まっすぐな所と曲がる所がある角のような形。茶〜赤み。1本の木で弧を描くアーチ
   hornwood: {
-    name: 'ホーンウッド', form: 'arch',
+    name: tr('ホーンウッド'), form: 'arch',
     skeleton(r, out) {
       // 1本の木：左の根元から立ち上がり、弧を描いて右の先が床に着く（真ん中は少しまっすぐ）
       const at = (t) => (t < 0.12 ? 0.25 : t < 0.42 ? 1.45 : t < 0.58 ? 0.55 : t < 0.88 ? 1.45 : 0.35);
@@ -57,7 +58,7 @@ export const WOOD_SPECIES = {
 
   // スパイダーウッド：ねじれた細い根が根元の塊から四方に伸び、先がとがる。なめらか。明るい茶〜赤茶
   spiderwood: {
-    name: 'スパイダーウッド', form: 'twist',
+    name: tr('スパイダーウッド'), form: 'twist',
     skeleton(r, out) {
       // 根元の塊は斜めに立ち上げて短く（寝かせると両端が切り口の丸太に、立てると木の幹に見える）
       const core = limb(out, { p: V(-0.08, 0.02, 0), dir: V(1, 0.75, 0.2), len: 0.13, r0: 0.036, rEnd: 0.8, wig: 2, wf: 5, tip: 'broken', capStart: true, seed: 7 });
@@ -81,7 +82,7 @@ export const WOOD_SPECIES = {
 
   // モパニ：太い根が絡んで横に広がる塊。こぶ・渦・くぐれる穴。出っ張りは明るい黄土、くぼみは濃いマホガニーの2色
   mopani: {
-    name: 'モパニ', form: 'root',
+    name: tr('モパニ'), form: 'root',
     skeleton(r, out) {
       const hub = limb(out, { p: V(0, 0.02, 0), dir: V(0.15, 1, 0.1), len: 0.17, r0: 0.1, rEnd: 0.75, wig: 1.2, wf: 3, tip: 'broken', capStart: true, seed: 9 });
       for (let i = 0; i < 5; i++) {
@@ -102,7 +103,7 @@ export const WOOD_SPECIES = {
 
   // マレーシア流木：ずんぐりした株を横に寝かせた形。根元が張り、太い折れ枝が少し。黒に近いこげ茶。なめらかで虫食いの穴
   malaysian: {
-    name: 'マレーシア流木', form: 'log',
+    name: tr('マレーシア流木'), form: 'log',
     skeleton(r, out) {
       const body = limb(out, { p: V(-0.45, 0.11, 0), dir: V(1, 0.06, 0.08), len: 0.78, r0: 0.12, rEnd: 0.55, wig: 1, wf: 2.5, tip: 'broken', capStart: true, seed: 13 });
       for (let i = 0; i < 4; i++) {

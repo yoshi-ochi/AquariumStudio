@@ -1,34 +1,35 @@
+import { t } from '../i18n/i18n.js';
 // 内装ガチャと大型流木の定義（データのみ）。全体の設計は docs/monetization.md
 
 /**
  * デザイン（見た目の差し替え）。free は最初から使える標準のデザイン、rarity はガチャのレア度（1〜4）。
  * stand＝水槽台、plate＝説明プレート、light＝天井照明
  */
-export const SKIN_KINDS = { stand: '水槽台', plate: '説明プレート', light: '天井照明' };
+export const SKIN_KINDS = { stand: t('水槽台'), plate: t('説明プレート'), light: t('天井照明') };
 export const SKINS = {
   stand: [
-    { id: 'wood', name: '木目（標準）', free: true, chip: '#5b3d28' },
-    { id: 'white', name: 'ホワイト', rarity: 1, chip: '#f0f0ec' },
-    { id: 'black', name: 'ブラック', rarity: 1, chip: '#1e2226' },
-    { id: 'oak', name: '明るいオーク', rarity: 2, chip: '#c49a6c' },
-    { id: 'marble', name: '大理石', rarity: 3, chip: '#e8e6e0' },
-    { id: 'iron', name: 'アイアン脚', rarity: 3, chip: '#2a2d30' },
-    { id: 'urushi', name: '黒漆と格子（和風）', rarity: 4, chip: '#1a1412' },
+    { id: 'wood', name: t('木目（標準）'), free: true, chip: '#5b3d28' },
+    { id: 'white', name: t('ホワイト'), rarity: 1, chip: '#f0f0ec' },
+    { id: 'black', name: t('ブラック'), rarity: 1, chip: '#1e2226' },
+    { id: 'oak', name: t('明るいオーク'), rarity: 2, chip: '#c49a6c' },
+    { id: 'marble', name: t('大理石'), rarity: 3, chip: '#e8e6e0' },
+    { id: 'iron', name: t('アイアン脚'), rarity: 3, chip: '#2a2d30' },
+    { id: 'urushi', name: t('黒漆と格子（和風）'), rarity: 4, chip: '#1a1412' },
   ],
   plate: [
-    { id: 'navy', name: '紺（標準）', free: true, chip: '#0f3d5e' },
-    { id: 'wood', name: '木札', rarity: 1, chip: '#b88a5a' },
-    { id: 'acrylic', name: '透明アクリル', rarity: 1, chip: '#d8eef8' },
-    { id: 'stone', name: '石碑', rarity: 2, chip: '#8a8c88' },
-    { id: 'washi', name: '和紙', rarity: 2, chip: '#f4ecd8' },
-    { id: 'brass', name: '真鍮', rarity: 3, chip: '#c9a227' },
+    { id: 'navy', name: t('紺（標準）'), free: true, chip: '#0f3d5e' },
+    { id: 'wood', name: t('木札'), rarity: 1, chip: '#b88a5a' },
+    { id: 'acrylic', name: t('透明アクリル'), rarity: 1, chip: '#d8eef8' },
+    { id: 'stone', name: t('石碑'), rarity: 2, chip: '#8a8c88' },
+    { id: 'washi', name: t('和紙'), rarity: 2, chip: '#f4ecd8' },
+    { id: 'brass', name: t('真鍮'), rarity: 3, chip: '#c9a227' },
   ],
   light: [
-    { id: 'pendant', name: 'ペンダント（標準）', free: true, chip: '#3a4148' },
-    { id: 'tube', name: '光る円筒', free: true, chip: '#bfe8ff' }, // 大きさ（直径・高さ）を選べる。src/room/tubeLight.js
-    { id: 'globe', name: '球形ペンダント', rarity: 1, chip: '#f6f0e0' },
-    { id: 'chochin', name: '提灯（和風）', rarity: 3, chip: '#f0d8a0' },
-    { id: 'downlight', name: 'ダウンライト（広告の天井照明）', rarity: 4, chip: '#ffffff' },
+    { id: 'pendant', name: t('ペンダント（標準）'), free: true, chip: '#3a4148' },
+    { id: 'tube', name: t('光る円筒'), free: true, chip: '#bfe8ff' }, // 大きさ（直径・高さ）を選べる。src/room/tubeLight.js
+    { id: 'globe', name: t('球形ペンダント'), rarity: 1, chip: '#f6f0e0' },
+    { id: 'chochin', name: t('提灯（和風）'), rarity: 3, chip: '#f0d8a0' },
+    { id: 'downlight', name: t('ダウンライト（広告の天井照明）'), rarity: 4, chip: '#ffffff' },
   ],
 };
 export const getSkin = (kind, id) => SKINS[kind]?.find((s) => s.id === id) ?? SKINS[kind]?.[0];

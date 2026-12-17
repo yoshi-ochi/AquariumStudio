@@ -4,6 +4,8 @@ import { BIGWOOD_SET, objKey } from '../decor/decorData.js';
 import { INTERIOR_DEFS } from '../tanks/tankData.js';
 import { SLUG_STAGE } from '../building/slugHall.js';
 import { promoSpecies } from '../promo/promoColors.js';
+import { t, LOCALE } from '../i18n/i18n.js';
+import { serverError } from '../i18n/serverText.js';
 
 /**
  * 購入の窓口。有償ダイヤ・館長パス・調査隊の永久解放・大型流木セット・ウミウシ館はサーバー（supabase/wallet.sql・iap.sql）で管理する。
@@ -34,7 +36,7 @@ function writeDev(v) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** 応答が無いまま止まらないように、決まった時間で失敗にする（どの段階で止まったかを画面に出す） */
 const withTimeout = (p, ms, label) =>
-  Promise.race([p, sleep(ms).then(() => { throw new Error(`${label}が${ms / 1000}秒たっても応答しません`); })]);
+  Promise.race([p, sleep(ms).then(() => { throw new Error(t('{0}が{1}秒たっても応答しません', [label, ms / 1000])); })]);
 const BIGWOOD_KEYS = () => INTERIOR_DEFS.filter((d) => d.unlock === 'dia').map((d) => objKey(d.id));
 
 export class Purchases {
@@ -60,7 +62,7 @@ export class Purchases {
 
   /** 表示する値段（アプリでは App Store の値段、それ以外は円） */
   priceLabel(productId, yen) {
-    return this.prices[this.storeId(productId)] ?? `¥${yen.toLocaleString('ja-JP')}`;
+    return this.prices[this.storeId(productId)] ?? `¥${yen.toLocaleString(LOCALE)}`;
   }
 
   /**
@@ -72,12 +74,12 @@ export class Purchases {
   async _store() {
     if (this.rc) return { RC: this.rc };
     const uid = this.online?.user?.id;
-    if (!RC_KEY) throw new Error('App内課金の設定（VITE_REVENUECAT_IOS_KEY）がありません。ビルドの環境変数を確認してください');
-    if (!uid) throw new Error('購入するにはログインしてください');
+    if (!RC_KEY) throw new Error(t('App内課金の設定（VITE_REVENUECAT_IOS_KEY）がありません。ビルドの環境変数を確認してください'));
+    if (!uid) throw new Error(t('購入するにはログインしてください'));
     // 起動時の読み込みと購入ボタンが同時に呼んでも、準備は1回だけ
     this._rcReady ??= (async () => {
       const { Purchases: plugin } = await import('@revenuecat/purchases-capacitor');
-      await withTimeout(plugin.configure({ apiKey: RC_KEY, appUserID: uid }), 15000, 'RevenueCat の準備');
+      await withTimeout(plugin.configure({ apiKey: RC_KEY, appUserID: uid }), 15000, t('RevenueCat の準備'));
       this.rc = plugin; // 値として返さない（上の説明）
     })().catch((err) => {
       this._rcReady = null; // 次に押したときにやり直す
@@ -137,16 +139,16 @@ export class Purchases {
   /** 配布コードを使う（付与はサーバーの redeem_promo_code）。開発中は端末内のテスト用コード TEST-MIDNIGHT だけ */
   async redeem(code) {
     if (this.mode === 'dev') {
-      if (code.trim().toUpperCase() !== 'TEST-MIDNIGHT') throw new Error('コードが見つかりません（開発中は TEST-MIDNIGHT）');
+      if (code.trim().toUpperCase() !== 'TEST-MIDNIGHT') throw new Error(t('コードが見つかりません（開発中は TEST-MIDNIGHT）'));
       const d = readDev();
       writeDev({ ...d, colors: [...new Set([...(d.colors ?? []), 'color_kakure_midnight'])] });
       await this.load();
       return 'color_kakure_midnight';
     }
     const sb = this.online?.sb;
-    if (!sb || !this.online?.user) throw new Error('ログインが必要です');
+    if (!sb || !this.online?.user) throw new Error(t('ログインが必要です'));
     const { data, error } = await sb.rpc('redeem_promo_code', { p_code: code });
-    if (error) throw new Error(error.message);
+    if (error) throw serverError(error.message);
     await this.load();
     return data;
   }
@@ -166,7 +168,7 @@ export class Purchases {
   async _spendPaid(n, reason) {
     if (this.mode === 'dev') return writeDev({ ...readDev(), paid: this.wallet.paid });
     const { error } = await this.online.sb.rpc('spend_paid', { p_amount: n, p_reason: reason });
-    if (error) throw new Error(error.message);
+    if (error) throw serverError(error.message);
   }
 
   /**
@@ -180,7 +182,7 @@ export class Purchases {
       return { rand: [...a].map((x) => x / 2 ** 32), serverPaid: false };
     }
     const { data, error } = await this.online.sb.rpc('gacha_draw', { p_machine: cat, p_count: count, p_paid: paidPart });
-    if (error) throw new Error(error.message);
+    if (error) throw serverError(error.message);
     return { rand: data, serverPaid: true };
   }
 
@@ -190,25 +192,25 @@ export class Purchases {
    */
   async buy(productId, onStep = () => {}) {
     if (this.mode === 'dev') return this._devBuy(productId);
-    if (this.mode !== 'store') throw new Error('購入はiPhoneアプリ版で行えます');
-    if (productId === TEAM_UNLOCK.id && this.wallet.teams >= TEAM_UNLOCK.max) throw new Error('これ以上解放できません');
-    if (productId === SLUG_STAGE.id && this.slugStage) throw new Error('ウミウシ館は解放済みです');
-    onStep('RevenueCat を準備しています…');
+    if (this.mode !== 'store') throw new Error(t('購入はiPhoneアプリ版で行えます'));
+    if (productId === TEAM_UNLOCK.id && this.wallet.teams >= TEAM_UNLOCK.max) throw new Error(t('これ以上解放できません'));
+    if (productId === SLUG_STAGE.id && this.slugStage) throw new Error(t('ウミウシ館は解放済みです'));
+    onStep(t('RevenueCat を準備しています…'));
     const { RC } = await this._store();
     const id = this.storeId(productId);
-    onStep('App Store から商品を読み込んでいます…');
-    const { products } = await withTimeout(RC.getProducts({ productIdentifiers: [id] }), 20000, 'App Store からの商品の読み込み');
+    onStep(t('App Store から商品を読み込んでいます…'));
+    const { products } = await withTimeout(RC.getProducts({ productIdentifiers: [id] }), 20000, t('App Store からの商品の読み込み'));
     const product = products?.[0];
     // App Store が商品を返さない：有料アプリ契約が有効でない・商品が「送信準備完了」でない・IDが違う、のどれか
-    if (!product) throw new Error(`App Store に商品 ${id} がありません（有料アプリ契約と商品の状態を確認してください）`);
-    onStep('購入の画面を開いています…');
+    if (!product) throw new Error(t('App Store に商品 {0} がありません（有料アプリ契約と商品の状態を確認してください）', [id]));
+    onStep(t('購入の画面を開いています…'));
     try {
       await RC.purchaseStoreProduct({ product });
     } catch (err) {
       if (err?.userCancelled || err?.code === '1' || /cancel/i.test(err?.message ?? '')) return 'cancel';
       throw err;
     }
-    onStep('支払いが済みました。反映を待っています…');
+    onStep(t('支払いが済みました。反映を待っています…'));
     return (await this._waitGranted()) ? 'done' : 'pending';
   }
 
@@ -227,11 +229,11 @@ export class Purchases {
   /** 購入の復元（非消耗型）。RevenueCat に同期し、サーバーの権利を読み直す。onStep は buy と同じ */
   async restore(onStep = () => {}) {
     if (this.mode !== 'store') return this.load();
-    onStep('RevenueCat を準備しています…');
+    onStep(t('RevenueCat を準備しています…'));
     const { RC } = await this._store();
-    onStep('App Store の購入履歴と照らし合わせています…');
+    onStep(t('App Store の購入履歴と照らし合わせています…'));
     await RC.restorePurchases();
-    onStep('ゲームのサーバーから読み直しています…');
+    onStep(t('ゲームのサーバーから読み直しています…'));
     await this._waitGranted();
   }
 
@@ -246,11 +248,11 @@ export class Purchases {
     } else if (productId === BIGWOOD_SET.id) {
       this.decor?.grant(BIGWOOD_KEYS()); // 大型流木を全部解放
     } else if (productId === TEAM_UNLOCK.id) {
-      if (w.teams >= TEAM_UNLOCK.max) throw new Error('これ以上解放できません');
+      if (w.teams >= TEAM_UNLOCK.max) throw new Error(t('これ以上解放できません'));
       w.teams += 1;
     } else if (productId === SLUG_STAGE.id) {
       this._setSlug(true);
-    } else throw new Error('商品が見つかりません');
+    } else throw new Error(t('商品が見つかりません'));
     writeDev({ paid: w.paid, passUntil: w.passUntil, teams: w.teams, slugStage: this.slugStage });
     w.applyServer({ paid: w.paid, passUntil: w.passUntil, teams: w.teams });
     return 'done';

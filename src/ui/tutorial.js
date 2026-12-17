@@ -1,6 +1,7 @@
 import { tutorialSteps, goalSteps } from './guideSteps.js';
 import { coin as yen } from './currency.js';
 import { gain } from './rewardReveal.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * はじめての人向けのチュートリアルと、目標の進め方の案内。どちらも guide.js（押す場所を指のマークで示す）で出す。
@@ -49,7 +50,7 @@ export class Tutorial {
   _startTutorial(from) {
     this.kind = 'tutorial';
     this.guide.start(tutorialSteps(this.env), {
-      label: 'チュートリアル',
+      label: t('チュートリアル'),
       from,
       onStep: (i) => (this.flags.tutorial = i),
       onEnd: (completed) => this._finish(completed),
@@ -69,14 +70,14 @@ export class Tutorial {
 
   /** 目標カードをタップしたとき：その目標の進め方を案内する（チュートリアル中は案内しない） */
   guideGoal(goal) {
-    if (this.kind === 'tutorial') return this.toast('チュートリアルを終えてから案内します');
+    if (this.kind === 'tutorial') return this.toast(t('チュートリアルを終えてから案内します'));
     this.guide.stop(false);
     this.kind = 'goal';
     this.guide.start(goalSteps(goal, this.env), {
-      label: `目標：${goal.text.replace(/（.*$/, '')}`,
+      label: t('目標：{0}', [goal.text.replace(/（.*$/, '')]),
       onEnd: (completed) => {
         this.kind = null;
-        if (completed) this.toast('目標を達成したら、目標カードの「報酬」をタップしましょう');
+        if (completed) this.toast(t('目標を達成したら、目標カードの「報酬」をタップしましょう'));
       },
     });
   }

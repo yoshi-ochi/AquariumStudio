@@ -1,5 +1,6 @@
 import { floorLabel } from '../building/blueprint.js';
 import { icon } from '../ui/icons.js';
+import { t } from '../i18n/i18n.js';
 
 /** スティックの半径(px)。これだけ倒すと最高速 */
 const STICK_R = 46;
@@ -16,13 +17,13 @@ export class WalkUi {
     root.id = 'walk-ui';
     root.hidden = true;
     root.innerHTML = `
-      <div class="walk-stick" aria-label="移動スティック"><i></i></div>
+      <div class="walk-stick" aria-label="${t('移動スティック')}"><i></i></div>
       <div class="walk-btns">
-        <button class="walk-map pill" type="button">${icon('map', 18)}マップ</button>
+        <button class="walk-map pill" type="button">${t('{0}マップ', [icon('map', 18)])}</button>
         <button class="walk-mode pill" type="button"></button>
       </div>
       <div class="walk-stairs" hidden></div>
-      <p class="walk-hint">左のスティックで歩く・画面をドラッグで向きを変える</p>`;
+      <p class="walk-hint">${t('左のスティックで歩く・画面をドラッグで向きを変える')}</p>`;
     document.body.append(root);
     this.$ = (s) => root.querySelector(s);
     this.$('.walk-map').addEventListener('click', () => this.onMap());
@@ -91,7 +92,7 @@ export class WalkUi {
   setWalking(walking) {
     this.walking = walking;
     this.root.classList.toggle('bird', !walking);
-    this.$('.walk-mode').innerHTML = walking ? `${icon('layout', 18)}俯瞰で見る` : `${icon('people', 18)}館内を歩く`;
+    this.$('.walk-mode').innerHTML = walking ? t('{0}俯瞰で見る', [icon('layout', 18)]) : t('{0}館内を歩く', [icon('people', 18)]);
     document.body.classList.toggle('walking', !this.root.hidden && walking);
     if (!walking) this.walk.stick = { x: 0, y: 0 };
   }
@@ -106,9 +107,9 @@ export class WalkUi {
     const box = this.$('.walk-stairs');
     const items = stairs ? [['up', '▲'], ['down', '▼']].map(([dir, mark]) => {
       const to = this.stairsTo(floor, dir);
-      return to == null ? '' : `<button class="pill accent" data-floor="${to}">${mark} ${floorLabel(to)}へ</button>`;
+      return to == null ? '' : `<button class="pill accent" data-floor="${to}">${t('{0} {1}へ', [mark, floorLabel(to)])}</button>`;
     }).join('') : '';
-    box.innerHTML = items ? `<b>階段</b>${items}` : '';
+    box.innerHTML = items ? `<b>${t('階段')}</b>${items}` : '';
     box.hidden = !items;
   }
 }

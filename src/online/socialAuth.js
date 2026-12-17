@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { createClient } from '@supabase/supabase-js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * Google・Apple でのログインと連携。
@@ -132,9 +133,9 @@ export async function afterRedirect(online, session) {
 export async function revokeApple(online) {
   if (!online.linked.includes('apple')) return;
   const { data, error } = await apple(online, { action: 'revoke' });
-  if (error) throw new Error('Apple との連携を取り消せませんでした。時間をおいてお試しください');
+  if (error) throw new Error(t('Apple との連携を取り消せませんでした。時間をおいてお試しください'));
   if (data?.revoked || !isNative()) return;
   const a = await appleSheet();
   const res = await apple(online, { action: 'revoke', client: 'native', code: a.code });
-  if (res.error) throw new Error('Apple との連携を取り消せませんでした。時間をおいてお試しください');
+  if (res.error) throw new Error(t('Apple との連携を取り消せませんでした。時間をおいてお試しください'));
 }

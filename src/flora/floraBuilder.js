@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SPECS } from './floraSpecs.js';
 import { rng, Unit, stick, rgb } from './floraKit.js';
 import { floraMaterial } from './floraMaterial.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 生き物オブジェの本体。1個体の形（種・成長の段ごとに1つだけ作って共有）を、InstancedMesh で繰り返して描く。
@@ -31,7 +32,7 @@ export function sizeAt(spec, s) {
 
 /** 高さで測る種（海藻・トサカ・ヤギなど）を置くとき、水深 maxH に収まる成長の度合いまで下げる */
 export function fitToDepth(spec, maxH) {
-  if (!spec.size || spec.dim !== '高さ') return spec.s0;
+  if (!spec.size || spec.dim !== t('高さ')) return spec.s0;
   let lv = levelOf(spec.s0);
   while (lv > 0 && sizeAt(spec, lv / (LEVELS - 1)) > maxH) lv--;
   return lv / (LEVELS - 1);

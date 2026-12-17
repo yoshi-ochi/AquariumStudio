@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { getDef } from '../tanks/tankData.js';
 import { specOf, pointCount, pointAt, pushPoint } from '../flora/floraBuilder.js';
 import { surfaceTargets, castSurface } from '../flora/floraSurface.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 生き物オブジェをブラシで広げる・消す（growMode：'paint' / 'erase'）。
@@ -91,11 +92,11 @@ export function floraStroke(ctx, item, hit) {
     if (!spec.wall && s.n.y < 0.5) continue; // 砂地・上向きの面にしか生えない種
     const lp = s.p.clone().applyMatrix4(_inv);
     if (spec.maxR && lp.length() > spec.maxR) {
-      ctx.floraFull = `この種の群体は径${Math.round(spec.maxR * 200)}cmまでです`;
+      ctx.floraFull = t('この種の群体は径{0}cmまでです', [Math.round(spec.maxR * 200)]);
       continue;
     }
     if (pointCount(g) >= spec.max) {
-      ctx.floraFull = `1つのオブジェは${spec.max}個体までです（続きは新しく置いてください）`;
+      ctx.floraFull = t('1つのオブジェは{0}個体までです（続きは新しく置いてください）', [spec.max]);
       break;
     }
     let near = false;

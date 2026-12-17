@@ -1,4 +1,5 @@
 import { touchAppeal } from './appealVersion.js';
+import { t } from '../i18n/i18n.js';
 /**
  * 水槽ごとの水位（tank.userData.waterLevel：0〜1、5%刻み）。
  * 未設定なら作ったときの標準の高さ（以前の固定の水位）のまま。
@@ -99,7 +100,7 @@ export function markSurface(mesh) {
 /** 水位の段階の表示 */
 export function levelLabel(v) {
   const p = Math.round(v * 100);
-  if (p === 0) return '0%（水なし）';
-  if (p <= 10) return `${p}%（ひたひた）`;
+  if (p === 0) return t('0%（水なし）');
+  if (p <= 10) return t('{0}%（ひたひた）', [p]);
   return `${p}%`;
 }
