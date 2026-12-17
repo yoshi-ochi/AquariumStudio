@@ -8,6 +8,7 @@
   開発サーバー（`dev-reel` 5178。ふさがっていれば `dev-offline-alt` 5176）の `/privacy.html` のコンソールから `createGearReel('bouke', { zoom: 0.7, lift: -0.05 }).capture('bouke2/', 1.35)`。コマは `localhost:5297` の受け取りへ送る（ほかのリールと同じ）。
 - 実画面：`tools/reel/gearRecord.mjs <出力フォルダ> [採取地] [漁法]`（`npm install --no-save playwright-core`。はじめての水族館で、地図 → 採取地 → 漁法 → 出港 → 帰還 → 受け取りを自動操作。場面の秒は `marks.json`）。
 - 編集：`python tools/reel/gearEdit.py <漁の場面のコマ> <録画フォルダ> docs/sns/gear-01/edit.json`（つなぎ・早送り・字幕・寄り）→ `node tools/reel/voiceover.mjs docs/sns/voice/gear-01.json`（声と曲。曲は `bgm_dreamy.wav` を2回つないだ `docs/sns/gear-01/bgm_loop.wav`、git 管理外）。
+- 音：水槽の泡の音（`water.wav`）は使わず、波の音（ザー…と寄せては引く音）。`python tools/reel/waveSound.py docs/sns/gear-01/wave.wav 40 -26` で作る（ffmpeg の雑音から合成。平均 -26dB で曲と同じくらいの大きさ。git 管理外）。`edit.json` の `water` に指定する。海の上の場面のリールはこの音を使う（2026-12-17 ユーザーの指示）。
 - 表紙：`tools/reel/cover.py`（字幕の無いコマ 445 に `edit.json` の `grade` と同じ色を当ててから）。
 - ほかの漁法で作るときは、`createGearReel('<漁法 id>')` と `gearRecord.mjs <出力> <採取地 id> <漁法 id>` を替え、`edit.json` のコマ番号（`capture` の戻り値 `starts`）と秒（`marks.json`）を直す。
 

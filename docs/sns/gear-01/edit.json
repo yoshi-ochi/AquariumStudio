@@ -1,6 +1,6 @@
 {
  "out": "docs/sns/gear-01/gear-01.mp4",
- "water": "docs/sns/reel-01/water.wav",
+ "water": "docs/sns/gear-01/wave.wav",
  "grade": "gamma=1.12:saturation=1.25",
  "segments": [
   {

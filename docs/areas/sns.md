@@ -15,7 +15,7 @@
 - Day 5 バショウカジキ・クロマグロ・シイラ、Day 6 アカシュモクザメ・ジンベエザメ・コバンザメ、Day 7 ニシキフウライウオ・カミソリウオ（台本と裏取りは `docs/sns/reel-06.md`）は投稿済み（2026-12-11〜12-13）。
 - Day 8 モンガラカワハギ・ムラサメモンガラ・ゴマモンガラは投稿済み（2026-12-14）。Day 9 ピラルク・ポルカドットスティングレイ・ピラニア（アマゾン川のレイアウト）、Day 10 ヤマメ・アマゴ・オイカワ（渓流のレイアウト）は承認済み（12/15・12/16 の各 10:00。台本と裏取りは `docs/sns/reel-09.md`、道具は `reel09.js`〜`reel11.js`）。
 - Day 11 ミズクラゲ・サカサクラゲ・カツオノエボシ、Day 12 カブトガニ・オウムガイ・ポリプテルス（恐竜より古いルーツの3種）は予約に下書きで入れた（承認待ち。12/17・12/18 の各 10:00。Instagram リールと Threads の画像。台本と裏取りは `docs/sns/reel-12.md`、道具は `reel12.js`・`reel13.js`）。撮影用の開発サーバーは `dev-reel`（5178）。ほかのセッションが 5178 を使っているときは中身が同じ `dev-offline-alt`（5176）で撮る。
-- 漁法のアニメーションのリール（PR 用）を始めた。① サンマの棒受け網（36秒。冒頭に山場 → 地図・出港の実画面 → 6作業を全面で → サンマ×4 の受け取り。台本は `docs/sns/gear-01.md`）は動画・表紙・投稿文まで出来て、ユーザーの確認待ち（予約にはまだ入れていない）。漁の場面は `tools/reel/gearReel.js` がゲームの `FishingScene` を1コマずつ進めて撮る。
+- 漁法のアニメーションのリール（PR 用）を始めた。① サンマの棒受け網（36秒。冒頭に山場 → 地図・出港の実画面 → 6作業を全面で → サンマ×4 の受け取り。台本は `docs/sns/gear-01.md`）は動画・表紙・投稿文まで出来て、ユーザーの確認待ち（予約にはまだ入れていない）。漁の場面は `tools/reel/gearReel.js` がゲームの `FishingScene` を1コマずつ進めて撮る。音は泡の音ではなく波の音（`tools/reel/waveSound.py` で合成）。
 
 ## 次にやること
 - 漁法のリール①：ユーザーが動画を音つきで確かめたら `npm run sns:add -- docs/sns/posts/gear-01.json` で下書きに入れる（日時は案 12/19 19:00）。続きはほかの漁法（まき網・定置網・一本釣りなど。`gearReel.js`・`gearRecord.mjs` の漁法 id を替える）。
@@ -39,7 +39,7 @@
 - 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`gear-01.md`（漁法のアニメ）、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
-- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel13.js`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
+- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel13.js`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
 
 ## 起動
 - `dev`（5173）か `dev-reel`（5178）を開き、ブラウザのコンソールから撮影の道具を読み込む（使い方は各ファイルの先頭）。
