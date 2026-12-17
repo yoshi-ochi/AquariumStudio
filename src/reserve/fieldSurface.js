@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { WAVE_GLSL } from './fieldWaves.js';
 import { SHORE_GLSL, SHORE_R } from './fieldShore.js';
+import { SKY_GLSL } from './fieldSky.js';
 
 /** 水面に描く泡の点（ナブラ・海鳥が飛び込んだ跡）の最大数 */
 export const MAX_SPOTS = 12;
@@ -9,7 +10,9 @@ import { isMobile, QUALITY } from '../core/quality.js';
 /**
  * 保護区のフィールドの水面。Gerstner 波で頂点を動かし、法線と白波は画素ごとに同じ波から計算し直す（格子より細かい波もくっきり出る）。
  *   上から：空の映り込み（フレネル）・太陽のきらめき・波の頂の白波・水の色（浅い・深い）。浅い海は少し透けて底が見える
- *   下から：真上の丸い窓（スネルの窓）に空が明るく透け、外は海の色。窓のふちは波で揺れる
+ *   下から：水から空気へ出る光の屈折（屈折率 1.333）を画素ごとに計算する。真上の円錐（半角 約48.6°＝臨界角）の中だけ空が見え（スネルの窓）、
+ *     地平の空が窓のふちへ押し縮められて白く明るい。窓の中は本物の空（雲・太陽）が波で揺れてゆがみ、太陽はきらめきに砕ける。
+ *     ふちに近いほど水面で跳ね返る光が増えて暗くなる（フレネル）。窓の外は全反射で、水の中（深い青と、浅い海では底の砂）が映る
  * 泡は3種類：波の頂の白波（風が強いほど多い。uFoamWind）・岸の砕け波（shore：bakeShore の水深）・泡の点（uSpot：ナブラと飛び込みの跡）。泡は下から見ても明るく透ける
  * 格子は動かさない（泳げる範囲は 50m 四方なので）。中ほどが細かく外ほど粗い。遠くは波を弱めて平らにする
  * 透ける板なので depthWrite: false・DoubleSide。上から見る間はほかの透ける物（光の筋・粒）のあとに描く（renderOrder を切り替える）
@@ -38,6 +41,9 @@ export function buildWaterSurface(f, uni, set, shore) {
       uWindAmp: { value: 1 }, uFoamWind: { value: 0 },
       uDepth: { value: shore.tex }, uShoreR: { value: SHORE_R }, uSurf: { value: shore.any ? (f.sea.surf ?? 0) : 0 },
       uSpot: { value: Array.from({ length: MAX_SPOTS }, () => new THREE.Vector4()) },
+      uCloud: { value: 0.5 },
+      uBed: { value: new THREE.Color(f.sand?.[0] ?? f.deep).multiplyScalar(0.55 * (f.light ?? 1)) },
+      uBedW: { value: f.bed ? Math.exp(-f.depth / 10) : 0 },
     },
     vertexShader: `${WAVE_GLSL}
       uniform float uTime; uniform float uTop;
@@ -56,6 +62,8 @@ export function buildWaterSurface(f, uni, set, shore) {
       uniform float uTime; uniform vec3 uFog; uniform float uNear; uniform float uFar;
       uniform vec3 uSky; uniform vec3 uDeepBelow; uniform vec3 uSkyTop; uniform vec3 uHorizon; uniform vec3 uShallow; uniform vec3 uDeep; uniform vec3 uSun;
       uniform float uSteep; uniform float uClear; uniform float uFoamWind; uniform vec4 uSpot[${MAX_SPOTS}];
+      uniform float uCloud; uniform vec3 uBed; uniform float uBedW;
+      ${SKY_GLSL}
       varying vec3 vW; varying vec2 vP0; varying float vAmp;
       ${SHORE_GLSL}
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -70,6 +78,7 @@ export function buildWaterSurface(f, uni, set, shore) {
         vec2 q = vP0 * 1.7;
         vec2 rip = vec2(sin(q.x * 1.3 + uTime * 1.9 + sin(q.y * 0.7)), cos(q.y * 1.1 - uTime * 1.6 + sin(q.x * 0.9))) + vec2(sin(q.y * 3.1 - uTime * 2.7), cos(q.x * 2.9 + uTime * 2.3)) * 0.5;
         float dist = distance(vW, cameraPosition);
+        vec3 Nw = N; // さざ波を足す前（下から見た映り込みはこちら。細かい規則的な揺れが格子模様に見えるので）
         N = normalize(N + vec3(rip.x, 0.0, rip.y) * 0.05 * (1.0 - smoothstep(8.0, 60.0, dist)));
         // 泡：白波（風が強いほど低い尖りから出る）・岸の砕け波・泡の点。どれも 2 つの細かさのまだらで縁を崩す
         float grain = vnoise(vP0 * 0.9 + uTime * 0.3) * 0.6 + vnoise(vP0 * 3.1 - uTime * 0.2) * 0.4;
@@ -100,15 +109,26 @@ export function buildWaterSurface(f, uni, set, shore) {
           col = mix(col, vec3(0.93, 0.96, 0.97), foam * 0.9);
           alpha = clamp(mix(uClear, 1.0, fres) + foam, 0.0, 1.0);
         } else {
-          vec3 dv = normalize(vW - cameraPosition);
-          float wob = (N.x + N.z) * 0.6;
-          float window = smoothstep(0.6, 0.74, dv.y + wob * 0.12);
-          // 窓の中：空が透ける。波の斜面で明るさがまだらに揺れる。窓の外：水の中が映り込む（全反射）ので暗い
-          float tilt = length(N.xz);
-          vec3 inside = mix(uSky * 0.72, uSky * 1.05, smoothstep(0.02, 0.22, tilt)) * (0.9 + 0.1 * sin(dot(vP0, vec2(0.9, 0.7)) + uTime));
-          vec3 outside = mix(uDeepBelow, uFog, 0.55) * (0.8 + 0.6 * tilt);
-          col = mix(outside, inside, window);
-          col = mix(col, uSky * 1.1, foam * 0.6); // 泡は下から見ると白く光る
+          vec3 I = normalize(vW - cameraPosition);
+          // 下から見た面の法線は下向き。さざ波は下からだと強く効く（窓のふちが細かく揺れる）
+          vec3 Nd = -normalize(N + vec3(rip.x, 0.0, rip.y) * 0.04);
+          // 全反射：水の中が映る（下を向くほど深い色。浅い海では底の砂がうっすら）
+          vec3 R = reflect(I, -Nw);
+          vec3 mirror = mix(uFog, uDeepBelow, smoothstep(0.0, -0.7, R.y)) * (0.74 + 0.12 * grain);
+          mirror = mix(mirror, mix(uBed, uFog, 0.45), uBedW * 0.5 * smoothstep(-0.15, -0.6, R.y));
+          // 屈折：空気へ出る向き。臨界角を超えると 0（全反射）
+          vec3 T = refract(I, Nd, 1.333);
+          if (dot(T, T) > 0.0) {
+            T = normalize(T);
+            // フレネル（水→空気）：出ていく光の角度で、ふちほど反射が増える
+            float ct = max(T.y, 0.0);
+            float F = 0.02 + 0.98 * pow(1.0 - ct, 5.0);
+            vec3 sky = airSky(T, uSkyTop, uHorizon, uDeep, uSun, uCloud, uTime);
+            col = mix(sky * 1.05, mirror, F);
+          } else {
+            col = mirror;
+          }
+          col = mix(col, vec3(0.9, 0.95, 0.97), foam * 0.6); // 泡は下から見ると白く光る
         }
         col = mix(col, uFog, smoothstep(uNear, uFar, dist));
         gl_FragColor = vec4(col, alpha);

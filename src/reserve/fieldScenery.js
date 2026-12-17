@@ -177,6 +177,7 @@ export function buildFieldScene(f, seed = 1) {
       su.uFoamWind.value = wind.foam;
       su.uSurf.value = shore.any ? (f.sea.surf ?? 0) * Math.sqrt(wind.amp) : 0;
       dome.material.uniforms.uCloud.value = wind.cloud;
+      su.uCloud.value = wind.cloud;
       if (camera) setAbove(camera.position.y > waterAt(camera.position.x, camera.position.z, time) + 0.03);
     },
     dispose() {
