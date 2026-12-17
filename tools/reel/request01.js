@@ -11,7 +11,7 @@
  *   await reel.still(7.5, 'st/a.jpg');        // 確認用の1枚
  *   await reel.capture('rq1/');                // 全コマ
  * 表紙用のコマ（4種が1枚に入る構図・文字とカードなし）：
- *   await (await createReel({ cover: true })).still(24.0, 'cover/raw.jpg', []);
+ *   await (await createReel({ cover: true })).still(21.0, 'cover/raw.jpg', []);
  */
 import * as THREE from 'three';
 import { createStage, orbitCam, smooth, FPS, W } from './reelStage.js';
@@ -72,35 +72,33 @@ export async function createReel({ cover = false } = {}) {
   // 画面の右 u・手前 v・高さ y（砂から）で書いた点を水槽の座標へ
   const at = (u, v, y) => new THREE.Vector3(u * C + v * S, F + y, -u * S + v * C);
   // だ円の道：w が負なら手前を右へ進む（生まれた向きと同じ）
-  const loop = (ru, rv, y, w, a0, bob) => (t) => {
+  const loop = (ru, rv, y, w, a0, bob, cu = 0, cv = 0) => (t) => {
     const a = a0 + w * t;
-    return at(ru * Math.cos(a), rv * Math.sin(a), y + bob * Math.sin(0.8 * a));
+    return at(cu + ru * Math.cos(a), cv + rv * Math.sin(a), y + bob * Math.sin(0.8 * a));
   };
-  const TOP = stage.interior.waterTop - F; // 水面の高さ（砂から）
-  const base = { face: TH, sway: 0.03, birth: 1.9, n: 300, spread: 0.9, join: 2.4 };
+  // sway は 0：生まれた所と道が近いので、ゆれがあると道へ乗るときの向きがゆれで決まり、体が立って見える
+  const BIRTH = 1.9;
+  const base = { face: TH, sway: 0, birth: BIRTH, n: 300, spread: 0.9, join: 2.4 };
   // 高さは下からジュゴン・アメリカマナティー・アフリカマナティー・アマゾンマナティー（泳ぐ層の登録に合わせた）。
   // 体の高さ（sc 0.2 で約 0.17）より間を空けて、重なって見えないようにしてある。
-  // 道の始まりの角度は、それぞれを追う場面のまん中で、手前を右へ横切る（体の横が見える）ように決めた
+  // 道の始まりの角度は、それぞれを追う場面のまん中で、手前を右へ横切る（体の横が見える）ように決めた。
+  // アメリカマナティーだけ回る速さを変えて、あとの種を追う場面で横か奥にいる（まうしろに重ならない）ようにしてある
   const front = (w, t) => Math.PI / 2 - w * t; // 秒 t に手前のまん中へ来る a0
-  const manatee = createActor(stage, { ...base, id: 'manatee', sc: 0.2, born: 3.0, at: at(-0.1, 0.12, 0.38), path: loop(0.3, 0.14, 0.38, -0.26, front(-0.26, 7.6), 0.015), seed: 7, n: 340, spread: 1.0 });
-  const jugon = createActor(stage, { ...base, id: 'jugon', sc: 0.2, born: 8.4, at: at(-0.08, 0.14, 0.16), path: loop(0.28, 0.15, 0.16, -0.24, front(-0.24, 12.0), 0.01), seed: 23 });
-  const amazon = createActor(stage, { ...base, id: 'amazonmanatee', sc: 0.2, born: 12.8, at: at(-0.08, 0.11, 0.8), path: loop(0.26, 0.12, 0.8, -0.25, front(-0.25, 16.4), 0.015), seed: 41 });
-  // アフリカマナティー：終わりの全体の場面で手前に来るので、水面へ息つぎに上がる
-  const gulp = (t) => smooth(22.5, 23.4, t) * (1 - smooth(23.8, 24.8, t));
-  const A0 = 0.6;
-  const afrLoop = loop(0.3, 0.13, A0, -0.26, front(-0.26, 20.8), 0.015);
-  const african = createActor(stage, {
-    ...base, id: 'africanmanatee', sc: 0.2, born: 17.2, at: at(-0.1, 0.12, A0), seed: 59,
-    path: (t) => afrLoop(t).add(new THREE.Vector3(0, (TOP - 0.1 - A0) * gulp(t), 0)),
-    pitch: (t) => 0.2 * (smooth(22.4, 23.1, t) - smooth(23.4, 23.9, t)) - 0.12 * (smooth(23.9, 24.3, t) - smooth(24.5, 25.0, t)),
-  });
+  // 生まれる所：道へ乗り始める秒に道がある所の、少し左（同じ高さ）。そこから右へ泳ぎ出すので、体が横を向いたまま道に乗る
+  const from = (lp, born) => lp(born + BIRTH + 0.3).add(new THREE.Vector3(-0.07 * C, 0, 0.07 * S));
+  const actor = (id, born, lp, more) => createActor(stage, { ...base, id, sc: 0.2, born, at: from(lp, born), path: lp, ...more });
+  const manatee = actor('manatee', 3.0, loop(0.3, 0.14, 0.38, -0.357, front(-0.357, 7.0), 0.015), { seed: 7, n: 340, spread: 1.0 });
+  // ジュゴンは低い所を泳ぐので、道を小さく手前に寄せる（奥の水草の葉が体から突き出て、穴に見えるのを避ける）
+  const jugon = actor('jugon', 8.4, loop(0.22, 0.08, 0.2, -0.24, front(-0.24, 12.0), 0.01, -0.02, 0.07), { seed: 23 });
+  const amazon = actor('amazonmanatee', 12.8, loop(0.26, 0.12, 0.74, -0.25, front(-0.25, 16.4), 0.015), { seed: 41 });
+  const african = actor('africanmanatee', 17.2, loop(0.3, 0.13, 0.55, -0.26, front(-0.26, 20.8), 0.015), { seed: 59 });
   const actors = [manatee, jugon, amazon, african];
   const mid = (t) => actors.reduce((v, a) => v.add(a.pos(t)), new THREE.Vector3()).multiplyScalar(1 / actors.length);
 
   const WIDE = new THREE.Vector3(0, 0.8, 0);
   // 全体（カード）→ 生まれる所へ寄る → 追う、を4種くり返して → 全体
   const view = (t) => {
-    if (cover) return orbitCam(mid(t).setY(0.62), TH - 0.16 + 0.014 * t, 0.3, 4.9);
+    if (cover) return orbitCam(mid(t).setY(0.8), TH - 0.16 + 0.014 * t, 0.3, 4.9);
     const shot = (a, z1, z2, until) => [
       [smooth(a.born - 0.2, a.born + 0.8, t) * (1 - smooth(a.done + 0.4, a.done + 1.4, t)), a.at, z1],
       [smooth(a.done + 0.4, a.done + 1.4, t) * (1 - smooth(until - 0.7, until + 0.3, t)), a.pos(t), z2],
@@ -108,11 +106,13 @@ export async function createReel({ cover = false } = {}) {
     const shots = [...shot(manatee, 2.2, 2.8, jugon.born), ...shot(jugon, 2.4, 2.9, amazon.born), ...shot(amazon, 2.4, 2.9, african.born), ...shot(african, 2.4, 2.9, 21.6)];
     const target = WIDE.clone();
     let dist = 6.55;
+    // いちばん上を泳ぐアマゾンマナティーの場面だけ、カメラを低くする（水面ごしでなく、ガラスごしに見せる）
+    const el = 0.3 - 0.16 * (shots[4][0] + shots[5][0]);
     for (const [w, p, z] of shots) {
       target.add(p.clone().sub(WIDE).multiplyScalar(0.78 * w));
       dist -= z * w;
     }
-    return orbitCam(target, TH - 0.16 + 0.014 * t, 0.3, dist);
+    return orbitCam(target, TH - 0.16 + 0.014 * t, el, dist);
   };
   const dip = (a, b, t) => smooth(a, a + 0.5, t) * (1 - smooth(b - 0.3, b + 0.7, t));
   const light = (t) => (0.28 + 0.72 * smooth(manatee.done - 0.5, manatee.done + 0.9, t)) * (1 - 0.35 * dip(jugon.born, jugon.done, t)) * (1 - 0.35 * dip(amazon.born, amazon.done, t)) * (1 - 0.35 * dip(african.born, african.done, t));
