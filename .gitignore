@@ -23,3 +23,6 @@ store/appstore/raw/
 
 # Supabase CLI の作業フォルダ
 supabase/.temp/
+
+# SNS のコメントのスクショ（人の名前が入る）
+docs/sns/**/shot-*

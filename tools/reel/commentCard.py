@@ -2,7 +2,11 @@
 実際の画面を写したものではなく、届いた文面をもとに組んだ再現。アカウント名とアイコンは出さない（名前はぼかし、アイコンは無地の人型）。
 いいねの数・日時など、確かめていないものは描かない。
 
-使い方: python tools/reel/commentCard.py <出力.png> "コメントの文面" [--bg 背景.jpg] [--dark]
+実際のスクショを使うとき（名前とアイコンが本物のまま出る。ユーザーが撮ったスクショからコメントの行だけを切り出す）:
+  python tools/reel/commentCard.py <出力.png> --shot <スクショ.png> --crop x,y,幅,高さ [--bg 背景.jpg]
+  スクショには人の名前が入るので git に入れない（docs/sns/**/shot-* は .gitignore 済み）。
+
+再現で作るとき: python tools/reel/commentCard.py <出力.png> "コメントの文面" [--bg 背景.jpg] [--dark]
   出力は 1080×1920。--bg が無ければ透明の地（動画に重ねる用）。--bg を付けると、その絵を暗くした上に置く（確認用の見本）。
   --dark で黒い地のコメント欄にする。
   文面は届いたままの字で出す（言い回しを直さない）。長い文は自動で折り返す（| を入れた所で改行できる）。上220px・下420px には置かない。
@@ -29,7 +33,9 @@ def opt(name, default=None, flag=False):
 
 bg = opt('--bg')
 dark = opt('--dark', False, flag=True)
-out, text = args
+shot = opt('--shot')
+crop = opt('--crop')
+out, text = (args + [''])[:2]
 W, H = 1080, 1920
 SS = 2  # 2倍で描いて縮める（丸や線をなめらかに）
 PAPER, INK, SUB, AVATAR, BLUR = ((0, 0, 0), (245, 245, 245), (168, 168, 168), (54, 54, 54), (120, 120, 120)) if dark else ((255, 255, 255), (0, 0, 0), (115, 115, 115), (219, 219, 219), (150, 150, 150))
@@ -39,6 +45,33 @@ small = ImageFont.truetype('C:/Windows/Fonts/YuGothB.ttc', 36 * SS)
 card = Image.new('RGBA', (W * SS, H * SS), (0, 0, 0, 0))
 d = ImageDraw.Draw(card)
 s = lambda v: round(v * SS)
+
+
+def finish(card):
+    """カードを背景（あれば）に重ねて書き出す"""
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    if bg:
+        im = ImageEnhance.Brightness(Image.open(bg).convert('RGB').resize((W, H))).enhance(0.45).convert('RGBA')
+    im.alpha_composite(card)
+    (im.convert('RGB') if out.lower().endswith(('.jpg', '.jpeg')) else im).save(out)
+    print(out)
+    sys.exit(0)
+
+
+if shot:
+    # 実際のスクショ：コメントの行を切り出し、幅 960 に合わせて角を丸める
+    src = Image.open(shot).convert('RGB')
+    if crop:
+        x, y, w, h = map(int, crop.split(','))
+        src = src.crop((x, y, x + w, y + h))
+    cw = 960
+    chh = round(src.height * cw / src.width)
+    src = src.resize((cw, chh), Image.LANCZOS)
+    m = Image.new('L', (cw * 2, chh * 2), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, cw * 2, chh * 2), radius=72, fill=255)
+    one = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    one.paste(src, ((W - cw) // 2, 820 - chh // 2), m.resize((cw, chh), Image.LANCZOS))
+    finish(one)
 
 # 折り返し：| を入れた所で改行。無ければ幅に収まる字数で折る（行の頭に来てはいけない字は前の行に残す）
 CW = 960  # カードの幅
@@ -96,10 +129,4 @@ for k in range(0, 361, 6):
     pts.append((s(hx + hr * 16 * math.sin(a) ** 3), s(hy - hr * (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)))))
 d.line(pts, fill=SUB + (255,), width=s(4), joint='curve')
 
-card = card.resize((W, H), Image.LANCZOS)
-im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-if bg:
-    im = ImageEnhance.Brightness(Image.open(bg).convert('RGB').resize((W, H))).enhance(0.45).convert('RGBA')
-im.alpha_composite(card)
-(im.convert('RGB') if out.lower().endswith(('.jpg', '.jpeg')) else im).save(out)
-print(out)
+finish(card.resize((W, H), Image.LANCZOS))
