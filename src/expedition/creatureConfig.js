@@ -3,6 +3,7 @@ import { SPECIES_METHODS } from './fishingData.js';
 import { NOTES } from './creatureNotes.js';
 import { PIECE_FISH, BASE_PIECE_FISH, rebuildGrowth } from './growth.js';
 import { AQUARIUMS } from '../stamps/aquariums.js';
+import { localizeData } from '../i18n/dataLocale.js';
 
 /**
  * 管理者が編集する生物の設定（Supabase の game_config 表、key = 'creatures'）。
@@ -128,6 +129,8 @@ export function applyConfig(cfg = {}) {
 
   recomputeDerived();
   rebuildGrowth();
+  // 英語などの画面では、名前と説明を訳に置き換える（管理者ツールは日本語のまま）
+  localizeData();
 }
 const nums = (o) => Object.fromEntries(Object.entries(o ?? {}).filter(([k, v]) => RARITY_LIST.includes(+k) && Number.isFinite(+v) && v !== '' && v != null).map(([k, v]) => [k, +v]));
 

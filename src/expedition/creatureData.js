@@ -1,5 +1,6 @@
 import { releaseModeled } from './speciesRelease.js';
 import { SCI, AKA } from './speciesSci.js';
+import { t } from '../i18n/i18n.js';
 
 // 展示生物・採取地・合同調査の定義（データのみ）。
 // len は全長(m)、rarity はレア度（1〜4）、slots は水槽の収容枠の消費量、form は体形（creatureForms.js）、pat は模様。
@@ -7,7 +8,7 @@ import { SCI, AKA } from './speciesSci.js';
 
 /** レア度（1〜4）。名前はカードの背景色 */
 export const RARITY_LIST = [1, 2, 3, 4];
-export const RARITY_NAME = { 1: '緑', 2: '青', 3: '紫', 4: '金' };
+export const RARITY_NAME = { 1: t('緑'), 2: t('青'), 3: t('紫'), 4: t('金') };
 /** 採取で選ばれる重み（レア度ごと。管理者ツールで変更可） */
 export const CATCH_WEIGHT = { 1: 60, 2: 30, 3: 10, 4: 5 };
 /** 新種を初めて発見したときの報酬（円。レア度ごと。管理者ツールで変更可） */
@@ -176,7 +177,7 @@ export const getCreature = (id) => CREATURES.find((x) => x.id === id);
 export const activeCreatures = () => CREATURES.filter((c) => !c.retired);
 
 // ---- 季節（日本の暦：春3〜5月・夏6〜8月・秋9〜11月・冬12〜2月） ------------------
-export const SEASONS = ['春', '夏', '秋', '冬'];
+export const SEASONS = [t('春'), t('夏'), t('秋'), t('冬')];
 export const seasonOf = (time = Date.now()) => Math.floor(((new Date(time).getMonth() + 10) % 12) / 3);
 /** c.seasons（0〜3 の配列）が無ければ一年中捕れる */
 export const inSeason = (c, time = Date.now()) => !c?.seasons?.length || c.seasons.includes(seasonOf(time));

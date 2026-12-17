@@ -5,6 +5,7 @@ import './viewer.css';
 import { TankStage } from './tankStage.js';
 import { unpackSnapshot } from './shareData.js';
 import { getCreature } from '../expedition/creatureData.js';
+import { localizeData } from '../i18n/dataLocale.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from '../water/waveBaker.js';
 import { loadCached, saveCached } from '../water/waveCache.js';
 import { setWaveData } from '../water/waterSurface.js';
@@ -17,6 +18,8 @@ import { t } from '../i18n/i18n.js';
  * Supabase の get_shared_tank で写しを1件読み、その水槽だけを置いた舞台を指で回して見る。
  */
 const $ = (id) => document.getElementById(id);
+// 生き物の名前を画面の言語に（このページは管理者設定の反映 applyConfig を通らない）
+localizeData();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fail = (text) => {
   $('sv-title').textContent = t('水槽を表示できません');

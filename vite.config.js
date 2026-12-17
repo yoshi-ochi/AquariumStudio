@@ -31,6 +31,8 @@ export default defineConfig(({ command, mode }) => {
     server: { port: Number(process.env.PORT) || 5173, strictPort: true },
     // ゲーム本体と、共有された水槽の閲覧ページ（share.html。ログインなしで1つの水槽を見る。アプリには入れない）
     build: {
+      // 言語の訳を読み込むのに top-level await を使う（src/i18n/i18n.js）。iOS 15（Safari 15）以上
+      target: ['es2022', 'chrome89', 'edge89', 'firefox89', 'safari15'],
       outDir: app ? 'dist-app' : 'dist',
       // 文字の分割ファイルは CSS に埋め込まない（CSS が重くなり、最初の表示が遅れる）。使う文字の分だけ後から読む
       assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),

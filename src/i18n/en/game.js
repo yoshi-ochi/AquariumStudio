@@ -149,15 +149,6 @@ export default {
   '{0}月 {1}': '{0} {1}',
   '年': '-',
   // game/zukanGenres.js
-  'カクレクマノミ': 'Ocellaris clownfish',
-  'サラサウミウシ': 'Chromodoris sea slug',
-  'ミズクラゲ': 'Moon jellyfish',
-  'マダコ': 'Common octopus',
-  'イセエビ': 'Japanese spiny lobster',
-  'バンドウイルカ': 'Bottlenose dolphin',
-  'コウテイペンギン': 'Emperor penguin',
-  'オオサンショウウオ': 'Japanese giant salamander',
-  'アオウミガメ': 'Green sea turtle',
   'レア度別': 'By rarity',
   'お知らせあり': 'New',
 };

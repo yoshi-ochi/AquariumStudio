@@ -1,5 +1,6 @@
 import { getCreature } from '../expedition/creatureData.js';
 import { PLANNED } from '../expedition/speciesRoster.js';
+import { speciesName } from '../i18n/dataLocale.js';
 import { AQUARIUMS } from '../stamps/aquariums.js';
 import { StampBook, currentPosition } from '../stamps/stampBook.js';
 import { creatureThumb } from './creatureThumb.js';
@@ -7,7 +8,7 @@ import { coin } from './currency.js';
 import { gain } from './rewardReveal.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
-const nameOf = (id) => getCreature(id)?.name ?? PLANNED.find((p) => p.id === id)?.name ?? id;
+const nameOf = (id) => getCreature(id)?.name ?? speciesName(id, PLANNED.find((p) => p.id === id)?.name ?? id);
 const km = (d) => (d < 10 ? d.toFixed(1) : Math.round(d).toLocaleString(LOCALE));
 
 /**
