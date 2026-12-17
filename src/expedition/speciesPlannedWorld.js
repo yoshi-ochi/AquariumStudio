@@ -42,7 +42,7 @@ export const PLANNED_WORLD = [
   q('frenchgrunt', 'フレンチグラント', 'Haemulon flavolineatum', 'perch', 0.25, 1, 2, 0xd8c060, 0xf0e0a0, 0xd8b050, 'diving', 'caribbean', '青と黄色の線が並ぶイサキの仲間。昼はサンゴの陰に群れる。', { school: true, pat: 'stripes', mark: 0x4a8ad8 }),
   q('limulus', 'アメリカカブトガニ', 'Limulus polyphemus', 'horseshoe', 0.5, 2, 8, 0x7a6038, 0xb89a68, 0x6a5028, 'diving', 'caribbean mississippi', '大西洋岸の砂浜に、満月の大潮の夜に大群で上陸して産卵する。'),
   q('spinylobster', 'カリブイセエビ', 'Panulirus argus', 'lobster', 0.45, 2, 6, 0xa86a4a, 0xe8c8a8, 0x985a3a, 'pots diving', 'caribbean', '秋になると一列に並んで行進し、深い海へ移動する。'),
-  q('manatee', 'アメリカマナティー', 'Trichechus manatus', 'whale', 3.5, 4, 120, 0x8a8a80, 0xa8a8a0, 0x7a7a70, 'diving', 'caribbean mississippi', '温かい浅い海や川で海草を食べる。丸いしゃもじ形の尾で泳ぐ。'),
+  q('manatee', 'アメリカマナティー', 'Trichechus manatus', 'whale', 3.0, 4, 120, 0x8a8a80, 0xa8a8a0, 0x7a7a70, 'diving', 'caribbean mississippi', '温かい浅い海や川で海草を食べる。丸いしゃもじ形の尾で泳ぐ。'),
   // ---- ガラパゴス ----
   q('galapenguin', 'ガラパゴスペンギン', 'Spheniscus mendiculus', 'whale', 0.5, 4, 80, 0x2a2a30, 0xf0f0f0, 0x2a2a30, 'diving', 'galapagos', '赤道直下にすむ唯一のペンギン。冷たい海流のおかげで暮らせる。'),
   q('galasealion', 'ガラパゴスアシカ', 'Zalophus wollebaeki', 'whale', 2.0, 4, 80, 0x8a7458, 0xb8a080, 0x7a6448, 'diving', 'galapagos', '人を恐れない好奇心旺盛なアシカ。浜辺で群れて昼寝をする。'),
@@ -71,7 +71,7 @@ export const PLANNED_WORLD = [
   q('royalpleco', 'ロイヤルプレコ', 'Panaque nigrolineatus', 'cod', 0.4, 3, 6, 0x5a5a48, 0x9a9a88, 0x4a4a38, 'diving', 'amazon', '吸盤状の口で流木をかじって食べる。体に黒い線がうねる。', { pat: 'stripes', mark: 0x1a1a18 }),
   q('piraiba', 'ピライーバ', 'Brachyplatystoma filamentosum', 'cod', 3.0, 4, 45, 0x6a6a68, 0xe0e0dc, 0x5a5a58, 'longline', 'amazon', '体長3mになるアマゾン最大のナマズ。'),
   q('amazondolphin', 'アマゾンカワイルカ', 'Inia geoffrensis', 'whale', 2.4, 4, 130, 0xe8a0a8, 0xf0c8cc, 0xd890a0, 'diving', 'amazon', 'ピンク色の体の川のイルカ。首を曲げて水没した森の間を泳ぐ。'),
-  q('amazonmanatee', 'アマゾンマナティー', 'Trichechus inunguis', 'whale', 2.8, 4, 110, 0x5a5a58, 0x9a9a98, 0x4a4a48, 'diving', 'amazon', '淡水だけにすむマナティー。胸に白い模様がある。'),
+  q('amazonmanatee', 'アマゾンマナティー', 'Trichechus inunguis', 'whale', 2.3, 4, 110, 0x5a5a58, 0x9a9a98, 0x4a4a48, 'diving', 'amazon', '淡水だけにすむマナティー。胸に白い模様がある。'),
   q('matamata', 'マタマタ', 'Chelus fimbriata', 'turtle', 0.45, 3, 10, 0x6a5a3a, 0xa89a78, 0x5a4a2a, 'diving', 'amazon', '枯れ葉のような姿のカメ。大きな口を開けて魚を水ごと吸い込む。'),
   q('hatchet', 'マーブルハチェット', 'Carnegiella strigata', 'perch', 0.035, 2, 2, 0xc8c0a8, 0xe8e0d0, 0xb8b098, 'diving', 'amazon', '斧のような形の小魚。水面近くを群れで泳ぎ、跳んで逃げる。', { school: true, pat: 'mottle', mark: 0x3a3428 }),
   q('rummynose', 'ラミーノーズテトラ', 'Hemigrammus bleheri', 'perch', 0.04, 1, 2, 0xd8d8d0, 0xf0f0ec, 0xe8e8e0, 'diving', 'amazon', '頭が赤く、尾に白黒のしまがある小魚。群れの動きがそろう。', { school: true }),
@@ -103,4 +103,6 @@ export const PLANNED_WORLD = [
   q('snapping', 'ワニガメ', 'Macrochelys temminckii', 'turtle', 0.8, 4, 20, 0x4a4a38, 0x7a7a60, 0x3a3a28, 'pots', 'mississippi', '舌の先のミミズのような突起を動かして魚をおびき寄せる大型のカメ。'),
   q('whitesturgeon', 'シロチョウザメ', 'Acipenser transmontanus', 'needle', 3.0, 4, 35, 0x8a8a88, 0xd8d8d4, 0x7a7a78, 'longline', 'monterey', '北米太平洋側の川を上る大型のチョウザメ。背中に硬い骨板が並ぶ。'),
   q('kaluga', 'ダウリアチョウザメ', 'Huso dauricus', 'needle', 4.0, 4, 45, 0x7a8078, 0xd8dcd4, 0x6a7068, 'longline', 'okhotsk', 'アムール川にすむ最大級のチョウザメ。'),
+  // ---- 和名だけの仮登録から追加（npm run species:add） ----
+  q('africanmanatee', 'アフリカマナティー', 'Trichechus senegalensis', 'whale', 3, 4, 115, 0x7c7a70, 0xa09c92, 0x6c6a60, 'diving', 'guinea africa', '西アフリカの川や入り江にすむマナティー。アメリカマナティーによく似て、前あしに爪がある。'),
 ];
