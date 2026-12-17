@@ -157,11 +157,49 @@ ACCOUNT DELETION
 - 期間で切れる商品は非更新サブスクリプション：館長パスは `aquastu.pass.30days`（非更新サブスクリプション）。ショップに「自動更新はありません」と期限を出す
 
 ## 6. アップデートを出す（2回目以降）
-1. `ios/App/App.xcodeproj/project.pbxproj` の `MARKETING_VERSION`（2か所）を上げて main に入れる。公開済みの版と同じだと送信で失敗する
-2. App Store Connect に同じ番号の版を作る（ユーザーの作業）
-3. Codemagic で main をビルド（`codemagic` スキル）→ TestFlight で確かめる
-4. `asc` で、版にビルドを付ける → 「このバージョンの新機能」を入れる（「★」など使えない文字がある）→ `asc validate` → `asc review submit`。デモアカウントと審査メモは前の版から引き継がれる。新しい App内課金があれば提出に足す
-5. 公開は手動（releaseType MANUAL）。審査に通ったら `asc versions release --version-id … --confirm`
+審査を通す版（ネイティブを変えたとき・新しい機能や大きな変更）の出し方。遊びの調整・不具合の修正・画面の改善だけなら、手順7のライブアップデートで main へのマージだけで届く。
+
+### タグで出す（`codemagic.yaml` の `ios-release`）
+1. `ios/App/App.xcodeproj/project.pbxproj` の `MARKETING_VERSION`（2か所）を上げる。公開済みの版と同じだと送信で失敗する。プラグインや Info.plist なども変えたなら `npm run ota:native` も実行する
+2. `release_notes.json`（ルート）の `ja` の `text` に「このバージョンの新機能」を書く（TestFlight の「テスト内容」にも同じ文が入る。`<` `>` は使えない。「★」なども避ける）
+3. main に入れたら、そのコミットに `v<版>` のタグを付けて push する（例：`git tag v1.2.0 origin/main` → `git push origin v1.2.0`）。タグと `MARKETING_VERSION` が違うとビルドの最初で止まる
+4. Codemagic が TestFlight へ送り、そのまま審査に提出する（`submit_to_app_store`）。通ったら自動で公開される（`release_type: AFTER_APPROVAL`）。審査中の版には OTA を配らないよう、GitHub の Variables の `OTA_HOLD_NATIVE` にその版（例 `1.2.0`）を入れ、公開されたら消す
+- 最初に使う前に（ユーザーの作業）：Codemagic のアプリ設定 → Webhooks で、このリポジトリの Webhook を有効にする（タグの push を受けるため）。API キーは App Manager で足りる
+- 未確認（最初のタグで確かめる）：App Store Connect に版が無いときに Codemagic が作るか（確実にするなら先に同じ番号の版を作っておく）／デモアカウントと審査メモが前の版から引き継がれるか。新しい App内課金は自動では提出に足されないので、あるときは手で出す（下の「手で出す」）
+
+### 手で出す（これまでの方法）
+1. `MARKETING_VERSION` を上げて main に入れ、App Store Connect に同じ番号の版を作る（ユーザーの作業）
+2. Codemagic で main を `ios-testflight` でビルド（`codemagic` スキル）→ TestFlight で確かめる
+3. `asc` で、版にビルドを付ける → 「このバージョンの新機能」を入れる → `asc validate` → `asc review submit`。デモアカウントと審査メモは前の版から引き継がれる。新しい App内課金があれば提出に足す
+4. 公開は手動（releaseType MANUAL）。審査に通ったら `asc versions release --version-id … --confirm`
+
+## 7. ライブアップデート（OTA。審査なしで Web の部分を替える）
+アプリの中身（`dist-app`）だけを、main へのマージで届ける。プラグインは `@capawesome/capacitor-live-update`（MIT）を、クラウドを使わず GitHub Pages から配る形で使う（`src/app/liveUpdate.js`）。
+
+### 何を OTA で出し、何を審査に出すか
+- OTA で出してよい：遊びの調整（数値・確率の表示を含む）、不具合の修正、画面の見た目や文言の改善、生き物や内装の追加（新種はもともと `content/` から届く）
+- 審査を通す：新しい機能や遊び方の追加、アプリの目的が変わる変更、課金（商品・値段の出し方・購入の流れ）、ログイン、集めるデータの変更（`PrivacyInfo.xcprivacy` と申告）、プラグイン・Info.plist・権限の追加
+- 根拠：利用許諾契約 3.3.1(B)（アプリの主な目的を変えない、解釈されるコードのダウンロードは可）、審査ガイドライン 2.5.2・2.5.19（隠し機能や、審査で見せていない機能を後から出すことの禁止）。画面に「更新」「ダウンロード」とは出さない（切り替えは次にアプリを開いたとき）
+
+### 仕組み
+- main へのマージで `deploy.yml` が `npx vite build --mode app` → `tools/ota/pack.mjs` で `/AquariumStudio/ota/<版>.zip` と `latest.json`（版・URL・SHA-256・`minNativeVersion`・`hold`）を置く
+- アプリは起動直後に `ready()`（20 秒以内に来なければプラグインが同梱の版へ戻す）。画面の準備が済んだら裏で `latest.json` を見て、新しく（コミットの時刻で比べる）、端末の版が `minNativeVersion` 以上で、`hold` に入っていなければ zip を取り、SHA-256 を確かめて次の起動の版にする
+- 壊れた版：時間切れで戻された版・3回続けて準備まで届かなかった版・起動に失敗した版は、同梱の版に戻して二度と取らない。App Store から新しいアプリを入れると、Capacitor が同梱の版に戻す
+- 最初の起動は必ず同梱の版。電波が無くても同梱の版か前に取った版で遊べる
+- ネイティブの部分（プラグイン・`capacitor.config.json`・Info.plist・権限・プライバシーマニフェスト）の指紋を `tools/ota/native.json` に記録している。変えたら `MARKETING_VERSION` を上げて `npm run ota:native` を実行する（`minNativeVersion` がその版になり、古いアプリには配らない）。忘れると CI は OTA を出さない（Web版の公開は続く）
+
+### 設定（ユーザーの作業・最初に1回）
+- GitHub → Settings → Secrets and variables → Actions → Variables に `REVENUECAT_IOS_KEY`（RevenueCat の Apple 用公開キー。Codemagic の `app_env` と同じ値）。無いと OTA を出さない
+- 止めたいとき：Variables の `OTA_PAUSED` を `1`（次のマージから `latest.json` を置かない。取った版はそのまま）。審査中の版を外すとき：`OTA_HOLD_NATIVE` に版（カンマ区切り）
+- 戻したいとき：main で元に戻すコミットを入れてマージする（新しい版として配られる）
+
+### TestFlight で確かめる（1.2.0 のビルドで1回）
+1. TestFlight で 1.2.0 を入れて開く。起動画面の右上が「Ver. 1.2.0」
+2. 何か小さな変更を main にマージし、Actions の「Deploy to GitHub Pages」が終わるのを待つ（`https://yoshi-ochi.github.io/AquariumStudio/ota/latest.json` が新しい `id` になる）
+3. アプリを開いて準備が済むまで待ち（裏で取る）、アプリを上にスワイプして閉じてから開き直す → 右上が「Ver. 1.2.0 (<コミットの短い ID>)」になり、変更が入っている
+4. 機内モードにして閉じて開き直す → 同じ版で遊べる
+5. 課金（ダイヤの購入・「購入を復元」）とログインが、OTA の版でも通る
+6. （できれば）TestFlight で次のビルドを入れると、OTA の版が外れて右上が同梱の版（`(…)` なし）に戻る（ビルド番号が変わるため）
 
 ## まだのこと
 - プライバシーの申告（App Store Connect の「Appのプライバシー」）。`ios/App/App/PrivacyInfo.xcprivacy` と同じ内容にする
