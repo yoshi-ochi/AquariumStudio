@@ -34,4 +34,4 @@
 表紙：題「サンマの棒受け網漁／光で、群れをあやつる」、札「漁法のアニメ」。
 
 ## 投稿
-文面と予約の下書きは `docs/sns/posts/gear-01.json`（Instagram リールと Threads の画像。日時は案）。動画をユーザーが確かめてから `npm run sns:add` で入れる。
+文面は `docs/sns/posts/gear-01.json`。2026-12-17 に予約へ下書きで入れた（12/19 19:00。Instagram リールと Threads の画像）。承認はユーザーが管理者ツールで行う。
