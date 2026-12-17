@@ -4,6 +4,7 @@ import { slugHallShell } from './slugExterior.js';
 import { annexRects, groundRuns, rectWorld, ringSplit } from './siteYard.js';
 import { yardBand } from './yardBand.js';
 import { CELL_SIZE, FLOOR_COUNT, GRID_X, GRID_Z, GRID_Z0, LAYOUT, STORY_H, ZONES, ZONE_TYPE, ATRIUM_TANK_POS, WING_GRID_CENTER, WING_RECT, getZone, zoneHas } from './blueprint.js';
+import { t as tr } from '../i18n/i18n.js';
 
 /** 近代的な外観：ガラスのカーテンウォールと、間取りごとに形の違う白い大屋根 */
 const TOP = STORY_H * FLOOR_COUNT;
@@ -331,7 +332,7 @@ function wing(group, floors, top = true, paving = true) {
   c.font = '700 64px system-ui, sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(`別館 ${floors}F`, 256, 68);
+  c.fillText(tr('別館 {0}F', [floors]), 256, 68);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   for (const s of [-1, 1]) {

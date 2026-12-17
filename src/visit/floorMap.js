@@ -1,6 +1,7 @@
 import { ZONES, floorLabel, floorOrder, zoneCenter } from '../building/blueprint.js';
 import { FloorPlan, WALKABLE } from '../room/floorPlan.js';
 import { TankManager } from '../tanks/tankManager.js';
+import { t as tr } from '../i18n/i18n.js';
 
 /**
  * 訪問中のフロアマップ。階を選び、展示室の名前か地図の場所をタップすると、そこへ移動する（階の切り替えも）。
@@ -13,8 +14,8 @@ export class FloorMap {
     el.id = 'walk-map';
     el.hidden = true;
     el.innerHTML = `
-      <div class="wm-panel" role="dialog" aria-label="フロアマップ">
-        <header><b>フロアマップ</b><small>行きたい場所をタップ</small><button class="wm-close" aria-label="閉じる">✕</button></header>
+      <div class="wm-panel" role="dialog" aria-label="${tr('フロアマップ')}">
+        <header><b>${tr('フロアマップ')}</b><small>${tr('行きたい場所をタップ')}</small><button class="wm-close" aria-label="${tr('閉じる')}">✕</button></header>
         <nav class="wm-floors"></nav>
         <canvas></canvas>
         <div class="wm-zones"></div>

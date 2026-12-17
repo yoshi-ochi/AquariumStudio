@@ -1,5 +1,6 @@
 import { getCreature } from '../expedition/creatureData.js';
 import { PARCELS, getParcel, careFactor, ANIMAL_UPKEEP_PER_SLOT, ECO_PER_APPEAL, CONTRIBUTION_PER_PCT, MAX_BONUS, firstProtectDia, RESERVE_LEVEL } from './reserveData.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 環境保護区：区画（海域・陸域）を整備し、生き物を保護する。区画に入れる数に上限は無い。
@@ -56,7 +57,7 @@ export class Reserve extends EventTarget {
       this.state.protectedOnce.push(cid);
       const c = getCreature(cid);
       const gem = firstProtectDia(c);
-      if (gem) this.wallet?.grant(gem, `初めての保護：${c.name}`);
+      if (gem) this.wallet?.grant(gem, t('初めての保護：{0}', [c.name]));
     }
     this._emit();
   }

@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n.js';
 /**
  * 運営からのお知らせ（supabase/announcements.sql）をメールの「システム」タブへ届ける。
  * 起動時と、画面に戻ってきたとき（前に見てから30分以上）に、掲載期間中のものを読む。同じお知らせは1回だけ（mailbox.news に id を残す）。
@@ -12,7 +13,7 @@ export function deliverNews(mailbox, rows) {
   for (const r of [...rows].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))) {
     if (!r?.id || mailbox.news.includes(r.id)) continue;
     mailbox.markNews(r.id);
-    mailbox.add({ kind: 'news', title: String(r.title), body: String(r.body), data: { from: 'アクスタ運営', at: Date.parse(r.starts_at) || Date.now() } });
+    mailbox.add({ kind: 'news', title: String(r.title), body: String(r.body), data: { from: t('アクスタ運営'), at: Date.parse(r.starts_at) || Date.now() } });
     n++;
   }
   return n;

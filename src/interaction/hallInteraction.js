@@ -7,7 +7,7 @@ import { CELL } from '../room/floorPlan.js';
 import { BASEMENT, zoneAt } from '../building/blueprint.js';
 import { findNearestRun, findRunByKey, placeEmbedded, alongOf, runTheta, EMBED_RATIO_MAX } from '../room/embed.js';
 import { AlignGuides } from './alignGuides.js';
-import { LOCALE } from '../i18n/i18n.js';
+import { LOCALE, t } from '../i18n/i18n.js';
 
 const CLICK_TOLERANCE = 6; // px
 const SNAP = 0.05; // m（Shift で無効）
@@ -68,12 +68,12 @@ export class HallInteraction {
       look: tank.userData.look ? structuredClone(tank.userData.look) : null,
       waterLevel: tank.userData.waterLevel ?? null,
       contents: this.manager.dumpInterior(tank),
-      label: `${tank.userData.name ? `${tank.userData.name}（${def.name}）` : def.name}・レイアウト${this.manager.interiorItems(tank).length}個`,
+      label: t('{0}・レイアウト{1}個', [tank.userData.name ? `${tank.userData.name}（${def.name}）` : def.name, this.manager.interiorItems(tank).length]),
     };
     // 同じ水槽をもう一度コピーしたら置き換える。古いものから消えて5件まで
     this.clipboards = [c, ...this.clipboards.filter((x) => x.label !== c.label)].slice(0, 5);
     this.onClipboard?.(this.enabled && !!this.clipboard);
-    this.toast(`${def.name} をコピーしました。置く場所を続けてタップできます（やめるときは「貼り付け終了」）`, { duration: 3500 });
+    this.toast(t('{0} をコピーしました。置く場所を続けてタップできます（やめるときは「貼り付け終了」）', [def.name]), { duration: 3500 });
     this.paste(c);
   }
 
@@ -180,12 +180,12 @@ export class HallInteraction {
     if (copy) {
       const { tank, layout } = this._pasteCost(def, copy);
       if (this.economy.canAfford(tank + layout)) return '';
-      const yen = (n) => `${n.toLocaleString(LOCALE)}コイン`;
-      return `コインが足りません：${yen(tank + layout)}（${tank ? `水槽 ${yen(tank)} ＋ ` : ''}水槽内レイアウト ${yen(layout)}）`;
+      const yen = (n) => t('{0}コイン', [n.toLocaleString(LOCALE)]);
+      return t('コインが足りません：{0}（{1}水槽内レイアウト {2}）', [yen(tank + layout), tank ? t('水槽 {0} ＋ ', [yen(tank)]) : '', yen(layout)]);
     }
     if (this.inventory.count(def.id) > 0) return '';
-    if (def.category === CATEGORY.TANK) return '在庫がありません';
-    return this.economy.canAfford(def.price) ? '' : 'コインが足りません';
+    if (def.category === CATEGORY.TANK) return t('在庫がありません');
+    return this.economy.canAfford(def.price) ? '' : t('コインが足りません');
   }
 
   startPlacement(defId) {
@@ -231,7 +231,7 @@ export class HallInteraction {
     p.ghost.visible = true;
     const lack = this._lack(p.def, p.copy);
     p.valid = fits && !lack;
-    p.reason = !fits ? (p.def.basement ? '地下に設置してください' : p.def.yardOnly ? 'バックヤードに設置してください' : '解放済みの床の上に置いてください') : lack;
+    p.reason = !fits ? (p.def.basement ? t('地下に設置してください') : p.def.yardOnly ? t('バックヤードに設置してください') : t('解放済みの床の上に置いてください')) : lack;
     p.helper.box.setFromObject(p.ghost);
     p.helper.material.color.set(p.valid ? 0x4cd18a : 0xff6b6b);
     p.helper.visible = true;
@@ -246,7 +246,7 @@ export class HallInteraction {
     p.ghost.visible = true;
     const lack = this._lack(p.def);
     p.valid = !!placed && !lack;
-    p.reason = !placed ? 'バックヤードとの仕切り壁の近くに置いてください' : lack;
+    p.reason = !placed ? t('バックヤードとの仕切り壁の近くに置いてください') : lack;
     p.helper.box.setFromObject(p.ghost);
     p.helper.material.color.set(p.valid ? 0x4cd18a : 0xff6b6b);
     p.helper.visible = true;
@@ -272,14 +272,14 @@ export class HallInteraction {
       ...(p.copy && { look: p.copy.look ? structuredClone(p.copy.look) : null, waterLevel: p.copy.waterLevel ?? null, contents: structuredClone(p.copy.contents) }),
     });
     if (p.def.wallMount) this.onWallsChanged?.();
-    this.toast(p.copy ? `${p.def.name} を${built ? '作って' : ''}複製しました（展示生物は空です）` : `${p.def.name} を設置しました`);
+    this.toast(p.copy ? t('{0} を{1}複製しました（展示生物は空です）', [p.def.name, built ? t('作って') : '']) : t('{0} を設置しました', [p.def.name]));
     if (p.copy) {
       // 貼り付けは続けて置ける（資金・在庫が尽きたら終わる）
       const lack = this._lack(p.def, p.copy);
       if (lack) {
         this.cancelPlacement();
         this.customizer.select(obj);
-        this.toast(`続けて貼り付けられません：${lack}`, { error: true });
+        this.toast(t('続けて貼り付けられません：{0}', [lack]), { error: true });
       }
       return this.onChanged?.();
     }
@@ -299,7 +299,7 @@ export class HallInteraction {
     const newRot = (obj.rotation.y + angle) % (Math.PI * 2);
     // 回すと壁や床の外にかかるときは、収まるいちばん近い位置へずらしてから回す（壁にめり込ませない）
     const shift = this._nearestFit(def, newRot, obj.position.x, obj.position.z, obj);
-    if (!shift) return this.toast('この場所では回せません。壁から少し離してください', { error: true });
+    if (!shift) return this.toast(t('この場所では回せません。壁から少し離してください'), { error: true });
     const riders = this.manager.getRiders(obj);
     if (shift.dx || shift.dz) {
       obj.position.x += shift.dx;
@@ -336,7 +336,7 @@ export class HallInteraction {
     this.manager.remove(obj);
     if (isTank) this.inventory.add(def.id);
     this.economy.earn(Math.floor(value * REFUND_RATE));
-    this.toast(isTank ? `${def.name} を在庫に戻しました` : `${def.name} を撤去しました`);
+    this.toast(isTank ? t('{0} を在庫に戻しました', [def.name]) : t('{0} を撤去しました', [def.name]));
     if (wasEmbedded) this.onWallsChanged?.();
     this.onChanged?.();
   }
@@ -373,7 +373,7 @@ export class HallInteraction {
       const d = Math.hypot(px - tank.position.x, pz - tank.position.z);
       if (d <= 3 && (!best || d < best.d)) best = { run, along, d };
     }
-    if (!best) return this.toast('この向きには、水槽が収まる壁が近くにありません', { error: true });
+    if (!best) return this.toast(t('この向きには、水槽が収まる壁が近くにありません'), { error: true });
     const embed = tank.userData.embed;
     embed.key = best.run.key;
     embed.along = best.along;
@@ -390,9 +390,9 @@ export class HallInteraction {
     const def = this.manager.defOf(tank);
     if (def.category !== CATEGORY.TANK) return;
     const near = findNearestRun(this.room.plan.runs(), tank.position.x, tank.position.z, 1.5);
-    if (!near) return this.toast('近くに壁がありません。水槽を壁際へ動かしてください', { error: true });
+    if (!near) return this.toast(t('近くに壁がありません。水槽を壁際へ動かしてください'), { error: true });
     const embed = { key: near.run.key, along: near.along, ratio: EMBED_RATIO_MAX, bottom: Math.max(0.3, tank.position.y) };
-    if (!placeEmbedded(tank, def, near.run, embed)) return this.toast('この壁は水槽より短いため埋め込めません', { error: true });
+    if (!placeEmbedded(tank, def, near.run, embed)) return this.toast(t('この壁は水槽より短いため埋め込めません'), { error: true });
     tank.userData.embed = embed;
     this.manager.refreshElevations();
     this.onWallsChanged?.();

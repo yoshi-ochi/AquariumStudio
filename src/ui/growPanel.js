@@ -3,7 +3,7 @@ import { progressOf, fishToNext, sizeOf, MAX_PIECES, PIECES_PER_STAR } from '../
 import { octagramsDetail } from './octagram.js';
 import { syncLife } from '../expedition/tankLife.js';
 import { qtyPanel, creatureInfo } from './creatureGrid.js';
-import { LOCALE } from '../i18n/i18n.js';
+import { LOCALE, t as tr } from '../i18n/i18n.js';
 
 const num = (n) => Math.round(n).toLocaleString(LOCALE);
 
@@ -22,8 +22,8 @@ export function growBar(expeditions, id) {
   const p = progressOf(expeditions.xp[id] ?? 0);
   const size = Math.round(sizeOf(p.pieces) * 100);
   const nth = Math.floor(p.pieces / PIECES_PER_STAR) + 1;
-  const rest = p.need ? `${nth}つ目の星の次のピースまで あと${num(p.need - p.have)}匹（${num(p.have)}/${num(p.need)}）` : 'すべてのピースが埋まりました';
-  return `<div class="cg-grow">${octagramsDetail(p.pieces)}<div class="mo-bar"><span style="width:${p.need ? (p.have / p.need) * 100 : 100}%"></span></div><small>${p.pieces}/${MAX_PIECES}ピース ・ 体の大きさ ${size}% ・ ${rest}</small></div>`;
+  const rest = p.need ? tr('{0}つ目の星の次のピースまで あと{1}匹（{2}/{3}）', [nth, num(p.need - p.have), num(p.have), num(p.need)]) : tr('すべてのピースが埋まりました');
+  return `<div class="cg-grow">${octagramsDetail(p.pieces)}<div class="mo-bar"><span style="width:${p.need ? (p.have / p.need) * 100 : 100}%"></span></div><small>${tr('{0}/{1}ピース ・ 体の大きさ {2}% ・ {3}', [p.pieces, MAX_PIECES, size, rest])}</small></div>`;
 }
 
 /**
@@ -37,21 +37,21 @@ export function growPanel({ expeditions, manager, id, qty, sub = '', note = '', 
   const shown = shownCount(manager, id);
   const usable = expeditions.usable(id, shown);
   const v = expeditions.variantsOf(id);
-  const morphs = [v.albino ? `アルビノ ${v.albino}` : '', v.morph ? `変色 ${v.morph}` : ''].filter(Boolean).join('・');
-  const info = creatureInfo(id, `在庫 ${have}${morphs ? `（${morphs}）` : ''} ・ 展示中 ${shown} ・ 成長に使える ${usable}`);
+  const morphs = [v.albino ? tr('アルビノ {0}', [v.albino]) : '', v.morph ? tr('変色 {0}', [v.morph]) : ''].filter(Boolean).join(tr('・'));
+  const info = creatureInfo(id, tr('在庫 {0}{1} ・ 展示中 {2} ・ 成長に使える {3}', [have, morphs ? `（${morphs}）` : '', shown, usable]));
   const extra = `${note}${growBar(expeditions, id)}`;
   const maxed = expeditions.isMaxed(id);
   if (!usable || maxed) {
     const msg = maxed
-      ? 'すべてのピースが埋まりました。'
+      ? tr('すべてのピースが埋まりました。')
       : have
-        ? '展示していない魚種は、手元に1匹残すため在庫が2匹以上で使えます（展示中があれば在庫をすべて使えます）。'
-        : '在庫がありません。採取すると成長に使えます（展示中の魚は使いません）。';
+        ? tr('展示していない魚種は、手元に1匹残すため在庫が2匹以上で使えます（展示中があれば在庫をすべて使えます）。')
+        : tr('在庫がありません。採取すると成長に使えます（展示中の魚は使いません）。');
     return `<div class="cg-head"><b>${c.name}</b>${sub}<small>${info}</small></div>${extra}<p class="gs-empty">${msg}</p>${after}`;
   }
   return qtyPanel({
     title: c.name, sub, info, extra, after, max: usable, qty,
-    buttons: [{ act: 'zk-grow', id: `${id}:{n}`, label: '{n}匹で成長させる', primary: true }],
+    buttons: [{ act: 'zk-grow', id: `${id}:{n}`, label: tr('{n}匹で成長させる'), primary: true }],
   });
 }
 
@@ -64,7 +64,7 @@ export function growSpecies({ expeditions, manager, toast }, key) {
   for (const t of manager.tanks) if (t.userData.creatures?.[id]) syncLife(t);
   const name = getCreature(id).name;
   const left = fishToNext(expeditions.xp[id] ?? 0);
-  const next = r.to >= MAX_PIECES ? 'すべてのピースが埋まりました！' : `次のピースまで あと${num(left)}匹`;
-  toast(r.to > r.from ? `${name} のピースが ${r.to - r.from}つ埋まりました（${r.to}/${MAX_PIECES}）。${next}` : `${name} を ${num(r.used)}匹 成長に使いました。${next}`);
+  const next = r.to >= MAX_PIECES ? tr('すべてのピースが埋まりました！') : tr('次のピースまで あと{0}匹', [num(left)]);
+  toast(r.to > r.from ? tr('{0} のピースが {1}つ埋まりました（{2}/{3}）。{4}', [name, r.to - r.from, r.to, MAX_PIECES, next]) : tr('{0} を {1}匹 成長に使いました。{2}', [name, num(r.used), next]));
   return true;
 }

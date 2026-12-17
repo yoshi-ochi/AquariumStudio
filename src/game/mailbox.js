@@ -3,6 +3,7 @@
  * 各メールは key で重複を防ぐ（同じ出来事から2通届かない）。指示ボタンの処理は mailView.js が受け持つ。
  */
 import { EARN } from '../management/walletData.js';
+import { t as tr } from '../i18n/i18n.js';
 
 const MAX_MAILS = 60;
 const MAX_KEYS = 300;
@@ -134,8 +135,8 @@ export class Mailbox extends EventTarget {
     const [, m, dd] = d.date.split('-').map(Number);
     const dia = EARN.daily[gradeOf(d)] ?? 0; // 1日の評価のダイヤ（受け取りは daily.js）
     this.add({
-      key: `daily:${d.date}`, kind: 'daily', title: `${m}月${dd}日の報告（評価・まとめ）`,
-      body: `${m}月${dd}日の営業の評価とまとめです。`,
+      key: `daily:${d.date}`, kind: 'daily', title: tr('{0}月{1}日の報告（評価・まとめ）', [m, dd]),
+      body: tr('{0}月{1}日の営業の評価とまとめです。', [m, dd]),
       data: { ...d, dia },
     });
     if (dia) this.dispatchEvent(new CustomEvent('dayclosed', { detail: { date: d.date, dia } }));

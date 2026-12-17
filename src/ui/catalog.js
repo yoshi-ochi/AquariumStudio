@@ -1,6 +1,7 @@
 import { GROUP_LABELS, groupOf } from '../tanks/tankData.js';
 import { coin as yen } from './currency.js';
 import { icon } from './icons.js';
+import { t as tr } from '../i18n/i18n.js';
 
 
 /**
@@ -99,7 +100,7 @@ export class Catalog {
       const dia = def.unlock === 'dia' && !this.isOwned(def); // ダイヤで解放する物（押すと解放の確認）
       card.classList.toggle('dia-locked', dia);
       let badge = card.querySelector('.lock');
-      const text = locked ? `🔒 ステージ${def.requiredStage}` : dia ? `${icon('gem', 12)}${def.diaPrice}で解放` : '';
+      const text = locked ? tr('🔒 ステージ{0}', [def.requiredStage]) : dia ? tr('{0}{1}で解放', [icon('gem', 12), def.diaPrice]) : '';
       if (text && !badge) {
         badge = document.createElement('span');
         badge.className = 'lock';

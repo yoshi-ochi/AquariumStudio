@@ -5,6 +5,7 @@ import { ITEMS } from '../management/walletData.js';
 import { DECOR_POOL } from '../decor/decor.js';
 import { picture } from './rewardBlocks.js';
 import { fmtLeft } from '../management/buildTimes.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * アイテムの「所持品」：生き物以外の持ち物を4列のブロックで並べる。
@@ -13,14 +14,14 @@ import { fmtLeft } from '../management/buildTimes.js';
  */
 const COLS = 4;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const SHORT = { cube30: '30cm', tank45: '45cm', tank60: '60cm', tank120: '120cm', tank180: '180cm', round: '円形', tunnel: 'トンネル', mammal: '海獣用', atriumTank: '吹き抜け' };
+const SHORT = { cube30: '30cm', tank45: '45cm', tank60: '60cm', tank120: '120cm', tank180: '180cm', round: t('円形'), tunnel: t('トンネル'), mammal: t('海獣用'), atriumTank: t('吹き抜け') };
 
 /** 水槽の短い名前（ブロックの中に収める）。特注は寸法（cm） */
 export function tankShortName(def) {
   const spec = def.id.startsWith('cx_') ? parseCustomId(def.id) : null;
-  if (spec?.shape === 'box') return `特注 ${spec.w}×${spec.d}×${spec.h}`;
-  if (spec?.shape === 'cylinder') return `特注 円形 ${spec.w}×${spec.h}`;
-  if (spec) return `特注 自由形 高さ${spec.h}`;
+  if (spec?.shape === 'box') return t('特注 {0}×{1}×{2}', [spec.w, spec.d, spec.h]);
+  if (spec?.shape === 'cylinder') return t('特注 円形 {0}×{1}', [spec.w, spec.h]);
+  if (spec) return t('特注 自由形 高さ{0}', [spec.h]);
   return SHORT[def.id] ?? def.name;
 }
 
@@ -49,11 +50,11 @@ export class StockView {
     registerCustomIds(ids.filter((id) => id.startsWith('cx_'))); // 特注の水槽の定義（まだ無ければ作る）
     const tanks = ids.map(defOrNull).filter(Boolean).map((d) => ({
       key: `tank:${d.id}`, img: `<img src="${this.previews.get(d.id) ?? ''}" alt="">`, label: tankShortName(d), n: inv.count(d.id), tone: 'tank',
-      title: d.name, text: '館内に置けます。置く場所はレイアウトの画面でタップします。', button: `<button data-act="place" data-id="${d.id}" class="primary">設置</button>`,
+      title: d.name, text: t('館内に置けます。置く場所はレイアウトの画面でタップします。'), button: `<button data-act="place" data-id="${d.id}" class="primary">${t('設置')}</button>`,
     }));
     const orders = inv.orders.map((o, i) => {
       const d = defOrNull(o.defId);
-      return d && { key: `order:${i}`, img: `<img src="${this.previews.get(d.id) ?? ''}" alt="">`, label: tankShortName(d), n: 0, tone: 'tank wait', title: `${d.name}（製作中）`, text: `前に頼んだ外注の水槽です。残り <span data-until="${o.doneAt}">${fmtLeft((o.doneAt - Date.now()) / 1000)}</span> で届きます。` };
+      return d && { key: `order:${i}`, img: `<img src="${this.previews.get(d.id) ?? ''}" alt="">`, label: tankShortName(d), n: 0, tone: 'tank wait', title: t('{0}（製作中）', [d.name]), text: `${t('前に頼んだ外注の水槽です。残り')} <span data-until="${o.doneAt}">${fmtLeft((o.doneAt - Date.now()) / 1000)}</span> ${t('で届きます。')}` };
     }).filter(Boolean);
     const cards = ITEMS.filter((it) => this.items?.count(it.id) > 0).map((it) => ({
       key: `item:${it.id}`, img: picture({ kind: 'item', id: it.id }, this.previews), label: cardName(it), n: this.items.count(it.id), tone: it.kind, title: it.name, text: it.text,
@@ -61,19 +62,19 @@ export class StockView {
     const owned = DECOR_POOL.filter((p) => this.decor?.owns(p.key));
     const objects = [...owned.filter((p) => p.key.startsWith('obj:')), ...owned.filter((p) => !p.key.startsWith('obj:'))].map((p) => ({
       key: `decor:${p.key}`, img: picture({ kind: 'decor', key: p.key, chip: p.chip }, this.previews), label: p.name.replace(/^.+?：/, '').replace(/（.+?）/, ''), n: 0, tone: `decor r${p.rarity}`, title: p.name,
-      text: p.key.startsWith('obj:') ? 'レイアウトのカタログから何個でも置けます（置くときはコイン）。' : '水槽台・説明プレート・天井照明の見た目として選べます。',
+      text: p.key.startsWith('obj:') ? t('レイアウトのカタログから何個でも置けます（置くときはコイン）。') : t('水槽台・説明プレート・天井照明の見た目として選べます。'),
     }));
     // ダイヤや大型流木セットで解放した物（ガチャの景品ではないので DECOR_POOL に無い）
     const unlocked = INTERIOR_DEFS.filter((d) => d.unlock === 'dia' && this.decor?.ownsDef(d)).map((d) => ({
       key: `decor:${objKey(d.id)}`, img: picture({ kind: 'decor', key: objKey(d.id) }, this.previews), label: d.name.replace(/^.+?：/, ''), n: 0, tone: 'tank', title: d.name,
-      text: '解放済み。レイアウトのカタログから何個でも置けます（置くときはコイン）。',
+      text: t('解放済み。レイアウトのカタログから何個でも置けます（置くときはコイン）。'),
     }));
     return [...tanks, ...orders, ...cards, ...unlocked, ...objects];
   }
 
   html() {
     const cells = this._cells();
-    if (!cells.length) return '<p class="gs-empty">まだ持ち物がありません。水槽は「ショップ」のタブで買うか建造できます。</p>';
+    if (!cells.length) return `<p class="gs-empty">${t('まだ持ち物がありません。水槽は「ショップ」のタブで買うか建造できます。')}</p>`;
     const at = cells.findIndex((c) => c.key === this.sel);
     if (at < 0) this.sel = null;
     const rowEnd = at >= 0 ? Math.min(cells.length - 1, Math.floor(at / COLS) * COLS + COLS - 1) : -1;

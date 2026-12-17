@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n.js';
 /**
  * 魚種ごとの行動（泳ぐ速さ・緩急・居場所・特殊な行動）。lifeMotion.js が水槽内の動きに使う。
  *
@@ -244,9 +245,9 @@ export const ID_BEH = {
 
 /** 管理者ツールの表示名 */
 export const MODE_NAMES = {
-  cruise: '周回（外洋性）', wander: '泳いでは止まる', rest: '底で待ち伏せ・休む', crevice: '岩穴から顔を出す', burrow: '砂の巣穴から出入り',
-  cling: '海藻に尾を巻き付ける', pulse: '拍動で漂う', vertical: '縦の姿勢で静止', walk: '海底を歩く', host: '住みかの周りで暮らす（クマノミ）',
-  station: '流れに向かって定位（渓流魚）',
+  cruise: t('周回（外洋性）'), wander: t('泳いでは止まる'), rest: t('底で待ち伏せ・休む'), crevice: t('岩穴から顔を出す'), burrow: t('砂の巣穴から出入り'),
+  cling: t('海藻に尾を巻き付ける'), pulse: t('拍動で漂う'), vertical: t('縦の姿勢で静止'), walk: t('海底を歩く'), host: t('住みかの周りで暮らす（クマノミ）'),
+  station: t('流れに向かって定位（渓流魚）'),
 };
 /** 管理者が魚種ごとに上書きできる値（c.beh）。layer は [下, 上]（水底0〜水面1） */
 export const BEH_KEYS = ['mode', 'cruise', 'burst', 'every', 'kick', 'pause', 'range', 'nestle', 'hunt', 'escape', 'gap', 'leapH', 'pair', 'layer'];

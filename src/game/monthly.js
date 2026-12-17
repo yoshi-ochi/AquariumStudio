@@ -1,5 +1,6 @@
 import { MONTHLY, MONTHLY_MISSIONS, MONTHLY_BONUS } from './gameData.js';
 import { getCreature } from '../expedition/creatureData.js';
+import { t as tr } from '../i18n/i18n.js';
 
 /** 今月のキー（例 2026-11）と、その月の特集 */
 export const monthKey = (t = Date.now()) => {
@@ -88,7 +89,7 @@ export class Monthly {
     const money = Math.round(row.mission.reward * scale);
     let badge = null;
     if (row.mission.badge) {
-      badge = `${this.state.monthly.key.replace('-', '年')}月 ${this.theme.name}`;
+      badge = tr('{0}月 {1}', [this.state.monthly.key.replace('-', tr('年')), this.theme.name]);
       this.state.badges = [...(this.state.badges ?? []), badge];
     }
     return { money, badge };

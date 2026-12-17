@@ -38,7 +38,7 @@ for (const f of files) {
   let n = 0;
   for (const line of src.split('\n')) {
     const s = line.trim();
-    if (s.startsWith('//') || s.startsWith('*') || s.startsWith('/*')) continue;
+    if (s.startsWith('//') || s.startsWith('*') || s.startsWith('/*') || /\bconsole\.\w+\(/.test(s)) continue; // 開発者向けのログは訳さない
     const bare = line.replace(CALL, '').replace(/\/\/.*$/, '');
     for (const m of bare.matchAll(STR)) if (JP.test(m[2])) n++;
   }

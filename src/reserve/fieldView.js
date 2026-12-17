@@ -10,7 +10,7 @@ import { FIELD, getField, fieldSchoolMax } from './fieldData.js';
 import { buildFieldScene } from './fieldScenery.js';
 import { FieldDive } from './fieldDive.js';
 import './field.css';
-import { LOCALE } from '../i18n/i18n.js';
+import { LOCALE, t as tr } from '../i18n/i18n.js';
 
 /** スティックの半径(px)。これだけ倒すと最高速 */
 const STICK_R = 46;
@@ -27,12 +27,12 @@ export class FieldView {
     Object.assign(this, { el, reserve, panel });
     this.id = null;
     el.innerHTML = `<div class="rf-view"></div>
-      <div class="rf-top"><button class="rf-back pill" type="button">← 戻る</button><b class="rf-name"></b><small class="rf-count"></small></div>
-      <button class="rf-add" type="button" aria-label="生き物を追加">${icon('fishAdd', 28)}</button>
-      <div class="walk-stick rf-stick" aria-label="移動スティック"><i></i></div>
-      <div class="rf-rise"><button type="button" data-rise="1" aria-label="浮上">▲</button><button type="button" data-rise="-1" aria-label="潜行">▼</button></div>
-      <p class="rf-hint">左のスティックで泳ぐ・画面をドラッグで向きを変える</p>
-      <div class="rf-panel" hidden><header><b>生き物を追加</b><button class="rf-close" type="button" aria-label="閉じる">×</button></header><div class="rf-list game-sheet-body"></div></div>`;
+      <div class="rf-top"><button class="rf-back pill" type="button">${tr('← 戻る')}</button><b class="rf-name"></b><small class="rf-count"></small></div>
+      <button class="rf-add" type="button" aria-label="${tr('生き物を追加')}">${icon('fishAdd', 28)}</button>
+      <div class="walk-stick rf-stick" aria-label="${tr('移動スティック')}"><i></i></div>
+      <div class="rf-rise"><button type="button" data-rise="1" aria-label="${tr('浮上')}">▲</button><button type="button" data-rise="-1" aria-label="${tr('潜行')}">▼</button></div>
+      <p class="rf-hint">${tr('左のスティックで泳ぐ・画面をドラッグで向きを変える')}</p>
+      <div class="rf-panel" hidden><header><b>${tr('生き物を追加')}</b><button class="rf-close" type="button" aria-label="${tr('閉じる')}">×</button></header><div class="rf-list game-sheet-body"></div></div>`;
     this.$ = (s) => el.querySelector(s);
     this.$('.rf-back').addEventListener('click', () => this.close());
     this.$('.rf-add').addEventListener('click', () => this._panel(true));
@@ -121,7 +121,7 @@ export class FieldView {
       syncLife(this.tank);
     }
     const kinds = Object.keys(list).length;
-    this.$('.rf-count').textContent = kinds ? `${kinds}種 ${num(this.reserve.count(this.id))}匹` : '生き物はまだいません';
+    this.$('.rf-count').textContent = kinds ? tr('{0}種 {1}匹', [kinds, num(this.reserve.count(this.id))]) : tr('生き物はまだいません');
     if (!this.$('.rf-panel').hidden) this._renderPanel();
   }
 

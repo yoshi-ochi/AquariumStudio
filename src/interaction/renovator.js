@@ -6,11 +6,11 @@ import { localBoxes } from '../tanks/renovateLayout.js';
 import { tankCapacity, usedCapacity } from '../expedition/tankLife.js';
 import { coin, coinText } from '../ui/currency.js';
 import { askConfirm } from '../ui/dialog.js';
-import { LOCALE } from '../i18n/i18n.js';
+import { LOCALE, t } from '../i18n/i18n.js';
 
 const OK = 0x4cd18a;
 const NG = 0xff6b6b;
-const LABEL = { w: '幅', d: '奥行', h: '高さ' };
+const LABEL = { w: t('幅'), d: t('奥行'), h: t('高さ') };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
@@ -99,13 +99,13 @@ export class Renovator {
     const s = this.spec;
     const L = BUILD_SHAPES[s.shape].limits;
     const keys = s.shape === 'cylinder' ? ['w', 'h'] : s.shape === 'poly' ? ['h'] : ['w', 'd', 'h'];
-    const sliders = keys.map((k) => `<label class="slider"><span>${s.shape === 'cylinder' && k === 'w' ? '直径' : LABEL[k]}</span><input type="range" data-rv="${k}" min="${L[k][0]}" max="${L[k][1]}" step="5" value="${s[k]}"><output>${s[k]}cm</output></label>`).join('');
+    const sliders = keys.map((k) => `<label class="slider"><span>${s.shape === 'cylinder' && k === 'w' ? t('直径') : LABEL[k]}</span><input type="range" data-rv="${k}" min="${L[k][0]}" max="${L[k][1]}" step="5" value="${s[k]}"><output>${s[k]}cm</output></label>`).join('');
     const name = tank.userData.name ? `${esc(tank.userData.name)}（${this.manager.defOf(tank).name}）` : this.manager.defOf(tank).name;
-    this.panelEl.innerHTML = `<h3>🛠 改修工事</h3>
-      <p class="note">${name}の寸法を変えます。生き物・水槽内の物・見た目の設定はそのまま移し、新しい大きさに合わせて並べ直します。${s.shape === 'poly' ? '自由形は輪郭を変えられません（高さだけ）。' : ''}</p>
+    this.panelEl.innerHTML = `<h3>${t('🛠 改修工事')}</h3>
+      <p class="note">${t('{0}の寸法を変えます。生き物・水槽内の物・見た目の設定はそのまま移し、新しい大きさに合わせて並べ直します。{1}', [name, s.shape === 'poly' ? t('自由形は輪郭を変えられません（高さだけ）。') : ''])}</p>
       ${sliders}
       <div class="rv-info"></div>
-      <div class="seg"><button data-act="cancel">やめる</button><button data-act="commit" class="primary">改修する</button></div>`;
+      <div class="seg"><button data-act="cancel">${t('やめる')}</button><button data-act="commit" class="primary">${t('改修する')}</button></div>`;
     this._renderInfo();
   }
 
@@ -115,20 +115,20 @@ export class Renovator {
     if (!info) return;
     const e = this.est;
     const vol = Math.round(volumeOf(this.spec) * 1000).toLocaleString(LOCALE);
-    const lines = [`<b>${e.def.name}</b> ・ 水量 ${vol}L ・ 収容枠 ${e.used} / ${e.cap}`];
-    if (e.used > e.cap) lines.push('<b class="bip-ng">過密になります</b>（展示はそのまま。過密のあいだ生き物の幸福度が下がります）');
-    if (!e.changed) lines.push('スライダーで新しい寸法を決めてください');
+    const lines = [`<b>${e.def.name}</b> ${t('・ 水量 {0}L ・ 収容枠 {1} / {2}', [vol, e.used, e.cap])}`];
+    if (e.used > e.cap) lines.push(`<b class="bip-ng">${t('過密になります')}</b>${t('（展示はそのまま。過密のあいだ生き物の幸福度が下がります）')}`);
+    if (!e.changed) lines.push(t('スライダーで新しい寸法を決めてください'));
     else {
-      lines.push(`費用 <b>${coin(e.cost.total)}</b>（${e.cost.diff ? `建造費の差額 ${coin(e.cost.diff)} ＋ ` : ''}工事費 ${coin(e.cost.work)}）`);
-      lines.push(!e.spot ? '<b class="bip-ng">まわりの壁・ほかの物とぶつかります</b>。寸法を変えるか、水槽を動かしてから改修してください' : e.spot.moved ? `ぶつからないよう、水槽を ${Math.round(e.spot.moved * 100)}cm ずらして建て直します` : '今の場所のまま建て直します');
+      lines.push(`${t('費用')} <b>${coin(e.cost.total)}</b>${t('（{0}工事費 {1}）', [e.cost.diff ? t('建造費の差額 {0} ＋ ', [coin(e.cost.diff)]) : '', coin(e.cost.work)])}`);
+      lines.push(!e.spot ? `<b class="bip-ng">${t('まわりの壁・ほかの物とぶつかります')}</b>${t('。寸法を変えるか、水槽を動かしてから改修してください')}` : e.spot.moved ? t('ぶつからないよう、水槽を {0}cm ずらして建て直します', [Math.round(e.spot.moved * 100)]) : t('今の場所のまま建て直します'));
       const n = this.manager.interiorItems(this.tank).length;
       const out = e.layout.plan.dropped.size;
-      if (n) lines.push(out ? `水槽内の物 ${n} 個を並べ直し、収まらない ${out} 個は代金 ${coin(e.layout.refund)} を返します` : `水槽内の物 ${n} 個は、すべて新しい大きさに収めます`);
-      if (!e.money) lines.push('<b class="bip-ng">コインが足りません</b>');
+      if (n) lines.push(out ? t('水槽内の物 {0} 個を並べ直し、収まらない {1} 個は代金 {2} を返します', [n, out, coin(e.layout.refund)]) : t('水槽内の物 {0} 個は、すべて新しい大きさに収めます', [n]));
+      if (!e.money) lines.push(`<b class="bip-ng">${t('コインが足りません')}</b>`);
     }
     info.innerHTML = lines.map((l) => `<p class="note">${l}</p>`).join('');
     btn.disabled = !e.changed || !e.spot || !e.money;
-    btn.textContent = e.changed ? `改修する ${coinText(e.cost.total)}` : '改修する';
+    btn.textContent = e.changed ? t('改修する {0}', [coinText(e.cost.total)]) : t('改修する');
   }
 
   async _act(act) {
@@ -140,16 +140,16 @@ export class Renovator {
     const out = e.layout.plan.dropped.size;
     this.busy = true;
     const ok = await askConfirm({
-      title: '改修工事',
-      text: `${this.manager.defOf(tank).name} → ${e.def.name}\n費用 ${coinText(e.cost.total)}（${e.cost.diff ? `差額 ${coinText(e.cost.diff)} ＋ ` : ''}工事費 ${coinText(e.cost.work)}）${out ? `\n収まらない水槽内の物 ${out} 個は撤去して、代金 ${coinText(e.layout.refund)} を返します` : ''}${e.used > e.cap ? '\n過密になります' : ''}`,
-      ok: '改修する',
+      title: t('改修工事'),
+      text: t('{0} → {1}\n費用 {2}（{3}工事費 {4}）{5}{6}', [this.manager.defOf(tank).name, e.def.name, coinText(e.cost.total), e.cost.diff ? t('差額 {0} ＋ ', [coinText(e.cost.diff)]) : '', coinText(e.cost.work), out ? t('\n収まらない水槽内の物 {0} 個は撤去して、代金 {1} を返します', [out, coinText(e.layout.refund)]) : '', e.used > e.cap ? t('\n過密になります') : '']),
+      ok: t('改修する'),
     });
     this.busy = false;
     if (!ok || this.tank !== tank) return;
-    if (!this.economy.spend(e.cost.total)) return this.toast('コインが足りません', { error: true });
+    if (!this.economy.spend(e.cost.total)) return this.toast(t('コインが足りません'), { error: true });
     const r = applyRenovation({ manager: this.manager, tank, newSpec: this.spec, spot: e.spot });
     if (r.refund) this.economy.earn(r.refund);
-    this.toast(`改修しました：${r.tank.userData.name ?? customDef(this.spec).name}${r.dropped ? `（収まらない ${r.dropped} 個の代金 ${coinText(r.refund)} を返しました）` : ''}`);
+    this.toast(t('改修しました：{0}{1}', [r.tank.userData.name ?? customDef(this.spec).name, r.dropped ? t('（収まらない {0} 個の代金 {1} を返しました）', [r.dropped, coinText(r.refund)]) : '']));
     this.close();
     this.onCommit?.(r.tank);
   }

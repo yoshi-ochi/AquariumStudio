@@ -1,5 +1,6 @@
 import { TankManager } from './tankManager.js';
 import { CATEGORY } from './tankData.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 一括移築の計算：選んだ物を、互いの位置関係を保ったまま別の場所・別の階へ移す。
@@ -13,9 +14,9 @@ const norm = (a) => ((a % TAU) + TAU) % TAU;
 /** 移築できない物なら理由を返す（壁に埋めた物・壁掛け・階段・吹き抜けの大水槽） */
 export function cannotMove(manager, o) {
   const def = manager.defOf(o);
-  if (def.stairs) return '階段は移せません';
-  if (def.atrium) return '吹き抜けの大水槽は移せません';
-  if (o.userData.embed || def.wallMount) return '壁に埋め込んだ物は、壁から外してから選んでください';
+  if (def.stairs) return t('階段は移せません');
+  if (def.atrium) return t('吹き抜けの大水槽は移せません');
+  if (o.userData.embed || def.wallMount) return t('壁に埋め込んだ物は、壁から外してから選んでください');
   return '';
 }
 

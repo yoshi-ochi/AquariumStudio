@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n.js';
 /**
  * ウミウシ館（データのみ）：売店の北隣に建つ、ウミウシだけを展示する約20m四方の棟。
  * 1F は課金（¥480・権利 slugStage）で解放し、2F から上はコインで建て増す。
@@ -21,10 +22,10 @@ export const SLUG_HOURS = [0, 2, 6, 12, 24];
 /** エリアの定義（blueprint.js の ZONE_META に入る）。annex なので解放するまで館内エリアの一覧に出さない */
 export function slugZones(HALL) {
   return SLUG_FLOORS.map((floor, i) => ({
-    id: `slug${i + 1}`, name: `ウミウシ館${i + 1}F`, floor, type: HALL, stage: 1, cost: COSTS[i],
+    id: `slug${i + 1}`, name: t('ウミウシ館{0}F', [i + 1]), floor, type: HALL, stage: 1, cost: COSTS[i],
     requires: i === 0 ? null : `slug${i}`, color: '#b87ab0', annex: true, slug: true, theme: 'slug',
     paid: i === 0 ? SLUG_STAGE.id : undefined,
-    text: i === 0 ? 'ウミウシだけを展示する専用の棟。ウミウシだけの水槽は集客+25%' : `ウミウシ館に${i + 1}階を建て増す`,
+    text: i === 0 ? t('ウミウシだけを展示する専用の棟。ウミウシだけの水槽は集客+25%') : t('ウミウシ館に{0}階を建て増す', [i + 1]),
   }));
 }
 

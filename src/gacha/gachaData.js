@@ -1,13 +1,14 @@
 // 卵ガチャの定義（データと計算だけ）。全体の設計は docs/monetization.md
 import { CREATURES } from '../expedition/creatureData.js';
 import { GACHA_PLANNED } from './gachaSpecies.js';
+import { t } from '../i18n/i18n.js';
 
 /** 区分 */
 export const CATS = {
-  fish: { name: '魚類・古代魚', egg: '#e8c070', text: '太古の姿を残す古代魚たち' },
-  amphibian: { name: '両生類', egg: '#9ad08a', text: '水と陸を行き来するイモリやカエル' },
-  reptile: { name: '爬虫類', egg: '#d8c8a0', text: 'カメ・ワニ・ウミヘビ' },
-  bird: { name: '鳥類', egg: '#c8dcf0', text: 'ペンギンや水辺の鳥' },
+  fish: { name: t('魚類・古代魚'), egg: '#e8c070', text: t('太古の姿を残す古代魚たち') },
+  amphibian: { name: t('両生類'), egg: '#9ad08a', text: t('水と陸を行き来するイモリやカエル') },
+  reptile: { name: t('爬虫類'), egg: '#d8c8a0', text: t('カメ・ワニ・ウミヘビ') },
+  bird: { name: t('鳥類'), egg: '#c8dcf0', text: t('ペンギンや水辺の鳥') },
 };
 export const CAT_IDS = Object.keys(CATS);
 

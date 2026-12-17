@@ -1,4 +1,5 @@
 import { STAR_COUNT, PIECES_PER_STAR } from '../expedition/growth.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 成長の表示：6つの8角星形。それぞれ8ピースで、埋まったピースを塗る（上から時計回り）。
@@ -34,7 +35,7 @@ export function octagrams(pieces, { mini = false } = {}) {
 const filledOf = (pieces, k) => Math.max(0, Math.min(PIECES_PER_STAR, pieces - k * PIECES_PER_STAR));
 
 function row(pieces, mini) {
-  const label = `成長 ${pieces}/${STAR_COUNT * PIECES_PER_STAR}ピース`;
+  const label = t('成長 {0}/{1}ピース', [pieces, STAR_COUNT * PIECES_PER_STAR]);
   if (mini) return `<span class="oct-row mini ${miniClass(pieces)}" role="img" aria-label="${label}" title="${label}"></span>`;
   const stars = Array.from({ length: STAR_COUNT }, (_, k) => star(filledOf(pieces, k), k));
   return `<span class="oct-row" role="img" aria-label="${label}" title="${label}">${stars.join('')}</span>`;
@@ -71,5 +72,5 @@ export function octagramsDetail(pieces) {
     const filled = Math.max(0, Math.min(PIECES_PER_STAR, pieces - k * PIECES_PER_STAR));
     return `<span class="oct-col">${star(filled, k)}</span>`;
   });
-  return `<div class="oct-detail" role="img" aria-label="成長 ${pieces}/${STAR_COUNT * PIECES_PER_STAR}ピース">${cols.join('')}</div>`;
+  return `<div class="oct-detail" role="img" aria-label="${t('成長 {0}/{1}ピース', [pieces, STAR_COUNT * PIECES_PER_STAR])}">${cols.join('')}</div>`;
 }
