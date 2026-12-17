@@ -52,6 +52,7 @@ export default {
   piraiba: ['Kumakuma', 'The largest catfish of the Amazon, reaching 3 m.'],
   amazondolphin: ['Amazon river dolphin', 'A pink river dolphin that bends its neck to swim among flooded forests.'],
   amazonmanatee: ['Amazonian manatee', 'A manatee that lives only in fresh water, with a white mark on its chest.'],
+  africanmanatee: ['African manatee', 'A manatee of West African rivers and lagoons. It looks much like the West Indian manatee and has nails on its flippers.'],
   matamata: ['Mata mata', 'A turtle that looks like dead leaves. It opens its big mouth to suck in fish with the water.'],
   hatchet: ['Marbled hatchetfish', 'A small axe-shaped fish that schools near the surface and leaps to escape.'],
   rummynose: ['Brilliant rummy-nose tetra', 'A small fish with a red head and black-and-white striped tail. Its school moves in unison.'],
