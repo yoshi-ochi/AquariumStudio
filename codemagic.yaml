@@ -74,7 +74,8 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        # 外部テストの審査には出さない（テスト情報が未入力だと失敗し、そのあとの審査への提出まで止まる）。内部テストにはアップロードだけで届く
+        submit_to_testflight: false
 
   ios-release:
     name: iOS App Store（v* タグ）
@@ -109,7 +110,8 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        # 外部テストの審査には出さない（テスト情報が未入力だと失敗し、そのあとの審査への提出まで止まる）。内部テストにはアップロードだけで届く
+        submit_to_testflight: false
         submit_to_app_store: true # 審査に提出する（デモアカウントと審査メモが前の版から引き継がれるかは、最初のタグで確かめる）
         cancel_previous_submissions: true
         release_type: AFTER_APPROVAL # 審査に通ったら自動で公開
