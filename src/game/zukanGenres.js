@@ -6,7 +6,7 @@ import { t } from '../i18n/i18n.js';
  * 図鑑のジャンル（魚類・ウミウシ・クラゲ…）。分類はモデル確認ビューアと同じ（体形から決める）。
  * タブはジャンルの代表の生き物の灰色のシルエットで示す（名前は aria-label と見出しに出す）。
  */
-const REP = { fish: t('カクレクマノミ'), slug: t('サラサウミウシ'), jelly: t('ミズクラゲ'), cephalopod: t('マダコ'), crustacean: t('イセエビ'), mammal: t('バンドウイルカ'), bird: t('コウテイペンギン'), amphibian: t('オオサンショウウオ'), reptile: t('アオウミガメ') };
+const REP = { fish: 'kakure', slug: 'sarasaumiushi', jelly: 'mizukurage', cephalopod: 'madako', crustacean: 'iseebi', mammal: 'bandou', bird: 'emperorpenguin', amphibian: 'oosanshouuo', reptile: 'aoumigame' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export const genreOf = (id) => {
@@ -19,7 +19,7 @@ export function zukanGenres(visible) {
   const ids = CREATURES.filter(visible).map((c) => c.id);
   return CATEGORIES.filter((g) => g.key !== 'all').map((g) => {
     const list = ids.filter((id) => genreOf(id) === g.key);
-    const rep = list.find((id) => getCreature(id).name === REP[g.key]) ?? list[0];
+    const rep = list.find((id) => id === REP[g.key]) ?? list[0];
     return { key: g.key, name: g.name, ids: list, rep };
   }).filter((g) => g.ids.length);
 }

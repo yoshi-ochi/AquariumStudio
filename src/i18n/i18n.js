@@ -1,5 +1,3 @@
-import EN from './en/index.js';
-
 /**
  * 画面の言語（多言語化）。日本語の原文をそのまま目印にして訳を引く：t('水槽を買う')、数などは t('{0}匹', [n])。
  * 訳が無い文はそのまま日本語で出る。未訳の一覧は `npm run i18n:check`。決まりは docs/spec.md の「言語」。
@@ -7,7 +5,8 @@ import EN from './en/index.js';
  */
 export const LANGS = { ja: '日本語', en: 'English' };
 const KEY = 'aq-lang';
-const DICT = { en: EN };
+/** 言語ごとの訳（日本語の利用者は読み込まない。別のファイルに分けて、必要なときだけ読む） */
+const PACKS = { en: () => import('./en/index.js') };
 
 const pick = (code) => {
   const c = String(code ?? '').toLowerCase();
@@ -20,6 +19,8 @@ const pick = (code) => {
 function detect() {
   // 管理者ツールは日本語だけ（admin/vite.config.js の define）
   if (typeof __AQ_FORCE_LANG__ !== 'undefined') return __AQ_FORCE_LANG__; // eslint-disable-line no-undef
+  // Node の道具（配信コンテンツの書き出し・種の公開など）は日本語の原文のまま扱う。Node にも navigator があり、CI では英語になるため
+  if (!globalThis.document) return 'ja';
   try {
     const saved = localStorage.getItem(KEY);
     if (saved in LANGS) return saved;
@@ -37,7 +38,10 @@ function detect() {
 export const lang = detect();
 /** 数・日時の書式（toLocaleString に渡す） */
 export const LOCALE = lang === 'ja' ? 'ja-JP' : 'en-US';
-const dict = DICT[lang] ?? null;
+const pack = lang === 'ja' ? null : await PACKS[lang]?.();
+const dict = pack?.default ?? null;
+/** 生き物・採取地・合同調査の訳（id で引く。src/i18n/dataLocale.js）。日本語では null */
+export const DATA = pack?.species ? { species: pack.species, places: pack.places, joint: pack.joint } : null;
 if (globalThis.document) document.documentElement.lang = lang;
 
 /** 訳。vars は配列（{0}・{1}）か物（{name}） */

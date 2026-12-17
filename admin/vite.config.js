@@ -20,5 +20,6 @@ export default defineConfig({
   optimizeDeps: { noDiscovery: true, include: [] },
   // 管理者ツールは日本語だけ（src/i18n/i18n.js は端末の言語を見ずに日本語にする）
   define: { __AQ_FORCE_LANG__: JSON.stringify('ja') },
-  build: { outDir: OUT, emptyOutDir: true },
+  // top-level await（src/i18n/i18n.js）を使える出力にする
+  build: { outDir: OUT, emptyOutDir: true, target: ['es2022', 'chrome89', 'edge89', 'firefox89', 'safari15'] },
 });

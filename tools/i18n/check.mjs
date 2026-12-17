@@ -4,7 +4,8 @@
  *   - 英語の訳で、どこからも使われていないもの
  *   - まだ t() で包んでいない日本語の文字列の数（ファイルごと。--files で一覧）
  *   --missing <出力.json>：訳の無い文を { "日本語": "" } の形で書き出す（訳を書いて en/ に移す下書き）
- * 管理者ツール（src/admin）は日本語だけなので数えない。
+ *   - 生き物・採取地・合同調査で英語の訳（src/i18n/en/species*.js・places.js）が無い id
+ * 管理者ツール（src/admin）は日本語だけなので数えない。生き物のデータ（名前・解説・別名）は id で訳すので、包んでいない数に入れない。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,6 +13,15 @@ import { pathToFileURL } from 'node:url';
 
 const JP = /[\u3040-\u30ff\u3400-\u9fff]/;
 const SKIP = [/^src[\\/]admin[\\/]/];
+/** 包んでいない数に入れないファイル（t() の文は点検する） */
+const NO_COUNT = [
+  // 生き物・採取地・合同調査の名前と解説は id で訳す（src/i18n/dataLocale.js）
+  /^src[\\/]expedition[\\/](creatureData|creatureNotes|speciesRoster|speciesSci|speciesPlanned\w*)\.js$/,
+  /^src[\\/]gacha[\\/]gachaSpecies\.js$/,
+  // 隠しメニューの試作（群れの描き方）と、和名で引く表
+  /^src[\\/]expedition[\\/]school[\\/]schoolLab\.js$/,
+  /^src[\\/]expedition[\\/]speciesCategories\.js$/,
+];
 const args = process.argv.slice(2);
 const opt = (name) => {
   const i = args.indexOf(name);
@@ -36,7 +46,7 @@ for (const f of files) {
   const src = fs.readFileSync(f, 'utf8');
   for (const m of src.matchAll(CALL)) if (!keys.has(unesc(m[1]))) keys.set(unesc(m[1]), f);
   let n = 0;
-  for (const line of src.split('\n')) {
+  if (!NO_COUNT.some((r) => r.test(f))) for (const line of src.split('\n')) {
     const s = line.trim();
     if (s.startsWith('//') || s.startsWith('*') || s.startsWith('/*') || /\bconsole\.\w+\(/.test(s)) continue; // 開発者向けのログは訳さない
     const bare = line.replace(CALL, '').replace(/\/\/.*$/, '');
@@ -53,7 +63,16 @@ for (const f of ['index.html']) {
 }
 const NOT = new Set(['言語 / Language', '日本語']); // 訳さない文（どの言語でも同じに出す）
 
-const { default: EN } = await import(pathToFileURL(path.resolve('src/i18n/en/index.js')).href);
+const { default: EN, species: SP, places: PL, joint: JO } = await import(pathToFileURL(path.resolve('src/i18n/en/index.js')).href);
+// 生き物（公開済み・予定種）と採取地・合同調査の id。訳が無いと英語の画面で日本語のまま出る
+const mod = (p) => import(pathToFileURL(path.resolve(p)).href);
+const cd = await mod('src/expedition/creatureData.js');
+const { PLANNED, NEW_PLACES } = await mod('src/expedition/speciesRoster.js');
+const noId = [
+  ...[...new Set([...cd.CREATURES, ...PLANNED].map((c) => c.id))].filter((id) => !SP[id]).map((id) => `生き物 ${id}`),
+  ...[...new Set([...cd.DESTINATIONS, ...cd.HIDDEN_PLACES, ...NEW_PLACES].map((d) => d.id))].filter((id) => !PL[id]).map((id) => `採取地 ${id}`),
+  ...cd.JOINT_PROJECTS.filter((p) => !JO[p.id]).map((p) => `合同調査 ${p.id}`),
+];
 const missing = [...keys].filter(([k]) => !NOT.has(k) && !(k in EN));
 const unused = Object.keys(EN).filter((k) => !keys.has(k));
 
@@ -67,6 +86,10 @@ if (unused.length) {
   console.log(`\n使われていない訳：${unused.length} 件`);
   for (const k of unused.slice(0, 20)) console.log(`  ${k.slice(0, 70)}`);
 }
+if (noId.length) {
+  console.log(`\n英語の名前・解説が無い生き物・採取地：${noId.length} 件（src/i18n/en/species*.js・places.js に足す）`);
+  for (const k of noId.slice(0, 40)) console.log(`  ${k}`);
+}
 const restTotal = Object.values(rest).reduce((a, b) => a + b, 0);
 console.log(`\nまだ t() で包んでいない日本語の文字列：${restTotal} か所（${Object.keys(rest).length} ファイル）`);
 if (args.includes('--files')) for (const [f, n] of Object.entries(rest).sort((a, b) => b[1] - a[1])) console.log(`  ${n}\t${f}`);
@@ -76,4 +99,4 @@ if (typeof out === 'string') {
   fs.writeFileSync(out, JSON.stringify(Object.fromEntries(missing.map(([k]) => [k, ''])), null, 1));
   console.log(`\n${out} に ${missing.length} 件を書き出した`);
 }
-process.exitCode = missing.length || unused.length ? 1 : 0;
+process.exitCode = missing.length || unused.length || noId.length ? 1 : 0;
