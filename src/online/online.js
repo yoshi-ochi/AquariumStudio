@@ -4,6 +4,7 @@ import { SaveConflict } from './autoSave.js';
 import { encodeRow, encodeRowAsync, decodeRow } from './saveCodec.js';
 import { socialSignIn, socialLink, afterRedirect, revokeApple } from './socialAuth.js';
 import { t } from '../i18n/i18n.js';
+import { serverText } from '../i18n/serverText.js';
 
 /** データベースに zdata 列がまだ無い（compress.sql 未実行） */
 const missingColumn = (err) => !!err && (err.code === '42703' || err.code === 'PGRST204') && /zdata/.test(err.message ?? '');
@@ -29,7 +30,7 @@ const JA = [
   [/manual linking/i, t('いまは連携できません（サーバーの設定が無効です）')],
   [/anonymous sign-ins are disabled/i, t('いまはログインせずに始められません（サーバーの設定が無効です）')],
 ];
-const ja = (m) => JA.find(([re]) => re.test(m))?.[1] ?? m;
+const ja = (m) => JA.find(([re]) => re.test(m))?.[1] ?? serverText(m);
 // メールのリンク（登録の確認・パスワードの再設定）の戻り先。iPhone アプリの中のページ（capacitor://）には戻れないので公開版へ
 const WEB_HOME = 'https://yoshi-ochi.github.io/AquariumStudio/';
 const HOME = () => (Capacitor.isNativePlatform() ? WEB_HOME : location.origin + location.pathname);

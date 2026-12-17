@@ -13,7 +13,7 @@ import { t as tr, LOCALE } from '../i18n/i18n.js';
 /** 購入・復元の失敗の理由。ストアの英語のエラーはそのまま出さず、日本語の案内に原因を添える */
 const reason = (err) => {
   const m = String(err?.message ?? err ?? '');
-  return /[ぁ-んァ-ヶ一-龠]/.test(m) ? m : tr('通信やストアの状態を確かめて、もう一度お試しください。{0}', [m ? `（${m}）` : '']);
+  return err?.known || /[ぁ-んァ-ヶ一-龠]/.test(m) ? m : tr('通信やストアの状態を確かめて、もう一度お試しください。{0}', [m ? `（${m}）` : '']);
 };
 const date = (t) => new Date(t).toLocaleDateString(LOCALE, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const kindName = { catch: tr('採取倍'), boost: tr('加速'), nurse: tr('保育管理'), event: tr('イベントカード') };
