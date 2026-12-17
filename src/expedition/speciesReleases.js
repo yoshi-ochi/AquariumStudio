@@ -189,4 +189,8 @@ export const RELEASES = {
   angelfish: '2026-12-03',
   // 2026-12-03
   torafuzame: '2026-12-03',
+  // 2026-12-17
+  manatee: '2026-12-17',
+  amazonmanatee: '2026-12-17',
+  africanmanatee: '2026-12-17',
 };
