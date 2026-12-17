@@ -84,3 +84,45 @@ Open the shop from the diamond counter at the top of the screen. Diamond packs a
 
 - 使わない商品（消耗型で作ってしまった `aquastu.pass30`・`aquastu.team1`・`aquastu.team2`・`aquastu.bigwood`）は版に追加しない。
 - 初めての商品は、版の「App内課金またはサブスクリプション」で選んで、版と一緒に審査に出す。
+
+## 英語（English (U.S.)。#335）
+App Store Connect の「App情報」でローカリゼーションに「English (U.S.)」を足し、版のページと App内課金の各商品に下の文を入れる。入力と、海外の地域への配信（「価格および配信状況」）はユーザー。画像は日本語の画面のままなので、英語の画面（`?lang=en`）で撮り直すまでは日本語の画像を使う。
+
+- **サブタイトル**（30文字まで）：`Build & run your 3D aquarium`
+- **プロモーション用テキスト**：
+```
+Whale sharks, dolphins and sea slugs — all in your own aquarium. Line up tanks, collect creatures from seas around the world, and fill your halls with visitors.
+```
+- **概要**：
+```
+Aquarium Studio is a 3D simulation game where you build and run your very own aquarium.
+
+■ Build your aquarium
+Start with a few small tanks and grow into a giant atrium tank, a dolphin stadium and an annex. Arrange rocks, driftwood and corals inside each tank however you like.
+
+■ Collect creatures
+Send expedition teams to the seas and rivers of Japan and oceans around the world to collect over 250 species — fish, jellyfish, shrimp and crabs, sea slugs and more. Everything you find is recorded in your Field Guide.
+
+■ Care and grow
+Match each tank's water temperature, and keep your creatures happy with feeding and cleaning. Better exhibits bring more visitors, raising your income and aquarium level.
+
+■ Play with others
+Visit friends' aquariums and join an Alliance for joint expeditions. Share your favorite tank with a URL.
+
+■ Aquarium stamps
+Visit real aquariums in Japan to collect a stamp and receive each aquarium's signature creature (your location is used only when you collect a stamp).
+
+* Your save data is stored in your account. You can start without signing in and add an email address, Apple or Google later.
+* Contains in-app purchases.
+```
+- **キーワード**（100文字まで）：`aquarium,fish,ocean,sea,tank,tycoon,simulation,idle,collect,jellyfish,shark,dolphin,nudibranch,3d`
+- **マーケティングURL**：`https://yoshi-ochi.github.io/AquariumStudio/?lang=en&utm_source=appstore`
+
+| 商品ID | 表示名 | 説明 |
+|---|---|---|
+| aquastu.dia300〜dia22000 | `300 Diamonds`（数は商品ごと） | `300 Diamonds to use in the game`（数は商品ごと） |
+| aquastu.pass.30days | `Director's Pass (30 days)` | `30 days: 24h idle income cap, +1 team & more` |
+| aquastu.unlock.team1 | `Extra Expedition Team (1st)` | `Send one more expedition team at a time` |
+| aquastu.unlock.team2 | `Extra Expedition Team (2nd)` | `Send yet another expedition team at a time` |
+| aquastu.unlock.bigwood | `Large Driftwood Set` | `Unlocks all 10 large driftwood shapes` |
+| aquastu.unlock.slugstage | `Sea Slug Hall` | `Unlocks the Sea Slug Hall and sea slug mode` |

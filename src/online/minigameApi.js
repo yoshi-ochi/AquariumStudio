@@ -1,4 +1,5 @@
 import { t } from '../i18n/i18n.js';
+import { serverError } from '../i18n/serverText.js';
 // ミニゲームのランキング（supabase/minigames.sql）。ログインしていないとき・SQL がまだ無いときは使わない
 
 const missing = (error) => error && (error.code === 'PGRST202' || /could not find the function/i.test(error.message));
@@ -21,7 +22,7 @@ export class MinigameApi {
       this.ready = false;
       return null;
     }
-    if (error) throw new Error(error.message);
+    if (error) throw serverError(error.message);
     return data;
   }
 
@@ -32,7 +33,7 @@ export class MinigameApi {
       this.ready = false;
       throw new Error(t('ランキングは準備中です'));
     }
-    if (error) throw new Error(error.message);
+    if (error) throw serverError(error.message);
     return { rows: data?.rows ?? [], me: data?.me ?? null, players: data?.players ?? 0 };
   }
 
@@ -44,7 +45,7 @@ export class MinigameApi {
       this.ready = false;
       return [];
     }
-    if (error) throw new Error(error.message);
+    if (error) throw serverError(error.message);
     return data ?? [];
   }
 }

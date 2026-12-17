@@ -21,6 +21,8 @@ const NO_COUNT = [
   // 隠しメニューの試作（群れの描き方）と、和名で引く表
   /^src[\\/]expedition[\\/]school[\\/]schoolLab\.js$/,
   /^src[\\/]expedition[\\/]speciesCategories\.js$/,
+  // サーバーの文の表（日本語の原文を目印に持つ）
+  /^src[\\/]i18n[\\/]serverText\.js$/,
 ];
 const args = process.argv.slice(2);
 const opt = (name) => {

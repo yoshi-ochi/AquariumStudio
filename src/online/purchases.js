@@ -5,6 +5,7 @@ import { INTERIOR_DEFS } from '../tanks/tankData.js';
 import { SLUG_STAGE } from '../building/slugHall.js';
 import { promoSpecies } from '../promo/promoColors.js';
 import { t, LOCALE } from '../i18n/i18n.js';
+import { serverError } from '../i18n/serverText.js';
 
 /**
  * 購入の窓口。有償ダイヤ・館長パス・調査隊の永久解放・大型流木セット・ウミウシ館はサーバー（supabase/wallet.sql・iap.sql）で管理する。
@@ -147,7 +148,7 @@ export class Purchases {
     const sb = this.online?.sb;
     if (!sb || !this.online?.user) throw new Error(t('ログインが必要です'));
     const { data, error } = await sb.rpc('redeem_promo_code', { p_code: code });
-    if (error) throw new Error(error.message);
+    if (error) throw serverError(error.message);
     await this.load();
     return data;
   }
@@ -167,7 +168,7 @@ export class Purchases {
   async _spendPaid(n, reason) {
     if (this.mode === 'dev') return writeDev({ ...readDev(), paid: this.wallet.paid });
     const { error } = await this.online.sb.rpc('spend_paid', { p_amount: n, p_reason: reason });
-    if (error) throw new Error(error.message);
+    if (error) throw serverError(error.message);
   }
 
   /**
@@ -181,7 +182,7 @@ export class Purchases {
       return { rand: [...a].map((x) => x / 2 ** 32), serverPaid: false };
     }
     const { data, error } = await this.online.sb.rpc('gacha_draw', { p_machine: cat, p_count: count, p_paid: paidPart });
-    if (error) throw new Error(error.message);
+    if (error) throw serverError(error.message);
     return { rand: data, serverPaid: true };
   }
 

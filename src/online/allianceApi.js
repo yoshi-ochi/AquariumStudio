@@ -1,4 +1,5 @@
 import { t } from '../i18n/i18n.js';
+import { serverError } from '../i18n/serverText.js';
 /** 同盟・立地のサーバー通信（supabase/alliance.sql の表と関数を使う） */
 const NOT_READY = /alliance|joint|lat|schema cache|does not exist/i;
 /** まとめて通信する関数（supabase/alliance_batch.sql）がまだ無いデータベースか */
@@ -23,7 +24,7 @@ export class AllianceApi {
         this.ready = false;
         throw new Error(t('同盟機能のデータベース設定がまだ完了していません'));
       }
-      throw new Error(res.error.message);
+      throw serverError(res.error.message);
     }
     return res.data;
   }
@@ -121,7 +122,7 @@ export class AllianceApi {
       const res = await this.sb.rpc('claim_joint_many', { p_runs: runIds.slice(i, i + CLAIM_CHUNK) });
       if (missingFn(res.error)) {
         if (!i) return null;
-        throw new Error(res.error.message);
+        throw serverError(res.error.message);
       }
       out.push(...(this._check(res) ?? []));
     }
