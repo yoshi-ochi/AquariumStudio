@@ -125,10 +125,9 @@ export default {
   '{0} を{1}匹 {2} に展示しました': 'Displayed {1} {0} in {2}',
   '保持枠がいっぱいです': 'Storage is full',
   // ui/dinerView.js
+  '{n}皿 提供 {yen}': 'Serve {n} · {yen}',
   '館内エリアで食堂を開くと、料理を提供できます。': 'Open a restaurant in Zones to serve dishes.',
   '在庫 {0} ・ 1皿 {1}': 'Stock {0} · {1} per dish',
-  '1皿提供': 'Serve 1 dish',
-  '{0}皿 {1}': '{0} dishes {1}',
   '提供口から、在庫の生き物を料理として出します。提供した生き物は在庫から減ります。': 'Serve creatures from your stock as dishes at the counter. Served creatures are removed from stock.',
   '在庫に生き物がいません。': 'No creatures in stock.',
   // ui/expandPanel.js
