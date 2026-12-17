@@ -1,7 +1,8 @@
 /**
  * App Store 用のスクリーンショットを撮る（開発用）。
  * 使い方：dev-offline（localhost:5174）を起動してから
- *   node tools/appstore/shots.mjs [iphone|ipad|iap|all]
+ *   node tools/appstore/shots.mjs [iphone|ipad|iap|all] [--en]
+ *   --en：英語の画面（?lang=en）と英語の見出しで、store/appstore/en/ に出す（App Store の English (U.S.) 用）
  * ヘッドレスの Chrome を端末の解像度で開き、見本の水族館（tools/showcase）を組み立てて撮る。
  * 出力：store/appstore/{iphone,ipad,iap}/*.jpg（ストア用は上に見出しを付けた合成画像）
  */
@@ -13,8 +14,12 @@ import { fileURLToPath } from 'node:url';
 import { SHOTS, IAP_SHOTS, frameHtml } from './shotScenes.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const OUT = path.join(ROOT, 'store/appstore');
-const URL_APP = 'http://localhost:5174/';
+const EN = process.argv.includes('--en');
+const OUT = path.join(ROOT, EN ? 'store/appstore/en' : 'store/appstore');
+const URL_APP = `http://localhost:5174/${EN ? '?lang=en' : ''}`;
+/** 表示名の差し替え（「ゲスト」ではなく見本の名前） */
+const NAMES = EN ? [['Guest', 'Director'], ['G', 'D']] : [['ゲスト', '館長'], ['ゲ', '館']];
+const CLOSE = EN ? 'Close' : '閉じる';
 const PORT = 9333;
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
 
@@ -65,7 +70,7 @@ async function compose(raw, scene, dev, file) {
   const page = await newPage();
   await page.send('Emulation.setDeviceMetricsOverride', { width: dev.w, height: dev.h, deviceScaleFactor: dev.dpr, mobile: false });
   const frameId = (await page.send('Page.getFrameTree')).frameTree.frame.id;
-  await page.send('Page.setDocumentContent', { frameId, html: frameHtml(scene, raw, dev) });
+  await page.send('Page.setDocumentContent', { frameId, html: frameHtml(scene, raw, dev, EN) });
   await page.evalJs('await document.fonts.ready; const i = document.querySelector("img"); if (!i.complete) await new Promise((r) => (i.onload = r)); return 1;');
   await sleep(300);
   await shot(page, file);
@@ -95,8 +100,7 @@ async function prepare(page, dev) {
     setInterval(() => {
       for (const el of document.querySelectorAll('#hud *, #hud-avatar')) {
         if (el.children.length) continue;
-        if (el.textContent === 'ゲスト') el.textContent = '館長';
-        else if (el.textContent === 'ゲ') el.textContent = '館';
+        for (const [a, b] of ${JSON.stringify(NAMES)}) if (el.textContent === a) { el.textContent = b; break; }
       }
     }, 100);
     window.__app.sceneMgr.renderer.setPixelRatio(${dev.dpr});
@@ -110,7 +114,7 @@ async function dismiss(page) {
     for (let i = 0; i < 60; i++) {
       const r = [...document.querySelectorAll('[role=dialog]')].find((d) => d.id !== 'offline-report' && !d.classList.contains('gd-card') && getComputedStyle(d).display !== 'none');
       if (!r) break;
-      const close = r.id === 'reward-reveal' ? r : [...r.querySelectorAll('button')].find((b) => b.textContent.trim() === '閉じる' || b.getAttribute('aria-label') === '閉じる');
+      const close = r.id === 'reward-reveal' ? r : [...r.querySelectorAll('button')].find((b) => b.textContent.trim() === '${CLOSE}' || b.getAttribute('aria-label') === '${CLOSE}');
       (close ?? r).click();
       await new Promise((ok) => setTimeout(ok, 400));
     }
@@ -135,7 +139,7 @@ async function run(kind) {
   page.close();
 }
 
-const want = process.argv[2] ?? 'all';
+const want = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'all';
 fs.mkdirSync(path.join(OUT, 'iap'), { recursive: true });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'aqshots-'));
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
