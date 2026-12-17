@@ -61,6 +61,7 @@ import { ExpeditionView } from './ui/expeditionViews.js';
 import { CreatureView } from './ui/creatureView.js';
 import { StockView } from './ui/stockView.js';
 import { showVisitSplash } from './ui/visitSplash.js';
+import { startLiveUpdate, liveUpdateBooted, liveUpdateBootFailed, reloadApp } from './app/liveUpdate.js';
 import { createVisitWalk } from './visit/visitWalk.js';
 import { welcomeBack } from './ui/welcomeBack.js';
 import { Expeditions } from './expedition/expeditions.js';
@@ -163,6 +164,7 @@ CanvasRenderingContext2D.prototype.roundRect ??= function roundRect(x, y, w, h) 
 
 async function boot() {
   const startedAt = performance.now();
+  startLiveUpdate(); // iPhone アプリ：この版で起動できたと知らせる（src/app/liveUpdate.js）
   installHoldRepeat(); // 出資・＋−などのボタンは長押しで連続タップ
   const splash = new Splash({ root: $('splash'), canvas: $('splash-canvas'), bar: $('splash-bar'), label: $('splash-label') });
 
@@ -1890,6 +1892,7 @@ async function boot() {
 
   // 最低限見せる時間の残りは、バーを館の用意の終わりまで滑らかに進める
   await splash.glide('setup', 1, MIN_SPLASH_MS - (performance.now() - startedAt));
+  liveUpdateBooted(); // 3D の用意まで届いた。裏で新しい版を探す（切り替えは次の起動）
   splash.step('login', 0, tr('読み込み中…'));
   // 確認用：URL に ?splash を付けるとスプラッシュを閉じない
   if (new URLSearchParams(location.search).has('splash')) return;
@@ -1966,6 +1969,7 @@ async function boot() {
 
 boot().catch((err) => {
   console.error(err);
+  liveUpdateBootFailed(err);
   const label = document.getElementById('splash-label');
   if (!label) return;
   // 3D（WebGL）が使えないときは日本語で案内し、読み込み直せるようにする
@@ -1975,6 +1979,6 @@ boot().catch((err) => {
   retry.type = 'button';
   retry.className = 'primary splash-retry';
   retry.textContent = tr('読み込み直す');
-  retry.onclick = () => location.reload();
+  retry.onclick = () => reloadApp();
   label.after(retry);
 });
