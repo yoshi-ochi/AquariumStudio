@@ -1,6 +1,7 @@
 import { activeCreatures, DESTINATIONS, RARITY_NAME } from '../expedition/creatureData.js';
 import { creatureThumb } from './creatureThumb.js';
 import { isSlugId } from '../expedition/slugMode.js';
+import { t as tr } from '../i18n/i18n.js';
 
 /**
  * ログイン時の「新しく追加された魚種」。前回この端末でログインしたときに居なかった魚種と採取地を一覧で知らせる。
@@ -42,7 +43,7 @@ export function newArrivals(uid, now = Date.now()) {
 }
 
 // ウミウシはウミウシ館のウミウシモードでだけ捕れる
-const placeOf = (id) => `${DESTINATIONS.find((d) => d.pool.includes(id))?.name ?? ''}${isSlugId(id) ? '（ウミウシ館）' : ''}`;
+const placeOf = (id) => `${DESTINATIONS.find((d) => d.pool.includes(id))?.name ?? ''}${isSlugId(id) ? tr('（ウミウシ館）') : ''}`;
 const day = (date) => (date ? `${+date.slice(5, 7)}/${+date.slice(8, 10)}` : 'NEW');
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 
@@ -58,19 +59,19 @@ export function showNewSpecies({ previews, uid, onOpenMap, quiet = false }) {
     const el = document.createElement('div');
     el.id = 'new-species';
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', '新しく追加された魚種');
+    el.setAttribute('aria-label', tr('新しく追加された魚種'));
     const cards = species
-      .map((c) => `<li class="ns-card">${creatureThumb(previews, c.id)}<span class="ns-text"><b>${esc(c.name)}</b><small>${esc(placeOf(c.id))}</small><small class="ns-meta"><span class="ns-r r${c.rarity}">${RARITY_NAME[c.rarity]}</span>${day(c.released)} 追加</small></span></li>`)
+      .map((c) => `<li class="ns-card">${creatureThumb(previews, c.id)}<span class="ns-text"><b>${esc(c.name)}</b><small>${esc(placeOf(c.id))}</small><small class="ns-meta"><span class="ns-r r${c.rarity}">${RARITY_NAME[c.rarity]}</span>${tr('{0} 追加', [day(c.released)])}</small></span></li>`)
       .join('');
     const placeHtml = places.map((d) => `<li><b>${esc(d.name)}</b><small>${esc(d.text)}</small></li>`).join('');
     // 見出しと閉じるボタンは固定し、一覧だけをスクロールする（長い一覧でも閉じるボタンが見える）
     el.innerHTML = `<div class="ns-box">
-      <div class="ns-head"><h2>${first ? '最近追加された生き物' : '新しく追加された生き物'}</h2><button type="button" class="ns-x" data-act="close" aria-label="閉じる">✕</button></div>
+      <div class="ns-head"><h2>${first ? tr('最近追加された生き物') : tr('新しく追加された生き物')}</h2><button type="button" class="ns-x" data-act="close" aria-label="${tr('閉じる')}">✕</button></div>
       <div class="ns-body">
-        ${species.length ? `<p class="ns-lead">${species.length}種が採取できるようになりました</p><ul class="ns-grid">${cards}</ul>` : ''}
-        ${places.length ? `<h3>新しい採取地 ${places.length}か所</h3><ul class="ns-places">${placeHtml}</ul>` : ''}
+        ${species.length ? `<p class="ns-lead">${tr('{0}種が採取できるようになりました', [species.length])}</p><ul class="ns-grid">${cards}</ul>` : ''}
+        ${places.length ? `<h3>${tr('新しい採取地 {0}か所', [places.length])}</h3><ul class="ns-places">${placeHtml}</ul>` : ''}
       </div>
-      <div class="ns-actions">${places.length && onOpenMap ? '<button type="button" data-act="map">地図で見る</button>' : ''}<button type="button" class="primary" data-act="close">閉じる</button></div>
+      <div class="ns-actions">${places.length && onOpenMap ? `<button type="button" data-act="map">${tr('地図で見る')}</button>` : ''}<button type="button" class="primary" data-act="close">${tr('閉じる')}</button></div>
     </div>`;
     const close = (act) => {
       markSeen(uid);

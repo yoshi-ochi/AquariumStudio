@@ -4,6 +4,7 @@ import { getMethod } from './fishingData.js';
 import { buildStage } from './fishingStage.js';
 import { School } from './fishingFx.js';
 import { pixelRatio } from '../core/quality.js';
+import { t } from '../i18n/i18n.js';
 
 // 作業ごとのカメラ（位置, 注視点）が無い漁法の既定
 const SHOT = { sea: [-34, 19, 42, 0, -5, 0], river: [-22, 11, 32, 0, -1, 0] };
@@ -16,7 +17,7 @@ export class FishingScene {
       <div class="fs-top"><b id="fs-name"></b><small id="fs-count"></small></div>
       <div class="fs-card"><b id="fs-step"></b><p id="fs-text"></p><div class="st-bar"><i id="fs-bar"></i></div>
         <details><summary id="fs-about"></summary><p id="fs-how"></p><p id="fs-note"></p></details>
-        <button id="fs-skip">スキップ</button></div>`;
+        <button id="fs-skip">${t('スキップ')}</button></div>`;
     this.$ = (id) => el.querySelector(`#fs-${id}`);
     this.$('skip').addEventListener('click', () => this._finish());
   }
@@ -54,10 +55,10 @@ export class FishingScene {
   _next() {
     const method = (this.method = this.queue[this.at]);
     this.$('name').textContent = method.name;
-    this.$('about').textContent = method.survey ? 'この調査について' : 'この漁法について';
+    this.$('about').textContent = method.survey ? t('この調査について') : t('この漁法について');
     this.$('how').textContent = method.how;
-    this.$('note').textContent = `資源を守る視点：${method.note}`;
-    this.$('skip').textContent = 'スキップ';
+    this.$('note').textContent = t('資源を守る視点：{0}', [method.note]);
+    this.$('skip').textContent = t('スキップ');
     this.$('skip').disabled = false;
     this._start(method);
   }
@@ -120,8 +121,8 @@ export class FishingScene {
 
   _showStep() {
     const s = this.method.steps[this.stepIndex];
-    const many = this.queue.length > 1 ? `調査 ${this.at + 1}/${this.queue.length} ・ ` : '';
-    this.$('count').textContent = `${many}作業 ${this.stepIndex + 1} / ${this.method.steps.length}`;
+    const many = this.queue.length > 1 ? t('調査 {0}/{1} ・ ', [this.at + 1, this.queue.length]) : '';
+    this.$('count').textContent = t('{0}作業 {1} / {2}', [many, this.stepIndex + 1, this.method.steps.length]);
     this.$('step').textContent = s.title;
     this.$('text').textContent = s.text;
   }
@@ -162,12 +163,12 @@ export class FishingScene {
     if (!result) return this._finish();
     this.lastText = '';
     const skip = this.$('skip');
-    this.$('step').textContent = '結果';
-    skip.textContent = '閉じる';
+    this.$('step').textContent = t('結果');
+    skip.textContent = t('閉じる');
     if (typeof result === 'string') return void (this.$('text').textContent = result);
     // サーバーの確認がまだなら、終わるまで待つ
     const ticket = (this.ticket = {});
-    this.$('text').textContent = '成果を確認しています…';
+    this.$('text').textContent = t('成果を確認しています…');
     skip.disabled = true;
     result.then((text) => {
       if (this.ticket !== ticket) return;

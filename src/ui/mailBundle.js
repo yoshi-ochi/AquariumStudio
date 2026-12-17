@@ -1,6 +1,7 @@
 import { getCreature, getDestination } from '../expedition/creatureData.js';
 import { countIds } from './catchBlocks.js';
 import { icon } from './icons.js';
+import { t as tr } from '../i18n/i18n.js';
 
 /**
  * 帰還報告のまとめ（メール画面の一覧の見せ方だけ。受け取りの仕組みは mailView.js・allianceView.js のまま）。
@@ -56,10 +57,10 @@ export function groupMails(list) {
 /** 生き物の数の一覧 → 「カクレクマノミ×2・ナンヨウハギ」（削除した種は数えない） */
 function creatureList(counts) {
   const known = Object.entries(counts ?? {}).filter(([id]) => getCreature(id));
-  if (!known.length) return '持ち帰れる生き物はいませんでした';
+  if (!known.length) return tr('持ち帰れる生き物はいませんでした');
   const total = known.reduce((s, [, n]) => s + n, 0);
-  const names = known.map(([id, n]) => `${getCreature(id).name}${n > 1 ? `×${n}` : ''}`).join('・');
-  return `${known.length}種${total}匹：${names}`;
+  const names = known.map(([id, n]) => `${getCreature(id).name}${n > 1 ? `×${n}` : ''}`).join(tr('・'));
+  return tr('{0}種{1}匹：{2}', [known.length, total, names]);
 }
 
 /** まとめの中の1隊分の行。受け取り待ちなら、その隊だけ受け取るボタンも出す */
@@ -71,7 +72,7 @@ function itemRow(m, { expeditions, previews, busy }) {
     const i = expeditions.trips.findIndex((t) => t.seed === d.seed);
     if (i >= 0) counts = countIds(expeditions.preview(i));
   }
-  const name = m.kind === 'trip' ? d.dest ?? getDestination(expeditions.trips.find((t) => t.seed === d.seed)?.dest)?.name ?? '調査隊' : m.title.replace(/^合同調査「(.+)」.*$/, '合同調査「$1」');
+  const name = m.kind === 'trip' ? d.dest ?? getDestination(expeditions.trips.find((t) => t.seed === d.seed)?.dest)?.name ?? tr('調査隊') : m.title.replace(/^合同調査「(.+)」.*$/, tr('合同調査「$1」'));
   const thumbs = Object.keys(counts ?? {})
     .filter((id) => getCreature(id))
     .slice(0, 4)
@@ -80,8 +81,8 @@ function itemRow(m, { expeditions, previews, busy }) {
       return url ? `<img src="${url}" alt="" loading="lazy">` : '';
     })
     .join('');
-  const text = counts ? creatureList(counts) : m.kind === 'allyrun' ? '成果は受け取ると分かります' : '';
-  const claim = pending(m) ? `<button class="mb-claim primary" data-act="${m.kind === 'trip' ? 'mail-claim' : 'mail-ally-claim'}" data-id="${m.id}" ${busy ? 'disabled' : ''}>受け取る</button>` : '';
+  const text = counts ? creatureList(counts) : m.kind === 'allyrun' ? tr('成果は受け取ると分かります') : '';
+  const claim = pending(m) ? `<button class="mb-claim primary" data-act="${m.kind === 'trip' ? 'mail-claim' : 'mail-ally-claim'}" data-id="${m.id}" ${busy ? 'disabled' : ''}>${tr('受け取る')}</button>` : '';
   return `<li class="mb-item"><span class="mb-name">${esc(name)}</span>${thumbs ? `<span class="mb-thumbs">${thumbs}</span>` : ''}${claim}<small>${esc(text)}</small></li>`;
 }
 
@@ -90,16 +91,16 @@ export function groupRow(g, { open, busy, when, expeditions, previews }) {
   const n = g.mails.length;
   const unread = g.mails.some((m) => !m.read);
   const trip = g.kind === 'trip';
-  const title = g.pending ? (trip ? `調査隊が${n}隊帰還しました` : `合同調査が${n}件完了しました`) : trip ? `調査隊${n}隊の成果を受け取りました` : `合同調査${n}件の成果を受け取りました`;
+  const title = g.pending ? (trip ? tr('調査隊が{0}隊帰還しました', [n]) : tr('合同調査が{0}件完了しました', [n])) : trip ? tr('調査隊{0}隊の成果を受け取りました', [n]) : tr('合同調査{0}件の成果を受け取りました', [n]);
   const names = g.mails.map((m) => (trip ? m.data.dest : m.title.replace(/^合同調査「(.+)」.*$/, '$1'))).filter(Boolean);
-  const snip = `${names.join('・')}（${n}件をまとめています）`;
+  const snip = tr('{0}（{1}件をまとめています）', [names.join(tr('・')), n]);
   const at = Math.max(...g.mails.map((m) => m.at));
-  const head = `<button class="ml-head ${unread ? 'unread' : ''}" data-act="mail-group" data-id="${g.key}"><span class="ml-ico">${icon(trip ? 'expedition' : 'ally', 20)}</span><span class="ml-text"><span class="ml-title">${esc(title)}</span><span class="ml-snip">${esc(snip)}</span></span>${g.pending ? '<i class="ml-todo">要対応</i>' : ''}<small>${when(at)}</small></button>`;
+  const head = `<button class="ml-head ${unread ? 'unread' : ''}" data-act="mail-group" data-id="${g.key}"><span class="ml-ico">${icon(trip ? 'expedition' : 'ally', 20)}</span><span class="ml-text"><span class="ml-title">${esc(title)}</span><span class="ml-snip">${esc(snip)}</span></span>${g.pending ? `<i class="ml-todo">${tr('要対応')}</i>` : ''}<small>${when(at)}</small></button>`;
   if (!open) return `<div class="ml-mail ml-bundle">${head}</div>`;
-  const lead = g.pending ? `帰還した${n}件の報告をまとめています。隊ごとの成果は下のとおりです。まとめて受け取れます。` : `まとめて受け取った${n}件の成果です。`;
+  const lead = g.pending ? tr('帰還した{0}件の報告をまとめています。隊ごとの成果は下のとおりです。まとめて受け取れます。', [n]) : tr('まとめて受け取った{0}件の成果です。', [n]);
   const list = `<ul class="mb-list">${g.mails.map((m) => itemRow(m, { expeditions, previews, busy })).join('')}</ul>`;
-  const claim = g.pending ? `<button data-act="${trip ? 'mail-gift-all' : 'mail-ally-all'}" class="primary" ${busy ? 'disabled' : ''}>${busy ? '受け取り中…' : `${n}件をまとめて受け取る`}</button>` : '';
-  const del = g.pending ? '' : `<button data-act="mail-group-del" data-id="${g.key}">削除</button>`;
+  const claim = g.pending ? `<button data-act="${trip ? 'mail-gift-all' : 'mail-ally-all'}" class="primary" ${busy ? 'disabled' : ''}>${busy ? tr('受け取り中…') : tr('{0}件をまとめて受け取る', [n])}</button>` : '';
+  const del = g.pending ? '' : `<button data-act="mail-group-del" data-id="${g.key}">${tr('削除')}</button>`;
   return `<div class="ml-mail ml-bundle open">${head}<div class="ml-body"><p>${lead}</p>${list}<div class="gs-btns">${claim}${del}</div></div></div>`;
 }
 

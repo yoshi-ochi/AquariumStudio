@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import { createSeaPig } from './seapig.js';
 import { heightAt, FIELD_RADIUS } from './world.js';
+import { t as tr } from '../../i18n/i18n.js';
 
 // 種の定義。新しい深海生物はここに追加する。
 //   create: { root: Object3D, update(t, gait) } を返す関数（前方 = +Z、足裏 = y -0.83 相当）
 //   mode:   'crawl' = 海底を歩く / 'swim' = 中層を泳ぐ
 export const SPECIES = {
-  senju:      { name: 'センジュナマコ',     create: () => createSeaPig('normal'), size: 0.42, points: 100, mode: 'crawl', speed: 0.22 },
-  senjuLarge: { name: '大型センジュナマコ', create: () => createSeaPig('large'),  size: 0.68, points: 250, mode: 'crawl', speed: 0.15 },
-  senjuSwim:  { name: '遊泳センジュナマコ', create: () => createSeaPig('normal'), size: 0.38, points: 150, mode: 'swim', speed: 0.8, flee: 2.2 },
-  senjuGold:  { name: '黄金センジュナマコ', create: () => createSeaPig('gold'),   size: 0.5,  points: 500, mode: 'swim', speed: 1.2, flee: 4.0, rare: true },
+  senju:      { name: tr('センジュナマコ'),     create: () => createSeaPig('normal'), size: 0.42, points: 100, mode: 'crawl', speed: 0.22 },
+  senjuLarge: { name: tr('大型センジュナマコ'), create: () => createSeaPig('large'),  size: 0.68, points: 250, mode: 'crawl', speed: 0.15 },
+  senjuSwim:  { name: tr('遊泳センジュナマコ'), create: () => createSeaPig('normal'), size: 0.38, points: 150, mode: 'swim', speed: 0.8, flee: 2.2 },
+  senjuGold:  { name: tr('黄金センジュナマコ'), create: () => createSeaPig('gold'),   size: 0.5,  points: 500, mode: 'swim', speed: 1.2, flee: 4.0, rare: true },
 };
 
 const HERDS = 4;                                   // 群れの数（各: 大型1 + 通常3）

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BASEMENT, floorLabel, floorLevel, floorOrder, isExtraFloor as isWing, wingCount, slugCount, CELL_SIZE, ZONE_TYPE, zoneAt } from './blueprint.js';
 import { buildFloorModel } from './floorModel.js';
 import { Exterior, wingCenter } from './exterior.js';
+import { t as tr } from '../i18n/i18n.js';
 
 /** フロアを上下に離して並べる全館ビューの階の間隔(m) */
 const STACK_GAP = 24;
@@ -53,8 +54,8 @@ export class ViewModes {
     const key = floors.join(',');
     if (key === this.railKey) return;
     this.railKey = key;
-    this.railEl.innerHTML = `<button class="vr-cur" aria-haspopup="listbox" aria-label="表示の切り替え"></button>
-      <div class="vr-list" role="listbox" hidden><button data-view="stack">全館</button><button data-view="exterior">外観</button>
+    this.railEl.innerHTML = `<button class="vr-cur" aria-haspopup="listbox" aria-label="${tr('表示の切り替え')}"></button>
+      <div class="vr-list" role="listbox" hidden><button data-view="stack">${tr('全館')}</button><button data-view="exterior">${tr('外観')}</button>
       ${floors.map((f) => `<button data-floor="${f}" class="${isWing(f) ? 'wing' : ''}">${floorLabel(f)}</button>`).join('')}</div>`;
   }
 

@@ -4,6 +4,7 @@ import { parseCustomId, customDef, registerCustom } from './customTanks.js';
 import { floorAt } from './tankClip.js';
 import { localBoxes, planLayout } from './renovateLayout.js';
 import { normalizeLook } from './tankLook.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 改修工事：建造した水槽（customTanks.js の cx_…）の寸法を変える。
@@ -18,8 +19,8 @@ const SHIFT_MAX = 1.0; // ぶつかるときに、収まる位置を探す範囲
 /** 改修できない水槽なら理由 */
 export function cannotRenovate(manager, tank) {
   const def = manager.defOf(tank);
-  if (def.category !== CATEGORY.TANK || !def.custom || !parseCustomId(def.id)) return '改修できるのは建造した水槽だけです';
-  if (tank.userData.embed) return '壁に埋め込んだ水槽は、壁から外してから改修してください';
+  if (def.category !== CATEGORY.TANK || !def.custom || !parseCustomId(def.id)) return t('改修できるのは建造した水槽だけです');
+  if (tank.userData.embed) return t('壁に埋め込んだ水槽は、壁から外してから改修してください');
   return '';
 }
 

@@ -2,6 +2,7 @@ import { QUALITY, setLowQuality } from '../core/quality.js';
 import { AUTO_LOW_KEY, reloadFresh } from '../core/contextGuard.js';
 import { toast } from './toast.js';
 import { segToggle } from './segToggle.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 画質の切り替え（メニュー → 画質。［標準］［省エネ］の両方を並べ、選んでいるほうを塗る）と、描画が戻らなかったときの知らせ。
@@ -18,7 +19,7 @@ export function setupRenderSettings({ sceneMgr, buttons, lostBox, reloadButton }
   try {
     if (sessionStorage.getItem(AUTO_LOW_KEY)) {
       sessionStorage.removeItem(AUTO_LOW_KEY);
-      toast('描画が不安定なため、画質を省エネにしました（メニュー → 画質 で戻せます）', { duration: 6000 });
+      toast(t('描画が不安定なため、画質を省エネにしました（メニュー → 画質 で戻せます）'), { duration: 6000 });
     }
   } catch {
     /* 保存できない環境 */

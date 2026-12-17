@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n.js';
 // 運営のバランス定義（データのみ）
 
 const H = 3600;
@@ -21,12 +22,12 @@ export const CLEANING = {
 
 /** 職種。wage: 1人あたりの賃金(円/秒)。weight: 満足度への影響の大きさ */
 export const ROLES = [
-  { id: 'guide', name: '案内', wage: 3, weight: 25, text: '来館者の案内' },
-  { id: 'keeper', name: '飼育', wage: 4, weight: 30, text: '生き物の世話' },
-  { id: 'cleaner', name: '清掃', wage: 3, weight: 20, text: '館内と水槽の掃除' },
-  { id: 'research', name: '研究', wage: 8, weight: 5, text: '展示の研究' },
-  { id: 'show', name: 'ショー', wage: 6, weight: 10, text: '大型水槽のショー' },
-  { id: 'shop', name: '店舗', wage: 3, weight: 10, text: 'お土産店の接客' },
+  { id: 'guide', name: t('案内'), wage: 3, weight: 25, text: t('来館者の案内') },
+  { id: 'keeper', name: t('飼育'), wage: 4, weight: 30, text: t('生き物の世話') },
+  { id: 'cleaner', name: t('清掃'), wage: 3, weight: 20, text: t('館内と水槽の掃除') },
+  { id: 'research', name: t('研究'), wage: 8, weight: 5, text: t('展示の研究') },
+  { id: 'show', name: t('ショー'), wage: 6, weight: 10, text: t('大型水槽のショー') },
+  { id: 'shop', name: t('店舗'), wage: 3, weight: 10, text: t('お土産店の接客') },
 ];
 
 export const STARTING_STAFF = { guide: 1, keeper: 1, cleaner: 1, research: 0, show: 0, shop: 0 };
@@ -56,16 +57,16 @@ export const SALES_PER_STAFF = 0.4;
 export const BUY_RATE = 0.01;
 
 export const PRODUCTS = [
-  { id: 'postcard', name: 'ポストカード', cost: 80, price: 200, weight: 5, stage: 1 },
-  { id: 'keyholder', name: 'キーホルダー', cost: 200, price: 500, weight: 3, stage: 1 },
-  { id: 'plush', name: 'ぬいぐるみ', cost: 900, price: 2000, weight: 2, stage: 1 },
-  { id: 'book', name: '海の生き物図鑑', cost: 1200, price: 2800, weight: 1, stage: 2 },
-  { id: 'model', name: '精密フィギュア', cost: 4000, price: 9000, weight: 0.5, stage: 3 },
+  { id: 'postcard', name: t('ポストカード'), cost: 80, price: 200, weight: 5, stage: 1 },
+  { id: 'keyholder', name: t('キーホルダー'), cost: 200, price: 500, weight: 3, stage: 1 },
+  { id: 'plush', name: t('ぬいぐるみ'), cost: 900, price: 2000, weight: 2, stage: 1 },
+  { id: 'book', name: t('海の生き物図鑑'), cost: 1200, price: 2800, weight: 1, stage: 2 },
+  { id: 'model', name: t('精密フィギュア'), cost: 4000, price: 9000, weight: 0.5, stage: 3 },
 ];
 
 /** 価格設定。factor: 定価への倍率、demand: 売れやすさ */
 export const PRICE_TIERS = {
-  low: { label: '安い', factor: 0.8, demand: 1.4 },
-  std: { label: '定価', factor: 1, demand: 1 },
-  high: { label: '高い', factor: 1.4, demand: 0.55 },
+  low: { label: t('安い'), factor: 0.8, demand: 1.4 },
+  std: { label: t('定価'), factor: 1, demand: 1 },
+  high: { label: t('高い'), factor: 1.4, demand: 0.55 },
 };

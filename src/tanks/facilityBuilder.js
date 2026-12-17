@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { t } from '../i18n/i18n.js';
 
 /** 館内に置くお土産店とカフェ（ローポリ） */
 const mat = (color, roughness = 0.7) => new THREE.MeshStandardMaterial({ color, roughness });
@@ -64,7 +65,7 @@ export function buildSouvenirShop(g, def) {
   add(g, w * 0.62, 0.8, 0.28, mat(0xa97c50), 0, 0.46, d / 2 - 0.2);
   add(g, 0.2, 0.14, 0.16, mat(0x2d3a44), w * 0.18, 0.93, d / 2 - 0.2);
   awning(g, w, 0.34, h - 0.12, d / 2 + 0.12, mat(0x2b8fd6), mat(0xffffff));
-  sign(g, 'お土産', w * 0.7, h + 0.2, d / 2 + 0.01, '#124a70', '#ffffff');
+  sign(g, t('お土産'), w * 0.7, h + 0.2, d / 2 + 0.01, '#124a70', '#ffffff');
   add(g, w * 0.72, 0.3, 0.03, mat(0x124a70), 0, h + 0.2, d / 2 - 0.02);
 }
 
@@ -135,7 +136,7 @@ export function buildCafe(g, def) {
   for (const s of [-1, 1]) add(g, 0.03, 0.42, 0.03, mat(0x3a3a3a), s * 0.4, 0.24, d / 2 - 0.34);
   awning(g, w, 0.34, h - 0.12, d / 2 + 0.12, mat(0xc4583a), mat(0xfff4e2));
   add(g, w * 0.72, 0.3, 0.03, mat(0x4b2e1e), 0, h + 0.2, d / 2 - 0.02);
-  sign(g, 'カフェ', w * 0.7, h + 0.2, d / 2 + 0.01, '#4b2e1e', '#fff4e2');
+  sign(g, t('カフェ'), w * 0.7, h + 0.2, d / 2 + 0.01, '#4b2e1e', '#fff4e2');
 }
 
 /** 餌の冷凍庫：業務用の2枚扉 */

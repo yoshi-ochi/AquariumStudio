@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n.js';
 /**
  * 色つきのイラストアイコン（64×64）。店舗運営の商品と、同盟の合同調査（船・ROV・砕氷船）。
  */
@@ -5,7 +6,7 @@ const svg = (body, label) => `<svg class="art-ico" viewBox="0 0 64 64" role="img
 
 const ART = {
   // ポストカード：海と魚の絵はがき（切手と宛名の線）
-  postcard: ['ポストカード', `
+  postcard: [t('ポストカード'), `
     <rect x="6" y="12" width="52" height="40" rx="3" fill="#fffaf0" stroke="#c9b48a" stroke-width="2"/>
     <rect x="9" y="15" width="26" height="34" rx="2" fill="#4fb3d9"/>
     <path d="M9 38c5-3 9 3 14 0s8-3 12 0v11H9z" fill="#2e86b8"/>
@@ -13,7 +14,7 @@ const ART = {
     <rect x="45" y="17" width="9" height="11" rx="1" fill="#f2665a" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 1"/>
     <path d="M39 34h15M39 40h15M39 46h12" stroke="#b9a37a" stroke-width="2" stroke-linecap="round"/>`],
   // キーホルダー：金具の輪と魚のチャーム
-  keyholder: ['キーホルダー', `
+  keyholder: [t('キーホルダー'), `
     <circle cx="20" cy="16" r="9" fill="none" stroke="#b8c2cc" stroke-width="4"/>
     <path d="M26 22l6 8" stroke="#b8c2cc" stroke-width="3" stroke-linecap="round"/>
     <path d="M24 42c6-12 22-14 30-4-8 11-24 10-30 4z" fill="#ff8c42"/>
@@ -21,7 +22,7 @@ const ART = {
     <path d="M24 42l-10-7 2 9-2 8z" fill="#ff8c42"/><circle cx="48" cy="38" r="2" fill="#222"/>
     <circle cx="33" cy="31" r="2.5" fill="#d9e1e8" stroke="#8a96a3"/>`],
   // ぬいぐるみ：丸いジンベエザメ
-  plush: ['ぬいぐるみ', `
+  plush: [t('ぬいぐるみ'), `
     <path d="M8 36c0-12 14-20 30-18 12 1 18 8 18 16 0 10-12 16-28 16C16 50 8 45 8 36z" fill="#4a6c9b"/>
     <path d="M10 40c6 6 18 9 30 7 8-1 14-5 16-11-2 10-14 15-28 15C18 51 11 47 10 40z" fill="#e8eef4"/>
     <path d="M30 18l6-10 4 11z" fill="#3f5d87"/><path d="M54 30l8-8-2 12 2 10-8-6z" fill="#3f5d87"/>
@@ -30,7 +31,7 @@ const ART = {
     <path d="M10 40q4 3 9 1" stroke="#1b1b1b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     <ellipse cx="13" cy="38" rx="2.2" ry="1.3" fill="#f4a4b4"/>`],
   // 海の生き物図鑑：表紙に魚とタイトル帯
-  book: ['海の生き物図鑑', `
+  book: [t('海の生き物図鑑'), `
     <path d="M12 8h36a4 4 0 0 1 4 4v42H16a4 4 0 0 1-4-4z" fill="#1f6fa8"/>
     <path d="M16 54a4 4 0 0 1 0-8h36v8z" fill="#f4f1e8"/><path d="M16 54a4 4 0 0 1 0-8" fill="none" stroke="#c9c2ae" stroke-width="1.5"/>
     <rect x="18" y="13" width="28" height="7" rx="1.5" fill="#ffd36b"/>
@@ -38,7 +39,7 @@ const ART = {
     <path d="M27 28v10M33 27v12" stroke="#fff" stroke-width="2"/><circle cx="23.5" cy="32" r="1.2" fill="#222"/>
     <path d="M22 42c4 1 8-1 12 0s8 1 10 0" stroke="#7fc8e8" stroke-width="2" fill="none"/>`],
   // 精密フィギュア：台座に乗ったシャチ
-  model: ['精密フィギュア', `
+  model: [t('精密フィギュア'), `
     <ellipse cx="32" cy="52" rx="20" ry="5" fill="#6b4e33"/><rect x="12" y="46" width="40" height="6" fill="#86623f"/><ellipse cx="32" cy="46" rx="20" ry="5" fill="#a07a50"/>
     <rect x="30" y="34" width="4" height="12" fill="#c9ced3"/>
     <path d="M8 26c6-10 26-14 40-6 6 3 9 8 8 12-10 2-30 3-42-1-4-1-6-3-6-5z" fill="#1d1f24"/>
@@ -46,7 +47,7 @@ const ART = {
     <ellipse cx="18" cy="24" rx="4" ry="2" fill="#f2f4f6"/><path d="M30 18l4-12 5 13z" fill="#1d1f24"/>
     <path d="M52 26l8-6-2 8 3 6-8-3z" fill="#1d1f24"/>`],
   // 調査船：観測用の船と、船尾のクレーン
-  ship: ['調査船', `
+  ship: [t('調査船'), `
     <path d="M0 50c6 0 6-3 12-3s6 3 12 3 6-3 12-3 6 3 12 3 6-3 12-3 4 3 4 3v14H0z" fill="#2e86b8"/>
     <path d="M6 40h52l-7 10H13z" fill="#e8eef2"/><path d="M6 40h52l-1 3H7z" fill="#d6463c"/>
     <rect x="18" y="28" width="22" height="12" rx="1" fill="#f7f9fa" stroke="#9aa6b0"/>
@@ -66,7 +67,7 @@ const ART = {
     <path d="M24 44l-6 10M40 44l6 10" stroke="#c9ced3" stroke-width="3"/><path d="M14 54h10M40 54h10" stroke="#c9ced3" stroke-width="3"/>
     <circle cx="32" cy="21" r="3" fill="#2f3a44"/><circle cx="32" cy="21" r="1.4" fill="#7fd3ff"/>`],
   // 砕氷船：赤い船体と氷山
-  polar: ['砕氷船', `
+  polar: [t('砕氷船'), `
     <path d="M40 46l8-20 6 6 6 14z" fill="#e6f4fb"/><path d="M48 26l6 6-4 14h-10z" fill="#b8dcef"/>
     <path d="M0 50c6 0 6-3 12-3s6 3 12 3 6-3 12-3 6 3 12 3 6-3 12-3 4 3 4 3v14H0z" fill="#3b7fa8"/>
     <path d="M4 38h40l-6 12H12z" fill="#d6463c"/><path d="M4 38h40l-1 3H5z" fill="#2b2f36"/>

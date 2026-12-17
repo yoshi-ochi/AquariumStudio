@@ -8,6 +8,7 @@ import { slugHallBlock } from '../expedition/slugMode.js';
 import { coinText } from './currency.js';
 import { shownCount, shownCounts } from './growPanel.js';
 import { zukanGenres, genreTabs, genreOf, modeTabs, byRarity } from '../game/zukanGenres.js';
+import { t as tr } from '../i18n/i18n.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -42,20 +43,20 @@ export class CreatureView {
   /** 並べ方ごとのまとまり（選んだジャンルの、持っている種だけ） */
   _groups(owned) {
     if (this.mode === 'star') {
-      return [...RARITY_LIST].reverse().map((r) => ({ id: `r${r}`, name: `レア度 ${RARITY_NAME[r]}`, ids: owned.filter((id) => getCreature(id).rarity === r) })).filter((g) => g.ids.length);
+      return [...RARITY_LIST].reverse().map((r) => ({ id: `r${r}`, name: tr('レア度 {0}', [RARITY_NAME[r]]), ids: owned.filter((id) => getCreature(id).rarity === r) })).filter((g) => g.ids.length);
     }
     if (this.mode === 'grow') {
       const ex = this.expeditions;
-      return [{ id: 'grow', name: '育成', ids: [...owned].sort((a, b) => getCreature(b).rarity - getCreature(a).rarity || ex.pieces(b) - ex.pieces(a)) }];
+      return [{ id: 'grow', name: tr('育成'), ids: [...owned].sort((a, b) => getCreature(b).rarity - getCreature(a).rarity || ex.pieces(b) - ex.pieces(a)) }];
     }
     const has = new Set(owned);
     const joint = [...new Set(JOINT_PROJECTS.flatMap((p) => p.pool))];
     const gacha = CREATURES.filter((c) => c.gacha).map((c) => c.id);
     const visit = CREATURES.filter((c) => c.visit).map((c) => c.id);
     const promo = CREATURES.filter((c) => c.promo).map((c) => c.id);
-    const groups = [...DESTINATIONS.map((d) => ({ id: d.id, name: d.name, ids: d.pool })), { id: 'joint', name: '合同調査', ids: joint }, { id: 'gacha', name: '卵ガチャ', ids: gacha }, { id: 'visit', name: '水族館スタンプ', ids: visit }, { id: 'promo', name: 'プレゼント', ids: promo }];
+    const groups = [...DESTINATIONS.map((d) => ({ id: d.id, name: d.name, ids: d.pool })), { id: 'joint', name: tr('合同調査'), ids: joint }, { id: 'gacha', name: tr('卵ガチャ'), ids: gacha }, { id: 'visit', name: tr('水族館スタンプ'), ids: visit }, { id: 'promo', name: tr('プレゼント'), ids: promo }];
     const placed = new Set(groups.flatMap((g) => g.ids));
-    groups.push({ id: 'other', name: 'そのほか', ids: owned.filter((id) => !placed.has(id)) });
+    groups.push({ id: 'other', name: tr('そのほか'), ids: owned.filter((id) => !placed.has(id)) });
     return groups.map((g) => ({ ...g, ids: byRarity(g.ids.filter((id) => has.has(id))) })).filter((g) => g.ids.length);
   }
 
@@ -65,7 +66,7 @@ export class CreatureView {
     const total = (id) => ex.count(id) + shown(id); // 持っている数：在庫＋展示中
     const ownedAll = CREATURES.filter((c) => total(c.id) > 0).map((c) => c.id);
     if (this.sel && !total(this.sel)) this.sel = null;
-    if (!ownedAll.length) return '<p class="gs-empty">生物を持っていません。採取遠征で捕まえましょう。</p>';
+    if (!ownedAll.length) return `<p class="gs-empty">${tr('生物を持っていません。採取遠征で捕まえましょう。')}</p>`;
     const set = new Set(ownedAll);
     const genres = zukanGenres((c) => set.has(c.id));
     if (!genres.some((g) => g.key === this.genre)) this.genre = genres[0]?.key;
@@ -77,7 +78,7 @@ export class CreatureView {
     const tabs = `<div class="gs-sticky">${genreTabs(genres, this.genre, this.previews, new Set(), 'cg-genre')}${modeTabs(this.mode, 'cg-mode')}</div>`;
     const sections = groups.map((g) => {
       const items = g.ids.map((id) => ({ id, n: total(id), pieces: ex.pieces(id) }));
-      return `<h4 class="gs-sub">${g.name} ${g.ids.length}種</h4>${creatureGrid(this.previews, items, { sel: g === home ? this.sel : null, panel, group: g.id })}`;
+      return `<h4 class="gs-sub">${tr('{0} {1}種', [g.name, g.ids.length])}</h4>${creatureGrid(this.previews, items, { sel: g === home ? this.sel : null, panel, group: g.id })}`;
     });
     return `${tabs}${sections.join('')}`;
   }
@@ -87,14 +88,14 @@ export class CreatureView {
     const c = getCreature(id);
     const n = this.expeditions.count(id);
     const shown = this._tanks.filter((t) => t.userData.creatures?.[id]);
-    const back = shown.map((t) => `<div class="gs-row cv-shown"><div class="gs-info"><b>${esc(tankLabel(this.manager, t))}</b><small>展示 ${t.userData.creatures[id]}匹</small></div><button data-act="unshow" data-id="${t.userData.uid}:${id}" data-repeat>1匹戻す</button></div>`).join('');
+    const back = shown.map((t) => `<div class="gs-row cv-shown"><div class="gs-info"><b>${esc(tankLabel(this.manager, t))}</b><small>${tr('展示 {0}匹', [t.userData.creatures[id]])}</small></div><button data-act="unshow" data-id="${t.userData.uid}:${id}" data-repeat>${tr('1匹戻す')}</button></div>`).join('');
     const cafe = this.hasCafe();
     return qtyPanel({
-      title: c.name, info: creatureInfo(c.id, `在庫 ${n} ・ 展示中 ${shownCount(this.manager, id)}`), max: Math.max(1, n), qty: this.qty,
+      title: c.name, info: creatureInfo(c.id, tr('在庫 {0} ・ 展示中 {1}', [n, shownCount(this.manager, id)])), max: Math.max(1, n), qty: this.qty,
       buttons: [
-        { act: 'pick', id: `${c.id}:{n}`, label: '{n}匹 水槽に展示', primary: true, disabled: !n },
-        { act: 'release', id: `${c.id}:{n}`, label: '{n}匹 放流', disabled: !n },
-        { act: 'dish', id: `${c.id}:{n}`, label: '{n}匹 食堂で提供 {yen}', unit: dishPrice(c), disabled: !cafe || !n },
+        { act: 'pick', id: `${c.id}:{n}`, label: tr('{n}匹 水槽に展示'), primary: true, disabled: !n },
+        { act: 'release', id: `${c.id}:{n}`, label: tr('{n}匹 放流'), disabled: !n },
+        { act: 'dish', id: `${c.id}:{n}`, label: tr('{n}匹 食堂で提供 {yen}'), unit: dishPrice(c), disabled: !cafe || !n },
       ],
       after: back,
     });
@@ -107,9 +108,9 @@ export class CreatureView {
       const def = this.manager.defOf(t);
       const used = usedCapacity(t);
       const cap = tankCapacity(def);
-      return `<div class="gs-row"><div class="gs-info"><b>${esc(tankLabel(this.manager, t))}</b><small>収容枠 ${used}/${cap}${used + c.slots * q > cap ? ' ・ <em class="gs-alert">超過すると幸福度が下がります</em>' : ''}</small></div><button data-act="show" data-id="${t.userData.uid}" class="primary">ここに展示</button></div>`;
+      return `<div class="gs-row"><div class="gs-info"><b>${esc(tankLabel(this.manager, t))}</b><small>${tr('収容枠 {0}/{1}{2}', [used, cap, used + c.slots * q > cap ? ` ${tr('・')} <em class="gs-alert">${tr('超過すると幸福度が下がります')}</em>` : ''])}</small></div><button data-act="show" data-id="${t.userData.uid}" class="primary">${tr('ここに展示')}</button></div>`;
     });
-    return `<button data-act="pick-back">← 戻る</button><p class="gs-empty">${c.name}を${q}匹（${c.slots * q}枠）展示する水槽を選んでください。</p>${rows.join('') || '<p class="gs-empty">水槽がありません。</p>'}`;
+    return `<button data-act="pick-back">${tr('← 戻る')}</button><p class="gs-empty">${tr('{0}を{1}匹（{2}枠）展示する水槽を選んでください。', [c.name, q, c.slots * q])}</p>${rows.join('') || `<p class="gs-empty">${tr('水槽がありません。')}</p>`}`;
   }
 
   /** 数のスライダー（再描画しない） */
@@ -149,12 +150,12 @@ export class CreatureView {
     const c = getCreature(id);
     const n = Math.min(Number(want) || 1, this.expeditions.count(id));
     if (!c || n <= 0) return;
-    if (act === 'dish' && !this.hasCafe()) return this.toast('カフェを設置すると食堂で提供できます', { error: true });
+    if (act === 'dish' && !this.hasCafe()) return this.toast(tr('カフェを設置すると食堂で提供できます'), { error: true });
     this.expeditions.take(id, n);
     if (act === 'dish') {
       this.economy.earn(dishPrice(c) * n);
-      this.toast(`${c.name}を${n}匹、食堂で提供しました（+${coinText(dishPrice(c) * n)}）`);
-    } else this.toast(`${c.name}を${n}匹、海へ放流しました`);
+      this.toast(tr('{0}を{1}匹、食堂で提供しました（+{2}）', [c.name, n, coinText(dishPrice(c) * n)]));
+    } else this.toast(tr('{0}を{1}匹、海へ放流しました', [c.name, n]));
     this.onChanged();
   }
 
@@ -163,7 +164,7 @@ export class CreatureView {
     const id = this.picking;
     const c = getCreature(id);
     if (!tank) return;
-    if (isDry(tank)) return this.toast(`${tankLabel(this.manager, tank)} は水を抜いてあるので生き物を入れられません。水位を上げてください`, { error: true });
+    if (isDry(tank)) return this.toast(tr('{0} は水を抜いてあるので生き物を入れられません。水位を上げてください', [tankLabel(this.manager, tank)]), { error: true });
     if (slugHallBlock(tank, id)) return this.toast(slugHallBlock(tank, id), { error: true });
     const n = Math.min(this.pickQty ?? 1, this.expeditions.count(id));
     if (n <= 0 || !this.expeditions.take(id, n)) return;
@@ -172,7 +173,7 @@ export class CreatureView {
     list[id] = (list[id] ?? 0) + n;
     addTankVariants(tank, id, this.expeditions.lastVariants); // ふつうの個体が足りなければアルビノなども一緒に
     syncLife(tank);
-    this.toast(`${c.name} を${n}匹 ${tankLabel(this.manager, tank)} に展示しました`);
+    this.toast(tr('{0} を{1}匹 {2} に展示しました', [c.name, n, tankLabel(this.manager, tank)]));
     this.onChanged();
   }
 
@@ -180,7 +181,7 @@ export class CreatureView {
     const [uid, id] = key.split(':');
     const tank = this.manager.objects.get(+uid);
     if (!tank?.userData.creatures?.[id]) return;
-    if (this.expeditions.usedSlots + getCreature(id).slots > this.expeditions.getCapacity()) return this.toast('保持枠がいっぱいです', { error: true });
+    if (this.expeditions.usedSlots + getCreature(id).slots > this.expeditions.getCapacity()) return this.toast(tr('保持枠がいっぱいです'), { error: true });
     const moved = takeTankVariants(tank, id, 1);
     tank.userData.creatures[id]--;
     if (!tank.userData.creatures[id]) delete tank.userData.creatures[id];

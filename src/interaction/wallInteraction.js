@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { TankManager } from '../tanks/tankManager.js';
 import { WALL_EDITS } from '../building/blueprint.js';
 import { WALKABLE } from '../room/floorPlan.js';
+import { t } from '../i18n/i18n.js';
 
 const TAP_PX = 8;
 
@@ -90,14 +91,14 @@ export class WallInteraction {
       const key = plan.edge(a, b, c, d);
       const open = plan.passable(a, b, c, d);
       if (adding === !open) continue; // すでに希望の状態
-      if (adding && this._underObject(plan, e)) return this._fail(edits, before, '物が置かれている場所には壁を作れません');
+      if (adding && this._underObject(plan, e)) return this._fail(edits, before, t('物が置かれている場所には壁を作れません'));
       this._toggle(edits, key, adding);
       changed++;
     }
-    if (!changed) return this.toast(adding ? '壁を作れる場所がありません' : '撤去できる壁がありません', { error: true });
+    if (!changed) return this.toast(adding ? t('壁を作れる場所がありません') : t('撤去できる壁がありません'), { error: true });
     this.onChanged();
     if (this.room.plan.componentCount() > parts) {
-      this._fail(edits, before, '館内が行き止まりで分断されるため、この壁は作れません');
+      this._fail(edits, before, t('館内が行き止まりで分断されるため、この壁は作れません'));
       this.onChanged();
     }
   }

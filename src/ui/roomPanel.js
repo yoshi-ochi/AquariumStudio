@@ -1,6 +1,7 @@
 import { FLOOR_TYPES, WALL_TYPES, defaultLight } from '../room/roomData.js';
 import { getZone, zoneCenter } from '../building/blueprint.js';
 import { TUBE, tubeSize } from '../room/tubeLight.js';
+import { t as tr } from '../i18n/i18n.js';
 
 /** 壁を自由に編集できるレベル */
 export const WALL_EDIT_LEVEL = 4;
@@ -34,10 +35,10 @@ export class RoomPanel {
     let body = '';
     if (this.section === 'floor') body = this._lookSection('floor', FLOOR_TYPES, s.floor);
     else if (this.section === 'wall') body = this._lookSection('wall', WALL_TYPES, s.wall);
-    else if (this.section === 'ceiling') body = `${this._lookSection('ceiling', [], s.ceiling)}<p class="note">天井と照明器具は、天井より低い位置から部屋を見たときに表示されます。</p>`;
+    else if (this.section === 'ceiling') body = `${this._lookSection('ceiling', [], s.ceiling)}<p class="note">${tr('天井と照明器具は、天井より低い位置から部屋を見たときに表示されます。')}</p>`;
     else if (this.section === 'walls') body = this._wallSection();
     else body = this._lightSection(s.lights);
-    this.el.innerHTML = `<div class="seg">${tab('floor', '床')}${tab('wall', '壁')}${tab('ceiling', '天井')}${tab('light', '照明')}${tab('walls', '間取り')}</div>${body}`;
+    this.el.innerHTML = `<div class="seg">${tab('floor', tr('床'))}${tab('wall', tr('壁'))}${tab('ceiling', tr('天井'))}${tab('light', tr('照明'))}${tab('walls', tr('間取り'))}</div>${body}`;
   }
 
   setVisible(visible) {
@@ -52,10 +53,10 @@ export class RoomPanel {
   }
 
   _wallSection() {
-    if (this.getLevel() < WALL_EDIT_LEVEL) return `<p class="note">水族館をレベル${WALL_EDIT_LEVEL}に拡張すると、壁を自由に増やしたり撤去したりできます。</p>`;
+    if (this.getLevel() < WALL_EDIT_LEVEL) return `<p class="note">${tr('水族館をレベル{0}に拡張すると、壁を自由に増やしたり撤去したりできます。', [WALL_EDIT_LEVEL])}</p>`;
     const b = (id, label) => `<button data-act="brush" data-v="${id}" class="${this.brush === id ? 'active' : ''}">${label}</button>`;
-    return `<div class="seg">${b('add', '壁を追加')}${b('remove', '壁を撤去')}</div>
-      <p class="note">マス目の角を2か所タップすると、その間の壁を変更します。壁の移動は、撤去してから追加します。</p>`;
+    return `<div class="seg">${b('add', tr('壁を追加'))}${b('remove', tr('壁を撤去'))}</div>
+      <p class="note">${tr('マス目の角を2か所タップすると、その間の壁を変更します。壁の移動は、撤去してから追加します。')}</p>`;
   }
 
   /** 電球のドラッグなどで照明が選ばれたとき */
@@ -95,7 +96,7 @@ export class RoomPanel {
   _lookSection(kind, types, cur) {
     return `
       <div class="seg" ${types.length ? '' : 'hidden'}>${types.map((t) => `<button data-act="${kind}-type" data-v="${t.id}" class="${cur.type === t.id ? 'active' : ''}">${t.label}</button>`).join('')}</div>
-      <div class="row"><span class="label">色</span><input type="color" data-field="${kind}-color" value="${cur.color}"></div>`;
+      <div class="row"><span class="label">${tr('色')}</span><input type="color" data-field="${kind}-color" value="${cur.color}"></div>`;
   }
 
   /** 照らす向き：真上から見た方角（0°=手前）と、真下からの傾き */
@@ -116,33 +117,33 @@ export class RoomPanel {
 
   _lightSection(lights) {
     if (!this.zone) {
-      return '<p class="note">編集する部屋をタップしてください。真上から見た部屋で、床をタップして照明を追加できます。照明はその部屋の中だけを照らします（数の上限はありません）。</p>';
+      return `<p class="note">${tr('編集する部屋をタップしてください。真上から見た部屋で、床をタップして照明を追加できます。照明はその部屋の中だけを照らします（数の上限はありません）。')}</p>`;
     }
     const own = this._zoneLights();
     const l = own.includes(this.lightIndex) ? lights[this.lightIndex] : null;
     const chips = own.map((i, k) => `<button data-act="light-pick" data-v="${i}" class="${i === this.lightIndex ? 'active' : ''}">💡${k + 1}</button>`).join('');
-    const head = `<div class="row"><b>${getZone(this.zone)?.name ?? ''} の照明</b></div>`;
+    const head = `<div class="row"><b>${tr('{0} の照明', [getZone(this.zone)?.name ?? ''])}</b></div>`;
     const range = (name, label, min, max, step, value, unit) =>
       `<label class="slider">${label}<input type="range" data-field="light-${name}" min="${min}" max="${max}" step="${step}" value="${value}"><output>${value}${unit}</output></label>`;
     return `${head}
       <div class="seg">${chips}
         <button data-act="light-add" data-repeat>＋</button>
-        <button data-act="light-remove" class="danger" ${l ? '' : 'disabled'}>削除</button></div>
-      <p class="note">床をタップするとその場所に照明を追加できます。リングをドラッグで移動。置いたあと、照らす向きは「向き」「傾き」か、白い ● のドラッグで調整できます。</p>
+        <button data-act="light-remove" class="danger" ${l ? '' : 'disabled'}>${tr('削除')}</button></div>
+      <p class="note">${tr('床をタップするとその場所に照明を追加できます。リングをドラッグで移動。置いたあと、照らす向きは「向き」「傾き」か、白い ● のドラッグで調整できます。')}</p>
       ${l ? `
-      ${range('height', '高さ', 0.5, 5, 0.05, l.height, 'm')}
-      ${range('yaw', '向き', 0, 355, 5, this._aim(l).yaw, '°')}
-      ${range('tilt', '傾き', 0, 70, 1, this._aim(l).tilt, '°')}
-      <div class="row"><button data-act="light-down">真下に向ける</button></div>
-      ${range('intensity', '光量', 0, 4, 0.05, l.intensity, '')}
-      ${range('angle', '照射角', 20, 150, 5, l.angle, '°')}
+      ${range('height', tr('高さ'), 0.5, 5, 0.05, l.height, 'm')}
+      ${range('yaw', tr('向き'), 0, 355, 5, this._aim(l).yaw, '°')}
+      ${range('tilt', tr('傾き'), 0, 70, 1, this._aim(l).tilt, '°')}
+      <div class="row"><button data-act="light-down">${tr('真下に向ける')}</button></div>
+      ${range('intensity', tr('光量'), 0, 4, 0.05, l.intensity, '')}
+      ${range('angle', tr('照射角'), 20, 150, 5, l.angle, '°')}
       ${this._fixtureRow(l)}
-      ${l.fixture === 'tube' ? `${range('tubeD', '直径', TUBE.d[0], TUBE.d[1], 0.1, tubeSize(l).d, 'm')}${range('tubeH', '筒の高さ', TUBE.h[0], TUBE.h[1], 0.1, tubeSize(l).h, 'm')}
-      <p class="note">光る円筒は、筒の底が「高さ」の位置に来ます（天井に収まらなければ上げます）。影は落としません。天井・壁を暗くすると映えます。</p>` : ''}
-      <div class="row"><span class="label">色調</span><input type="color" data-field="light-color" value="${l.color}">
-        <button data-act="light-preset" data-v="#ffd9a8">電球色</button>
-        <button data-act="light-preset" data-v="#fff6e8">温白色</button>
-        <button data-act="light-preset" data-v="#e8f2ff">昼光色</button></div>` : ''}`;
+      ${l.fixture === 'tube' ? `${range('tubeD', tr('直径'), TUBE.d[0], TUBE.d[1], 0.1, tubeSize(l).d, 'm')}${range('tubeH', tr('筒の高さ'), TUBE.h[0], TUBE.h[1], 0.1, tubeSize(l).h, 'm')}
+      <p class="note">${tr('光る円筒は、筒の底が「高さ」の位置に来ます（天井に収まらなければ上げます）。影は落としません。天井・壁を暗くすると映えます。')}</p>` : ''}
+      <div class="row"><span class="label">${tr('色調')}</span><input type="color" data-field="light-color" value="${l.color}">
+        <button data-act="light-preset" data-v="#ffd9a8">${tr('電球色')}</button>
+        <button data-act="light-preset" data-v="#fff6e8">${tr('温白色')}</button>
+        <button data-act="light-preset" data-v="#e8f2ff">${tr('昼光色')}</button></div>` : ''}`;
   }
 
   /** 照明器具のデザイン（増やすのは内装ガチャ） */
@@ -150,7 +151,7 @@ export class RoomPanel {
     const list = this.getSkins?.('light') ?? [];
     if (list.length < 2) return '';
     const cur = l.fixture ?? list[0].id;
-    return `<div class="row wrap"><span class="label">器具</span>${list.map((f) => `<button data-act="light-fixture" data-v="${f.id}" class="${cur === f.id ? 'active' : ''}">${f.name}</button>`).join('')}</div>`;
+    return `<div class="row wrap"><span class="label">${tr('器具')}</span>${list.map((f) => `<button data-act="light-fixture" data-v="${f.id}" class="${cur === f.id ? 'active' : ''}">${f.name}</button>`).join('')}</div>`;
   }
 
   _act(act, v) {

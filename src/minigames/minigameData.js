@@ -1,4 +1,4 @@
-import { LOCALE } from '../i18n/i18n.js';
+import { LOCALE, t as tr } from '../i18n/i18n.js';
 // ミニゲームの定義と報酬（データのみ）。決まりは docs/spec.md の「ミニゲーム」
 
 /**
@@ -8,34 +8,34 @@ import { LOCALE } from '../i18n/i18n.js';
  */
 export const MINIGAMES = [
   {
-    id: 'dolphin', page: 'dolphin', name: 'イルカショー', icon: '🐬', unit: '点',
-    text: 'リングと同じ色のボタンを合図に合わせて押し、3頭のイルカを跳ばせる（約30秒）',
+    id: 'dolphin', page: 'dolphin', name: tr('イルカショー'), icon: '🐬', unit: tr('点'),
+    text: tr('リングと同じ色のボタンを合図に合わせて押し、3頭のイルカを跳ばせる（約30秒）'),
     // 判定の正確さ（PERFECT 2・GOOD 1 の割合）で決める
     tierOf: (score, info) => countUp(info?.acc ?? 0, [0.35, 0.5, 0.75, 0.9]),
-    starText: ['正確さ35%', '正確さ50%', '正確さ75%', '正確さ90%'],
+    starText: [tr('正確さ35%'), tr('正確さ50%'), tr('正確さ75%'), tr('正確さ90%')],
     max: 500000,
   },
   {
-    id: 'toami', page: 'toami', name: '投網', icon: '🎣', unit: '点',
-    text: '弧を描いて振りかぶり、反動に合わせて上へはらって網を円く広げる（6投）',
+    id: 'toami', page: 'toami', name: tr('投網'), icon: '🎣', unit: tr('点'),
+    text: tr('弧を描いて振りかぶり、反動に合わせて上へはらって網を円く広げる（6投）'),
     stars: [10, 25, 45, 70], max: 5000,
   },
   {
-    id: 'amiage', page: 'amiage', name: '網あげ拍子', icon: '🦀', unit: '円', yen: true,
-    text: '刺し網にかかったカニやエビを、拍に合わせてたぐり込む（いちばんやさしい「凪」は★3まで）',
+    id: 'amiage', page: 'amiage', name: tr('網あげ拍子'), icon: '🦀', unit: tr('円'), yen: true,
+    text: tr('刺し網にかかったカニやエビを、拍に合わせてたぐり込む（いちばんやさしい「凪」は★3まで）'),
     // 水揚げ率（取れた金額 ÷ 取れる最大の金額）で決める。いちばんやさしい「凪」は★3まで
     tierOf: (score, info) => Math.min(countUp(info?.ratio ?? 0, [0.3, 0.5, 0.72, 0.9]), info?.diff === 0 ? 3 : 4),
-    starText: ['水揚げ率30%', '水揚げ率50%', '水揚げ率72%', '水揚げ率90%'],
+    starText: [tr('水揚げ率30%'), tr('水揚げ率50%'), tr('水揚げ率72%'), tr('水揚げ率90%')],
     max: 5000000,
   },
   {
-    id: 'katsuo', page: 'katsuo', name: 'カツオ一本釣り', icon: '🐟', unit: 'pt',
-    text: '竿先がしなった瞬間に引き抜く。マグロが混じると高得点（20秒）',
+    id: 'katsuo', page: 'katsuo', name: tr('カツオ一本釣り'), icon: '🐟', unit: 'pt',
+    text: tr('竿先がしなった瞬間に引き抜く。マグロが混じると高得点（20秒）'),
     stars: [700, 1400, 2200, 3000], max: 30000,
   },
   {
-    id: 'rov', page: 'rov', name: '深海ROV', icon: '🤖', unit: '点',
-    text: '水中ドローンを操縦して、深海のセンジュナマコを集める（60秒）',
+    id: 'rov', page: 'rov', name: tr('深海ROV'), icon: '🤖', unit: tr('点'),
+    text: tr('水中ドローンを操縦して、深海のセンジュナマコを集める（60秒）'),
     stars: [600, 1200, 2400, 3500], max: 100000,
   },
 ];
@@ -77,11 +77,11 @@ export const STAR_REWARD = [
  * 同じ点数は同じ順位。参加＝その日に本番を1回以上遊んだ。
  */
 export const RANK_REWARD = [
-  { upTo: 1, label: '1位', dia: 300, item: 'boost1h' },
-  { upTo: 3, label: '2〜3位', dia: 150, item: 'boost5m' },
-  { upTo: 10, label: '4〜10位', dia: 80 },
-  { upTo: 50, label: '11〜50位', dia: 40 },
-  { upTo: Infinity, label: '参加', dia: 15 },
+  { upTo: 1, label: tr('1位'), dia: 300, item: 'boost1h' },
+  { upTo: 3, label: tr('2〜3位'), dia: 150, item: 'boost5m' },
+  { upTo: 10, label: tr('4〜10位'), dia: 80 },
+  { upTo: 50, label: tr('11〜50位'), dia: 40 },
+  { upTo: Infinity, label: tr('参加'), dia: 15 },
 ];
 export const rankReward = (rank) => RANK_REWARD.find((r) => rank <= r.upTo);
 

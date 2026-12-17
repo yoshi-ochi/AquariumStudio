@@ -5,9 +5,9 @@ import { catchPool, isSlugId } from '../expedition/slugMode.js';
 import { coin as yen } from './currency.js';
 import { pickBoost, pickCatchMult } from './boostPicker.js';
 import { gain, creatureGains } from './rewardReveal.js';
-import { LOCALE } from '../i18n/i18n.js';
+import { LOCALE, t as tr } from '../i18n/i18n.js';
 
-export const fmtTime = (s) => (s >= 60 ? `${Math.floor(s / 60)}分${s % 60 ? `${s % 60}秒` : ''}` : `${s}秒`);
+export const fmtTime = (s) => (s >= 60 ? tr('{0}分{1}', [Math.floor(s / 60), s % 60 ? tr('{0}秒', [s % 60]) : '']) : tr('{0}秒', [s]));
 const until = (t) => `<span data-until="${t}">${fmtTime(Math.max(0, Math.ceil((t - Date.now()) / 1000)))}</span>`;
 
 /** 採取遠征：調査隊の状況と行き先 */
@@ -25,25 +25,25 @@ export class ExpeditionView {
     const trips = ex.trips.map((t, i) => {
       const d = getDestination(t.dest);
       return ex.isDone(t)
-        ? `<div class="gs-row"><div class="gs-info"><b>${d.name}${t.mode === 'slug' ? '（ウミウシ）' : ''}</b><small>調査隊が帰還しました</small></div><button data-act="claim" data-id="${i}" class="primary">受け取る</button></div>`
-        : `<div class="gs-row"><div class="gs-info"><b>${d.name}${t.mode === 'slug' ? '（ウミウシ）' : ''}</b><small>採取中 ・ 残り ${until(t.doneAt)}</small></div>${this.items ? `<button data-act="trip-boost" data-id="${i}">⚡加速</button>` : ''}</div>`;
+        ? `<div class="gs-row"><div class="gs-info"><b>${d.name}${t.mode === 'slug' ? tr('（ウミウシ）') : ''}</b><small>${tr('調査隊が帰還しました')}</small></div><button data-act="claim" data-id="${i}" class="primary">${tr('受け取る')}</button></div>`
+        : `<div class="gs-row"><div class="gs-info"><b>${d.name}${t.mode === 'slug' ? tr('（ウミウシ）') : ''}</b><small>${tr('採取中 ・ 残り {0}', [until(t.doneAt)])}</small></div>${this.items ? `<button data-act="trip-boost" data-id="${i}">${tr('⚡加速')}</button>` : ''}</div>`;
     });
     const teamCost = ex.nextTeamCost;
     const addTeam = teamCost == null
-      ? '<small>調査隊は上限まで追加済みです</small>'
-      : `<button data-act="team-add" ${this.economy.canAfford(teamCost) ? '' : 'disabled'}>調査隊を追加 ${yen(teamCost)}</button>`;
-    const status = `<div class="st-sum"><div class="st-head"><b>調査隊 ${ex.trips.length}/${ex.teamLimit(level)}隊</b><small>追加 ${ex.extraTeams}隊${ex.getBonusTeams() ? ` ・ 特典 ${ex.getBonusTeams()}隊` : ''}</small></div>${addTeam}</div>${trips.join('')}`;
+      ? `<small>${tr('調査隊は上限まで追加済みです')}</small>`
+      : `<button data-act="team-add" ${this.economy.canAfford(teamCost) ? '' : 'disabled'}>${tr('調査隊を追加 {0}', [yen(teamCost)])}</button>`;
+    const status = `<div class="st-sum"><div class="st-head"><b>${tr('調査隊 {0}/{1}隊', [ex.trips.length, ex.teamLimit(level)])}</b><small>${tr('追加 {0}隊{1}', [ex.extraTeams, ex.getBonusTeams() ? tr(' ・ 特典 {0}隊', [ex.getBonusTeams()]) : ''])}</small></div>${addTeam}</div>${trips.join('')}`;
     const d = this.focus && getDestination(this.focus);
-    if (!d) return `${status}<p class="gs-empty">地図の採取地をタップして行き先を選びます。</p>`;
+    if (!d) return `${status}<p class="gs-empty">${tr('地図の採取地をタップして行き先を選びます。')}</p>`;
     // 通常の隊はウミウシ以外、ウミウシモードの隊はウミウシだけを捕る
     const slugOk = !!this.hasSlug?.();
     if (!slugOk) this.slugMode = false;
     const mode = this.slugMode ? 'slug' : 'normal';
     const modeTab = (id, label) => `<button data-act="ex-mode" data-id="${id}" class="${mode === id ? 'active' : ''}">${label}</button>`;
-    const modeSeg = slugOk ? `<h4 class="gs-sub">捕る生き物</h4><div class="ex-methods ex-mode">${modeTab('normal', '通常')}${modeTab('slug', 'ウミウシ')}</div>` : '';
+    const modeSeg = slugOk ? `<h4 class="gs-sub">${tr('捕る生き物')}</h4><div class="ex-methods ex-mode">${modeTab('normal', tr('通常'))}${modeTab('slug', tr('ウミウシ'))}</div>` : '';
     const methods = methodsAt(d, catchPool(d, mode));
     if (!methods.length) {
-      const why = this.slugMode ? 'この採取地にはウミウシがいません。' : d.pool.some(isSlugId) ? 'この採取地で捕れるのはウミウシだけです。ウミウシ館を解放すると、ウミウシモードの調査隊で捕れます。' : 'この採取地で捕れる生き物がいません。';
+      const why = this.slugMode ? tr('この採取地にはウミウシがいません。') : d.pool.some(isSlugId) ? tr('この採取地で捕れるのはウミウシだけです。ウミウシ館を解放すると、ウミウシモードの調査隊で捕れます。') : tr('この採取地で捕れる生き物がいません。');
       return `<div class="st-sum"><div class="st-head"><b>${d.name}</b></div>${modeSeg}<p class="gs-empty">${why}</p></div>${status}`;
     }
     if (!methods.some((m) => m.method.id === this.methodId)) this.methodId = methods[0].method.id;
@@ -54,19 +54,19 @@ export class ExpeditionView {
     const species = [...sel.catches].sort((a, b) => getCreature(b).rarity - getCreature(a).rarity).map((id) => {
       const c = getCreature(id);
       const off = !inSeason(c);
-      return `<div class="ex-sp${off ? ' off' : ''}">${creatureThumb(this.previews, id)}<small>${c.name}</small><small>${off ? `季節外（${c.seasons.map((i) => SEASONS[i]).join('・')}）` : ''}</small></div>`;
+      return `<div class="ex-sp${off ? ' off' : ''}">${creatureThumb(this.previews, id)}<small>${c.name}</small><small>${off ? tr('季節外（{0}）', [c.seasons.map((i) => SEASONS[i]).join(tr('・'))]) : ''}</small></div>`;
     }).join('');
     const locked = d.stage > level;
     const full = ex.usedSlots >= this.getCapacity();
     const ok = !locked && !full && ex.canDepart(level) && this.economy.canAfford(plan.cost);
-    return `<div class="st-sum"><div class="st-head"><b>${d.name}</b><small>立地から ${plan.km.toLocaleString(LOCALE)}km</small></div><small>${d.text}</small>${modeSeg}
-      <h4 class="gs-sub">漁法を選ぶ</h4><div class="ex-methods">${tabs}</div>
+    return `<div class="st-sum"><div class="st-head"><b>${d.name}</b><small>${tr('立地から {0}km', [plan.km.toLocaleString(LOCALE)])}</small></div><small>${d.text}</small>${modeSeg}
+      <h4 class="gs-sub">${tr('漁法を選ぶ')}</h4><div class="ex-methods">${tabs}</div>
       <small>${sel.method.how}</small>
-      <button data-act="method-preview" data-id="${d.id}">▶ ${sel.method.name}の様子を見る</button>
+      <button data-act="method-preview" data-id="${d.id}">${tr('▶ {0}の様子を見る', [sel.method.name])}</button>
       <div class="ex-species">${species}</div>
-      <small>魚の保持 ${ex.usedSlots}/${this.getCapacity()}枠</small>
-      ${full ? '<em class="gs-alert">保持枠がいっぱいです。バックヤードで拡張してください</em>' : ''}
-      ${locked ? `<em class="gs-alert">ステージ${d.stage}で解放</em>` : `<button data-act="depart" data-id="${d.id}" class="primary" ${ok ? '' : 'disabled'}>${sel.method.name}で出港 ${yen(plan.cost)} ・ ${fmtTime(plan.seconds)}</button>`}</div>${status}`;
+      <small>${tr('魚の保持 {0}/{1}枠', [ex.usedSlots, this.getCapacity()])}</small>
+      ${full ? `<em class="gs-alert">${tr('保持枠がいっぱいです。バックヤードで拡張してください')}</em>` : ''}
+      ${locked ? `<em class="gs-alert">${tr('ステージ{0}で解放', [d.stage])}</em>` : `<button data-act="depart" data-id="${d.id}" class="primary" ${ok ? '' : 'disabled'}>${tr('{0}で出港 {1} ・ {2}', [sel.method.name, yen(plan.cost), fmtTime(plan.seconds)])}</button>`}</div>${status}`;
   }
 
   /** 研究「採取技術」の割引を反映した費用。時間は距離だけで決まる（漁法によらない） */
@@ -81,7 +81,7 @@ export class ExpeditionView {
       const cost = ex.nextTeamCost;
       if (cost != null && this.economy.spend(cost)) {
         ex.addTeam();
-        this.toast('調査隊を追加しました');
+        this.toast(tr('調査隊を追加しました'));
       }
       return true;
     }
@@ -114,7 +114,7 @@ export class ExpeditionView {
     if (act === 'trip-boost') {
       const trip = ex.trips[+id];
       if (!trip || ex.isDone(trip)) return true;
-      pickBoost({ items: this.items, wallet: this.wallet, toast: this.toast, left: (trip.doneAt - Date.now()) / 1000, title: '遠征の加速' }).then((sec) => {
+      pickBoost({ items: this.items, wallet: this.wallet, toast: this.toast, left: (trip.doneAt - Date.now()) / 1000, title: tr('遠征の加速') }).then((sec) => {
         const i = ex.trips.indexOf(trip);
         if (sec && i >= 0) ex.boost(i, sec);
         this.onChange?.();
@@ -140,8 +140,8 @@ export class ExpeditionView {
     const seenBefore = { ...ex.seen }; // 初めての種に NEW を付けるため
     const caught = ex.claim(i, Date.now(), mult);
     gain([...creatureGains(caught, false, seenBefore), ...creatureGains(ex.released, true)]); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
-    const released = ex.released.length ? `／満杯のため放流：${label(ex.released)}` : '';
-    const text = `${label(caught) || '持ち帰れる生き物はいませんでした'}${released}`;
+    const released = ex.released.length ? tr('／満杯のため放流：{0}', [label(ex.released)]) : '';
+    const text = `${label(caught) || tr('持ち帰れる生き物はいませんでした')}${released}`;
     if (trip.method) this.fishing.play(trip.method, text, waterOf(getDestination(trip.dest)));
     this.onChange?.();
   }
