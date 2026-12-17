@@ -1,7 +1,8 @@
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { creatureGrid, qtyPanel, updateQty, creatureInfo } from './creatureGrid.js';
+import { LOCALE } from '../i18n/i18n.js';
 
-const num = (n) => Math.round(n).toLocaleString('ja-JP');
+const num = (n) => Math.round(n).toLocaleString(LOCALE);
 
 /**
  * イルカプールの展示の画面：在庫とプールの生き物を4列のブロックで並べる（左上に在庫、右上に「展示 n」）。

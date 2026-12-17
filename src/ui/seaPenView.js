@@ -4,8 +4,9 @@ import { creatureThumb } from './creatureThumb.js';
 import { coin as yen } from './currency.js';
 import { jobHtml, boostButton, timeNote } from '../building/builder.js';
 import { PEN_UNLOCK_SECONDS, PEN_CELL_SECONDS } from '../management/buildTimes.js';
+import { LOCALE } from '../i18n/i18n.js';
 
-const num = (n) => Math.round(n).toLocaleString('ja-JP');
+const num = (n) => Math.round(n).toLocaleString(LOCALE);
 const HUES = [150, 40, 280, 340, 90, 20, 200, 120, 60, 310];
 
 /**

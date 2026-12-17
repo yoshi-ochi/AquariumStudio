@@ -4,8 +4,9 @@ import { creatureGrid, qtyPanel, updateQty, creatureInfo } from '../ui/creatureG
 import { coin } from '../ui/currency.js';
 import { jobHtml, boostButton, timeNote } from '../building/builder.js';
 import { PARCELS, getParcel, RESERVE_LEVEL, PARCEL_BUILD_SECONDS, MAX_BONUS, canProtect } from './reserveData.js';
+import { LOCALE } from '../i18n/i18n.js';
 
-const num = (n) => Math.round(n).toLocaleString('ja-JP');
+const num = (n) => Math.round(n).toLocaleString(LOCALE);
 const pct = (x) => `${Math.round(x * 100)}%`;
 
 /**

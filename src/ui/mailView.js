@@ -10,12 +10,13 @@ import { coin as yen, coinText } from './currency.js';
 import { gain, creatureGains } from './rewardReveal.js';
 import { groupMails, groupRow, groupAct, tagBundle } from './mailBundle.js';
 import { mailSummary, mailDetail } from './mailDetail.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const when = (t) => {
   const d = new Date(t);
   const sameDay = new Date().toDateString() === d.toDateString();
-  const hm = d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+  const hm = d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
   return sameDay ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
 };
 const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', discovery: 'coin', news: 'event' };

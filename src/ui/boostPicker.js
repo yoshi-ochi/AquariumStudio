@@ -1,6 +1,7 @@
 import { BOOSTS, NURSES, ITEMS } from '../management/walletData.js';
 import { fmtLeft } from '../management/buildTimes.js';
 import { choose } from './dialog.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 const CATCH_ITEMS = ITEMS.filter((i) => i.kind === 'catch');
 
@@ -13,7 +14,7 @@ export async function pickBoost({ items, wallet, toast, left, title = '加速' }
     const n = items.count(b.id);
     return { key: b.id, label: n ? `${b.name}を使う（所持${n}）` : `${b.name}を${b.price}ダイヤで買って使う`, kind: n ? 'primary' : '' };
   });
-  const id = await choose({ title, text: `残り ${fmtLeft(left)} ・ ダイヤ ${wallet.total.toLocaleString('ja-JP')}`, buttons });
+  const id = await choose({ title, text: `残り ${fmtLeft(left)} ・ ダイヤ ${wallet.total.toLocaleString(LOCALE)}`, buttons });
   if (!id) return 0;
   const b = BOOSTS.find((x) => x.id === id);
   if (!items.use(id, { buy: true })) {
@@ -54,7 +55,7 @@ export async function pickNurse({ items, wallet, toast, text = '' }) {
     const n = items.count(b.id);
     return { key: b.id, label: n ? `${b.name}を使う（所持${n}）` : `${b.name}を${b.price}ダイヤで買って使う`, kind: n ? 'primary' : '' };
   });
-  const id = await choose({ title: '保育管理', text: `${text}その間の世話を自動で済ませます。ダイヤ ${wallet.total.toLocaleString('ja-JP')}`, buttons });
+  const id = await choose({ title: '保育管理', text: `${text}その間の世話を自動で済ませます。ダイヤ ${wallet.total.toLocaleString(LOCALE)}`, buttons });
   if (!id) return 0;
   if (!items.use(id, { buy: true })) {
     toast('ダイヤが足りません', { error: true });

@@ -2,9 +2,10 @@ import { getCreature, RARITY_NAME } from '../expedition/creatureData.js';
 import { RANK_WEIGHT, MAX_PIECES, speciesPoints, totalScore } from '../expedition/growth.js';
 import { octagrams } from './octagram.js';
 import { creatureThumb } from './creatureThumb.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const num = (n) => Math.round(n).toLocaleString('ja-JP');
+const num = (n) => Math.round(n).toLocaleString(LOCALE);
 
 /**
  * 総合レベルのランキング。自分の総合レベルの内訳（展示中の魚種ごとの ピース数×レア度の倍率）と、全国の上位100人。

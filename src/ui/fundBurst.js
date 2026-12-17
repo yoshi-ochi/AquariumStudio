@@ -1,4 +1,5 @@
 import { icon } from './icons.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 /**
  * 合同調査に出資したときの動き：押したボタンからコインが調査のバーへ飛び、バーが光って「＋◯万」が浮かぶ。
@@ -32,7 +33,7 @@ export function fundBurst(btn, amount) {
   }
   const plus = document.createElement('b');
   plus.className = 'fb-plus';
-  plus.innerHTML = `${icon('coin', 14)}+${amount >= 10000 ? `${amount / 10000}万` : amount.toLocaleString('ja-JP')}`;
+  plus.innerHTML = `${icon('coin', 14)}+${amount >= 10000 ? `${amount / 10000}万` : amount.toLocaleString(LOCALE)}`;
   Object.assign(plus.style, { left: `${to.left + to.width / 2}px`, top: `${to.top - 4}px` });
   document.body.append(plus);
   setTimeout(() => plus.remove(), 1300);

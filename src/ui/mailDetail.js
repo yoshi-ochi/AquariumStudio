@@ -1,14 +1,15 @@
 import { getCreature, JOINT_PROJECTS } from '../expedition/creatureData.js';
 import { gradeOf } from '../game/mailbox.js';
 import { coin as yen, coinText } from './currency.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 /** メールの一覧の要約と、開いたときの詳細（表示だけ。受け取りなどの処理は mailView.js） */
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const num = (n) => Math.floor(n).toLocaleString('ja-JP');
+const num = (n) => Math.floor(n).toLocaleString(LOCALE);
 const stamp = (t) => {
   const d = new Date(t);
-  return `${d.getMonth() + 1}/${d.getDate()} ${d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })}`;
+  return `${d.getMonth() + 1}/${d.getDate()} ${d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}`;
 };
 const dl = (rows) => `<dl class="ml-dl">${rows.filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 

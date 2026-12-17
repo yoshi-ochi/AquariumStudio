@@ -2,6 +2,7 @@ import { BUILD_SHAPES, DRAW_GRID, normalizeSpec, customDef, registerCustom, volu
 import { tankCapacity } from '../expedition/tankLife.js';
 import { coin as yen, coinText } from './currency.js';
 import { bindBuildGrid } from './buildGrid.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 const LABEL = { w: '幅', d: '奥行', h: '高さ' };
 
@@ -26,7 +27,7 @@ export class BuildView {
     const spec = this._spec;
     if (!spec) return this.pts.length >= 3 ? '<em class="gs-alert">辺が交差しています。1つ戻すかクリアしてください</em>' : '<small>格子をタップして、水槽の輪郭の角を3つ以上置いてください</small>';
     const def = customDef(spec);
-    return `<b>${def.name}</b><small>水量 ${Math.round(volumeOf(spec) * 1000).toLocaleString('ja-JP')}L ・ 収容枠 ${tankCapacity(def)}</small><small>建造費 <b>${yen(def.price)}</b></small>`;
+    return `<b>${def.name}</b><small>水量 ${Math.round(volumeOf(spec) * 1000).toLocaleString(LOCALE)}L ・ 収容枠 ${tankCapacity(def)}</small><small>建造費 <b>${yen(def.price)}</b></small>`;
   }
 
   html() {

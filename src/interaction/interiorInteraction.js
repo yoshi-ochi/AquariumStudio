@@ -10,6 +10,7 @@ import { createBrushCursor } from '../interior/brushCursor.js';
 import { ROCK_SHAPES } from '../tanks/interiorBuilder.js';
 import { askConfirm } from '../ui/dialog.js';
 import { clampPoly } from '../tanks/polyInside.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 const CLICK_TOLERANCE = 5; // px
 const ROTATE_STEP = Math.PI / 4;
@@ -93,7 +94,7 @@ export class InteriorInteraction {
     const items = this.manager.interiorItems(this.tank);
     if (!items.length) return this.toast('水槽内に物がありません');
     const refund = items.reduce((s, it) => s + Math.floor(getDef(it.userData.defId).price * REFUND_RATE), 0);
-    const ok = await askConfirm({ title: '水槽内レイアウトをクリア', text: `水槽内のオブジェ ${items.length} 個をすべて撤去します（払い戻し ${refund.toLocaleString('ja-JP')}コイン）。\n「↶ 戻す」で元に戻せます。`, ok: 'すべて撤去する', danger: true });
+    const ok = await askConfirm({ title: '水槽内レイアウトをクリア', text: `水槽内のオブジェ ${items.length} 個をすべて撤去します（払い戻し ${refund.toLocaleString(LOCALE)}コイン）。\n「↶ 戻す」で元に戻せます。`, ok: 'すべて撤去する', danger: true });
     if (!ok || !this.tank) return;
     this.cancelPlacement();
     this.setGrowMode(null);
@@ -102,7 +103,7 @@ export class InteriorInteraction {
     for (const it of items) this.manager.removeInterior(it);
     this.economy.earn(refund);
     this.history.charge(-refund);
-    this.toast(`水槽内レイアウトをクリアしました（${refund.toLocaleString('ja-JP')}コイン払い戻し）`);
+    this.toast(`水槽内レイアウトをクリアしました（${refund.toLocaleString(LOCALE)}コイン払い戻し）`);
     this.onChanged?.();
   }
 

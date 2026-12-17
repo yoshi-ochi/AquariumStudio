@@ -18,5 +18,7 @@ export default defineConfig({
   server: { port: Number(process.env.PORT) || 5181, strictPort: true, host: true, fs: { allow: [ROOT] } },
   preview: { port: 5181, host: true },
   optimizeDeps: { noDiscovery: true, include: [] },
+  // 管理者ツールは日本語だけ（src/i18n/i18n.js は端末の言語を見ずに日本語にする）
+  define: { __AQ_FORCE_LANG__: JSON.stringify('ja') },
   build: { outDir: OUT, emptyOutDir: true },
 });

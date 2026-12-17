@@ -3,9 +3,10 @@ import { getItem } from '../management/walletData.js';
 import { coin, dia } from './currency.js';
 import { gain } from './rewardReveal.js';
 import { starsHtml, scoreText } from './minigamePlayer.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const num = (n) => Math.round(n).toLocaleString('ja-JP');
+const num = (n) => Math.round(n).toLocaleString(LOCALE);
 const left = (ms) => {
   const m = Math.max(1, Math.ceil(ms / 60000));
   return m >= 60 ? `${Math.floor(m / 60)}時間${m % 60}分` : `${m}分`;

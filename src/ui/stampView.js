@@ -5,9 +5,10 @@ import { StampBook, currentPosition } from '../stamps/stampBook.js';
 import { creatureThumb } from './creatureThumb.js';
 import { coin } from './currency.js';
 import { gain } from './rewardReveal.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 const nameOf = (id) => getCreature(id)?.name ?? PLANNED.find((p) => p.id === id)?.name ?? id;
-const km = (d) => (d < 10 ? d.toFixed(1) : Math.round(d).toLocaleString('ja-JP'));
+const km = (d) => (d < 10 ? d.toFixed(1) : Math.round(d).toLocaleString(LOCALE));
 
 /**
  * 水族館スタンプの画面（地図の「スタンプ」から開く）。

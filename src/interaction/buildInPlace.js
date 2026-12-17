@@ -3,6 +3,7 @@ import { buildObject, disposeObject } from '../tanks/tankBuilder.js';
 import { BUILD_SHAPES, customDef, normalizeSpec, registerCustom, validPoly, volumeOf } from '../tanks/customTanks.js';
 import { tankCapacity } from '../expedition/tankLife.js';
 import { coin as yen } from '../ui/currency.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 /**
  * 館内でその場に水槽を設計して建造する。
@@ -164,7 +165,7 @@ export class BuildInPlace {
     const def = customDef(plan.spec);
     const fits = this.hall._fits(def, 0, plan.x, plan.z);
     const money = this.economy.canAfford(def.price);
-    info.innerHTML = `<p class="note"><b>${def.name}</b> ・ 水量 ${Math.round(volumeOf(plan.spec) * 1000).toLocaleString('ja-JP')}L ・ 収容枠 ${tankCapacity(def)}<br>建造費 <b>${yen(def.price)}</b>${fits ? '' : ' ・ <b class="bip-ng">床からはみ出しています</b>'}${money ? '' : ' ・ <b class="bip-ng">資金が足りません</b>'}</p>`;
+    info.innerHTML = `<p class="note"><b>${def.name}</b> ・ 水量 ${Math.round(volumeOf(plan.spec) * 1000).toLocaleString(LOCALE)}L ・ 収容枠 ${tankCapacity(def)}<br>建造費 <b>${yen(def.price)}</b>${fits ? '' : ' ・ <b class="bip-ng">床からはみ出しています</b>'}${money ? '' : ' ・ <b class="bip-ng">資金が足りません</b>'}</p>`;
     btn.disabled = !fits || !money;
   }
 

@@ -3,6 +3,7 @@ import { creatureThumb } from './creatureThumb.js';
 import { octagrams } from './octagram.js';
 import { coin as yen, coinText } from './currency.js';
 import { part } from './sheetPatch.js';
+import { LOCALE } from '../i18n/i18n.js';
 
 const COLS = 4;
 /** アイコンの上の小さな数：1万以上は「1.2万」 */
@@ -39,7 +40,7 @@ export function creatureGrid(previews, items, { sel = null, panel = '', group = 
  */
 export function qtyPanel({ title, sub = '', info = '', extra = '', after = '', max, qty, buttons, field = 'cg-qty' }) {
   const n = Math.max(1, Math.min(qty, max));
-  const fill = (s, b) => s.replaceAll('{n}', n).replaceAll('{yen}', coinText((b.unit ?? 0) * n)).replaceAll('{xp}', ((b.xp ?? 0) * n).toLocaleString('ja-JP'));
+  const fill = (s, b) => s.replaceAll('{n}', n).replaceAll('{yen}', coinText((b.unit ?? 0) * n)).replaceAll('{xp}', ((b.xp ?? 0) * n).toLocaleString(LOCALE));
   const btns = buttons.map((b) => `<button data-act="${b.act}" data-id="${fill(b.id, b)}" data-idtpl="${b.id}" data-tpl="${b.label}" data-unit="${b.unit ?? 0}" data-xp="${b.xp ?? 0}" class="${b.primary ? 'primary' : ''}" ${b.disabled ? 'disabled' : ''}>${fill(b.label, b)}</button>`);
   const stepper = max > 1
     ? `<div class="cg-step">
@@ -69,7 +70,7 @@ export function updateQty(el) {
   plus.disabled = n >= max;
   top.disabled = n >= max;
   pop.querySelectorAll('.cg-acts button[data-tpl]').forEach((b) => {
-    const fill = (s) => s.replaceAll('{n}', n).replaceAll('{yen}', coinText(Number(b.dataset.unit) * n)).replaceAll('{xp}', (Number(b.dataset.xp) * n).toLocaleString('ja-JP'));
+    const fill = (s) => s.replaceAll('{n}', n).replaceAll('{yen}', coinText(Number(b.dataset.unit) * n)).replaceAll('{xp}', (Number(b.dataset.xp) * n).toLocaleString(LOCALE));
     b.textContent = fill(b.dataset.tpl);
     b.dataset.id = fill(b.dataset.idtpl);
   });

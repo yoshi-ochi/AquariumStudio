@@ -24,6 +24,7 @@
 - TestFlight のアプリは常に Sandbox で動く。自分の Apple アカウントのまま買えば請求されない（Sandbox アカウントへのサインインは不要。デベロッパモードが要るので Mac なしでは使いにくい）。
 
 ## 次にやること（`docs/iphone-release.md` の「まだのこと」）
+- 英語化（#335。決まりは `docs/spec.md` の「言語」）：`Info.plist` に `CFBundleLocalizations`（ja・en）を足し、位置情報の説明（`NSLocationWhenInUseUsageDescription`）の英語を `en.lproj/InfoPlist.strings` に置く。これが無いと、アプリの中の画面が端末の言語を英語と判定しない見込み（実機で `navigator.languages` を確かめる）。出すときは `MARKETING_VERSION` を 1.2.0 に上げる。App Store Connect の英語の掲載文（`docs/appstore-listing.md` に用意する）と海外の地域への配信はユーザー。課金の画面の文（`src/online/purchases.js`）も英語になった。
 - 1.2.0 を出す（`docs/iphone-release.md` の手順6・7）：GitHub の Variables に `OTA_HOLD_NATIVE=1.2.0`（審査中は配らない）→ App Store Connect に 1.2.0 の版を作る → `release_notes.json` を確かめて `v1.2.0` タグを push → 公開されたら `OTA_HOLD_NATIVE` を消す。TestFlight で、右上の版・マージ後に2回開き直して `(sha)` が付くか・機内モードで起動できるか、を確かめる。
 - 大型流木セット（`aquastu.unlock.bigwood`）：買っても アイテム → 所持品 に出なかった（所持品がガチャの景品しか並べていなかった）。購入後の確認も流木を見ておらず「反映に時間がかかっています」になっていた。直したので、次のビルドで 購入 → 獲得アイテム一覧 → 所持品 に5形、を確かめる。
 - ウミウシ館（¥480、非消耗型 `aquastu.unlock.slugstage`。Issue #159）：App Store Connect・RevenueCat の登録と `supabase/iap.sql` の実行は済み（2026-12-03）。TestFlight で購入と「購入を復元」を確かめる。

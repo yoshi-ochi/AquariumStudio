@@ -10,10 +10,11 @@ import { FIELD, getField, fieldSchoolMax } from './fieldData.js';
 import { buildFieldScene } from './fieldScenery.js';
 import { FieldDive } from './fieldDive.js';
 import './field.css';
+import { LOCALE } from '../i18n/i18n.js';
 
 /** スティックの半径(px)。これだけ倒すと最高速 */
 const STICK_R = 46;
-const num = (n) => Math.round(n).toLocaleString('ja-JP');
+const num = (n) => Math.round(n).toLocaleString(LOCALE);
 
 /**
  * 環境保護区のフィールド（全画面）。区画の海の中を泳いで見て回り、右上の「魚＋」で生き物を追加する。

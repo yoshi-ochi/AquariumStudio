@@ -24,6 +24,7 @@
     "app:ios": "cap open ios",
     "app:splash": "node tools/ios-splash.mjs",
     "apple:secret": "node tools/apple-secret.mjs",
+    "i18n:check": "node tools/i18n/check.mjs",
     "ota:native": "node tools/ota/native.mjs",
     "ota:pack": "node tools/ota/pack.mjs"
   },
