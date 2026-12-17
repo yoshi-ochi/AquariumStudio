@@ -72,7 +72,7 @@
 ## 関連ファイル
 - 入口：`index.html`、`src/main.js`、`share.html`、`admin/index.html`
 - フォルダの地図と機能の決まり：`docs/spec.md`
-- 通貨・課金：`docs/monetization.md`。デプロイ：`.github/workflows/deploy.yml`、`vite.config.js`
+- 通貨・課金：`docs/monetization.md`。デプロイ：`.github/workflows/deploy.yml`（iPhone アプリのライブアップデートの版も作る。`docs/areas/ios.md`）、`vite.config.js`
 - 開発用の道具：`tools/showcase/buildShowcase.js`（見本の水族館）、`tools/thumbs/`（サムネイルの焼き込み。手順は `docs/areas/model.md` の「本番への流れ」）、`tools/moss-lab/`（苔の殻の試作）、`tools/driftwood-lab/`（大型流木の生成ツール比較）、`tools/school-bench/`（群れのインスタンス描画の測定）
 
 ## 起動
