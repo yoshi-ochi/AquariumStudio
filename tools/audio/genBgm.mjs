@@ -2,7 +2,13 @@
  * 館内 BGM を計算で作って WAV に書き出す（#353）。譜面は bgmScore.js、音は bgmSynth.mjs、効果と仕上げは bgmFx.mjs。
  *   node tools/audio/genBgm.mjs --out tools/audio/out/bgm-hikari.wav
  *   --seed <数>   粒の音の抜き方・揺れの乱数（既定 7）
- * 出来た WAV は頭と終わりがつながる（そのままループできる）。配る形（m4a など）への変換は ffmpeg で行う。
+ *   --tail        余韻を頭へ折り返さず、曲の後ろに付けたまま書き出す（ゲーム用。長さは曲 + 余韻 12 秒）
+ * --tail なしの WAV は頭と終わりがつながる（そのままループできる。試聴用）。
+ * ゲームに入れる形（public/audio/bgm-hikari.mp3。22.05kHz・80kbps）は、--tail の WAV から作る：
+ *   node tools/audio/genBgm.mjs --tail --out tools/audio/out/bgm-hikari-tail.wav
+ *   ffmpeg -y -i tools/audio/out/bgm-hikari-tail.wav -ar 22050 -c:a libmp3lame -b:a 80k public/audio/bgm-hikari.mp3
+ * ゲームは同じ曲を「曲の長さ」ごとに重ねて鳴らす（src/audio/bgmPlayer.js）。圧縮で頭に入る無音がどちらにも同じだけ入るので、つなぎ目がずれない。
+ * 曲の長さを変えたら src/audio/audioData.js の BGM.loop も直す。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,6 +22,7 @@ const arg = (name, def) => {
 };
 const out = path.resolve(arg('out', 'tools/audio/out/bgm-hikari.wav'));
 const rand = rng(Number(arg('seed', 7)));
+const keepTail = process.argv.includes('--tail');
 
 const beat = 60 / BPM;
 const bar = beat * BEATS;
@@ -48,9 +55,9 @@ FORM.forEach((part, p) => {
 
 pingPong(bus, beat * 0.75, 0.36);
 reverb(bus, { room: 0.94, damp: 0.38, wet: 0.5 });
-const ch = foldLoop(bus, loopLen);
+const ch = keepTail ? [bus.dryL, bus.dryR] : foldLoop(bus, loopLen);
 const stat = master(ch);
 
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, wav(ch, rand));
-console.log(`${out}\n長さ ${(loopLen / SR).toFixed(1)} 秒（${bars} 小節・${BPM} BPM）  ピーク ${stat.peakDb.toFixed(1)} dBFS  RMS ${stat.rmsDb.toFixed(1)} dBFS  つなぎ目の差 ${stat.seam.toFixed(2)} 倍`);
+console.log(`${out}\n${keepTail ? `余韻つき（+${TAIL} 秒）  ` : ''}長さ ${(loopLen / SR).toFixed(1)} 秒（${bars} 小節・${BPM} BPM）  ピーク ${stat.peakDb.toFixed(1)} dBFS  RMS ${stat.rmsDb.toFixed(1)} dBFS  つなぎ目の差 ${stat.seam.toFixed(2)} 倍`);
