@@ -3,93 +3,10 @@ import { mulberry32 } from '../tanks/random.js';
 import { FIELD } from './fieldData.js';
 
 /**
- * 保護区のフィールドの水まわりの部品：底（砂と水紋）・水面（下から見上げる）・背景の色・光の筋・漂う粒。
+ * 保護区のフィールドの水の中の部品：光の筋・漂う粒（底と陸は fieldLand.js、水面は fieldSurface.js、空は fieldSky.js）。
  * どれも描画命令は1回ずつ。透ける物は depthWrite: false、板は裏からも見えるので DoubleSide。
  * uni は共通の uniform（uTime・uFog・uNear・uFar）。遠くは uFog の色にかすませる
  */
-const FOG_PARS = `uniform vec3 uFog; uniform float uNear; uniform float uFar; varying vec3 vW;`;
-const FOG_MIX = `col = mix(col, uFog, smoothstep(uNear, uFar, distance(vW, cameraPosition)));`;
-const WORLD_VERT = `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
-// 水紋（ゆらぐ網目）。p は m、t は秒
-const CAUSTIC = `float caustic(vec2 p, float t) {
-  vec2 q = p * 0.9;
-  float c = 0.0;
-  for (int i = 0; i < 3; i++) {
-    float fi = float(i);
-    q += vec2(sin(q.y * 1.7 + t * 0.7 + fi * 1.9), cos(q.x * 1.5 - t * 0.6 + fi * 2.7)) * 0.55;
-    c += abs(sin(q.x + fi) * cos(q.y - fi * 0.7));
-  }
-  return pow(1.0 - c / 3.0, 5.0) * 3.0;
-}`;
-
-/** 底：フィールドより広い砂地（遠くはかすんで見えなくなる）。高さは heightAt(x, z) */
-export function buildSeabed(f, uni, heightAt) {
-  const size = FIELD.size * 4;
-  const geo = new THREE.PlaneGeometry(size, size, 120, 120).rotateX(-Math.PI / 2);
-  const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setY(i, heightAt(p.getX(i), p.getZ(i)));
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { ...uni, uA: { value: new THREE.Color(f.sand[0]) }, uB: { value: new THREE.Color(f.sand[1]) }, uLight: { value: f.light } },
-    vertexShader: WORLD_VERT,
-    fragmentShader: `${FOG_PARS} uniform vec3 uA; uniform vec3 uB; uniform float uTime; uniform float uLight; ${CAUSTIC}
-      void main() {
-        vec2 p = vW.xz;
-        float n = 0.5 + 0.25 * sin(p.x * 0.31 + sin(p.y * 0.23) * 2.0) + 0.25 * sin(p.y * 0.37 + sin(p.x * 0.19) * 2.0);
-        float ripple = 0.5 + 0.5 * sin(p.x * 5.0 + sin(p.y * 0.8) * 2.5 + sin(p.x * 0.4) * 3.0);
-        vec3 col = mix(uB, uA, clamp(n, 0.0, 1.0)) * (0.8 + 0.1 * ripple) * (0.5 + 0.2 * uLight);
-        col += vec3(0.9, 1.0, 0.95) * caustic(p, uTime) * 0.1 * uLight;
-        ${FOG_MIX}
-        gl_FragColor = vec4(col, 1.0);
-        #include <colorspace_fragment>
-      }`,
-  });
-  return new THREE.Mesh(geo, mat);
-}
-
-/** 水面（下から見上げる）。真上の丸い窓（スネルの窓）の中は空が明るく透け、外は海の色を映す */
-export function buildSurface(f, uni) {
-  const geo = new THREE.PlaneGeometry(FIELD.size * 8, FIELD.size * 8).rotateX(Math.PI / 2);
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { ...uni, uSky: { value: new THREE.Color(f.sky) }, uDeep: { value: new THREE.Color(f.deep) } },
-    vertexShader: WORLD_VERT,
-    fragmentShader: `${FOG_PARS} uniform vec3 uSky; uniform vec3 uDeep; uniform float uTime; ${CAUSTIC}
-      void main() {
-        vec3 d = vW - cameraPosition;
-        float up = d.y / max(length(d), 1e-4);
-        float wave = caustic(vW.xz * 0.6, uTime * 0.8);
-        float window = smoothstep(0.6, 0.74, up + (wave - 0.3) * 0.05);
-        vec3 col = mix(mix(uDeep, uFog, 0.55) * (0.85 + wave * 0.25), uSky * (0.8 + wave * 0.35), window);
-        ${FOG_MIX}
-        gl_FragColor = vec4(col, 1.0);
-        #include <colorspace_fragment>
-      }`,
-    side: THREE.DoubleSide,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.y = f.depth;
-  return mesh;
-}
-
-/** 背景：見下ろした先は深い色、水平はかすみの色。いちばん奥に描く */
-export function buildDome(f) {
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { uFog: { value: new THREE.Color(f.fog) }, uDeep: { value: new THREE.Color(f.deep) } },
-    vertexShader: `varying vec3 vD; void main() { vD = normalize(position); vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }`,
-    fragmentShader: `uniform vec3 uFog; uniform vec3 uDeep; varying vec3 vD;
-      void main() {
-        vec3 col = mix(uFog, uDeep, smoothstep(0.02, -0.75, vD.y));
-        gl_FragColor = vec4(col, 1.0);
-        #include <colorspace_fragment>
-      }`,
-    side: THREE.BackSide,
-    depthWrite: false,
-    depthTest: false,
-  });
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), mat);
-  mesh.renderOrder = -10;
-  mesh.frustumCulled = false;
-  return mesh;
-}
 
 /** 光の筋：水面から差し込む細い板を十字に組んだ物をまとめて1つに（加算で重ねる） */
 export function buildRays(f, uni, seed) {
