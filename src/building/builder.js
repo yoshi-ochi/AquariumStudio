@@ -1,5 +1,5 @@
 import { getZone } from './blueprint.js';
-import { PEN, sectionCells } from './seaPen.js';
+import { PEN } from './seaPen.js';
 import { zoneSeconds, stageSeconds, PEN_UNLOCK_SECONDS, PEN_CELL_SECONDS, fmtLeft } from '../management/buildTimes.js';
 import { pickBoost } from '../ui/boostPicker.js';
 import { getParcel, RESERVE_LEVEL, PARCEL_BUILD_SECONDS } from '../reserve/reserveData.js';
@@ -72,10 +72,12 @@ export class Builder {
     return this._order({ kind: 'reserve', id, label: t('保護区：{0}', [p.name]), cost: p.cost, seconds: PARCEL_BUILD_SECONDS });
   }
 
-  /** 生け簀の区画（1マス5分） */
-  orderPenCell(rect) {
-    const id = `${rect.x0}:${rect.z0}:${rect.x1}:${rect.z1}`;
-    return this._order({ kind: 'penCell', id, label: t('生け簀の区画'), cost: this.seaPen.buildCost(rect), seconds: sectionCells(rect) * PEN_CELL_SECONDS, data: { ...rect } });
+  /** 生け簀の区画（1マス5分）。edit に区画の id を渡すと、その区画の形を変える（新しく網を張るマスの分だけ払い、待つ） */
+  orderPenCell(rect, edit = null) {
+    const id = `${rect.x0}:${rect.z0}:${rect.x1}:${rect.z1}${edit != null ? `:e${edit}` : ''}`;
+    const { x0, z0, x1, z1 } = rect;
+    const label = edit != null ? t('生け簀の区画の変更') : t('生け簀の区画');
+    return this._order({ kind: 'penCell', id, label, cost: this.seaPen.buildCost(rect, edit), seconds: this.seaPen.newCells(rect, edit) * PEN_CELL_SECONDS, data: { x0, z0, x1, z1, ...(edit != null && { edit }) } });
   }
 
   /** 加速アイテムを選んで使う */

@@ -776,8 +776,10 @@ button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; us
 .sp-cell { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 1px; background: #2a7fa3; }
 .sp-cell.sec { background: hsl(var(--h) 60% 64%); }
 .sp-cell.sel { background: hsl(var(--h) 70% 45%); }
+.sp-cell.edit { background: hsl(var(--h) 45% 40%); }
 .sp-cell.pend { background: #ffd36b; }
 .sp-cell.anchor { background: #ffb020; outline: 2px solid #fff; outline-offset: -2px; }
+.sp-tools > button { flex: 1 1 auto; }
 
 /* レイアウト編集の「増築」タブ（expandPanel.js） */
 #expand-panel { padding: 0 12px 12px; max-height: 42vh; overflow-y: auto; }

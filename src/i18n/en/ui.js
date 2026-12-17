@@ -69,6 +69,8 @@ export default {
   '屋外生け簀が完成しました': 'The outdoor sea pen is complete',
   '環境保護区の区画が整備されました': 'A nature reserve plot is ready',
   '生け簀の区画が完成しました': 'A sea pen plot is complete',
+  '生け簀の区画を変更しました': 'Sea pen plot changed',
+  '区画を変更できませんでした（ほかの区画と重なるか、生き物が入りきりません）': 'Couldn’t change the plot (it overlaps another plot, or the creatures won’t fit)',
   '先に編集する部屋をタップしてください': 'Tap the room to edit first',
   '在庫がありません。取引先から購入できます': 'Out of stock. You can buy more from suppliers',
   '購入 {0}': 'Buy {0}',

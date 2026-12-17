@@ -553,7 +553,13 @@ async function boot() {
       reserve.openParcel(id);
       toast(tr('環境保護区の区画が整備されました'));
     },
-    onPenCell: (r) => {
+    onPenCell: ({ edit, ...r }) => {
+      // 形の変更：工事中に生き物が増えて入りきらないなどで変えられなければ、もとの形のまま
+      if (edit != null && seaPen.getSection(edit)) {
+        const ok = seaPen.resizeSection(edit, r);
+        toast(ok ? tr('生け簀の区画を変更しました') : tr('区画を変更できませんでした（ほかの区画と重なるか、生き物が入りきりません）'), { error: !ok });
+        return;
+      }
       if (seaPen.rectOf([r.x0, r.z0], [r.x1, r.z1])) seaPen.addSection(r);
       toast(tr('生け簀の区画が完成しました'));
     },

@@ -16,6 +16,7 @@ export default {
   '「{0}」への昇格': 'Upgrade to “{0}”',
   '保護区：{0}': 'Reserve: {0}',
   '生け簀の区画': 'Sea pen plot',
+  '生け簀の区画の変更': 'Sea pen plot change',
   '「{0}」の加速': 'Speed up “{0}”',
   '🏗 工事中 ・ 残り': '🏗 Under construction · left',
   ' ・ {0}': ' · {0}',
