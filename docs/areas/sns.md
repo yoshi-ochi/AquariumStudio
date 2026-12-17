@@ -16,8 +16,10 @@
 - Day 8 モンガラカワハギ・ムラサメモンガラ・ゴマモンガラは投稿済み（2026-12-14）。Day 9 ピラルク・ポルカドットスティングレイ・ピラニア（アマゾン川のレイアウト）、Day 10 ヤマメ・アマゴ・オイカワ（渓流のレイアウト）は承認済み（12/15・12/16 の各 10:00。台本と裏取りは `docs/sns/reel-09.md`、道具は `reel09.js`〜`reel11.js`）。
 - Day 11 ミズクラゲ・サカサクラゲ・カツオノエボシ、Day 12 カブトガニ・オウムガイ・ポリプテルス（恐竜より古いルーツの3種）は、Day 11 が投稿済み（2026-12-17）、Day 12 が承認済み（12/18 10:00）。Instagram リールと Threads の画像（台本と裏取りは `docs/sns/reel-12.md`、道具は `reel12.js`・`reel13.js`）。撮影用の開発サーバーは `dev-reel`（5178）。ほかのセッションが 5178 を使っているときは中身が同じ `dev-offline-alt`（5176）で撮る。
 - 漁法のアニメーションのリール（PR 用）を始めた。① サンマの棒受け網（36秒。冒頭に山場 → 地図・出港の実画面 → 6作業を全面で → サンマ×4 の受け取り。台本は `docs/sns/gear-01.md`）はユーザーが動画を確かめ、予約に下書きで入れた（12/19 19:00。Instagram リールと Threads の画像。承認待ち）。漁の場面は `tools/reel/gearReel.js` がゲームの `FishingScene` を1コマずつ進めて撮る。音は泡の音ではなく波の音（`tools/reel/waveSound.py` で合成）。
+- コメントの要望から生き物を追加するリール ①アメリカマナティーは、台本の下書きとコメントのカードの見本まで（`docs/sns/request-01.md`。撮影・予約はまだ。モデルは別セッションが作成中で、公開の時期は未定）。コメントは文面だけを自前の吹き出しで出し、アカウント名は出さない（`tools/reel/commentCard.py`）。
 
 ## 次にやること
+- マナティーのリール：`docs/sns/request-01.md` の「撮影の前にユーザーに決めてもらうこと」を決める。モデルが main にマージされたら、入手先を確かめ直して撮る。
 - 漁法のリール①（12/19 19:00）を管理者ツールの「SNS予約」で承認する（ユーザー）。続きはほかの漁法（まき網・定置網・一本釣りなど。`gearReel.js`・`gearRecord.mjs` の漁法 id を替える）。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
 - X：動画は 4:5（1080×1350）。1本目「館内を歩く紹介」（43秒・水の音つき）は撮影用の館で撮り、ユーザーの確認が済んだ（館・撮影のルール・水槽の中の作り込み・音は `docs/sns/x.md`）。投稿はユーザーが手動でする（本文と、URL を付ける1つ目の返信は用意済み）。表示名・自己紹介・ヘッダーはユーザーが決める。同じ動画を Instagram（リール）と Threads（動画）にも予約に下書きで入れた（12/16 19:00・承認待ち。管理者ツールの「SNS予約」でユーザーが承認する）。
@@ -35,10 +37,10 @@
 - iPhone 版の App Store リンクを `docs/sns/profiles.md` に追加済み。Instagram・Threads のプロフィール（2つ目のリンクと自己紹介）はユーザーが手で直す。
 
 ## 関連ファイル
-- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`gear-01.md`（漁法のアニメ）、予約の下書き `docs/sns/posts/`
+- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`gear-01.md`（漁法のアニメ）・`request-01.md`（コメントの要望）、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
-- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel13.js`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
+- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel13.js`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`、コメントのカード `commentCard.py`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
 
 ## 起動
 - `dev`（5173）か `dev-reel`（5178）を開き、ブラウザのコンソールから撮影の道具を読み込む（使い方は各ファイルの先頭）。
