@@ -42,7 +42,7 @@ export const PLANNED_WORLD = [
   q('frenchgrunt', 'フレンチグラント', 'Haemulon flavolineatum', 'perch', 0.25, 1, 2, 0xd8c060, 0xf0e0a0, 0xd8b050, 'diving', 'caribbean', '青と黄色の線が並ぶイサキの仲間。昼はサンゴの陰に群れる。', { school: true, pat: 'stripes', mark: 0x4a8ad8 }),
   q('limulus', 'アメリカカブトガニ', 'Limulus polyphemus', 'horseshoe', 0.5, 2, 8, 0x7a6038, 0xb89a68, 0x6a5028, 'diving', 'caribbean mississippi', '大西洋岸の砂浜に、満月の大潮の夜に大群で上陸して産卵する。'),
   q('spinylobster', 'カリブイセエビ', 'Panulirus argus', 'lobster', 0.45, 2, 6, 0xa86a4a, 0xe8c8a8, 0x985a3a, 'pots diving', 'caribbean', '秋になると一列に並んで行進し、深い海へ移動する。'),
-  q('manatee', 'アメリカマナティー', 'Trichechus manatus', 'whale', 3.5, 4, 120, 0x8a8a80, 0xa8a8a0, 0x7a7a70, 'diving', 'caribbean mississippi', '温かい浅い海や川で海草を食べる。丸いしゃもじ形の尾で泳ぐ。'),
+  q('manatee', 'アメリカマナティー', 'Trichechus manatus', 'whale', 3.0, 4, 120, 0x8a8a80, 0xa8a8a0, 0x7a7a70, 'diving', 'caribbean mississippi', '温かい浅い海や川で海草を食べる。丸いしゃもじ形の尾で泳ぐ。'),
   // ---- ガラパゴス ----
   q('galapenguin', 'ガラパゴスペンギン', 'Spheniscus mendiculus', 'whale', 0.5, 4, 80, 0x2a2a30, 0xf0f0f0, 0x2a2a30, 'diving', 'galapagos', '赤道直下にすむ唯一のペンギン。冷たい海流のおかげで暮らせる。'),
   q('galasealion', 'ガラパゴスアシカ', 'Zalophus wollebaeki', 'whale', 2.0, 4, 80, 0x8a7458, 0xb8a080, 0x7a6448, 'diving', 'galapagos', '人を恐れない好奇心旺盛なアシカ。浜辺で群れて昼寝をする。'),

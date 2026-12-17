@@ -212,6 +212,7 @@ export const ID_BEH = {
   hashinagairuka: B('cruise', 1.2, { burst: 3, every: 25, layer: [0.4, 0.95], events: ['breathe', 'spin', 'leap'], leapH: 1, pair: true }),
   shiroiruka: B('cruise', 0.6, { layer: [0.3, 0.9], events: ['breathe'] }),
   jugon: B('cruise', 0.3, { layer: [0.1, 0.6], events: ['breathe'] }), // 海草の生える浅い底をゆっくり泳ぎ、数分おきに息つぎ（ふだんは時速3km前後）
+  manatee: B('cruise', 0.4, { layer: [0.1, 0.8], events: ['breathe'] }), // 丸い尾をゆっくり上下に振り、底から水面近くまで使う。3〜5分おきに息つぎ（ふだんは時速5〜8km）
   gomafuazarashi: B('cruise', 0.7, { burst: 2.5, every: 45, layer: [0.2, 0.9], events: ['breathe'] }),
   shinonome: B('cruise', 0.4, { layer: [0.05, 0.4] }), // 底に近い所をゆっくり泳ぐ
   leafysea: B('wander', 0.12, { home: 0.4, layer: [0.15, 0.6], pause: 0.7 }), // 尾を巻き付けず、海藻のように漂う
