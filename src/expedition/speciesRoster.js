@@ -86,6 +86,7 @@ export const NEW_PLACES = [
   { id: 'antarctic', name: '南極海', text: '氷山の浮かぶ極寒の海。ペンギンとコオリウオが暮らす', stage: 3, cost: 400000, seconds: 3600, lat: -64.8, lon: -62.9, opened: '2026-11-26', zone: 'cold', pool: [] },
   { id: 'mekong', name: 'メコン川', text: '東南アジアを貫く大河。巨大なナマズやコイが暮らす', stage: 3, cost: 280000, seconds: 2400, lat: 13.5, lon: 105.9, opened: '2026-11-26', zone: 'tropical', water: 'river', pool: [] },
   { id: 'africa', name: 'アフリカの川と湖', text: 'タンガニーカ湖のシクリッドとコンゴ川の古代魚', stage: 3, cost: 320000, seconds: 3000, lat: -6.0, lon: 29.5, opened: '2026-11-26', zone: 'tropical', water: 'river', pool: [] },
+  { id: 'guinea', name: 'ギニア湾', text: 'ニジェール川が注ぐ西アフリカの暖かい湾。マングローブの入り江にマナティーが暮らす', stage: 3, cost: 300000, seconds: 3000, lat: 4.0, lon: 6.0, opened: '2026-12-17', zone: 'tropical', pool: ['bandou', 'shiira', 'bashou', 'manta'] },
   { id: 'mississippi', name: 'ミシシッピ川', text: '北アメリカ最大の川。ガーやヘラチョウザメなど古代魚が暮らす', stage: 3, cost: 240000, seconds: 2400, lat: 30.0, lon: -90.1, opened: '2026-11-26', zone: 'temperate', water: 'river', pool: [] },
 ];
 
