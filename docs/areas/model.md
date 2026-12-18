@@ -7,7 +7,7 @@
 |---|---|---|---|
 | 魚類（＋ウミガメ・イルカなど輪郭をなぞる種） | 参考画像のトレース（Python の生成スクリプト） | `fish-model` | `src/expedition/creatureAnatomyPhotoNN.js` |
 | ウミウシ | 三角形での組み立て（面の数を抑える） | `slug-model` | `src/expedition/creatureSlug.js`（部品と嚢舌類）、`creatureSlugCyerce.js`・`creatureSlugCyerceNigra.js`・`creatureSlugMantle*.js`（輪切り式のドーリス類）・`creatureSlugAeolid.js`・`creatureSlugDoris.js`・`creatureSlugPolycera.js`・`creatureSlugTritonia.js`・`creatureSlugShell.js`・`creatureSlugWing.js` |
-| それ以外（クラゲ・イカ・タコ・甲殻類・カブトガニ・ペンギン・水鳥・ラッコなど） | 部品の組み立て。手足のある動物の体は一枚の皮（`creatureSkin.js`） | `creature-model` | `src/expedition/creatureSoft.js`（入口）、`creatureSoftJelly.js`・`creatureSoftCephalopod.js`・`creatureSoftHanaika.js`・`creatureSoftCrustacean.js`・`creatureSoftPenguin.js`・`creatureSoftOtter.js`・`creatureSoftWader.js`・`creatureSoftHerp.js`（イモリ・ウーパールーパー）・`creatureSoftCroc.js`・`creatureSoftTortoise.js`、部品は `creatureKit.js` |
+| それ以外（クラゲ・イカ・タコ・甲殻類・カブトガニ・ペンギン・水鳥・ラッコなど） | 部品の組み立て。手足のある動物の体は一枚の皮（`creatureSkin.js`） | `creature-model` | `src/expedition/creatureSoft.js`（入口）、`creatureSoftJelly.js`・`creatureSoftCephalopod.js`・`creatureSoftHanaika.js`・`creatureSoftCrustacean.js`・`creatureSoftPenguin.js`・`creatureSoftOtter.js`・`creatureSoftWader.js`・`creatureSoftHerp.js`（イモリ・ウーパールーパー）・`creatureSoftCroc.js`・`creatureSoftTortoise.js`、部品は `creatureKit.js`（両生類・爬虫類は `creatureHerpKit.js` も） |
 
 **参考画像のある作り方（画像登録型）と無い作り方（参照なし型）の2つがあり、依頼の文から決める：`docs/model/modes.md`**（判定の表・情報の補完・確認・本番への流れ・報告の形。3つの Skill に共通）。弾ごとの工夫とユーザーの指示は `docs/model/fish.md`・`slug.md`・`creature.md`（作る分類のものだけ読む）。
 
@@ -16,7 +16,7 @@
 - 採取地は24か所が地図に出ている。種が3種そろうまで出ないのは、ミシシッピ川（2種）・アフリカの川と湖（2種）・メコン川（2種：テッポウウオ・アジアアロワナ）・南極海（1種）・有明海（0種）。
 - 最新は第30弾（アジアアロワナ、参照なし型、2026-12-18、#377）。次は第31弾（第27弾は未採用のダンゴウオが使ったので欠番）。生成スクリプトは本体のフォルダの `reference/fish/_gen/genNN.py`（第29・30弾も写してある）。
 - 組み立てで作った種は12種（クラゲ4・オウムガイ・ハナイカ・モンハナシャコ・ラッコ・ペンギン2・ハシビロコウ・フラミンゴ）。ハナイカは 2026-12-18 に参照なし型で作り直した（#372）。
-- **できているが本番に入れていない**：両生類・爬虫類の第2弾（アカハライモリ・ウーパールーパー4系統・イリエワニ・ケヅメリクガメ）。ブランチ `fish/herps-batch2` で main を取り込み、競合を解消した（2026-12-19）。見た目はユーザーの確認待ち。ウーパールーパーの4系統は別の種にする（2026-12-19 ユーザーの決定）。
+- **できているが本番に入れていない**：両生類・爬虫類の第2弾（アカハライモリ・ウーパールーパー4系統・イリエワニ・ケヅメリクガメ）。ブランチ `fish/herps-batch2`（main を取り込み済み）。ユーザーの指示で4種とも参照なし型で作り直した（2026-12-19。作り方は `docs/model/creature.md`）。見た目はユーザーの確認待ち。ウーパールーパーの4系統は別の種にする（2026-12-19 ユーザーの決定）。
 
 ## 作らない種（ユーザーが名指しするまで）
 - 保留：イロカエルアンコウ・クマドリカエルアンコウ（トレースは `gen28_i.py`・`gen28_j.py`）、キタマクラ、キハダ、セミエビ（`gen25_hold_semiebi.py`）、イイダコ、アデリーペンギン（モデルはある。`model: true` を外してある）。

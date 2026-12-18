@@ -23,10 +23,10 @@ export const GACHA_PLANNED = [
   // ---- 両生類 ----
   { ...g('amphibian', 'akahara', 'アカハライモリ', 'amphibian', 0.1, 1, 3, 0x2a2a2a, 0xe84a2a, 0x2a2a2a, 'Cynops pyrrhogaster', 'shore', 'temperate', '日本の田んぼや池にすむイモリ。お腹の赤い模様は毒があることを知らせる警告色。'), model: true, kind: 'newt' },
   g('amphibian', 'xenopus', 'アフリカツメガエル', 'amphibian', 0.1, 1, 3, 0x6a6a4a, 0xd8d0b8, 0x5a5a3a, 'Xenopus laevis', 'water', 'tropical', '一生を水中で暮らすカエル。舌がなく、前足で餌を口へかき込む。'),
-  { ...g('amphibian', 'axolotl', 'ウーパールーパー', 'amphibian', 0.25, 2, 10, 0xf6dcd8, 0xfbeae6, 0xe0506a, 'Ambystoma mexicanum', 'water', 'temperate', 'メキシコサラマンダー。子どもの姿のまま大人になり、外にえらのふさを広げて水中で暮らす。白い体に黒い目のリューシスティック。'), model: true, kind: 'axolotl' },
-  { ...g('amphibian', 'axolotl_albino', 'ウーパールーパー（アルビノ）', 'amphibian', 0.25, 2, 10, 0xfbf2ee, 0xfdf8f5, 0xf07a8a, 'Ambystoma mexicanum', 'water', 'temperate', '黒い色素をもたないウーパールーパー。体は白く、血の色が透けて目が赤く見える。'), model: true, kind: 'axolotl', eye: 0xf0a0a8 },
-  { ...g('amphibian', 'axolotl_gold', 'ウーパールーパー（ゴールデン）', 'amphibian', 0.25, 3, 14, 0xf2cc6a, 0xf8e4a8, 0xf08a70, 'Ambystoma mexicanum', 'water', 'temperate', '黒い色素が無く黄色い色素だけが残ったウーパールーパー。体は黄金色で、光る点が散る。'), model: true, kind: 'axolotl', eye: 0xf4d8a0 },
-  { ...g('amphibian', 'axolotl_black', 'ウーパールーパー（ブラック）', 'amphibian', 0.25, 3, 14, 0x26262c, 0x3a3a44, 0x5a2e4e, 'Ambystoma mexicanum', 'water', 'temperate', '全身が黒いウーパールーパー（メラノイド）。光る色素をもたず、えらも暗い紫色。'), model: true, kind: 'axolotl' },
+  { ...g('amphibian', 'axolotl', 'ウーパールーパー', 'amphibian', 0.25, 2, 10, 0xf6dcd8, 0xfbeae6, 0xe0506a, 'Ambystoma mexicanum', 'water', 'temperate', 'メキシコサラマンダー。子どもの姿のまま大人になり、外にえらのふさを広げて水中で暮らす。白い体に黒い目のリューシスティック。'), model: true, kind: 'axolotl', morph: 'leucistic' },
+  { ...g('amphibian', 'axolotl_albino', 'ウーパールーパー（アルビノ）', 'amphibian', 0.25, 2, 10, 0xfbf2ee, 0xfdf8f5, 0xf07a8a, 'Ambystoma mexicanum', 'water', 'temperate', '黒い色素をもたないウーパールーパー。体は白く、血の色が透けて目が赤く見える。'), model: true, kind: 'axolotl', morph: 'albino', eye: 0xf0a0a8 },
+  { ...g('amphibian', 'axolotl_gold', 'ウーパールーパー（ゴールデン）', 'amphibian', 0.25, 3, 14, 0xf2cc6a, 0xf8e4a8, 0xf08a70, 'Ambystoma mexicanum', 'water', 'temperate', '黒い色素が無く黄色い色素だけが残ったウーパールーパー。体は黄金色で、光る点が散る。'), model: true, kind: 'axolotl', morph: 'golden', eye: 0xf4c8a0 },
+  { ...g('amphibian', 'axolotl_black', 'ウーパールーパー（ブラック）', 'amphibian', 0.25, 3, 14, 0x26262c, 0x3a3a44, 0x5a2e4e, 'Ambystoma mexicanum', 'water', 'temperate', '全身が黒いウーパールーパー（メラノイド）。光る色素をもたず、えらも暗い紫色。'), model: true, kind: 'axolotl', morph: 'melanoid' },
   g('amphibian', 'pleurodeles', 'イベリアトゲイモリ', 'amphibian', 0.25, 2, 6, 0x6a6a5a, 0xe8c060, 0x5a5a4a, 'Pleurodeles waltl', 'water', 'temperate', '危険を感じると肋骨の先を皮膚から突き出して身を守る。'),
   g('amphibian', 'bellhorn', 'ベルツノガエル', 'amphibian', 0.12, 2, 8, 0x6a9a4a, 0xe8e0b8, 0x8a4a2a, 'Ceratophrys ornata', 'land', 'tropical', '大きな口で自分と同じくらいの獲物にも食らいつく。土に潜って待ち伏せする。'),
   g('amphibian', 'firesalamander', 'マダラサラマンダー', 'amphibian', 0.2, 3, 14, 0x1a1a1a, 0x2a2a2a, 0xf0c020, 'Salamandra salamandra', 'land', 'temperate', '黒地に黄色い斑紋のサラマンダー。湿った森にすみ、子どもを水辺に産む。'),
@@ -42,7 +42,7 @@ export const GACHA_PLANNED = [
   g('reptile', 'greeniguana', 'グリーンイグアナ', 'reptile', 1.5, 2, 10, 0x5a9a4a, 0x9ac87a, 0x4a7a3a, 'Iguana iguana', 'land', 'tropical', '川沿いの木の上で暮らし、危険が迫ると水に飛び込んで泳いで逃げる。'),
   g('reptile', 'basilisk', 'グリーンバシリスク', 'reptile', 0.7, 3, 16, 0x4aa84a, 0x9ad87a, 0x3a8a3a, 'Basiliscus plumifrons', 'shore', 'tropical', '危険を感じると後ろ足で水面を走って逃げる。頭と背中に帆のようなとさかがある。'),
   g('reptile', 'seakrait', 'エラブウミヘビ', 'reptile', 1.2, 3, 16, 0x6a8aa8, 0xc8d8e0, 0x1a1a2a, 'Laticauda semifasciata', 'water', 'tropical', '黒い帯模様のウミヘビ。海で狩りをし、陸に上がって卵を産む。'),
-  { ...g('reptile', 'saltwatercroc', 'イリエワニ', 'reptile', 5.0, 4, 70, 0x4a5a3a, 0xc8c090, 0x3a4a2c, 'Crocodylus porosus', 'shore', 'tropical', '現生最大の爬虫類。河口から外洋まで泳ぎ、島から島へ渡ることもある。'), model: true, kind: 'croc' },
+  { ...g('reptile', 'saltwatercroc', 'イリエワニ', 'reptile', 5.0, 4, 70, 0x5a5a42, 0xd8d0a2, 0x3a3c2a, 'Crocodylus porosus', 'shore', 'tropical', '現生最大の爬虫類。河口から外洋まで泳ぎ、島から島へ渡ることもある。'), model: true, kind: 'croc' },
   g('reptile', 'gharial', 'インドガビアル', 'reptile', 5.0, 4, 65, 0x6a7a5a, 0xd8d0a8, 0x5a6a4a, 'Gavialis gangeticus', 'shore', 'tropical', '細長い口先で魚を捕らえるワニ。オスの鼻先にはつぼのようなこぶがある。'),
   // ---- 鳥類 ----
   g('bird', 'umiu', 'ウミウ', 'bird', 0.85, 1, 4, 0x1a1a1a, 0x2a2a2a, 0x1a1a1a, 'Phalacrocorax capillatus', 'shore', 'temperate', '潜水して魚を捕る海鳥。長良川の鵜飼いで活躍する。'),
