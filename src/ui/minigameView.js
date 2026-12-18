@@ -3,12 +3,13 @@ import { getItem } from '../management/walletData.js';
 import { coin, dia } from './currency.js';
 import { gain } from './rewardReveal.js';
 import { starsHtml, scoreText } from './minigamePlayer.js';
+import { LOCALE, t } from '../i18n/i18n.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const num = (n) => Math.round(n).toLocaleString('ja-JP');
+const num = (n) => Math.round(n).toLocaleString(LOCALE);
 const left = (ms) => {
   const m = Math.max(1, Math.ceil(ms / 60000));
-  return m >= 60 ? `${Math.floor(m / 60)}時間${m % 60}分` : `${m}分`;
+  return m >= 60 ? t('{0}時間{1}分', [Math.floor(m / 60), m % 60]) : t('{0}分', [m]);
 };
 const RANK_AGE = 60000; // ランキングを読み直す間隔（タブを開き直したとき）
 
@@ -43,7 +44,7 @@ export class MinigameView {
       const { gains, lines } = await this.minigames.claimRanks();
       if (lines.length) {
         gain(gains);
-        this.toast(`ミニゲームのランキングの報酬：${lines.join('、')}`);
+        this.toast(t('ミニゲームのランキングの報酬：{0}', [lines.join('、')]));
       }
     } catch (err) {
       console.warn(err.message);
@@ -69,23 +70,23 @@ export class MinigameView {
   _gameRow(g) {
     const e = this.minigames.entry(g.id);
     const n = this.minigames.playsLeft(g.id);
-    const btn = n ? `<button data-act="mg-play" data-id="${g.id}" class="primary">遊ぶ</button>` : `<button data-act="mg-practice" data-id="${g.id}">練習</button>`;
+    const btn = n ? `<button data-act="mg-play" data-id="${g.id}" class="primary">${t('遊ぶ')}</button>` : `<button data-act="mg-practice" data-id="${g.id}">${t('練習')}</button>`;
     return `<div class="gs-row wrap mg-row"><div class="mg-ic" aria-hidden="true">${g.icon}</div><div class="gs-info"><b>${g.name}</b><small>${g.text}</small>
-      <small>${starsHtml(e.star)} 今日の最高 ${e.plays ? scoreText(g, e.best) : '—'} ・ 本番 残り${n}/${PLAYS_PER_DAY}回</small></div>${btn}</div>`;
+      <small>${t('{0} 今日の最高 {1} ・ 本番 残り{2}/{3}回', [starsHtml(e.star), e.plays ? scoreText(g, e.best) : '—', n, PLAYS_PER_DAY])}</small></div>${btn}</div>`;
   }
 
   _board() {
     const g = getMinigame(this.pick);
     const tabs = `<div class="sp-seg mg-tabs">${this.minigames.today.map((x) => `<button data-act="mg-rank" data-id="${x.id}" class="${x.id === this.pick ? 'active' : ''}">${x.name}</button>`).join('')}</div>`;
-    if (!this.api.user) return `${tabs}<p class="gs-empty">ログインするとランキングに参加できます（★の報酬はログインしなくてももらえます）。</p>`;
+    if (!this.api.user) return `${tabs}<p class="gs-empty">${t('ログインするとランキングに参加できます（★の報酬はログインしなくてももらえます）。')}</p>`;
     const b = this.boards[this.pick] ?? {};
-    if (b.error) return `${tabs}<p class="gs-empty">${esc(b.error)}</p><button data-act="mg-reload" data-id="${this.pick}">再読み込み</button>`;
-    if (!b.data) return `${tabs}<p class="gs-empty">読み込み中…</p>`;
+    if (b.error) return `${tabs}<p class="gs-empty">${esc(b.error)}</p><button data-act="mg-reload" data-id="${this.pick}">${t('再読み込み')}</button>`;
+    if (!b.data) return `${tabs}<p class="gs-empty">${t('読み込み中…')}</p>`;
     const me = this.api.user.id;
-    const mine = b.data.me ? `今日のあなた：${num(b.data.me.pos)}位 / ${num(b.data.players)}人（${scoreText(g, b.data.me.score)}）` : `参加 ${num(b.data.players)}人。本番を遊ぶと載ります。`;
+    const mine = b.data.me ? t('今日のあなた：{0}位 / {1}人（{2}）', [num(b.data.me.pos), num(b.data.players), scoreText(g, b.data.me.score)]) : t('参加 {0}人。本番を遊ぶと載ります。', [num(b.data.players)]);
     const rows = b.data.rows.length
-      ? b.data.rows.map((r) => `<div class="rk-row ${r.user_id === me ? 'me' : ''}"><b>${num(r.pos)}</b><span>${esc(r.name ?? '館長')}</span><small></small><em>${scoreText(g, r.score)}</em></div>`).join('')
-      : '<p class="gs-empty">まだ参加者がいません。</p>';
+      ? b.data.rows.map((r) => `<div class="rk-row ${r.user_id === me ? 'me' : ''}"><b>${num(r.pos)}</b><span>${esc(r.name ?? t('館長'))}</span><small></small><em>${scoreText(g, r.score)}</em></div>`).join('')
+      : `<p class="gs-empty">${t('まだ参加者がいません。')}</p>`;
     return `${tabs}<p class="mg-me">${mine}</p>${rows}`;
   }
 
@@ -95,16 +96,16 @@ export class MinigameView {
     const scale = this.minigames.scale;
     const star = STAR_REWARD.map((r, i) => `<tr><th>★${i + 1}</th><td>${esc(labels[i])}</td><td>${dia(r.dia)} ${coin(Math.round((r.coin * scale) / 100) * 100)}${r.item ? ` ${getItem(r.item).name}` : ''}</td></tr>`).join('');
     const rank = RANK_REWARD.map((r) => `<tr><th>${r.label}</th><td>${dia(r.dia)}${r.item ? ` ${getItem(r.item).name}` : ''}</td></tr>`).join('');
-    return `<h4 class="gs-sub">★の報酬（${g.name}・その日に初めて届いたとき）</h4><table class="mg-table">${star}</table>
-      <h4 class="gs-sub">ランキングの報酬（ゲームごと・次の日に受け取り）</h4><table class="mg-table">${rank}</table>
-      <p class="gs-empty">ランキングは日本時間の0時で締め切ります。報酬は7日以内にこのタブを開くと受け取れます。</p>`;
+    return `<h4 class="gs-sub">${t('★の報酬（{0}・その日に初めて届いたとき）', [g.name])}</h4><table class="mg-table">${star}</table>
+      <h4 class="gs-sub">${t('ランキングの報酬（ゲームごと・次の日に受け取り）')}</h4><table class="mg-table">${rank}</table>
+      <p class="gs-empty">${t('ランキングは日本時間の0時で締め切ります。報酬は7日以内にこのタブを開くと受け取れます。')}</p>`;
   }
 
   html() {
-    if (this.isVisiting()) return '<p class="gs-empty">ほかの水族館を見ている間は遊べません。</p>';
-    const head = `<div class="mo-card"><small>今日のミニゲーム ・ 入れ替えまで ${left(msToNextDay())}</small><b>毎日3種・本番は1種${PLAYS_PER_DAY}回まで</b>
-      <small>★に届くとダイヤとコイン、日ごとのランキングの順位でもダイヤがもらえます。本番を使い切ったあとは練習（記録・報酬なし）。</small></div>`;
-    return `${head}${this.minigames.today.map((g) => this._gameRow(g)).join('')}<h4 class="gs-sub">今日のランキング</h4>${this._board()}${this._rewards()}`;
+    if (this.isVisiting()) return `<p class="gs-empty">${t('ほかの水族館を見ている間は遊べません。')}</p>`;
+    const head = `<div class="mo-card"><small>${t('今日のミニゲーム ・ 入れ替えまで {0}', [left(msToNextDay())])}</small><b>${t('毎日3種・本番は1種{0}回まで', [PLAYS_PER_DAY])}</b>
+      <small>${t('★に届くとダイヤとコイン、日ごとのランキングの順位でもダイヤがもらえます。本番を使い切ったあとは練習（記録・報酬なし）。')}</small></div>`;
+    return `${head}${this.minigames.today.map((g) => this._gameRow(g)).join('')}<h4 class="gs-sub">${t('今日のランキング')}</h4>${this._board()}${this._rewards()}`;
   }
 
   act(act, id) {

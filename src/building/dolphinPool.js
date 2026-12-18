@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildCreature } from '../expedition/creatureBuilder.js';
 import { getCreature } from '../expedition/creatureData.js';
-import { appealOf, sizeOf, speciesPieces } from '../expedition/growth.js';
+import { sizeOf, speciesAppeal, speciesPieces } from '../expedition/growth.js';
 import { disposeObject } from '../tanks/tankBuilder.js';
 import { buildStadium, buildBackdrop, STAGE_GRAY } from './stadium.js';
 import { buildPoolSides, ROOM_H } from './poolRoom.js';
@@ -72,7 +72,7 @@ export class DolphinPool extends EventTarget {
     if (!(this.isOpen?.() ?? this.unlocked)) return 0;
     return Object.entries(this.creatures).reduce((s, [id, n]) => {
       const c = getCreature(id);
-      return c && n > 0 ? s + c.appeal * n ** 0.75 * appealOf(speciesPieces(id)) : s;
+      return c && n > 0 ? s + speciesAppeal(c, id, n) : s;
     }, 0);
   }
 

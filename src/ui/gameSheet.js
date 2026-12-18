@@ -3,16 +3,18 @@ import { icon } from './icons.js';
 import { coin as yen } from './currency.js';
 import { fmtLeft } from '../management/buildTimes.js';
 import { updateBadgeHint } from './badgeHint.js';
+import { hasParts, patchHtml } from './sheetPatch.js';
+import { t, LOCALE } from '../i18n/i18n.js';
 
 const TAB_ACT = /^(tab|[a-z]+-tab|zk-mode|zk-genre|cg-mode|cg-genre)$/;
 /** アイテムのタブ：所持品（生き物以外）・生物・ショップ（水槽の購入と建造、ダイヤで買う物） */
-const TABS = [['stock', '所持品'], ['creatures', '生物'], ['diashop', 'ショップ']];
+const TABS = [['stock', t('所持品')], ['creatures', t('生物')], ['diashop', t('ショップ')]];
 /** ショップの中のタブ */
-const SHOP_TABS = [['tank', '水槽'], ['dia', 'ダイヤ'], ['items', 'アイテム'], ['work', '工事']];
+const SHOP_TABS = [['tank', t('水槽')], ['dia', t('ダイヤ')], ['items', t('アイテム')], ['work', t('工事')]];
 
 /** 今後追加する機能の案内 */
 export const FEATURES = {
-  event: ['event', 'イベント開催', '館内イベントを開いて、来館者を増やします。'],
+  event: ['event', t('イベント開催'), t('館内イベントを開いて、来館者を増やします。')],
 };
 
 /** 下部バーから開くシート：アイテム（所持品・生物・水槽・ショップ）と各機能の案内 */
@@ -30,10 +32,12 @@ export class GameSheet {
     });
     // 色・数値の入力は再描画せずに各画面へ渡す
     el.addEventListener('input', (e) => (this.panels[this.view]?.view ?? (this.view === 'creatures' ? this.creatureView : null))?.input?.(e.target));
-    inventory.addEventListener('change', () => this.view && this.render());
-    expeditions.addEventListener('change', () => this.view && this.render());
-    ops.addEventListener('change', () => this.view && this.render());
-    stockView?.items?.addEventListener('change', () => this.view && this.render()); // カードの数
+    // 在庫などの変更は、続けて何件あっても1回の描き直しにまとめる（まとめて受け取ると1件ごとに change が来る）
+    const changed = () => this._later();
+    inventory.addEventListener('change', changed);
+    expeditions.addEventListener('change', changed);
+    ops.addEventListener('change', changed);
+    stockView?.items?.addEventListener('change', changed); // カードの数
     setInterval(() => this._tick(), 1000);
   }
 
@@ -67,7 +71,7 @@ export class GameSheet {
    * ダイヤが足りないとき（short は足りない数）や上部のダイヤからは「ダイヤ」の、ダイヤを買う所を開く
    */
   openStore(short = 0, tab = 'dia') {
-    if (short > 0) this.toast(`ダイヤが${short.toLocaleString('ja-JP')}足りません`, { error: true });
+    if (short > 0) this.toast(t('ダイヤが{0}足りません', [short.toLocaleString(LOCALE)]), { error: true });
     this.shopTab = tab;
     this.openItems('diashop');
     const list = this.el.querySelector('.gs-list');
@@ -89,7 +93,20 @@ export class GameSheet {
     document.body.classList.remove('sheet-full');
   }
 
+  /** いまの処理が終わったところで1回だけ描き直す（その前に render() が呼ばれていれば何もしない） */
+  _later() {
+    if (!this.view) return;
+    this._dirty = true;
+    if (this._queued) return;
+    this._queued = true;
+    queueMicrotask(() => {
+      this._queued = false;
+      if (this._dirty) this.render();
+    });
+  }
+
   render() {
+    this._dirty = false;
     if (!this.view) return; // 操作の結果シートが閉じた（別館の建設で階を移るなど）
     // 水槽のシート以外は、地図と同じく画面全体を切り替えて表示する
     const full = this.view !== 'tank';
@@ -108,20 +125,34 @@ export class GameSheet {
   }
 
   _render() {
-    const head = (title) => `<div class="gs-head"><h3 id="gs-title" tabindex="-1">${title}</h3><button data-act="close" class="gs-close" aria-label="閉じる">✕</button></div>`;
+    const head = (title) => `<div class="gs-head"><h3 id="gs-title" tabindex="-1">${title}</h3><button data-act="close" class="gs-close" aria-label="${t('閉じる')}">✕</button></div>`;
     if (this.view.startsWith('feature:')) {
       const [ic, title, text] = FEATURES[this.view.slice(8)];
-      this.el.innerHTML = `${head(title)}<div class="gs-soon">${icon(ic, 40)}<p>${text}</p><b>準備中</b></div>`;
+      this.el.innerHTML = `${head(title)}<div class="gs-soon">${icon(ic, 40)}<p>${text}</p><b>${t('準備中')}</b></div>`;
+      this._frame = null;
       return;
     }
     const panel = this.panels[this.view];
     if (panel) {
-      this.el.innerHTML = `${head(panel.title)}<div class="gs-list">${panel.view.html()}</div>`;
+      this._fill(head(panel.title), panel.view.html());
       panel.view.afterRender?.(this.el);
       return;
     }
     const tabs = TABS.map(([id, label]) => `<button data-act="tab" data-id="${id}" class="${this.view === id ? 'active' : ''}">${label}</button>`).join('');
-    this.el.innerHTML = `${head('アイテム')}<div class="gs-tabs">${tabs}</div><div class="gs-list">${this[`_${this.view}`]()}</div>`;
+    this._fill(`${head(t('アイテム'))}<div class="gs-tabs">${tabs}</div>`, this[`_${this.view}`]());
+  }
+
+  /**
+   * 見出し・タブ（frame）と一覧（body）を入れる。一覧に部品（sheetPatch.js の part）があり、
+   * 見出し・タブが前と同じなら、一覧の変わった部品だけ差し替える（生き物のマスを全部は作り直さない）
+   */
+  _fill(frame, body) {
+    const parts = hasParts(body);
+    const list = parts && this._frame === frame ? this.el.querySelector(':scope > .gs-list') : null;
+    this._frame = frame;
+    if (list) return patchHtml(list, body);
+    this.el.innerHTML = `${frame}<div class="gs-list">${parts ? '' : body}</div>`;
+    if (parts) patchHtml(this.el.querySelector(':scope > .gs-list'), body);
   }
 
   /** 水槽の商品カード（2〜3列の格子に並べる） */
@@ -150,12 +181,12 @@ export class GameSheet {
   }
 
   _supplier() {
-    return '<button data-act="open-build" class="primary tv-wide bd-open">🛠 水槽を建造する（形・サイズを自由に）</button><p class="gs-empty">買った水槽はすぐ届きます。</p>' + this._available((d) => this._row(d, yen(d.price), `<button data-act="buy" data-id="${d.id}" class="primary" ${this.economy.canAfford(d.price) ? '' : 'disabled'}>購入</button>`));
+    return `<button data-act="open-build" class="primary tv-wide bd-open">${t('🛠 水槽を建造する（形・サイズを自由に）')}</button><p class="gs-empty">${t('買った水槽はすぐ届きます。')}</p>` + this._available((d) => this._row(d, yen(d.price), `<button data-act="buy" data-id="${d.id}" class="primary" ${this.economy.canAfford(d.price) ? '' : 'disabled'}>${t('購入')}</button>`));
   }
 
   /** 買える水槽（特注で建造した水槽は出さない。同じ物はレイアウトのコピーで増やせる） */
   _available(row) {
-    return this._cards(TANK_DEFS.filter((d) => !d.id.startsWith('cx_')).map((d) => (d.requiredStage > this._level ? this._row(d, `🔒 ステージ${d.requiredStage}で解放`, '', true) : row(d))).join(''));
+    return this._cards(TANK_DEFS.filter((d) => !d.id.startsWith('cx_')).map((d) => (d.requiredStage > this._level ? this._row(d, t('🔒 ステージ{0}で解放', [d.requiredStage]), '', true) : row(d))).join(''));
   }
 
   _tick() {
@@ -194,7 +225,7 @@ export class GameSheet {
     }
     if (act === 'buy' && this.economy.spend(def.price)) {
       this.inventory.add(id);
-      this.toast(`${def.name} を購入しました`);
+      this.toast(t('{0} を購入しました', [def.name]));
     }
   }
 }

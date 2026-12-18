@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { mulberry32 } from './random.js';
 import { rockGeometry, rockPalette } from './rockShape.js';
 import { rockMaterial } from './rockMaterial.js';
+import { setupRockLod } from './rockLod.js';
+import { takePrebuiltRock } from './rockPrebuild.js';
+import { t } from '../i18n/i18n.js';
 
 export { mulberry32 };
 
@@ -16,20 +19,22 @@ function finish(mesh) {
  * 同じ形でも seed ごとに凹凸・斑の模様が変わる。
  */
 export const ROCK_SHAPES = [
-  { label: '丸い岩' },
-  { label: '平たい岩' }, // 上が平らで低い（テーブル状・積み上げの土台）
-  { label: '縦長の岩' }, // 細く背が高い（柱・塔）
-  { label: 'ふたこぶ' }, // 左右に2つの山
-  { label: '張り出し' }, // 上ほど広がる（下に陰ができる）
-  { label: '角ばった岩' }, // 面が大きくごつごつ
+  { label: t('丸い岩') },
+  { label: t('平たい岩') }, // 上が平らで低い（テーブル状・積み上げの土台）
+  { label: t('縦長の岩') }, // 細く背が高い（柱・塔）
+  { label: t('ふたこぶ') }, // 左右に2つの山
+  { label: t('張り出し') }, // 上ほど広がる（下に陰ができる）
+  { label: t('角ばった岩') }, // 面が大きくごつごつ
 ];
 
 /** ライブロック：形と頂点カラーは rockShape.js、細かな凹凸と色むらは rockMaterial.js。shape は ROCK_SHAPES の番号 */
 export function buildLiveRock(g, def, { seed = 1, shape = 0 } = {}) {
-  const geo = rockGeometry(def, { seed, shape });
+  // 読み込みのときは、先に作っておいた形を使う（rockPrebuild.js）
+  const geo = takePrebuiltRock(def, seed, shape) ?? rockGeometry(def, { seed, shape });
   const mesh = finish(new THREE.Mesh(geo, rockMaterial(rockPalette(def.palette).look)));
   mesh.name = 'rock';
   mesh.userData.solid = true; // すき間なく閉じた形（tankClip.js：切り口をふたでふさげる）
+  setupRockLod(mesh, def, { seed, shape }); // 遠くでは粗い形に替える（rockLod.js）
   g.add(mesh);
 }
 

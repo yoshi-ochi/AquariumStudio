@@ -1,4 +1,5 @@
 import { ROLES, STARTING_STAFF, GUIDE_MAX, requiredStaff, PRODUCTS, PRICE_TIERS, BUY_RATE, SALES_PER_STAFF, LOT_SIZE, CAFE_RATE, CAFE_PRICE } from './opsData.js';
+import { t } from '../i18n/i18n.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /** 満足度が目標値へ近づく速さ（1秒あたりの割合） */
@@ -55,9 +56,9 @@ export class Operations extends EventTarget {
 
   /** 満足度を下げている原因 */
   get problems() {
-    const out = ROLES.filter((r) => this.staff[r.id] < this.required[r.id]).map((r) => `${r.name}が${this.required[r.id] - this.staff[r.id]}人不足`);
-    if (this.dirtyRatio > 0) out.push('掃除が必要な水槽があります');
-    if (this.unpaid) out.push('賃金を払えていません');
+    const out = ROLES.filter((r) => this.staff[r.id] < this.required[r.id]).map((r) => t('{0}が{1}人不足', [r.name, this.required[r.id] - this.staff[r.id]]));
+    if (this.dirtyRatio > 0) out.push(t('掃除が必要な水槽があります'));
+    if (this.unpaid) out.push(t('賃金を払えていません'));
     return out;
   }
 

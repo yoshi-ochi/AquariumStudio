@@ -1,11 +1,12 @@
+import { t } from '../i18n/i18n.js';
 /** 館の外の環境。日付と時刻から決まるので、同じ時間帯は全員同じ天候になる */
 const MONTH_TEMP = [6, 7, 10, 15, 20, 23, 27, 28, 25, 19, 13, 8];
 const WEATHERS = [
-  { id: 'sun', label: '晴れ' },
-  { id: 'sun', label: '晴れ' },
-  { id: 'cloud', label: 'くもり' },
-  { id: 'cloud', label: 'くもり' },
-  { id: 'rain', label: '雨' },
+  { id: 'sun', label: t('晴れ') },
+  { id: 'sun', label: t('晴れ') },
+  { id: 'cloud', label: t('くもり') },
+  { id: 'cloud', label: t('くもり') },
+  { id: 'rain', label: t('雨') },
 ];
 
 function hash(n) {
@@ -19,6 +20,6 @@ export function currentEnvironment(date = new Date()) {
   const daily = Math.cos(((hour - 14) / 24) * Math.PI * 2) * 4; // 14時頃が最高
   const temp = Math.round(MONTH_TEMP[date.getMonth()] + daily + (hash(slot + 9) - 0.5) * 3);
   let weather = WEATHERS[Math.floor(hash(slot) * WEATHERS.length)];
-  if (weather.id === 'rain' && temp <= 2) weather = { id: 'snow', label: '雪' };
+  if (weather.id === 'rain' && temp <= 2) weather = { id: 'snow', label: t('雪') };
   return { weather, temp };
 }

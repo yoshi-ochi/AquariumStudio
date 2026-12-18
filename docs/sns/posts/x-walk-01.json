@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-16T19:00+09:00",
+      "media": [
+        "docs/sns/x-walk-01/x-walk-01.mp4"
+      ],
+      "cover": "docs/sns/x-walk-01/cover.jpg",
+      "caption": "ゲームで建てた水族館を、来館者の目の高さで歩いてみました🐠\n\n円柱水槽のエントランスから、幅40mの大水槽、トンネル水槽、アマゾン、流れのある渓流へ。\n水槽の形も、中の岩やサンゴの置き方も、泳がせる生き物も、自分で決められます。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\nあなたなら、どの水槽から建てますか？\n\n#アクスタ #水族館 #アクアリウム #水族館好き #大水槽 #トンネル水槽 #サンゴ礁 #ジンベエザメ #マンタ #渓流 #indiegame",
+      "note": "x-walk-01（館内を歩く紹介。X 用に作った 4:5 の動画）"
+    },
+    {
+      "platform": "threads",
+      "kind": "video",
+      "at": "2026-12-16T19:00+09:00",
+      "media": [
+        "docs/sns/x-walk-01/x-walk-01.mp4"
+      ],
+      "caption": "ゲームの中に建てた水族館を、来館者の目の高さで歩いてみました。\nトンネル水槽に入ると、エイが頭の上を通っていきます🐠\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "x-walk-01（館内を歩く紹介）（Threads）"
+    }
+  ]
+}

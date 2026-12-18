@@ -4,10 +4,11 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 import { ROLES, GUIDE_MAX, PRODUCTS, PRICE_TIERS, LOT_SIZE, SALES_PER_STAFF } from '../management/opsData.js';
 import { cleanSpec, dirtLevel, isCleaning, needsCleaning, startCleaning, busyCleaners } from '../tanks/tankCleaning.js';
 import { coin as yen } from './currency.js';
+import { t as tr } from '../i18n/i18n.js';
 
 const span = (s) => {
-  if (s >= 3600) return `${Math.floor(s / 3600)}時間${Math.floor((s % 3600) / 60)}分`;
-  return s >= 60 ? `${Math.floor(s / 60)}分` : `${Math.max(0, Math.ceil(s))}秒`;
+  if (s >= 3600) return tr('{0}時間{1}分', [Math.floor(s / 3600), Math.floor((s % 3600) / 60)]);
+  return s >= 60 ? tr('{0}分', [Math.floor(s / 60)]) : tr('{0}秒', [Math.max(0, Math.ceil(s))]);
 };
 
 /** まとめて掃除が使える水族館レベル */
@@ -27,27 +28,27 @@ export class CleanView {
   html() {
     const now = Date.now();
     const tanks = [...this.getTanks()].sort((a, b) => dirtLevel(b, now) - dirtLevel(a, now));
-    if (!tanks.length) return '<p class="gs-empty">水槽がありません。</p>';
+    if (!tanks.length) return `<p class="gs-empty">${tr('水槽がありません。')}</p>`;
     const need = tanks.filter((t) => needsCleaning(t, now));
     const busy = tanks.filter(isCleaning);
     const clean = tanks.filter((t) => !isCleaning(t) && !needsCleaning(t, now));
     const plan = this._bulkPlan(need);
     const level = this.economy.stage.level;
     const bulk = level < BULK_CLEAN_LEVEL
-      ? `<button class="tv-wide" disabled>🔒 まとめて掃除</button><small>水族館レベル${BULK_CLEAN_LEVEL}で解放（現在 Lv${level}）</small>`
+      ? `<button class="tv-wide" disabled>${tr('🔒 まとめて掃除')}</button><small>${tr('水族館レベル{0}で解放（現在 Lv{1}）', [BULK_CLEAN_LEVEL, level])}</small>`
       : need.length
-      ? `<button data-act="clean-all" class="primary tv-wide" ${plan.count ? '' : 'disabled'}>まとめて掃除 ${plan.count}基 ・ ${yen(plan.cost)}</button>
+      ? `<button data-act="clean-all" class="primary tv-wide" ${plan.count ? '' : 'disabled'}>${tr('まとめて掃除 {0}基 ・ {1}', [plan.count, yen(plan.cost)])}</button>
         ${plan.count < need.length ? `<small>${plan.why}</small>` : ''}`
-      : '<small>掃除が必要な水槽はありません</small>';
+      : `<small>${tr('掃除が必要な水槽はありません')}</small>`;
     const head = `<div class="st-sum cl-sum"><div class="cl-stats">
-        <span class="${need.length ? 'bad' : ''}"><b>${need.length}</b>要掃除</span><span><b>${busy.length}</b>掃除中</span><span><b>${clean.length}</b>きれい</span><span><b>${Math.max(0, this._free)}/${this.ops.staff.cleaner}</b>空き清掃員</span>
+        <span class="${need.length ? 'bad' : ''}"><b>${need.length}</b>${tr('要掃除')}</span><span><b>${busy.length}</b>${tr('掃除中')}</span><span><b>${clean.length}</b>${tr('きれい')}</span><span><b>${Math.max(0, this._free)}/${this.ops.staff.cleaner}</b>${tr('空き清掃員')}</span>
       </div>${bulk}</div>`;
     const grid = (list) => `<div class="cl-grid">${list.map((t) => this._tile(t, now)).join('')}</div>`;
-    const sec = (title, list) => (list.length ? `<h4 class="gs-sub">${title} ${list.length}基</h4>${grid(list)}` : '');
+    const sec = (title, list) => (list.length ? `<h4 class="gs-sub">${tr('{0} {1}基', [title, list.length])}</h4>${grid(list)}` : '');
     const cleanSec = clean.length
-      ? `<button data-act="clean-more" class="gs-fold">${this.showClean ? '▲' : '▼'} きれいな水槽 ${clean.length}基</button>${this.showClean ? grid(clean) : ''}`
+      ? `<button data-act="clean-more" class="gs-fold">${tr('{0} きれいな水槽 {1}基', [this.showClean ? '▲' : '▼', clean.length])}</button>${this.showClean ? grid(clean) : ''}`
       : '';
-    return `${head}${sec('掃除が必要', need)}${sec('掃除中', busy)}${cleanSec}`;
+    return `${head}${sec(tr('掃除が必要'), need)}${sec(tr('掃除中'), busy)}${cleanSec}`;
   }
 
   /** まとめて掃除：職員で頼める要掃除の水槽を、汚れている順に人数と所持金の範囲で選ぶ */
@@ -69,7 +70,7 @@ export class CleanView {
       picks.push(t);
     }
     const cost = picks.reduce((s, t) => s + cleanSpec(t.userData.defId).staff.cost, 0);
-    const why = lackStaff ? '清掃員が足りない分は、空いてから頼めます（スタッフで増やせます）' : 'ダイバーが必要な水槽は1基ずつ頼んでください';
+    const why = lackStaff ? tr('清掃員が足りない分は、空いてから頼めます（スタッフで増やせます）') : tr('ダイバーが必要な水槽は1基ずつ頼んでください');
     return { picks, count: picks.length, cost, why };
   }
 
@@ -90,19 +91,19 @@ export class CleanView {
     const name = esc(tankLabel(this.manager, t));
     const pic = img ? this._img(t) : '';
     if (isCleaning(t)) {
-      return `<div class="cl-tile busy">${pic}<b>${name}</b><small>掃除中 ・ 残り <span data-until="${t.userData.clean.until}">${span((t.userData.clean.until - now) / 1000)}</span></small></div>`;
+      return `<div class="cl-tile busy">${pic}<b>${name}</b><small>${tr('掃除中 ・ 残り')} <span data-until="${t.userData.clean.until}">${span((t.userData.clean.until - now) / 1000)}</span></small></div>`;
     }
     const dirt = dirtLevel(t, now);
     const need = dirt >= 1;
-    const status = need ? '' : `<small>次まで ${span((1 - dirt) * spec.interval)}</small>`;
+    const status = need ? '' : `<small>${tr('次まで {0}', [span((1 - dirt) * spec.interval)])}</small>`;
     const bar = `<i class="cl-bar ${need ? 'bad' : ''}"><i style="width:${Math.min(100, Math.round(dirt * 100))}%"></i></i>`;
     const buttons = [];
     if (spec.staff) {
       const ok = this._free >= spec.staff.crew && this.economy.canAfford(spec.staff.cost);
-      buttons.push(`<button data-act="clean-staff" data-id="${uid}" class="${need ? 'primary' : ''}" title="職員${spec.staff.crew}人で掃除" ${ok ? '' : 'disabled'}>職員${spec.staff.crew} ${yen(spec.staff.cost)}</button>`);
+      buttons.push(`<button data-act="clean-staff" data-id="${uid}" class="${need ? 'primary' : ''}" title="${tr('職員{0}人で掃除', [spec.staff.crew])}" ${ok ? '' : 'disabled'}>${tr('職員{0} {1}', [spec.staff.crew, yen(spec.staff.cost)])}</button>`);
     }
     if (spec.diver) {
-      buttons.push(`<button data-act="clean-diver" data-id="${uid}" ${this.economy.canAfford(spec.diver.cost) ? '' : 'disabled'}>ダイバー ${yen(spec.diver.cost)}</button>`);
+      buttons.push(`<button data-act="clean-diver" data-id="${uid}" ${this.economy.canAfford(spec.diver.cost) ? '' : 'disabled'}>${tr('ダイバー {0}', [yen(spec.diver.cost)])}</button>`);
     }
     return `<div class="cl-tile ${need ? 'need' : ''}">${pic}<b>${name}</b>${status}${bar}${buttons.join('')}</div>`;
   }
@@ -122,7 +123,7 @@ export class CleanView {
         startCleaning(t, st.seconds, st.crew);
       }
       if (picks.length) {
-        this.toast(`${picks.length}基の掃除を始めました`);
+        this.toast(tr('{0}基の掃除を始めました', [picks.length]));
         this.onChanged();
       }
       return true;
@@ -136,7 +137,7 @@ export class CleanView {
     if (staff && this._free < plan.crew) return true;
     if (!this.economy.spend(plan.cost)) return true;
     startCleaning(tank, plan.seconds, staff ? plan.crew : 0);
-    this.toast(`${tankLabel(this.manager, tank)} の掃除を始めました`);
+    this.toast(tr('{0} の掃除を始めました', [tankLabel(this.manager, tank)]));
     this.onChanged();
     return true;
   }
@@ -155,14 +156,14 @@ export class StaffView {
     const rows = ROLES.map((r) => {
       const n = o.staff[r.id];
       const need = o.required[r.id];
-      return `<div class="gs-row"><div class="gs-info"><b>${r.name}</b><small>${r.text} ・ ${yen(r.wage)}/秒</small></div>
-        <span class="st-need ${n < need ? 'lack' : ''}">${n}/${need}人</span>
-        <div class="st-ctl"><button data-act="fire" data-repeat data-id="${r.id}" aria-label="${r.name}を減らす" ${n ? '' : 'disabled'}>−</button><button data-act="hire" data-repeat data-id="${r.id}" class="primary" aria-label="${r.name}を増やす" ${r.id === 'guide' && n >= GUIDE_MAX ? 'disabled' : ''}>＋</button></div></div>`;
+      return `<div class="gs-row"><div class="gs-info"><b>${r.name}</b><small>${tr('{0} ・ {1}/秒', [r.text, yen(r.wage)])}</small></div>
+        <span class="st-need ${n < need ? 'lack' : ''}">${tr('{0}/{1}人', [n, need])}</span>
+        <div class="st-ctl"><button data-act="fire" data-repeat data-id="${r.id}" aria-label="${tr('{0}を減らす', [r.name])}" ${n ? '' : 'disabled'}>−</button><button data-act="hire" data-repeat data-id="${r.id}" class="primary" aria-label="${tr('{0}を増やす', [r.name])}" ${r.id === 'guide' && n >= GUIDE_MAX ? 'disabled' : ''}>＋</button></div></div>`;
     });
-    return `<div class="st-sum"><div class="st-head"><b>来館者満足度 ${sat}%</b><small>来館者 ${Math.round(o.visitorMult * 100)}%</small></div>
+    return `<div class="st-sum"><div class="st-head"><b>${tr('来館者満足度 {0}%', [sat])}</b><small>${tr('来館者 {0}%', [Math.round(o.visitorMult * 100)])}</small></div>
       <div class="st-bar"><i style="width:${sat}%"></i></div>
-      <small>賃金の合計 ${yen(o.wages)}/秒</small>
-      ${problems.length ? `<em class="gs-alert">${problems.join('、')}</em>` : '<small>人員は足りています</small>'}</div>${rows.join('')}`;
+      <small>${tr('賃金の合計 {0}/秒', [yen(o.wages)])}</small>
+      ${problems.length ? `<em class="gs-alert">${problems.join('、')}</em>` : `<small>${tr('人員は足りています')}</small>`}</div>${rows.join('')}`;
   }
 
   act(act, id) {
@@ -183,18 +184,18 @@ export class ShopView {
     const o = this.ops;
     const level = this.economy.stage.level;
     const need = o.shops + o.cafes;
-    const head = `<div class="st-sum"><div class="st-head"><b>売店 ${o.shops ? '営業中' : '未開店'} ・ 食堂 ${o.cafes ? '営業中' : '未開店'}</b><small>売上合計 ${yen(o.sales)}</small></div>
-      <small>店員 ${o.staff.shop}/${need}人</small>
-      ${need > o.staff.shop ? '<em class="gs-alert">店員が足りません。スタッフから配置してください</em>' : ''}
-      ${o.shops && o.cafes ? '<small>売店をタップすると商品の補充、食堂をタップすると料理の提供ができます</small>' : '<small>売店・食堂は、館内エリアで海獣広場の左に開けます</small>'}</div>`;
+    const head = `<div class="st-sum"><div class="st-head"><b>${tr('売店 {0} ・ 食堂 {1}', [o.shops ? tr('営業中') : tr('未開店'), o.cafes ? tr('営業中') : tr('未開店')])}</b><small>${tr('売上合計 {0}', [yen(o.sales)])}</small></div>
+      <small>${tr('店員 {0}/{1}人', [o.staff.shop, need])}</small>
+      ${need > o.staff.shop ? `<em class="gs-alert">${tr('店員が足りません。スタッフから配置してください')}</em>` : ''}
+      ${o.shops && o.cafes ? `<small>${tr('売店をタップすると商品の補充、食堂をタップすると料理の提供ができます')}</small>` : `<small>${tr('売店・食堂は、館内エリアで海獣広場の左に開けます')}</small>`}</div>`;
     if (!o.shops) return head;
     const rows = PRODUCTS.map((p) => {
-      if (p.stage > level) return `<div class="gs-row locked">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>ステージ${p.stage}で解放</small></div></div>`;
+      if (p.stage > level) return `<div class="gs-row locked">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>${tr('ステージ{0}で解放', [p.stage])}</small></div></div>`;
       const tier = o.tierOf(p.id);
       const seg = Object.entries(PRICE_TIERS).map(([k, t]) => `<button data-act="shop-tier" data-id="${p.id}:${k}" class="${k === tier ? 'active' : ''}">${t.label}</button>`).join('');
       const cost = p.cost * LOT_SIZE;
-      return `<div class="gs-row wrap">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>販売 ${yen(o.priceOf(p))} ・ 原価 ${yen(p.cost)} ・ 在庫 ${o.stock[p.id] ?? 0}</small></div>
-        <div class="gs-btns"><div class="sp-seg">${seg}</div><button data-act="shop-stock" data-repeat data-id="${p.id}" class="primary" ${this.economy.canAfford(cost) ? '' : 'disabled'}>${LOT_SIZE}個仕入れ ${yen(cost)}</button></div></div>`;
+      return `<div class="gs-row wrap">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>${tr('販売 {0} ・ 原価 {1} ・ 在庫 {2}', [yen(o.priceOf(p)), yen(p.cost), o.stock[p.id] ?? 0])}</small></div>
+        <div class="gs-btns"><div class="sp-seg">${seg}</div><button data-act="shop-stock" data-repeat data-id="${p.id}" class="primary" ${this.economy.canAfford(cost) ? '' : 'disabled'}>${tr('{0}個仕入れ {1}', [LOT_SIZE, yen(cost)])}</button></div></div>`;
     });
     return head + rows.join('');
   }

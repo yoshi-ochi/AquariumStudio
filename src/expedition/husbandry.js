@@ -2,6 +2,7 @@ import { DESTINATIONS, getCreature } from './creatureData.js';
 import { getDef } from '../tanks/tankData.js';
 import { crowding, shallowSpecies } from './tankLife.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
+import { t } from '../i18n/i18n.js';
 
 /** バックヤードの飼育設備（冷凍庫など）の効果。lifeSystems が毎秒更新する */
 const facilities = { freezer: 0, liveFeed: 0, foodPrep: 0 };
@@ -16,9 +17,9 @@ const feedInterval = () => FEED_INTERVAL * (has('foodPrep') ? 1.5 : 1);
 const H = 3600 * 1000;
 export const FEED_INTERVAL = 8 * H;
 export const WATER = {
-  tropical: { label: '熱帯 26℃' },
-  temperate: { label: '温帯 18℃' },
-  cold: { label: '冷水 8℃' },
+  tropical: { label: t('熱帯 26℃') },
+  temperate: { label: t('温帯 18℃') },
+  cold: { label: t('冷水 8℃') },
 };
 
 export const REGION_ZONE = { iso: 'temperate', sanriku: 'temperate', reef: 'tropical', gbr: 'tropical', ocean: 'tropical', galapagos: 'tropical', okhotsk: 'cold', deep: 'cold' };

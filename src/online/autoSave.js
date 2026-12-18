@@ -1,12 +1,16 @@
+import { t as tr } from '../i18n/i18n.js';
 /**
  * クラウドへの自動保存。
- * レイアウト等の変更は操作が落ち着いてから保存し、資金だけの変化は5分ごとにまとめる。
+ * レイアウト等の変更は操作が落ち着いてから保存し（前の保存から2分は空ける）、資金だけの変化は5分ごとにまとめる。
  * 画面を閉じる・裏へ回すときにも保存する。別の端末の新しいデータは上書きしない。
- * keep(s) があれば、変更のたびと閉じる瞬間に端末内の控えへ書く（通信が間に合わなくても失わない）。
+ * keep(s, urgent) があれば、変更のたびと閉じる瞬間（urgent）に端末内の控えへ書く（通信が間に合わなくても失わない）。
+ * save(s, force, urgent)：urgent は閉じる・裏へ回す瞬間（圧縮を待たずにすぐ送る）。
  */
 const KEEP_MONEY_MS = 60_000;
 const TICK_MS = 10_000;
 const MAX_WAIT_MS = 30_000;
+// クラウドへの保存どうしの最短の間隔（通信の回数を抑える。そのあいだの変更は端末内の控えが守る）
+const MIN_GAP_MS = 120_000;
 const MONEY_INTERVAL_MS = 300_000;
 
 export class SaveConflict extends Error {}
@@ -27,7 +31,7 @@ export class AutoSave {
     setInterval(() => this.tick(), TICK_MS);
     const flush = () => {
       this._keep(true); // 通信より先に、端末内へ同期的に書く
-      this.flush();
+      this.flush(true);
     };
     document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
     window.addEventListener('pagehide', flush);
@@ -46,15 +50,15 @@ export class AutoSave {
     this.onState('saved');
   }
 
-  /** 端末内の控えを書く。force でなければ、構造の変更はすぐ、資金だけの変化は1分ごと */
-  _keep(force = false) {
+  /** 端末内の控えを書く。force（閉じる瞬間）でなければ、構造の変更はすぐ、資金だけの変化は1分ごと */
+  _keep(force = false, s = null, fp = null) {
     if (this.isPaused()) return;
-    const s = this.getSnapshot();
-    const fp = fingerprint(s);
+    s ??= this.getSnapshot();
+    fp ??= fingerprint(s);
     const t = this.now();
     if (!force && fp === this.keptFp && t - this.keptAt < KEEP_MONEY_MS) return;
     if (fp === this.savedFp && s.economy.money === this.savedMoney) return; // クラウドと同じ
-    this.keep(s);
+    this.keep(s, force);
     this.keptFp = fp;
     this.keptAt = t;
   }
@@ -64,37 +68,39 @@ export class AutoSave {
   }
 
   tick() {
-    if (!this.isPaused()) this._keep();
-    if (!this._idle) return;
+    if (this.isPaused()) return;
+    // スナップショットと中身の比較は、控えと保存の判定で1回だけ作る（大きな館では1回 数〜数十ミリ秒）
     const s = this.getSnapshot();
     const fp = fingerprint(s);
     const t = this.now();
+    this._keep(false, s, fp);
+    if (!this._idle) return;
     if (fp !== this.savedFp) {
       this.dirtySince ??= t;
       const settled = fp === this.lastFp || t - this.dirtySince >= MAX_WAIT_MS;
       this.lastFp = fp;
-      if (settled) return this._write(s, fp);
+      if (settled && t - this.savedAt >= MIN_GAP_MS) return this._write(s, fp);
       return this.onState('dirty');
     }
     // 資金だけの変化の定期保存は、画面が見えている間だけ（裏に回すときは flush で保存する）
     if (s.economy.money !== this.savedMoney && t - this.savedAt >= MONEY_INTERVAL_MS && this.visible()) return this._write(s, fp);
   }
 
-  /** 未保存の内容があれば今すぐ保存する */
-  async flush() {
+  /** 未保存の内容があれば今すぐ保存する。urgent：画面を閉じる・裏へ回す瞬間（圧縮を待たずに送る） */
+  async flush(urgent = false) {
     if (this.saving) await this.saving;
     if (!this._idle) return;
     const s = this.getSnapshot();
     const fp = fingerprint(s);
-    if (fp !== this.savedFp || s.economy.money !== this.savedMoney) await this._write(s, fp);
+    if (fp !== this.savedFp || s.economy.money !== this.savedMoney) await this._write(s, fp, false, urgent);
   }
 
   /** 手動保存。失敗したら例外を投げる */
   async saveNow() {
     if (this.saving) await this.saving;
-    if (this.blocked) throw new SaveConflict('別の端末で更新されています');
+    if (this.blocked) throw new SaveConflict(tr('別の端末で更新されています'));
     const s = this.getSnapshot();
-    if (!(await this._write(s, fingerprint(s)))) throw new Error('保存できませんでした。通信を確認してください');
+    if (!(await this._write(s, fingerprint(s)))) throw new Error(tr('保存できませんでした。通信を確認してください'));
   }
 
   /** 競合時に、この端末の内容で上書きする */
@@ -104,11 +110,11 @@ export class AutoSave {
     return this._write(s, fingerprint(s), true);
   }
 
-  _write(s, fp, force = false) {
+  _write(s, fp, force = false, urgent = false) {
     this.onState('saving');
     this.saving = (async () => {
       try {
-        await this.save(s, force);
+        await this.save(s, force, urgent);
         this.savedFp = this.lastFp = fp;
         this.savedMoney = s.economy.money;
         this.savedAt = this.now();

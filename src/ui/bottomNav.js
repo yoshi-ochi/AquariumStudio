@@ -1,12 +1,13 @@
 import { icon } from './icons.js';
+import { t } from '../i18n/i18n.js';
 
 const ITEMS = [
-  ['layout', 'layout', 'レイアウト'],
-  ['shop', 'shop', '店舗運営'],
-  ['ally', 'ally', '同盟水族館'],
-  ['items', 'items', 'アイテム'],
-  ['event', 'event', 'イベント'],
-  ['map', 'map', '地図'],
+  ['layout', 'layout', t('レイアウト')],
+  ['shop', 'shop', t('店舗運営')],
+  ['ally', 'ally', t('同盟水族館')],
+  ['items', 'items', t('アイテム')],
+  ['event', 'event', t('イベント')],
+  ['map', 'map', t('地図')],
 ];
 
 /** 画面下部のメインメニュー。押された id を onSelect に渡す */

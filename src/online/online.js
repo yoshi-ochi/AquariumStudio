@@ -1,8 +1,10 @@
 import { Capacitor } from '@capacitor/core';
 import { createClient } from '@supabase/supabase-js';
 import { SaveConflict } from './autoSave.js';
-import { encodeRow, decodeRow } from './saveCodec.js';
+import { encodeRow, encodeRowAsync, decodeRow } from './saveCodec.js';
 import { socialSignIn, socialLink, afterRedirect, revokeApple } from './socialAuth.js';
+import { t } from '../i18n/i18n.js';
+import { serverText } from '../i18n/serverText.js';
 
 /** データベースに zdata 列がまだ無い（compress.sql 未実行） */
 const missingColumn = (err) => !!err && (err.code === '42703' || err.code === 'PGRST204') && /zdata/.test(err.message ?? '');
@@ -16,19 +18,19 @@ const URL_ = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 const JA = [
-  [/invalid login credentials/i, 'メールアドレスまたはパスワードが違います'],
-  [/email not confirmed/i, 'メールの確認が済んでいません。届いたメールのリンクを開いてください'],
-  [/already registered/i, 'このメールアドレスは登録済みです'],
-  [/rate limit|too many/i, '操作が多すぎます。しばらく待ってからお試しください'],
-  [/password should be|weak/i, 'パスワードは6文字以上にしてください'],
-  [/different from the old/i, '現在と違うパスワードを入力してください'],
-  [/valid email|invalid format|missing email/i, 'メールアドレスを正しく入力してください'],
-  [/failed to fetch|network/i, '通信できませんでした。接続を確認してください'],
-  [/already linked|identity.*exists/i, 'このアカウントは、すでに別のプレイヤーで使われています'],
-  [/manual linking/i, 'いまは連携できません（サーバーの設定が無効です）'],
-  [/anonymous sign-ins are disabled/i, 'いまはログインせずに始められません（サーバーの設定が無効です）'],
+  [/invalid login credentials/i, t('メールアドレスまたはパスワードが違います')],
+  [/email not confirmed/i, t('メールの確認が済んでいません。届いたメールのリンクを開いてください')],
+  [/already registered/i, t('このメールアドレスは登録済みです')],
+  [/rate limit|too many/i, t('操作が多すぎます。しばらく待ってからお試しください')],
+  [/password should be|weak/i, t('パスワードは6文字以上にしてください')],
+  [/different from the old/i, t('現在と違うパスワードを入力してください')],
+  [/valid email|invalid format|missing email/i, t('メールアドレスを正しく入力してください')],
+  [/failed to fetch|network/i, t('通信できませんでした。接続を確認してください')],
+  [/already linked|identity.*exists/i, t('このアカウントは、すでに別のプレイヤーで使われています')],
+  [/manual linking/i, t('いまは連携できません（サーバーの設定が無効です）')],
+  [/anonymous sign-ins are disabled/i, t('いまはログインせずに始められません（サーバーの設定が無効です）')],
 ];
-const ja = (m) => JA.find(([re]) => re.test(m))?.[1] ?? m;
+const ja = (m) => JA.find(([re]) => re.test(m))?.[1] ?? serverText(m);
 // メールのリンク（登録の確認・パスワードの再設定）の戻り先。iPhone アプリの中のページ（capacitor://）には戻れないので公開版へ
 const WEB_HOME = 'https://yoshi-ochi.github.io/AquariumStudio/';
 const HOME = () => (Capacitor.isNativePlatform() ? WEB_HOME : location.origin + location.pathname);
@@ -122,7 +124,7 @@ export class Online {
     if (this.hasPassword) {
       // 端末を離れた隙に変更されないよう、現在のパスワードを確認
       const res = await this.sb.auth.signInWithPassword({ email: this.user.email, password: current });
-      if (res.error) throw new Error('現在のパスワードが違います');
+      if (res.error) throw new Error(t('現在のパスワードが違います'));
     }
     const data = this._check(await this.sb.auth.updateUser({ password }));
     this.user = data.user;
@@ -169,7 +171,7 @@ export class Online {
     const { error } = await this.sb.rpc('delete_my_account');
     if (error) {
       const missing = error.code === 'PGRST202' || /could not find the function/i.test(error.message);
-      throw new Error(missing ? 'アカウント削除は現在ご利用いただけません' : ja(error.message));
+      throw new Error(missing ? t('アカウント削除は現在ご利用いただけません') : ja(error.message));
     }
     this.user = this.profile = null; // 以後の自動保存を止める
     try {
@@ -211,16 +213,17 @@ export class Online {
   /** 上位100人と自分の順位 */
   async ranking() {
     const [top, mine] = await Promise.all([this.sb.rpc('top_ranking', { p_limit: 100 }), this.sb.rpc('my_rank')]);
-    if (top.error && (top.error.code === 'PGRST202' || /could not find the function/i.test(top.error.message))) throw new Error('ランキングは準備中です');
+    if (top.error && (top.error.code === 'PGRST202' || /could not find the function/i.test(top.error.message))) throw new Error(t('ランキングは準備中です'));
     return { rows: this._check(top), rank: mine.error ? null : mine.data };
   }
 
   // ---- セーブ ----------------------------------------------------------------
 
   /** 前回の読込・保存以降に別の端末が更新していたら SaveConflict。force なら上書き */
-  async save(data, force = false) {
-    // 圧縮の列（zdata）がまだ無いデータベースでは、圧縮せずに保存する
-    const body = this.noZ ? { data } : encodeRow(data);
+  async save(data, force = false, urgent = false) {
+    // 圧縮の列（zdata）がまだ無いデータベースでは、圧縮せずに保存する。
+    // urgent（画面を閉じる・裏へ回す瞬間）はその場で圧縮して、すぐ送る。ふだんは小分けに圧縮して画面を止めない
+    const body = this.noZ ? { data } : urgent ? encodeRow(data) : await encodeRowAsync(data);
     const row = { user_id: this.user.id, ...body, updated_at: new Date().toISOString() };
     const table = this.sb.from('saves');
     let res;
@@ -229,11 +232,11 @@ export class Online {
     else res = await table.insert(row).select('updated_at');
     if (!this.noZ && missingColumn(res.error)) {
       this.noZ = true;
-      return this.save(data, force);
+      return this.save(data, force, urgent);
     }
-    if (res.error?.code === '23505') throw new SaveConflict('別の端末で更新されています');
+    if (res.error?.code === '23505') throw new SaveConflict(t('別の端末で更新されています'));
     const rows = this._check(res);
-    if (!rows.length) throw new SaveConflict('別の端末で更新されています');
+    if (!rows.length) throw new SaveConflict(t('別の端末で更新されています'));
     this.rev = rows[0].updated_at;
   }
 
@@ -273,14 +276,14 @@ export class Online {
     const c = code.trim().toUpperCase();
     const rows = this._check(await this.sb.from('profiles').select('id, name').eq('friend_code', c).limit(1));
     const target = rows[0];
-    if (!target) throw new Error('そのフレンドコードは見つかりません');
-    if (target.id === this.user.id) throw new Error('自分のコードです');
+    if (!target) throw new Error(t('そのフレンドコードは見つかりません'));
+    if (target.id === this.user.id) throw new Error(t('自分のコードです'));
     return this._requestTo(target);
   }
 
   /** プレイヤー（id と表示名）へ申請する（同盟のメンバーの行から）。相手から申請が来ていればそのまま承認 */
   async requestUser(id, name) {
-    if (id === this.user.id) throw new Error('自分には申請できません');
+    if (id === this.user.id) throw new Error(t('自分には申請できません'));
     return this._requestTo({ id, name });
   }
 
@@ -290,12 +293,12 @@ export class Online {
     );
     if (back.length) {
       await this.accept(target.id);
-      return `${target.name} さんとフレンドになりました`;
+      return t('{0} さんとフレンドになりました', [target.name]);
     }
     const res = await this.sb.from('friendships').insert({ requester: this.user.id, addressee: target.id });
-    if (res.error?.code === '23505') throw new Error('すでに申請済みです');
+    if (res.error?.code === '23505') throw new Error(t('すでに申請済みです'));
     this._check(res);
-    return `${target.name} さんに申請しました`;
+    return t('{0} さんに申請しました', [target.name]);
   }
 
   async accept(id) {

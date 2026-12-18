@@ -3,6 +3,7 @@ import { updateCareVisual } from './tankCleaning.js';
 import { syncLife, shallowSpecies, waterDepth } from '../expedition/tankLife.js';
 import { hasLife } from '../expedition/husbandry.js';
 import { getCreature } from '../expedition/creatureData.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 水位の設定パネル（水槽の詳細パネル・編集シートの「見た目」タブ）と、水位を変えたときの作り直し。
@@ -25,12 +26,12 @@ export function setWaterLevel(tank, level) {
 
 /** 水位の注意書き（水なし・浅すぎる生き物） */
 export function waterNote(tank, blocked = false) {
-  if (isDry(tank)) return '<p class="note warn">水を抜いています。水の生き物は入れられません（展示するには水位を上げてください）</p>';
+  if (isDry(tank)) return `<p class="note warn">${t('水を抜いています。水の生き物は入れられません（展示するには水位を上げてください）')}</p>`;
   const parts = [];
-  if (blocked) parts.push('<p class="note warn">生き物がいる水槽は水を抜けません（先に展示をやめてください）</p>');
+  if (blocked) parts.push(`<p class="note warn">${t('生き物がいる水槽は水を抜けません（先に展示をやめてください）')}</p>`);
   const low = shallowSpecies(tank).map((id) => esc(getCreature(id).name));
   if (low.length) {
-    parts.push(`<p class="note warn">⚠ 水深 ${Math.round(waterDepth(tank) * 100)}cm：${low.join('・')} の体高より浅く、幸福度が下がります</p>`);
+    parts.push(`<p class="note warn">${t('⚠ 水深 {0}cm：{1} の体高より浅く、幸福度が下がります', [Math.round(waterDepth(tank) * 100), low.join(t('・'))])}</p>`);
   }
   return parts.join('');
 }
@@ -38,8 +39,8 @@ export function waterNote(tank, blocked = false) {
 /** 水位のセクション（0〜100%、5%刻み） */
 export function waterSection(tank, slider) {
   const lv = waterLevelOf(tank);
-  return `<div class="section"><h4>水位</h4>
-    ${slider('water-level', '水位', 0, 1, WATER_STEP, Math.round(lv / WATER_STEP) * WATER_STEP, 'water')}
+  return `<div class="section"><h4>${t('水位')}</h4>
+    ${slider('water-level', t('水位'), 0, 1, WATER_STEP, Math.round(lv / WATER_STEP) * WATER_STEP, 'water')}
     <div data-water-note>${waterNote(tank)}</div></div>`;
 }
 

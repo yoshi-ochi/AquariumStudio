@@ -3,8 +3,9 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LAYOUTS, BASEMENT, ZONES, setLayout } from '../building/blueprint.js';
 import { buildFloorModel } from '../building/floorModel.js';
 import { Exterior } from '../building/exterior.js';
+import { t } from '../i18n/i18n.js';
 
-const MODES = [['exterior', '外観'], ['all', '全館'], ['1', '2F'], ['0', '1F'], [String(BASEMENT), 'B1']];
+const MODES = [['exterior', t('外観')], ['all', t('全館')], ['1', '2F'], ['0', '1F'], [String(BASEMENT), 'B1']];
 const STACK_GAP = 24;
 
 /** 間取りを立体で見比べる選択画面。選んだ間取りの id を返す */
@@ -12,12 +13,12 @@ export function pickLayout(el) {
   return new Promise((resolve) => {
     let chosen = LAYOUTS[0].id;
     let mode = 'exterior';
-    el.innerHTML = `<div class="lp-box"><h2>水族館の間取りを選ぶ</h2>
+    el.innerHTML = `<div class="lp-box"><h2>${t('水族館の間取りを選ぶ')}</h2>
       <div class="lp-stage"><canvas id="lp-canvas"></canvas>
         <div class="lp-modes">${MODES.map(([id, label]) => `<button data-mode="${id}">${label}</button>`).join('')}</div></div>
-      <p class="lp-tip">ドラッグで回転、ピンチで拡大できます。選んだ間取りは後から変更できません。</p>
+      <p class="lp-tip">${t('ドラッグで回転、ピンチで拡大できます。選んだ間取りは後から変更できません。')}</p>
       <div class="lp-grid">${LAYOUTS.map((l) => `<button class="lp-card" data-id="${l.id}"><b>${l.name}</b><small>${l.summary}</small><small class="lp-from">${l.inspired}</small></button>`).join('')}</div>
-      <button id="lp-ok" class="primary">この間取りで始める</button></div>`;
+      <button id="lp-ok" class="primary">${t('この間取りで始める')}</button></div>`;
     el.hidden = false;
 
     // 3D表示に失敗しても、間取りの選択と決定は必ずできるようにする
@@ -44,7 +45,7 @@ export function pickLayout(el) {
       if (!ok) return;
       el.onclick = null;
       ok.disabled = true;
-      ok.textContent = '準備しています…';
+      ok.textContent = t('準備しています…');
       // 押した表示を先に描いてから、重い後片付けと読み込みに進む
       setTimeout(() => {
         try {
@@ -64,7 +65,7 @@ export function pickLayout(el) {
     } catch (err) {
       console.error(err);
       el.querySelector('.lp-stage').hidden = true;
-      el.querySelector('.lp-tip').textContent = 'この端末では立体表示を利用できません。説明を見て間取りを選んでください。';
+      el.querySelector('.lp-tip').textContent = t('この端末では立体表示を利用できません。説明を見て間取りを選んでください。');
     }
   });
 }

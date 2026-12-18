@@ -23,3 +23,6 @@ store/appstore/raw/
 
 # Supabase CLI の作業フォルダ
 supabase/.temp/
+
+# 館内 BGM の書き出し（tools/audio/genBgm.mjs で作り直せる）
+tools/audio/out/

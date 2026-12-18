@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n.js';
 /**
  * 魚種ごとの行動（泳ぐ速さ・緩急・居場所・特殊な行動）。lifeMotion.js が水槽内の動きに使う。
  *
@@ -21,9 +22,19 @@
  *   pulse   傘の拍動で浮き沈みしながら漂う（クラゲ・クリオネ・メンダコ）
  *   vertical 頭を上（または下）に向けて静止する（リュウグウノツカイ・タチウオ・ヘラヤガラ）
  *   walk    海底を歩いては止まる（カニは横歩き）
+ *   diver   翼で泳ぎ、水面で休み、陸へ跳び上がって歩く（ペンギン。lifeDiver.js）
+ *   seal    泳ぎ・息つぎ・立って浮いて眠る・水底で休む・岩の上で寝そべる（アザラシ。lifeSeal.js）
+ *   raft    仰向けで浮き、底へ潜って餌をとり、水面で食べる（ラッコ。lifeRaft.js）
+ *   wade    浅い水に立って歩く。足が着かない深さでは体を水面に保つ（フラミンゴ・ハシビロコウ。lifeWade.js）
+ *           この4つの時間・割合・歩く速さと出典は semiData.js
  *   host    宿主（イソギンチャク代わりの柔らかいサンゴ）の上で定位し、飛び出しては戻る（クマノミ）。range は宿主から離れる
  *           最大距離（体長の倍数）、nestle は触手に潜り込む割合
+ *   station 流れに頭を向けて定位し、流れてくる餌へ飛び出して戻る（渓流魚。lifeStation.js・数値の出典は stationData.js）。
+ *           flow は定位点の流れの速さ（体長/秒）、reach は飛び出す距離（体長の倍数）、feed は飛び出す平均間隔（秒）、
+ *           terr はなわばりの間隔（体長の倍数。混んだ水槽では詰める）、graze は石の藻を食む（アユ）、shoal は群れで定位する
  * layer は泳ぐ高さの範囲（水底0〜水面1）。events は周回中に起こす特別な行動
+ * afloat  浮き袋を水面から出して浮く（pulse。カツオノエボシ）。値は体長に対する、体の原点から水面までの高さ
+ * school の群れは、群れの中の位置を分離・整列・結合で変え続け、ときどき分かれて合流する（lifeFlock.js・flockData.js）
  * 生き物どうし（lifeSocial.js）
  *   hunt    狩りの平均間隔（秒）。自分の2.5分の1以下の別の種の群れへ突っ込む（0 は狩らない）
  *   escape  捕食者から逃げる速さ（体長/秒）。小魚の逃避の初速は体長の10倍/秒を超える（標準8）
@@ -104,7 +115,8 @@ export const ID_BEH = {
   sake: B('cruise', 1.0, { burst: 2.5, every: 45, events: ['leap'], leapH: 0.6 }), // 海でも水面から跳ねる
   tobiuo: B('cruise', 1.6, { burst: 4, every: 20, school: true, layer: [0.82, 0.97], events: ['glide'], escape: 10 }), // 追われると水面から飛び出して滑空する
   akamanbou: B('cruise', 0.8, { layer: [0.3, 0.8] }),
-  arowana: B('cruise', 0.5, { burst: 4, every: 60, layer: [0.8, 0.97], hunt: 60, events: ['leap'], leapH: 0.8 }), // 水面上の虫を跳んで捕る
+  arowana: B('cruise', 0.5, { burst: 4, every: 60, layer: [0.8, 0.97], hunt: 60 }), // 水面のすぐ下をゆったり泳ぐ（水槽では跳ばせない）
+  asianarowana: B('cruise', 0.5, { burst: 4, every: 60, layer: [0.7, 0.95], hunt: 60 }), // 水面近くをゆったり泳ぎ、水面の虫や小魚をねらう
   // 群れる小魚（一斉に向きを変え、驚くと散って加速する）
   maiwashi: B('cruise', 1.5, { burst: 3, every: 20, school: true, tight: true, escape: 10 }),
   maaji: B('cruise', 1.3, { burst: 3, every: 25, school: true }),
@@ -181,6 +193,14 @@ export const ID_BEH = {
   tsubame: B('wander', 0.4, { pause: 0.3, school: true }),
   nodoguro: B('wander', 0.4, { layer: [0.05, 0.4], pause: 0.4 }),
   piranha: B('wander', 0.6, { burst: 5, every: 40, school: true, pause: 0.4, hunt: 45 }),
+  // 渓流魚：流れに頭を向けて定位する。イワナは底近く、ヤマメ・アマゴは中層で、餌へ飛び出す回数はヤマメの方がずっと多い
+  iwana: B('station', 1.1, { burst: 4, flow: 0.6, reach: 2, feed: 35, terr: 5, layer: [0.03, 0.22] }),
+  yamame: B('station', 1.3, { burst: 4.5, flow: 1.1, reach: 3, feed: 15, terr: 5, layer: [0.3, 0.65] }),
+  amago: B('station', 1.3, { burst: 4.5, flow: 1.1, reach: 3, feed: 15, terr: 5, layer: [0.3, 0.65] }),
+  // アユ：石の藻のなわばりを守り、入ってきた仲間に体当たりする。なわばりを持てない数は群れになる（群れアユ）
+  ayu: B('station', 1.5, { burst: 4, flow: 1.5, reach: 1.6, feed: 7, terr: 4, graze: true, school: true, layer: [0.03, 0.25] }),
+  kawamutsu: B('station', 1.0, { burst: 3.5, flow: 0.8, reach: 2.5, feed: 20, terr: 2.5, layer: [0.35, 0.75] }), // 流れの中で流下物を待ち、定位する個体どうしで争う
+  oikawa: B('station', 1.2, { burst: 3.5, flow: 1.0, reach: 2, feed: 18, shoal: true, layer: [0.4, 0.8] }), // ゆるい群れで流れに向かう
   // 縦の姿勢
   ryugu: B('vertical', 0.1, { pitch: 1.45 }), // 頭を上にして長い背びれを波打たせ、立ち泳ぎで静止する
   tachiuo: B('vertical', 0.3, { pitch: 1.4, school: true }), // 頭を上にした「立ち泳ぎ」で漂う
@@ -198,22 +218,23 @@ export const ID_BEH = {
   hashinagairuka: B('cruise', 1.2, { burst: 3, every: 25, layer: [0.4, 0.95], events: ['breathe', 'spin', 'leap'], leapH: 1, pair: true }),
   shiroiruka: B('cruise', 0.6, { layer: [0.3, 0.9], events: ['breathe'] }),
   jugon: B('cruise', 0.3, { layer: [0.1, 0.6], events: ['breathe'] }), // 海草の生える浅い底をゆっくり泳ぎ、数分おきに息つぎ（ふだんは時速3km前後）
-  gomafuazarashi: B('cruise', 0.7, { burst: 2.5, every: 45, layer: [0.2, 0.9], events: ['breathe'] }),
+  manatee: B('cruise', 0.4, { layer: [0.1, 0.8], events: ['breathe'] }), // 丸い尾をゆっくり上下に振り、底から水面近くまで使う。3〜5分おきに息つぎ（ふだんは時速5〜8km）
+  gomafuazarashi: B('seal', 0.7, { burst: 2, every: 45, kick: 0.5, layer: [0.05, 0.9] }),
   shinonome: B('cruise', 0.4, { layer: [0.05, 0.4] }), // 底に近い所をゆっくり泳ぐ
   leafysea: B('wander', 0.12, { home: 0.4, layer: [0.15, 0.6], pause: 0.7 }), // 尾を巻き付けず、海藻のように漂う
   ashika: B('cruise', 1.5, { burst: 3, every: 20, layer: [0.2, 0.95], events: ['breathe', 'leap'], leapH: 0.4, hunt: 45 }), // 速く泳ぐときは水面を跳ねながら進む（ポーポイジング）
-  rakko: B('cruise', 0.3, { layer: [0.9, 0.98], events: ['float'] }), // 水面に仰向けで浮き、ときどき底へ潜って餌を探す
+  rakko: B('raft', 0.3, { layer: [0.9, 0.98] }), // 水面に仰向けで浮き、ときどき底へ潜って餌を探す
   arapaima: B('cruise', 0.25, { layer: [0.2, 0.7], events: ['breathe'] }), // 10〜20分ごとに水面で空気を吸う
   polkadot: B('rest', 0.4, { bury: 0.3, rest: [20, 60] }),
-  katsuonoeboshi: B('pulse', 0.04, { layer: [0.86, 0.96] }), // カツオノエボシ：浮き袋で海面をただよう
+  katsuonoeboshi: B('pulse', 0.04, { layer: [0.86, 0.96], afloat: 0.36 }), // カツオノエボシ：浮き袋を水面から出し、風に流されてただよう（自分では泳がない）
   oumugai: B('wander', 0.15, { pause: 0.6, layer: [0.15, 0.6] }), // オウムガイ：殻を前にしてゆっくり漂う
   hanaika: B('walk', 0.12, { ground: 0 }), // ハナイカ：泳がずに腕で海底を歩く
-  // 立ち姿の鳥（ペンギン・ハシビロコウ・フラミンゴ）：モデルの原点が足の裏なので、底を歩かせる
-  adelie: B('walk', 0.25, { ground: 0 }),
-  emperorpenguin: B('walk', 0.15, { ground: 0 }),
-  humboldt: B('walk', 0.25, { ground: 0 }),
-  shoebill: B('walk', 0.03, { ground: 0, rest: [60, 240] }), // 何時間も動かずに立つ
-  flamingo: B('walk', 0.1, { ground: 0 }),
+  // 立ち姿の鳥（ペンギン・ハシビロコウ・フラミンゴ）：モデルの原点は足の裏。cruise は泳ぐ速さ（歩く速さは semiData.js）
+  adelie: B('diver', 2.8, { ground: 0, burst: 1.6, every: 18 }),
+  emperorpenguin: B('diver', 1.7, { ground: 0, burst: 1.4, every: 30 }),
+  humboldt: B('diver', 2.6, { ground: 0, burst: 1.6, every: 18 }),
+  shoebill: B('wade', 0.06, { ground: 0 }), // 何時間も動かずに立つ
+  flamingo: B('wade', 0.3, { ground: 0 }),
   ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
   sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1], ground: 0.17 }), // サカサクラゲ
   // 第28弾（体形ごとの標準と違う種だけ）
@@ -227,12 +248,16 @@ export const ID_BEH = {
   nishikifuuraiuo: B('vertical', 0.1, { pitch: -1.1 }), // 頭を下にしてウミシダやヤギのそばに浮かぶ
   kamisoriuo: B('vertical', 0.1, { pitch: -1.1 }), // 頭を下にして海草の切れ端のように揺れる
   weedysea: B('wander', 0.12, { home: 0.4, layer: [0.15, 0.6], pause: 0.7 }), // 尾を巻き付けず、海藻のように漂う
+  africanmanatee: B('cruise', 0.4, { layer: [0.1, 0.8], events: ['breathe'] }), // 川や入り江の浅い所を、丸い尾をゆっくり上下に振って泳ぐ。数分おきに息つぎ
+  amazonmanatee: B('cruise', 0.35, { layer: [0.3, 0.9], events: ['breathe'] }), // 浮き草を食べるので水面寄りにいることが多い。数分おきに息つぎ
 };
 
 /** 管理者ツールの表示名 */
 export const MODE_NAMES = {
-  cruise: '周回（外洋性）', wander: '泳いでは止まる', rest: '底で待ち伏せ・休む', crevice: '岩穴から顔を出す', burrow: '砂の巣穴から出入り',
-  cling: '海藻に尾を巻き付ける', pulse: '拍動で漂う', vertical: '縦の姿勢で静止', walk: '海底を歩く', host: '住みかの周りで暮らす（クマノミ）',
+  cruise: t('周回（外洋性）'), wander: t('泳いでは止まる'), rest: t('底で待ち伏せ・休む'), crevice: t('岩穴から顔を出す'), burrow: t('砂の巣穴から出入り'),
+  cling: t('海藻に尾を巻き付ける'), pulse: t('拍動で漂う'), vertical: t('縦の姿勢で静止'), walk: t('海底を歩く'), host: t('住みかの周りで暮らす（クマノミ）'),
+  station: t('流れに向かって定位（渓流魚）'),
+  diver: t('翼で泳ぎ、陸へ上がる（ペンギン）'), seal: t('泳いでは水面・水底・岩の上で休む（アザラシ）'), raft: t('仰向けで浮き、潜って餌をとる（ラッコ）'), wade: t('浅い水に立って歩く（水鳥）'),
 };
 /** 管理者が魚種ごとに上書きできる値（c.beh）。layer は [下, 上]（水底0〜水面1） */
 export const BEH_KEYS = ['mode', 'cruise', 'burst', 'every', 'kick', 'pause', 'range', 'nestle', 'hunt', 'escape', 'gap', 'leapH', 'pair', 'layer'];

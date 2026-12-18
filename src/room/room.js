@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { FloorPlan, CELL } from './floorPlan.js';
 import { getTexture } from './textures.js';
 import { runTheta } from './embed.js';
+import { WallBatch } from './wallBatch.js';
+import { tubeParts, tubeSize, tintTube } from './tubeLight.js';
 import { ATRIUM_VOID, STORY_H, ZONES, getZone, zoneHas, zoneAt } from '../building/blueprint.js';
 
 const DIRT_MARGIN = 1.6;
@@ -122,6 +124,7 @@ export class Room {
     scene.add(grass);
 
     this.built = new THREE.Group();
+    this.wallBatch = new WallBatch();
     this.lightGroup = new THREE.Group();
     this.helperGroup = new THREE.Group();
     this.helperGroup.visible = false;
@@ -227,7 +230,7 @@ export class Room {
     for (const o of [...this.lightGroup.children, ...this.helperGroup.children]) {
       o.parent.remove(o);
       o.traverse((c) => {
-        c.geometry?.dispose();
+        if (!c.userData.keepGeometry) c.geometry?.dispose();
         if (c.material && c.material !== this.fixtureMat) c.material.dispose();
       });
     }
@@ -237,8 +240,9 @@ export class Room {
     all.forEach((l, i) => {
       if (getZone(l.zone)?.floor !== floor) return;
       const spot = new THREE.SpotLight(0xffffff, 1, 0, 1, 0.6, 0);
-      // 壁で光を止めるため影を落とす（スマホ向けに影の解像度は控えめ）
-      spot.castShadow = true;
+      // 壁で光を止めるため影を落とす（スマホ向けに影の解像度は控えめ）。
+      // 光る円筒はいくつも並べる器具なので、影の計算をせず、光の届く距離を短くして隣の部屋へ漏れにくくする
+      spot.castShadow = l.fixture !== 'tube';
       spot.shadow.mapSize.set(512, 512);
       spot.shadow.bias = -0.0008;
       spot.shadow.normalBias = 0.03;
@@ -304,6 +308,8 @@ export class Room {
       shade.add(new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12).scale(1, 1.35, 1).translate(0, -0.2, 0), new THREE.MeshBasicMaterial({ color: 0xf6dca0 })));
       for (const y of [-0.01, -0.39]) shade.add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 12).translate(0, y, 0), this.fixtureMat));
       glow = new THREE.Mesh(new THREE.CircleGeometry(0.01, 6), new THREE.MeshBasicMaterial());
+    } else if (type === 'tube') {
+      ({ shade, glow } = tubeParts());
     } else {
       shade = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.17, 0.16, 20, 1, true).translate(0, 0.02, 0), this.fixtureMat);
       glow = new THREE.Mesh(new THREE.CircleGeometry(0.15, 20).rotateX(Math.PI / 2).translate(0, -0.05, 0), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
@@ -352,6 +358,7 @@ export class Room {
     // 照明器具：天井近くなら天井に埋め込んだダウンライト（枠と光る面だけ）、低ければ吊り棒と笠のペンダント
     const H = this.ceilingHeight;
     const { rose, stem, glow, shade, type } = fixture.userData;
+    if (type === 'tube') return this._applyTube(spot, fixture, l);
     const hanging = type === 'globe' || type === 'chochin'; // 吊るす器具は天井近くでも少し下げて見せる
     const recessed = type === 'downlight' || (!hanging && l.height >= H - 0.15);
     fixture.position.set(l.x, recessed ? H - 0.012 : Math.min(l.height, H - (hanging ? 0.5 : 0.1)), l.z);
@@ -364,6 +371,25 @@ export class Room {
     glow.position.y = recessed ? 0.018 : 0;
     glow.scale.setScalar(recessed ? 0.75 : 1);
     glow.material.color.set(l.color);
+  }
+
+  /** 光る円筒：筒の底が照明の高さ（天井に収まらなければ上げる）。筒の上から天井まで吊り棒 */
+  _applyTube(spot, fixture, l) {
+    const H = this.ceilingHeight;
+    const { rose, stem, glow, shade } = fixture.userData;
+    const { d, h } = tubeSize(l);
+    const y = Math.max(0.3, Math.min(l.height, H - h - 0.12));
+    fixture.position.set(l.x, y, l.z);
+    shade.visible = stem.visible = true;
+    shade.scale.set(d, Math.min(h, H - 0.3 - 0.05), d);
+    glow.position.y = 0.01;
+    glow.scale.setScalar(d * 0.98);
+    stem.position.y = shade.scale.y;
+    stem.scale.y = Math.max(0.01, H - y - shade.scale.y);
+    rose.position.y = H - y - 0.015;
+    rose.scale.set(1, 1, 1);
+    tintTube(shade, glow, l.color);
+    spot.distance = l.height + 3;
   }
 
   /** ドラッグ可能なハンドル（レイキャスト対象）：編集中の部屋の照明だけ */
@@ -451,6 +477,7 @@ export class Room {
     this.ceiling.visible = this.ceilingOn;
     this.built.add(this.ceiling);
     if (this.allLights && this.lightsFloor !== plan.floor) this.setLights(this.allLights); // 階が変わったら、その階の照明に
+    this.wallBatch.rebuild(this.built); // 壁を材質ごとにまとめて描く（wallBatch.js）
     const b = plan.bounds();
     this.built.add(this._dirtMesh(b));
     this.sceneMgr.fitShadow(b.cx, b.cz, Math.max(b.w, b.d) / 2 + DIRT_MARGIN);
@@ -584,17 +611,20 @@ export class Room {
       const s = m.scale.y + (want - m.scale.y) * k;
       m.scale.y = Math.abs(s - want) < 0.002 ? want : s;
     }
+    this.wallBatch.update(); // 低くした壁だけ、まとめから抜いて1枚ずつ描く
   }
 
   /** 注視点が、この壁に埋め込んだ水槽（壁の穴とその奥）にあり、カメラが水槽の正面の側にいるか */
   _framesTarget(w, cam, target) {
     if (!w.key || !w.normal) return false;
-    const [nx, nz] = w.normal;
-    const side = (p) => (w.axis === 'x' ? (p.z - w.line) * nz : (p.x - w.line) * nx); // 部屋の側（正面）が正
-    if (side(cam) <= 0) return false;
+    const n = w.normal[0] + w.normal[1];
+    const side = (p, h) => (w.axis === 'x' ? p.z - w.line : p.x - w.line) * n * h.side; // 水槽の正面の側が正
     const at = w.axis === 'x' ? target.x : target.z;
-    const off = side(target);
-    return this.holes.some((h) => h.key === w.key && Math.abs(at - h.along) <= h.width / 2 + 0.3 && off <= 0.8 && off >= -((h.depth ?? 0.6) + 0.6));
+    return this.holes.some((h) => {
+      if (h.key !== w.key || Math.abs(at - h.along) > h.width / 2 + 0.3 || side(cam, h) <= 0) return false;
+      const off = side(target, h);
+      return off <= 0.8 && off >= -(h.depth + 0.6);
+    });
   }
 
   /** 外壁の外側に、埋め込み水槽を囲うコンクリートの箱（前面は壁の穴）を作る */

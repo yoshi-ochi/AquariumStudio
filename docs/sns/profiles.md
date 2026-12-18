@@ -14,7 +14,7 @@
 
 ## 共通
 - 表示名：`アクスタ｜水族館づくりゲーム`
-- 運用中の SNS は Instagram と Threads。X（Twitter）とその他の SNS は 2026-12-14 にセッションを分けたが、アカウントはまだない
+- 運用中の SNS は Instagram・Threads と X（`@natureadvdev`、手動投稿。運用は `docs/sns/x.md`）。その他の SNS はアカウントがまだない
 - ハッシュタグ：`#アクスタ` `#マイ水槽`（投稿の募集用） `#水族館` `#アクアリウム` `#indiegame`
 
 ## Instagram
@@ -42,12 +42,20 @@
 - 2つ目のリンク（App Store）：`https://apps.apple.com/jp/app/id6840069551?utm_source=youtube&utm_medium=social&utm_campaign=profile`（表示名「iPhone アプリ」）
 - ショートの説明・コメントの URL は押せないので書かない（「チャンネルのリンクから」と書く）。
 
+## X（Twitter）
+- アカウント：`@natureadvdev`。表示名・自己紹介の案は Instagram と同じ文（どちらも X の上限内。決めるのはユーザー）。
+- ヘッダーは 1500×500（`docs/sns/headers/` に X 用はまだない）。
+- Webサイト欄（1つだけ）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=x&utm_medium=social&utm_campaign=profile`
+- App Store は固定の投稿か返信に貼る：`https://apps.apple.com/jp/app/id6840069551?utm_source=x&utm_medium=social&utm_campaign=post`
+- 投稿の返信に貼る URL（本文には入れない）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=x&utm_medium=social&utm_campaign=post`
+
 ## どのSNSに何を出すか
 | SNS | 出すもの | 頻度 |
 |---|---|---|
 | Instagram | リール（癒しの水槽・新種）、ストーリーズ（アンケート・実況） | リール 毎日1本、ストーリーズ 毎日 |
 | Threads | 開発日記・生き物の話（水産系の大学院生の目線）・館長のつぶやき・お知らせ・#マイ水槽 の紹介 | 1日1〜3回 |
 | TikTok・YouTube ショート | 生き物の話のリール（Instagram と同じ動画） | 未定（ユーザーが決める） |
+| X | X 用に作った動画（リールの流用はしない）。手動で投稿 | 未定 |
 
 ## App Store のリンク
 - アプリのページ：`https://apps.apple.com/jp/app/id6840069551`。App Store の URL にも `utm_source` を付ける（管理者ツールの集計には出ない。見分け用）。

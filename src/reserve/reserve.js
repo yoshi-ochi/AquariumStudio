@@ -1,8 +1,9 @@
 import { getCreature } from '../expedition/creatureData.js';
-import { PARCELS, getParcel, PARCEL_CAPACITY, ANIMAL_UPKEEP_PER_SLOT, ECO_PER_APPEAL, CONTRIBUTION_PER_PCT, MAX_BONUS, FIRST_PROTECT_DIA, RESERVE_LEVEL } from './reserveData.js';
+import { PARCELS, getParcel, careFactor, ANIMAL_UPKEEP_PER_SLOT, ECO_PER_APPEAL, CONTRIBUTION_PER_PCT, MAX_BONUS, firstProtectDia, RESERVE_LEVEL } from './reserveData.js';
+import { t } from '../i18n/i18n.js';
 
 /**
- * 環境保護区：区画（海域・陸域）を整備し、大型の生き物を保護する。
+ * 環境保護区：区画（海域・陸域）を整備し、生き物を保護する。区画に入れる数に上限は無い。
  * 維持費（区画＋生き物の世話）は毎秒コインから払い、エコツアーの収入で一部を取り戻す。
  * 保護の貢献度に応じて水族館の来館者が増える（払えていない間は増えない）。
  * state = { parcels: { 区画id: { creatures: { 種id: 匹数 } } }, protectedOnce: [種id], unpaid }
@@ -42,16 +43,12 @@ export class Reserve extends EventTarget {
     return this.state.parcels[id]?.creatures ?? {};
   }
 
-  used(id) {
-    return Object.entries(this.creaturesOf(id)).reduce((s, [cid, n]) => s + (getCreature(cid)?.slots ?? 0) * n, 0);
+  /** 区画にいる生き物の数（匹） */
+  count(id) {
+    return Object.values(this.creaturesOf(id)).reduce((s, n) => s + n, 0);
   }
 
-  room(id, cid) {
-    const c = getCreature(cid);
-    return c ? Math.max(0, Math.floor((PARCEL_CAPACITY - this.used(id)) / c.slots)) : 0;
-  }
-
-  /** 在庫から保護区へ移した。初めて保護した種はダイヤ */
+  /** 在庫から保護区へ移した。初めて保護した種はダイヤ（大型の海の生き物と陸域の生き物だけ。firstProtectDia） */
   add(id, cid, n) {
     const list = this.state.parcels[id]?.creatures;
     if (!list || n <= 0) return;
@@ -59,8 +56,8 @@ export class Reserve extends EventTarget {
     if (!this.state.protectedOnce.includes(cid)) {
       this.state.protectedOnce.push(cid);
       const c = getCreature(cid);
-      const gem = FIRST_PROTECT_DIA[c?.rarity] ?? 0;
-      if (gem) this.wallet?.grant(gem, `初めての保護：${c.name}`);
+      const gem = firstProtectDia(c);
+      if (gem) this.wallet?.grant(gem, t('初めての保護：{0}', [c.name]));
     }
     this._emit();
   }
@@ -87,9 +84,10 @@ export class Reserve extends EventTarget {
       for (const [cid, n] of Object.entries(this.creaturesOf(p.id))) {
         const c = getCreature(cid);
         if (!c) continue;
-        upkeep += c.slots * n * ANIMAL_UPKEEP_PER_SLOT;
-        eco += c.appeal * n * ECO_PER_APPEAL;
-        appeal += c.appeal * n;
+        const k = n * careFactor(c.slots * n); // 数が多い種は、増やした分ほどには増えない（reserveData.js）
+        upkeep += c.slots * k * ANIMAL_UPKEEP_PER_SLOT;
+        eco += c.appeal * k * ECO_PER_APPEAL;
+        appeal += c.appeal * k;
       }
     }
     const contribution = Math.floor(appeal / 10);

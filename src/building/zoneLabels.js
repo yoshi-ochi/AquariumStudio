@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ZONES, getZone, zoneCenter } from './blueprint.js';
+import { t } from '../i18n/i18n.js';
 
 /** 未解放エリアの上に出す名札 */
 function labelTexture(text) {
@@ -27,7 +28,7 @@ export class ZoneLabels {
     this.group.name = 'zone-labels';
     scene.add(this.group);
     this.items = ZONES.map((zone) => {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(`未解放 ${zone.name}`), depthTest: false, depthWrite: false }));
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(t('未解放 {0}', [zone.name])), depthTest: false, depthWrite: false }));
       s.position.y = 2.4;
       s.scale.set(7.3, 1.6, 1);
       s.renderOrder = 900;
@@ -45,7 +46,7 @@ export class ZoneLabels {
         // エリア名を変えたら名札を描き直す
         item.text = cur.name;
         sprite.material.map.dispose();
-        sprite.material.map = labelTexture(`未解放 ${cur.name}`);
+        sprite.material.map = labelTexture(t('未解放 {0}', [cur.name]));
       }
       const { x, z } = zoneCenter(cur);
       sprite.position.x = x;

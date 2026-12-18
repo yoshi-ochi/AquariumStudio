@@ -1,5 +1,6 @@
 import { STAGES, STARTING_MONEY, INCOME_PER_VISITOR } from './stageData.js';
 import { isExtraFloor as isWing } from '../building/blueprint.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 資金・来館者・階層・ステージの経営ロジック。
@@ -50,8 +51,8 @@ export class Economy extends EventTarget {
 
   upgradeStage() {
     const next = this.nextStage;
-    if (!next) return { ok: false, reason: 'これ以上拡張できません' };
-    if (!this.canAfford(next.upgradeCost)) return { ok: false, reason: 'コインが足りません' };
+    if (!next) return { ok: false, reason: t('これ以上拡張できません') };
+    if (!this.canAfford(next.upgradeCost)) return { ok: false, reason: t('コインが足りません') };
     this.money -= next.upgradeCost;
     this.stageIndex++;
     this._emit();

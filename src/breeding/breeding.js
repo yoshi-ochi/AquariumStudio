@@ -2,6 +2,7 @@ import { getCreature } from '../expedition/creatureData.js';
 import { mulberry32 } from '../tanks/random.js';
 import { EARN } from '../management/walletData.js';
 import { CARE, BASE_DEATH, MIN_CARE_INTERVAL, SPAWN_FAIL, SUCCESS_RATIO, stageSeconds, broodOf, hasPair, isDeepSea, morphChance, DEEP_DEVICE_PRICE, stageNames } from './breedData.js';
+import { t as tr } from '../i18n/i18n.js';
 
 const H = 3600;
 const emptyRecord = () => ({ spawn: 0, hatch: 0, raised: 0, fail: 0, died: 0, albino: 0, morph: 0 });
@@ -53,12 +54,12 @@ export class Breeding extends EventTarget {
   /** 始められない理由（始められるなら ''） */
   blocker(uid, id) {
     const c = getCreature(id);
-    if (!c) return '生き物が見つかりません';
-    if (this.jobs[uid]) return 'この繁殖水槽は使用中です';
-    if (!this.backyard.canBreed(c)) return '繁殖技術 Lv2 が必要です';
-    if (!hasPair(id, this.expeditions.count(id))) return 'オスとメスがそろっていません';
-    if (isDeepSea(id) && !this.isDeepTank(uid)) return '深海繁殖装置が必要です';
-    if (this.expeditions.usedSlots + c.slots * broodOf(id) > this.backyard.capacity) return '保持枠が足りません';
+    if (!c) return tr('生き物が見つかりません');
+    if (this.jobs[uid]) return tr('この繁殖水槽は使用中です');
+    if (!this.backyard.canBreed(c)) return tr('繁殖技術 Lv2 が必要です');
+    if (!hasPair(id, this.expeditions.count(id))) return tr('オスとメスがそろっていません');
+    if (isDeepSea(id) && !this.isDeepTank(uid)) return tr('深海繁殖装置が必要です');
+    if (this.expeditions.usedSlots + c.slots * broodOf(id) > this.backyard.capacity) return tr('保持枠が足りません');
     return '';
   }
 
@@ -199,10 +200,10 @@ export class Breeding extends EventTarget {
     let result;
     if (job.stage === 0) {
       rec.fail++;
-      result = { kind: 'nospawn', text: `${c.name}は${names[0]}しませんでした。ペアの様子と水温を確かめて、もう一度試しましょう。` };
+      result = { kind: 'nospawn', text: tr('{0}は{1}しませんでした。ペアの様子と水温を確かめて、もう一度試しましょう。', [c.name, names[0]]) };
     } else if (job.alive <= 0) {
       rec.died++;
-      result = { kind: 'died', text: `${c.name}の${job.stage === 1 ? '卵（子）' : '子ども'}は、すべて死んでしまいました。世話の期限を逃さないようにしましょう。` };
+      result = { kind: 'died', text: tr('{0}の{1}は、すべて死んでしまいました。世話の期限を逃さないようにしましょう。', [c.name, job.stage === 1 ? tr('卵（子）') : tr('子ども')]) };
     } else {
       const success = job.stage === 2 && ratio >= SUCCESS_RATIO; // ここへ来るのは保育の終わり（全滅は上）
       const babies = success ? job.alive : Math.max(1, Math.floor(job.alive / 2));
@@ -217,14 +218,14 @@ export class Breeding extends EventTarget {
       if (success) {
         rec.raised++;
         const gem = EARN.breed[c.rarity] ?? 0;
-        if (gem) this.wallet?.grant(gem, `保育成功：${c.name}`);
+        if (gem) this.wallet?.grant(gem, tr('保育成功：{0}', [c.name]));
       } else rec.fail++;
-      const extra = [morphs.albino ? `アルビノ${morphs.albino}匹` : '', morphs.morph ? `変色個体${morphs.morph}匹` : ''].filter(Boolean).join('・');
+      const extra = [morphs.albino ? tr('アルビノ{0}匹', [morphs.albino]) : '', morphs.morph ? tr('変色個体{0}匹', [morphs.morph]) : ''].filter(Boolean).join(tr('・'));
       result = {
         kind: success ? 'raised' : 'partial',
         text: success
-          ? `${c.name}の保育に成功！ ${babies}匹が育ちました${extra ? `（${extra}が生まれました！）` : ''}。`
-          : `${c.name}の保育は失敗しました。世話の期限内に済ませたのは${Math.round(ratio * 100)}%（成功には${SUCCESS_RATIO * 100}%以上）で、${babies}匹だけ育ちました${extra ? `（${extra}）` : ''}。`,
+          ? tr('{0}の保育に成功！ {1}匹が育ちました{2}。', [c.name, babies, extra ? tr('（{0}が生まれました！）', [extra]) : ''])
+          : tr('{0}の保育は失敗しました。世話の期限内に済ませたのは{1}%（成功には{2}%以上）で、{3}匹だけ育ちました{4}。', [c.name, Math.round(ratio * 100), SUCCESS_RATIO * 100, babies, extra ? `（${extra}）` : '']),
         babies, morphs,
       };
     }

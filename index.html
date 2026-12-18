@@ -24,6 +24,8 @@
     <!-- スプラッシュ -->
     <div id="splash">
       <canvas id="splash-canvas"></canvas>
+      <span class="splash-ver">Ver. %APP_VERSION%</span>
+      <span class="splash-credit">Created by miiol</span>
       <div class="splash-ui">
         <div class="progress"><div id="splash-bar"></div></div>
         <p id="splash-label">準備中…</p>
@@ -95,6 +97,35 @@
         </div>
       </div>
       <div class="menu-row">
+        <span>BGM</span>
+        <div class="menu-seg" role="group" aria-label="BGM">
+          <button id="btn-bgm-on" aria-pressed="true">オン</button>
+          <button id="btn-bgm-off" aria-pressed="false">オフ</button>
+        </div>
+      </div>
+      <div class="menu-row">
+        <span>水槽の音</span>
+        <div class="menu-seg" role="group" aria-label="水槽の音">
+          <button id="btn-tanksnd-on" aria-pressed="true">オン</button>
+          <button id="btn-tanksnd-off" aria-pressed="false">オフ</button>
+        </div>
+      </div>
+      <div class="menu-row">
+        <span>音量</span>
+        <div class="menu-seg" role="group" aria-label="音量">
+          <button id="btn-vol-0" aria-pressed="false">小</button>
+          <button id="btn-vol-1" aria-pressed="true">中</button>
+          <button id="btn-vol-2" aria-pressed="false">大</button>
+        </div>
+      </div>
+      <div class="menu-row">
+        <span>言語 / Language</span>
+        <div class="menu-seg" role="group" aria-label="言語 / Language">
+          <button id="btn-lang-ja" lang="ja" aria-pressed="true">日本語</button>
+          <button id="btn-lang-en" lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+      <div class="menu-row">
         <span>遊び方</span>
         <button id="btn-tutorial">チュートリアルを見る</button>
       </div>
@@ -116,6 +147,8 @@
       <div id="catalog-cards"></div>
       <div id="room-panel" hidden></div>
       <div id="build-panel" hidden></div>
+      <div id="move-panel" hidden></div>
+      <div id="renovate-panel" hidden></div>
       <div id="expand-panel" hidden></div>
     </section>
 
@@ -152,6 +185,7 @@
     <div id="view-rail" aria-label="表示の切り替え"></div>
     <div id="layout-picker" hidden></div>
     <section id="fishing-scene" hidden></section>
+    <section id="reserve-field" hidden></section>
     <aside id="goal-card" hidden></aside>
     <div id="offline-report" role="dialog" hidden></div>
 

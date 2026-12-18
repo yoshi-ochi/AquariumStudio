@@ -199,3 +199,7 @@ textarea { resize: vertical; }
 .lc-bar.s3 { fill: var(--s3); }
 .lc-recent td { font-variant-numeric: tabular-nums; }
 .lc-recent tbody tr { cursor: default; }
+
+/* お知らせタブ（adminNews.js） */
+.ad-form { display: grid; gap: 8px; }
+.ad-form .ad-acts input[type="datetime-local"] { width: auto; }

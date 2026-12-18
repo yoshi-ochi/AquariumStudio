@@ -1,11 +1,12 @@
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { CATEGORIES, categoryOf } from '../expedition/speciesCategories.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 図鑑のジャンル（魚類・ウミウシ・クラゲ…）。分類はモデル確認ビューアと同じ（体形から決める）。
  * タブはジャンルの代表の生き物の灰色のシルエットで示す（名前は aria-label と見出しに出す）。
  */
-const REP = { fish: 'カクレクマノミ', slug: 'サラサウミウシ', jelly: 'ミズクラゲ', cephalopod: 'マダコ', crustacean: 'イセエビ', mammal: 'バンドウイルカ', bird: 'コウテイペンギン', amphibian: 'オオサンショウウオ', reptile: 'アオウミガメ' };
+const REP = { fish: 'kakure', slug: 'sarasaumiushi', jelly: 'mizukurage', cephalopod: 'madako', crustacean: 'iseebi', mammal: 'bandou', bird: 'emperorpenguin', amphibian: 'oosanshouuo', reptile: 'aoumigame' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export const genreOf = (id) => {
@@ -18,7 +19,7 @@ export function zukanGenres(visible) {
   const ids = CREATURES.filter(visible).map((c) => c.id);
   return CATEGORIES.filter((g) => g.key !== 'all').map((g) => {
     const list = ids.filter((id) => genreOf(id) === g.key);
-    const rep = list.find((id) => getCreature(id).name === REP[g.key]) ?? list[0];
+    const rep = list.find((id) => id === REP[g.key]) ?? list[0];
     return { key: g.key, name: g.name, ids: list, rep };
   }).filter((g) => g.ids.length);
 }
@@ -29,7 +30,7 @@ export const byRarity = (ids) => [...ids].sort((a, b) => (getCreature(b)?.rarity
 /** 並べ方の切り替え（地域別・レア度別・育成）。1行に3つ */
 export function modeTabs(mode, act = 'zk-mode') {
   const tab = (id, label) => `<button data-act="${act}" data-id="${id}" class="${mode === id ? 'active' : ''}">${label}</button>`;
-  return `<div class="sp-seg zk-mode">${tab('area', '地域別')}${tab('star', 'レア度別')}${tab('grow', '育成')}</div>`;
+  return `<div class="sp-seg zk-mode">${tab('area', t('地域別'))}${tab('star', t('レア度別'))}${tab('grow', t('育成'))}</div>`;
 }
 
 /** ジャンルのタブ。dots：バッジ（成長できる・達成報酬）があるジャンルのキー。全部を1行に収める */
@@ -40,7 +41,7 @@ export function genreTabs(genres, active, previews, dots, act = 'zk-genre') {
     const src = previews.get(`creature:${g.rep}`);
     const img = src ? new URL(src, document.baseURI).href : '';
     const sil = img ? `<i class="zk-sil" style="--img:url('${img}')"></i>` : `<b class="zk-sil-text">${esc(g.name.slice(0, 2))}</b>`;
-    return `<button data-act="${act}" data-id="${g.key}" class="zk-genre ${g.key === active ? 'active' : ''}" role="tab" aria-selected="${g.key === active}" aria-label="${esc(g.name)}" title="${esc(g.name)}">${sil}${dots.has(g.key) ? '<i class="zk-dot" aria-label="お知らせあり"></i>' : ''}</button>`;
+    return `<button data-act="${act}" data-id="${g.key}" class="zk-genre ${g.key === active ? 'active' : ''}" role="tab" aria-selected="${g.key === active}" aria-label="${esc(g.name)}" title="${esc(g.name)}">${sil}${dots.has(g.key) ? `<i class="zk-dot" aria-label="${t('お知らせあり')}"></i>` : ''}</button>`;
   }).join('');
   return `<div class="zk-genres" role="tablist" style="--n:${genres.length}">${tabs}</div>`;
 }

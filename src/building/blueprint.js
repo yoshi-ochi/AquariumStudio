@@ -5,6 +5,7 @@
  * 大きさ：大水槽ホールは 48×38マス（43×34m）で、30×40×10m の大水槽が入る。その他の展示室は 22×22マス（約20m四方）。
  */
 import { slugZones, slugRect, SLUG_FLOORS, SLUG_BASE, isSlugFloor } from './slugHall.js';
+import { t } from '../i18n/i18n.js';
 export { isSlugFloor, SLUG_FLOORS } from './slugHall.js';
 
 export const CELL_SIZE = 0.9;
@@ -55,7 +56,7 @@ export const isExtraFloor = (floor) => isWing(floor) || isSlugFloor(floor);
 /** 別館の展示室（34マス × 0.9m ≒ 30m 四方）の周りを囲むバックヤードの幅 */
 export const WING_YARD = 2;
 const WING_HALL = 34;
-export const floorLabel = (floor) => (floor === BASEMENT ? 'B1' : isWing(floor) ? `別館${floorLevel(floor) + 1}F` : isSlugFloor(floor) ? `ウミウシ館${floorLevel(floor) + 1}F` : `${floor + 1}F`);
+export const floorLabel = (floor) => (floor === BASEMENT ? 'B1' : isWing(floor) ? t('別館{0}F', [floorLevel(floor) + 1]) : isSlugFloor(floor) ? t('ウミウシ館{0}F', [floorLevel(floor) + 1]) : `${floor + 1}F`);
 /** 建設済みの別館の階数 */
 export const wingCount = (unlocked) => WING_FLOORS.filter((_, i) => unlocked.has(`wing${i + 1}`)).length;
 /** 階の並び（下から）。別館だけの階は解放済みの階だけ */
@@ -83,51 +84,51 @@ export const ANNEX_IDS = ANNEX_RECTS.map((_, i) => `annex${i + 1}`);
 const ANNEX_LINKS = [['annex1', 'annex2'], ['annex2', 'annex3'], ['annex3', 'annex4'], ['annex4', 'annex5'], ['annex5', 'annex6'], ['annex1', 'annex7'], ['annex7', 'annex8']];
 function ANNEX_META() {
   return ANNEX_IDS.map((id, i) => ({
-    id, name: `地下展示室${i + 1}`, floor: BASEMENT, type: HALL, stage: 1,
+    id, name: t('地下展示室{0}', [i + 1]), floor: BASEMENT, type: HALL, stage: 1,
     cost: Math.round((1200000 * 1.6 ** i) / 100000) * 100000,
     requires: i === 0 ? 'b1a' : i === 6 ? 'annex1' : ANNEX_IDS[i - 1],
-    color: '#5f8fb0', text: '地下に増築する展示室。好きな生き物を展示できる', annex: true,
+    color: '#5f8fb0', text: t('地下に増築する展示室。好きな生き物を展示できる'), annex: true,
   }));
 }
 
 function WING_META() {
   return WING_FLOORS.map((floor, i) => ({
-    id: `wing${i + 1}`, name: `別館${i + 1}F`, floor, type: HALL, stage: 4,
+    id: `wing${i + 1}`, name: t('別館{0}F', [i + 1]), floor, type: HALL, stage: 4,
     cost: i === 0 ? 30000000 : Math.round((12000000 * 1.35 ** (i - 1)) / 1000000) * 1000000,
     requires: i === 0 ? null : `wing${i}`,
     color: '#5aa8a0', annex: true, wing: true,
-    text: i === 0 ? '30m四方の別館を建てる。壁を自由に立てて、好きなように使える' : `別館に${i + 1}階を増築する`,
+    text: i === 0 ? t('30m四方の別館を建てる。壁を自由に立てて、好きなように使える') : t('別館に{0}階を増築する', [i + 1]),
   }));
 }
 
 const ZONE_META = [
-  { id: 'entrance', name: 'エントランス', floor: 0, type: HALL, stage: 1, cost: 0, color: '#7fc8e8', text: '来館者を迎える最初のホール' },
-  { id: 'yard1', name: '1Fバックヤード', floor: 0, type: YARD, stage: 1, cost: 0, color: '#c9ccd0', text: '研究室と繁殖設備を置ける職員エリア' },
-  { id: 'coast', name: '近海エリア', floor: 0, type: HALL, stage: 1, cost: 150000, theme: 'temperate', color: '#6fbf9a', text: '日本近海の生き物を展示すると集客+25%' },
-  { id: 'subtropical', name: '亜熱帯エリア', floor: 0, type: HALL, stage: 1, cost: 300000, theme: 'tropical', color: '#f2b45a', text: '熱帯の生き物を展示すると集客+25%' },
-  { id: 'gallery', name: '2F回廊', floor: 1, type: HALL, stage: 1, cost: 500000, color: '#8fd3e0', text: '2階の入口。お土産店やカフェに最適' },
-  { id: 'yard2', name: '2Fバックヤード', floor: 1, type: YARD, stage: 1, cost: 200000, requires: 'gallery', color: '#c9ccd0', text: '2階の職員エリア' },
-  { id: 'atrium', name: '大水槽ホール', floor: 0, type: HALL, stage: 2, cost: 1500000, color: '#3f8fd0', text: '2階まで吹き抜けの大水槽を備えたホール' },
-  { id: 'deep', name: '深海エリア', floor: 1, type: HALL, stage: 2, cost: 2000000, requires: 'gallery', theme: 'cold', color: '#4a5a9c', text: '冷たい海の生き物を展示すると集客+25%' },
-  { id: 'archive', name: '資料エリア', floor: 1, type: HALL, stage: 2, cost: 1000000, requires: 'gallery', color: '#b79bd8', text: '研究の進み方が1.5倍になる' },
-  { id: 'marine', name: '海獣広場', floor: 0, type: OUTDOOR, open: true, stage: 1, cost: 400000, color: '#8aa6b8', text: '建物の左の屋外の更地（幅20m）。海獣用水槽など、好きな水槽を自由に置ける' },
-  { id: 'yard0', name: '屋外バックヤード', floor: 0, type: YARD, stage: 1, cost: 300000, requires: 'marine', color: '#c9ccd0', text: '海獣広場の周りを囲む、屋根のない職員エリア。設備や予備の水槽を置ける' },
-  { id: 'store', name: '売店', floor: 0, type: HALL, stage: 1, cost: 300000, requires: 'marine', color: '#e6a15c', facility: 'store', text: '棚に商品が並ぶお土産の売店。タップで商品を補充できる' },
-  { id: 'diner', name: '食堂', floor: 0, type: HALL, stage: 1, cost: 500000, requires: 'marine', color: '#e0c46c', facility: 'diner', text: '提供口とテーブルのある食堂。タップで料理を提供できる' },
-  { id: 'b1a', name: '地下機械室', floor: BASEMENT, type: YARD, stage: 1, cost: 0, color: '#9aa4ad', text: '水質管理と予備水槽の基本エリア' },
-  { id: 'b1b', name: '地下西ブロック', floor: BASEMENT, type: YARD, stage: 2, cost: 800000, requires: 'b1a', color: '#9aa4ad', text: '設備を増やせる地下の拡張区画' },
-  { id: 'b1c', name: '地下東ブロック', floor: BASEMENT, type: YARD, stage: 3, cost: 2500000, requires: 'b1a', color: '#9aa4ad', text: '設備を増やせる地下の拡張区画' },
-  { id: 'b1d', name: '地下南ブロック', floor: BASEMENT, type: YARD, stage: 4, cost: 8000000, requires: 'b1c', color: '#9aa4ad', text: '大規模な保持設備を置ける最大の区画' },
+  { id: 'entrance', name: t('エントランス'), floor: 0, type: HALL, stage: 1, cost: 0, color: '#7fc8e8', text: t('来館者を迎える最初のホール') },
+  { id: 'yard1', name: t('1Fバックヤード'), floor: 0, type: YARD, stage: 1, cost: 0, color: '#c9ccd0', text: t('研究室と繁殖設備を置ける職員エリア') },
+  { id: 'coast', name: t('近海エリア'), floor: 0, type: HALL, stage: 1, cost: 150000, theme: 'temperate', color: '#6fbf9a', text: t('日本近海の生き物を展示すると集客+25%') },
+  { id: 'subtropical', name: t('亜熱帯エリア'), floor: 0, type: HALL, stage: 1, cost: 300000, theme: 'tropical', color: '#f2b45a', text: t('熱帯の生き物を展示すると集客+25%') },
+  { id: 'gallery', name: t('2F回廊'), floor: 1, type: HALL, stage: 1, cost: 500000, color: '#8fd3e0', text: t('2階の入口。お土産店やカフェに最適') },
+  { id: 'yard2', name: t('2Fバックヤード'), floor: 1, type: YARD, stage: 1, cost: 200000, requires: 'gallery', color: '#c9ccd0', text: t('2階の職員エリア') },
+  { id: 'atrium', name: t('大水槽ホール'), floor: 0, type: HALL, stage: 2, cost: 1500000, color: '#3f8fd0', text: t('2階まで吹き抜けの大水槽を備えたホール') },
+  { id: 'deep', name: t('深海エリア'), floor: 1, type: HALL, stage: 2, cost: 2000000, requires: 'gallery', theme: 'cold', color: '#4a5a9c', text: t('冷たい海の生き物を展示すると集客+25%') },
+  { id: 'archive', name: t('資料エリア'), floor: 1, type: HALL, stage: 2, cost: 1000000, requires: 'gallery', color: '#b79bd8', text: t('研究の進み方が1.5倍になる') },
+  { id: 'marine', name: t('海獣広場'), floor: 0, type: OUTDOOR, open: true, stage: 1, cost: 400000, color: '#8aa6b8', text: t('建物の左の屋外の更地（幅20m）。海獣用水槽など、好きな水槽を自由に置ける') },
+  { id: 'yard0', name: t('屋外バックヤード'), floor: 0, type: YARD, stage: 1, cost: 300000, requires: 'marine', color: '#c9ccd0', text: t('海獣広場の周りを囲む、屋根のない職員エリア。設備や予備の水槽を置ける') },
+  { id: 'store', name: t('売店'), floor: 0, type: HALL, stage: 1, cost: 300000, requires: 'marine', color: '#e6a15c', facility: 'store', text: t('棚に商品が並ぶお土産の売店。タップで商品を補充できる') },
+  { id: 'diner', name: t('食堂'), floor: 0, type: HALL, stage: 1, cost: 500000, requires: 'marine', color: '#e0c46c', facility: 'diner', text: t('提供口とテーブルのある食堂。タップで料理を提供できる') },
+  { id: 'b1a', name: t('地下機械室'), floor: BASEMENT, type: YARD, stage: 1, cost: 0, color: '#9aa4ad', text: t('水質管理と予備水槽の基本エリア') },
+  { id: 'b1b', name: t('地下西ブロック'), floor: BASEMENT, type: YARD, stage: 2, cost: 800000, requires: 'b1a', color: '#9aa4ad', text: t('設備を増やせる地下の拡張区画') },
+  { id: 'b1c', name: t('地下東ブロック'), floor: BASEMENT, type: YARD, stage: 3, cost: 2500000, requires: 'b1a', color: '#9aa4ad', text: t('設備を増やせる地下の拡張区画') },
+  { id: 'b1d', name: t('地下南ブロック'), floor: BASEMENT, type: YARD, stage: 4, cost: 8000000, requires: 'b1c', color: '#9aa4ad', text: t('大規模な保持設備を置ける最大の区画') },
   ...ANNEX_META(),
   ...WING_META(),
   ...slugZones(HALL),
-  { id: 'pool', name: 'イルカプール', floor: 0, type: OUTDOOR, stage: 3, cost: 8000000, color: '#54c0d8', text: '2階建ての観客席を備えたショープール' },
+  { id: 'pool', name: t('イルカプール'), floor: 0, type: OUTDOOR, stage: 3, cost: 8000000, color: '#54c0d8', text: t('2階建ての観客席を備えたショープール') },
   // 別館を建てると一緒にできる（auto：そのエリアの解放に連動）
-  { id: 'poolyard', name: 'プールバックヤード', floor: 0, type: YARD, stage: 3, cost: 600000, requires: 'pool', color: '#c9ccd0', text: 'イルカプールのステージ裏の、屋根のある職員エリア（回廊・別館のバックヤードとつながる）' },
+  { id: 'poolyard', name: t('プールバックヤード'), floor: 0, type: YARD, stage: 3, cost: 600000, requires: 'pool', color: '#c9ccd0', text: t('イルカプールのステージ裏の、屋根のある職員エリア（回廊・別館のバックヤードとつながる）') },
   // イルカプールと一緒にできる来館者用の通路（auto：そのエリアの解放に連動）
-  { id: 'stand1', name: 'スタジアム通路1F', floor: 0, type: HALL, stage: 3, cost: 0, auto: 'pool', annex: true, color: '#9fd0df', text: '大水槽ホールのバックヤードの裏の来館者用通路。観客席と、観客席の下の回廊へつながる' },
-  { id: 'stand2', name: 'スタジアム通路2F', floor: 1, type: HALL, stage: 3, cost: 0, auto: 'pool', annex: true, color: '#9fd0df', text: '2階の来館者用通路。観客席の中段へつながる' },
-  { id: 'corridor', name: '観客席下の回廊', floor: 0, type: HALL, stage: 3, cost: 0, auto: 'pool', annex: true, color: '#9fd0df', text: '観客席の下を半円にめぐり、プールの両脇を通って別館へつながる回廊' },
+  { id: 'stand1', name: t('スタジアム通路1F'), floor: 0, type: HALL, stage: 3, cost: 0, auto: 'pool', annex: true, color: '#9fd0df', text: t('大水槽ホールのバックヤードの裏の来館者用通路。観客席と、観客席の下の回廊へつながる') },
+  { id: 'stand2', name: t('スタジアム通路2F'), floor: 1, type: HALL, stage: 3, cost: 0, auto: 'pool', annex: true, color: '#9fd0df', text: t('2階の来館者用通路。観客席の中段へつながる') },
+  { id: 'corridor', name: t('観客席下の回廊'), floor: 0, type: HALL, stage: 3, cost: 0, auto: 'pool', annex: true, color: '#9fd0df', text: t('観客席の下を半円にめぐり、プールの両脇を通って別館へつながる回廊') },
 ];
 
 /** 吹き抜けを囲む2階の回廊 */
@@ -136,9 +137,9 @@ const ring = (x0, z0, x1, z1) => [[x0, z0, x1, z0], [x0, z1, x1, z1], [x0, z0 + 
 export const LAYOUTS = [
   {
     id: 'spiral',
-    name: '回遊らせん型',
-    inspired: '大阪・海遊館の、中央の大水槽を巡りながら見る構成に着想',
-    summary: '中央の大水槽をぐるりと囲む王道の間取り。どの展示室からも大水槽へ戻れます。',
+    name: t('回遊らせん型'),
+    inspired: t('大阪・海遊館の、中央の大水槽を巡りながら見る構成に着想'),
+    summary: t('中央の大水槽をぐるりと囲む王道の間取り。どの展示室からも大水槽へ戻れます。'),
     style: 'spiral',
     leftLink: 'coast',
     rects: {
@@ -153,9 +154,9 @@ export const LAYOUTS = [
   },
   {
     id: 'descent',
-    name: '海の旅路型',
-    inspired: '沖縄美ら海水族館の、サンゴ礁から黒潮、深海へ進む順路に着想',
-    summary: '展示室を一本道でたどる物語型。奥へ進むほど海が深くなり、最後に大水槽が現れます。',
+    name: t('海の旅路型'),
+    inspired: t('沖縄美ら海水族館の、サンゴ礁から黒潮、深海へ進む順路に着想'),
+    summary: t('展示室を一本道でたどる物語型。奥へ進むほど海が深くなり、最後に大水槽が現れます。'),
     style: 'descent',
     rects: {
       entrance: [[44, 52, 65, 73]], coast: [[22, 52, 43, 73]], subtropical: [[0, 52, 21, 73]], atrium: [[0, 14, 47, 51]],
@@ -169,9 +170,9 @@ export const LAYOUTS = [
   },
   {
     id: 'radial',
-    name: '放射ギャラリー型',
-    inspired: 'ジョージア水族館の、中央ホールから各展示棟へ分かれる構成に着想',
-    summary: '十字に広がる展示棟の中心が大ホール。好きな順に回れて、来館者が滞りにくい間取りです。',
+    name: t('放射ギャラリー型'),
+    inspired: t('ジョージア水族館の、中央ホールから各展示棟へ分かれる構成に着想'),
+    summary: t('十字に広がる展示棟の中心が大ホール。好きな順に回れて、来館者が滞りにくい間取りです。'),
     style: 'radial',
     leftLink: 'coast',
     rects: {
@@ -186,9 +187,9 @@ export const LAYOUTS = [
   },
   {
     id: 'pavilion',
-    name: '分棟パビリオン型',
-    inspired: 'バレンシア・オセアノグラフィックの、海域ごとに建物を分ける構成に着想',
-    summary: '海域ごとの独立した棟を渡り廊下でつなぎます。棟ごとに世界観をはっきり分けられます。',
+    name: t('分棟パビリオン型'),
+    inspired: t('バレンシア・オセアノグラフィックの、海域ごとに建物を分ける構成に着想'),
+    summary: t('海域ごとの独立した棟を渡り廊下でつなぎます。棟ごとに世界観をはっきり分けられます。'),
     style: 'pavilion',
     leftLink: 'coast',
     rects: {

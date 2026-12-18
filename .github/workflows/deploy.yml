@@ -40,6 +40,28 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
           VITE_SHARE_BASE: ${{ vars.SHARE_BASE }}
+      # iPhone アプリのライブアップデート（OTA）：アプリ用ビルドを zip にして /AquariumStudio/ota/ に置く（tools/ota/pack.mjs）
+      # アプリと同じ設定で作るため、RevenueCat の Apple 用公開キー（appl_）を Variables の REVENUECAT_IOS_KEY に置く。無ければ出さない
+      # 止めるとき：Variables の OTA_PAUSED を 1（latest.json を置かない）。審査中の版に配らないとき：OTA_HOLD_NATIVE に版（例 1.2.0）
+      # ネイティブの部分（プラグイン・Info.plist など）が tools/ota/native.json の記録と違うときも出さない（公開は止めない）
+      - name: ライブアップデート（OTA）の版を作る
+        if: vars.OTA_PAUSED != '1'
+        continue-on-error: true
+        run: |
+          case "$VITE_REVENUECAT_IOS_KEY" in
+            appl_*) ;;
+            *) echo "::warning::REVENUECAT_IOS_KEY（appl_ で始まる）が Variables に無いので、OTA は出しません"; exit 0 ;;
+          esac
+          if ! npm run ota:native -- --check; then
+            echo "::warning::ネイティブの部分が変わったので OTA は出しません（npm run ota:native で minNativeVersion を上げる）"; exit 0
+          fi
+          npx vite build --mode app
+          node tools/ota/pack.mjs --out dist/ota
+        env:
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          VITE_REVENUECAT_IOS_KEY: ${{ vars.REVENUECAT_IOS_KEY }}
+          OTA_HOLD_NATIVE: ${{ vars.OTA_HOLD_NATIVE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

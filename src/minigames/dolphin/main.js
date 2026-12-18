@@ -4,6 +4,7 @@ import {
   crowd, updateCrowd, waterMat, makeRing, makeDolphin, orient,
   splash, updateFx, audioInit, getAC, tone, noise, whistle,
 } from './world.js';
+import { t as tr } from '../../i18n/i18n.js';
 
 /* ---------- constants ---------- */
 const BPM = 100, BEAT = 60 / BPM;
@@ -407,15 +408,15 @@ function finishCalib() {
   const n = cal.offs.length;
   let body;
   if (n < 4) {
-    body = `<h1>タイミング調整</h1><p>ジャンプが足りませんでした。もう一度試してください。</p>`;
+    body = `<h1>${tr('タイミング調整')}</h1><p>${tr('ジャンプが足りませんでした。もう一度試してください。')}</p>`;
   } else {
     const med = median(cal.offs);
     G.offset = clamp(med, -0.25, 0.25);
     saveOffset();
-    body = `<h1>タイミング調整 完了</h1><p>判定をあなたのタイミングに合わせました。</p>`;
+    body = `<h1>${tr('タイミング調整 完了')}</h1><p>${tr('判定をあなたのタイミングに合わせました。')}</p>`;
   }
   el.ovBody.innerHTML = body;
-  el.start.textContent = 'スタート';
+  el.start.textContent = tr('スタート');
   el.overlay.classList.remove('hide');
 }
 
@@ -441,7 +442,7 @@ function showResult() {
     <table><tr><td>SCORE</td><td>${G.score.toLocaleString()}</td></tr>
     <tr><td>PERFECT / GOOD / MISS</td><td>${p} / ${g} / ${m}</td></tr>
     <tr><td>MAX COMBO</td><td>${G.maxCombo}</td></tr></table>`;
-  el.start.textContent = 'もう一度';
+  el.start.textContent = tr('もう一度');
   el.overlay.classList.remove('hide');
   if (MG.hosted) el.overlay.querySelector('.ovBtns').hidden = true;
   MG.finish(G.score, { acc });
