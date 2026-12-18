@@ -14,7 +14,7 @@ Claude が素材と文面を「下書き」として入れ、ユーザーが管�
 - 24時間の上限は、仕組み側で Instagram 5件・Threads 10件（Secrets の `SNS_DAILY_CAP_INSTAGRAM`・`SNS_DAILY_CAP_THREADS` で変えられる）。投稿の前に Meta 側の残りも確かめ、超えていたら1時間後に回す。
 
 ## Meta の上限と仕様（2026-11-29 に公式ページで確認）
-- Instagram：API の投稿は24時間で100件（カルーセルは1件。カルーセルの項だけ50件の記載あり）。画像は JPEG だけ。カルーセルは20枚まで。キャプション2200文字・ハッシュタグ30個まで。
+- Instagram：API の投稿は24時間で100件（カルーセルは1件。カルーセルの項だけ50件の記載あり）。画像は JPEG だけ。カルーセルは20枚まで。キャプション2200文字・ハッシュタグ5個まで（2025年12月から。`docs/sns/instagram-en.md`）。
 - Threads：24時間で250件（カルーセルは1件）。本文500文字（絵文字は UTF-8 のバイト数で数える）。リンク5つまで。画像は JPEG・PNG で8MB まで。動画は MP4・MOV（moov が先頭：ffmpeg の `-movflags +faststart`）で5分・1GB まで。カルーセルは2〜20枚。
 - Instagram は統合ログイン（Unified Login）の API。鍵はビジネスポートフォリオのシステムユーザーの鍵で、期限は設定で決まる（「なし」を選ぶ）。API の送り先は graph.facebook.com、アカウントは `/me/assigned_instagram_accounts` で引く。
 - Threads の鍵は60日。発行から24時間以降に更新できる。週1回（月曜 12:00 JST）に Function が更新して表 `sns_tokens` に書き戻す。

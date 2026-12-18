@@ -1,40 +1,37 @@
 # アプリ化（iOS）
 
-最終更新：2026-12-17
+最終更新：2026-12-18
 
 ## いまの状態
-- コード側は入っている：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）、RevenueCat の購入（`src/online/purchases.js`）、付与のサーバー処理（`supabase/iap.sql`、`supabase/functions/revenuecat`）。
-- Windows だけでビルドできるよう、Codemagic の設定（`codemagic.yaml`、ワークフロー「iOS TestFlight」）がある。
-- アイコンは専用の絵（1024px）が入っている。起動画面は、アプリの最初の画面（`#splash`）と同じ紺のグラデーション（`tools/ios-splash.mjs` で生成、画面いっぱいに引き伸ばす）。WebView の地の色も同じ紺（`capacitor.config.json` の `backgroundColor`）。実機ではまだ確かめていない。
-- プライバシーマニフェスト（`ios/App/App/PrivacyInfo.xcprivacy`）がある。申告は、追跡なし／集めるデータ＝メールアドレス・ユーザーID（表示名・フレンドコード）・ゲームの進行・購入履歴・正確な位置／おおよその位置（水族館スタンプ）（どれも本人にひも付く・用途はアプリの機能）・製品の操作（ログインの記録。本人にひも付く・用途は分析。管理者ツールの「ログイン」で集計）／UserDefaults（CA92.1）。Codemagic のビルドではまだ確かめていない。
-- 描画（WebGL）が切られたときは読み込み直して復帰する（`src/core/contextGuard.js`）。読み込み直してすぐまた切られたら、2回目で画質を「省エネ」に下げ、3回目は知らせを出して止まる。画質は メニュー → 画質 で 標準／省エネ を選べる（`src/core/quality.js`。省エネ＝ピクセル比 1・影 1.5 秒ごと・30 コマ/秒）。ブラウザでは確かめた。実機は未確認。
-- 外部サービス（2026-12-02 時点）：Apple Developer Program・有料アプリ契約は有効。App Store Connect のアプリ登録・RevenueCat・Codemagic の連携は済みで、TestFlight へのビルドは通っている。
-- App Store：1.1.1（ビルド 14、main の e68f391＝#332 まで）を 2026-12-17 に公開した（審査を通ったあと手動で公開。新機能の文は環境保護区のフィールド・運営のお知らせ・一括移築・改修工事など）。出し方は `docs/iphone-release.md` の手順6。1.2.0（ビルド 15、main の d09cd42＝#345 まで。ライブアップデートが入る最初の版）を `v1.2.0` タグで出し、2026-12-17 に審査に出した（通れば自動で公開）。Codemagic の自動提出は、外部テストの審査（`submit_to_testflight`）がテスト情報の未入力で失敗して止まったので、`asc` で提出した（`codemagic.yaml` は直した）。次のネイティブの版は 1.2.1 以上。旧館長パス `aquastu.pass30`（READY_TO_SUBMIT のまま）は返金用なので提出に足さない。
-- 課金：TestFlight（Sandbox）で、ダイヤの購入・調査隊の解放・「購入を復元」が通ることを実機で確かめた（2026-12-02）。以前「RevenueCat を準備しています…」で止まっていた原因は、Capacitor のプラグインを async 関数の戻り値にしていたこと（下の決まりごと）。
-- 購入・復元の間は、画面全体を待ち画面に切り替える（`src/ui/purchaseWait.js`・`purchaseWait.css`。起動画面と同じ紺に泡とダイヤ、段階の点「準備→商品→支払い→反映」）。できなかったときは見出し・原因・「閉じる」を出したまま待つ。買えたら閉じて獲得アイテム一覧を出す。ブラウザで確かめた。実機は次のビルドで確かめる。
-- Web版でショップの購入ボタンを押すと、同じ海の画面で「Web版では購入できません」と出し、App Store のアプリ版へ案内する（`showAppOnly`）。App Store のリンクは `src/online/appLinks.js` の `APP_STORE_URL`（`appStoreUrl(source)` で `utm_source` を付ける）。
-- iPhone の Safari で開いたときだけ（`isIOSWeb`）、ログイン画面と共有ページ `share.html` に App Store へのリンクを出す。プライバシーポリシーの末尾にもリンクがある。
-- 配信コンテンツ（`docs/remote-content.md`）：アプリは起動時に `https://yoshi-ochi.github.io/AquariumStudio/content/` を見て、入っていない生き物（トレースした体の種）を取り寄せる。この仕組みが入ったビルドを1回審査に出せば、以後の新種はマージだけで届く。実機では未確認。
-- 水族館スタンプの位置情報：Info.plist に利用目的（`NSLocationWhenInUseUsageDescription`）を入れた。端末の言語で出す文は `ja.lproj`／`en.lproj` の `InfoPlist.strings`（Info.plist の文は予備。変えるときは3つそろえる）。取得は WebView の `navigator.geolocation`（`src/stamps/stampBook.js`。プラグインなし）。実機では未確認。
-- Google・Apple でのログイン（#163 で main に入った、`docs/social-login.md`）をアプリにも入れた：`@capacitor-community/apple-sign-in`・`@capacitor/browser`、`App.entitlements`（Sign in with Apple）、Info.plist の URL スキーム `com.aquariumstudio.akusuta`。実機では未確認。
-- ログインせずに始める（ゲスト）：アプリ版のログイン画面の一番下（`src/ui/loginGate.js`、`online.guest()` で Supabase の匿名アカウント）。ゲストのユーザー設定には「ゲストで遊んでいます」の注意と、メールアドレス・Apple・Google の登録（`accountView.js`）、「ログイン画面に戻る」（＝ゲストのアカウントを削除）が出る。ショップにも、ゲストのままだと消したら戻せない注意を出す。見た目はプレビューで確かめた。匿名ログインそのもの（Supabase の設定が要る）と実機は未確認。
-- 館長パスは非更新サブスクリプション `aquastu.pass.30days` に移した（`STORE_IDS`・`supabase/iap.sql`。旧 `aquastu.pass30` は返金のためだけに受け付ける）。ショップに「自動更新はありません」と出す。
-- ライブアップデート（OTA）：`@capawesome/capacitor-live-update`（MIT）を自前の配信で使う。main へのマージで `deploy.yml` がアプリ用ビルドを `/AquariumStudio/ota/` に zip と `ota/latest.json` で置き、アプリは起動後に裏で見て、新しければ取って SHA-256 を確かめ、次の起動で切り替える（`src/app/liveUpdate.js`）。壊れた版は戻す（20 秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。配る相手は `tools/ota/native.json` の `minNativeVersion`（1.2.0）以上。起動画面の右上は端末の版で、OTA の版なら `Ver. 1.2.0 (abc1234)`。#341 で main に入り、本番に `ota/latest.json` が出ている（2026-12-17、zip の SHA-256 一致を確認）。GitHub の Variables の `REVENUECAT_IOS_KEY` と Codemagic の Webhook は設定済み。いま公開中の 1.1.1 にはプラグインが無いので何も届かない。実機は未確認。
-- 英語化（#335）：Info.plist に `CFBundleLocalizations`（ja・en）を足し、`CFBundleDevelopmentRegion` を `en` にした（日本語・英語以外の端末は英語になり、Web版の「対応していない言語は英語」と同じ）。`InfoPlist.strings`（ja・en）は `project.pbxproj` に variant group で登録し、`knownRegions` に `ja` を足した。次の版 1.2.1 に入る。ホーム画面の名前（`CFBundleDisplayName`）は英語でも「アクスタ」のまま。実機では未確認。
-- `codemagic.yaml` に `ios-release`：`v*` タグの push で TestFlight → 審査に提出 → 通ったら自動で公開（`release_notes.json` が新機能の文）。手で動かす `ios-testflight` は TestFlight まで。どちらも main への push では動かない。
-- TestFlight のアプリは常に Sandbox で動く。自分の Apple アカウントのまま買えば請求されない（Sandbox アカウントへのサインインは不要。デベロッパモードが要るので Mac なしでは使いにくい）。
+- **App Store**：1.2.0（ビルド 15。ライブアップデートが入る最初の版）まで公開済み（2026-12-18 に確認）。出し方は `docs/iphone-release.md` の手順6。
+- **次の版 1.2.1**：`MARKETING_VERSION` は 1.2.1 に上げてある。入るのは英語の申告（`CFBundleLocalizations` ja・en、既定は en）と、言語別の `InfoPlist.strings`（`ja.lproj`・`en.lproj`）。Web のコードは 1.2.0 でも動くので、OTA の下限 `minNativeVersion` は 1.2.0 のまま。Xcode でのビルドは未確認。
+- **作り**：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）。Codemagic の `ios-testflight`（手で動かす。TestFlight まで）と `ios-release`（`v*` のタグで TestFlight → 審査に提出 → 通ったら自動で公開）。main への push では動かない。
+- **ライブアップデート（OTA）**：`@capawesome/capacitor-live-update` を自前の配信で使う。main へのマージで `deploy.yml` が `/AquariumStudio/ota/` に zip と `ota/latest.json` を置き、アプリは裏で取って SHA-256 を確かめ、次の起動で切り替える（`src/app/liveUpdate.js`）。壊れた版は戻す（20秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。実機は未確認。
+- **配信コンテンツ**（`docs/remote-content.md`）：輪郭で作った新種は、マージだけでアプリに届く。実機は未確認。
+- **課金**：ダイヤ・調査隊の解放・「購入を復元」は TestFlight の実機で確かめた（2026-12-02）。館長パスは非更新サブスクリプション `aquastu.pass.30days`（旧 `aquastu.pass30` は返金用に受け付けるだけ。審査の提出に足さない）。購入・復元の間は全画面の待ち画面（`src/ui/purchaseWait.js`）。
+- **ログイン**：ゲスト（Supabase の匿名アカウント）・メール・Google・Apple（`docs/social-login.md`）。ゲストには「消したら戻せない」注意と、連携の案内を出す。
+- **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と2つの `InfoPlist.strings` の3か所をそろえる。
+- **プライバシー**：`PrivacyInfo.xcprivacy`。追跡なし。メールアドレス・ユーザーID・ゲームの進行・購入履歴・位置（正確／おおよそ）はアプリの機能、製品の操作は分析。UserDefaults は CA92.1。
+- **描画が切られたとき**は読み込み直して復帰する（`src/core/contextGuard.js`。2回目で省エネ、3回目で止める）。
+- **Web版からの案内**：購入ボタンは「Web版では購入できません」と App Store へ（`src/online/appLinks.js`）。iPhone の Safari では、ログイン画面と共有ページにもリンクを出す。
+- TestFlight のアプリは常に Sandbox。自分の Apple アカウントのまま買えば請求されない。
 
-## 次にやること（`docs/iphone-release.md` の「まだのこと」）
-- 英語化（#335・#346）：アプリの設定は入った（上の「英語化」）。次の版 1.2.1 で出す（`MARKETING_VERSION` は 1.2.1 に上げてある。配信（OTA）の下限 `minNativeVersion` は 1.2.0 のまま：変えたのは言語の申告と位置情報の文だけで、1.2.0 のアプリでも同じ Web 版が動く）。TestFlight で、iPhone の 設定 → アプリ → アクスタ → 言語 を English にして開き直し、①最初の画面から英語で出る ②水族館スタンプの位置の許可の確認が英語で出る、を確かめる（ゲームの言語は 保存した言語 → `?lang=` → 端末の言語 の順。英語にならなければ `src/i18n/i18n.js` の判定にネイティブの言語を足す）。App Store Connect の英語の掲載文（`docs/appstore-listing.md`）と海外の地域への配信はユーザー。
-- 1.2.0 は公開された（2026-12-18 に確認）。GitHub の Variables の `OTA_HOLD_NATIVE`（いまは 1.2.0）を消す（消すまで 1.2.0 のアプリに OTA が届かない）。そのあと、右上の版・マージ後に2回開き直して `(sha)` が付くか・機内モードで起動できるか、を確かめる。
-- 大型流木セット（`aquastu.unlock.bigwood`）：買っても アイテム → 所持品 に出なかった（所持品がガチャの景品しか並べていなかった）。購入後の確認も流木を見ておらず「反映に時間がかかっています」になっていた。直したので、次のビルドで 購入 → 獲得アイテム一覧 → 所持品 に5形、を確かめる。
-- ウミウシ館（¥480、非消耗型 `aquastu.unlock.slugstage`。Issue #159）：App Store Connect・RevenueCat の登録と `supabase/iap.sql` の実行は済み（2026-12-03）。TestFlight で購入と「購入を復元」を確かめる。
-- 次の Codemagic のビルドの前に、App ID の Sign In with Apple を ON にする（`docs/social-login.md`）。署名のエラーが出たら古いプロファイルを消してビルドし直す。
-- 次の Codemagic のビルドで確かめる：Apple のシートでのログイン・Google の Safari からアプリへ戻ること・連携・アカウント削除（Apple の取り消し）／購入・復元の待ち画面（App Store の購入の画面と重なって見えるか、閉じ方）／手で編集した所（`PrivacyInfo.xcprivacy` の登録、`LaunchScreen.storyboard`）が通るか／起動から最初の画面まで白く光らずにつながるか／裏に回して戻ったときに描画が戻るか／「省エネ」で発熱が減るか／水族館スタンプで位置の許可の確認が出て現在地が取れるか／ログイン画面とユーザー設定の「プライバシーポリシー」が Safari で開くか（以前は `capacitor://` の相対リンクで開けなかった、#198）（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）
-- プライバシーの申告（App Store Connect の「Appのプライバシー」。マニフェストと同じ内容にする。位置情報＝正確・おおよその両方、製品の操作＝アナリティクス、追跡なし。項目は `docs/iphone-release.md` の「まだのこと」）。ポリシーの URL は `https://yoshi-ochi.github.io/AquariumStudio/privacy.html`（main へのマージ後に入れる）
-- 次の版を出すとき：先に `MARKETING_VERSION` を上げ、`release_notes.json` を書き、`v<版>` のタグを push する（タグと版が違うと止まる）。2027年4月から、送るビルドは iOS 27 SDK 以降が必要（`codemagic.yaml` は `xcode: latest`）。
-- 審査の前にユーザーがやること（この PR のマージの前後）：本番の SQL Editor で `supabase/iap.sql` を実行し直す（マージの前）／Supabase の **Allow anonymous sign-ins** をオン／App Store Connect に非更新サブスクリプション `aquastu.pass.30days`（¥720、表示名・説明・審査用画像は `docs/appstore-listing.md`）を作り、RevenueCat の Products にも足す。旧 `aquastu.pass30` は版に付けない
-- 次のビルドで確かめる：ログインせずに始める → 遊ぶ → ダイヤを買う → ユーザー設定で Apple を登録 → ログアウトして Apple でログインし直して同じ水族館に入れるか／館長パス（新しい ID）の購入と期限の表示
+## 次にやること
+ユーザーの作業・判断：
+- GitHub の Variables の `OTA_HOLD_NATIVE`（いまは 1.2.0）を消す。**消すまで、公開中の 1.2.0 のアプリに OTA が届かない。**
+- 1.2.1 を出すか決める（`release_notes.json` を書き、`v1.2.1` のタグを push すると審査の提出まで自動）。英語の掲載文（`docs/appstore-listing.md`）・英語のスクリーンショット（`tools/appstore/shots.mjs --en`）・海外の地域への配信は App Store Connect で。
+- App Store Connect の「Appのプライバシー」を、上のマニフェストと同じ内容にそろえたか確かめる。
+
+TestFlight か公開版の iPhone で確かめる：
+- OTA：`OTA_HOLD_NATIVE` を消したあと、マージ後に2回開き直して右上の版に `(sha)` が付くか・機内モードで起動できるか。
+- 英語（1.2.1）：iPhone の 設定 → アプリ → アクスタ → 言語 を English にして、最初の画面と位置の許可の確認が英語で出るか（出なければ `src/i18n/i18n.js` の判定にネイティブの言語を足す）。
+- ログイン：Apple のシート、Google の Safari からの戻り、連携、アカウント削除。署名のエラーが出たら、App ID の Sign In with Apple を確かめ、古いプロファイルを消してビルドし直す（`docs/social-login.md`）。
+- ゲストで始める → ダイヤを買う → Apple を登録 → ログアウトして Apple で入り直し、同じ水族館に入れるか。館長パス（新しい ID）の購入と期限の表示。
+- ウミウシ館（`aquastu.unlock.slugstage`）の購入と復元。大型流木セット（`aquastu.unlock.bigwood`）の購入 → 獲得アイテム一覧 → 所持品。購入の待ち画面の重なりと閉じ方。
+- 起動から最初の画面まで白く光らないか、裏から戻ったときの描画、「省エネ」の発熱、水族館スタンプの位置の許可（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）、プライバシーポリシーが開くか。
+
+そのほか：
+- 2027年4月から、送るビルドは iOS 27 SDK 以降が必要（`codemagic.yaml` は `xcode: latest`）。
 
 ## 決まりごと
 - 有償ダイヤは端末で増やさない。付与は必ずサーバー（RevenueCat Webhook → Edge Function → `iap_apply`）。

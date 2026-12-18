@@ -10,6 +10,9 @@
 | `docs/iphone-release.md` | iPhone アプリ版と App内課金の手順（外部サービスの設定） |
 | `docs/social-login.md` | Google・Apple でのログイン（流れ・連携・削除時の取り消し・外部サービスの設定） |
 | `docs/remote-content.md` | 配信コンテンツ（アプリの審査なしで新しい生き物を届ける仕組み・届かないもの・使用量） |
+| `docs/dev-notes.md` | 開発の補足（機能ごとの仕組み・確かめたこと・未確認。触る機能の節だけ読む） |
+| `docs/model/modes.md` | モデル作成の2つの方式（画像登録型・参照なし型）の決め方と、確認・本番への流れ |
+| `docs/model/fish.md`・`slug.md`・`creature.md` | モデルの作り方の蓄積とユーザーの指示（分類ごと） |
 | `docs/species-add.md` | 和名だけで仮登録した種の情報を補う手順（`npm run species:add`） |
 
 ## 領域ごとの資料（セッションはこの1つだけ読む）
@@ -23,15 +26,19 @@
 そのほか：`admin/README.md`（管理者ツール）、`tools/fish-intake/README.md`（魚種追加ツール）、`worker/README.md`（共有 URL の Worker）、`docs/sns/`（SNS の素材と台本）、`docs/sns/auto-post.md`（承認制の予約投稿）。
 
 ## セッション構成
-| セッション | 作業フォルダ | 主に使うプレビュー |
-|---|---|---|
-| 開発 | ワークツリー（作業ごと） | `dev`・`admin` |
-| アプリ化（iOS） | ワークツリー | `app-preview` |
-| モデル作成（魚類） | 本体のフォルダ（`reference/` があるため） | `model-viewer` |
-| モデル作成（ウミウシ） | ワークツリー | `model-viewer` |
-| モデル作成（それ以外） | ワークツリー | `model-viewer` |
-| SNS | ワークツリー | `dev` |
+| セッション | 最初に読むもの | 作業フォルダ | 主に使うプレビュー |
+|---|---|---|---|
+| 開発 | `dev-flow` | ワークツリー（作業ごと） | `dev`・`dev-offline`・`admin` |
+| アプリ化（iOS） | `ios-release` | ワークツリー | `app-preview` |
+| モデル作成（魚類） | `fish-model` | 本体のフォルダ（`reference/` があるため） | `model-viewer` |
+| モデル作成（ウミウシ） | `slug-model` | ワークツリー | `model-viewer` |
+| モデル作成（それ以外） | `creature-model` | ワークツリー | `model-viewer` |
+| SNS（Instagram・Threads） | `sns-post` ＋ `docs/sns/auto-post.md` | ワークツリー | `dev-reel` |
+| SNS（X） | `sns-post` ＋ `docs/sns/x.md` | ワークツリー | `dev-reel` |
+| SNS（TikTok・YouTube） | `sns-post` ＋ `docs/sns/short-video.md` | ワークツリー | `dev-reel` |
 
+- モデル作成の3つは、参考画像を使うか（画像登録型）使わないか（参照なし型）を、依頼の文から種ごとに決める（`docs/model/modes.md`）。
+- セッションは作業が終わったら片付けてよい。残すものは資料（いまの状態・次にやること）と PR に書く。動画・参考画像など git 管理外の素材は、ワークツリーを消す前に本体のフォルダへ写す。
 - 本体のフォルダ（`D:\claude_app\AquariumApp`）を使うのは「モデル作成（魚類）」だけにする。同じフォルダで2つのセッションが別のブランチを使うと、作業が混ざる。
 - ワークツリーには `.env.local` が無いので、Web アプリはオフライン（ログインなし）で動く。ログインが要る確認は本体のフォルダか本番で行う。
 - 参考画像（`reference/`）は git 管理外。ワークツリーからは本体のフォルダのものを読む（`model-viewer` は自動で探す）。
@@ -54,6 +61,6 @@ Claude に「`dev` を開いて」「`model-viewer` で ○○ を見せて」�
 
 ## 資料を新しく保つ仕組み
 1. **置き場所を1つにする**：状況は `docs/areas/<領域>.md` の「いまの状態」「次にやること」だけに書く（メモリやセッションの会話に持たない）。
-2. **書き換える**：書き足して履歴にしない。各資料は80行以内（`CLAUDE.md` は60行以内）。
-3. **PR と一緒に直す**：`npm run docs:check` が、触ったファイルから領域を割り出し、その領域の資料が同じブランチで更新されていなければ知らせる。資料に書いたファイルが無くなっていないか、行数が上限を超えていないかも見る。
+2. **書き換える**：書き足して履歴にしない。領域の資料は80行・20KB以内（`CLAUDE.md` は60行・8KB以内）。長い説明は `docs/dev-notes.md`・`docs/model/` に分ける。
+3. **PR と一緒に直す**：`npm run docs:check` が、触ったファイルから領域を割り出し、その領域の資料が同じブランチで更新されていなければ知らせる。資料に書いたファイルが無くなっていないか、行数と大きさが上限を超えていないかも見る。
 4. **自動で思い出す**：`gh pr create` の直前に、フック（`.claude/settings.json`）が同じ確認を走らせ、足りないものを Claude に伝える（止めはしない）。

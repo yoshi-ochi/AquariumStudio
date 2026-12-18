@@ -15,7 +15,9 @@
 | モデル作成（魚類） | `docs/areas/model.md` | `fish-model` |
 | モデル作成（ウミウシ） | `docs/areas/model.md` | `slug-model` |
 | モデル作成（それ以外） | `docs/areas/model.md` | `creature-model` |
-| SNS | `docs/areas/sns.md` | `sns-post` |
+| SNS（Instagram・Threads／X／TikTok・YouTube） | `docs/areas/sns.md` | `sns-post` |
+
+モデル作成は「画像登録型」と「参照なし型」の2方式。依頼の文から種ごとに決める（`docs/model/modes.md`）。
 
 仕様書と資料の索引は `docs/README.md`（一元管理の入口）。
 
@@ -31,7 +33,7 @@
 
 ## 資料の更新（PR のたびに）
 - PR を作る前に `npm run docs:check` を実行する。触った領域の `docs/areas/<領域>.md` が古ければ知らせてくれる。
-- 資料は「いまの状態」「次にやること」を書き換える（書き足して履歴にしない。履歴は git と PR に残る）。
+- 資料は「いまの状態」「次にやること」を書き換える（書き足して履歴にしない。履歴は git と PR に残る）。1項目は短く、仕組みの詳細は `docs/dev-notes.md`・`docs/model/` の該当する節へ。
 - 仕様が変わったら `docs/spec.md` の該当する節も同じ PR で直す。
 
 ## 全領域で守ること
