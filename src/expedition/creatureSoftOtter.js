@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { rod, mix, lump, spine, body, basis, blade, wound } from './creatureKit.js';
 import { skin, skinLoft } from './creatureSkin.js';
+import { setPose, turnXY } from './creaturePose.js';
 
 /**
  * ラッコ（c.kind = 'otter'）。全長（鼻先〜尾の先）を1、+X が頭、y=0 が水面。仰向けで浮く（+Y が腹）。
@@ -85,7 +86,13 @@ function otter(c, { solid }) {
     const sole = mix(brown, 0xb89a80, 0.5);
     parts.push(blade(fan, [0.02, 0.034, 0.05, 0.052, 0.024], [0.014, 0.011, 0.008, 0.006, 0.004], wdir.toArray(), (j, side) => (side === 0 ? sole : dark)));
   }
-  wound(parts).forEach((g) => { g.userData.photo = true; }); // 毛の色は写真から決めたので、陰影で色相を動かさない
+  // 潜るとき：空を向いていた頭を前へ伸ばし、鼻先を進む向き（+X）へ向ける（creaturePose.js）
+  const ahead = (p) => {
+    const t = Math.min(1, Math.max(0, ((p.x - 0.27) * 0.6 + (p.y - 0.0) * 0.8) / 0.11));
+    if (p.x > 0.2) turnXY(p, 0.29, 0.005, -78 * D * t * t * (3 - 2 * t));
+  };
+  wound(parts).forEach((g) => setPose(g, 'aPoseA', ahead));
+  parts.forEach((g) => { g.userData.photo = true; }); // 毛の色は写真から決めたので、陰影で色相を動かさない
   return parts;
 }
 

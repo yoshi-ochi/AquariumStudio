@@ -32,8 +32,8 @@ const TURN_R = 1.2; // around の輪の曲がりの半径の目安（m）。ま�
 const GLASS = 0.04; // 体をガラスの内面から離す幅の上限（m。小さな水槽は内寸の5%）
 const SURF = 0.005; // 泳ぐあいだ、背と水面のあいだに空ける幅（m）
 const AFLOAT = 0.85; // 泳ぐ層の下端（behaviorData.js の layer）がこれ以上の種は、水面に浮かぶ生き物（ラッコ・カツオノエボシなど）：背を水面から出してよい
-const GROUNDED = new Set(['walk', 'burrow', 'crevice']); // 底にいる生き物（水が浅ければ体が水面から出る。水鳥・ペンギンなど）：水面の決まりを掛けない
-const BOTTOM = new Set(['rest', 'crevice', 'burrow', 'cling', 'walk', 'host', 'station']);
+const GROUNDED = new Set(['walk', 'burrow', 'crevice', 'wade']); // 底にいる生き物（水が浅ければ体が水面から出る。水鳥・ペンギンなど）：水面の決まりを掛けない
+const BOTTOM = new Set(['rest', 'crevice', 'burrow', 'cling', 'walk', 'host', 'station', 'wade']);
 
 /** 区画の一覧（それぞれ swimBox と同じ形。kind と、通路の内幅 width を足す） */
 export function swimZones(I, box) {
@@ -109,7 +109,7 @@ export function hillLift(h, x, y) {
 export function zoneFit(zone, bb, L, I, c) {
   const k = L * 0.9; // ひれの先はやわらかいので、外接箱の9割を体とみなす
   const keel = -bb.min.y * k;
-  const F = { fore: bb.max.x * k, aft: -bb.min.x * k, wide: ((bb.max.z - bb.min.z) / 2) * L * 0.8 };
+  const F = { fore: bb.max.x * k, aft: -bb.min.x * k, wide: ((bb.max.z - bb.min.z) / 2) * L * 0.8, low: -bb.min.y * L };
   const beh = behaviorOf(c);
   if (!(beh.layer?.[0] >= AFLOAT) && !GROUNDED.has(beh.mode)) F.roof = bb.max.y * k;
   const g = Math.min(GLASS, Math.min(I.halfW, I.halfD) * 0.05);
