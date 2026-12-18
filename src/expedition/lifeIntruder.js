@@ -20,12 +20,12 @@ export function setIntruder(tank, p) {
     return;
   }
   if (!a) {
-    a = ctx.intruder = { c: { id: '__intruder' }, beh: { hunt: 1 }, L: BODY, visible: false, prey: false, hunt: null, rx: p[0], ry: p[1], rz: p[2], px: p[0], py: p[1], pz: p[2], ryaw: 0 };
+    a = ctx.intruder = { c: { id: '__intruder' }, beh: { hunt: 1 }, L: BODY, visible: false, prey: false, hunt: null, pdt: 0.1, rx: p[0], ry: p[1], rz: p[2], px: p[0], py: p[1], pz: p[2], ryaw: 0 };
     ctx.agents.push(a);
   }
   const [x, y, z, vx = 0, vy = 0, vz = 0] = p;
   const sp = Math.hypot(vx, vy, vz);
-  // 前の位置は「今の位置 − 速度 × 0.1秒」（逃げる側が進む向きを知るため）
+  // 前の位置は「今の位置 − 速度 × 0.1秒」（逃げる側が進む向きと速さを知るため。間隔は pdt）
   Object.assign(a, { rx: x, ry: y, rz: z, px: x - vx * 0.1, py: y - vy * 0.1, pz: z - vz * 0.1 });
   if (sp > 1e-3) a.ryaw = Math.atan2(-vz, vx);
   a.hunt = sp > CHARGE ? { ph: 'go', t: 1 } : null;

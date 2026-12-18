@@ -7,6 +7,7 @@ import { initPulse, pulse, initVertical, vertical } from './lifeDrift.js';
 import { initHost, host, rehost } from './lifeHost.js';
 import { initSocial, followPartner, social } from './lifeSocial.js';
 import { flexBody } from './lifeTurn.js';
+import { PANIC } from './flockData.js';
 import { initStation, station, restation } from './lifeStation.js';
 import { swimParams } from './swimStyles.js';
 import { zoneKeep } from './swimZones.js';
@@ -104,14 +105,16 @@ export function stepMotion(fish, m, ctx, dt, time) {
   m.clock += dt * m.tempo * Math.max(m.tail, m.sw.idle ?? 0);
   const u = fish.userData.uni;
   u.uTime.value = m.clock;
-  if (u.uBend) u.uBend.value = m.bend ?? 0;
+  // 驚いているあいだ（lifePanic.js）は体のくねり・尾の振り幅（uKick）と旋回の体の曲がり（uBend）を大きくする
+  const pk = m.panic ?? 0;
+  if (u.uBend) u.uBend.value = (m.bend ?? 0) * (1 + PANIC.bend * pk);
   m.dv ??= u.uMode?.value > 0.5; // イルカ・クジラ・エイ：体を上下に振って泳ぐ（跳躍の体の使い方が違う。lifeLeap.js）
   if (u.uArch && m.kick !== undefined) {
     // 跳んだことのある個体だけ：体の弓なりと尾の振り幅
     flexBody(m, dt);
     u.uArch.value = m.arch;
-    u.uKick.value = m.kickR;
-  }
+    u.uKick.value = m.kickR * (1 + PANIC.kick * pk);
+  } else if (u.uKick && (pk > 0 || u.uKick.value !== 1)) u.uKick.value = 1 + PANIC.kick * pk;
   if (m.sw.gait > 0) gaitShift(m, u);
 }
 
