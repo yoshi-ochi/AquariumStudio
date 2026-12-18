@@ -17,6 +17,7 @@ import { PLANNED_REEF } from './speciesPlannedReef.js';
 import { PLANNED_WORLD } from './speciesPlannedWorld.js';
 import { PLANNED_SLUG } from './speciesPlannedSlug.js';
 import { GACHA_PLANNED } from '../gacha/gachaSpecies.js';
+import { VISIT_PLANNED } from './speciesPlannedVisit.js';
 
 const p = (id, name, form, len, rarity, appeal, body, belly, fin, extra = {}) => ({ id, name, form, len, rarity, slots: 1, appeal, colors: { body, belly, fin }, ...extra });
 
@@ -60,9 +61,9 @@ const PLANNED_FIRST = [
   p('denkiunagi', 'デンキウナギ', 'eel', 2.0, 4, 40, 0x4a4a3a, 0xd88a3a, 0x3a3a2e, { methods: ['gill'], note: '最大860ボルトの電気を出す。口から空気を吸う呼吸が必要で、数分ごとに水面へ上がる。長い尻びれを波打たせて前後に泳ぐ。' }),
 ];
 
-/** 追加予定種の全部（最初の33種＋日本・サンゴ礁と外洋・世界・ウミウシの各ファイル＋卵ガチャ限定種）。後半の種は at に採取地の id を持つ。ガチャ限定種は gacha を持ち、採取地には入らない */
+/** 追加予定種の全部（最初の33種＋日本・サンゴ礁と外洋・世界・ウミウシの各ファイル＋卵ガチャ限定種＋水族館スタンプ限定種）。後半の種は at に採取地の id を持つ。ガチャ限定種は gacha、スタンプ限定種は visit を持ち、採取地には入らない */
 for (const p of PLANNED_FIRST) p.sci ??= SCI[p.id];
-export const PLANNED = [...PLANNED_FIRST, ...PLANNED_JAPAN, ...PLANNED_REEF, ...PLANNED_WORLD, ...PLANNED_SLUG, ...GACHA_PLANNED];
+export const PLANNED = [...PLANNED_FIRST, ...PLANNED_JAPAN, ...PLANNED_REEF, ...PLANNED_WORLD, ...PLANNED_SLUG, ...GACHA_PLANNED, ...VISIT_PLANNED];
 
 /** 新しい採取地（日本海側と世界各地）。pool にはモデルのある種だけが残る。water は水域（'river' 川・'lake' 湖。無ければ海）で、漁の再現が川用に変わる */
 export const NEW_PLACES = [
@@ -85,6 +86,7 @@ export const NEW_PLACES = [
   { id: 'antarctic', name: '南極海', text: '氷山の浮かぶ極寒の海。ペンギンとコオリウオが暮らす', stage: 3, cost: 400000, seconds: 3600, lat: -64.8, lon: -62.9, opened: '2026-11-26', zone: 'cold', pool: [] },
   { id: 'mekong', name: 'メコン川', text: '東南アジアを貫く大河。巨大なナマズやコイが暮らす', stage: 3, cost: 280000, seconds: 2400, lat: 13.5, lon: 105.9, opened: '2026-11-26', zone: 'tropical', water: 'river', pool: [] },
   { id: 'africa', name: 'アフリカの川と湖', text: 'タンガニーカ湖のシクリッドとコンゴ川の古代魚', stage: 3, cost: 320000, seconds: 3000, lat: -6.0, lon: 29.5, opened: '2026-11-26', zone: 'tropical', water: 'river', pool: [] },
+  { id: 'guinea', name: 'ギニア湾', text: 'ニジェール川が注ぐ西アフリカの暖かい湾。マングローブの入り江にマナティーが暮らす', stage: 3, cost: 300000, seconds: 3000, lat: 4.0, lon: 6.0, opened: '2026-12-17', zone: 'tropical', pool: ['bandou', 'shiira', 'bashou', 'manta'] },
   { id: 'mississippi', name: 'ミシシッピ川', text: '北アメリカ最大の川。ガーやヘラチョウザメなど古代魚が暮らす', stage: 3, cost: 240000, seconds: 2400, lat: 30.0, lon: -90.1, opened: '2026-11-26', zone: 'temperate', water: 'river', pool: [] },
 ];
 

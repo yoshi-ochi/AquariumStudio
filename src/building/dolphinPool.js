@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildCreature } from '../expedition/creatureBuilder.js';
 import { getCreature } from '../expedition/creatureData.js';
-import { appealOf, sizeOf, speciesPieces } from '../expedition/growth.js';
+import { sizeOf, speciesAppeal, speciesPieces } from '../expedition/growth.js';
 import { disposeObject } from '../tanks/tankBuilder.js';
-import { buildStadium, buildBackdrop } from './stadium.js';
-import { CELL_SIZE, GRID_X, GRID_Z0, LAYOUT, POOL_SEAT, STORY_H, getZone } from './blueprint.js';
+import { buildStadium, buildBackdrop, STAGE_GRAY } from './stadium.js';
+import { buildPoolSides, ROOM_H } from './poolRoom.js';
+import { CELL_SIZE, GRID_X, GRID_Z0, LAYOUT, POOL_SEAT, SERVICE_WIDTH, STORY_H, getZone } from './blueprint.js';
 
 /**
  * 屋外イルカプール：楕円のプールと、2階建ての高さまで段になった半円形の観客席。
@@ -70,7 +72,7 @@ export class DolphinPool extends EventTarget {
     if (!(this.isOpen?.() ?? this.unlocked)) return 0;
     return Object.entries(this.creatures).reduce((s, [id, n]) => {
       const c = getCreature(id);
-      return c && n > 0 ? s + c.appeal * n ** 0.75 * appealOf(speciesPieces(id)) : s;
+      return c && n > 0 ? s + speciesAppeal(c, id, n) : s;
     }, 0);
   }
 
@@ -116,23 +118,16 @@ export class DolphinPool extends EventTarget {
 
   _buildPool() {
     const concrete = new THREE.MeshStandardMaterial({ color: 0xd9dcd8, roughness: 0.9 });
-    // 水の中が見えるよう、縁（筒の外壁と上面の縁取り）と青い底でプールを作る
+    // 水の中が見えるよう、上面の縁取りと青い底でプールを作る。側面の壁（客席の下はアクリル）と観覧の部屋は
+    // 回廊の向きで変わるので、間取りが決まったとき（setLayout）に作る（poolRoom.js）
     const deck = new THREE.Group();
-    // 客席側（南）の壁はアクリルの観覧窓、残りはコンクリート
-    const wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.2, 48, 1, true, Math.PI * 0.3, Math.PI * 1.4), new THREE.MeshStandardMaterial({ color: 0xd9dcd8, roughness: 0.9, side: THREE.DoubleSide }));
-    wall.scale.set(10, 1, 5.6);
-    wall.position.y = 0.6;
-    const acrylic = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.1, 24, 1, true, -Math.PI * 0.3, Math.PI * 0.6), new THREE.MeshStandardMaterial({ color: 0xbfe8f5, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
-    acrylic.scale.set(10, 1, 5.6);
-    acrylic.position.y = 0.6;
-    deck.add(acrylic);
     const lip = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48).rotateX(-Math.PI / 2), concrete);
     lip.scale.set(10, 1, 5.6);
     lip.position.y = 1.2;
     const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1d7ea6, roughness: 0.6 }));
     floor.scale.set(10, 1, 5.6);
     floor.position.y = 0.03;
-    deck.add(wall, lip, floor);
+    deck.add(lip, floor);
     const water = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshStandardMaterial({ color: 0x2f9fc8, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.55, depthWrite: false }));
     water.renderOrder = 2;
     water.rotation.x = -Math.PI / 2;
@@ -140,10 +135,11 @@ export class DolphinPool extends EventTarget {
     water.position.y = 1.12;
     this.water = water; // タップで展示の画面を開く
     // ステージ：トレーナーが立つ張り出し（スライドアウト）と昇降の段、奥の大型ビジョン
-    const stage = new THREE.Mesh(new THREE.BoxGeometry(7, 1.2, 1.6), new THREE.MeshStandardMaterial({ color: 0x2b6f96, roughness: 0.7 }));
-    stage.position.set(0, 0.6, -5.6);
+    // 背景の壁と同じ明るいグレー。上面はプールの縁取り（高さ1.2m）より少し高くし、同じ高さの面が重なってちらつかないようにする
+    const stage = new THREE.Mesh(new THREE.BoxGeometry(7, 1.3, 1.6), new THREE.MeshStandardMaterial({ color: STAGE_GRAY, roughness: 0.7 }));
+    stage.position.set(0, 0.65, -5.6);
     stage.castShadow = true;
-    const slide = new THREE.Mesh(new THREE.BoxGeometry(3, 0.12, 1.4), new THREE.MeshStandardMaterial({ color: 0xe6eef1, roughness: 0.6 }));
+    const slide = new THREE.Mesh(new THREE.BoxGeometry(3, 0.12, 1.4), new THREE.MeshStandardMaterial({ color: STAGE_GRAY, roughness: 0.6 }));
     slide.position.set(0, 1.12, -4.4);
     const stairs = new THREE.Group();
     for (let k = 0; k < 4; k++) {
@@ -156,7 +152,10 @@ export class DolphinPool extends EventTarget {
 
   /** 客席は南（建物側）へ向かって高くなる */
   _buildSeats() {
-    this.group.add(buildStadium({ tiers: TIERS, seatTop: SEAT_TOP, r0: POOL_SEAT.r0, step: POOL_SEAT.step, xScale: POOL_SEAT.xScale }));
+    // 最前列を観覧の部屋の天井の高さから始める（部屋は setLayout で作る）
+    this.group.add(buildStadium({ tiers: TIERS, seatTop: SEAT_TOP, r0: POOL_SEAT.r0, step: POOL_SEAT.step, xScale: POOL_SEAT.xScale, base: ROOM_H }));
+    this.sides = new THREE.Group();
+    this.group.add(this.sides);
     // 外観だけで出す建物：客席の裏の2階建てのスタジアム通路と、プールの脇から別館へ向かう回廊（館内は各階の表示で見せる）
     this.shell = new THREE.Group();
     this.shell.visible = false;
@@ -175,9 +174,10 @@ export class DolphinPool extends EventTarget {
     const white = new THREE.MeshStandardMaterial({ color: 0xf4f6f6, roughness: 0.45 });
     const { x: ox, z: oz } = LAYOUT.poolCenter;
     const cell = (x0, z0, x1, z1) => ({ w: (x1 - x0 + 1) * CELL_SIZE, d: (z1 - z0 + 1) * CELL_SIZE, cx: ((x0 + x1 + 1) / 2 - GRID_X / 2) * CELL_SIZE - ox, cz: ((z0 + z1 + 1) / 2 - GRID_Z0) * CELL_SIZE - oz });
-    const add = (rect, h) => {
+    const wall = new THREE.MeshStandardMaterial({ color: 0xe3e8ea, roughness: 0.7 });
+    const add = (rect, h, mat = glass) => {
       const { w, d, cx, cz } = cell(...rect);
-      const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glass);
+      const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       g.position.set(cx, h / 2, cz);
       const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.3, d + 0.3), white);
       roof.position.set(cx, h + 0.15, cz);
@@ -189,7 +189,46 @@ export class DolphinPool extends EventTarget {
     const mid = new THREE.Mesh(new THREE.BoxGeometry(band.w + 0.05, 0.4, band.d + 0.05), white);
     mid.position.set(band.cx, STORY_H, band.cz);
     this.shell.add(mid);
-    for (const r of LAYOUT.corridorLegs) add(r, 3);
+    // 回廊の脇の通路は、外側のバックヤードの帯（各階の表示で通路の外に付く管理通路）も含めて覆う
+    for (const r of LAYOUT.corridorLegs) add(cell(...r).cx < 0 ? [r[0] - SERVICE_WIDTH, r[1], r[2], r[3]] : [r[0], r[1], r[2] + SERVICE_WIDTH, r[3]], 3);
+    // ステージ裏のプールバックヤード（職員エリア）：脇の通路と同じ高さの屋根で、壁は中の見えない白
+    for (const r of getZone('poolyard')?.rects ?? []) add(r, 3, wall);
+    this._buildGalleryWall(glass, white);
+    this._buildSides(LAYOUT.corridorLegs.map((r) => cell(...r)));
+  }
+
+  /**
+   * 客席の下の回廊の外壁：段床の背面（最上段の通路の縁）に沿った半円のガラスの壁と方立て、2階の高さの帯。
+   * 両端は回廊の脇の通路（corridorLegs）へそのままつながる
+   */
+  _buildGalleryWall(glass, white) {
+    const { r0, step, tiers, xScale } = POOL_SEAT;
+    const r = r0 + tiers * step + 1.2;
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(r, r, SEAT_TOP, 64, 1, true, -Math.PI / 2, Math.PI), glass.clone());
+    wall.material.side = THREE.DoubleSide;
+    wall.material.depthWrite = false;
+    wall.scale.x = xScale;
+    wall.position.y = SEAT_TOP / 2;
+    const parts = [new THREE.CylinderGeometry(r + 0.05, r + 0.05, 0.4, 64, 1, true, -Math.PI / 2, Math.PI).translate(0, STORY_H, 0)];
+    for (let i = 0; i <= 16; i++) {
+      const t = -Math.PI / 2 + (i / 16) * Math.PI;
+      parts.push(new THREE.BoxGeometry(0.12, SEAT_TOP, 0.18).rotateY(t).translate(Math.sin(t) * r, SEAT_TOP / 2, Math.cos(t) * r));
+    }
+    const frame = new THREE.Mesh(mergeGeometries(parts.map((g) => g.toNonIndexed())), white);
+    frame.scale.x = xScale;
+    frame.material.side = THREE.DoubleSide;
+    this.shell.add(wall, frame);
+  }
+
+  /** プールの側面と、客席の下の観覧の部屋。回廊（legs）に向いた所はガラスにも部屋にもしない */
+  _buildSides(legs) {
+    disposeObject(this.sides);
+    this.sides.clear();
+    const xs = POOL_SEAT.xScale;
+    // 回廊の脚の中心の向き（客席の角度と同じ測り方）。プールに近い脚だけ見る
+    const dirs = legs.filter((l) => Math.hypot(l.cx / xs, l.cz) < POOL_SEAT.r0 + 6).map((l) => Math.atan2(l.cx / xs, l.cz));
+    const near = (t) => dirs.some((d) => Math.abs(Math.atan2(Math.sin(t - d), Math.cos(t - d))) < 0.28);
+    this.sides.add(buildPoolSides({ pool: { x: 10, z: 5.6 }, wallH: 1.2, seat: { x: POOL_SEAT.r0 * xs, z: POOL_SEAT.r0 }, skip: near }));
   }
 
 

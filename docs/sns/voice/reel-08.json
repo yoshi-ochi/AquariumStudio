@@ -1,0 +1,38 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-08/reel-08.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-08/reel-08-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.4,
+      "text": "新しい仲間。"
+    },
+    {
+      "at": 2.7,
+      "text": "ニシキフウライウオ。"
+    },
+    {
+      "at": 4.6,
+      "text": "頭を下に、ただよう魚。"
+    },
+    {
+      "at": 8.9,
+      "text": "カミソリウオ。"
+    },
+    {
+      "at": 10.7,
+      "text": "海草の切れはしに、そっくり。"
+    },
+    {
+      "at": 13.4,
+      "text": "タツノオトシゴに近い仲間。"
+    },
+    {
+      "at": 16.5,
+      "text": "かくれじょうずも、あなたの水槽に。"
+    }
+  ],
+  "speed": 1.25
+}

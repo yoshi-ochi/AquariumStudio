@@ -1,12 +1,20 @@
 import { behaviorOf, groundOf } from './behaviorData.js';
-import { TAU, clamp } from './lifeKit.js';
-import { initCruise, cruise } from './lifeCruise.js';
+import { TAU, clamp, clampXZ } from './lifeKit.js';
+import { initCruise, cruise, repath } from './lifeCruise.js';
 import { homeOf, pickWander, initWander, wander, restSpot, initRest, rest, initWalk, walk } from './lifeRoam.js';
 import { den, initCrevice, crevice, initBurrow, burrow, holdPoint, initCling, cling } from './lifeHide.js';
 import { initPulse, pulse, initVertical, vertical } from './lifeDrift.js';
 import { initHost, host, rehost } from './lifeHost.js';
 import { initSocial, followPartner, social } from './lifeSocial.js';
+import { flexBody } from './lifeTurn.js';
+import { initStation, station, restation } from './lifeStation.js';
 import { swimParams } from './swimStyles.js';
+import { zoneKeep } from './swimZones.js';
+import { initDiver, diver, resetDiver } from './lifeDiver.js';
+import { initSeal, seal, resetSeal } from './lifeSeal.js';
+import { initRaft, raft } from './lifeRaft.js';
+import { initWade, wade } from './lifeWade.js';
+import { applyPose } from './lifePose.js';
 /**
  * 水槽内の生き物の動きの入口。行動の種類（behaviorData.js の mode）ごとに状態を持って毎フレーム進める。
  * 座標は水槽ローカル。向きは yaw（水平の向き）・pitch（頭の上下）・roll（体軸まわりの傾き）。
@@ -14,6 +22,9 @@ import { swimParams } from './swimStyles.js';
  *   lifeHide.js 岩穴・砂の巣穴・海藻に掴まる          lifeDrift.js 拍動で漂う・縦の姿勢
  *   lifeHost.js 宿主（イソギンチャク代わりのサンゴ）の周りで暮らす（クマノミ）
  *   lifeSocial.js 生き物どうし：つがいの並走・捕食者の狩り・獲物の逃避と再集合
+ *   半陸生：lifeDiver.js ペンギン  lifeSeal.js アザラシ  lifeRaft.js ラッコ  lifeWade.js フラミンゴ・ハシビロコウ
+ *     （陸・水ぎわは lifeShore.js、姿勢は lifePose.js、値は semiData.js）
+ *   lifeStation.js 流れに頭を向けて定位する（渓流魚）  lifeFlock.js 群れの中の位置取り（分離・整列・結合、分裂と合流）
  */
 
 const MODES = {
@@ -27,7 +38,14 @@ const MODES = {
   vertical: [initVertical, vertical],
   walk: [initWalk, walk],
   host: [initHost, host],
+  station: [initStation, station],
+  diver: [initDiver, diver],
+  seal: [initSeal, seal],
+  raft: [initRaft, raft],
+  wade: [initWade, wade],
 };
+/** 体のつくり（姿勢）が要る動き方。違う体の種に指定されたら（管理者の上書き）うろつく動きにする */
+const NEEDS = { diver: 'penguin', raft: 'otter', wade: 'wader' };
 
 /**
  * 1匹の動きを作る。L は水槽内での体長（m）、sh は同じ水槽の同じ種で共有する状態（群れ・コロニー）、
@@ -41,7 +59,7 @@ export function createMotion(c, L, ctx, r, sh, index) {
     beh,
     L,
     r,
-    mode: MODES[beh.mode] ? beh.mode : 'wander',
+    mode: MODES[beh.mode] && (NEEDS[beh.mode] ?? c.kind) === c.kind ? beh.mode : 'wander',
     cs: Math.max(0.002, beh.cruise * L),
     x: 0,
     y: 0,
@@ -59,12 +77,14 @@ export function createMotion(c, L, ctx, r, sh, index) {
     kickP: r(),
     kickPeriod: clamp(0.4 * (c.len / 0.05) ** 0.4, 0.35, 2.5),
     turn: clamp(1.2 / Math.sqrt(Math.max(c.len, 0.03) / 0.2), 0.5, 4),
-    margin: Math.min(L / 2, Math.min(box.hx, box.hz) * 0.9),
+    margin: sh?.fit?.margin ?? Math.min(L / 2, Math.min(box.hx, box.hz) * 0.9),
+    fit: sh?.fit,
     ground: groundOf(c, beh) * L,
     sw: swimParams(c),
     gw: -1,
   };
   MODES[m.mode][0](m, ctx, sh, index);
+  if (box.poly) clampXZ(box, m, m.margin); // 自由形は原点が輪郭の外のことがある（最初のフレームの位置）
   m.sh = sh;
   initSocial(m, ctx, sh, index ?? 0);
   return m;
@@ -75,13 +95,23 @@ export function stepMotion(fish, m, ctx, dt, time) {
   if (m.partner) followPartner(m, ctx, time);
   else MODES[m.mode][1](m, ctx, dt, time);
   social(m, ctx, dt, time);
+  if (m.fit) zoneKeep(m, ctx.box); // 体をガラスの内・水面の下・（トンネル水槽では）アーチの外に収める
   fish.position.set(m.rx, m.ry, m.rz);
   fish.rotation.set(m.roll, m.ryaw, m.rpitch, 'YZX');
   fish.visible = m.visible;
+  if (m.pose || m.arch0 !== undefined) applyPose(fish, m);
   // 胸びれで泳ぐ魚は止まっていても胸びれを漕ぎ続ける（idle）。速く泳ぐと尾びれ泳ぎに切り替わる（gait）
   m.clock += dt * m.tempo * Math.max(m.tail, m.sw.idle ?? 0);
   const u = fish.userData.uni;
   u.uTime.value = m.clock;
+  if (u.uBend) u.uBend.value = m.bend ?? 0;
+  m.dv ??= u.uMode?.value > 0.5; // イルカ・クジラ・エイ：体を上下に振って泳ぐ（跳躍の体の使い方が違う。lifeLeap.js）
+  if (u.uArch && m.kick !== undefined) {
+    // 跳んだことのある個体だけ：体の弓なりと尾の振り幅
+    flexBody(m, dt);
+    u.uArch.value = m.arch;
+    u.uKick.value = m.kickR;
+  }
   if (m.sw.gait > 0) gaitShift(m, u);
 }
 
@@ -108,6 +138,14 @@ export function reanchor(m, ctx) {
     if (m.st === 'den') m.st = 'back';
   } else if (m.mode === 'host') {
     rehost(m, ctx);
+  } else if (m.mode === 'cruise') {
+    repath(m, ctx);
+  } else if (m.mode === 'station') {
+    restation(m, ctx);
+  } else if (m.mode === 'diver') {
+    resetDiver(m, ctx);
+  } else if (m.mode === 'seal') {
+    resetSeal(m, ctx);
   } else if (m.mode === 'cling') {
     m.H2 = holdPoint(m, ctx);
     m.st = 'swim';

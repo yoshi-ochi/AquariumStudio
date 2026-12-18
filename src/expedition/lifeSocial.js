@@ -1,7 +1,9 @@
 import { clamp, span, turnTo, wrap, clampXZ, ease, solidTop, solidPush } from './lifeKit.js';
-import { pickWander } from './lifeRoam.js';
+import { pickWalk, pickWander, restSpot } from './lifeRoam.js';
 import { forceEvent } from './lifeCruise.js';
 import { hideInHost } from './lifeHost.js';
+import { avoidFish, avoidPath, shiftAside } from './lifeAvoid.js';
+import { turnBody } from './lifeTurn.js';
 
 /**
  * 水槽の中の生き物どうしの関わり。行動ごとの動き（lifeMotion.js の mode）の上に「ずれ」を重ねて表す。
@@ -42,8 +44,9 @@ export function followPartner(m, ctx, time) {
   m.z = p.rz + fx * gap * m.side - fz * m.L * 0.25;
   m.y = p.ry + Math.sin(time * 0.5 + m.ph) * m.L * 0.12;
   m.yaw = p.ryaw + Math.sin(time * 0.8 + m.ph) * 0.08;
-  Object.assign(m, { pitch: p.rpitch, roll: p.roll, v: p.v + Math.hypot(p.ovx, p.ovz), tail: p.tail, visible: p.visible, air: p.air });
-  if (!m.air) clampXZ(ctx.box, m, m.margin);
+  Object.assign(m, { pitch: p.rpitch, roll: p.roll, v: p.v + Math.hypot(p.ovx, p.ovz), tail: p.tail, kick: p.kick, archT: p.archT, visible: p.visible, air: p.air });
+  // 跳躍で相手の体が立っているあいだは、相手と同じ割合でガラスから離す幅を狭める（空中でだけ枠を外すと、位置が飛ぶ）
+  clampXZ(ctx.box, m, m.margin * (p.wall !== undefined ? p.wk : 1));
 }
 
 /** 群れの中心（同じ群れの個体の描画位置の平均）。1フレームに1回だけ計算する */
@@ -85,7 +88,7 @@ function hunt(m, ctx, dt, time) {
   if (!m.hunt) {
     m.huntT -= dt;
     settle(m, dt);
-    if (m.huntT > 0) return;
+    if (m.huntT > 0 || m.ev?.type === 'leap') return; // 跳躍のあいだは狩りを始めない
     // 群れの狩りは最初の個体が獲物を決め、仲間は0〜1.5秒遅れて同じ群れへ向かう
     const fresh = school?.huntTarget && time - school.huntAt < 3 ? school.huntTarget : null;
     const target = fresh ?? pickPrey(m, ctx);
@@ -123,7 +126,8 @@ function evade(m, ctx, dt, time) {
     if (!threatOf(m, p)) continue;
     const attacking = !!(p.hunt && p.hunt.ph !== 'back' && p.hunt.t > 0);
     // 襲ってくる捕食者には早めに、ただ通り過ぎる捕食者にはすぐ近くでだけ反応する
-    const R = attacking ? Math.max(m.L * 6, p.L * 1.0) : p.L * 0.5 + m.L * 1.5;
+    // 外から入ってくる捕食者（保護区で泳いでいる人。lifeIntruder.js）は、近づく速さで気づく距離が決まる
+    const R = p.reach ?? (attacking ? Math.max(m.L * 6, p.L * 1.0) : p.L * 0.5 + m.L * 1.5);
     const q = Math.hypot(m.rx - p.rx, m.ry - p.ry, m.rz - p.rz) / R;
     if (q < best) (best = q), (threat = p), (attack = attacking);
   }
@@ -186,10 +190,12 @@ const CLIMB = new Set(['rest', 'walk']);
 function avoidSolids(m, ctx, y, dt) {
   const solids = ctx.anchors?.solids;
   const off = m.mode === 'cruise' || !!m.partner;
-  if (!solids?.length || !m.visible || m.air || PASS.has(m.mode)) {
-    if (off) (m.ax = ease(m.ax ?? 0, 0, 4, dt)), (m.az = ease(m.az ?? 0, 0, 4, dt));
+  if (!solids?.length || !m.visible || m.air || m.pass || PASS.has(m.mode)) {
+    if (off) (m.ax = ease(m.ax ?? 0, 0, 4, dt)), (m.az = ease(m.az ?? 0, 0, 4, dt)), m.ay && (m.ay = ease(m.ay, 0, 2, dt));
     return;
   }
+  // 魚（体形を持つ生き物）は体全体の当たり判定と、早めに舵を切るよけ方（lifeAvoid.js）
+  if (m.body) return off ? avoidPath(m, ctx, solids, y, dt) : avoidFish(m, ctx, solids, y, dt, repick);
   const pad = m.L * 0.25;
   if (off) {
     // 周回する魚・並走する魚は、決まった道筋の上を泳ぐ（位置は毎フレーム道筋から決まる）。
@@ -197,8 +203,7 @@ function avoidSolids(m, ctx, y, dt) {
     const bx = m.x + m.ox;
     const bz = m.z + m.oz;
     const hit = solidPush(solids, bx, y, bz, pad + m.L * 0.5);
-    m.ax = ease(m.ax ?? 0, hit ? hit.tx - bx : 0, 6, dt);
-    m.az = ease(m.az ?? 0, hit ? hit.tz - bz : 0, 6, dt);
+    shiftAside(m, ease(m.ax ?? 0, hit ? hit.tx - bx : 0, 6, dt), ease(m.az ?? 0, hit ? hit.tz - bz : 0, 6, dt), ctx.anchors.land?.length ? m.L * 2 * dt : Infinity);
     return;
   }
   // 先読み：体の少し先（体長＋速さ0.5秒ぶん）が硬い物の中なら、外向きの側へ曲がる
@@ -213,20 +218,29 @@ function avoidSolids(m, ctx, y, dt) {
     const s = tx * fx + tz * fz >= 0 ? 1 : -1;
     m.yaw = turnTo(m.yaw, Math.atan2(-(tz * s + ahead.nz * 0.4), tx * s + ahead.nx * 0.4), (2 + 4 * (1 - ahead.depth)) * dt);
   }
-  const hit = solidPush(solids, m.x + m.ox, y, m.z + m.oz, pad);
+  const hit = solidPush(solids, m.x + m.ox, y, m.z + m.oz, pad) ?? (m.shore && ctx.anchors.ramp ? solidPush(ctx.anchors.ramp, m.x + m.ox, y, m.z + m.oz, m.L * 0.12) : null);
   if (!hit) {
     m.blockT = Math.max(0, (m.blockT ?? 0) - dt);
     return;
   }
-  const k = Math.min(1, 10 * dt);
-  m.x += (hit.tx - (m.x + m.ox)) * k;
-  m.z += (hit.tz - (m.z + m.oz)) * k;
+  const px = hit.tx - (m.x + m.ox);
+  const pz = hit.tz - (m.z + m.oz);
+  // 半陸生（m.shore を持つ）は、体が大きく岩に重なっても、泳ぐ速さを大きく超えて弾き出さない
+  const k = Math.min(1, 10 * dt, m.shore ? (m.L * 3 * dt) / Math.max(1e-6, Math.hypot(px, pz)) : 1);
+  m.x += px * k;
+  m.z += pz * k;
   m.blockT = (m.blockT ?? 0) + dt;
-  if (m.blockT > 1.2 && m.mode === 'wander') {
+  if (m.blockT > 1.2) {
     m.blockT = 0;
-    const lead = m.lead ?? m;
-    if (lead.st === 'go') pickWander(lead, ctx);
+    repick(m, ctx);
   }
+}
+
+/** ふらふら泳ぐ魚の目的地が硬い物の向こうで進めないとき、目的地を選び直す */
+function repick(m, ctx) {
+  if (m.mode !== 'wander') return;
+  const lead = m.lead ?? m;
+  if (lead.st === 'go') pickWander(lead, ctx);
 }
 
 /**
@@ -234,7 +248,8 @@ function avoidSolids(m, ctx, y, dt) {
  * 急に跳ね上がらないよう、上がるときは速く・下がるときはゆっくりならす
  */
 function bodyLift(m, ctx, x, z, y, dt) {
-  const solids = ctx.anchors?.solids;
+  const A = ctx.anchors;
+  const solids = A?.land?.length ? (A.climb ??= A.solids.filter((s) => !s.prism)) : A?.solids; // 陸・流氷には登らない（wallOff）
   let need = 0;
   if (solids?.length && m.visible && !m.air && !PASS.has(m.mode)) {
     const top = solidTop(solids, x, z, m.L * 0.2);
@@ -243,6 +258,24 @@ function bodyLift(m, ctx, x, z, y, dt) {
   m.lift = ease(m.lift ?? 0, need, need > (m.lift ?? 0) ? 12 : 2.5, dt);
   // 追いつく前でも、体が半分以上めり込まないようにする
   return Math.max(m.lift, need - m.L * 0.25);
+}
+
+/** 底の生き物が、陸のブロックの側面で止まって回り込む。押され続けたら行き先を選び直す（流氷の下は通れる） */
+function wallOff(m, ctx, dt) {
+  const A = ctx.anchors;
+  if (!A?.land?.length || !m.visible) return;
+  A.walls ??= A.solids.filter((s) => s.prism);
+  const hit = solidPush(A.walls, m.x + m.ox, m.y + m.L * 0.1, m.z + m.oz, m.L * 0.25);
+  if (!hit) return void (m.blockT = Math.max(0, (m.blockT ?? 0) - dt));
+  const k = Math.min(1, 10 * dt);
+  m.x += (hit.tx - (m.x + m.ox)) * k;
+  m.z += (hit.tz - (m.z + m.oz)) * k;
+  m.blockT = (m.blockT ?? 0) + dt;
+  if (m.blockT < 1.2) return;
+  m.blockT = 0;
+  if (m.mode === 'walk') pickWalk(m, ctx);
+  else if (m.st === 'move') m.spot = restSpot(m, ctx);
+  else if (m.spot) (m.spot.x = m.x), (m.spot.z = m.z);
 }
 
 /** 行動の位置にずれを重ね、描画の位置・向きを決める */
@@ -254,8 +287,8 @@ export function social(m, ctx, dt, time) {
   m.ox += m.ovx * dt;
   m.oy += m.ovy * dt;
   m.oz += m.ovz * dt;
-  // 水槽の外へ出ない
-  const { box } = ctx;
+  // 水槽の外へ出ない（陸へ上がっているあいだは、陸まで含めた範囲 m.onLand）
+  const box = m.onLand ?? ctx.box;
   const q = { x: m.x + m.ox, z: m.z + m.oz };
   clampXZ(box, q, m.margin);
   if (q.x !== m.x + m.ox) (m.ox = q.x - m.x), (m.ovx *= 0.3);
@@ -263,8 +296,10 @@ export function social(m, ctx, dt, time) {
   // ずれで水面より上へは出ない（跳躍・滑空は行動の位置 m.y が水面より上になる）
   let y = clamp(m.y + m.oy, Math.min(m.y, box.y0 + m.L * 0.2), Math.max(m.y, box.y1));
   if (y !== m.y + m.oy) (m.oy = y - m.y), (m.ovy *= 0.3);
+  if (CLIMB.has(m.mode)) wallOff(m, ctx, dt);
   if (CLIMB.has(m.mode)) y += bodyLift(m, ctx, m.x + m.ox, m.z + m.oz, y, dt);
   else avoidSolids(m, ctx, y, dt);
+  if (m.ay) y = Math.min(box.y1, y + m.ay); // 岩とガラスのすき間に入れない周回の魚は、岩の上を越える（lifeAvoid.js）
   m.px = m.rx;
   m.py = m.ry;
   m.pz = m.rz;
@@ -280,7 +315,9 @@ export function social(m, ctx, dt, time) {
   const vx = (m.rx - m.px) / dt;
   const vz = (m.rz - m.pz) / dt;
   const want = w > 0.05 && Math.hypot(vx, vz) > 1e-5 ? m.yaw + wrap(Math.atan2(-vz, vx) - m.yaw) * w : m.yaw;
-  m.ryaw = turnTo(m.ryaw, want, 9 * dt);
+  // 体形を持つ魚は、角速度をなめらかにし、体を曲げて旋回する（lifeTurn.js）
+  if (m.body) turnBody(m, want, Math.hypot(vx, vz), dt);
+  else m.ryaw = turnTo(m.ryaw, want, 9 * dt);
   m.rpitch = m.pitch + clamp(m.ovy / Math.max(ov + Math.abs(m.ovy), 1e-4), -1, 1) * 0.5 * w;
   if (w > 0.05) m.tail = Math.max(m.tail, clamp((ov / Math.max(m.cs, 1e-4)) ** 0.8, 0, 4));
 }

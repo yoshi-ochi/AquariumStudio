@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n/i18n.js';
 /**
  * 一覧の外にあるバッジの方向を、一覧の上端・下端の赤い「！」で知らせる（図鑑・メールなど）。
  * 移動するのは「！」を押したときだけ。押すと、その方向で一番近いバッジの項目を一覧の中央へ出し、
@@ -51,7 +52,7 @@ function button(sheet, dir) {
     b = document.createElement('button');
     b.type = 'button';
     b.className = `bh bh-${dir}`;
-    b.setAttribute('aria-label', dir === 'up' ? '上のお知らせへ移動' : '下のお知らせへ移動');
+    b.setAttribute('aria-label', dir === 'up' ? tr('上のお知らせへ移動') : tr('下のお知らせへ移動'));
     b.innerHTML = `<b>!</b><i aria-hidden="true">${dir === 'up' ? '▲' : '▼'}</i>`;
     b.addEventListener('click', (e) => {
       e.stopPropagation();

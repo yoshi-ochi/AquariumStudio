@@ -7,6 +7,7 @@ import { EXPAND_COST, EXPAND_SLOTS } from './backyardData.js';
 import { RESEARCH, researchCost } from './backyardData.js';
 import { BreedView } from '../breeding/breedView.js';
 import { coin as yen } from '../ui/currency.js';
+import { t } from '../i18n/i18n.js';
 
 
 /** 館内エリアの解放と、解放済みエリアの名前・床と壁の色 */
@@ -20,10 +21,10 @@ export class ZoneView {
     const look = this.getLook(z.id);
     const indoor = z.type !== ZONE_TYPE.OUTDOOR;
     const color = (kind, label) => `<label class="zn-color">${label}<input type="color" data-field="zone-${kind}" data-id="${z.id}" value="${look[kind]}"></label>`;
-    return `<div class="gs-row wrap zn-edit zn-span"><div class="gs-info"><b>エリアの編集</b><small>元の名前：${esc(defaultZoneName(z.id))}</small></div>
-      <div class="tv-name"><input id="zn-name" value="${esc(z.name)}" maxlength="${MAX_ZONE_NAME}" aria-label="エリア名"><button data-act="zone-rename" data-id="${z.id}" class="primary">名前を変更</button></div>
-      <div class="zn-colors">${indoor ? `${color('floor', '床の色')}${color('wall', '壁の色')}${color('ceiling', '天井の色')}` : '<small>屋外エリアは色を変えられません</small>'}</div>
-      <div class="gs-btns">${indoor ? `<button data-act="zone-color-reset" data-id="${z.id}">色を全体設定に戻す</button>` : ''}<button data-act="zone-edit-done">閉じる</button></div></div>`;
+    return `<div class="gs-row wrap zn-edit zn-span"><div class="gs-info"><b>${t('エリアの編集')}</b><small>${t('元の名前：{0}', [esc(defaultZoneName(z.id))])}</small></div>
+      <div class="tv-name"><input id="zn-name" value="${esc(z.name)}" maxlength="${MAX_ZONE_NAME}" aria-label="${t('エリア名')}"><button data-act="zone-rename" data-id="${z.id}" class="primary">${t('名前を変更')}</button></div>
+      <div class="zn-colors">${indoor ? `${color('floor', t('床の色'))}${color('wall', t('壁の色'))}${color('ceiling', t('天井の色'))}` : `<small>${t('屋外エリアは色を変えられません')}</small>`}</div>
+      <div class="gs-btns">${indoor ? `<button data-act="zone-color-reset" data-id="${z.id}">${t('色を全体設定に戻す')}</button>` : ''}<button data-act="zone-edit-done">${t('閉じる')}</button></div></div>`;
   }
 
   html() {
@@ -38,20 +39,20 @@ export class ZoneView {
           // 解放済み：床・壁の色見本つき。タップで名前と色の編集を下に開く
           const look = this.getLook(z.id);
           const swatch = outdoor ? '<i class="zn-sw out"></i>' : `<i class="zn-sw" style="--f:${look.floor};--w:${look.wall}"></i>`;
-          const tile = `<button class="zn-tile ${this.editing === z.id ? 'active' : ''}" data-act="zone-edit" data-id="${z.id}">${swatch}<b>${esc(z.name)}</b><small>${z.text}</small><span class="zn-tag">✎ 編集</span></button>`;
+          const tile = `<button class="zn-tile ${this.editing === z.id ? 'active' : ''}" data-act="zone-edit" data-id="${z.id}">${swatch}<b>${esc(z.name)}</b><small>${z.text}</small><span class="zn-tag">${t('✎ 編集')}</span></button>`;
           return this.editing === z.id ? tile + this._editor(z) : tile;
         }
-        const lack = z.stage > level ? (z.wing ? `レベル${z.stage}で建設できます` : `ステージ${z.stage}で解放`) : z.requires && !unlocked.has(z.requires) ? `先に${esc(getZone(z.requires).name)}を解放` : '';
+        const lack = z.stage > level ? (z.wing ? t('レベル{0}で建設できます', [z.stage]) : t('ステージ{0}で解放', [z.stage])) : z.requires && !unlocked.has(z.requires) ? t('先に{0}を解放', [esc(getZone(z.requires).name)]) : '';
         const job = this.builder?.job('zone', z.id);
         const head = `<i class="zn-sw lock"></i><b>${esc(z.name)}</b><small>${z.text}</small>`;
         if (job) return `<div class="zn-tile building">${head}${jobHtml(job)}${boostButton(job)}</div>`;
         const ok = !lack && this.economy.canAfford(z.cost);
-        return `<div class="zn-tile locked">${head}${lack ? `<span class="zn-tag">🔒 ${lack}</span>` : ''}<button data-act="zone-open" data-id="${z.id}" class="primary" ${ok ? '' : 'disabled'}>${z.wing ? (z.requires ? '増築 ' : '建設 ') : ''}${yen(z.cost)}${timeNote(zoneSeconds(z))}</button></div>`;
+        return `<div class="zn-tile locked">${head}${lack ? `<span class="zn-tag">🔒 ${lack}</span>` : ''}<button data-act="zone-open" data-id="${z.id}" class="primary" ${ok ? '' : 'disabled'}>${z.wing ? (z.requires ? t('増築 ') : t('建設 ')) : ''}${yen(z.cost)}${timeNote(zoneSeconds(z))}</button></div>`;
       });
       return `<h4 class="gs-sub">${floorLabel(floor)}</h4><div class="zn-grid">${items.join('')}</div>`;
     });
     const pen = this.seaPen;
-    return rows.join('') + '<p class="gs-empty">地下展示室・別館・屋外生け簀の増築は、レイアウト編集の「増築」タブから行えます。</p>';
+    return rows.join('') + `<p class="gs-empty">${t('地下展示室・別館・屋外生け簀の増築は、レイアウト編集の「増築」タブから行えます。')}</p>`;
   }
 
   /** 色の選択はその場で建物に反映する */
@@ -90,18 +91,18 @@ export class BackyardView {
       const lv = b.level(r.id);
       const cost = researchCost(lv);
       const max = cost == null;
-      return `<div class="gs-row"><div class="gs-info"><b>${r.name} Lv${lv}</b><small>${r.text}</small></div>${max ? '<span class="zn-open">最大（Lv100）</span>' : `<button data-act="lab-up" data-id="${r.id}" class="primary" ${b.points >= cost ? '' : 'disabled'}>${cost}pt</button>`}</div>`;
+      return `<div class="gs-row"><div class="gs-info"><b>${r.name} Lv${lv}</b><small>${r.text}</small></div>${max ? `<span class="zn-open">${t('最大（Lv100）')}</span>` : `<button data-act="lab-up" data-id="${r.id}" class="primary" ${b.points >= cost ? '' : 'disabled'}>${cost}pt</button>`}</div>`;
     });
     const hold = this.expeditions;
-    const holding = `<div class="st-sum"><div class="st-head"><b>魚の保持 ${hold.usedSlots}/${b.capacity}枠</b><small>拡張 ${b.expansions}回</small></div>
+    const holding = `<div class="st-sum"><div class="st-head"><b>${t('魚の保持 {0}/{1}枠', [hold.usedSlots, b.capacity])}</b><small>${t('拡張 {0}回', [b.expansions])}</small></div>
         <div class="st-bar"><i style="width:${Math.min(100, (hold.usedSlots / b.capacity) * 100)}%"></i></div>
-        <small>建物のレベル、地下の予備水槽、拡張工事で増えます。満杯だと捕れた魚を放流します。</small>
-        <button data-act="hold-expand" class="primary" ${this.economy.canAfford(EXPAND_COST) ? '' : 'disabled'}>拡張工事 +${EXPAND_SLOTS}枠 ${yen(EXPAND_COST)}</button></div>`;
-    return `${holding}<div class="st-sum"><div class="st-head"><b>研究ポイント ${Math.floor(b.points)}pt</b><small>${b.ratePerMin.toFixed(1)}pt/分</small></div>
-        <small>研究室 ${b.labCount}室 ・ 研究員 ${b.researchers}人</small>
-        ${b.labCount ? '' : '<em class="gs-alert">レイアウトでバックヤードに研究室を設置してください</em>'}
-        ${b.labCount > b.researchers ? '<em class="gs-alert">スタッフから研究員を配置してください</em>' : ''}</div>
-      <h4 class="gs-sub">研究</h4>${research.join('')}
+        <small>${t('建物のレベル、地下の予備水槽、拡張工事で増えます。満杯だと捕れた魚を放流します。')}</small>
+        <button data-act="hold-expand" class="primary" ${this.economy.canAfford(EXPAND_COST) ? '' : 'disabled'}>${t('拡張工事 +{0}枠 {1}', [EXPAND_SLOTS, yen(EXPAND_COST)])}</button></div>`;
+    return `${holding}<div class="st-sum"><div class="st-head"><b>${t('研究ポイント {0}pt', [Math.floor(b.points)])}</b><small>${t('{0}pt/分', [b.ratePerMin.toFixed(1)])}</small></div>
+        <small>${t('研究室 {0}室 ・ 研究員 {1}人', [b.labCount, b.researchers])}</small>
+        ${b.labCount ? '' : `<em class="gs-alert">${t('レイアウトでバックヤードに研究室を設置してください')}</em>`}
+        ${b.labCount > b.researchers ? `<em class="gs-alert">${t('スタッフから研究員を配置してください')}</em>` : ''}</div>
+      <h4 class="gs-sub">${t('研究')}</h4>${research.join('')}
       ${this.breedView.html()}`;
   }
 

@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n.js';
 /**
  * アプリ内の確認・選択の画面（ブラウザ標準の confirm / prompt の代わり）。画面の下から出るシート。
  *   choose：ボタンを並べて選んだ key を返す（閉じたら null）
@@ -29,7 +30,7 @@ function open(inner, onClick) {
 }
 
 /** buttons: [{ key, label, kind: 'primary' | 'danger' | '' }] */
-export function choose({ title, text = '', buttons, cancel = '閉じる' }) {
+export function choose({ title, text = '', buttons, cancel = t('閉じる') }) {
   const btns = buttons.map((b) => `<button data-k="${esc(b.key)}" class="${b.kind ?? ''}">${esc(b.label)}</button>`).join('');
   return open(`<b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ''}<div class="sh-btns">${btns}<button data-k="">${esc(cancel)}</button></div>`, (e, close) => {
     const b = e.target.closest('button[data-k]');
@@ -37,13 +38,13 @@ export function choose({ title, text = '', buttons, cancel = '閉じる' }) {
   });
 }
 
-export async function askConfirm({ title, text = '', ok = 'OK', cancel = 'キャンセル', danger = false }) {
+export async function askConfirm({ title, text = '', ok = 'OK', cancel = t('キャンセル'), danger = false }) {
   return (await choose({ title, text, buttons: [{ key: 'ok', label: ok, kind: danger ? 'danger' : 'primary' }], cancel })) === 'ok';
 }
 
 export function showText({ title, text = '', value }) {
   return open(`<b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ''}<input class="sh-input" readonly value="${esc(value)}">
-    <div class="sh-btns"><button data-k="copy" class="primary">コピー</button><button data-k="">閉じる</button></div>`, async (e, close, el) => {
+    <div class="sh-btns"><button data-k="copy" class="primary">${t('コピー')}</button><button data-k="">${t('閉じる')}</button></div>`, async (e, close, el) => {
     const b = e.target.closest('button[data-k]');
     if (!b) return;
     if (b.dataset.k !== 'copy') return close(null);
@@ -54,7 +55,7 @@ export function showText({ title, text = '', value }) {
     } catch {
       document.execCommand?.('copy');
     }
-    b.textContent = 'コピーしました';
+    b.textContent = t('コピーしました');
     setTimeout(() => close('copied'), 700);
   });
 }

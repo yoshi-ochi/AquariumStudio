@@ -3,7 +3,7 @@
  * 縦 1080×1920・20秒・30コマ/秒。コマ（JPEG）を受け取りサーバーへ送り、ffmpeg で MP4 にまとめる。
  * 使い方（npm run dev 中のブラウザのコンソール）:
  *   const { createReel } = await import('/tools/reel/reel01.js');
- *   const reel = createReel();
+ *   const reel = createReel({ layout: 'valley' }); // レイアウトは reel01Layouts.js（triangle / valley / island。採用は valley）
  *   await reel.capture(0, 600); // コマ番号の範囲
  */
 import * as THREE from 'three';
@@ -12,6 +12,11 @@ import { buildCreature } from '/src/expedition/creatureBuilder.js';
 import { getDef } from '/src/tanks/tankData.js';
 import { buildObject } from '/src/tanks/tankBuilder.js';
 import { createClipUniforms, updateClipUniforms, applyClip } from '/src/tanks/tankClip.js';
+import { updateCaustics } from '/src/tanks/sandLook.js';
+import { castSurface, surfaceTargets, conformFlora } from '/src/flora/floraSurface.js';
+import { setSwayTime } from '/src/flora/floraMaterial.js';
+import { getLayout } from './reel01Layouts.js';
+import { updateWater } from '/src/water/waterSurface.js';
 
 const W = 1080;
 const H = 1920;
@@ -19,23 +24,6 @@ export const FPS = 30;
 export const DURATION = 20;
 const RECV = 'http://localhost:5297/';
 const FONT = '"Yu Gothic", "YuGothic", "Meiryo", sans-serif';
-
-// 置く物：[出る秒, id, x, z, { y（砂からの高さ）, ry, s }]
-const OBJECTS = [
-  [8.3, 'rock50', -0.08, -0.18, { ry: 0.4, s: 1.35 }],
-  [9.0, 'rock30', -0.36, -0.02, { ry: 1.2, s: 1.2 }],
-  [9.6, 'rock30', 0.32, -0.14, { ry: 2.1, s: 1.15 }],
-  [10.1, 'rock30_brown', 0.1, -0.4, { ry: 0.8 }],
-  [10.5, 'rock10', 0.3, 0.22, { ry: 0.3, s: 1.2 }],
-  [11.2, 'heteractis', -0.06, -0.12, { y: 0.38, s: 1.8 }],
-  [13.2, 'acropora', 0.33, -0.14, { y: 0.34, s: 1.7 }],
-  [13.8, 'montipora', -0.37, -0.01, { y: 0.36, s: 1.6 }],
-  [14.4, 'euphyllia', 0.3, 0.22, { y: 0.07, s: 1.7 }],
-  [15.0, 'gsp', -0.22, 0.28, { s: 1.8 }],
-  [15.5, 'discosoma', 0.02, 0.34, { s: 1.8 }],
-  [16.0, 'tosaka', -0.4, -0.32, { y: 0.05, s: 1.6 }],
-  [16.4, 'pocillopora', 0.12, -0.42, { y: 0.25, s: 1.5 }],
-];
 
 // 魚：sc 見やすくする拡大、r/y/w/a0 水槽内を回る半径・高さ・速さ・初めの角度、s〜e 外から水槽へ入る秒
 const FISH = [
@@ -47,13 +35,13 @@ const FISH = [
 // 字幕：[出る秒, 消える秒, 文]
 const CAPTIONS = [
   [0.2, 2, '空っぽの水槽から、はじめます'],
-  [2.1, 4.5, '慶良間の海から、3匹'],
+  [2.1, 4.5, '沖縄の海から、3匹'],
   [4.6, 5.8, 'カクレクマノミ'],
   [5.8, 7.0, 'ナンヨウハギ'],
   [7.0, 8.2, 'ツノダシ'],
   [8.3, 11, '岩を組んで'],
   [11.1, 13, 'すみかを作って'],
-  [13.1, 17, 'サンゴを植えて'],
+  [13.1, 17, 'サンゴたちを植えて'],
   [17.2, 19.7, 'あなたの水槽を、つくろう。'],
 ];
 
@@ -64,7 +52,8 @@ const smooth = (a, b, x) => {
 };
 const back = (k) => 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2; // 少し行き過ぎて戻る
 
-export function createReel() {
+export function createReel({ layout = 'valley' } = {}) {
+  const { objects: OBJECTS, home } = getLayout(layout);
   const gl = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -77,40 +66,78 @@ export function createReel() {
   const ctx = out.getContext('2d');
 
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6f86a8, 1.0));
   const key = new THREE.DirectionalLight(0xffffff, 1.8);
   key.position.set(1, 6, 3);
   scene.add(key);
+  // 水槽の真上の照明：真下へ絞った光で水面・砂・サンゴを明るくし、水槽が輝いて見えるようにする
+  const topLight = new THREE.SpotLight(0xe6f6ff, 14, 7, 0.5, 0.6, 1);
+  topLight.position.set(0, 3.3, 0);
+  topLight.target.position.set(0, 0, 0);
+  scene.add(topLight, topLight.target);
 
   const tank = buildObject(getDef('round'));
   scene.add(tank);
   const F = tank.userData.interior.floorY;
-  // アプリと同じ側面クリップ（ガラスの外へはみ出た岩やサンゴを切り取る）。水紋は使わない
+  // アプリと同じ側面クリップ（ガラスの外へはみ出た岩やサンゴを切り取る）と水紋（光の揺らぎ）。ゲームと同じ見た目にする
   const clip = createClipUniforms(tank.userData.interior);
-  clip.uCauOn.value = 0;
+  clip.uCauOn.value = 1;
   tank.userData.clip = clip;
   updateClipUniforms(tank);
 
-  const objs = OBJECTS.map(([t0, id, x, z, { y = 0, ry = 0, s = 1 } = {}]) => {
-    const o = buildObject(getDef(id));
-    o.position.set(x, F + y, z);
+  // seed：色（種ごとに3色。seed を3で割った余り）、g：育ち具合 0〜1（大きさと枝ぶり。ゲームの成長と同じ）
+  // 岩を先に置き、サンゴたちは真上から落として岩や砂の面に載せ、ゲームと同じ conformFlora で面に沿わせる（浮かせない）
+  const placed = [];
+  const outside = [];
+  const shim = { interiorItems: () => placed };
+  const down = new THREE.Vector3(0, -1, 0);
+  const put = (def, opt, x, y, z, ry, s) => {
+    const o = buildObject(def, opt);
+    o.position.set(x, y, z);
     o.rotation.y = ry;
-    o.visible = false;
-    applyClip(o, clip);
+    o.scale.setScalar(s);
     tank.add(o);
-    return { o, t0, s, y: F + y };
-  });
+    return o;
+  };
+  const build = ([t0, id, x, z, { y = 0, ry = 0, s = 1, seed = 1, g } = {}]) => {
+    const def = getDef(id);
+    const opt = { seed, growth: g == null ? undefined : { s: g } };
+    let o = put(def, opt, x, F + y, z, ry, s);
+    if (def.flora) {
+      const hit = castSurface(tank, surfaceTargets(shim, tank, o), new THREE.Vector3(x, F + 1.5, z), down);
+      if (hit) o.position.y = hit.p.y;
+      o.updateMatrix();
+      conformFlora(shim, tank, o);
+      const grown = put(def, { seed, growth: o.userData.growth }, x, o.position.y, z, ry, s);
+      tank.remove(o);
+      o = grown;
+    }
+    o.updateMatrixWorld(true);
+    placed.push(o);
+    // ガラスを突き抜ける物は切り口が見えてしまうので、置く位置の点検用に、はみ出した長さを記録する
+    const box = new THREE.Box3().setFromObject(o);
+    const R = tank.userData.interior.radius;
+    const far = Math.max(...[box.min.x, box.max.x].flatMap((bx) => [box.min.z, box.max.z].map((bz) => Math.hypot(bx, bz))));
+    if (far > R) outside.push(`${id} +${(far - R).toFixed(2)}`);
+    applyClip(o, clip);
+    return { o, t0, s, y: o.position.y };
+  };
+  const isRock = (r) => !getDef(r[1]).flora;
+  const objs = [...OBJECTS.filter(isRock).map(build), ...OBJECTS.filter((r) => !isRock(r)).map(build)];
+  for (const { o } of objs) o.visible = false;
 
   const fish = FISH.map((f) => {
     const o = buildCreature(CREATURES.find((c) => c.id === f.id));
     o.scale.setScalar(f.sc);
     o.rotation.order = 'YZX';
     o.visible = false;
+    // 生き物にも水紋を映す（ゲームの tankLife.js と同じ）
+    for (const k of ['uCauOn', 'uCauTex', 'uCauOrigin', 'uCauSize', 'uCauTop', 'uCauVanish']) if (o.userData.uni && clip[k]) o.userData.uni[k] = clip[k];
     scene.add(o);
     return { ...f, o };
   });
 
-  const cam = new THREE.PerspectiveCamera(22, W / H, 0.05, 100);
+  const cam = new THREE.PerspectiveCamera(22, W / H, 3, 12);
   const target = new THREE.Vector3(0, 0.8, 0);
   // 少し斜め上からゆっくり回り、最後に大きく回る
   const camAt = (t) => {
@@ -128,9 +155,9 @@ export function createReel() {
     if (i === 0) {
       // カクレクマノミはイソギンチャクが置かれたら近くへ寄る
       const m = smooth(11.4, 12.6, t);
-      r += (0.2 - r) * m;
-      cx = -0.05 * m;
-      cz = 0.04 * m;
+      r += (0.17 - r) * m;
+      cx = home.x * m;
+      cz = home.z * m;
       y += 0.1 * m;
     }
     const a = f.a0 + f.w * t;
@@ -148,9 +175,13 @@ export function createReel() {
     return A.multiplyScalar((1 - u) ** 2).add(B.multiplyScalar(2 * u * (1 - u))).add(C.multiplyScalar(u * u));
   };
 
-  function frame(t) {
+  function frame(t, title = null) {
     cam.position.copy(camAt(t));
     cam.lookAt(target);
+    // 水面・水草の揺れ・水紋は、コマの時刻 t だけで決める（撮影の速さに左右されず、途切れずに動く）。
+    // 水面は6秒で1周なので、20秒で3周ちょうどになるよう 0.9 倍で進め、最後のコマが最初につながるようにする
+    updateWater(t * 0.9);
+    setSwayTime(t);
     for (const { o, t0, s, y } of objs) {
       const k = (t - t0) / 0.45;
       o.visible = k > 0;
@@ -168,6 +199,7 @@ export function createReel() {
       f.o.rotation.set(0, Math.atan2(-d.z, d.x), Math.max(-0.9, Math.min(0.9, Math.atan2(d.y, Math.hypot(d.x, d.z)))));
       f.o.userData.uni.uTime.value = t + i;
     });
+    updateCaustics(t, renderer, [tank], cam, { everyFrame: true });
     renderer.render(scene, cam);
 
     // 背景（夜の紺と、水槽の後ろの光）→ 3D → 字幕
@@ -181,10 +213,23 @@ export function createReel() {
     rg.addColorStop(1, 'rgba(80,170,255,0)');
     ctx.fillStyle = rg;
     ctx.fillRect(0, 0, W, H);
+    // 水越しで色が白っぽく沈むので、動画では彩度とメリハリを少し上げる（サンゴの色を見せる）
+    ctx.filter = 'saturate(1.45) contrast(1.08)';
     ctx.drawImage(gl, 0, 0);
+    ctx.filter = 'none';
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    // 表紙・Threads 用の1枚：字幕の代わりに題を出す（フィードの 4:5 の切り抜きに収まる高さ）
+    if (title) {
+      ctx.fillStyle = '#fff';
+      ctx.font = `700 76px ${FONT}`;
+      title.forEach((line, i) => ctx.fillText(line, W / 2, 385 + i * 96));
+      ctx.fillStyle = '#bfe1ff';
+      ctx.font = `700 40px ${FONT}`;
+      ctx.fillText('水族館をつくるゲーム「アクスタ」', W / 2, 372 + title.length * 96);
+      return;
+    }
     for (const [a, b, s] of CAPTIONS) {
       const al = Math.min(smooth(a, a + 0.25, t), 1 - smooth(b - 0.25, b, t));
       if (al <= 0) continue;
@@ -212,14 +257,17 @@ export function createReel() {
 
   const send = async (name, quality = 0.93) => (await fetch(`${RECV}?name=${name}`, { method: 'POST', body: out.toDataURL('image/jpeg', quality).split(',')[1] })).text();
 
-  /** 秒を指定して1枚だけ送る（確認用） */
-  async function still(t, name) {
-    frame(t);
+  /** 秒を指定して1枚だけ送る（確認用。title を渡すと表紙：still(18.3, 'cover', ['空っぽの水槽に、', '3匹がやってくる'])） */
+  async function still(t, name, title = null) {
+    frame(t, title);
     return send(name, 0.85);
   }
 
   /** コマ番号 from 以上 to 未満を送る */
   async function capture(from = 0, to = FPS * DURATION) {
+    // 水面の模様などの読み込みが済むまで、1枚描いて少し待つ（最初のコマだけ水面が平らになるのを防ぐ）
+    frame(from / FPS);
+    await new Promise((r) => setTimeout(r, 1000));
     for (let i = from; i < to; i++) {
       frame(i / FPS);
       await send(`f_${String(i).padStart(4, '0')}.jpg`);
@@ -227,5 +275,5 @@ export function createReel() {
     return to;
   }
 
-  return { frame, still, capture, canvas: out };
+  return { frame, still, capture, canvas: out, outside };
 }

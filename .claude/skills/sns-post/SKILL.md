@@ -8,13 +8,15 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
 最初に `docs/areas/sns.md` だけ読む。設定の文面は `docs/sns/profiles.md`、リールの台本の手本は `docs/sns/reel-01.md`（必要なときだけ読む）。
 
 ## 0. 前提
-- 使うのは Instagram と Threads だけ。
+- 運用中は Instagram と Threads。セッションは「Instagram・Threads」「X（Twitter）」「その他の SNS」の3つ（X とその他は、アカウントと投稿の仕組みがまだない）。
+- PR 用の動画を撮る前に `docs/sns/pr-video.md` を読む。水槽・展示・館内の紹介は俯瞰で撮らず、館内を歩いて見て回る視点で撮る。
 - **投稿は「Claude が用意し、ユーザーの承認で仕組みが投稿する」。** Claude は文面・台本・素材を作り、予約に下書きとして入れるまで。承認・承認の画面（管理者ツールの「SNS予約」）の操作・返信・アカウントの設定変更はしない。テストの投稿もユーザーの承認で出す。
 - 鍵（トークン・秘密鍵・service_role）はチャットにも git にも書かない。仕組みと最初の設定は `docs/sns/auto-post.md`。
 - 書いてよいのは、本番で実際に遊べる内容だけ。未公開の生き物や機能は「予定」と書く。数字（種の数など）は `docs/areas/model.md` かコードで確かめる。
 
 ## 1. リールを作る
 1. 台本を `docs/sns/reel-NN.md` に書く（`reel-01.md` と同じ形：形・出る生き物・音・構成の表・投稿文・Threads の文・表紙）。
+   動画を作るときは `docs/sns/reel-edit.md`（声・音・画・書き出しの決まり）を守る。
    - 縦 9:16（1080×1920）。最初の2秒で何の動画かわかる絵にする。最後が最初につながると繰り返し見られる。
    - 文字は短く中央寄り（上220px・下420px は置かない）。声は入れない。
    - MP4 は H.264・AAC、`-movflags +faststart`（Threads の必須条件）。50MB 以下。
@@ -24,6 +26,7 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
 5. 出来た動画をユーザーに見せ、確認をもらう。
 
 ## 2. 投稿文を書く
+- 立ち位置：ゲームの公式で、作っているのは水産系の大学院生（`docs/sns/profiles.md` の「コンセプト」）。作っている本人の声で書き、「ひとりで作っている」「個人開発」とは書かず、大学名・研究室・研究の中身・本名は出さない。
 - Instagram：1行目で内容を言い切る → 2〜4行の説明 → 「Web版は無料で遊べます（プロフィールのリンクから）」→ コメントを誘う問いかけ1つ → ハッシュタグ（`#アクスタ` を先頭に、生き物の名前を足す。10個前後）。
 - Threads：2〜3行の話し言葉。開発日記・館長のつぶやき・お知らせ・`#マイ水槽` の紹介。リンクは `utm_source=threads` のもの。
 - 新種の紹介は、公開日（`src/expedition/speciesReleases.js`）と図鑑の解説（`note`）を元にする。作り話の生態を書かない。
@@ -33,7 +36,7 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
 1. `docs/sns/posts/<名前>.json` に書く。1つの投稿が1件（Instagram と Threads は別の件。承認も別）。
    `{ "posts": [ { "platform": "instagram", "kind": "reel", "at": "2026-12-01T19:00+09:00", "media": ["docs/sns/reel-02/reel-02.mp4"], "cover": "docs/sns/reel-02/cover.jpg", "caption": "…" }, { "platform": "threads", "kind": "text", "at": "…", "caption": "…", "options": { "topic_tag": "アクスタ" } } ] }`
    - kind：Instagram は reel / image / carousel / story、Threads は text / image / video / carousel。Instagram の画像は JPEG だけ。
-   - options：`share_to_feed`（リールをフィードにも出す。既定 true）、`thumb_offset`、Threads の `topic_tag`・`link_attachment`（文章だけ）。
+   - options：`share_to_feed`（リールをフィードにも出す。既定 true）、`thumb_offset`、Threads の `topic_tag`・`link_attachment`（文章だけ）・`reply_to`（投稿済みの予約への返信。`<ファイル名>#<番号>`、例 `reel-01#3`。権限 `threads_manage_replies` と Function の置き直しが要る）。
 2. `npm run sns:add -- docs/sns/posts/<名前>.json --check` で点検 → `--check` を外して入れる（素材は git 管理外のまま、ストレージに上がる）。
 3. ユーザーに「管理者ツールの SNS予約 で承認してください」と伝える。結果は `npm run sns:add -- --list`。
 4. 入れ直すと、まだ投稿していない予約は上書きされる（承認は外れる）。

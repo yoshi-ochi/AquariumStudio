@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { applyWater } from './waterLevel.js';
 import { withCaustics } from './caustics.js';
+import { t as tr } from '../i18n/i18n.js';
 
 /**
  * 水槽の底：底砂（種類・厚さ／砂なし）と、底面の色（バックスクリーンと同じ色＋不透明度）、水面のゆらぎが底に映す光の模様（コースティクス）。
@@ -9,11 +10,11 @@ import { withCaustics } from './caustics.js';
  * 底の形を body.userData.bottom = { kind: 'box'|'circle'|'shape', w, d, r, shape, y0 } として残しておく。
  */
 export const SAND_TYPES = [
-  { id: 'fine', label: '細かい砂', color: '#e6d6b0' },
-  { id: 'coral', label: 'サンゴ砂', color: '#f1ebdc' },
-  { id: 'gravel', label: '砂利', color: '#a8a29a' },
-  { id: 'black', label: '黒い砂', color: '#3d3d40' },
-  { id: 'soil', label: 'ソイル', color: '#4f3b2b' },
+  { id: 'fine', label: tr('細かい砂'), color: '#e6d6b0' },
+  { id: 'coral', label: tr('サンゴ砂'), color: '#f1ebdc' },
+  { id: 'gravel', label: tr('砂利'), color: '#a8a29a' },
+  { id: 'black', label: tr('黒い砂'), color: '#3d3d40' },
+  { id: 'soil', label: tr('ソイル'), color: '#4f3b2b' },
 ];
 
 const texCache = new Map();
@@ -134,7 +135,10 @@ export function applySand(tank, look) {
   // 水紋：底・水槽内の物・生き物の材質が、この水槽の uCauOn を見て水紋を映す
   const floorY = base.y0 + (s.on ? depth : 0.002);
   // 水紋は水槽ライトを付けているときだけ（ライトの光が水面で揺らいで底に映る）
-  if (tank.userData.clip) tank.userData.clip.uCauOn.value = look.caustics && look.light.on ? 1 : 0;
+  if (tank.userData.clip) {
+    tank.userData.clip.uCauOn.value = look.caustics && look.light.on ? 1 : 0;
+    tank.userData.clip.uClipFloor.value = floorY - 0.001; // 底面へ埋め込んだ物は、床（砂の上面）より下を描かない（砂と壁のすき間から見えないように）
+  }
   const old = body.getObjectByName('caustics'); // 以前の版の、底に重ねた水紋の板
   if (old) {
     body.remove(old);

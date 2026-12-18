@@ -9,6 +9,7 @@
 | `docs/monetization.md` | 通貨と課金の設計（コイン・ダイヤ・ガチャ・繁殖・保護区・段階） |
 | `docs/iphone-release.md` | iPhone アプリ版と App内課金の手順（外部サービスの設定） |
 | `docs/social-login.md` | Google・Apple でのログイン（流れ・連携・削除時の取り消し・外部サービスの設定） |
+| `docs/remote-content.md` | 配信コンテンツ（アプリの審査なしで新しい生き物を届ける仕組み・届かないもの・使用量） |
 | `docs/species-add.md` | 和名だけで仮登録した種の情報を補う手順（`npm run species:add`） |
 
 ## 領域ごとの資料（セッションはこの1つだけ読む）
@@ -40,8 +41,10 @@
 |---|---|---|
 | `dev` | Web アプリ（ゲーム本体） | 5173 |
 | `dev-offline` | Web アプリ（Supabase なし） | 5174 |
+| `dev-reel` | リールの撮影用（Supabase なし。5173・5174 がふさがっていても開ける） | 5178 |
 | `admin` | 管理者ツール（要：管理者アカウントでログイン） | 5181 |
 | `model-viewer` | 生成モデルの確認（全角度ドラッグ・参考画像と並べる） | 5182 |
+| `layout-viewer` | 間取りの確認（4つの間取りの外観・全館・各階の模型と、各階のマス目） | 5183 |
 | `moss-lab` | 苔の殻（シェルテクスチャ）の試作。層の数・厚み・風の切り替えと負荷の計測 | 5183 |
 | `fish-intake` | 魚種追加ツール（参考画像の登録） | 5180 |
 | `app-preview` | iPhone アプリ用ビルドの確認（先に `npx vite build --mode app`） | 5177 |

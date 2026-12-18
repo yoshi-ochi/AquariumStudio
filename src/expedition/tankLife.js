@@ -2,13 +2,21 @@ import * as THREE from 'three';
 import { disposeObject } from '../tanks/tankBuilder.js';
 import { mulberry32 } from '../tanks/random.js';
 import { getCreature } from './creatureData.js';
-import { buildCreature } from './creatureBuilder.js';
+import { buildCreature, bodyBox } from './creatureBuilder.js';
+import { fishBody } from './lifeAvoid.js';
+import { behaviorOf } from './behaviorData.js';
 import { createMotion, stepMotion, reanchor } from './lifeMotion.js';
 import { lifeAnchors, anchorSig } from './lifeAnchors.js';
-import { speciesPieces, sizeOf, appealOf } from './growth.js';
+import { speciesPieces, sizeOf, speciesAppeal } from './growth.js';
 import { LeapFx } from './leapFx.js';
 import { FORMS } from './creatureForms.js';
 import { variantList } from '../breeding/variants.js';
+import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
+import { touchAppeal } from '../tanks/appealVersion.js';
+import { swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
+import { faceFlow } from './lifeFace.js';
+import { SCHOOL, schoolOn } from './school/schoolOption.js';
+import { schoolable, addSchool, dropSchools, updateSchools } from './school/schoolLife.js';
 
 /** 水槽内の展示生物：収容枠の計算、モデルの同期、遊泳アニメーション */
 const LIFE = 'life';
@@ -30,15 +38,15 @@ const sumBy = (tank, key) => Object.entries(tank.userData.creatures ?? {}).reduc
 export const usedCapacity = (tank) => sumBy(tank, 'slots');
 /** 同じ種を増やすほど1匹あたりの魅力は少しずつ下がる（群れは見栄えするが青天井にはしない） */
 /** 育った魚種ほど集客力が上がる（growth.js） */
-export const lifeAppeal = (tank) => Object.entries(tank.userData.creatures ?? {}).reduce((s, [id, n]) => s + (getCreature(id)?.appeal ?? 0) * n ** 0.75 * appealOf(speciesPieces(id)), 0);
+export const lifeAppeal = (tank) => Object.entries(tank.userData.creatures ?? {}).reduce((s, [id, n]) => s + (getCreature(id) ? speciesAppeal(getCreature(id), id, n) : 0), 0);
 /** 混み具合（1 を超えると過密） */
 export const crowding = (tank, def) => usedCapacity(tank) / tankCapacity(def);
 
 /** 描画する個体数の上限（それ以上は数だけ持つ）。群れは多めに見せる */
-const MAX_MODELS = 120;
+const MAX_MODELS = SCHOOL.lifeMax || 120;
 
 /**
- * 泳げる範囲（水槽ローカル）。トンネル水槽はアーチより上、哺乳類用は水域のみ。
+ * 泳げる範囲（水槽ローカル）。哺乳類用は水域のみ。トンネル水槽はここではアーチより上で、横の通路は区画として足す（swimZones.js）。
  * 水位を下げた水槽では、体の中心が水面より下に収まるように範囲を縮める（浅いと跳ばない）
  */
 function swimBox(I) {
@@ -48,7 +56,13 @@ function swimBox(I) {
   const base = I.tunnel ? I.tunnel.straightH + I.tunnel.r + 0.08 : I.floorY + 0.03;
   const y0 = Math.min(base, Math.max(I.floorY + Math.min(0.03, depth * 0.25), top - 0.06));
   const y1 = Math.max(y0 + 0.002, top - Math.min(0.03, depth * 0.25));
-  return { cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, round: I.shape === 'cylinder', shallow: depth < SHALLOW };
+  // 自由形（L字など）は輪郭の内側だけを泳ぐ。pad はガラスから離す幅（箱の水槽の 0.86 倍に相当）
+  const poly = Array.isArray(I.poly) ? I.poly : null;
+  const pad = poly ? Math.min(0.12, Math.min(I.halfW, I.halfD) * 0.1) : 0;
+  // 陸のある水槽（海獣水槽）：whole は水と陸を合わせた範囲（陸へ上がった生き物が使う）
+  const land = I.land && top < I.land.y ? I.land : null;
+  const whole = land ? { cx: 0, hx: I.halfW * 0.97, hz: I.halfD * 0.97, y0, y1, surf: top, floor: I.floorY, land } : null;
+  return { land, whole, cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, floor: I.floorY, round: I.shape === 'cylinder', shallow: depth < SHALLOW, poly, pad };
 }
 /** これより浅い水（m）では跳躍しない */
 const SHALLOW = 0.12;
@@ -72,14 +86,16 @@ export function bodyHeight(tank, id) {
   return c.len * lifeScale(swimBox(tank.userData.interior), c, id) * (FORMS[c.form]?.h ?? 0.3);
 }
 
-/** 水深が体高より浅い種（id の一覧） */
+/** 水深が体高より浅い種（id の一覧）。浅い水に立つ鳥（wade）は除く */
 export function shallowSpecies(tank) {
   const depth = waterDepth(tank);
-  return Object.entries(tank.userData.creatures ?? {}).filter(([id, n]) => n > 0 && getCreature(id) && bodyHeight(tank, id) > depth).map(([id]) => id);
+  return Object.entries(tank.userData.creatures ?? {}).filter(([id, n]) => n > 0 && getCreature(id) && behaviorOf(getCreature(id)).mode !== 'wade' && bodyHeight(tank, id) > depth).map(([id]) => id);
 }
 
 /** tank.userData.creatures に合わせてモデルを作り直す。動きは種ごとの行動（lifeMotion.js）で決める */
 export function syncLife(tank) {
+  touchAppeal(); // 生き物の出し入れ・成長で集客力が変わる
+  dropSchools(tank);
   for (const name of [LIFE, FX]) {
     const old = tank.getObjectByName(name);
     if (old) {
@@ -90,35 +106,70 @@ export function syncLife(tank) {
   const group = new THREE.Group();
   group.name = LIFE;
   tank.add(group);
-  const box = swimBox(tank.userData.interior);
+  const I = tank.userData.interior;
+  const box = swimBox(I);
+  // トンネル水槽は、回り込む範囲・アーチの上・横の通路の区画に分ける（swimZones.js）。ほかの水槽は1つ
+  const zones = swimZones(I, box);
   // 水の流れの向き（チンアナゴなどが一斉に向く）は水槽ごとに決まっている
   const ctx = { box, anchors: lifeAnchors(tank), sig: anchorSig(tank), current: mulberry32(tank.userData.uid * 31 + 7)() * Math.PI * 2, checked: 0, last: null };
   group.userData.ctx = ctx;
+  const zctx = zones.map((z) => (zones.length > 1 ? zoneCtx(ctx, z) : ctx));
   let index = 0;
-  const entries = Object.entries(tank.userData.creatures ?? {}).filter(([id]) => getCreature(id));
+  let entries = Object.entries(tank.userData.creatures ?? {}).filter(([id]) => getCreature(id));
+  // 群れのインスタンス描画：群れで周回する種は1つの描画命令で出し、1匹ずつのモデルの上限に数えない。
+  // 水槽では試作（既定は切）。保護区のフィールド（userData.field）ではいつも使い、出す数は合計で field.schoolMax まで（種の数の割合で分ける）
+  const field = tank.userData.field;
+  if (schoolOn() || field) {
+    const big = entries.filter(([id, n]) => schoolable(getCreature(id), n));
+    const sum = big.reduce((s, [, n]) => s + n, 0);
+    const cap = field?.schoolMax ?? Infinity;
+    for (const [id, n] of big) addSchool(tank, getCreature(id), sum <= cap ? n : Math.max(SCHOOL.min, Math.round((n / sum) * cap)), box, lifeScale(box, getCreature(id), id), !!field);
+    entries = entries.filter((e) => !big.includes(e));
+  }
   const total = entries.reduce((s, [, n]) => s + n, 0);
   for (const [id, n] of entries) {
     const c = getCreature(id);
     const shown = total <= MAX_MODELS ? n : Math.max(1, Math.round((n / total) * MAX_MODELS));
-    const shared = { n: shown }; // 同じ種の群れ・コロニーで共有する状態
     const looks = variantList(tank, id); // アルビノ・変色個体は先頭から（数を絞っても見えるように）
-    for (let i = 0; i < shown; i++) {
-      const fish = buildCreature(c, looks[i] ?? null);
-      // 水槽の水紋（ON/OFF と、この水槽の真上をくり抜いた模様）を使う
-      if (tank.userData.clip) for (const k of ['uCauOn', 'uCauTex', 'uCauOrigin', 'uCauSize', 'uCauTop', 'uCauVanish']) fish.userData.uni[k] = tank.userData.clip[k];
-      const rand = mulberry32(tank.userData.uid * 131 + index++ * 977);
-      const scale = lifeScale(box, c, id);
-      fish.scale.setScalar(scale);
-      fish.userData.motion = createMotion(c, c.len * scale, ctx, rand, shared, i);
-      group.add(fish);
+    const base = lifeScale(box, c, id);
+    const shares = zoneShares(zones, c, c.len * base, shown, mulberry32(tank.userData.uid * 59 + index * 13 + 5));
+    let look = 0;
+    for (const [zi, count] of shares.entries()) {
+      if (count) addGroup(tank, group, c, count, zones[zi], zctx[zi], zones.length > 1, base, () => looks[look++] ?? null, () => index++);
     }
   }
 }
 
+/** 同じ種の count 匹を、区画 zone に入れる（sub は区画に分けた水槽：体を区画に収まる大きさにする） */
+function addGroup(tank, group, c, count, zone, ctx, sub, base, nextLook, nextIndex) {
+  const bb = bodyBox(c);
+  const scale = sub ? zoneScale(zone, bb, c.len, base) : base;
+  // 同じ種の群れ・コロニーで共有する状態。fit は体の収め方（水面・ガラス・アーチ。swimZones.js）
+  const shared = { n: count, fit: zoneFit(zone, bb, c.len * scale, tank.userData.interior, c) };
+  for (let i = 0; i < count; i++) {
+    const fish = buildCreature(c, nextLook());
+    // 水槽の水紋（ON/OFF と、この水槽の真上をくり抜いた模様）を使う
+    if (tank.userData.clip) for (const k of ['uCauOn', 'uCauTex', 'uCauOrigin', 'uCauSize', 'uCauTop', 'uCauVanish']) fish.userData.uni[k] = tank.userData.clip[k];
+    const rand = mulberry32(tank.userData.uid * 131 + nextIndex() * 977);
+    fish.scale.setScalar(scale);
+    fish.userData.ctx = ctx;
+    const m = (fish.userData.motion = createMotion(c, c.len * scale, ctx, rand, shared, i));
+    // 魚は体の長さと太さを覆う当たり判定（縦の姿勢で静止する魚は除く）。大きさはモデルの外接箱から
+    if (FORMS[c.form] && m.mode !== 'vertical') m.body = fishBody(bb, c.len * scale);
+    group.add(fish);
+  }
+}
+
 export function updateLife(tank, time) {
-  const group = tank.getObjectByName(LIFE);
+  const group = lifeOf(tank);
   if (!group) return;
+  if (schoolOn() || tank.userData.field) updateSchools(tank, time);
   const ctx = group.userData.ctx;
+  // 遠くて画面で数ピクセルにしかならない個体は、泳ぎを計算せず描かない（tanks/tankLod.js）。全部がそうなら水槽ごと飛ばす
+  const minL = lodMinSize(tank);
+  ctx.maxL ??= group.children.reduce((a, f) => Math.max(a, f.userData.motion.L), 0);
+  group.visible = ctx.maxL >= minL;
+  if (!group.visible) return;
   const dt = ctx.last === null ? 0 : Math.min(0.1, Math.max(0, time - ctx.last));
   ctx.last = time;
   // 岩・海藻の配置が変わったら、巣や掴まる場所を選び直す（1秒ごとに確認）
@@ -128,11 +179,22 @@ export function updateLife(tank, time) {
     if (sig !== ctx.sig) {
       ctx.sig = sig;
       ctx.anchors = lifeAnchors(tank);
-      for (const fish of group.children) reanchor(fish.userData.motion, ctx);
+      for (const fish of group.children) reanchor(fish.userData.motion, fish.userData.ctx ?? ctx);
     }
   }
+  // 水の流れ（水槽の見た目。tanks/tankFlow.js）：うろつく・休む魚が上流を向き（lifeFace.js）、
+  // 渓流魚の定位（lifeFlow.js の flowYaw）と、流れに頭を向ける種（チンアナゴなど）の向きも流れに合わせる
+  const flow = tank.userData.flow;
+  ctx.current0 ??= ctx.current;
+  ctx.flowYaw = flow ? (flow.dir * Math.PI) / 180 + Math.PI : null;
+  ctx.current = ctx.flowYaw ?? ctx.current0;
   for (const fish of group.children) {
-    stepMotion(fish, fish.userData.motion, ctx, dt, time);
+    if (fish.userData.motion.L < minL) {
+      fish.visible = false;
+      continue;
+    }
+    stepMotion(fish, fish.userData.motion, fish.userData.ctx ?? ctx, dt, time);
+    if (flow) faceFlow(fish, fish.userData.motion, flow, dt);
     surfaceSplash(tank, ctx, fish.userData.motion, dt);
   }
   ctx.fx?.update(dt);

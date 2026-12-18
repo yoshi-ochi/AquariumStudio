@@ -1,4 +1,5 @@
 import './gachaMotion.css';
+import { t } from '../i18n/i18n.js';
 
 /**
  * ガチャの演出（卵ガチャ・内装ガチャ・卵のふ化）。画面いっぱいに出して、終わるかタップで resolve する。
@@ -17,7 +18,7 @@ export function playGacha({ kind = 'egg', color = '#f4efe2', rarity = 1, count =
     el.id = 'gacha-motion';
     el.className = `gm-${kind === 'decor' ? 'box' : 'egg'} gm-r${rarity}`;
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', kind === 'hatch' ? '卵がかえります' : 'ガチャの演出');
+    el.setAttribute('aria-label', kind === 'hatch' ? t('卵がかえります') : t('ガチャの演出'));
     el.style.setProperty('--egg', color);
     el.style.setProperty('--glow', GLOW[rarity] ?? GLOW[1]);
     // 揺れる回数：レア度が高いほど長く引っぱる
@@ -26,7 +27,7 @@ export function playGacha({ kind = 'egg', color = '#f4efe2', rarity = 1, count =
     el.innerHTML = `<div class="gm-rays"></div><div class="gm-stage">
         <div class="gm-obj"><i class="gm-bottom"></i><i class="gm-top"></i><svg class="gm-crack" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><polyline points="2,10 14,4 26,14 38,5 50,15 62,4 74,14 86,5 98,11"/></svg></div>
         <div class="gm-flash"></div><div class="gm-sparks">${sparks}</div>
-      </div>${count > 1 ? `<b class="gm-count">×${count}</b>` : ''}<small class="gm-skip">タップでスキップ</small>`;
+      </div>${count > 1 ? `<b class="gm-count">×${count}</b>` : ''}<small class="gm-skip">${t('タップでスキップ')}</small>`;
     let done = false;
     const finish = () => {
       if (done) return;

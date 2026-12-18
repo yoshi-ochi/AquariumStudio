@@ -10,18 +10,18 @@ import { CareView, EventView, ZukanView } from './lifeViews.js';
 import { EVENTS, GOALS, CHAPTERS, OFFLINE_MAX_HOURS, OFFLINE_RATE } from './gameData.js';
 import { goalStats } from './goalStats.js';
 import { EARN } from '../management/walletData.js';
-import { dia } from '../ui/currency.js';
 import { Mailbox } from './mailbox.js';
 import { Monthly } from './monthly.js';
-import { coin as yen, coinText } from '../ui/currency.js';
+import { coinText } from '../ui/currency.js';
 import { gain } from '../ui/rewardReveal.js';
+import { t as tr } from '../i18n/i18n.js';
 
-const emptyState = () => ({ goals: [], flags: {}, zukan: [], event: null, cooldown: {}, monthly: null, badges: [] });
+const emptyState = () => ({ goals: [], flags: {}, zukan: [], event: null, cooldown: {}, monthly: null, badges: [], offline: null });
 
 /** 目標・オフライン収入・来館者・飼育・図鑑・イベントをまとめて管理する */
 export class LifeSystems {
-  constructor({ sceneMgr, room, manager, economy, ops, inventory, expeditions, previews, toast, getHome, goalEl, reportEl, isUnlocked, wallet, items }) {
-    Object.assign(this, { manager, economy, ops, inventory, expeditions, toast, getHome, goalEl, reportEl, isUnlocked, wallet, items });
+  constructor({ sceneMgr, room, manager, economy, ops, inventory, expeditions, previews, toast, getHome, goalEl, isUnlocked, wallet, items }) {
+    Object.assign(this, { manager, economy, ops, inventory, expeditions, toast, getHome, goalEl, isUnlocked, wallet, items });
     this.offlineHours = () => OFFLINE_MAX_HOURS; // 館長パスで24時間（main.js が差し込む）
     this.extraCostPerSec = () => 0; // 環境保護区の差し引きの維持費（main.js が差し込む）
     this.state = emptyState();
@@ -33,13 +33,13 @@ export class LifeSystems {
     this.backyard.breeding.addEventListener('finished', (e) => this._breedResult(e.detail));
     expeditions.addEventListener('discovered', (e) => this._rewardDiscovery(e.detail));
     this.panels = {
-      backyard: { title: 'バックヤード', live: true, view: new BackyardView({ backyard: this.backyard, expeditions, economy, previews, toast, items, wallet }) },
-      care: { title: '飼育', live: true, view: new CareView({ manager, economy, toast, onFed: () => {
+      backyard: { title: tr('バックヤード'), live: true, view: new BackyardView({ backyard: this.backyard, expeditions, economy, previews, toast, items, wallet }) },
+      care: { title: tr('飼育'), live: true, view: new CareView({ manager, economy, toast, onFed: () => {
         this.state.flags.fed = true;
         this.mail.count('feeds');
       } }) },
-      zukan: { title: '生き物図鑑', view: new ZukanView({ expeditions, manager, previews, economy, state: this.state, toast, wallet, backyard: this.backyard }) },
-      event: { title: 'イベント', live: true, view: new EventView({ economy, items, state: this.state, monthly: this.monthly, previews, getStats: () => this.stats(), toast, onStart: () => { this.state.flags.event = true; this.state.flags.events = (this.state.flags.events ?? 0) + 1; this.monthly.countEvent(); } }) },
+      zukan: { title: tr('生き物図鑑'), view: new ZukanView({ expeditions, manager, previews, economy, state: this.state, toast, wallet, backyard: this.backyard }) },
+      event: { title: tr('イベント'), live: true, view: new EventView({ economy, items, state: this.state, monthly: this.monthly, previews, getStats: () => this.stats(), toast, onStart: () => { this.state.flags.event = true; this.state.flags.events = (this.state.flags.events ?? 0) + 1; this.monthly.countEvent(); } }) },
     };
     // 報酬のボタンで受け取る。カードのほかの所をタップすると、進め方の案内（main.js の onGoalTap）
     goalEl.addEventListener('click', (e) => {
@@ -47,7 +47,6 @@ export class LifeSystems {
       const g = this._goal;
       if (g && !g.done(this.stats())) this.onGoalTap?.(g);
     });
-    reportEl.addEventListener('click', (e) => e.target.closest('button') && (reportEl.hidden = true));
   }
 
   /**
@@ -76,9 +75,9 @@ export class LifeSystems {
       if (!c || !yen) continue;
       this.economy.earn(yen);
       gain([{ kind: 'coin', n: yen }]);
-      const gem = c.gacha ? 0 : EARN.discovery[c.rarity] ?? 0; // ガチャ限定種は発見のダイヤなし
-      if (gem) this.wallet?.grant(gem, `新種発見：${c.name}`);
-      this.mail.add({ key: `discovery:${id}`, kind: 'discovery', title: `新種発見：${c.name}`, body: `図鑑に${c.name}（レア度 ${RARITY_NAME[c.rarity]}）が載りました。発見の報酬 ${coinText(yen)}${gem ? `と${gem}ダイヤ` : ''} を受け取りました。`, data: { id, yen, dia: gem } });
+      const gem = c.gacha || c.visit || c.promo ? 0 : EARN.discovery[c.rarity] ?? 0; // ガチャ・スタンプ限定種は発見のダイヤなし
+      if (gem) this.wallet?.grant(gem, tr('新種発見：{0}', [c.name]));
+      this.mail.add({ key: `discovery:${id}`, kind: 'discovery', title: tr('新種発見：{0}', [c.name]), body: tr('図鑑に{0}（レア度 {1}）が載りました。発見の報酬 {2}{3} を受け取りました。', [c.name, RARITY_NAME[c.rarity], coinText(yen), gem ? tr('と{0}ダイヤ', [gem]) : '']), data: { id, yen, dia: gem } });
     }
   }
 
@@ -88,7 +87,7 @@ export class LifeSystems {
     return {
       tanks: tanks.length,
       creatures: tanks.reduce((s, t) => s + Object.values(t.userData.creatures ?? {}).reduce((a, n) => a + n, 0), 0),
-      species: CREATURES.filter((c) => !c.gacha && this.expeditions.seenCount(c.id) > 0).length, // 目標の発見数にガチャ限定種は数えない
+      species: CREATURES.filter((c) => !c.gacha && !c.visit && !c.promo && this.expeditions.seenCount(c.id) > 0).length, // 目標の発見数にガチャ・スタンプ限定種は数えない
       guides: this.ops.staff.guide,
       shops: this.isUnlocked('store') ? 1 : 0,
       cafes: this.isUnlocked('diner') ? 1 : 0,
@@ -134,14 +133,14 @@ export class LifeSystems {
       if (!t) continue;
       const c = getCreature(job.id);
       const k = job.tasks.indexOf(t);
-      this.mail.add({ key: `breed:${uid}:${job.seed}:${job.stage}:${k}`, kind: 'breed', title: `${c.name}の繁殖：世話の時間です`, body: `${br.careText(job)}。期限を過ぎると子が死んでしまうことがあります。`, data: { uid: +uid, seed: job.seed, stage: job.stage, k }, actionable: true });
+      this.mail.add({ key: `breed:${uid}:${job.seed}:${job.stage}:${k}`, kind: 'breed', title: tr('{0}の繁殖：世話の時間です', [c.name]), body: tr('{0}。期限を過ぎると子が死んでしまうことがあります。', [br.careText(job)]), data: { uid: +uid, seed: job.seed, stage: job.stage, k }, actionable: true });
     }
   }
 
   /** 繁殖の結果をメールで知らせる */
   _breedResult({ id, kind, text }) {
     const c = getCreature(id);
-    this.mail.add({ kind: 'breedResult', title: `${c?.name ?? ''}の繁殖：${{ raised: '保育成功', partial: '保育失敗', died: '全滅', nospawn: '産卵せず' }[kind] ?? '結果'}`, body: text });
+    this.mail.add({ kind: 'breedResult', title: tr('{0}の繁殖：{1}', [c?.name ?? '', { raised: tr('保育成功'), partial: tr('保育失敗'), died: tr('全滅'), nospawn: tr('産卵せず') }[kind] ?? tr('結果')]), body: text });
     this.toast(text, { duration: 5000, error: kind === 'died' });
   }
 
@@ -157,7 +156,7 @@ export class LifeSystems {
   _month() {
     if (!this.monthly.ensure()) return;
     const t = this.monthly.theme;
-    this.mail.add({ key: `monthly:${this.state.monthly.key}`, kind: 'monthly', title: `今月の特集「${t.name}」が始まりました`, body: `${t.text}。特集の生き物を展示すると来館者が増えます。イベントタブでミッションに挑戦しましょう。` });
+    this.mail.add({ key: `monthly:${this.state.monthly.key}`, kind: 'monthly', title: tr('今月の特集「{0}」が始まりました', [t.name]), body: tr('{0}。特集の生き物を展示すると来館者が増えます。イベントタブでミッションに挑戦しましょう。', [t.text]) });
   }
 
   get _goal() {
@@ -167,8 +166,6 @@ export class LifeSystems {
   _renderGoal(s) {
     const g = this._goal;
     const prog = g?.progress?.(s);
-    const gem = g ? EARN.goal[g.chapter] ?? 0 : 0;
-    const reward = g ? `${yen(g.reward)}${gem ? ` ＋ ${dia(gem)}` : ''}` : '';
     const key = g ? `${g.id}:${g.done(s)}:${prog ?? ''}` : 'none';
     this.goalEl.hidden = !g;
     if (key === this._goalKey) return;
@@ -176,9 +173,10 @@ export class LifeSystems {
     if (!g) return;
     const ready = g.done(s);
     const inCh = GOALS.filter((x) => x.chapter === g.chapter);
-    const head = `第${g.chapter}章 ${CHAPTERS[g.chapter - 1]} ${inCh.indexOf(g) + 1}/${inCh.length}`;
+    const head = tr('第{0}章 {1} {2}/{3}', [g.chapter, CHAPTERS[g.chapter - 1], inCh.indexOf(g) + 1, inCh.length]);
     const bar = prog && !ready ? `<small class="goal-prog">${prog[0]} / ${prog[1]}</small>` : '';
-    this.goalEl.innerHTML = `<small>${head}</small><b>${g.text}</b>${bar}${ready ? `<button class="primary">報酬 ${reward}</button>` : `<small>報酬 ${reward} ・ <span class="goal-how">👆 タップで進め方</span></small>`}`;
+    // 目標の中身だけを出す（報酬の額や「タップで進め方」は出さない。受け取った物は獲得アイテム一覧で見せる）
+    this.goalEl.innerHTML = `<small>${head}</small><b>${g.text}</b>${bar}${ready ? `<button class="primary">${tr('達成！受け取る')}</button>` : ''}`;
   }
 
   _claimGoal() {
@@ -187,14 +185,17 @@ export class LifeSystems {
     this.state.goals.push(g.id);
     this.economy.earn(g.reward);
     const gem = EARN.goal[g.chapter] ?? 0;
-    if (gem) this.wallet?.grant(gem, '目標達成');
+    if (gem) this.wallet?.grant(gem, tr('目標達成'));
     gain([{ kind: 'coin', n: g.reward }]); // ダイヤは wallet の 'granted' から同じ一覧に入る
     this._goalKey = null;
   }
 
   // ---- 閉じていた間の収入 ------------------------------------------------------
 
-  /** 前回の保存からの経過時間ぶんの収入を計算し、受け取りのメールを届ける */
+  /**
+   * 前回の保存からの経過時間ぶんの収入を計算し、受け取り待ちとして state に残す（メールには出さない）。
+   * 起動後の「おかえりなさい、館長」（src/ui/welcomeBack.js）で受け取る。受け取らずに閉じた分は次の分に足す
+   */
   settleOffline(savedAt, visitorMult) {
     const away = (Date.now() - Date.parse(savedAt)) / 1000;
     if (!(away >= 300)) return;
@@ -204,13 +205,22 @@ export class LifeSystems {
     const income = visitors * INCOME_PER_VISITOR * secs * OFFLINE_RATE;
     const wages = (this.ops.wages + this.extraCostPerSec()) * secs * OFFLINE_RATE; // 環境保護区の差し引きの維持費も
     const net = Math.max(0, Math.floor(income - wages));
-    const h = Math.floor(away / 3600);
-    const m = Math.floor((away % 3600) / 60);
-    this.mail.add({
-      key: `offline:${savedAt}`, kind: 'offline', title: '留守中の報告', actionable: net > 0,
-      body: `${h ? `${h}時間` : ''}${m}分の営業結果です。${net > 0 ? '収入を受け取ってください。' : ''}`,
-      data: { visitors, income: Math.floor(income), wages: Math.floor(wages), net, capped: away > maxH * 3600 ? maxH : 0 },
-    });
+    const prev = this.state.offline;
+    this.state.offline = {
+      away: Math.floor(away) + (prev?.away ?? 0),
+      visitors,
+      income: Math.floor(income) + (prev?.income ?? 0),
+      wages: Math.floor(wages) + (prev?.wages ?? 0),
+      net: net + (prev?.net ?? 0),
+      capped: away > maxH * 3600 ? maxH : prev?.capped ?? 0,
+    };
+  }
+
+  /** 受け取り待ちの留守中の収入を取り出す（取り出したら消える） */
+  takeOffline() {
+    const r = this.state.offline;
+    this.state.offline = null;
+    return r;
   }
 
   // ---- 保存 ------------------------------------------------------------------

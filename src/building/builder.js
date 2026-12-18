@@ -1,8 +1,9 @@
 import { getZone } from './blueprint.js';
-import { PEN, sectionCells } from './seaPen.js';
+import { PEN } from './seaPen.js';
 import { zoneSeconds, stageSeconds, PEN_UNLOCK_SECONDS, PEN_CELL_SECONDS, fmtLeft } from '../management/buildTimes.js';
 import { pickBoost } from '../ui/boostPicker.js';
 import { getParcel, RESERVE_LEVEL, PARCEL_BUILD_SECONDS } from '../reserve/reserveData.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 建築の注文窓口：コインを払って工事を始め、完了したら解放する。
@@ -34,15 +35,15 @@ export class Builder {
     if (this.job(kind, id)) return false;
     if (seconds > 0 && this.busy) {
       const cur = this.construction.jobs[0];
-      this.toast(`「${cur.label}」の工事中です（残り ${fmtLeft(this.construction.left(cur))}）。加速すると早く終わります`, { error: true, duration: 3500 });
+      this.toast(t('「{0}」の工事中です（残り {1}）。加速すると早く終わります', [cur.label, fmtLeft(this.construction.left(cur))]), { error: true, duration: 3500 });
       return false;
     }
     if (!this.economy.spend(cost)) {
-      this.toast('コインが足りません', { error: true });
+      this.toast(t('コインが足りません'), { error: true });
       return false;
     }
     this.construction.start({ kind, id, label, seconds, data });
-    if (seconds > 0) this.toast(`「${label}」の工事を始めました（${fmtLeft(seconds)}）`, { duration: 3000 });
+    if (seconds > 0) this.toast(t('「{0}」の工事を始めました（{1}）', [label, fmtLeft(seconds)]), { duration: 3000 });
     this.onChange?.();
     return true;
   }
@@ -56,32 +57,34 @@ export class Builder {
   orderStage() {
     const next = this.economy.nextStage;
     if (!next) return false;
-    return this._order({ kind: 'stage', id: next.level, label: `「${next.name}」への昇格`, cost: next.upgradeCost, seconds: stageSeconds(next.level) });
+    return this._order({ kind: 'stage', id: next.level, label: t('「{0}」への昇格', [next.name]), cost: next.upgradeCost, seconds: stageSeconds(next.level) });
   }
 
   orderPen() {
     if (!this.seaPen.canUnlock(this.economy.stage.level)) return false;
-    return this._order({ kind: 'pen', id: 'pen', label: '屋外生け簀', cost: PEN.unlockCost, seconds: PEN_UNLOCK_SECONDS });
+    return this._order({ kind: 'pen', id: 'pen', label: t('屋外生け簀'), cost: PEN.unlockCost, seconds: PEN_UNLOCK_SECONDS });
   }
 
   /** 環境保護区の区画の整備（1日） */
   orderReserve(id) {
     const p = getParcel(id);
     if (!p || this.economy.stage.level < RESERVE_LEVEL) return false;
-    return this._order({ kind: 'reserve', id, label: `保護区：${p.name}`, cost: p.cost, seconds: PARCEL_BUILD_SECONDS });
+    return this._order({ kind: 'reserve', id, label: t('保護区：{0}', [p.name]), cost: p.cost, seconds: PARCEL_BUILD_SECONDS });
   }
 
-  /** 生け簀の区画（1マス5分） */
-  orderPenCell(rect) {
-    const id = `${rect.x0}:${rect.z0}:${rect.x1}:${rect.z1}`;
-    return this._order({ kind: 'penCell', id, label: '生け簀の区画', cost: this.seaPen.buildCost(rect), seconds: sectionCells(rect) * PEN_CELL_SECONDS, data: { ...rect } });
+  /** 生け簀の区画（1マス5分）。edit に区画の id を渡すと、その区画の形を変える（新しく網を張るマスの分だけ払い、待つ） */
+  orderPenCell(rect, edit = null) {
+    const id = `${rect.x0}:${rect.z0}:${rect.x1}:${rect.z1}${edit != null ? `:e${edit}` : ''}`;
+    const { x0, z0, x1, z1 } = rect;
+    const label = edit != null ? t('生け簀の区画の変更') : t('生け簀の区画');
+    return this._order({ kind: 'penCell', id, label, cost: this.seaPen.buildCost(rect, edit), seconds: this.seaPen.newCells(rect, edit) * PEN_CELL_SECONDS, data: { x0, z0, x1, z1, ...(edit != null && { edit }) } });
   }
 
   /** 加速アイテムを選んで使う */
   async boost(kind, id) {
     const job = this.job(kind, id);
     if (!job) return;
-    const sec = await pickBoost({ items: this.items, wallet: this.wallet, toast: this.toast, left: this.construction.left(job), title: `「${job.label}」の加速` });
+    const sec = await pickBoost({ items: this.items, wallet: this.wallet, toast: this.toast, left: this.construction.left(job), title: t('「{0}」の加速', [job.label]) });
     if (sec && this.construction.jobs.includes(job)) this.construction.boost(job, sec);
     this.onChange?.();
   }
@@ -89,7 +92,7 @@ export class Builder {
 
 /** 工事中の行（残り時間と加速ボタン）。data-until は gameSheet・各パネルが毎秒書き換える */
 export const jobHtml = (job) =>
-  `<small class="bd-job">🏗 工事中 ・ 残り <span data-until="${job.until}">${fmtLeft((job.until - Date.now()) / 1000)}</span></small>`;
-export const boostButton = (job) => `<button data-act="build-boost" data-id="${job.kind}|${job.id}" class="primary">⚡加速</button>`;
+  `<small class="bd-job">${t('🏗 工事中 ・ 残り')} <span data-until="${job.until}">${fmtLeft((job.until - Date.now()) / 1000)}</span></small>`;
+export const boostButton = (job) => `<button data-act="build-boost" data-id="${job.kind}|${job.id}" class="primary">${t('⚡加速')}</button>`;
 /** 工事の時間の表示（例：「・ 2時間」） */
-export const timeNote = (sec) => (sec > 0 ? ` ・ ${fmtLeft(sec)}` : '');
+export const timeNote = (sec) => (sec > 0 ? t(' ・ {0}', [fmtLeft(sec)]) : '');

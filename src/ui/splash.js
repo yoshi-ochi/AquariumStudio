@@ -59,12 +59,28 @@ function starField(count, radius) {
   return new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xcfe6ff, size: 0.05, transparent: true, opacity: 0.8 }));
 }
 
+/**
+ * 起動の段階と、1本のバーの中で受け持つ範囲（0〜1）。段階の中の進み具合を全体に直して出し、バーは前にしか進まない。
+ * 範囲は時間の目安（プレビューで測った）。撮影済みのサムネイル・計算済みの水面がある2回目からは、その段階は一瞬で過ぎる（バーはそこを飛ばす）。
+ * 重い処理の続く所（館の用意・セーブの反映）は、paint() で1コマ描かせてから次へ進む（バーと文字を画面に出すため）
+ */
+const STAGES = {
+  data: [0, 0.05], // 生き物の設定・サムネイルの一覧を読む
+  shots: [0.05, 0.25], // 配信に無いサムネイルを撮る（初回だけ）
+  waves: [0.25, 0.3], // 水面の動き（初回だけ計算）
+  setup: [0.3, 0.55], // 館の部品を用意する
+  login: [0.55, 0.6], // ログインとセーブの読み込み
+  rocks: [0.6, 0.9], // 岩の形を先に作る（岩の多い館で長い）
+  apply: [0.9, 1], // セーブを館に反映する
+};
+
 /** 起動時スプラッシュ：ローポリの地球の周りを鯨類が層を分けて周回する */
 export class Splash {
   constructor({ root, canvas, bar, label }) {
     this.root = root;
     this.bar = bar;
     this.label = label;
+    this.ratio = 0;
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(pixelRatio());
@@ -148,8 +164,44 @@ export class Splash {
     this.renderer.render(this.scene, this.camera);
   };
 
+  /** 段階 stage（STAGES）の中の進み具合 r（0〜1）。text は今していること */
+  step(stage, r = 0, text) {
+    const [a, b] = STAGES[stage];
+    this.setProgress(a + (b - a) * Math.min(1, Math.max(0, r)), text);
+  }
+
+  /** step() のあと、画面に1コマ描かせてから戻る（重い処理の前に、バーと文字を出しておく）。裏のタブで描かれないときも 100ms で進む */
+  paint(stage, r, text) {
+    this.step(stage, r, text);
+    return new Promise((resolve) => {
+      let done = false;
+      const go = () => !done && ((done = true), setTimeout(resolve, 0));
+      requestAnimationFrame(go);
+      setTimeout(go, 100);
+    });
+  }
+
+  /** ms ミリ秒かけて、段階 stage の進み具合 r までバーを滑らかに進める（最低限見せる時間の待ちに使う） */
+  glide(stage, r, ms) {
+    const [a, b] = STAGES[stage];
+    const from = this.ratio;
+    const to = a + (b - a) * r;
+    const t0 = performance.now();
+    return new Promise((resolve) => {
+      const tick = () => {
+        const k = ms > 0 ? Math.min(1, (performance.now() - t0) / ms) : 1;
+        this.setProgress(from + (to - from) * k);
+        if (k < 1) setTimeout(tick, 50);
+        else resolve();
+      };
+      tick();
+    });
+  }
+
+  /** 全体の進み具合（0〜1）。前より小さい値では戻さない */
   setProgress(ratio, text) {
-    this.bar.style.width = `${Math.round(ratio * 100)}%`;
+    this.ratio = Math.max(this.ratio, ratio);
+    this.bar.style.width = `${(this.ratio * 100).toFixed(1)}%`;
     if (text) this.label.textContent = text;
   }
 

@@ -6,5 +6,13 @@
     "contentInset": "never",
     "backgroundColor": "#071630",
     "scheme": "Akusuta"
+  },
+  "plugins": {
+    "LiveUpdate": {
+      "readyTimeout": 20000,
+      "autoBlockRolledBackBundles": true,
+      "autoDeleteBundles": true,
+      "autoUpdateStrategy": "none"
+    }
   }
 }

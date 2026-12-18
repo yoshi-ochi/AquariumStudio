@@ -1,0 +1,15 @@
+{
+  "posts": [
+    {
+      "platform": "threads",
+      "kind": "text",
+      "at": "2026-12-05T12:30+09:00",
+      "caption": "Web版は無料で遊べます👇\nhttps://yoshi-ochi.github.io/AquariumStudio/",
+      "options": {
+        "reply_to": "reel-01#3"
+      },
+      "note": "reel-01（Threads の画像つき投稿への返信・Web版の URL）",
+      "posted": true
+    }
+  ]
+}

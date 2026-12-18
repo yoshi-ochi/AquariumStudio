@@ -29,13 +29,13 @@
 | aquastu.dia6200 | 消耗型 | ¥3,000 |
 | aquastu.dia10500 | 消耗型 | ¥4,900 |
 | aquastu.dia22000 | 消耗型 | ¥10,000 |
-| aquastu.pass30 | 消耗型（期限はゲームのサーバーで管理） | ¥720 |
+| aquastu.pass.30days | 非更新サブスクリプション（期限はゲームのサーバーで管理） | ¥720 |
 | aquastu.unlock.team1 | 非消耗型 | ¥480 |
 | aquastu.unlock.team2 | 非消耗型 | ¥480 |
 | aquastu.unlock.bigwood | 非消耗型 | ¥480 |
 | aquastu.unlock.slugstage | 非消耗型（ウミウシ館） | ¥480 |
 
-※ `aquastu.team1`・`aquastu.team2`・`aquastu.bigwood` は最初に消耗型で作ってしまったので使わない（App Store の商品IDは種類を変えられず、消しても同じIDを作り直せない）。送信前なら App Store Connect で削除しておく
+※ `aquastu.pass30`（消耗型）は、期間で切れる商品は非更新サブスクリプションにするため使わない。`aquastu.team1`・`aquastu.team2`・`aquastu.bigwood` は最初に消耗型で作ってしまったので使わない（App Store の商品IDは種類を変えられず、消しても同じIDを作り直せない）。送信前なら App Store Connect で削除しておく
 
 3. 有料アプリ契約・銀行口座・税務情報を済ませる（これが無いと課金をテストできない）
 
@@ -97,13 +97,20 @@ npm run app:ios        # Xcode が開く
 
 ## 5. 審査に出す（デモアカウントと審査メモ）
 ログインしないと遊べないアプリなので、審査の人が入れるアカウントを渡す（審査ガイドライン 2.1）。
+スクリーンショット・説明文・キーワード・App内課金の表示名と審査用画像は `docs/appstore-listing.md`（画像は `store/appstore/`）。
+
+アプリ版は「ログインせずに始める」でゲストとして遊べる（ガイドライン 5.1.1(v)）。課金もゲストのままできる。それでも審査の人がすぐ中身を見られるよう、デモアカウントは渡しておく。
+
+### ゲストで始めるための設定（ユーザーの作業・審査の前に1回）
+- Supabase → Authentication → Sign In / Providers → **Allow anonymous sign-ins** をオンにする（オフのままだと「いまはログインせずに始められません」と出る）
+- 「Manual linking」はオンのまま（ゲストがあとで Apple・Google を登録するのに使う）
 
 ### デモアカウントを作る（ユーザーの作業）
 1. 公開版（https://yoshi-ochi.github.io/AquariumStudio/）で「新規登録」する。メールアドレスは自分で受け取れるもの（Gmail なら `自分の名前+review@gmail.com` の形でも届く）
 2. 届いた確認メールのリンクを開き、ログインできることを確かめる
 3. チュートリアルを最後まで進め、水槽を2〜3基置いておく（入ってすぐ中身が見えるように）
 4. App Store Connect → アプリ → 配信 → 「App Reviewに関する情報」
-   - 「サインインが必要です」にチェックし、ユーザ名（メールアドレス）とパスワードを入れる
+   - 「サインインが必要です」にチェックし、ユーザ名（メールアドレス）とパスワードを入れる（ログインなしでも遊べるが、進んだ状態を見てもらうため）
    - パスワードはこの欄にだけ入れる（チャット・資料・リポジトリには書かない）
    - 連絡先情報（名前・電話番号・メールアドレス）も入れる
 5. 審査のたびに、提出の前にこのアカウントでログインできることを確かめる（審査の人がアカウント削除を試して消えていることがある）
@@ -113,27 +120,32 @@ npm run app:ios        # Xcode が開く
 Aquarium Studio ("Akusuta") is a 3D aquarium building and management game.
 
 SIGN-IN
-- An account is required because save data, friends, alliances and purchases are stored on our server.
-- Use the demo account in the Sign-In Information above (email and password, no two-factor authentication).
-- New accounts can also be created in the app with an email address and a password.
+- No sign-in is required. Tap "ログインせずに始める" (Start without signing in) at the bottom of the login screen to play as a guest. Guests can use every feature, including In-App Purchases, without providing any personal information.
+- Guests can later register an email address, Sign in with Apple or Google in "ユーザー設定" > "登録・名前・削除" to keep their aquarium on other devices.
+- To see an aquarium that has already progressed, use the demo account in the Sign-In Information above (email and password, no two-factor authentication).
 
 IN-APP PURCHASES
-- Tap the diamond counter at the top right to open the shop.
-- "ダイヤを買う" (Buy diamonds): consumable diamond packs.
-- "館長パス" (Director Pass, 30 days), "調査隊の永久解放" (extra survey team, permanent) and "大型流木セット" (large driftwood set) are below the diamond packs.
-- "購入を復元" (Restore Purchases) is at the end of the diamond pack list.
+- Tap the diamond counter at the top of the screen to open the shop.
+- "ダイヤ" (Diamonds) tab: consumable diamond packs under "ダイヤを買う". "購入を復元" (Restore Purchases) is at the end of the pack list.
+- "アイテム" (Items) tab: "館長パス" (Director Pass, 30 days, non-renewing subscription; the expiry date is managed by our server and shown in the shop), "調査隊の永久解放" (extra survey team, permanent), "大型流木セット" (large driftwood set) and "ウミウシ館" (Sea Slug Hall, permanent).
 - Purchases are granted by our server a few seconds after the payment completes.
 
 RANDOM ITEMS (GACHA)
-- Tap "ガチャ" on the right side of the main screen.
+- Tap the egg button ("卵ガチャ") in the side buttons of the main screen.
 - Tap "出る確率" on each machine to see the odds of every item before purchasing.
 
+LOCATION (AQUARIUM STAMPS)
+- Map > "スタンプ": players who actually visit one of 37 real aquariums in Japan can press "現在地でスタンプを押す" to get a stamp.
+- Location is requested only when this button is tapped, used once on the device to check whether the player is at an aquarium, and the coordinates are never sent or stored. Only the aquarium and the date are saved.
+- Outside an aquarium the app shows the nearest aquarium and its distance. The feature is optional and the rest of the game works without location permission.
+
 ACCOUNT DELETION
-- Tap the profile icon at the top left, then "フレンド・クラウド" > "アカウント設定" > "アカウント削除".
+- Tap the profile icon at the top left to open the menu, then "ユーザー設定" > "名前・ログイン方法・削除". Scroll to "アカウント削除", type "削除" in the box, and tap "アカウントを削除".
+- The privacy policy can be opened from the login screen and from the bottom of "ユーザー設定".
 - Please do not delete the demo account. To test deletion, create a new account in the app.
 ```
 
-### 出す前の点検（2026-11-29 にコードで確かめた結果）
+### 出す前の点検（2026-12-04 にコードで確かめた結果）
 - アプリの中からアカウントを消せる：あり（`src/ui/accountView.js` の「アカウント削除」）
 - ガチャの提供割合を買う前に見られる：あり（`src/ui/gachaView.js` の「出る確率」。卵ガチャ・内装ガチャ）
 - Google を出すなら Sign in with Apple も出す：両方出る（`src/ui/loginGate.js`。Supabase で両方を有効にしておく）
@@ -141,16 +153,63 @@ ACCOUNT DELETION
 - 「購入を復元」：あり（`src/ui/storeView.js`）
 - アプリ内から外部の課金へ誘導しない：誘導なし（App Store のアプリ版への案内は Web 版にだけ出る）
 
-### 審査で指摘されるかもしれない点（ユーザーの判断が要る）
-- **ログインの必須**：ガイドライン 5.1.1(v) は、アカウントが要る機能が大きくないアプリはログインなしで使えるようにする、としている。このアプリはセーブ・フレンド・同盟・課金がアカウント前提なので必須にしているが、指摘されたら「ログインなしで始める」を足すことになる（`dev-offline` で動くゲストの仕組みはある）
-- **館長パス（30日）が消耗型**：期間で切れる商品を消耗型で出すと、非更新サブスクリプションにするよう求められることがある（未確認。商品の種類は後から変えられないので、指摘されたら新しい ID で作り直す）
-- **プライバシーポリシー**：購入履歴と RevenueCat の記載が足りない（Issue #123）。提出の前に直す
+- ログインなしで遊べる：あり（アプリ版のログイン画面の「ログインせずに始める」。Supabase の匿名アカウント。課金もゲストのままできる）（5.1.1(v)）
+- 期間で切れる商品は非更新サブスクリプション：館長パスは `aquastu.pass.30days`（非更新サブスクリプション）。ショップに「自動更新はありません」と期限を出す
+
+## 6. アップデートを出す（2回目以降）
+審査を通す版（ネイティブを変えたとき・新しい機能や大きな変更）の出し方。遊びの調整・不具合の修正・画面の改善だけなら、手順7のライブアップデートで main へのマージだけで届く。
+
+### タグで出す（`codemagic.yaml` の `ios-release`）
+1. `ios/App/App.xcodeproj/project.pbxproj` の `MARKETING_VERSION`（2か所）を上げる。公開済みの版と同じだと送信で失敗する。プラグインや Info.plist なども変えたなら `npm run ota:native` も実行する
+2. `release_notes.json`（ルート）の `ja` の `text` に「このバージョンの新機能」を書く（TestFlight の「テスト内容」にも同じ文が入る。`<` `>` は使えない。「★」なども避ける）
+3. main に入れたら、そのコミットに `v<版>` のタグを付けて push する（例：`git tag v1.2.0 origin/main` → `git push origin v1.2.0`）。タグと `MARKETING_VERSION` が違うとビルドの最初で止まる
+4. Codemagic が TestFlight へ送り、そのまま審査に提出する（`submit_to_app_store`）。通ったら自動で公開される（`release_type: AFTER_APPROVAL`）。審査中の版には OTA を配らないよう、GitHub の Variables の `OTA_HOLD_NATIVE` にその版（例 `1.2.0`）を入れ、公開されたら消す
+- 最初に使う前に（ユーザーの作業）：Codemagic のアプリ設定 → Webhooks で、このリポジトリの Webhook を有効にする（タグの push を受けるため）。API キーは App Manager で足りる
+- 先に App Store Connect に同じ番号の版を作っておく（`asc versions create --app 6840069551 --version <版> --copy-metadata-from <前の版> --release-type AFTER_APPROVAL`。版が無いときに Codemagic が作るかは未確認）。デモアカウントと審査メモは前の版から引き継がれる（1.2.0 で確認）
+- 外部テストの審査（`submit_to_testflight`）は使わない。テスト情報（フィードバック用のメール・連絡先）が未入力だと失敗し、審査への提出まで止まる（1.2.0 で起きた）。内部テストはアップロードだけで届く
+- 提出まで進まなかったときは、Codemagic のビルドの「App Store Connect」の後処理のログを見て、下の「手で出す」の手順3で出す。新しい App内課金は自動では提出に足されないので、あるときも手で出す
+
+### 手で出す（これまでの方法）
+1. `MARKETING_VERSION` を上げて main に入れ、App Store Connect に同じ番号の版を作る（ユーザーの作業）
+2. Codemagic で main を `ios-testflight` でビルド（`codemagic` スキル）→ TestFlight で確かめる
+3. `asc` で、版にビルドを付ける → 「このバージョンの新機能」を入れる → `asc validate` → `asc review submit`。デモアカウントと審査メモは前の版から引き継がれる。新しい App内課金があれば提出に足す
+4. 公開は手動（releaseType MANUAL）。審査に通ったら `asc versions release --version-id … --confirm`
+
+## 7. ライブアップデート（OTA。審査なしで Web の部分を替える）
+アプリの中身（`dist-app`）だけを、main へのマージで届ける。プラグインは `@capawesome/capacitor-live-update`（MIT）を、クラウドを使わず GitHub Pages から配る形で使う（`src/app/liveUpdate.js`）。
+
+### 何を OTA で出し、何を審査に出すか
+- OTA で出してよい：遊びの調整（数値・確率の表示を含む）、不具合の修正、画面の見た目や文言の改善、生き物や内装の追加（新種はもともと `content/` から届く）
+- 審査を通す：新しい機能や遊び方の追加、アプリの目的が変わる変更、課金（商品・値段の出し方・購入の流れ）、ログイン、集めるデータの変更（`PrivacyInfo.xcprivacy` と申告）、プラグイン・Info.plist・権限の追加
+- 根拠：利用許諾契約 3.3.1(B)（アプリの主な目的を変えない、解釈されるコードのダウンロードは可）、審査ガイドライン 2.5.2・2.5.19（隠し機能や、審査で見せていない機能を後から出すことの禁止）。画面に「更新」「ダウンロード」とは出さない（切り替えは次にアプリを開いたとき）
+
+### 仕組み
+- main へのマージで `deploy.yml` が `npx vite build --mode app` → `tools/ota/pack.mjs` で `/AquariumStudio/ota/<版>.zip` と `latest.json`（版・URL・SHA-256・`minNativeVersion`・`hold`）を置く
+- アプリは起動直後に `ready()`（20 秒以内に来なければプラグインが同梱の版へ戻す）。画面の準備が済んだら裏で `latest.json` を見て、新しく（コミットの時刻で比べる）、端末の版が `minNativeVersion` 以上で、`hold` に入っていなければ zip を取り、SHA-256 を確かめて次の起動の版にする
+- 壊れた版：時間切れで戻された版・3回続けて準備まで届かなかった版・起動に失敗した版は、同梱の版に戻して二度と取らない。App Store から新しいアプリを入れると、Capacitor が同梱の版に戻す
+- 最初の起動は必ず同梱の版。電波が無くても同梱の版か前に取った版で遊べる
+- ネイティブの部分（プラグイン・`capacitor.config.json`・Info.plist・権限・プライバシーマニフェスト）の指紋を `tools/ota/native.json` に記録している。変えたら `MARKETING_VERSION` を上げて `npm run ota:native` を実行する（`minNativeVersion` がその版になり、古いアプリには配らない）。忘れると CI は OTA を出さない（Web版の公開は続く）
+
+### 設定（ユーザーの作業・最初に1回）
+- GitHub → Settings → Secrets and variables → Actions → Variables に `REVENUECAT_IOS_KEY`（RevenueCat の Apple 用公開キー。Codemagic の `app_env` と同じ値）。無いと OTA を出さない
+- 止めたいとき：Variables の `OTA_PAUSED` を `1`（次のマージから `latest.json` を置かない。取った版はそのまま）。審査中の版を外すとき：`OTA_HOLD_NATIVE` に版（カンマ区切り）
+- 戻したいとき：main で元に戻すコミットを入れてマージする（新しい版として配られる）
+
+### TestFlight で確かめる（1.2.0 のビルドで1回）
+1. TestFlight で 1.2.0 を入れて開く。起動画面の右上が「Ver. 1.2.0」
+2. 何か小さな変更を main にマージし、Actions の「Deploy to GitHub Pages」が終わるのを待つ（`https://yoshi-ochi.github.io/AquariumStudio/ota/latest.json` が新しい `id` になる）
+3. アプリを開いて準備が済むまで待ち（裏で取る）、アプリを上にスワイプして閉じてから開き直す → 右上が「Ver. 1.2.0 (<コミットの短い ID>)」になり、変更が入っている
+4. 機内モードにして閉じて開き直す → 同じ版で遊べる
+5. 課金（ダイヤの購入・「購入を復元」）とログインが、OTA の版でも通る
+6. （できれば）TestFlight で次のビルドを入れると、OTA の版が外れて右上が同梱の版（`(…)` なし）に戻る（ビルド番号が変わるため）
 
 ## まだのこと
 - プライバシーの申告（App Store Connect の「Appのプライバシー」）。`ios/App/App/PrivacyInfo.xcprivacy` と同じ内容にする
   - 追跡：しない
-  - 連絡先情報 → メールアドレス／ID → ユーザID／ユーザコンテンツ → ゲームプレイコンテンツ／購入 → 購入履歴
-  - どれも「ユーザに関連付けられる」、用途は「アプリの機能」。購入履歴は RevenueCat の案内に従い「アナリティクス」も選ぶ
+  - 連絡先情報 → メールアドレス／ID → ユーザID／ユーザコンテンツ → ゲームプレイコンテンツ／購入 → 購入履歴／位置情報 → 正確な位置情報・おおよその位置情報（水族館スタンプ）／使用状況データ → 製品の操作（ログインの記録）
+  - どれも「ユーザに関連付けられる」。用途は「アプリの機能」、製品の操作だけ「アナリティクス」。購入履歴は RevenueCat の案内に従い「アナリティクス」も選ぶ
+  - Google・Apple から受け取る名前とプロフィール画像はサーバーに残さない（`supabase/strip_profile.sql`）ので申告しない
+  - 位置情報：緯度・経度は端末の中で判定に使うだけで送らないが、来館した館と日付がセーブデータで送られ、施設の座標から居場所が分かるので、正確・おおよその両方を申告する（安全側）。利用目的の文は `Info.plist` の `NSLocationWhenInUseUsageDescription`
 - 審査用のデモアカウントを作り、審査メモを貼る（手順5。ユーザーの作業）
-- 公開したら、App Store のアプリのページの URL を `src/online/appLinks.js` の `APP_STORE_URL` に入れる（Web版の購入ボタンの案内に出る）
-- プライバシーポリシーの更新（Issue #123）
+- App Store の URL は `src/online/appLinks.js` の `APP_STORE_URL`（設定済み：id6840069551）
+- プライバシーポリシーの URL を App Store Connect に入れる：「アプリのプライバシー」の「プライバシーポリシー」の「編集」→ `https://yoshi-ochi.github.io/AquariumStudio/privacy.html`（購入履歴・RevenueCat・アカウント削除の記載は #123 で足した）

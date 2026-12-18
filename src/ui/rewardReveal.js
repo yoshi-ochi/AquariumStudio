@@ -1,5 +1,6 @@
 import './reward.css';
 import { blockHtml, detailHtml, keyOf, targetOf } from './rewardBlocks.js';
+import { t } from '../i18n/i18n.js';
 
 export { creatureGains } from './rewardBlocks.js';
 
@@ -38,6 +39,11 @@ function merge(list, entries) {
   return list;
 }
 
+/** 獲得アイテム一覧を出している・出す予定があるか（チュートリアルを重ねないため） */
+export function rewardBusy() {
+  return pending.length > 0 || !!(open && open.el.isConnected);
+}
+
 /** 受け取った物を一覧に出す */
 export function gain(entries) {
   if (open && !open.el.isConnected) open = null; // ほかの処理で外された一覧は閉じたものとする
@@ -52,9 +58,9 @@ export function gain(entries) {
 
 function flush() {
   if (!pending.length || open) return;
-  // 起動画面・起動時の案内・採取の様子の再生・ガチャの開封の演出・購入の待ち画面が終わるまで待つ
+  // 起動画面・起動時の案内・採取の様子の再生・ガチャの開封の演出・購入の待ち画面・ミニゲームが終わるまで待つ
   const splash = document.getElementById('splash');
-  const busy = (splash && !splash.hidden && getComputedStyle(splash).display !== 'none') || document.querySelector('#fishing-scene:not([hidden]), #new-species, #layout-picker:not([hidden]), #gacha-motion, #purchase-wait');
+  const busy = (splash && !splash.hidden && getComputedStyle(splash).display !== 'none') || document.querySelector('#fishing-scene:not([hidden]), #new-species, #layout-picker:not([hidden]), #gacha-motion, #purchase-wait, #mg-player');
   if (busy) {
     timer = setTimeout(flush, 400);
     return;
@@ -62,9 +68,9 @@ function flush() {
   const el = document.createElement('div');
   el.id = 'reward-reveal';
   el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-label', '獲得アイテム一覧');
+  el.setAttribute('aria-label', t('獲得アイテム一覧'));
   el.tabIndex = -1;
-  el.innerHTML = '<div class="rw-box"><h2 class="rw-title">獲得アイテム</h2><div class="rw-grid"></div><div class="rw-detail" hidden></div><small class="rw-hint">タップで閉じる</small></div>';
+  el.innerHTML = `<div class="rw-box"><h2 class="rw-title">${t('獲得アイテム')}</h2><div class="rw-grid"></div><div class="rw-detail" hidden></div><small class="rw-hint">${t('タップで閉じる')}</small></div>`;
   open = { el, list: pending, at: performance.now(), pick: -1 };
   pending = [];
   el.addEventListener('click', onClick);

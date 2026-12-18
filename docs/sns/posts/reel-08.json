@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-13T19:00+09:00",
+      "media": [
+        "docs/sns/reel-08/reel-08-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-08/cover.jpg",
+      "caption": "Day 7｜頭を下にしてただよう、かくれ上手な2種🌿\n\nニシキフウライウオは、ウミシダやヤギのそばで身をかくす魚。\nカミソリウオは、海草の切れはしにそっくり。\nどちらも、タツノオトシゴに近い仲間です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n動画の中の2匹、すぐに見つけられましたか？コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #ニシキフウライウオ #カミソリウオ #擬態 #サンゴ礁 #ダイビング #水族館 #海の生き物 #生き物豆知識 #indiegame",
+      "note": "reel-08（Day 7 ニシキフウライウオ・カミソリウオ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-13T19:00+09:00",
+      "media": [
+        "docs/sns/reel-08/threads.jpg"
+      ],
+      "caption": "タツノオトシゴはオスが卵を守りますが、近い仲間のニシキフウライウオとカミソリウオは逆。\nメスが、腹びれで作ったふくろで卵を守ります。\nゲーム「アクスタ」に、この2種がいます🌿\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-08（Day 7 ニシキフウライウオ・カミソリウオ）（Threads）"
+    }
+  ]
+}

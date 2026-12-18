@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>大型流木の生成ツール比較</title>
+    <link rel="stylesheet" href="./lab.css" />
+  </head>
+  <body>
+    <aside id="dl-side">
+      <h1>大型流木の生成ツール比較（開発用）</h1>
+      <p>5形（枝分かれ・根張り・アーチ・倒木・ねじれ）を、いまの形と生成ツールで並べる。大きさは各形の <code>def.size</code> に合わせた。ドラッグで回す。</p>
+      <label>形 <select id="dl-form"><option value="">すべて（一覧）</option></select></label>
+      <label><input type="checkbox" data-opt="finish" /> 流木の仕上げ（うねり・凹凸・色ムラ）</label>
+      <label><input type="checkbox" data-opt="bark" /> ez-tree の樹皮テクスチャ</label>
+      <label><input type="checkbox" data-opt="wire" /> ワイヤーフレーム</label>
+      <label><input type="checkbox" data-opt="spin" /> 自動で回す</label>
+      <button id="dl-seed">別の形（seed <span id="dl-seed-no">1</span>）</button>
+      <p><a href="./species.html" style="color:#9fd4ea">水槽用流木5種（約3000ポリゴン）→</a></p>
+      <h2>読み方</h2>
+      <ul>
+        <li>仕上げはどの方法にも同じものをかけている（頂点色だけ・画像なし）。</li>
+        <li>「配信」は頂点データを送るときの大きさの目安（位置 Int16・面 Uint16。法線と色は端末で計算）。</li>
+        <li>ez-tree・proctree は上へ伸びる木なので、逆さ（根張り）・寝かせる（倒木）・曲げる（アーチ）・らせん（ねじれ）で形にしている。</li>
+      </ul>
+    </aside>
+    <main id="dl-main">
+      <canvas id="dl-canvas"></canvas>
+      <div id="dl-grid"></div>
+    </main>
+    <script type="module" src="./lab.js"></script>
+  </body>
+</html>

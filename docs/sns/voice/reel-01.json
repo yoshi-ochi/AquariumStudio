@@ -1,0 +1,39 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-01/reel-01.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-01/reel-01-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.1,
+      "text": "空っぽの水槽から、はじめます。"
+    },
+    {
+      "at": 2.4,
+      "text": "沖縄の海から、3匹。",
+      "speed": 1.35
+    },
+    {
+      "at": 4.4,
+      "text": "カクレクマノミ、ナンヨウハギ、ツノダシ。"
+    },
+    {
+      "at": 8.2,
+      "text": "岩を組んで、"
+    },
+    {
+      "at": 11.1,
+      "text": "すみかを作って、"
+    },
+    {
+      "at": 13.3,
+      "text": "サンゴたちを植えて。"
+    },
+    {
+      "at": 17.2,
+      "text": "あなたの水槽を、つくろう。"
+    }
+  ],
+  "speed": 1.25
+}

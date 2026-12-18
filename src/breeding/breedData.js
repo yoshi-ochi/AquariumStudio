@@ -1,6 +1,7 @@
 // 繁殖の定義（データと計算だけ）：雌雄比・繁殖のしかた・段階の時間・世話・生まれる数・アルビノの確率
 import { getCreature, DESTINATIONS, JOINT_PROJECTS } from '../expedition/creatureData.js';
 import { researchBonus } from '../building/backyardData.js';
+import { t } from '../i18n/i18n.js';
 
 const H = 3600;
 
@@ -34,14 +35,14 @@ export const modeOf = (id) => MODE[id] ?? MODE_BY_FORM[getCreature(id)?.form] ??
 
 /** 段階の名前（しかたごと） */
 const STAGE_NAMES = {
-  egg: ['産卵', 'ふ化', '保育'],
-  live: ['妊娠', '出産', '保育'],
-  brood: ['抱卵', 'ふ化', '幼生の保育'],
-  polyp: ['ポリプ', 'ストロビラ', 'エフィラの保育'],
+  egg: [t('産卵'), t('ふ化'), t('保育')],
+  live: [t('妊娠'), t('出産'), t('保育')],
+  brood: [t('抱卵'), t('ふ化'), t('幼生の保育')],
+  polyp: [t('ポリプ'), t('ストロビラ'), t('エフィラの保育')],
 };
 export const stageNames = (id) => STAGE_NAMES[modeOf(id)];
 /** タツノオトシゴはオスのお腹の袋で卵を育てる */
-export const stageNote = (id) => (id === 'tatsu' ? 'オスのお腹の袋で卵を育てます' : '');
+export const stageNote = (id) => (id === 'tatsu' ? t('オスのお腹の袋で卵を育てます') : '');
 
 /** 段階の時間（時間）。0＝産卵（妊娠）だけ研究で短くなる（ふ化・保育は世話の期限を保つため短くしない） */
 const STAGE_HOURS = [{ 1: 2, 2: 6, 3: 24, 4: 48 }, { 1: 4, 2: 6, 3: 8, 4: 12 }, { 1: 12, 2: 24, 3: 36, 4: 48 }];
@@ -56,9 +57,9 @@ export function stageSeconds(stage, rarity, level = 0) {
  * 3時間おきに見に来れば保育成功、8時間以上あくと失敗しやすい、くらいの厳しさ
  */
 export const CARE = [
-  { what: ['ペアの様子と水温を確かめる'], miss: 'pair' },
-  { what: ['卵に酸素を送り、カビを取る', '水流と水温を整える'], miss: 'die', death: 0.4 },
-  { what: ['稚魚にエサ（ワムシ・アルテミア）をあげる', '水換えをする', '水温と水質を確かめる'], miss: 'die', death: 0.35, interval: 6 * H },
+  { what: [t('ペアの様子と水温を確かめる')], miss: 'pair' },
+  { what: [t('卵に酸素を送り、カビを取る'), t('水流と水温を整える')], miss: 'die', death: 0.4 },
+  { what: [t('稚魚にエサ（ワムシ・アルテミア）をあげる'), t('水換えをする'), t('水温と水質を確かめる')], miss: 'die', death: 0.35, interval: 6 * H },
 ];
 /** 世話をしても起こる自然の減り（1回の世話ごと、1匹あたり） */
 export const BASE_DEATH = 0.03;
@@ -75,7 +76,7 @@ export const broodOf = (id) => BROOD[modeOf(id)][getCreature(id)?.rarity ?? 1] ?
 
 /** アルビノ・変色個体の確率：0.5% から、繁殖技術の研究で最大 1.5% まで（アルビノ7割・変色3割） */
 export const morphChance = (level) => 0.005 + 0.01 * (Math.min(100, Math.max(0, level)) / 100);
-export const MORPHS = { albino: 'アルビノ', morph: '変色個体' };
+export const MORPHS = { albino: t('アルビノ'), morph: t('変色個体') };
 
 /** 深海の種：繁殖水槽を深海繁殖装置に改造しないと繁殖できない */
 export const DEEP_DEVICE_PRICE = 2000;
@@ -122,7 +123,7 @@ export function hasPair(id, n) {
 /** HTML 用。♂♀は文字の形（︎）で出し、記号と数を1かたまりにする（iPhone で絵文字になって切れないように） */
 export function sexLabel(id, n) {
   const sc = sexChangeOf(id);
-  if (sc) return `性転換する種（${sc === 'protandry' ? 'オス→メス' : 'メス→オス'}）・${n}匹`;
+  if (sc) return t('性転換する種（{0}）・{1}匹', [sc === 'protandry' ? t('オス→メス') : t('メス→オス'), n]);
   const { m, f } = sexCount(id, n);
   return `<span class="sex"><i class="sex-m">♂︎</i>${m}</span> <span class="sex"><i class="sex-f">♀︎</i>${f}</span>`;
 }

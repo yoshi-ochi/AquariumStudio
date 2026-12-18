@@ -6,6 +6,7 @@ export const PROVIDER_NAME = { google: 'Google', apple: 'Apple' };
 const ICON = { google: GOOGLE, apple: APPLE };
 
 /** attrs は data-act などの属性。suffix は「でログイン」「を連携」 */
-export function providerButton(provider, attrs, suffix) {
-  return `<button type="button" ${attrs} class="lg-social lg-${provider}">${ICON[provider]}<span>${PROVIDER_NAME[provider]} ${suffix}</span></button>`;
+/** label は「Google でログイン」など、ボタンの文全体（訳したもの） */
+export function providerButton(provider, attrs, label) {
+  return `<button type="button" ${attrs} class="lg-social lg-${provider}">${ICON[provider]}<span>${label}</span></button>`;
 }

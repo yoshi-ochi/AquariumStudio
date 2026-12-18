@@ -3,6 +3,7 @@ import { buildObject, disposeObject } from '../tanks/tankBuilder.js';
 import { BUILD_SHAPES, customDef, normalizeSpec, registerCustom, validPoly, volumeOf } from '../tanks/customTanks.js';
 import { tankCapacity } from '../expedition/tankLife.js';
 import { coin as yen } from '../ui/currency.js';
+import { LOCALE, t } from '../i18n/i18n.js';
 
 /**
  * 館内でその場に水槽を設計して建造する。
@@ -134,20 +135,20 @@ export class BuildInPlace {
   // ---- パネル -----------------------------------------------------------------
 
   render() {
-    const seg = [['box', '四角'], ['cylinder', '円形'], ['poly', '自由形']].map(([k, l]) => `<button data-act="shape" data-v="${k}" class="${this.shape === k ? 'active' : ''}">${l}</button>`).join('');
+    const seg = [['box', t('四角')], ['cylinder', t('円形')], ['poly', t('自由形')]].map(([k, l]) => `<button data-act="shape" data-v="${k}" class="${this.shape === k ? 'active' : ''}">${l}</button>`).join('');
     const how = {
-      box: '床をドラッグして水槽の範囲を決めます（10cm単位）。視点は2本指で動かせます。',
-      cylinder: '水槽の中心から外へドラッグして、円の大きさを決めます（直径10cm単位）。視点は2本指で動かせます。',
-      poly: '床をタップして水槽の角を順に置きます（10cm単位）。最後の角と最初の角は自動でつながります。',
+      box: t('床をドラッグして水槽の範囲を決めます（10cm単位）。視点は2本指で動かせます。'),
+      cylinder: t('水槽の中心から外へドラッグして、円の大きさを決めます（直径10cm単位）。視点は2本指で動かせます。'),
+      poly: t('床をタップして水槽の角を順に置きます（10cm単位）。最後の角と最初の角は自動でつながります。'),
     }[this.shape];
     const L = BUILD_SHAPES[this.shape].limits.h;
     const max = BUILD_SHAPES[this.shape].limits.w;
-    const size = max ? `<p class="note">最大 ${max[1] / 100}m${this.shape === 'cylinder' ? '（直径）' : `×${BUILD_SHAPES.box.limits.d[1] / 100}m`}・高さ ${L[1] / 100}m まで</p>` : `<p class="note">最大 10m×10m・高さ ${L[1] / 100}m まで</p>`;
+    const size = max ? `<p class="note">${t('最大 {0}m{1}・高さ {2}m まで', [max[1] / 100, this.shape === 'cylinder' ? t('（直径）') : `×${BUILD_SHAPES.box.limits.d[1] / 100}m`, L[1] / 100])}</p>` : `<p class="note">${t('最大 10m×10m・高さ {0}m まで', [L[1] / 100])}</p>`;
     this.panelEl.innerHTML = `<div class="seg">${seg}</div>
       <p class="note">${how}</p>${size}
-      <label class="slider">高さ<input type="range" data-field="bip-height" min="${L[0]}" max="${L[1]}" step="5" value="${this.height}"><output>${this.height}cm</output></label>
+      <label class="slider">${t('高さ')}<input type="range" data-field="bip-height" min="${L[0]}" max="${L[1]}" step="5" value="${this.height}"><output>${this.height}cm</output></label>
       <div class="bip-info"></div>
-      <div class="seg">${this.shape === 'poly' ? `<button data-act="undo" ${this.pts.length ? '' : 'disabled'}>1つ戻す</button>` : ''}<button data-act="clear">やり直す</button><button data-act="build" class="primary">建造して設置</button></div>`;
+      <div class="seg">${this.shape === 'poly' ? `<button data-act="undo" ${this.pts.length ? '' : 'disabled'}>${t('1つ戻す')}</button>` : ''}<button data-act="clear">${t('やり直す')}</button><button data-act="build" class="primary">${t('建造して設置')}</button></div>`;
     this._renderInfo();
   }
 
@@ -157,14 +158,14 @@ export class BuildInPlace {
     if (!info) return;
     const plan = this._plan;
     if (!plan) {
-      info.innerHTML = `<p class="note">${this.shape === 'poly' && this.pts.length >= 3 ? '辺が交差しています。1つ戻すかやり直してください' : 'まだ形が決まっていません'}</p>`;
+      info.innerHTML = `<p class="note">${this.shape === 'poly' && this.pts.length >= 3 ? t('辺が交差しています。1つ戻すかやり直してください') : t('まだ形が決まっていません')}</p>`;
       btn.disabled = true;
       return;
     }
     const def = customDef(plan.spec);
     const fits = this.hall._fits(def, 0, plan.x, plan.z);
     const money = this.economy.canAfford(def.price);
-    info.innerHTML = `<p class="note"><b>${def.name}</b> ・ 水量 ${Math.round(volumeOf(plan.spec) * 1000).toLocaleString('ja-JP')}L ・ 収容枠 ${tankCapacity(def)} ・ 集客 ${def.appeal}<br>建造費 <b>${yen(def.price)}</b>${fits ? '' : ' ・ <b class="bip-ng">床からはみ出しています</b>'}${money ? '' : ' ・ <b class="bip-ng">資金が足りません</b>'}</p>`;
+    info.innerHTML = `<p class="note"><b>${def.name}</b> ${t('・ 水量 {0}L ・ 収容枠 {1}', [Math.round(volumeOf(plan.spec) * 1000).toLocaleString(LOCALE), tankCapacity(def)])}<br>${t('建造費')} <b>${yen(def.price)}</b>${fits ? '' : ` ${t('・')} <b class="bip-ng">${t('床からはみ出しています')}</b>`}${money ? '' : ` ${t('・')} <b class="bip-ng">${t('資金が足りません')}</b>`}</p>`;
     btn.disabled = !fits || !money;
   }
 
@@ -182,12 +183,12 @@ export class BuildInPlace {
     const plan = this._plan;
     if (!plan) return;
     const def = customDef(plan.spec);
-    if (!this.hall._fits(def, 0, plan.x, plan.z)) return this.toast('床からはみ出しています', { error: true });
-    if (!this.economy.spend(def.price)) return this.toast('コインが足りません', { error: true });
+    if (!this.hall._fits(def, 0, plan.x, plan.z)) return this.toast(t('床からはみ出しています'), { error: true });
+    if (!this.economy.spend(def.price)) return this.toast(t('コインが足りません'), { error: true });
     registerCustom(plan.spec);
     const obj = this.manager.add(def.id, { x: plan.x, z: plan.z });
     this.manager.refreshElevations();
-    this.toast(`${def.name} を建造して設置しました`);
+    this.toast(t('{0} を建造して設置しました', [def.name]));
     this._clear();
     this.render();
     this.onPlaced?.(obj);

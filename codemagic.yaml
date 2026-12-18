@@ -3,6 +3,57 @@
 # Codemagic の画面で用意するもの：
 #   - App Store Connect の API キーの連携（名前：aquastu_asc）
 #   - 環境変数のグループ app_env：VITE_SUPABASE_URL・VITE_SUPABASE_ANON_KEY・VITE_REVENUECAT_IOS_KEY・APP_STORE_APPLE_ID
+#   - タグで動かすには Webhook（Codemagic のアプリ設定 → Webhooks。docs/iphone-release.md の手順6）
+# ワークフロー：
+#   ios-testflight … 手で動かす。TestFlight まで（main への push では動かない）
+#   ios-release    … v1.2.0 のようなタグを push すると動く。TestFlight → App Store の審査に提出 → 通ったら自動で公開
+#                    「このバージョンの新機能」は release_notes.json（ルート）。タグの版は MARKETING_VERSION と同じにする
+
+definitions:
+  environment: &environment
+    ios_signing:
+      distribution_type: app_store
+      bundle_identifier: com.aquariumstudio.akusuta # capacitor.config.json の appId と同じ
+    groups:
+      - app_env
+    node: 22 # Capacitor 8 は Node 22 以上
+    xcode: latest
+  scripts:
+    - &check_rc_key
+      name: App内課金のキーを確かめる
+      script: |
+        # VITE_REVENUECAT_IOS_KEY はビルドに埋め込まれる。空や別のキーだと、アプリで購入できない
+        case "$VITE_REVENUECAT_IOS_KEY" in
+          appl_*) echo "VITE_REVENUECAT_IOS_KEY：あり（appl_ で始まる）" ;;
+          "") echo "VITE_REVENUECAT_IOS_KEY が空です。app_env に RevenueCat の Apple 用公開キー（appl_ で始まる）を入れてください"; exit 1 ;;
+          *) echo "VITE_REVENUECAT_IOS_KEY が appl_ で始まっていません（先頭：$(printf '%.5s' "$VITE_REVENUECAT_IOS_KEY")）"; exit 1 ;;
+        esac
+    - &npm_ci
+      name: 依存を入れる
+      script: npm ci
+    - &check_native
+      name: ネイティブの部分の記録を確かめる（ライブアップデート）
+      # プラグインなどを変えたのに tools/ota/native.json を直していないと、古いアプリに合わない版を配ってしまう
+      script: npm run ota:native -- --check
+    - &app_build
+      name: アプリ用にビルドして iOS へコピー
+      script: npm run app:build
+    - &use_profiles
+      name: 署名の設定を Xcode のプロジェクトに入れる
+      script: xcode-project use-profiles
+    - &build_number
+      name: ビルド番号を TestFlight の最新より1つ上げる
+      script: |
+        cd ios/App
+        LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+        agvtool new-version -all $((LATEST + 1))
+    - &build_ipa
+      name: ipa を作る
+      script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+  artifacts: &artifacts
+    - build/ios/ipa/*.ipa
+    - /tmp/xcodebuild_logs/*.log
+
 workflows:
   ios-testflight:
     name: iOS TestFlight
@@ -10,40 +61,57 @@ workflows:
     max_build_duration: 60
     integrations:
       app_store_connect: aquastu_asc
-    environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.aquariumstudio.akusuta # capacitor.config.json の appId と同じ
-      groups:
-        - app_env
-      node: 22 # Capacitor 8 は Node 22 以上
-      xcode: latest
+    environment: *environment
     scripts:
-      - name: App内課金のキーを確かめる
-        script: |
-          # VITE_REVENUECAT_IOS_KEY はビルドに埋め込まれる。空や別のキーだと、アプリで購入できない
-          case "$VITE_REVENUECAT_IOS_KEY" in
-            appl_*) echo "VITE_REVENUECAT_IOS_KEY：あり（appl_ で始まる）" ;;
-            "") echo "VITE_REVENUECAT_IOS_KEY が空です。app_env に RevenueCat の Apple 用公開キー（appl_ で始まる）を入れてください"; exit 1 ;;
-            *) echo "VITE_REVENUECAT_IOS_KEY が appl_ で始まっていません（先頭：$(printf '%.5s' "$VITE_REVENUECAT_IOS_KEY")）"; exit 1 ;;
-          esac
-      - name: 依存を入れる
-        script: npm ci
-      - name: アプリ用にビルドして iOS へコピー
-        script: npm run app:build
-      - name: 署名の設定を Xcode のプロジェクトに入れる
-        script: xcode-project use-profiles
-      - name: ビルド番号を TestFlight の最新より1つ上げる
-        script: |
-          cd ios/App
-          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
-          agvtool new-version -all $((LATEST + 1))
-      - name: ipa を作る
-        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
-    artifacts:
-      - build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
+      - *check_rc_key
+      - *npm_ci
+      - *check_native
+      - *app_build
+      - *use_profiles
+      - *build_number
+      - *build_ipa
+    artifacts: *artifacts
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        # 外部テストの審査には出さない（テスト情報が未入力だと失敗し、そのあとの審査への提出まで止まる）。内部テストにはアップロードだけで届く
+        submit_to_testflight: false
+
+  ios-release:
+    name: iOS App Store（v* タグ）
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      app_store_connect: aquastu_asc
+    environment: *environment
+    triggering:
+      events:
+        - tag # タグだけ。main やブランチへの push では動かない
+      tag_patterns:
+        - pattern: 'v*'
+          include: true
+      cancel_previous_builds: true
+    scripts:
+      - name: タグと版と新機能の文を確かめる
+        script: |
+          VER=$(grep -m1 -o 'MARKETING_VERSION = [0-9.]*' ios/App/App.xcodeproj/project.pbxproj | awk '{print $3}')
+          if [ "${CM_TAG#v}" != "$VER" ]; then
+            echo "タグ $CM_TAG と MARKETING_VERSION $VER が違います。project.pbxproj の版を上げてからタグを付け直してください"; exit 1
+          fi
+          node -e "const n=require('./release_notes.json');const ja=n.find(e=>e.language==='ja');if(!ja||!ja.text.trim())throw new Error('release_notes.json に ja の text がありません');if(/[<>]/.test(ja.text))throw new Error('release_notes.json に < > は使えません');console.log('新機能：'+ja.text)"
+      - *check_rc_key
+      - *npm_ci
+      - *check_native
+      - *app_build
+      - *use_profiles
+      - *build_number
+      - *build_ipa
+    artifacts: *artifacts
+    publishing:
+      app_store_connect:
+        auth: integration
+        # 外部テストの審査には出さない（テスト情報が未入力だと失敗し、そのあとの審査への提出まで止まる）。内部テストにはアップロードだけで届く
+        submit_to_testflight: false
+        submit_to_app_store: true # 審査に提出する（デモアカウントと審査メモが前の版から引き継がれるかは、最初のタグで確かめる）
+        cancel_previous_submissions: true
+        release_type: AFTER_APPROVAL # 審査に通ったら自動で公開

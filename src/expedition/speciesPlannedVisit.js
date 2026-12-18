@@ -1,0 +1,18 @@
+/**
+ * 水族館スタンプでしか手に入らない生き物（データのみ。モデル待ち）。
+ * speciesRoster.js の PLANNED に加わり、管理者ツールの「モデル待ち」から参考画像を登録できる。
+ * visit を持つ種は採取地に入らず（at を持たない）、図鑑・目標の発見数と採取地の達成報酬に数えない（卵ガチャ限定種と同じ扱い）。
+ * どの水族館でもらえるかは src/stamps/aquariums.js。ペンギンは form 'whale' に kind: 'penguin'（アデリーペンギンと同じ）。
+ */
+const v = (id, name, sci, form, len, rarity, appeal, body, belly, fin, note, extra = {}) =>
+  ({ id, name, sci, form, len, rarity, slots: 1, appeal, colors: { body, belly, fin }, visit: true, note, ...extra });
+
+export const VISIT_PLANNED = [
+  v('wamonazarashi', 'ワモンアザラシ', 'Pusa hispida', 'whale', 1.3, 4, 70, 0x6a6a68, 0xb8b4a8, 0x4a4a48, '灰色の体に白い輪の模様が散らばる小さなアザラシ。北極の氷に爪で呼吸穴をあけて暮らす。', { pat: 'spots', mark: 0xd8d4c8 }),
+  v('kogatapenguin', 'コガタペンギン', 'Eudyptula minor', 'whale', 0.35, 3, 50, 0x4a6a8a, 0xf4f4f0, 0x4a6a8a, '世界で一番小さなペンギン。背中は青みがかった灰色で、夜になると群れで巣へ帰る。', { kind: 'penguin' }),
+  v('capepenguin', 'ケープペンギン', 'Spheniscus demersus', 'whale', 0.6, 3, 55, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'アフリカ南端の海岸にすむペンギン。胸に黒い帯が1本あり、ロバのような声で鳴く。', { kind: 'penguin' }),
+  v('magellanpenguin', 'マゼランペンギン', 'Spheniscus magellanicus', 'whale', 0.7, 3, 55, 0x1a1a20, 0xf4f4f0, 0x1a1a20, '南米の海岸に巣穴を掘って暮らすペンギン。胸に黒い帯が2本ある。', { kind: 'penguin' }),
+  v('seiuchi', 'セイウチ', 'Odobenus rosmarus', 'whale', 3.0, 4, 95, 0x9a6a50, 0xb8866a, 0x7a5040, '長い牙を氷に引っかけて体を引き上げる。ひげの生えた口先で海底の貝を探して吸い込む。'),
+  v('hokkyokuguma', 'ホッキョクグマ', 'Ursus maritimus', 'whale', 2.4, 4, 100, 0xf0ece0, 0xe8e2d4, 0xd8d0c0, '北極の海氷の上でアザラシを狩るクマ。大きな前足で水をかき、何十キロも泳ぎ続けられる。'),
+  v('kobiregondou', 'コビレゴンドウ', 'Globicephala macrorhynchus', 'whale', 5.0, 4, 90, 0x2a2c30, 0x4a4c50, 0x222428, '丸く張り出した額をもつ黒いイルカの仲間。家族の群れで深く潜り、イカを追う。'),
+];

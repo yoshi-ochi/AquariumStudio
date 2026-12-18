@@ -1,41 +1,32 @@
 import * as THREE from 'three';
 import { getDef } from '../tanks/tankData.js';
 import { specOf } from '../flora/floraBuilder.js';
+import { shapeSolid, tubeBalls } from './solidShape.js';
+import { landSolid, shutEdges } from './landSolid.js';
 
 /**
  * 水槽内オブジェ（岩・海藻・サンゴ・流木）を、生き物の居場所として読み取る。座標は水槽ローカル。
  * rocks: 岩穴にすむ生き物の巣・待ち伏せの場所、holds: タツノオトシゴが尾を巻き付ける場所、coral: クマノミ・スズメダイの住みか
- * solids: 生き物が入り込めない硬い物の概形（当たり判定）。
- *   dome … 岩・硬いサンゴ・シャコガイ：外接箱に収まる丸みのある山（上から見て楕円、角の丸い箱に近い形）
- *   ball … 流木：幹・枝に沿って並べた球
- *   ソフトコーラル・イソギンチャク・海藻・水草は柔らかくなびくので当たり判定を付けない（間を泳げる）。岩を覆う薄い群体も岩の判定で足りる
+ * land: 陸・流氷（半陸生の生き物が上がる。lifeShore.js）
+ * solids: 生き物が入り込めない硬い物の形（当たり判定。作り方は solidShape.js）。
+ *   shape … 岩・サンゴ・シャコガイ：実際の形の輪郭。岩と塊状のサンゴは表面ちょうど、
+ *           ヤギ・トサカ・枝状のサンゴなど細かい形は、枝をならした簡略な輪郭にする
+ *   ball … 流木・大型流木：幹・枝の中心線に沿って並べた球
+ *   イソギンチャク・海藻・水草は柔らかくなびき、生き物が中にすむので当たり判定を付けない。岩を覆う薄い群体も岩の判定で足りる
  */
-const _v = new THREE.Vector3();
-const _m = new THREE.Matrix4();
+const SHAPE_SURFACE = [16, 24, true]; // 表面ちょうど（高さの層・向きの区画・区画の半径は平均）
+const SHAPE_MASS = [10, 16]; // 塊状・板状のサンゴ
+const SHAPE_SIMPLE = [6, 12]; // 細かい形の簡略化
+const FINE = new Set(['tosaka', 'akayagi', 'junceella', 'acropora', 'umieda', 'pocillopora']); // 枝・房の細かい種
+const SOFT_PASS = new Set(['heteractis', 'stichodactyla']); // イソギンチャク（クマノミが中にすむ）
 
-/** 硬い物か（当たり判定を付けるか） */
+/** 当たり判定の付け方：'wood'（球の列）・[層, 区画]（輪郭）・null（付けない） */
 function solidKind(def) {
-  if (def.group === 'rock') return 'dome';
-  if (def.growth === 'driftwood') return 'wood';
+  if (def.group === 'rock') return SHAPE_SURFACE;
+  if (def.growth === 'driftwood' || def.shape === 'bigwood') return 'wood';
   const spec = def.flora ? specOf(def) : null;
-  if (spec?.kind === 'grow' && (spec.flat || def.id === 'shakogai')) return 'dome'; // 固着点から育つ硬いサンゴ
-  return null;
-}
-
-/** 流木：幹・枝の点列に沿って、太さの球を並べる（水槽ローカル） */
-function woodBalls(item, out) {
-  _m.copy(item.matrix);
-  for (const part of item.userData.growth?.parts ?? []) {
-    const pts = part.pts.map((p) => new THREE.Vector3(...p).applyMatrix4(_m));
-    const r = part.r * item.scale.x;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const n = Math.max(1, Math.ceil(pts[i].distanceTo(pts[i + 1]) / (r * 1.2)));
-      for (let k = 0; k <= n; k++) {
-        _v.lerpVectors(pts[i], pts[i + 1], k / n);
-        out.push({ t: 'ball', x: _v.x, y: _v.y, z: _v.z, r });
-      }
-    }
-  }
+  if (spec?.kind !== 'grow' || SOFT_PASS.has(def.id)) return null; // 固着点から育つ種だけ
+  return FINE.has(def.id) ? SHAPE_SIMPLE : SHAPE_MASS;
 }
 const box = new THREE.Box3();
 const inv = new THREE.Matrix4();
@@ -43,7 +34,10 @@ const inv = new THREE.Matrix4();
 const HOLD_DECOR = new Set(['driftwood', 'plants']);
 
 export function lifeAnchors(tank) {
-  const out = { rocks: [], holds: [], coral: [], solids: [], sig: '' };
+  const out = { rocks: [], holds: [], coral: [], land: [], solids: [], sig: '' };
+  // 海獣水槽の陸の岩。スロープ（ramp）は下をくぐれる板で、ほかの魚の道は変えず、半陸生の生き物だけがよける（lifeShore.js）
+  const pool = tank.userData.interior?.land;
+  for (const b of pool?.bumps ?? []) if (b.ramp || !pool.bare) (b.ramp ? (out.ramp ??= []) : out.solids).push({ t: 'ball', ...b });
   const contents = tank.getObjectByName('contents');
   if (!contents) return out;
   tank.updateMatrixWorld(true);
@@ -52,11 +46,22 @@ export function lifeAnchors(tank) {
     if (item.userData.ghost) continue;
     const def = getDef(item.userData.defId);
     if (!def) continue;
+    if (def.shape === 'land') {
+      const s = landSolid(item, inv, def.land === 'floe') ?? shapeSolid(item, inv, ...SHAPE_MASS);
+      if (s) out.solids.push(s);
+      if (s?.prism) {
+        const { y0, y1, x, z } = s.prism;
+        const r = s.br;
+        box.setFromObject(item).applyMatrix4(inv);
+        out.land.push({ x: (box.min.x + box.max.x) / 2, z: (box.min.z + box.max.z) / 2, w: box.max.x - box.min.x, d: box.max.z - box.min.z, y0, h: y1 - y0, r, bx: x, bz: z, id: def.id });
+      }
+      continue;
+    }
     const solid = solidKind(def);
-    if (solid === 'wood') woodBalls(item, out.solids);
+    if (solid === 'wood') tubeBalls(item, inv, out.solids);
     else if (solid) {
-      box.setFromObject(item).applyMatrix4(inv);
-      if (!box.isEmpty()) out.solids.push({ t: 'dome', x: (box.min.x + box.max.x) / 2, z: (box.min.z + box.max.z) / 2, rx: (box.max.x - box.min.x) / 2, rz: (box.max.z - box.min.z) / 2, y0: box.min.y, h: box.max.y - box.min.y });
+      const s = shapeSolid(item, inv, ...solid);
+      if (s) out.solids.push(s);
     }
     const g = def.group;
     const kind = g === 'rock' ? 'rock' : g === 'seaweed' ? 'hold' : g === 'coral' || g === 'soft' ? 'coral' : HOLD_DECOR.has(def.id) ? 'hold' : null;
@@ -70,19 +75,21 @@ export function lifeAnchors(tank) {
     else if (kind === 'coral') out.coral.push(a), out.holds.push(a);
     else out.holds.push(a);
   }
+  if (out.land.length) shutEdges(out.solids, tank.userData.interior);
   return out;
 }
 
 /** 水槽内オブジェの配置が変わったかを調べるための目印（数と位置・大きさの合計） */
 export function anchorSig(tank) {
+  const pool = tank.userData.interior?.land?.bare ? 'b' : ''; // 海獣水槽の陸の岩を片付けたか
   const contents = tank.getObjectByName('contents');
-  if (!contents) return '';
+  if (!contents) return pool;
   let n = 0;
   let s = 0;
   for (const c of contents.children) {
     if (c.userData.ghost) continue;
     n++;
-    s += c.position.x * 3.1 + c.position.y * 5.3 + c.position.z * 7.7 + c.rotation.y + c.scale.x;
+    s += c.position.x * 3.1 + c.position.y * 5.3 + c.position.z * 7.7 + c.rotation.y + c.scale.x + (c.userData.landH ?? 0) * 11.3;
   }
-  return `${n}:${s.toFixed(3)}`;
+  return `${pool}${n}:${s.toFixed(3)}`;
 }

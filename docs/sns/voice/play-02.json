@@ -1,0 +1,26 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/play-02/play-02.mp4",
+  "bgm": "docs/sns/play-01/bgm_loop.wav",
+  "out": "docs/sns/play-02/play-02-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "石を、ひとつずつ。"
+    },
+    {
+      "at": 7.7,
+      "text": "向きを変えて、寄せて。"
+    },
+    {
+      "at": 10.2,
+      "text": "海藻を植えて。"
+    },
+    {
+      "at": 20.2,
+      "text": "マサバの水槽、できあがり。"
+    }
+  ],
+  "speed": 1.2
+}

@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-12T12:00+09:00",
+      "media": [
+        "docs/sns/reel-06/reel-06-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-06/cover.jpg",
+      "caption": "Day 5｜外洋を泳ぎつづける3種がやってきました🌊\n\nバショウカジキは、帆のような大きな背びれが目じるし。\nクロマグロは、泳ぎつづけることでエラに水を通し、太平洋を横断して旅をします。\nシイラは、オスが成長するとおでこが張り出します。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n3種のうち、どれを水槽で泳がせたいですか？コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #バショウカジキ #クロマグロ #マグロ #シイラ #回遊魚 #水族館 #海の生き物 #生き物豆知識 #indiegame",
+      "note": "reel-06（Day 5 バショウカジキ・クロマグロ・シイラ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-12T12:00+09:00",
+      "media": [
+        "docs/sns/reel-06/threads.jpg"
+      ],
+      "caption": "マグロは、泳ぐことで息をしています。\n口を開けて前へ進み、エラに水を通すので、止まると息ができなくなります。\nゲーム「アクスタ」に、クロマグロ・バショウカジキ・シイラがいます🌊\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-06（Day 5 バショウカジキ・クロマグロ・シイラ）（Threads）"
+    }
+  ]
+}

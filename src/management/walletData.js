@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n.js';
 // ダイヤ・アイテム・有料商品の定義（データのみ）。全体の設計は docs/monetization.md
 
 /** 両替：100ダイヤ → 50,000コイン（固定。コインはダイヤにできない） */
@@ -19,9 +20,9 @@ export const EARN = {
 
 /** 毎日の依頼（エサやり・清掃・遠征）。flag は daily.js が数える出来事 */
 export const DAILY_TASKS = [
-  { id: 'feed', text: '生き物にエサをあげる' },
-  { id: 'clean', text: '水槽を掃除する' },
-  { id: 'trip', text: '調査隊の成果を受け取る' },
+  { id: 'feed', text: t('生き物にエサをあげる') },
+  { id: 'clean', text: t('水槽を掃除する') },
+  { id: 'trip', text: t('調査隊の成果を受け取る') },
 ];
 
 /**
@@ -29,19 +30,19 @@ export const DAILY_TASKS = [
  * kind: catch＝採取の倍数 / boost＝残り時間を縮める / event＝イベントカード / nurse＝保育管理（その間の世話を自動で済ませる）
  */
 export const ITEMS = [
-  { id: 'catchX2', kind: 'catch', name: '採取倍', text: '遠征の成果を見てから使い、受け取る数を2倍にする（合同調査を除く）', price: 150, mult: 2 },
-  { id: 'catchX4', kind: 'catch', name: '採取倍々', text: '遠征の成果を見てから使い、受け取る数を4倍にする（合同調査を除く）', price: 400, mult: 4 },
-  { id: 'boost1m', kind: 'boost', name: '加速 1分', text: '建築・遠征・繁殖（産卵・ふ化）・卵のふ化の残り時間を1分縮める', price: 10, sec: 60 },
-  { id: 'boost5m', kind: 'boost', name: '加速 5分', text: '建築・遠征・繁殖（産卵・ふ化）・卵のふ化の残り時間を5分縮める', price: 40, sec: 300 },
-  { id: 'boost1h', kind: 'boost', name: '加速 1時間', text: '建築・遠征・繁殖（産卵・ふ化）・卵のふ化の残り時間を1時間縮める', price: 300, sec: 3600 },
-  { id: 'boost3h', kind: 'boost', name: '加速 3時間', text: '建築・遠征・繁殖（産卵・ふ化）・卵のふ化の残り時間を3時間縮める', price: 800, sec: 10800 },
-  { id: 'nurse6h', kind: 'nurse', name: '保育管理 6時間', text: '保育中の世話を6時間ぶん自動で済ませる', price: 150, sec: 21600 },
-  { id: 'nurse12h', kind: 'nurse', name: '保育管理 12時間', text: '保育中の世話を12時間ぶん自動で済ませる', price: 280, sec: 43200 },
-  { id: 'nurse24h', kind: 'nurse', name: '保育管理 24時間', text: '保育中の世話を24時間ぶん自動で済ませる', price: 500, sec: 86400 },
-  { id: 'card_feeding', kind: 'event', event: 'feeding', name: 'イベントカード：餌やりショー', text: '餌やりショーを1回開催できる', price: 30 },
-  { id: 'card_kids', kind: 'event', event: 'kids', name: 'イベントカード：親子ふれあい体験', text: '親子ふれあい体験を1回開催できる', price: 60 },
-  { id: 'card_night', kind: 'event', event: 'night', name: 'イベントカード：夜の水族館', text: '夜の水族館を1回開催できる', price: 120 },
-  { id: 'card_special', kind: 'event', event: 'special', name: 'イベントカード：特別展', text: '特別展を1回開催できる', price: 400 },
+  { id: 'catchX2', kind: 'catch', name: t('採取倍'), text: t('遠征の成果を見てから使い、受け取る数を2倍にする（合同調査を除く）'), price: 150, mult: 2 },
+  { id: 'catchX4', kind: 'catch', name: t('採取倍々'), text: t('遠征の成果を見てから使い、受け取る数を4倍にする（合同調査を除く）'), price: 400, mult: 4 },
+  { id: 'boost1m', kind: 'boost', name: t('加速 1分'), text: t('建築・遠征・繁殖（産卵・ふ化）・卵のふ化の残り時間を1分縮める'), price: 10, sec: 60 },
+  { id: 'boost5m', kind: 'boost', name: t('加速 5分'), text: t('建築・遠征・繁殖（産卵・ふ化）・卵のふ化の残り時間を5分縮める'), price: 40, sec: 300 },
+  { id: 'boost1h', kind: 'boost', name: t('加速 1時間'), text: t('建築・遠征・繁殖（産卵・ふ化）・卵のふ化の残り時間を1時間縮める'), price: 300, sec: 3600 },
+  { id: 'boost3h', kind: 'boost', name: t('加速 3時間'), text: t('建築・遠征・繁殖（産卵・ふ化）・卵のふ化の残り時間を3時間縮める'), price: 800, sec: 10800 },
+  { id: 'nurse6h', kind: 'nurse', name: t('保育管理 6時間'), text: t('保育中の世話を6時間ぶん自動で済ませる'), price: 150, sec: 21600 },
+  { id: 'nurse12h', kind: 'nurse', name: t('保育管理 12時間'), text: t('保育中の世話を12時間ぶん自動で済ませる'), price: 280, sec: 43200 },
+  { id: 'nurse24h', kind: 'nurse', name: t('保育管理 24時間'), text: t('保育中の世話を24時間ぶん自動で済ませる'), price: 500, sec: 86400 },
+  { id: 'card_feeding', kind: 'event', event: 'feeding', name: t('イベントカード：餌やりショー'), text: t('餌やりショーを1回開催できる'), price: 30 },
+  { id: 'card_kids', kind: 'event', event: 'kids', name: t('イベントカード：親子ふれあい体験'), text: t('親子ふれあい体験を1回開催できる'), price: 60 },
+  { id: 'card_night', kind: 'event', event: 'night', name: t('イベントカード：夜の水族館'), text: t('夜の水族館を1回開催できる'), price: 120 },
+  { id: 'card_special', kind: 'event', event: 'special', name: t('イベントカード：特別展'), text: t('特別展を1回開催できる'), price: 400 },
 ];
 export const getItem = (id) => ITEMS.find((i) => i.id === id);
 export const BOOSTS = ITEMS.filter((i) => i.kind === 'boost');
@@ -77,7 +78,8 @@ export const STORE_IDS = {
   dia6200: 'aquastu.dia6200',
   dia10500: 'aquastu.dia10500',
   dia22000: 'aquastu.dia22000',
-  pass30: 'aquastu.pass30',
+  // 非更新サブスクリプション（30日）。最初に消耗型で作った aquastu.pass30 は使わない（期間で切れる商品は消耗型にしない）
+  pass30: 'aquastu.pass.30days',
   // 非消耗型。最初に消耗型で作ってしまった aquastu.team1・team2・bigwood は使えない（App Store の商品IDは作り直せない）
   team1: 'aquastu.unlock.team1',
   team2: 'aquastu.unlock.team2',

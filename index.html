@@ -24,6 +24,8 @@
     <!-- スプラッシュ -->
     <div id="splash">
       <canvas id="splash-canvas"></canvas>
+      <span class="splash-ver">Ver. %APP_VERSION%</span>
+      <span class="splash-credit">Created by miiol</span>
       <div class="splash-ui">
         <div class="progress"><div id="splash-bar"></div></div>
         <p id="splash-label">準備中…</p>
@@ -54,7 +56,7 @@
     </div>
 
     <!-- メニュー（階・拡張・保存/読込） -->
-    <div id="menu-sheet" hidden>
+    <div id="menu-sheet" role="dialog" aria-label="メニュー" hidden>
       <div class="menu-row stats" id="menu-stats"></div>
       <div class="menu-row">
         <span>フロア</span>
@@ -76,17 +78,56 @@
         <button id="btn-reserve">環境保護区</button>
       </div>
       <div class="menu-row">
-        <span>オンライン</span>
-        <button id="btn-online" class="primary">👥 フレンド・クラウド</button>
+        <span>ユーザー設定</span>
+        <button id="btn-online" class="primary">アカウント・データ保存</button>
       </div>
+      <!-- 切り替えは選択肢をすべて並べ、選んでいるほうを塗る（aria-pressed） -->
       <div class="menu-row">
-        <span>表示</span>
-        <button id="btn-visitors" class="primary" aria-pressed="true">来館者：表示中</button>
-        <button id="btn-tutorial">チュートリアル</button>
+        <span>来館者</span>
+        <div class="menu-seg" role="group" aria-label="来館者の表示">
+          <button id="btn-visitors-on" aria-pressed="true">表示</button>
+          <button id="btn-visitors-off" aria-pressed="false">非表示</button>
+        </div>
       </div>
       <div class="menu-row">
         <span>画質</span>
-        <button id="btn-quality" class="primary" aria-pressed="false">標準</button>
+        <div class="menu-seg" role="group" aria-label="画質">
+          <button id="btn-quality-std" aria-pressed="true">標準</button>
+          <button id="btn-quality-low" aria-pressed="false">省エネ</button>
+        </div>
+      </div>
+      <div class="menu-row">
+        <span>BGM</span>
+        <div class="menu-seg" role="group" aria-label="BGM">
+          <button id="btn-bgm-on" aria-pressed="true">オン</button>
+          <button id="btn-bgm-off" aria-pressed="false">オフ</button>
+        </div>
+      </div>
+      <div class="menu-row">
+        <span>水槽の音</span>
+        <div class="menu-seg" role="group" aria-label="水槽の音">
+          <button id="btn-tanksnd-on" aria-pressed="true">オン</button>
+          <button id="btn-tanksnd-off" aria-pressed="false">オフ</button>
+        </div>
+      </div>
+      <div class="menu-row">
+        <span>音量</span>
+        <div class="menu-seg" role="group" aria-label="音量">
+          <button id="btn-vol-0" aria-pressed="false">小</button>
+          <button id="btn-vol-1" aria-pressed="true">中</button>
+          <button id="btn-vol-2" aria-pressed="false">大</button>
+        </div>
+      </div>
+      <div class="menu-row">
+        <span>言語 / Language</span>
+        <div class="menu-seg" role="group" aria-label="言語 / Language">
+          <button id="btn-lang-ja" lang="ja" aria-pressed="true">日本語</button>
+          <button id="btn-lang-en" lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+      <div class="menu-row">
+        <span>遊び方</span>
+        <button id="btn-tutorial">チュートリアルを見る</button>
       </div>
     </div>
 
@@ -106,12 +147,14 @@
       <div id="catalog-cards"></div>
       <div id="room-panel" hidden></div>
       <div id="build-panel" hidden></div>
+      <div id="move-panel" hidden></div>
+      <div id="renovate-panel" hidden></div>
       <div id="expand-panel" hidden></div>
     </section>
 
     <!-- 下部メインメニューとシート -->
     <section id="map-page" hidden></section>
-    <div id="game-sheet" hidden></div>
+    <div id="game-sheet" role="dialog" aria-labelledby="gs-title" hidden></div>
     <nav id="bottom-nav" aria-label="メインメニュー"></nav>
     <div id="side-actions">
       <button id="side-mail" aria-label="メール"><span class="sa-ico"></span><span>メール</span><i id="mail-badge" class="sa-badge" hidden></i></button>
@@ -123,7 +166,7 @@
     </div>
 
     <!-- オンライン（アカウント・フレンド） -->
-    <div id="friend-sheet" hidden></div>
+    <div id="friend-sheet" role="dialog" aria-label="ユーザー設定" hidden></div>
     <!-- フレンドの水族館を訪問中 -->
     <div id="visit-bar" hidden><span id="visit-label"></span><button id="btn-visit-end" class="pill accent">自分の水族館へ戻る</button></div>
 
@@ -142,11 +185,12 @@
     <div id="view-rail" aria-label="表示の切り替え"></div>
     <div id="layout-picker" hidden></div>
     <section id="fishing-scene" hidden></section>
+    <section id="reserve-field" hidden></section>
     <aside id="goal-card" hidden></aside>
     <div id="offline-report" role="dialog" hidden></div>
 
     <div id="hint"></div>
-    <div id="toast"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <script type="module" src="/src/main.js"></script>
   </body>

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SPECS } from './floraSpecs.js';
 import { rng, Unit, stick, rgb } from './floraKit.js';
 import { floraMaterial } from './floraMaterial.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * 生き物オブジェの本体。1個体の形（種・成長の段ごとに1つだけ作って共有）を、InstancedMesh で繰り返して描く。
@@ -11,6 +12,13 @@ import { floraMaterial } from './floraMaterial.js';
  */
 export const LEVELS = 12;
 const UP = new THREE.Vector3(0, 1, 0);
+const _tgt = new THREE.Vector3();
+/** 寄せる先：上向き〜横向きの面は真上、下向きの面は真下。境目（法線の y が -0.45〜-0.05）はなめらかに切り替える（hang の種） */
+function towardOf(n, hang) {
+  if (!hang) return UP;
+  const k = Math.min(1, Math.max(0, (n.y + 0.45) / 0.4));
+  return _tgt.set(0, k * k * (3 - 2 * k) * 2 - 1, 0);
+}
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export const specOf = (def) => SPECS[def.id] ?? null;
@@ -24,7 +32,7 @@ export function sizeAt(spec, s) {
 
 /** 高さで測る種（海藻・トサカ・ヤギなど）を置くとき、水深 maxH に収まる成長の度合いまで下げる */
 export function fitToDepth(spec, maxH) {
-  if (!spec.size || spec.dim !== '高さ') return spec.s0;
+  if (!spec.size || spec.dim !== t('高さ')) return spec.s0;
   let lv = levelOf(spec.s0);
   while (lv > 0 && sizeAt(spec, lv / (LEVELS - 1)) > maxH) lv--;
   return lv / (LEVELS - 1);
@@ -122,8 +130,8 @@ export function buildFlora(body, def, { seed = 1, growth }) {
     pointAt(p, i, _p);
     decodeNormal(p[i * 4 + 3], _n);
     const r = rng(hash3(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]) + seed);
-    // 生える向き：面の法線と真上の間（種ごと）。そこから少し傾け、軸まわりに好きな角度で回す
-    _n.lerp(UP, spec.up).normalize();
+    // 生える向き：面の法線と真上の間（種ごと）。下向きの面に付いた個体は真下へ寄せる（hang）。そこから少し傾け、軸まわりに好きな角度で回す
+    _n.lerp(towardOf(_n, spec.hang !== false), spec.up).normalize();
     _q.setFromUnitVectors(UP, _n);
     _ax.set(r() - 0.5, 0, r() - 0.5).normalize();
     _q.multiply(_q2.setFromAxisAngle(_ax, r() * spec.tilt)).multiply(_q2.setFromAxisAngle(UP, r() * Math.PI * 2));

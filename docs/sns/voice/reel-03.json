@@ -1,0 +1,39 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-03/reel-03.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-03/reel-03-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.4,
+      "text": "新しい仲間。"
+    },
+    {
+      "at": 2.9,
+      "text": "ナンヨウハギ。"
+    },
+    {
+      "at": 4.9,
+      "text": "尾の付け根に、するどいトゲ。"
+    },
+    {
+      "at": 8,
+      "text": "もういっしゅ、ツノダシ。"
+    },
+    {
+      "at": 10,
+      "text": "長くのびた背びれが、目じるし。"
+    },
+    {
+      "at": 12.7,
+      "text": "じつは、ナンヨウハギに近い仲間。"
+    },
+    {
+      "at": 15.9,
+      "text": "あなたの水槽にも、このにしゅを。",
+      "speed": 1.35
+    }
+  ],
+  "speed": 1.25
+}

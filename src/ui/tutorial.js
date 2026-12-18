@@ -1,6 +1,7 @@
 import { tutorialSteps, goalSteps } from './guideSteps.js';
 import { coin as yen } from './currency.js';
 import { gain } from './rewardReveal.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * はじめての人向けのチュートリアルと、目標の進め方の案内。どちらも guide.js（押す場所を指のマークで示す）で出す。
@@ -20,13 +21,23 @@ export class Tutorial {
 
   /** 読み込み後に呼ぶ：はじめての水族館なら開始、すでに遊んでいる人は案内しない */
   check() {
+    const f = this._decide();
+    if (typeof f.tutorial === 'number' && !this.guide.active) this._startTutorial(f.tutorial);
+  }
+
+  /** チュートリアルの途中（はじめての水族館）か。起動時のお知らせを出すかの判断に使う */
+  isNew() {
+    return typeof this._decide().tutorial === 'number';
+  }
+
+  _decide() {
     const f = this.flags;
     if (f.tutorial === undefined) {
       const s = this.getStats();
       const fresh = !this.getState().goals.length && s.species === 0 && s.creatures === 0;
       f.tutorial = fresh ? 0 : 'done';
     }
-    if (typeof f.tutorial === 'number' && !this.guide.active) this._startTutorial(f.tutorial);
+    return f;
   }
 
   /** メニューから最初からやり直す */
@@ -39,7 +50,7 @@ export class Tutorial {
   _startTutorial(from) {
     this.kind = 'tutorial';
     this.guide.start(tutorialSteps(this.env), {
-      label: 'チュートリアル',
+      label: t('チュートリアル'),
       from,
       onStep: (i) => (this.flags.tutorial = i),
       onEnd: (completed) => this._finish(completed),
@@ -59,14 +70,14 @@ export class Tutorial {
 
   /** 目標カードをタップしたとき：その目標の進め方を案内する（チュートリアル中は案内しない） */
   guideGoal(goal) {
-    if (this.kind === 'tutorial') return this.toast('チュートリアルを終えてから案内します');
+    if (this.kind === 'tutorial') return this.toast(t('チュートリアルを終えてから案内します'));
     this.guide.stop(false);
     this.kind = 'goal';
     this.guide.start(goalSteps(goal, this.env), {
-      label: `目標：${goal.text.replace(/（.*$/, '')}`,
+      label: t('目標：{0}', [goal.text.replace(/（.*$/, '')]),
       onEnd: (completed) => {
         this.kind = null;
-        if (completed) this.toast('目標を達成したら、目標カードの「報酬」をタップしましょう');
+        if (completed) this.toast(t('目標を達成したら、目標カードの「報酬」をタップしましょう'));
       },
     });
   }
