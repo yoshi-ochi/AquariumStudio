@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import { getDef } from '../tanks/tankData.js';
 import { specOf } from '../flora/floraBuilder.js';
 import { shapeSolid, tubeBalls } from './solidShape.js';
+import { landSolid, shutEdges } from './landSolid.js';
 
 /**
  * 水槽内オブジェ（岩・海藻・サンゴ・流木）を、生き物の居場所として読み取る。座標は水槽ローカル。
  * rocks: 岩穴にすむ生き物の巣・待ち伏せの場所、holds: タツノオトシゴが尾を巻き付ける場所、coral: クマノミ・スズメダイの住みか
+ * land: 陸・流氷（半陸生の生き物が上がる。lifeShore.js）
  * solids: 生き物が入り込めない硬い物の形（当たり判定。作り方は solidShape.js）。
  *   shape … 岩・サンゴ・シャコガイ：実際の形の輪郭。岩と塊状のサンゴは表面ちょうど、
  *           ヤギ・トサカ・枝状のサンゴなど細かい形は、枝をならした簡略な輪郭にする
@@ -32,9 +34,10 @@ const inv = new THREE.Matrix4();
 const HOLD_DECOR = new Set(['driftwood', 'plants']);
 
 export function lifeAnchors(tank) {
-  const out = { rocks: [], holds: [], coral: [], solids: [], sig: '' };
+  const out = { rocks: [], holds: [], coral: [], land: [], solids: [], sig: '' };
   // 海獣水槽の陸の岩。スロープ（ramp）は下をくぐれる板で、ほかの魚の道は変えず、半陸生の生き物だけがよける（lifeShore.js）
-  for (const b of tank.userData.interior?.land?.bumps ?? []) (b.ramp ? (out.ramp ??= []) : out.solids).push({ t: 'ball', ...b });
+  const pool = tank.userData.interior?.land;
+  for (const b of pool?.bumps ?? []) if (b.ramp || !pool.bare) (b.ramp ? (out.ramp ??= []) : out.solids).push({ t: 'ball', ...b });
   const contents = tank.getObjectByName('contents');
   if (!contents) return out;
   tank.updateMatrixWorld(true);
@@ -43,6 +46,17 @@ export function lifeAnchors(tank) {
     if (item.userData.ghost) continue;
     const def = getDef(item.userData.defId);
     if (!def) continue;
+    if (def.shape === 'land') {
+      const s = landSolid(item, inv, def.land === 'floe') ?? shapeSolid(item, inv, ...SHAPE_MASS);
+      if (s) out.solids.push(s);
+      if (s?.prism) {
+        const { y0, y1, x, z } = s.prism;
+        const r = s.br;
+        box.setFromObject(item).applyMatrix4(inv);
+        out.land.push({ x: (box.min.x + box.max.x) / 2, z: (box.min.z + box.max.z) / 2, w: box.max.x - box.min.x, d: box.max.z - box.min.z, y0, h: y1 - y0, r, bx: x, bz: z, id: def.id });
+      }
+      continue;
+    }
     const solid = solidKind(def);
     if (solid === 'wood') tubeBalls(item, inv, out.solids);
     else if (solid) {
@@ -61,19 +75,21 @@ export function lifeAnchors(tank) {
     else if (kind === 'coral') out.coral.push(a), out.holds.push(a);
     else out.holds.push(a);
   }
+  if (out.land.length) shutEdges(out.solids, tank.userData.interior);
   return out;
 }
 
 /** 水槽内オブジェの配置が変わったかを調べるための目印（数と位置・大きさの合計） */
 export function anchorSig(tank) {
+  const pool = tank.userData.interior?.land?.bare ? 'b' : ''; // 海獣水槽の陸の岩を片付けたか
   const contents = tank.getObjectByName('contents');
-  if (!contents) return '';
+  if (!contents) return pool;
   let n = 0;
   let s = 0;
   for (const c of contents.children) {
     if (c.userData.ghost) continue;
     n++;
-    s += c.position.x * 3.1 + c.position.y * 5.3 + c.position.z * 7.7 + c.rotation.y + c.scale.x;
+    s += c.position.x * 3.1 + c.position.y * 5.3 + c.position.z * 7.7 + c.rotation.y + c.scale.x + (c.userData.landH ?? 0) * 11.3;
   }
-  return `${n}:${s.toFixed(3)}`;
+  return `${pool}${n}:${s.toFixed(3)}`;
 }

@@ -1,5 +1,5 @@
 import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, sprintFactor, steer, turnTo, wrap } from './lifeKit.js';
-import { arcY, claim, clearLine, depthOf, farPoint, floorY, glideY, joinShore, landSpots, pickSpot, spread, startPoint, stepOnto } from './lifeShore.js';
+import { arcY, bedY, claim, clearLine, depthOf, farPoint, floorY, glideY, joinShore, landPath, landSpots, pickSpot, spread, startPoint, stepOnto } from './lifeShore.js';
 import { DIVER } from './semiData.js';
 
 // ---- ペンギン：翼で「飛ぶ」ように泳ぎ、水面で休み、陸へ跳び上がって歩く --------------------
@@ -126,8 +126,13 @@ function wings(m, dt, on, hz = 1) {
 const spots = (m, ctx) => landSpots(m, ctx, { climb: m.S.climb * m.L, deep: m.L * 0.35 });
 /** 跳び上がる・飛び込むのは水ぎわの足場だけ（奥へは歩いて行く） */
 const EDGE = 1.2;
-const edges = (m, ctx) => spots(m, ctx).filter((s) => s.d < m.L * EDGE);
-const leapTime = (m, a, b) => 0.55 + (0.22 * Math.hypot(b.x - a.x, b.z - a.z)) / m.L;
+/** 水ぎわまでの距離の上限。坂はなだらかなぶん、いちばん近い足場でも水ぎわから離れる */
+const reach = (all) => Math.max(all.L * EDGE, Math.min(all.L * 2.2, all.near * 1.3));
+const edges = (m, ctx) => {
+  const all = spots(m, ctx);
+  return all.filter((s) => s.d < reach(all));
+};
+const leapTime = (m, a, b) => 0.55 + (0.22 * Math.hypot(b.x - a.x, b.z - a.z) + 0.2 * Math.abs((b.y ?? a.y) - a.y)) / m.L;
 
 /** 次に何をするか */
 function decide(m, ctx) {
@@ -219,11 +224,14 @@ const ST = {
   },
   toLand(m, ctx, dt) {
     const s = m.spot;
-    const near = steer(m, ctx, dt, s.ex, Math.max(floorY(ctx) + m.L * 0.16, ctx.box.surf - m.L * 0.45), s.ez, m.cs * 1.15, { turn: Math.max(2, (m.v / m.L) * 2) });
+    const far = Math.hypot(s.ex - m.x, s.ez - m.z);
+    m.pass = far < m.L * 1.5; // 水ぎわの浅い坂には、よけずに寄る
+    const near = steer(m, ctx, dt, s.ex, Math.max(bedY(ctx, s.ex, s.ez) + m.L * 0.16, ctx.box.surf - m.L * 0.45), s.ez, m.cs * 1.15, { turn: Math.max(2, (m.v / m.L) * 2) });
     wings(m, dt, 1, 1.15);
     m.fit = m.fits.swim;
-    if (near || Math.hypot(s.ex - m.x, s.ez - m.z) < m.L * 0.4) Object.assign(go(m, 'hop', 0), { from: { x: m.x, y: m.y, z: m.z }, dur: leapTime(m, m, s) });
+    if (near || far < m.L * 0.4) Object.assign(go(m, 'hop', 0), { from: { x: m.x, y: m.y, z: m.z }, dur: leapTime(m, m, s) });
     else if ((m.t -= dt) <= 0) {
+      m.pass = false;
       claim(m, null);
       go(m, 'float', span(m.r, m.S.float));
     }
@@ -234,6 +242,7 @@ const ST = {
     const a = m.from;
     m.p = Math.min(1, m.p + dt / m.dur);
     m.air = true;
+    m.pass = false;
     m.onLand = ctx.box.whole;
     m.margin = m.L * 0.22;
     m.fit = m.fits.land;
@@ -254,8 +263,8 @@ const ST = {
   ashore(m, ctx, dt, time) {
     const all = spots(m, ctx);
     strut(m, ctx, dt, () => {
-      // 同じ岩の上の、近くの空いた足場へ（あいだに段差や水が無い、続いた所だけ）
-      const near = all.filter((s) => s.rock === m.spot.rock && Math.hypot(s.x - m.x, s.z - m.z) < m.L * 0.7);
+      // 近くの空いた足場へ（あいだに段差や水が無い、続いた所だけ。並べた陸のブロックは渡って行ける）
+      const near = all.filter((s) => Math.hypot(s.x - m.x, s.z - m.z) < Math.max(m.L * 0.7, all.gap * 1.6) && landPath(m, ctx, s.x, s.z));
       const s = near.length > 1 ? pickSpot(m, near) : null;
       if (s) claim(m, s);
       return s;
@@ -269,8 +278,8 @@ const ST = {
     }
     if ((m.t -= dt) > 0) return;
     // 奥にいたら水ぎわまで歩き、水の方を向いてから飛び込む
-    if (m.spot.d >= m.L * EDGE) {
-      const e = edges(m, ctx).filter((s) => s.rock === m.spot.rock).sort((p, q) => Math.hypot(p.x - m.x, p.z - m.z) - Math.hypot(q.x - m.x, q.z - m.z))[0];
+    if (m.spot.d >= reach(all)) {
+      const e = edges(m, ctx).filter((s) => landPath(m, ctx, s.x, s.z)).sort((p, q) => Math.hypot(p.x - m.x, p.z - m.z) - Math.hypot(q.x - m.x, q.z - m.z))[0];
       if (e) claim(m, e);
       else m.t = span(m.r, m.S.land);
       (m.gx = m.spot.x), (m.gz = m.spot.z), (m.wait = 9);
