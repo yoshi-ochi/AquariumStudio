@@ -211,6 +211,9 @@ export function buildLand(g, def, { seed = 1, h = def.size.h, c = 0, water = nul
   const topAt = def.land === 'ramp' ? (z) => h - drop * Math.min(1, Math.max(0, z / def.size.d + 0.5)) : () => h;
   const { geo, outline } = def.land === 'floe' ? floeOf(def, seed, h) : def.land === 'chunk' ? chunkOf(def, seed) : bodyOf(def, seed, h, topAt, c, water);
   const mesh = new THREE.Mesh(geo, landMaterial(def.finish));
+  // 重ねて置くと上の面が同じ高さになる。仕上げ・色ごとに奥行きを少しずらし、ちらつかせない（平らなステージを手前に。うねる氷・岩がまだらに出ないように）
+  const rank = { stage: c, ice: STAGE_COLORS.length, rock: STAGE_COLORS.length + 1 }[def.finish];
+  Object.assign(mesh.material, { polygonOffset: true, polygonOffsetFactor: rank * 0.25, polygonOffsetUnits: rank * 4 });
   mesh.name = 'land';
   mesh.castShadow = true;
   mesh.receiveShadow = true;
