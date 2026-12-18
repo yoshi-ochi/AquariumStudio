@@ -4,11 +4,12 @@
 
 ## いまの状態
 - **App Store**：1.2.0（ビルド 15。ライブアップデートが入る最初の版）まで公開済み（2026-12-18 に確認）。出し方は `docs/iphone-release.md` の手順6。
-- **次の版 1.2.1**：`MARKETING_VERSION` は 1.2.1 に上げてある。入るのは英語の申告（`CFBundleLocalizations` ja・en、既定は en）と、言語別の `InfoPlist.strings`（`ja.lproj`・`en.lproj`）。Web のコードは 1.2.0 でも動くので、OTA の下限 `minNativeVersion` は 1.2.0 のまま。Xcode でのビルドは未確認。
+- **審査中の版 1.2.1（ビルド 16）**：2026-12-19 に `v1.2.1` のタグで提出（通ったら自動で公開）。入るのは英語の申告（`CFBundleLocalizations` ja・en、既定は en）と、言語別の `InfoPlist.strings`（`ja.lproj`・`en.lproj`）。OTA の下限 `minNativeVersion` は 1.2.0 のまま。審査中は `OTA_HOLD_NATIVE` を 1.2.1 にしてある。
+- **ストアの掲載**：日本語と英語（English (U.S.)。1.2.1 から）。英語のアプリ名は「Aquarium Studio - Akusuta」（「Aquarium Studio」はほかの開発者が使用中）。App内課金12商品の英語の商品名は、商品ごとの版2に入れた（審査に出して通るまでは日本語だけが出る）。
 - **作り**：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）。Codemagic の `ios-testflight`（手で動かす。TestFlight まで）と `ios-release`（`v*` のタグで TestFlight → 審査に提出 → 通ったら自動で公開）。main への push では動かない。
 - **ライブアップデート（OTA）**：`@capawesome/capacitor-live-update` を自前の配信で使う。main へのマージで `deploy.yml` が `/AquariumStudio/ota/` に zip と `ota/latest.json` を置き、アプリは裏で取って SHA-256 を確かめ、次の起動で切り替える（`src/app/liveUpdate.js`）。壊れた版は戻す（20秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。実機は未確認。
 - **配信コンテンツ**（`docs/remote-content.md`）：輪郭で作った新種は、マージだけでアプリに届く。実機は未確認。
-- **課金**：ダイヤ・調査隊の解放・「購入を復元」は TestFlight の実機で確かめた（2026-12-02）。館長パスは非更新サブスクリプション `aquastu.pass.30days`（旧 `aquastu.pass30` は返金用に受け付けるだけ。審査の提出に足さない）。購入・復元の間は全画面の待ち画面（`src/ui/purchaseWait.js`）。
+- **課金**：ダイヤ・調査隊の解放・「購入を復元」は TestFlight の実機で確かめた（2026-12-02）。館長パスは `aquastu.pass.30days`（非更新サブスクリプションのつもり。RevenueCat ではその種類だが、App Store Connect の API では非消耗型と出る。#386。旧 `aquastu.pass30` は返金用に受け付けるだけ。審査の提出に足さない）。購入・復元の間は全画面の待ち画面（`src/ui/purchaseWait.js`）。
 - **ログイン**：ゲスト（Supabase の匿名アカウント）・メール・Google・Apple（`docs/social-login.md`）。ゲストには「消したら戻せない」注意と、連携の案内を出す。
 - **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と2つの `InfoPlist.strings` の3か所をそろえる。
 - **プライバシー**：`PrivacyInfo.xcprivacy`。追跡なし。メールアドレス・ユーザーID・ゲームの進行・購入履歴・位置（正確／おおよそ）はアプリの機能、製品の操作は分析。UserDefaults は CA92.1。
@@ -18,7 +19,11 @@
 
 ## 次にやること
 ユーザーの作業・判断：
-- 1.2.1 を出すか決める（`release_notes.json` を書き、`v1.2.1` のタグを push すると審査の提出まで自動）。英語の掲載文（`docs/appstore-listing.md`）・英語のスクリーンショット（`tools/appstore/shots.mjs --en`）・海外の地域への配信は App Store Connect で。
+- 1.2.1 が公開されたら、GitHub の Variables の `OTA_HOLD_NATIVE` を消す（消すまで 1.2.1 に OTA が届かない）。
+- App内課金の版2（英語の商品名。12商品）を審査に出す。
+- 館長パスを30日後に買い直せるか確かめ、商品を作り直すか決める（#386）。
+- 海外の地域への配信（App Store Connect の「価格および配信状況」）を決める。
+- 日本語の概要の「遊ぶにはアカウントが必要」は、ゲストで始められるいまの仕様と違う。次の版で直すか決める。
 - App Store Connect の「Appのプライバシー」を、上のマニフェストと同じ内容にそろえたか確かめる。
 
 TestFlight か公開版の iPhone で確かめる：
