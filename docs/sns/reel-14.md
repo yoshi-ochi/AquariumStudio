@@ -28,7 +28,7 @@
 
 表紙：題「サンゴ礁の／派手な3種」、札「Day 13」（16秒）。
 
-ハナイカは作り直したモデル（PR #372。2026-12-18、ユーザーの指示）で撮り直した。撮影のあいだだけ、このブランチにモデルの差分を当てた（`git diff origin/main model/hanaika-remake -- src/expedition/creatureSoft*.js src/expedition/speciesPlannedReef.js | git apply`。撮り終えたら戻す）。本番のハナイカが新しいモデルになるのは PR #372 のマージのあとなので、Day 13 はそのあとに承認する。
+ハナイカは作り直したモデル（PR #372。2026-12-18、ユーザーの指示）で撮り直した。撮影のあいだだけ、このブランチにモデルの差分を当てた（`git diff origin/main model/hanaika-remake -- src/expedition/creatureSoft*.js src/expedition/speciesPlannedReef.js | git apply`。撮り終えたら戻す）。PR #372 は 2026-12-18 にマージして本番に入ったので、Day 13 は承認できる。
 
 ## Day 14「リーフィーシードラゴン・ウィーディーシードラゴン・タツノオトシゴ」（`docs/sns/reel-15/`）
 新しいレイアウト「海藻の森」（`reel01Layouts.js` の `kelp`：奥にジャイアントケルプ、左右の岩にカジメとホンダワラ、手前の砂にアマモ、小さな岩にテングサとミル）。ケルプとホンダワラは水面から出ない大きさにした。シードラゴンの2種は中ほどをゆっくり右へ漂い、タツノオトシゴは手前のアマモのそばで立ったまま揺れる（`behaviorData.js` の wander・cling）。
