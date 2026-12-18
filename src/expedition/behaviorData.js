@@ -116,6 +116,7 @@ export const ID_BEH = {
   tobiuo: B('cruise', 1.6, { burst: 4, every: 20, school: true, layer: [0.82, 0.97], events: ['glide'], escape: 10 }), // 追われると水面から飛び出して滑空する
   akamanbou: B('cruise', 0.8, { layer: [0.3, 0.8] }),
   arowana: B('cruise', 0.5, { burst: 4, every: 60, layer: [0.8, 0.97], hunt: 60 }), // 水面のすぐ下をゆったり泳ぐ（水槽では跳ばせない）
+  asianarowana: B('cruise', 0.5, { burst: 4, every: 60, layer: [0.7, 0.95], hunt: 60 }), // 水面近くをゆったり泳ぎ、水面の虫や小魚をねらう
   // 群れる小魚（一斉に向きを変え、驚くと散って加速する）
   maiwashi: B('cruise', 1.5, { burst: 3, every: 20, school: true, tight: true, escape: 10 }),
   maaji: B('cruise', 1.3, { burst: 3, every: 25, school: true }),
