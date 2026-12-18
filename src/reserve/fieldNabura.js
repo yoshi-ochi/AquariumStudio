@@ -4,7 +4,7 @@ import { MAX_SPOTS } from './fieldSurface.js';
 
 /**
  * ナブラ（保護区のフィールド）：小魚の群れが下から追い上げられて水面で騒ぐ所。海鳥（fieldBirds.js）はここへ集まる。
- *   追い上げ：ときどき、見えない大きな魚（カツオ・マグロの役）が群れの下から突き上げる。群れはそれから逃げて水面へ寄る（schoolSim.js の逃げ方そのまま）。
+ *   追い上げ：群れがたまたま浅い所にいるとき、ときどき見えない大きな魚（カツオ・マグロの役）が下から突き上げる。群れはそれから逃げるだけで、無理に水面へは上げない（schoolShoal.js の逃げ方そのまま）。
  *            群れを襲える捕食者（マグロ・カジキなど。lifeBout.js）がフィールドにいれば、見えない魚は出さず、本物の狩りに任せる
  *            泳いでいる人も捕食者なので、下から群れに突っ込めば同じようにナブラになる
  *   ナブラ：群れの上側（上から 1 割の魚）が水面から 2m 以内にあって、群れが驚いている間。水面に小さなしぶきが立ち続ける
@@ -12,8 +12,8 @@ import { MAX_SPOTS } from './fieldSurface.js';
  *   泡：ナブラの間はその上に、強いしぶき（飛び込み）の跡には数秒、水面に泡を出す（fieldSurface.js の uSpot）
  *   崖の波しぶき：波が崖に当たる所（stage.spray）で、波の山が来るたびにしぶきを上げる（強さは岸の波 × 風）
  */
-// 追い上げ：every は次までの秒数（外洋は offshore）。群れが水面に着いてナブラになってから hold 秒続け、長くても max 秒でやめる
-const DRIVE = { every: [30, 80], offshore: [18, 45], hold: 12, max: 45, speed: 2.6, below: 4 };
+// 追い上げ：every は次までの秒数（外洋は offshore）。群れの上側が水面から shallow m 以内のときだけ起き、ナブラになってから hold 秒、長くても max 秒でやめる
+const DRIVE = { every: [30, 80], offshore: [18, 45], hold: 12, max: 20, speed: 2.6, below: 4, shallow: 4 };
 const MAX_DROPS = 600;
 
 export class Nabura {
@@ -48,7 +48,8 @@ export class Nabura {
     if (!this.drive && this.nextDrive <= 0 && schools.length) {
       const s = schools[Math.floor(this.rand() * schools.length)];
       const a = this.rand() * Math.PI * 2;
-      if (!hunters.some((h) => h[9] >= s.L * 2.5)) this.drive = { s, t: 0, x: s.x - Math.cos(a) * 2, y: s.y - DRIVE.below, z: s.z - Math.sin(a) * 2, a };
+      // 無理に水面へは上げない。たまたま浅い所にいる群れだけ
+      if (top(s.x, s.z) - s.top < DRIVE.shallow && !hunters.some((h) => h[6] >= s.L * 2.5)) this.drive = { s, t: 0, x: s.x - Math.cos(a) * 2, y: s.y - DRIVE.below, z: s.z - Math.sin(a) * 2, a };
       this.nextDrive = this._wait();
     }
     let threat = null;
@@ -64,7 +65,8 @@ export class Nabura {
       if (this.boils.length) d.boil = (d.boil ?? 0) + dt;
       if ((d.boil ?? 0) > DRIVE.hold || d.t > DRIVE.max) this.drive = null;
     }
-    if (player) {
+    // 近くで止まって見ているだけの人は、追い上げのじゃまをしない
+    if (player && (!threat || Math.hypot(player[3], player[4], player[5]) > 0.6)) {
       const near = schools.some((s) => Math.hypot(s.x - player[0], s.y - player[1], s.z - player[2]) < s.r * 2 + 12);
       if (near || !threat) threat = player;
     }

@@ -28,6 +28,13 @@ export function turnBody(m, want, sp, dt) {
   m.bend = ease(m.bend ?? 0, clamp(k * TURN.bend, -TURN.bendMax, TURN.bendMax), TURN.bendRate, dt);
 }
 
+/** 泳ぐ向きが先に決まっているとき（保護区の狩り。lifeBout.js）：体を進む向き H.yaw に合わせ、角速度 H.wy ぶんだけ曲げる（横滑りさせない） */
+export function swimBody(m, H, dt) {
+  Object.assign(m, { ryaw: H.yaw, wantYaw: H.yaw, wy: H.wy, rpitch: H.pitch, tail: H.tail });
+  const k = (-H.wy * m.L) / Math.max(H.sp, m.cs * TURN.slow, 1e-4);
+  m.bend = ease(m.bend ?? 0, clamp(k * TURN.bend, -TURN.bendMax, TURN.bendMax), TURN.bendRate, dt);
+}
+
 /** 跳躍（lifeLeap.js）が決めた上下の弓なり m.archT と尾の振り幅の倍率 m.kick に、描画の値（シェーダーの uArch・uKick）を追いつかせる */
 export function flexBody(m, dt) {
   m.arch = ease(m.arch ?? 0, m.archT ?? 0, TURN.archRate, dt);
