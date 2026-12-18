@@ -82,3 +82,14 @@ export function tubeSections(pts, r, w, extra = []) {
     return [x + nx * r[k], y + ny * r[k], x - nx * r[k], y - ny * r[k], w[k], ...(extra[k] ?? [])];
   });
 }
+
+/**
+ * 体の芯 [x, y, 芯から背まで, 芯から腹まで, 半幅, …] を、芯の線に直角な断面へ直す。
+ * 背は進む向きの左（頭へ +X に進むなら上）。flip で右（仰向けの体）
+ */
+export const coreSections = (core, flip = false) => core.map(([x, y, rb, rf, ...rest], k) => {
+  const a = core[Math.max(0, k - 1)];
+  const b = core[Math.min(core.length - 1, k + 1)];
+  const d = new THREE.Vector2(b[0] - a[0], b[1] - a[1]).normalize().multiplyScalar(flip ? -1 : 1);
+  return [x - d.y * rb, y + d.x * rb, x + d.y * rf, y - d.x * rf, ...rest];
+});

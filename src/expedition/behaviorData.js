@@ -237,6 +237,14 @@ export const ID_BEH = {
   humboldt: B('diver', 2.6, { ground: 0, burst: 1.6, every: 18 }),
   shoebill: B('wade', 0.06, { ground: 0 }), // 何時間も動かずに立つ
   flamingo: B('wade', 0.3, { ground: 0 }),
+  // 両生類・爬虫類の第2弾（モデルの原点は足の裏）
+  akahara: B('walk', 0.12, { ground: 0 }), // 水底を歩く
+  saltwatercroc: B('walk', 0.04, { ground: 0, rest: [40, 160] }), // 伏せてじっとして、ときどき歩く
+  kezume: B('walk', 0.03, { ground: 0, rest: [30, 120] }), // 陸をゆっくり歩く
+  axolotl: B('walk', 0.06, { ground: 0, rest: [20, 90] }), // 底でじっとして、ときどき歩く
+  axolotl_albino: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
+  axolotl_gold: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
+  axolotl_black: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
   ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
   sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1], ground: 0.17 }), // サカサクラゲ
   // 第28弾（体形ごとの標準と違う種だけ）
