@@ -5,7 +5,7 @@ import { TankManager } from '../tanks/tankManager.js';
 import { REFUND_RATE } from '../management/stageData.js';
 import { CELL } from '../room/floorPlan.js';
 import { BASEMENT, zoneAt } from '../building/blueprint.js';
-import { findNearestRun, findRunByKey, placeEmbedded, alongOf, runTheta, EMBED_RATIO_MAX } from '../room/embed.js';
+import { findPartition, findEmbedWall, findRunByKey, embedRuns, placeEmbedded, alongOf, runTheta, EMBED_RATIO_MAX } from '../room/embed.js';
 import { AlignGuides } from './alignGuides.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
@@ -239,7 +239,7 @@ export class HallInteraction {
 
   /** 壁付けオブジェ（飼育員用ドア）：近くの仕切り壁に吸い付く */
   _updateWallGhost(p, hit) {
-    const near = findNearestRun(this.room.plan.runs(), hit.x, hit.z, 2.5, true, true);
+    const near = findPartition(this.room.plan.runs(), hit.x, hit.z, 2.5);
     p.embed = near ? { key: near.run.key, along: near.along, ratio: 0.5, bottom: 0 } : null;
     const placed = near && placeEmbedded(p.ghost, p.def, near.run, p.embed);
     if (!placed) p.ghost.position.set(hit.x, 0, hit.z);
@@ -365,8 +365,8 @@ export class HallInteraction {
     const same = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.01;
     const { w } = def.size;
     let best = null;
-    for (const run of this.room.plan.runs()) {
-      if (run.kind === 'rail' || run.kind === 'shutter' || run.noEmbed || !same(runTheta(run), want)) continue;
+    for (const run of embedRuns(this.room.plan.runs())) {
+      if (!same(runTheta(run), want)) continue;
       if (run.to - run.from < w + 0.02) continue;
       const along = Math.min(Math.max(alongOf(run, tank.position.x, tank.position.z), run.from + w / 2 + 0.01), run.to - w / 2 - 0.01);
       const [px, pz] = run.axis === 'x' ? [along, run.line] : [run.line, along];
@@ -389,8 +389,11 @@ export class HallInteraction {
   embed(tank) {
     const def = this.manager.defOf(tank);
     if (def.category !== CATEGORY.TANK) return;
-    const near = findNearestRun(this.room.plan.runs(), tank.position.x, tank.position.z, 1.5);
-    if (!near) return this.toast(t('近くに壁がありません。水槽を壁際へ動かしてください'), { error: true });
+    const { near, shut } = findEmbedWall(this.room.plan.runs(), tank.position.x, tank.position.z, TankManager.footprintHalf(def, tank.rotation.y), 1.5);
+    if (!near) {
+      const why = !shut ? t('近くに壁がありません。水槽を壁際へ動かしてください') : shut.kind === 'shutter' ? t('未解放エリアとの境の壁には埋め込めません。ほかの壁際へ動かしてください') : t('この壁や手すりには埋め込めません。ほかの壁際へ動かしてください');
+      return this.toast(why, { error: true });
+    }
     const embed = { key: near.run.key, along: near.along, ratio: EMBED_RATIO_MAX, bottom: Math.max(0.3, tank.position.y) };
     if (!placeEmbedded(tank, def, near.run, embed)) return this.toast(t('この壁は水槽より短いため埋め込めません'), { error: true });
     tank.userData.embed = embed;

@@ -26,7 +26,7 @@ import { InteriorCamera } from './interior/interiorCamera.js';
 import { Room } from './room/room.js';
 import { CELL } from './room/floorPlan.js';
 import { defaultRoomSettings, defaultLight, normalizeLight } from './room/roomData.js';
-import { findRunByKey, placeEmbedded, holeFor } from './room/embed.js';
+import { findRunByKey, placeEmbedded, holesFor } from './room/embed.js';
 import { normalizeLook } from './tanks/tankLook.js';
 import { flowPatch } from './tanks/tankFlowUi.js';
 import { poolLandPatch } from './tanks/landUi.js';
@@ -325,7 +325,7 @@ async function boot() {
       const run = findRunByKey(runs, e.key, e.along);
       if (run && run.key !== e.key) e.key = run.key; // 壁の種類が変わった（外壁 → 仕切り壁など）
       if (run && placeEmbedded(tank, def, run, e)) {
-        holes.push(holeFor(def, e));
+        holes.push(...holesFor(def, e, run, runs));
       } else if (def.wallMount) {
         manager.remove(tank);
         economy.earn(def.price);

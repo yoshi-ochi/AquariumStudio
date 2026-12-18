@@ -126,6 +126,8 @@ export default {
   '{0} を撤去しました': 'Removed {0}',
   'この向きには、水槽が収まる壁が近くにありません': 'No wall nearby fits the tank in this direction',
   '近くに壁がありません。水槽を壁際へ動かしてください': 'No wall nearby. Move the tank next to a wall',
+  '未解放エリアとの境の壁には埋め込めません。ほかの壁際へ動かしてください': "Tanks can't be built into a wall bordering a locked area. Move it next to another wall",
+  'この壁や手すりには埋め込めません。ほかの壁際へ動かしてください': "Tanks can't be built into this wall or railing. Move it next to another wall",
   'この壁は水槽より短いため埋め込めません': 'This wall is shorter than the tank, so it can’t be embedded',
   // interaction/interiorInteraction.js
   '水槽内に物がありません': 'There’s nothing in the tank',

@@ -617,12 +617,14 @@ export class Room {
   /** 注視点が、この壁に埋め込んだ水槽（壁の穴とその奥）にあり、カメラが水槽の正面の側にいるか */
   _framesTarget(w, cam, target) {
     if (!w.key || !w.normal) return false;
-    const [nx, nz] = w.normal;
-    const side = (p) => (w.axis === 'x' ? (p.z - w.line) * nz : (p.x - w.line) * nx); // 部屋の側（正面）が正
-    if (side(cam) <= 0) return false;
+    const n = w.normal[0] + w.normal[1];
+    const side = (p, h) => (w.axis === 'x' ? p.z - w.line : p.x - w.line) * n * h.side; // 水槽の正面の側が正
     const at = w.axis === 'x' ? target.x : target.z;
-    const off = side(target);
-    return this.holes.some((h) => h.key === w.key && Math.abs(at - h.along) <= h.width / 2 + 0.3 && off <= 0.8 && off >= -((h.depth ?? 0.6) + 0.6));
+    return this.holes.some((h) => {
+      if (h.key !== w.key || Math.abs(at - h.along) > h.width / 2 + 0.3 || side(cam, h) <= 0) return false;
+      const off = side(target, h);
+      return off <= 0.8 && off >= -(h.depth + 0.6);
+    });
   }
 
   /** 外壁の外側に、埋め込み水槽を囲うコンクリートの箱（前面は壁の穴）を作る */
