@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n.js';
 export const LAYOUT_VERSION = 1;
 
 export function downloadJSON(data, filename) {
@@ -13,7 +14,7 @@ export function downloadJSON(data, filename) {
 export async function readLayoutFile(file) {
   const data = JSON.parse(await file.text());
   if (!data || data.version !== LAYOUT_VERSION || !Array.isArray(data.objects)) {
-    throw new Error('対応していないレイアウトファイルです');
+    throw new Error(t('対応していないレイアウトファイルです'));
   }
   return data;
 }

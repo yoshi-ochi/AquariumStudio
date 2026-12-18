@@ -4,6 +4,7 @@ import { getItem } from '../management/walletData.js';
 import { creatureThumb } from './creatureThumb.js';
 import { icon } from './icons.js';
 import { shortNum } from './currency.js';
+import { t, LOCALE } from '../i18n/i18n.js';
 
 /**
  * 獲得アイテム一覧（rewardReveal.js）のブロックと詳細の中身。
@@ -15,7 +16,7 @@ import { shortNum } from './currency.js';
  *   { kind: 'decor', key, name, rarity, chip }  内装ガチャの景品
  *   { kind: 'badge', name }
  */
-const num = (n) => Math.floor(n).toLocaleString('ja-JP');
+const num = (n) => Math.floor(n).toLocaleString(LOCALE);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const svg = (body) => `<svg class="ic-fill" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">${body}</svg>`;
 
@@ -84,18 +85,18 @@ export function blockHtml(e, i, previews) {
   const many = e.kind === 'coin' || e.kind === 'dia' || e.n > 1;
   const it = e.kind === 'item' ? getItem(e.id) : null;
   const cap = it ? itemCap(it) : '';
-  const tag = e.gone ? '放流' : '';
+  const tag = e.gone ? t('放流') : '';
   return `<button type="button" class="rw-block rw-${e.kind} r${rarityOf(e)}${e.gone ? ' gone' : ''}" data-i="${i}" style="--i:${Math.min(i, 14)}" aria-label="${esc(nameOf(e))}${many ? ` ×${num(e.n)}` : ''}">
     <span class="rw-pic">${picture(e, previews)}</span>${cap ? `<i class="rw-cap">${esc(cap)}</i>` : ''}${tag ? `<i class="rw-tag">${tag}</i>` : ''}${e.isNew && !e.gone ? '<i class="rw-new">NEW</i>' : ''}${many ? `<b class="rw-n">×${shortNum(e.n)}</b>` : ''}</button>`;
 }
 
 export function nameOf(e) {
-  if (e.kind === 'coin') return 'コイン';
-  if (e.kind === 'dia') return 'ダイヤ';
+  if (e.kind === 'coin') return t('コイン');
+  if (e.kind === 'dia') return t('ダイヤ');
   if (e.kind === 'creature') return getCreature(e.id)?.name ?? e.id;
-  if (e.kind === 'egg') return `${CATS[e.cat]?.name ?? ''}の卵`;
+  if (e.kind === 'egg') return t('{0}の卵', [CATS[e.cat]?.name ?? '']);
   if (e.kind === 'item') return getItem(e.id)?.name ?? e.id;
-  if (e.kind === 'badge') return `記念バッジ「${e.name}」`;
+  if (e.kind === 'badge') return t('記念バッジ「{0}」', [e.name]);
   return e.name ?? '';
 }
 
@@ -103,11 +104,11 @@ export function nameOf(e) {
 export function detailHtml(e) {
   const r = rarityOf(e);
   let sub = '';
-  if (e.kind === 'dia') sub = (e.notes ?? []).join(' ・ ');
-  else if (e.kind === 'creature') sub = `レア度 ${RARITY_NAME[r]}${e.gone ? ' ・ 保持枠がいっぱいのため放流' : ''}`;
-  else if (e.kind === 'egg') sub = `レア度 ${RARITY_NAME[r]} ・ 中身はかえるまでのお楽しみ`;
+  if (e.kind === 'dia') sub = (e.notes ?? []).join(t(' ・ '));
+  else if (e.kind === 'creature') sub = t('レア度 {0}{1}', [RARITY_NAME[r], e.gone ? t(' ・ 保持枠がいっぱいのため放流') : '']);
+  else if (e.kind === 'egg') sub = t('レア度 {0} ・ 中身はかえるまでのお楽しみ', [RARITY_NAME[r]]);
   else if (e.kind === 'item') sub = getItem(e.id)?.text ?? '';
-  else if (e.kind === 'decor') sub = `レア度 ${RARITY_NAME[r] ?? ''}`;
-  else if (e.kind === 'coin') sub = (e.notes ?? []).join(' ・ ');
+  else if (e.kind === 'decor') sub = t('レア度 {0}', [RARITY_NAME[r] ?? '']);
+  else if (e.kind === 'coin') sub = (e.notes ?? []).join(t(' ・ '));
   return `<b>${esc(nameOf(e))} <span>×${num(e.n)}</span></b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
 }

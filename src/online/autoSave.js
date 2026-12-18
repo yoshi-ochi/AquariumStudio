@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n/i18n.js';
 /**
  * クラウドへの自動保存。
  * レイアウト等の変更は操作が落ち着いてから保存し（前の保存から2分は空ける）、資金だけの変化は5分ごとにまとめる。
@@ -97,9 +98,9 @@ export class AutoSave {
   /** 手動保存。失敗したら例外を投げる */
   async saveNow() {
     if (this.saving) await this.saving;
-    if (this.blocked) throw new SaveConflict('別の端末で更新されています');
+    if (this.blocked) throw new SaveConflict(tr('別の端末で更新されています'));
     const s = this.getSnapshot();
-    if (!(await this._write(s, fingerprint(s)))) throw new Error('保存できませんでした。通信を確認してください');
+    if (!(await this._write(s, fingerprint(s)))) throw new Error(tr('保存できませんでした。通信を確認してください'));
   }
 
   /** 競合時に、この端末の内容で上書きする */

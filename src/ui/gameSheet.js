@@ -4,16 +4,17 @@ import { coin as yen } from './currency.js';
 import { fmtLeft } from '../management/buildTimes.js';
 import { updateBadgeHint } from './badgeHint.js';
 import { hasParts, patchHtml } from './sheetPatch.js';
+import { t, LOCALE } from '../i18n/i18n.js';
 
 const TAB_ACT = /^(tab|[a-z]+-tab|zk-mode|zk-genre|cg-mode|cg-genre)$/;
 /** アイテムのタブ：所持品（生き物以外）・生物・ショップ（水槽の購入と建造、ダイヤで買う物） */
-const TABS = [['stock', '所持品'], ['creatures', '生物'], ['diashop', 'ショップ']];
+const TABS = [['stock', t('所持品')], ['creatures', t('生物')], ['diashop', t('ショップ')]];
 /** ショップの中のタブ */
-const SHOP_TABS = [['tank', '水槽'], ['dia', 'ダイヤ'], ['items', 'アイテム'], ['work', '工事']];
+const SHOP_TABS = [['tank', t('水槽')], ['dia', t('ダイヤ')], ['items', t('アイテム')], ['work', t('工事')]];
 
 /** 今後追加する機能の案内 */
 export const FEATURES = {
-  event: ['event', 'イベント開催', '館内イベントを開いて、来館者を増やします。'],
+  event: ['event', t('イベント開催'), t('館内イベントを開いて、来館者を増やします。')],
 };
 
 /** 下部バーから開くシート：アイテム（所持品・生物・水槽・ショップ）と各機能の案内 */
@@ -70,7 +71,7 @@ export class GameSheet {
    * ダイヤが足りないとき（short は足りない数）や上部のダイヤからは「ダイヤ」の、ダイヤを買う所を開く
    */
   openStore(short = 0, tab = 'dia') {
-    if (short > 0) this.toast(`ダイヤが${short.toLocaleString('ja-JP')}足りません`, { error: true });
+    if (short > 0) this.toast(t('ダイヤが{0}足りません', [short.toLocaleString(LOCALE)]), { error: true });
     this.shopTab = tab;
     this.openItems('diashop');
     const list = this.el.querySelector('.gs-list');
@@ -124,10 +125,10 @@ export class GameSheet {
   }
 
   _render() {
-    const head = (title) => `<div class="gs-head"><h3 id="gs-title" tabindex="-1">${title}</h3><button data-act="close" class="gs-close" aria-label="閉じる">✕</button></div>`;
+    const head = (title) => `<div class="gs-head"><h3 id="gs-title" tabindex="-1">${title}</h3><button data-act="close" class="gs-close" aria-label="${t('閉じる')}">✕</button></div>`;
     if (this.view.startsWith('feature:')) {
       const [ic, title, text] = FEATURES[this.view.slice(8)];
-      this.el.innerHTML = `${head(title)}<div class="gs-soon">${icon(ic, 40)}<p>${text}</p><b>準備中</b></div>`;
+      this.el.innerHTML = `${head(title)}<div class="gs-soon">${icon(ic, 40)}<p>${text}</p><b>${t('準備中')}</b></div>`;
       this._frame = null;
       return;
     }
@@ -138,7 +139,7 @@ export class GameSheet {
       return;
     }
     const tabs = TABS.map(([id, label]) => `<button data-act="tab" data-id="${id}" class="${this.view === id ? 'active' : ''}">${label}</button>`).join('');
-    this._fill(`${head('アイテム')}<div class="gs-tabs">${tabs}</div>`, this[`_${this.view}`]());
+    this._fill(`${head(t('アイテム'))}<div class="gs-tabs">${tabs}</div>`, this[`_${this.view}`]());
   }
 
   /**
@@ -180,12 +181,12 @@ export class GameSheet {
   }
 
   _supplier() {
-    return '<button data-act="open-build" class="primary tv-wide bd-open">🛠 水槽を建造する（形・サイズを自由に）</button><p class="gs-empty">買った水槽はすぐ届きます。</p>' + this._available((d) => this._row(d, yen(d.price), `<button data-act="buy" data-id="${d.id}" class="primary" ${this.economy.canAfford(d.price) ? '' : 'disabled'}>購入</button>`));
+    return `<button data-act="open-build" class="primary tv-wide bd-open">${t('🛠 水槽を建造する（形・サイズを自由に）')}</button><p class="gs-empty">${t('買った水槽はすぐ届きます。')}</p>` + this._available((d) => this._row(d, yen(d.price), `<button data-act="buy" data-id="${d.id}" class="primary" ${this.economy.canAfford(d.price) ? '' : 'disabled'}>${t('購入')}</button>`));
   }
 
   /** 買える水槽（特注で建造した水槽は出さない。同じ物はレイアウトのコピーで増やせる） */
   _available(row) {
-    return this._cards(TANK_DEFS.filter((d) => !d.id.startsWith('cx_')).map((d) => (d.requiredStage > this._level ? this._row(d, `🔒 ステージ${d.requiredStage}で解放`, '', true) : row(d))).join(''));
+    return this._cards(TANK_DEFS.filter((d) => !d.id.startsWith('cx_')).map((d) => (d.requiredStage > this._level ? this._row(d, t('🔒 ステージ{0}で解放', [d.requiredStage]), '', true) : row(d))).join(''));
   }
 
   _tick() {
@@ -224,7 +225,7 @@ export class GameSheet {
     }
     if (act === 'buy' && this.economy.spend(def.price)) {
       this.inventory.add(id);
-      this.toast(`${def.name} を購入しました`);
+      this.toast(t('{0} を購入しました', [def.name]));
     }
   }
 }

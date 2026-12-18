@@ -1,3 +1,5 @@
+import { t } from '../i18n/i18n.js';
+import { serverError } from '../i18n/serverText.js';
 /** 同盟・立地のサーバー通信（supabase/alliance.sql の表と関数を使う） */
 const NOT_READY = /alliance|joint|lat|schema cache|does not exist/i;
 /** まとめて通信する関数（supabase/alliance_batch.sql）がまだ無いデータベースか */
@@ -20,16 +22,16 @@ export class AllianceApi {
     if (res.error) {
       if (NOT_READY.test(res.error.message) && /exist|schema cache/i.test(res.error.message)) {
         this.ready = false;
-        throw new Error('同盟機能のデータベース設定がまだ完了していません');
+        throw new Error(t('同盟機能のデータベース設定がまだ完了していません'));
       }
-      throw new Error(res.error.message);
+      throw serverError(res.error.message);
     }
     return res.data;
   }
 
   /** 自分の同盟の情報を読み直す。未加入なら state = null。通信は1回（alliance_state）。未適用なら従来の読み方 */
   async refresh() {
-    if (!this.online.user) throw new Error('同盟機能にはログインが必要です');
+    if (!this.online.user) throw new Error(t('同盟機能にはログインが必要です'));
     if (!this.noBatch) {
       const res = await this.sb.rpc('alliance_state');
       if (!missingFn(res.error)) {
@@ -120,7 +122,7 @@ export class AllianceApi {
       const res = await this.sb.rpc('claim_joint_many', { p_runs: runIds.slice(i, i + CLAIM_CHUNK) });
       if (missingFn(res.error)) {
         if (!i) return null;
-        throw new Error(res.error.message);
+        throw serverError(res.error.message);
       }
       out.push(...(this._check(res) ?? []));
     }

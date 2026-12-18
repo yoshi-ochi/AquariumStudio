@@ -4,6 +4,7 @@ import { TankManager } from '../tanks/tankManager.js';
 import { cannotMove, expandGroup, groupLayout, placeLayout, checkSlots, applyMove } from '../tanks/groupMove.js';
 import { zoneAt } from '../building/blueprint.js';
 import { GroupAim } from './groupAim.js';
+import { t } from '../i18n/i18n.js';
 
 const SNAP = 0.05; // m
 const OK = 0x4cd18a;
@@ -106,8 +107,8 @@ export class GroupMover {
       const why = cannotMove(this.manager, obj);
       if (why) return this.toast(why, { error: true });
       const first = this.picked.values().next().value;
-      if (first && first.userData.floor !== obj.userData.floor) return this.toast('同じ階の物だけをまとめて選べます', { error: true });
-      if (this.group.includes(obj)) return this.toast('水槽台の上の水槽は、台と一緒に移ります');
+      if (first && first.userData.floor !== obj.userData.floor) return this.toast(t('同じ階の物だけをまとめて選べます'), { error: true });
+      if (this.group.includes(obj)) return this.toast(t('水槽台の上の水槽は、台と一緒に移ります'));
       this.picked.add(obj);
     }
     this._syncMarks();
@@ -234,7 +235,7 @@ export class GroupMover {
     const n = this.slots.length;
     const at = { floor, ...this.anchor };
     applyMove(this.manager, this.slots, floor);
-    this.toast(`${n}点を${this.floorLabel(floor)}へ移築しました`);
+    this.toast(t('{0}点を{1}へ移築しました', [n, this.floorLabel(floor)]));
     this.end();
     this.busy = false;
     this.onCommit?.(at);
@@ -247,27 +248,27 @@ export class GroupMover {
     const group = this.group;
     if (this.phase === 'pick') {
       const where = group.length ? `（${this.floorLabel(group[0].userData.floor)}）` : '';
-      this.panelEl.innerHTML = `<h3>🚚 まとめて移築</h3>
-        <p class="note">移す物をタップして選びます（もう一度タップで外す）。水槽台を選ぶと上の水槽も一緒に移ります。中の生き物・水槽内レイアウト・設定はそのまま移ります。</p>
-        <p class="gm-count"><b>${group.length}点</b>を選んでいます${where}</p>
-        <div class="seg"><button data-act="room" ${group.length ? '' : 'disabled'}>同じ部屋の物を全部選ぶ</button><button data-act="clear" ${group.length ? '' : 'disabled'}>選択を解除</button></div>
-        <div class="seg"><button data-act="cancel">やめる</button><button data-act="next" class="primary" ${group.length ? '' : 'disabled'}>次へ：移す先を決める</button></div>`;
+      this.panelEl.innerHTML = `<h3>${t('🚚 まとめて移築')}</h3>
+        <p class="note">${t('移す物をタップして選びます（もう一度タップで外す）。水槽台を選ぶと上の水槽も一緒に移ります。中の生き物・水槽内レイアウト・設定はそのまま移ります。')}</p>
+        <p class="gm-count"><b>${t('{0}点', [group.length])}</b>${t('を選んでいます{0}', [where])}</p>
+        <div class="seg"><button data-act="room" ${group.length ? '' : 'disabled'}>${t('同じ部屋の物を全部選ぶ')}</button><button data-act="clear" ${group.length ? '' : 'disabled'}>${t('選択を解除')}</button></div>
+        <div class="seg"><button data-act="cancel">${t('やめる')}</button><button data-act="next" class="primary" ${group.length ? '' : 'disabled'}>${t('次へ：移す先を決める')}</button></div>`;
       return;
     }
     const cur = this.getFloor();
     const floors = this.getFloorOrder().map((f) => `<button data-act="floor" data-v="${f}" class="${f === cur ? 'active' : ''}">${this.floorLabel(f)}</button>`).join('');
     const ng = (k) => (this.status ?? []).filter((r) => r === k).length;
     const msg = !this.slots || this._unmoved
-      ? '置きたい場所をタップするか、見本をドラッグしてください'
+      ? t('置きたい場所をタップするか、見本をドラッグしてください')
       : this._ready
-        ? `${this.floorLabel(cur)}へ ${group.length}点を移築できます（費用はかかりません）`
-        : `<b class="bip-ng">赤い物は置けません</b>${ng('wall') ? `・壁や床の外にかかる ${ng('wall')}点` : ''}${ng('overlap') ? `・ほかの物と重なる ${ng('overlap')}点` : ''}。場所か向きを変えてください`;
-    this.panelEl.innerHTML = `<h3>🚚 まとめて移築（${group.length}点）</h3>
-      <p class="note">移す先の階を選び、置きたい場所をタップするか見本をドラッグします。別の階では、今と同じ位置（真上・真下）に見本が出ます。互いの位置と向きはそのまま保ちます。</p>
+        ? t('{0}へ {1}点を移築できます（費用はかかりません）', [this.floorLabel(cur), group.length])
+        : `<b class="bip-ng">${t('赤い物は置けません')}</b>${t('{0}{1}。場所か向きを変えてください', [ng('wall') ? t('・壁や床の外にかかる {0}点', [ng('wall')]) : '', ng('overlap') ? t('・ほかの物と重なる {0}点', [ng('overlap')]) : ''])}`;
+    this.panelEl.innerHTML = `<h3>${t('🚚 まとめて移築（{0}点）', [group.length])}</h3>
+      <p class="note">${t('移す先の階を選び、置きたい場所をタップするか見本をドラッグします。別の階では、今と同じ位置（真上・真下）に見本が出ます。互いの位置と向きはそのまま保ちます。')}</p>
       <div class="seg wrap">${floors}</div>
       <div class="seg"><button data-act="turn" data-v="1">⟲ 90°</button><button data-act="turn" data-v="-1">⟳ 90°</button></div>
       <p class="note">${msg}</p>
-      <div class="seg"><button data-act="back">← 選び直す</button><button data-act="cancel">やめる</button><button data-act="commit" class="primary" ${this._ready ? '' : 'disabled'}>ここに移築する</button></div>`;
+      <div class="seg"><button data-act="back">${t('← 選び直す')}</button><button data-act="cancel">${t('やめる')}</button><button data-act="commit" class="primary" ${this._ready ? '' : 'disabled'}>${t('ここに移築する')}</button></div>`;
   }
 
   _act(act, v) {

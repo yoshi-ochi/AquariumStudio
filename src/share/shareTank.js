@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { TankStage } from './tankStage.js';
 import { snapshotTank, packSnapshot, newShareId, shareUrl, MAX_BYTES } from './shareData.js';
 import { showText } from '../ui/dialog.js';
+import { t as tr } from '../i18n/i18n.js';
 
 /**
  * 水槽を共有する（館内の水槽パネルの「共有」）。
@@ -34,10 +35,10 @@ export async function shootTank(snap) {
 }
 
 const ERR = {
-  share_limit: '共有できる水槽は3つまでです。どれかの共有をやめてください',
-  share_too_fast: '続けて共有するときは1分ほど待ってください',
+  share_limit: tr('共有できる水槽は3つまでです。どれかの共有をやめてください'),
+  share_too_fast: tr('続けて共有するときは1分ほど待ってください'),
 };
-const message = (e) => ERR[Object.keys(ERR).find((k) => String(e?.message ?? e).includes(k))] ?? `共有できませんでした：${e?.message ?? e}`;
+const message = (e) => ERR[Object.keys(ERR).find((k) => String(e?.message ?? e).includes(k))] ?? tr('共有できませんでした：{0}', [e?.message ?? e]);
 
 export class ShareApi {
   constructor(online) {
@@ -59,7 +60,7 @@ export class ShareApi {
   async share(manager, tank) {
     const snap = snapshotTank(manager, tank);
     const data = packSnapshot(snap);
-    if (data.length > MAX_BYTES) throw new Error('水槽のレイアウトが大きすぎて共有できません（生き物オブジェを減らしてください）');
+    if (data.length > MAX_BYTES) throw new Error(tr('水槽のレイアウトが大きすぎて共有できません（生き物オブジェを減らしてください）'));
     const old = await this.find(tank.userData.uid);
     const id = old?.id ?? newShareId();
     const user = this.online.user;
@@ -91,7 +92,7 @@ export class ShareApi {
 export async function sendUrl(url, title) {
   if (navigator.share) {
     try {
-      await navigator.share({ title: `${title} | Aquarium Studio`, text: 'ﾟ｡･ﾟ･｡･｡ﾟ｡ アクスタで作った水槽を見てね ｡ﾟ｡･｡･ﾟ･｡ﾟ', url });
+      await navigator.share({ title: `${title} | Aquarium Studio`, text: tr('ﾟ｡･ﾟ･｡･｡ﾟ｡ アクスタで作った水槽を見てね ｡ﾟ｡･｡･ﾟ･｡ﾟ'), url });
       return 'shared';
     } catch (e) {
       if (e?.name === 'AbortError') return 'cancel';
@@ -101,6 +102,6 @@ export async function sendUrl(url, title) {
     await navigator.clipboard.writeText(url);
     return 'copied';
   } catch {
-    return (await showText({ title: '共有ページの URL', text: 'コピーして LINE やインスタに貼り付けてください', value: url })) ? 'copied' : 'cancel';
+    return (await showText({ title: tr('共有ページの URL'), text: tr('コピーして LINE やインスタに貼り付けてください'), value: url })) ? 'copied' : 'cancel';
   }
 }

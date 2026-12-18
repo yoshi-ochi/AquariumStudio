@@ -17,8 +17,9 @@ import { EARN, cardFor } from '../management/walletData.js';
 import { roadmapHtml } from '../breeding/breedView.js';
 import { zukanGenres, genreTabs, genreOf, modeTabs, byRarity } from './zukanGenres.js';
 import { rewardPool } from '../expedition/slugMode.js';
+import { t as tr } from '../i18n/i18n.js';
 
-const span = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}時間${Math.floor((s % 3600) / 60)}分` : `${Math.max(1, Math.ceil(s / 60))}分`);
+const span = (s) => (s >= 3600 ? tr('{0}時間{1}分', [Math.floor(s / 3600), Math.floor((s % 3600) / 60)]) : tr('{0}分', [Math.max(1, Math.ceil(s / 60))]));
 
 /** 飼育：幸福度・エサ・水温 */
 export class CareView {
@@ -33,18 +34,18 @@ export class CareView {
       const hp = Math.round(tankHealth(t, now) * 100);
       const cost = feedCost(t);
       const notes = [];
-      if (isHungry(t, now)) notes.push('お腹をすかせています');
-      if (waterMismatch(t) > 0) notes.push('水温が合わない生物がいます');
-      if (predatorConflict(t)) notes.push('捕食者と小さな生物が同居しています');
-    if (crowdFactor(t) < 1) notes.push('過密でストレスを感じています');
+      if (isHungry(t, now)) notes.push(tr('お腹をすかせています'));
+      if (waterMismatch(t) > 0) notes.push(tr('水温が合わない生物がいます'));
+      if (predatorConflict(t)) notes.push(tr('捕食者と小さな生物が同居しています'));
+    if (crowdFactor(t) < 1) notes.push(tr('過密でストレスを感じています'));
       const names = Object.keys(t.userData.creatures).map((id) => `${getCreature(id)?.name}（${WATER[zoneOf(id)].label.slice(0, 2)}）`).join('、');
       const seg = Object.entries(WATER).map(([k, w]) => `<button data-act="care-water" data-id="${t.userData.uid}:${k}" class="${care.water === k ? 'active' : ''}">${w.label}</button>`).join('');
       const next = nextFeedIn(t, now);
-      return `<div class="gs-row wrap"><div class="gs-info"><b>${esc(tankLabel(this.manager, t))} ・ 幸福度 ${hp}%</b><small>${names}</small>
-        ${notes.length ? `<em class="gs-alert">${notes.join('、')}</em>` : `<small>次のエサまで ${span(next)}</small>`}</div>
-        <div class="gs-btns"><div class="sp-seg">${seg}</div><button data-act="care-feed" data-id="${t.userData.uid}" class="primary" ${this.economy.canAfford(cost) ? '' : 'disabled'}>エサ ${yen(cost)}</button></div></div>`;
+      return `<div class="gs-row wrap"><div class="gs-info"><b>${tr('{0} ・ 幸福度 {1}%', [esc(tankLabel(this.manager, t)), hp])}</b><small>${names}</small>
+        ${notes.length ? `<em class="gs-alert">${notes.join('、')}</em>` : `<small>${tr('次のエサまで {0}', [span(next)])}</small>`}</div>
+        <div class="gs-btns"><div class="sp-seg">${seg}</div><button data-act="care-feed" data-id="${t.userData.uid}" class="primary" ${this.economy.canAfford(cost) ? '' : 'disabled'}>${tr('エサ {0}', [yen(cost)])}</button></div></div>`;
     });
-    return `<p class="gs-empty">飼育員が足りていれば、エサやりは自動で行われます。繁殖はバックヤードの繁殖水槽で行います。</p>${rows.join('') || '<p class="gs-empty">生き物を展示している水槽がありません。</p>'}`;
+    return `<p class="gs-empty">${tr('飼育員が足りていれば、エサやりは自動で行われます。繁殖はバックヤードの繁殖水槽で行います。')}</p>${rows.join('') || `<p class="gs-empty">${tr('生き物を展示している水槽がありません。')}</p>`}`;
   }
 
   act(act, id) {
@@ -60,7 +61,7 @@ export class CareView {
     if (t && this.economy.spend(feedCost(t))) {
       feed(t);
       this.onFed();
-      this.toast('エサをあげました');
+      this.toast(tr('エサをあげました'));
     }
     return true;
   }
@@ -81,7 +82,7 @@ export class ZukanView {
   /** レア度ごとのまとまり（金→緑）。報酬はなし */
   get starGroups() {
     return [...RARITY_LIST].reverse().map((n) => ({
-      id: `rarity${n}`, name: `レア度 ${RARITY_NAME[n]}`, ids: CREATURES.filter((c) => c.rarity === n && (!c.retired || this.expeditions.seenCount(c.id) > 0)).map((c) => c.id),
+      id: `rarity${n}`, name: tr('レア度 {0}', [RARITY_NAME[n]]), ids: CREATURES.filter((c) => c.rarity === n && (!c.retired || this.expeditions.seenCount(c.id) > 0)).map((c) => c.id),
     })).filter((g) => g.ids.length);
   }
 
@@ -92,7 +93,7 @@ export class ZukanView {
     const visit = CREATURES.filter((c) => c.visit).map((c) => c.id); // 水族館スタンプ限定種も同じ（現地に行けない人がいるため）
     const promo = CREATURES.filter((c) => c.promo).map((c) => c.id); // 配布コードの限定種も同じ（受け取れなかった人がいるため）
     // 採取地の達成はウミウシを数えない（ウミウシ館の課金で捕れるようになるため。need が達成に要る種）
-    return [...DESTINATIONS.map((d) => ({ id: d.id, name: d.name, ids: d.pool, need: rewardPool(d.pool), reward: d.cost * 5 })), { id: 'joint', name: '合同調査', ids: joint, reward: 3000000 }, ...(gacha.length ? [{ id: 'gacha', name: '卵ガチャ', ids: gacha, reward: 0 }] : []), ...(visit.length ? [{ id: 'visit', name: '水族館スタンプ', ids: visit, reward: 0 }] : []), ...(promo.length ? [{ id: 'promo', name: 'プレゼント', ids: promo, reward: 0 }] : [])];
+    return [...DESTINATIONS.map((d) => ({ id: d.id, name: d.name, ids: d.pool, need: rewardPool(d.pool), reward: d.cost * 5 })), { id: 'joint', name: tr('合同調査'), ids: joint, reward: 3000000 }, ...(gacha.length ? [{ id: 'gacha', name: tr('卵ガチャ'), ids: gacha, reward: 0 }] : []), ...(visit.length ? [{ id: 'visit', name: tr('水族館スタンプ'), ids: visit, reward: 0 }] : []), ...(promo.length ? [{ id: 'promo', name: tr('プレゼント'), ids: promo, reward: 0 }] : [])];
   }
 
   /** 育成：在庫があるか展示している魚種を、ピースの多い順に */
@@ -101,14 +102,14 @@ export class ZukanView {
     const shown = shownCounts(this.manager);
     const ids = CREATURES.filter((c) => ex.count(c.id) > 0 || shown(c.id) > 0)
       .sort((a, b) => b.rarity - a.rarity || ex.pieces(b.id) - ex.pieces(a.id)).map((c) => c.id); // レア度の高い順、同じならピースの多い順
-    return [{ id: 'grow', name: '育てられる魚種（ピースの多い順）', ids }];
+    return [{ id: 'grow', name: tr('育てられる魚種（ピースの多い順）'), ids }];
   }
 
   _pop(id, col) {
     // 並び：和名 → 学名 → レア度など → 全長・水温 → 説明 → 星の育成 → 繁殖ロードマップ（繁殖の目安はバックヤードだけに出す）
     const c = getCreature(id);
-    const sci = c.sci || c.aka ? `<small class="zk-sci">${c.sci ? `<i>${c.sci}</i>` : ''}${c.aka ? `${c.sci ? ' ・ ' : ''}別名 ${c.aka}` : ''}</small>` : '';
-    const facts = `<div class="zk-note"><small>全長 ${c.len >= 1 ? `${c.len}m` : `${Math.round(c.len * 100)}cm`} ・ ${WATER[zoneOf(id)].label}</small><small class="zk-text">${NOTES[id] ?? ''}</small></div>`;
+    const sci = c.sci || c.aka ? `<small class="zk-sci">${c.sci ? `<i>${c.sci}</i>` : ''}${c.aka ? tr('{0}別名 {1}', [c.sci ? tr(' ・ ') : '', c.aka]) : ''}</small>` : '';
+    const facts = `<div class="zk-note"><small>${tr('全長 {0} ・ {1}', [c.len >= 1 ? `${c.len}m` : `${Math.round(c.len * 100)}cm`, WATER[zoneOf(id)].label])}</small><small class="zk-text">${NOTES[id] ?? ''}</small></div>`;
     const road = this.backyard ? roadmapHtml(this.backyard.breeding, this.expeditions, id) : '';
     return `<div class="cg-pop" style="--tip:${((col + 0.5) / 4) * 100}%">${growPanel({ expeditions: this.expeditions, manager: this.manager, id, qty: this.qty, sub: sci, note: facts, after: road })}</div>`;
   }
@@ -147,20 +148,20 @@ export class ZukanView {
       const rowEnd = at >= 0 ? Math.min(g.ids.length - 1, Math.floor(at / 4) * 4 + 3) : -1;
       const cells = g.ids.map((id, i) => {
         const cell = seen(id)
-          ? `<button class="zk-cell ${this.pick === id && (!home || g.id === home) ? 'sel' : ''}" data-act="zk-pick" data-id="${g.id}|${id}">${creatureThumb(this.previews, id, `<i class="oct-badge">${octagrams(ex.pieces(id), { mini: true })}</i>`)}${ex.canLevelUp(id, shown(id)) ? '<i class="zk-up" aria-label="成長できます"></i>' : ''}<small>${getCreature(id).name}</small></button>`
-          : '<div class="zk-cell unknown"><span>？</span><small>未発見</small></div>';
+          ? `<button class="zk-cell ${this.pick === id && (!home || g.id === home) ? 'sel' : ''}" data-act="zk-pick" data-id="${g.id}|${id}">${creatureThumb(this.previews, id, `<i class="oct-badge">${octagrams(ex.pieces(id), { mini: true })}</i>`)}${ex.canLevelUp(id, shown(id)) ? `<i class="zk-up" aria-label="${tr('成長できます')}"></i>` : ''}<small>${getCreature(id).name}</small></button>`
+          : `<div class="zk-cell unknown"><span>？</span><small>${tr('未発見')}</small></div>`;
         // マスと詳細のカードは1つずつ部品にする（シートが変わった所だけ差し替える。sheetPatch.js）
         return i === rowEnd ? part(cell) + part(this._pop(this.pick, at % 4)) : part(cell);
       }).join('');
-      const reward = done && !claimed && g.reward ? `<button data-act="zk-claim" data-id="${g.id}" class="primary">達成報酬 ${yen(g.reward)} ＋ ${dia(EARN.place)}</button>` : '';
-      const count = mode === 'grow' ? `${g.ids.length}種` : `${got}/${g.ids.length}`;
-      return `<h4 class="gs-sub">${g.name} ${count}${mode === 'area' && claimed ? ' ・ 達成' : ''}</h4><div class="zk-grid">${cells || '<p class="gs-empty">在庫か展示中の生き物がいません。</p>'}</div>${reward}`;
+      const reward = done && !claimed && g.reward ? `<button data-act="zk-claim" data-id="${g.id}" class="primary">${tr('達成報酬 {0} ＋ {1}', [yen(g.reward), dia(EARN.place)])}</button>` : '';
+      const count = mode === 'grow' ? tr('{0}種', [g.ids.length]) : `${got}/${g.ids.length}`;
+      return `<h4 class="gs-sub">${g.name} ${count}${mode === 'area' && claimed ? tr(' ・ 達成') : ''}</h4><div class="zk-grid">${cells || `<p class="gs-empty">${tr('在庫か展示中の生き物がいません。')}</p>`}</div>${reward}`;
     });
-    const hint = '<p class="gs-empty">魚種をタップすると、在庫の同じ魚種を使って育てられます。育つほど体が大きくなり、集客とランキングの点数が上がります。</p>';
-    const reward = [...RARITY_LIST].reverse().map((r) => `${RARITY_NAME[r]} ${yen(DISCOVERY_REWARD[r])}`).join(' ・ ');
+    const hint = `<p class="gs-empty">${tr('魚種をタップすると、在庫の同じ魚種を使って育てられます。育つほど体が大きくなり、集客とランキングの点数が上がります。')}</p>`;
+    const reward = [...RARITY_LIST].reverse().map((r) => `${RARITY_NAME[r]} ${yen(DISCOVERY_REWARD[r])}`).join(tr(' ・ '));
     const gGot = genre ? genre.ids.filter((id) => seen(id) && counted(getCreature(id))).length : 0;
     const gAll = genre ? genre.ids.filter((id) => counted(getCreature(id))).length : 0;
-    const head = `<p class="gs-empty zk-head"><b>${genre?.name ?? ''} ${gGot}/${gAll}種</b> ・ 全体 ${total}/${CREATURES.filter(counted).length}種 ・ 新種の報酬（${reward}）</p>`;
+    const head = `<p class="gs-empty zk-head"><b>${tr('{0} {1}/{2}種', [genre?.name ?? '', gGot, gAll])}</b> ${tr('・ 全体 {0}/{1}種 ・ 新種の報酬（{2}）', [total, CREATURES.filter(counted).length, reward])}</p>`;
     return `${tabs}${head}${mode === 'grow' ? hint : ''}${sections.join('')}`;
   }
 
@@ -189,7 +190,7 @@ export class ZukanView {
       if (g?.reward && !this.state.zukan.includes(id)) {
         this.state.zukan.push(id);
         this.economy.earn(g.reward);
-        this.wallet?.grant(EARN.place, `${g.name} の図鑑を達成`);
+        this.wallet?.grant(EARN.place, tr('{0} の図鑑を達成', [g.name]));
         gain([{ kind: 'coin', n: g.reward }]); // ダイヤは wallet の 'granted' から同じ一覧に入る
       }
     } else return false;
@@ -225,19 +226,19 @@ export class EventView {
     const t = mo.theme;
     const shown = new Set(mo.shownFeatured());
     const sec = (monthEnd() - Date.now()) / 1000;
-    const left = sec >= 86400 ? `${Math.floor(sec / 86400)}日${Math.floor((sec % 86400) / 3600)}時間` : span(sec);
-    const cells = t.featured.map((id) => `<div class="mo-cell ${shown.has(id) ? 'on' : ''}">${creatureThumb(this.previews, id)}<small>${getCreature(id).name}</small>${shown.has(id) ? '<i>展示中</i>' : ''}</div>`).join('');
+    const left = sec >= 86400 ? tr('{0}日{1}時間', [Math.floor(sec / 86400), Math.floor((sec % 86400) / 3600)]) : span(sec);
+    const cells = t.featured.map((id) => `<div class="mo-cell ${shown.has(id) ? 'on' : ''}">${creatureThumb(this.previews, id)}<small>${getCreature(id).name}</small>${shown.has(id) ? `<i>${tr('展示中')}</i>` : ''}</div>`).join('');
     const rows = mo.missions().map(({ mission: m, have, need, done, claimed }) => {
       const btn = claimed
-        ? '<button disabled>受け取り済み</button>'
-        : `<button data-act="mo-claim" data-id="${m.id}" class="primary" ${done ? '' : 'disabled'}>${yen(m.reward * this.scale)}${m.badge ? '＋記念バッジ' : ''}</button>`;
+        ? `<button disabled>${tr('受け取り済み')}</button>`
+        : `<button data-act="mo-claim" data-id="${m.id}" class="primary" ${done ? '' : 'disabled'}>${yen(m.reward * this.scale)}${m.badge ? tr('＋記念バッジ') : ''}</button>`;
       // 記念バッジ付きは報酬のボタンが長いので、ボタンを次の行の右に回す（狭い画面で名前と重ならない）
       return `<div class="gs-row${m.badge ? ' wrap mo-wide' : ''}"><div class="gs-info"><b>${m.text}</b><div class="mo-bar"><span style="width:${(have / need) * 100}%"></span></div><small>${have} / ${need}</small></div>${btn}</div>`;
     });
-    const badges = this.state.badges?.length ? `<p class="mo-badges">記念バッジ：${this.state.badges.map((b) => `<span>🏅 ${esc(b)}</span>`).join('')}</p>` : '';
-    return `<div class="mo-card"><small>今月の特集 ・ 残り ${left}</small><b>${t.name}</b><small>${t.text}</small>
-      <small class="mo-bonus">特集の生き物 ${shown.size}/${t.featured.length}種を展示中 ・ 来館者 +${Math.round((mo.bonus - 1) * 100)}%</small></div>
-      <div class="mo-grid">${cells}</div>${rows.join('')}${badges}<h4 class="gs-sub">館内イベント</h4>`;
+    const badges = this.state.badges?.length ? `<p class="mo-badges">${tr('記念バッジ：{0}', [this.state.badges.map((b) => `<span>🏅 ${esc(b)}</span>`).join('')])}</p>` : '';
+    return `<div class="mo-card"><small>${tr('今月の特集 ・ 残り {0}', [left])}</small><b>${t.name}</b><small>${t.text}</small>
+      <small class="mo-bonus">${tr('特集の生き物 {0}/{1}種を展示中 ・ 来館者 +{2}%', [shown.size, t.featured.length, Math.round((mo.bonus - 1) * 100)])}</small></div>
+      <div class="mo-grid">${cells}</div>${rows.join('')}${badges}<h4 class="gs-sub">${tr('館内イベント')}</h4>`;
   }
 
   html() {
@@ -245,19 +246,19 @@ export class EventView {
     const active = this.state.event?.until > now ? this.state.event : null;
     const stats = this.getStats();
     const head = active
-      ? `<div class="st-sum"><b>開催中：${EVENTS.find((e) => e.id === active.id).name}</b><small>残り <span data-until="${active.until}"></span></small></div>`
-      : '<p class="gs-empty">開催中は来館者が増えます。同時に開けるのは1つです。</p>';
+      ? `<div class="st-sum"><b>${tr('開催中：{0}', [EVENTS.find((e) => e.id === active.id).name])}</b><small>${tr('残り')} <span data-until="${active.until}"></span></small></div>`
+      : `<p class="gs-empty">${tr('開催中は来館者が増えます。同時に開けるのは1つです。')}</p>`;
     const rows = EVENTS.map((e) => {
       const cool = (this.state.cooldown[e.id] ?? 0) - now;
       const lack = e.need(stats);
       const card = cardFor(e.id);
       const have = this.items.count(card.id);
       const ok = !active && cool <= 0 && !lack && (have > 0 || this.items.wallet.canAfford(card.price));
-      const note = lack || (cool > 0 ? `次の開催まで ${span(cool / 1000)}` : `${e.minutes}分間 ・ 来館者 ${e.mult}倍`);
-      return `<div class="gs-row"><div class="gs-info"><b>${e.name}</b><small>${e.text}</small><small>${note}</small></div><button data-act="event-start" data-id="${e.id}" class="primary" ${ok ? '' : 'disabled'}>${have ? `カードで開催（所持${have}）` : `カード ${dia(card.price)}`}</button></div>`;
+      const note = lack || (cool > 0 ? tr('次の開催まで {0}', [span(cool / 1000)]) : tr('{0}分間 ・ 来館者 {1}倍', [e.minutes, e.mult]));
+      return `<div class="gs-row"><div class="gs-info"><b>${e.name}</b><small>${e.text}</small><small>${note}</small></div><button data-act="event-start" data-id="${e.id}" class="primary" ${ok ? '' : 'disabled'}>${have ? tr('カードで開催（所持{0}）', [have]) : tr('カード {0}', [dia(card.price)])}</button></div>`;
     });
     const tab = (id, label) => `<button data-act="ev-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${label}</button>`;
-    const tabs = this.ranking ? `<div class="sp-seg zk-mode ev-tabs">${tab('event', '特集・イベント')}${tab('rank', 'ランキング')}${this.minigames ? tab('mini', 'ミニゲーム') : ''}</div>` : '';
+    const tabs = this.ranking ? `<div class="sp-seg zk-mode ev-tabs">${tab('event', tr('特集・イベント'))}${tab('rank', tr('ランキング'))}${this.minigames ? tab('mini', tr('ミニゲーム')) : ''}</div>` : '';
     if (this.ranking && this.tab === 'rank') return tabs + this.ranking.html();
     if (this.minigames && this.tab === 'mini') return tabs + this.minigames.html();
     return tabs + this._monthlyHtml() + head + rows.join('');
@@ -287,13 +288,13 @@ export class EventView {
     if (this.state.event?.until > now || e.need(this.getStats())) return true;
     // イベントはカードで開く（持っていなければダイヤで買って使う）
     if (!this.items.use(cardFor(id).id, { buy: true })) {
-      this.toast('ダイヤが足りません', { error: true });
+      this.toast(tr('ダイヤが足りません'), { error: true });
       return true;
     }
     this.state.event = { id, until: now + e.minutes * 60000 };
     this.state.cooldown[id] = now + (e.minutes + 30) * 60000;
     this.onStart();
-    this.toast(`${e.name} を開催しました`);
+    this.toast(tr('{0} を開催しました', [e.name]));
     return true;
   }
 }

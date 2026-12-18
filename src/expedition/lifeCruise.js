@@ -6,6 +6,7 @@ import { joinFlock, stepFlock } from './lifeFlock.js';
 import { FLOCK } from './flockData.js';
 import { turnTable, pathSlow } from './lifeTurn.js';
 import { hillLift } from './swimZones.js';
+import { lidAhead } from './lifeShore.js';
 
 // ---- 周回（外洋性・群れ） ------------------------------------------------
 
@@ -85,15 +86,18 @@ function pathCost(P, ctx, solids, m, spread) {
   return n;
 }
 
+/** 道を選び直す生き物か */
+const picky = (m, ctx) => !!FORMS[m.c.form] || ctx.anchors?.land?.length > 0;
+
 /**
  * 魚の周回の道は、岩・硬いサンゴ・流木を通らないものを選ぶ（水面まで届く岩は、ずらしても越えても抜けられないため）。
  * 候補は、岩の外側を大きく回る輪と、小さめにして中心をずらした輪を交互に作り、通る度合いがいちばん小さいものにする。
- * 魚以外（ウミガメ・クジラなど）は今までどおり
+ * 魚以外（ウミガメ・クジラなど）は、陸・流氷の置き物がある水槽だけ（岩だけなら今までどおり）
  */
 function clearPath(m, ctx, spread) {
   const solids = ctx.anchors?.solids;
   let best = newPath(m, ctx);
-  if (!solids?.length || !FORMS[m.c.form]) return best;
+  if (!solids?.length || !picky(m, ctx)) return best;
   let cost = pathCost(best, ctx, solids, m, spread);
   for (let i = 1; i <= 48 && cost > 0; i++) {
     const P = newPath(m, ctx, i % 3 ? 0.25 + 0.75 * m.r() : 1);
@@ -117,7 +121,7 @@ export function repath(m, ctx) {
     P.sig = ctx.sig;
     const solids = ctx.anchors?.solids;
     const spread = spreadOf(m, m.sh);
-    if (!solids?.length || !FORMS[m.c.form] || !pathCost(P, ctx, solids, m, spread * (P.sq ?? 1))) return;
+    if (!solids?.length || !picky(m, ctx) || !pathCost(P, ctx, solids, m, spread * (P.sq ?? 1))) return;
     const { phi, last, v } = P;
     Object.assign(P, { sq: 1 }, clearPath(m, ctx, spread), { phi, last, v, sig: ctx.sig, moved: ctx.sig });
   }
@@ -265,7 +269,7 @@ export function cruise(m, ctx, dt, time) {
   let tail = 1;
   // 跳躍は、表層〜中層の上部にいて、まっすぐ跳べる余地があるときだけ始める（lifeLeap.js）。
   // だめなら、跳べる所へ来るまで少しずつ待つ（20回ほどであきらめて、ほかの行動も選び直す）
-  if (leap && !(leap.plan ??= leapPlan(m, ctx, (p, o) => pathPos(P, p, ctx.box.cx, o), phi, y, hl, A.x, A.z))) {
+  if (leap && !(leap.plan ??= lidAhead(m, ctx, hx / hl, hz / hl, 4) ? null : leapPlan(m, ctx, (p, o) => pathPos(P, p, ctx.box.cx, o), phi, y, hl, A.x, A.z))) {
     m.ev = null;
     m.evT = span(m.r, [0.3, 0.9]);
     m.evTry = ((m.evTry ?? 0) + 1) % 20;
@@ -277,7 +281,11 @@ export function cruise(m, ctx, dt, time) {
     m.lphi -= Math.sign(m.lphi) * Math.min(Math.abs(m.lphi), back);
   }
   if (ev) {
-    if (ev.y !== undefined) y += (ev.y - y) * ev.w;
+    if (ev.y !== undefined) {
+      // 流氷の下では水面へ上がらない
+      if (ctx.anchors?.land?.length) ev.w *= m.lid = ease(m.lid ?? 1, lidAhead(m, ctx, hx / hl, hz / hl, 1.5) ? 0 : 1, 2.5, dt);
+      y += (ev.y - y) * ev.w;
+    }
     if (ev.pitch) pitch += ev.pitch;
     if (ev.pitchSet !== undefined) pitch = Math.max(pitch, ev.pitchSet);
     if (ev.roll) roll = ev.roll;

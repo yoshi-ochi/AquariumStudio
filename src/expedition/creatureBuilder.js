@@ -9,6 +9,7 @@ import { ANATOMY } from './creatureAnatomy.js';
 import { tracedParts } from './creatureTraced.js';
 import { FIN, tagFin, ensureFinAttrs } from './finTag.js';
 import { swimOf } from './swimStyles.js';
+import { ensurePose } from './creaturePose.js';
 import { recolorPart } from '../breeding/morphColor.js';
 
 /**
@@ -456,8 +457,8 @@ function softParts(c) {
   return { parts, mode: 1 };
 }
 
-const VERT_DECL = 'uniform float uTime;\nuniform float uMode;\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nattribute float aFin;\nattribute float aFinT;\n#include <common>';
-const VERT_BODY = `#include <begin_vertex>
+export const VERT_DECL = 'uniform float uTime;\nuniform float uMode;\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nuniform vec4 uPose;\nattribute float aFin;\nattribute float aFinT;\nattribute vec3 aPoseA;\nattribute vec3 aPoseB;\n#include <common>';
+export const VERT_BODY = `#include <begin_vertex>
 if (uMode < 0.5) {
   // 魚：泳法ごとに、体の波（頭→尾へ進む）・尾びれ・背びれと尻びれ・胸びれを別々に動かす（swimStyles.js）
   float ph = uTime * 6.2832 * uSwimA.x;
@@ -503,6 +504,26 @@ if (uMode < 0.5) {
   // イルカ・クジラ：体を上下にうねらせ、尾びれで水をかく
   float amp = smoothstep(0.15, -0.5, position.x);
   transformed.y += sin(position.x * 4.0 + uTime * 6.0) * 0.06 * uKick * amp; // 尾びれは約1回/秒（イルカの巡航 0.5〜2.9回/秒）
+} else if (uMode > 5.5) {
+  // 半陸生（ペンギン 6・水鳥 7・ラッコ 8）：姿勢を混ぜ、翼・脚・後ろ足を動かす（creaturePose.js。動きは lifeDiver.js・lifeWade.js・lifeRaft.js）
+  transformed += aPoseA * uPose.x + aPoseB * uPose.y;
+  float side = position.z < 0.0 ? -1.0 : 1.0;
+  if (aFin > 6.5) {
+    // 脚：左右交互に踏み出す。地面にある間は後ろへ、戻す間は持ち上げてかかとを曲げる
+    float gp = uPose.w + (aFin > 7.5 ? 3.1416 : 0.0);
+    float amp = uPose.z * (uMode < 6.5 ? 1.0 - uPose.x : 1.0);
+    float sw = max(0.0, cos(gp));
+    transformed.x += (sin(gp) * 0.5 * aFinT - sw * 2.0 * aFinT * (1.0 - aFinT)) * amp;
+    transformed.y += sw * 0.4 * aFinT * amp;
+  } else if (aFin > 5.5) {
+    // 翼（フリッパー）：泳ぐ姿勢のとき、左右をそろえて背と腹の側へ打つ。先ほど少し遅れてしなる
+    float fa = uPose.z * uPose.x * sin(uPose.w - aFinT * 2.5);
+    transformed.x += aFinT * sin(fa);
+    transformed.z -= side * aFinT * (1.0 - cos(fa));
+  } else if (uMode > 7.5) {
+    // ラッコ：後ろ足と尾を上下に振って泳ぐ
+    transformed.y += sin(position.x * 5.0 + uPose.w) * uPose.z * smoothstep(0.15, -0.5, position.x);
+  }
 }
 if (uArch != 0.0 && (uMode < 1.5 || (uMode > 4.5 && uMode < 5.5))) {
   // 上下の向きを変えているあいだ、体を軌道に沿って弓なりにする（背骨を y = -uArch·x² に。断面は背骨に垂直のまま。lifeTurn.js）
@@ -516,7 +537,7 @@ if (uArch != 0.0 && (uMode < 1.5 || (uMode > 4.5 && uMode < 5.5))) {
  */
 const SHAPES = new Map();
 /** 形と色（variant：アルビノ・変色個体は部品の色を変えてから陰影を焼き込む） */
-function shapeOf(c, variant = null) {
+export function shapeOf(c, variant = null) {
   variant ??= c.look ?? null; // 配布コードの限定種：base の形を look の色で
   const key = variant ? `${c.id}|${variant}` : c.id;
   let s = SHAPES.get(key);
@@ -526,6 +547,7 @@ function shapeOf(c, variant = null) {
     const { parts, mode = 0, opacity = 1 } = a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
     if (variant) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
     const merge = (list) => {
+      ensurePose(list);
       const geo = mergeGeometries(list.map((g) => {
         g.deleteAttribute('uv');
         g.deleteAttribute('normal');
@@ -572,7 +594,7 @@ export function buildCreature(c, variant = null) {
   const { geo, clearGeo, glowGeo, mode, opacity } = shape;
   const sw = swimOf(c);
   // 水紋の uniform（uCauOn など）：水槽に入れたら、その水槽のものに差し替える（tankLife.js）
-  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
+  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uPose: { value: new THREE.Vector4() }, uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
   // 色は焼き込み済みなので、館内の照明に左右されない
   const addMesh = (g, alpha, parent = root) => {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1 });

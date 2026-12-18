@@ -56,16 +56,30 @@ export class SeaPen extends EventTarget {
     return this.sections.find((s) => s.id === id) ?? null;
   }
 
-  /** 2点を対角にした長方形。範囲外・他の区画と重なるなら null */
-  rectOf(a, b) {
+  /** 2点を対角にした長方形。範囲外・他の区画と重なるなら null（ignore の区画とは重なってよい＝形を変えるとき） */
+  rectOf(a, b, ignore = null) {
     const r = { x0: Math.min(a[0], b[0]), z0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), z1: Math.max(a[1], b[1]) };
     if (r.x0 < 0 || r.z0 < 0 || r.x1 >= PEN_N || r.z1 >= PEN_N) return null;
-    for (let i = r.x0; i <= r.x1; i++) for (let j = r.z0; j <= r.z1; j++) if (this.sectionAt(i, j)) return null;
+    for (let i = r.x0; i <= r.x1; i++) {
+      for (let j = r.z0; j <= r.z1; j++) {
+        const s = this.sectionAt(i, j);
+        if (s && s.id !== ignore) return null;
+      }
+    }
     return r;
   }
 
-  buildCost(r) {
-    return sectionCells(r) * PEN.cellCost;
+  /** 新しく網を張るマスの数（形を変えるときは、もとの区画と重なるマスは数えない） */
+  newCells(r, editId = null) {
+    const s = editId != null ? this.getSection(editId) : null;
+    if (!s) return sectionCells(r);
+    let n = 0;
+    for (let i = r.x0; i <= r.x1; i++) for (let j = r.z0; j <= r.z1; j++) if (!inside(s, i, j)) n++;
+    return n;
+  }
+
+  buildCost(r, editId = null) {
+    return this.newCells(r, editId) * PEN.cellCost;
   }
 
   /** 区画を作る（費用は呼び出し側で払う） */
@@ -74,6 +88,24 @@ export class SeaPen extends EventTarget {
     this.sections.push(s);
     this._emit();
     return s;
+  }
+
+  /** 区画の形を変える（広げる・狭める・移す）。中の生き物はそのまま。重なる・入りきらないなら false */
+  resizeSection(id, r) {
+    const s = this.getSection(id);
+    if (!s || !this.rectOf([r.x0, r.z0], [r.x1, r.z1], id) || this.used(s) > this.capacity(r)) return false;
+    Object.assign(s, { x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1 });
+    this._emit();
+    return true;
+  }
+
+  /** すべての区画を撤去し、中の生き物をまとめて返す { id: 匹数 } */
+  removeAll() {
+    const back = {};
+    for (const s of this.sections) for (const [id, n] of Object.entries(s.creatures)) back[id] = (back[id] ?? 0) + n;
+    this.state.sections = [];
+    this._emit();
+    return back;
   }
 
   /** 区画を撤去し、中の生き物を返す { id: 匹数 } */

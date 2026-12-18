@@ -6,6 +6,7 @@
  */
 import { addDef, hasDef, getDef } from './tankData.js';
 import { polyArea, isSimplePoly } from './polyTank.js';
+import { t } from '../i18n/i18n.js';
 
 /** 描いた形の範囲（10cm単位） */
 export const DRAW_GRID = { w: 100, d: 100, unit: 10 };
@@ -15,9 +16,9 @@ export const DRAW_GRID = { w: 100, d: 100, unit: 10 };
  * 沖縄美ら海水族館「黒潮の海」（7,500m³）級より一回り大きい。そこで幅40m×奥行30m を上限にする（高さは以前のセーブとの互換のため15mのまま）。
  */
 export const BUILD_SHAPES = {
-  box: { label: '四角', limits: { w: [20, 4000], h: [20, 1500], d: [20, 3000] } },
-  cylinder: { label: '円形', limits: { w: [30, 3500], h: [30, 1500] } },
-  poly: { label: '自由に描く', limits: { h: [20, 1500] } },
+  box: { label: t('四角'), limits: { w: [20, 4000], h: [20, 1500], d: [20, 3000] } },
+  cylinder: { label: t('円形'), limits: { w: [30, 3500], h: [30, 1500] } },
+  poly: { label: t('自由に描く'), limits: { h: [20, 1500] } },
 };
 const ID_RE = /^cx_(box|cylinder)_(\d+)_(\d+)_(\d+)$/;
 const POLY_RE = /^cx_poly_(\d+)_([0-9a-z]+\.[0-9a-z]+(?:-[0-9a-z]+\.[0-9a-z]+){2,39})$/;
@@ -81,9 +82,9 @@ export function customDef(spec) {
     const w = Math.max(...poly.map((p) => p[0])) * 2;
     const d = Math.max(...poly.map((p) => p[1])) * 2;
     // 描いた形は手間がかかるので、さらに1割高い
-    return { id: customId(s), name: `特注 自由形 ${s.pts.length}角・高さ${s.h}cm`, shape: 'poly', poly, size: { w, h: s.h / 100, d }, volume: volumeOf(s), price: Math.round((buildPrice(s) * 1.1) / 100) * 100, custom: true };
+    return { id: customId(s), name: t('特注 自由形 {0}角・高さ{1}cm', [s.pts.length, s.h]), shape: 'poly', poly, size: { w, h: s.h / 100, d }, volume: volumeOf(s), price: Math.round((buildPrice(s) * 1.1) / 100) * 100, custom: true };
   }
-  const name = s.shape === 'cylinder' ? `特注円形 Φ${s.w}×高さ${s.h}cm` : `特注 ${s.w}×${s.d}×${s.h}cm`;
+  const name = s.shape === 'cylinder' ? t('特注円形 Φ{0}×高さ{1}cm', [s.w, s.h]) : t('特注 {0}×{1}×{2}cm', [s.w, s.d, s.h]);
   return { id: customId(s), name, shape: s.shape, size: { w: s.w / 100, h: s.h / 100, d: s.d / 100 }, price: buildPrice(s), custom: true };
 }
 

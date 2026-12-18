@@ -4,8 +4,9 @@ import { getItem } from '../management/walletData.js';
 import { coin, dia } from './currency.js';
 import { gain } from './rewardReveal.js';
 import { askConfirm } from './dialog.js';
+import { LOCALE, t } from '../i18n/i18n.js';
 
-const num = (n) => Math.round(n).toLocaleString('ja-JP');
+const num = (n) => Math.round(n).toLocaleString(LOCALE);
 export const starsHtml = (n) => `<span class="mg-stars" aria-label="★${n}">${'★'.repeat(n)}<i>${'★'.repeat(4 - n)}</i></span>`;
 export const scoreText = (game, n) => (game.yen ? `¥${num(n)}` : `${num(n)}${game.unit}`);
 
@@ -50,8 +51,8 @@ export class MinigamePlayer {
     this.el = document.createElement('div');
     this.el.id = 'mg-player';
     this.el.setAttribute('role', 'dialog');
-    this.el.innerHTML = `<p class="mg-loading">読み込み中…</p>
-      <div class="mg-bar"><button type="button" class="mg-close" data-mg="close" aria-label="ミニゲームを閉じる">✕</button><span class="mg-label"></span></div>
+    this.el.innerHTML = `<p class="mg-loading">${t('読み込み中…')}</p>
+      <div class="mg-bar"><button type="button" class="mg-close" data-mg="close" aria-label="${t('ミニゲームを閉じる')}">✕</button><span class="mg-label"></span></div>
       <div class="mg-result" hidden><div class="mg-card"></div></div>`;
     this.el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-mg]');
@@ -63,7 +64,7 @@ export class MinigamePlayer {
   _label() {
     const left = this.minigames.playsLeft(this.game.id);
     const n = PLAYS_PER_DAY - left + (this.started ? 0 : 1);
-    this.el.querySelector('.mg-label').textContent = this.practice ? `${this.game.name} ・ 練習（記録・報酬なし）` : `${this.game.name} ・ 本番 ${Math.min(n, PLAYS_PER_DAY)}/${PLAYS_PER_DAY}回目`;
+    this.el.querySelector('.mg-label').textContent = this.practice ? t('{0} ・ 練習（記録・報酬なし）', [this.game.name]) : t('{0} ・ 本番 {1}/{2}回目', [this.game.name, Math.min(n, PLAYS_PER_DAY), PLAYS_PER_DAY]);
   }
 
   _message(e) {
@@ -99,23 +100,23 @@ export class MinigamePlayer {
     const labels = starLabels(g);
     let body;
     if (!sum) {
-      body = `<small>練習の結果（記録・報酬なし）</small><b class="mg-score">${scoreText(g, score)}</b>`;
+      body = `<small>${t('練習の結果（記録・報酬なし）')}</small><b class="mg-score">${scoreText(g, score)}</b>`;
     } else {
-      const head = quit ? '<small>途中でやめました（0点の1回）</small>' : `<small>${sum.newBest && sum.best > 0 ? '今日の最高を更新しました' : `今日の最高 ${scoreText(g, sum.best)}`}</small>`;
+      const head = quit ? `<small>${t('途中でやめました（0点の1回）')}</small>` : `<small>${sum.newBest && sum.best > 0 ? t('今日の最高を更新しました') : t('今日の最高 {0}', [scoreText(g, sum.best)])}</small>`;
       const items = sum.got.items.map((id) => getItem(id)?.name).filter(Boolean);
       const reward = sum.star > sum.prevStar
-        ? `<p class="mg-reward">★${sum.star} 達成：${dia(sum.got.dia)} ${coin(sum.got.coin)}${items.length ? ` ・ ${items.join('・')}` : ''}</p>`
+        ? `<p class="mg-reward">${t('★{0} 達成：{1} {2}{3}', [sum.star, dia(sum.got.dia), coin(sum.got.coin), items.length ? t(' ・ {0}', [items.join(t('・'))]) : ''])}</p>`
         : '';
       const ns = Math.max(sum.star, sum.prevStar);
-      const next = ns < 4 ? `<small>次の★${ns + 1}：${labels[ns]}（${dia(STAR_REWARD[ns].dia)}）</small>` : '<small>今日の★はすべて達成しました</small>';
+      const next = ns < 4 ? `<small>${t('次の★{0}：{1}（{2}）', [ns + 1, labels[ns], dia(STAR_REWARD[ns].dia)])}</small>` : `<small>${t('今日の★はすべて達成しました')}</small>`;
       body = `${head}<b class="mg-score">${scoreText(g, sum.score)}</b>${starsHtml(sum.star)}${reward}${next}`;
     }
     let again;
-    if (left > 0 && !this.practice) again = `<button type="button" class="primary" data-mg="again">もう一度（本番 残り${left}回）</button>`;
-    else if (left > 0) again = `<button type="button" class="primary" data-mg="again">本番を遊ぶ（残り${left}回）</button>`;
-    else again = `<button type="button" data-mg="practice">${this.practice ? 'もう一度（練習）' : '練習する'}</button>`;
+    if (left > 0 && !this.practice) again = `<button type="button" class="primary" data-mg="again">${t('もう一度（本番 残り{0}回）', [left])}</button>`;
+    else if (left > 0) again = `<button type="button" class="primary" data-mg="again">${t('本番を遊ぶ（残り{0}回）', [left])}</button>`;
+    else again = `<button type="button" data-mg="practice">${this.practice ? t('もう一度（練習）') : t('練習する')}</button>`;
     const card = this.el.querySelector('.mg-card');
-    card.innerHTML = `<h3>${g.icon} ${g.name}</h3>${body}<div class="mg-btns">${again}<button type="button" data-mg="close">閉じる</button></div>`;
+    card.innerHTML = `<h3>${g.icon} ${g.name}</h3>${body}<div class="mg-btns">${again}<button type="button" data-mg="close">${t('閉じる')}</button></div>`;
     this.el.querySelector('.mg-result').hidden = false;
   }
 
@@ -124,7 +125,7 @@ export class MinigamePlayer {
     if (act === 'practice') return this.open(this.game.id, { practice: true });
     if (act !== 'close') return;
     if (this.started && !this.done) {
-      const ok = await askConfirm({ title: 'ミニゲームをやめますか', text: '本番の途中でやめると、今回の1回は0点として数えます。', ok: 'やめる', danger: true });
+      const ok = await askConfirm({ title: t('ミニゲームをやめますか'), text: t('本番の途中でやめると、今回の1回は0点として数えます。'), ok: t('やめる'), danger: true });
       if (!ok || !this.el) return;
       this._finish(0, {}, true);
     }

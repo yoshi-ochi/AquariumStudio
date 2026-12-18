@@ -6,6 +6,7 @@ import { CreatureManager } from './creatures.js';
 import { Sfx } from './audio.js';
 import { createTouchControls, enterFullscreen, isTouch } from './touch.js';
 import * as MG from '../bridge.js';
+import { t as tr } from '../../i18n/i18n.js';
 
 // ---------- 調整値 ----------
 const GAME_TIME = 60;
@@ -17,10 +18,10 @@ const BASE_DEPTH = 6500;
 const RADAR_RANGE = 45;
 const MAX_MARKS = 12;
 const RANKS = [
-  [3500, 'S', '伝説の採集。研究室が埋まります。'],
-  [2400, 'A', '見事な操縦。主任パイロット級。'],
-  [1200, 'B', '上々の成果。次はコンボを狙おう。'],
-  [0, 'C', 'まずは群れを探して、アームで丁寧に。'],
+  [3500, 'S', tr('伝説の採集。研究室が埋まります。')],
+  [2400, 'A', tr('見事な操縦。主任パイロット級。')],
+  [1200, 'B', tr('上々の成果。次はコンボを狙おう。')],
+  [0, 'C', tr('まずは群れを探して、アームで丁寧に。')],
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -148,7 +149,7 @@ window.addEventListener('wheel', (e) => {
   wheelAlt -= (e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * 0.005; // 1ノッチ ≒ 0.5 m
 }, { passive: true });
 window.addEventListener('contextmenu', (e) => e.preventDefault());
-window.addEventListener('gamepadconnected', () => toast('GAMEPAD 接続'));
+window.addEventListener('gamepadconnected', () => toast(tr('GAMEPAD 接続')));
 $('btn-start').addEventListener('click', startGame);
 $('btn-retry').addEventListener('click', startGame);
 MG.hideWhenHosted('#btn-retry');
@@ -258,7 +259,7 @@ function toggleCam() {
   camera.fov = camMode === 'fpv' ? 72 : 62;
   camera.updateProjectionMatrix();
   if (camMode === 'chase') snapCamera();
-  toast(camMode === 'fpv' ? '視点: 機体カメラ' : '視点: 後方追従');
+  toast(camMode === 'fpv' ? tr('視点: 機体カメラ') : tr('視点: 後方追従'));
 }
 
 function toast(text, rare = false) {
@@ -280,7 +281,7 @@ function onCatch(c, method) {
   if (c.sp.rare) stats.rare++;
   ui.score.textContent = score.toLocaleString();
   ui.count.textContent = count;
-  toast(`+${pts} ${c.sp.name}${method === 'arm' ? ' [アーム]' : ''}`, !!c.sp.rare);
+  toast(`+${pts} ${c.sp.name}${method === 'arm' ? tr(' [アーム]') : ''}`, !!c.sp.rare);
   sfx.catch(combo, c.sp.rare);
 }
 

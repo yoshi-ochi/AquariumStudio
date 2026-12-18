@@ -1,6 +1,7 @@
 import { getCreature } from './creatureData.js';
 import { categoryOf } from './speciesCategories.js';
 import { zoneAt } from '../building/blueprint.js';
+import { t } from '../i18n/i18n.js';
 
 /**
  * ウミウシモード：ウミウシ（図鑑のジャンル「ウミウシ」）は、ウミウシ館を解放した人がウミウシモードの調査隊でだけ捕れる。
@@ -21,4 +22,4 @@ export const rewardPool = (ids) => ids.filter((id) => !isSlugId(id));
 /** ウミウシ館に置いた水槽か（ウミウシだけ入れられる） */
 export const inSlugHall = (tank) => !!zoneAt(tank.userData.floor, tank.position.x, tank.position.z)?.slug;
 /** その水槽にその種を入れられないときの理由（入れられれば空文字） */
-export const slugHallBlock = (tank, id) => (inSlugHall(tank) && !isSlugId(id) ? 'ウミウシ館の水槽にはウミウシだけ入れられます' : '');
+export const slugHallBlock = (tank, id) => (inSlugHall(tank) && !isSlugId(id) ? t('ウミウシ館の水槽にはウミウシだけ入れられます') : '');

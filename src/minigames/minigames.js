@@ -1,4 +1,5 @@
 import { getMinigame, gamesOfDay, mgDay, tierOf, PLAYS_PER_DAY, STAR_REWARD, rankReward } from './minigameData.js';
+import { t } from '../i18n/i18n.js';
 
 const emptyDay = (day) => ({ day, games: {}, pending: [] });
 
@@ -73,7 +74,7 @@ export class Minigames extends EventTarget {
     for (let s = prevStar; s < e.star; s++) {
       const r = STAR_REWARD[s];
       const coin = Math.round((r.coin * this.scale) / 100) * 100;
-      this.wallet.grant(r.dia, `ミニゲーム「${game.name}」★${s + 1}`);
+      this.wallet.grant(r.dia, t('ミニゲーム「{0}」★{1}', [game.name, s + 1]));
       this.economy.earn(coin);
       gains.push({ kind: 'coin', n: coin });
       got.dia += r.dia;
@@ -120,13 +121,13 @@ export class Minigames extends EventTarget {
       const game = getMinigame(r.game);
       const rw = rankReward(r.rank);
       if (!game || !rw) continue;
-      this.wallet.grant(rw.dia, `ミニゲーム「${game.name}」${r.rank}位`); // 獲得アイテム一覧には granted で出る
+      this.wallet.grant(rw.dia, t('ミニゲーム「{0}」{1}位', [game.name, r.rank])); // 獲得アイテム一覧には granted で出る
       if (rw.item) {
         this.items.add(rw.item);
         gains.push({ kind: 'item', id: rw.item });
       }
       const [, m, d] = String(r.day).split('-');
-      lines.push(`${+m}/${+d} ${game.name} ${r.rank}位/${r.players}人`);
+      lines.push(t('{0}/{1} {2} {3}位/{4}人', [+m, +d, game.name, r.rank, r.players]));
     }
     if (lines.length) this._emit();
     return { gains, lines };

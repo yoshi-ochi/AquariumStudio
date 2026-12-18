@@ -8,8 +8,10 @@ import { getDef } from '../tanks/tankData.js';
 import { REFUND_RATE } from '../management/stageData.js';
 import { createBrushCursor } from '../interior/brushCursor.js';
 import { ROCK_SHAPES } from '../tanks/interiorBuilder.js';
+import { isLand, fitLand, seatLand, snapLand } from '../tanks/landItem.js';
 import { askConfirm } from '../ui/dialog.js';
 import { clampPoly } from '../tanks/polyInside.js';
+import { LOCALE, t } from '../i18n/i18n.js';
 
 const CLICK_TOLERANCE = 5; // px
 const ROTATE_STEP = Math.PI / 4;
@@ -91,18 +93,18 @@ export class InteriorInteraction {
   /** 水槽内レイアウトをクリアする（全部撤去。払い戻しあり、元に戻せる） */
   async clearLayout() {
     const items = this.manager.interiorItems(this.tank);
-    if (!items.length) return this.toast('水槽内に物がありません');
+    if (!items.length) return this.toast(t('水槽内に物がありません'));
     const refund = items.reduce((s, it) => s + Math.floor(getDef(it.userData.defId).price * REFUND_RATE), 0);
-    const ok = await askConfirm({ title: '水槽内レイアウトをクリア', text: `水槽内のオブジェ ${items.length} 個をすべて撤去します（払い戻し ${refund.toLocaleString('ja-JP')}コイン）。\n「↶ 戻す」で元に戻せます。`, ok: 'すべて撤去する', danger: true });
+    const ok = await askConfirm({ title: t('水槽内レイアウトをクリア'), text: t('水槽内のオブジェ {0} 個をすべて撤去します（払い戻し {1}コイン）。\n「↶ 戻す」で元に戻せます。', [items.length, refund.toLocaleString(LOCALE)]), ok: t('すべて撤去する'), danger: true });
     if (!ok || !this.tank) return;
     this.cancelPlacement();
     this.setGrowMode(null);
     this.customizer.deselect();
-    this.history.record('レイアウトのクリア');
+    this.history.record(t('レイアウトのクリア'));
     for (const it of items) this.manager.removeInterior(it);
     this.economy.earn(refund);
     this.history.charge(-refund);
-    this.toast(`水槽内レイアウトをクリアしました（${refund.toLocaleString('ja-JP')}コイン払い戻し）`);
+    this.toast(t('水槽内レイアウトをクリアしました（{0}コイン払い戻し）', [refund.toLocaleString(LOCALE)]));
     this.onChanged?.();
   }
 
@@ -113,8 +115,8 @@ export class InteriorInteraction {
     this.setGrowMode(null);
     this.customizer.deselect();
     const label = this.history.undo();
-    if (!label) return this.toast('戻せる操作はありません');
-    this.toast(`「${label}」を戻しました`);
+    if (!label) return this.toast(t('戻せる操作はありません'));
+    this.toast(t('「{0}」を戻しました', [label]));
     this.onChanged?.();
   }
 
@@ -185,6 +187,7 @@ export class InteriorInteraction {
     }
     // 置いた面（底砂を敷いていれば砂の上面・他の岩などの表面）から、「埋め込み」の割合だけ沈める。
     // 指定が無ければ、床にはそのまま置き、他の物の上に積むときだけ少し沈めてかみ合わせる。生き物は面の上に付く
+    if (isLand(def)) return this._placeLand(obj, def, { x, y: local.y, z, n: local.n });
     const floor = floorAt(I, x);
     const stacked = local.y > floor + 0.002;
     const base = stacked ? local.y : Math.max(local.y, floor);
@@ -194,6 +197,18 @@ export class InteriorInteraction {
     obj.position.set(x, y, z);
     const spec = def.flora ? specOf(def) : null;
     if (spec?.kind === 'grow' && local.n) this._setAnchor(obj, spec.hang === false && local.n.y < 0 ? new THREE.Vector3(0, 1, 0) : local.n); // 垂れ下がらない種は上向きのまま
+  }
+
+  /** 陸・流氷を置く：陸どうし・ガラスにそろえ、上を指したら積む・横を指したら床へ。高さは水面に合わせる（landItem.js） */
+  _placeLand(obj, def, { x, y, z, n }) {
+    const I = this.tank.userData.interior;
+    const side = n && Math.abs(n.y) < 0.5;
+    const floor = floorAt(I, x);
+    const items = this._items(obj);
+    obj.position.set(x, side ? floor : Math.max(y, floor), z);
+    seatLand(obj, n, I, items, obj.position.y > floor + 0.01);
+    snapLand(obj, items, I);
+    if (fitLand(obj, this.tank)) this.customizer.renderPanel();
   }
 
   /** 固着点から育つ種の付け根を、置いた面の向き n（水槽ローカル）にする。岩の裏に置けば下向きに付き、垂れ下がって育つ */
@@ -231,11 +246,22 @@ export class InteriorInteraction {
       while (next === cur && ROCK_SHAPES.length > 1);
     }
     if (next === cur && shape !== 'random') return;
-    this.history.record('岩の形');
+    this.history.record(t('岩の形'));
     this.manager.reshapeRock(item, next, shape === 'random');
     // 岩に付いていたサンゴ・海藻を、新しい岩肌に沿わせ直す
     for (const o of this.manager.interiorItems(this.tank)) if (o !== item) this._conform(o);
     this.customizer.renderPanel();
+    this.onChanged?.();
+  }
+
+  /** 陸の設定（landUi.js）：land-auto 水面に合わせる、param-land-h 高さ、land-color-<番号> ステージの色 */
+  setLand(item, action, value) {
+    if (!item?.userData.interiorItem || item.userData.locked || !isLand(getDef(item.userData.defId))) return;
+    const slide = action === 'param-land-h';
+    this.history.record(slide || action === 'land-auto' ? t('陸の高さ') : t('ステージの色'), slide ? `land:${item.uuid}` : undefined);
+    this.manager.setLand(item, slide ? { h: value } : action === 'land-auto' ? { h: undefined } : { c: Number(action.slice(11)) });
+    for (const o of this.manager.interiorItems(this.tank)) if (o !== item) this._conform(o);
+    if (!slide) this.customizer.renderPanel();
     this.onChanged?.();
   }
 
@@ -253,7 +279,7 @@ export class InteriorInteraction {
   setSink(item, v) {
     const def = getDef(item?.userData.defId);
     if (!item?.userData.interiorItem || item.userData.locked || !def || def.flora) return;
-    this.history.record('埋め込み', `sink:${item.uuid}`);
+    this.history.record(t('埋め込み'), `sink:${item.uuid}`);
     item.position.y += def.size.h * ((item.userData.sink ?? 0) - v);
     item.userData.sink = v;
     for (const o of this.manager.interiorItems(this.tank)) if (o !== item) this._conform(o); // 上に付いたサンゴ・海藻を沿わせ直す
@@ -263,7 +289,7 @@ export class InteriorInteraction {
   /** 生き物オブジェの成長の度合い（群体の大きさ・海藻の高さ）を変えて作り直す */
   setFloraSize(item, s) {
     if (!item?.userData.interiorItem || item.userData.locked || !getDef(item.userData.defId).flora) return;
-    this.history.record(specOf(getDef(item.userData.defId)).kind === 'grow' ? '成長' : '高さ', `size:${item.uuid}`);
+    this.history.record(specOf(getDef(item.userData.defId)).kind === 'grow' ? t('成長') : t('高さ'), `size:${item.uuid}`);
     this.manager.regrowInterior(item, { ...item.userData.growth, s });
     this.onChanged?.();
   }
@@ -409,10 +435,10 @@ export class InteriorInteraction {
     const p = this.placing;
     if (!p.ghost.visible) return;
     if (!p.valid) {
-      this.toast('コインが足りません', { error: true });
+      this.toast(t('コインが足りません'), { error: true });
       return;
     }
-    this.history.record(`${p.def.name}の配置`);
+    this.history.record(t('{0}の配置', [p.def.name]));
     this.economy.spend(p.def.price);
     this.history.charge(p.def.price);
     // ゴーストをそのまま確定オブジェにする（形の seed も引き継がれる）。置いた物はその場でロックする
@@ -423,7 +449,7 @@ export class InteriorInteraction {
     this.sceneMgr.scene.remove(p.helper);
     p.helper.dispose();
     this.placing = null;
-    this.toast(`${p.def.name} を配置しました`);
+    this.toast(t('{0} を配置しました', [p.def.name]));
     if (e.shiftKey) {
       this.startPlacement(p.def.id);
       this._updateGhost();
@@ -437,7 +463,7 @@ export class InteriorInteraction {
   // ---- 選択オブジェ操作 -----------------------------------------------------
 
   rotate(item, dir) {
-    this.history.record('回転', `rot:${item.uuid}`);
+    this.history.record(t('回転'), `rot:${item.uuid}`);
     item.rotation.y = (item.rotation.y + dir * ROTATE_STEP) % (Math.PI * 2);
     this._conform(item);
     this.customizer.renderPanel();
@@ -447,11 +473,11 @@ export class InteriorInteraction {
     this.setGrowMode(null);
     const def = getDef(item.userData.defId);
     this.customizer.deselect();
-    this.history.record(`${def.name}の撤去`);
+    this.history.record(t('{0}の撤去', [def.name]));
     this.manager.removeInterior(item);
     this.economy.earn(Math.floor(def.price * REFUND_RATE));
     this.history.charge(-Math.floor(def.price * REFUND_RATE));
-    this.toast(`${def.name} を撤去しました`);
+    this.toast(t('{0} を撤去しました', [def.name]));
     this.onChanged?.();
   }
 
@@ -480,7 +506,7 @@ export class InteriorInteraction {
     if (flora) {
       // ブラシ：なぞった面に個体を足す／消す
       this.cameraCtl.setEnabled(false);
-      this.history.record(this.growMode === 'erase' ? '消す' : '広げる');
+      this.history.record(this.growMode === 'erase' ? t('消す') : t('広げる'));
       resetFloraTargets(this);
       this.floraFull = null;
       this.growing = { item: flora, flora: true, dirty: false };
@@ -490,7 +516,7 @@ export class InteriorInteraction {
     const growHit = this._growTarget();
     if (growHit) {
       this.cameraCtl.setEnabled(false);
-      this.history.record('流木の編集');
+      this.history.record(t('流木の編集'));
       this.growing = { item: growHit.item, wood: this._startWoodEdit(growHit.item, growHit.hit, e), dirty: true };
       return;
     }
@@ -535,7 +561,7 @@ export class InteriorInteraction {
       this._setPointer(e);
       const local = this._surfaceHit(this.drag.obj);
       if (local) {
-        if (!this.drag.moved) this.history.record('移動');
+        if (!this.drag.moved) this.history.record(t('移動'));
         this._placeAt(this.drag.obj, local);
         this.drag.moved = true;
       }

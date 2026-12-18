@@ -1,5 +1,6 @@
 import './reward.css';
 import { blockHtml, detailHtml, keyOf, targetOf } from './rewardBlocks.js';
+import { t } from '../i18n/i18n.js';
 
 export { creatureGains } from './rewardBlocks.js';
 
@@ -67,9 +68,9 @@ function flush() {
   const el = document.createElement('div');
   el.id = 'reward-reveal';
   el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-label', '獲得アイテム一覧');
+  el.setAttribute('aria-label', t('獲得アイテム一覧'));
   el.tabIndex = -1;
-  el.innerHTML = '<div class="rw-box"><h2 class="rw-title">獲得アイテム</h2><div class="rw-grid"></div><div class="rw-detail" hidden></div><small class="rw-hint">タップで閉じる</small></div>';
+  el.innerHTML = `<div class="rw-box"><h2 class="rw-title">${t('獲得アイテム')}</h2><div class="rw-grid"></div><div class="rw-detail" hidden></div><small class="rw-hint">${t('タップで閉じる')}</small></div>`;
   open = { el, list: pending, at: performance.now(), pick: -1 };
   pending = [];
   el.addEventListener('click', onClick);

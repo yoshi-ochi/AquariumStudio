@@ -1,4 +1,5 @@
 import { EARN, DAILY_TASKS } from '../management/walletData.js';
+import { t as tr } from '../i18n/i18n.js';
 
 /** 日付の区切りは mailbox の1日の報告と同じ（端末の日付） */
 const today = (t = Date.now()) => {
@@ -28,7 +29,7 @@ export class Daily extends EventTarget {
     this._roll(now);
     if (!this.state.login) {
       this.state.login = true;
-      this.wallet.grant(EARN.login, 'ログインボーナス');
+      this.wallet.grant(EARN.login, tr('ログインボーナス'));
       this._emit();
     }
   }
@@ -53,11 +54,11 @@ export class Daily extends EventTarget {
     if (task && !this.state.tasks.includes(task)) {
       this.state.tasks.push(task);
       const t = DAILY_TASKS.find((x) => x.id === task);
-      this.wallet.grant(EARN.dailyTask, `毎日の依頼「${t.text}」`);
+      this.wallet.grant(EARN.dailyTask, tr('毎日の依頼「{0}」', [t.text]));
     }
     if (field === 'cleans' && this.cleanLeft > 0) {
       this.state.cleanDia++;
-      this.wallet.grant(EARN.clean, `清掃完了（今日 ${this.state.cleanDia}/${EARN.cleanPerDay}回）`);
+      this.wallet.grant(EARN.clean, tr('清掃完了（今日 {0}/{1}回）', [this.state.cleanDia, EARN.cleanPerDay]));
     }
     this._emit();
   }
@@ -65,7 +66,7 @@ export class Daily extends EventTarget {
   _evaluated({ date, dia }) {
     if (!this.isActive() || !dia || date <= (this.state.evalDate ?? '')) return;
     this.state.evalDate = date;
-    this.wallet.grant(dia, '1日の評価');
+    this.wallet.grant(dia, tr('1日の評価'));
     this._emit();
   }
 

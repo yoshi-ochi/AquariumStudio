@@ -3,6 +3,7 @@ import '@fontsource/dela-gothic-one/400.css';
 import '@fontsource/zen-kaku-gothic-new/500.css';
 import '@fontsource/zen-kaku-gothic-new/700.css';
 import * as MG from '../bridge.js';
+import { t as tr } from '../../i18n/i18n.js';
 
 (() => {
 'use strict';
@@ -11,11 +12,11 @@ const $ = id => document.getElementById(id);
 const cv = $('cv'), stage = $('stage'), app = $('app');
 
 const TYPES = {
-  katsuo: { name: 'カツオ', pts: 100, taps: 1, len: 74, len3: 1.8, fat: .155,
+  katsuo: { name: tr('カツオ'), pts: 100, taps: 1, len: 74, len3: 1.8, fat: .155,
     col: { back: '#27466e', belly: '#e6eef3', fin: '#3a556f', accent: '#3b4f63' } },
-  kihada: { name: 'キハダマグロ', pts: 150, taps: 2, len: 114, len3: 2.8, fat: .155,
+  kihada: { name: tr('キハダマグロ'), pts: 150, taps: 2, len: 114, len3: 2.8, fat: .155,
     col: { back: '#1d3557', belly: '#eef2f4', fin: '#31486b', accent: '#f2c230' } },
-  kuro: { name: 'クロマグロ', pts: 200, taps: 4, len: 150, len3: 3.7, fat: .17,
+  kuro: { name: tr('クロマグロ'), pts: 200, taps: 4, len: 150, len3: 3.7, fat: .17,
     col: { back: '#111d33', belly: '#cfd8df', fin: '#27344d', accent: '#f2c230' } },
 };
 const ORDER = ['katsuo', 'kihada', 'kuro'];
@@ -75,7 +76,7 @@ for (const c of document.querySelectorAll('.legend canvas')) {
 let renderer = null;
 try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { renderer = null; }
 if (!renderer) {
-  $('howto').textContent = 'この環境では3D表示(WebGL)が使えないため、ゲームを開始できません。別のブラウザでお試しください。';
+  $('howto').textContent = tr('この環境では3D表示(WebGL)が使えないため、ゲームを開始できません。別のブラウザでお試しください。');
   $('startBtn').disabled = true;
   return;
 }
@@ -379,7 +380,7 @@ function release() {
   g.fish = null;
 }
 function escape() {
-  addPop(HOOK.x, 1.2, HOOK.z, g.line === 'fight' ? 'バラした…' : '逃げた…', 'dim');
+  addPop(HOOK.x, 1.2, HOOK.z, g.line === 'fight' ? tr('バラした…') : tr('逃げた…'), 'dim');
   release(); g.line = 'wait'; g.settle = .25;
 }
 
@@ -388,11 +389,11 @@ function tap() {
   if (g.line === 'bite' || g.line === 'fight') {
     g.tapsLeft--;
     if (g.tapsLeft <= 0) { land(); return; }
-    if (g.line === 'bite') { g.line = 'fight'; g.timer = 1.3; addPop(HOOK.x, 2.4, HOOK.z, '重い! 連打', 'warn'); }
+    if (g.line === 'bite') { g.line = 'fight'; g.timer = 1.3; addPop(HOOK.x, 2.4, HOOK.z, tr('重い! 連打'), 'warn'); }
     tone(260 + (TYPES[g.fish].taps - g.tapsLeft) * 90, .07, 'triangle', .08);
   } else if (g.line === 'wait') {
     g.line = 'penalty'; g.lineDur = g.timer = .5;
-    addPop(HOOK.x, 2.2, HOOK.z, 'はやい!', 'warn'); tone(150, .16, 'sawtooth', .04); splash(HOOK.x, HOOK.z, 4);
+    addPop(HOOK.x, 2.2, HOOK.z, tr('はやい!'), 'warn'); tone(150, .16, 'sawtooth', .04); splash(HOOK.x, HOOK.z, 4);
   }
 }
 
@@ -417,21 +418,21 @@ function finish() {
   [520, 390, 260].forEach((f, i) => tone(f, .2, 'square', .05, i * .14));
 }
 
-const rankOf = s => s >= 3000 ? '伝説の一本釣り師' : s >= 2400 ? '名人' : s >= 1800 ? '腕利き漁師' : s >= 1100 ? '一人前' : '見習い';
+const rankOf = s => s >= 3000 ? tr('伝説の一本釣り師') : s >= 2400 ? tr('名人') : s >= 1800 ? tr('腕利き漁師') : s >= 1100 ? tr('一人前') : tr('見習い');
 function showResult() {
   g.shown = true; setCenter(null);
   const isNew = g.score > best;
   if (isNew) { best = g.score; try { localStorage.setItem('katsuo-ipponzuri-best-pt', String(best)); } catch (e) {} }
   $('rScore').textContent = g.score;
-  $('rRank').textContent = '称号 ' + rankOf(g.score);
+  $('rRank').textContent = tr('称号 ') + rankOf(g.score);
   const ul = $('rTally'); ul.textContent = '';
   for (const k of ORDER) {
     if (k !== 'katsuo' && !g.tally[k]) continue;
     const li = document.createElement('li');
-    for (const s of [TYPES[k].name, g.tally[k] + '匹', (g.tally[k] * TYPES[k].pts) + 'pt']) { const sp = document.createElement('span'); sp.textContent = s; li.appendChild(sp); }
+    for (const s of [TYPES[k].name, g.tally[k] + tr('匹'), (g.tally[k] * TYPES[k].pts) + 'pt']) { const sp = document.createElement('span'); sp.textContent = s; li.appendChild(sp); }
     ul.appendChild(li);
   }
-  $('rBest').textContent = isNew && g.score > 0 ? '自己最高を更新しました。' : '自己最高 ' + best + 'pt';
+  $('rBest').textContent = isNew && g.score > 0 ? tr('自己最高を更新しました。') : tr('自己最高 ') + best + 'pt';
   $('result').hidden = false;
   MG.finish(g.score, { tally: { ...g.tally } });
 }
@@ -497,7 +498,7 @@ function updateHud() {
   const s = g.time.toFixed(1);
   if (s !== lastTime) { lastTime = s; $('time').textContent = s; const b = $('bar'); b.style.transform = 'scaleX(' + Math.max(0, g.time / LIMIT) + ')'; b.classList.toggle('low', g.time < 5); }
   if (g.score !== lastScore) { lastScore = g.score; $('score').textContent = g.score; }
-  if (g.count !== lastCnt) { lastCnt = g.count; $('cnt').textContent = g.count + '匹'; }
+  if (g.count !== lastCnt) { lastCnt = g.count; $('cnt').textContent = g.count + tr('匹'); }
 }
 
 function update(dt) {
@@ -505,11 +506,11 @@ function update(dt) {
   if (g.phase === 'count') {
     const a = Math.ceil(g.cd / .8); g.cd -= dt; const b = Math.ceil(g.cd / .8);
     if (b !== a && b > 0) tone(440, .1);
-    if (g.cd <= 0) { g.phase = 'play'; g.line = 'wait'; g.settle = .3; tone(880, .25); setCenter(null); addPop(0, 4, -3, '開始!', 'bonus'); }
+    if (g.cd <= 0) { g.phase = 'play'; g.line = 'wait'; g.settle = .3; tone(880, .25); setCenter(null); addPop(0, 4, -3, tr('開始!'), 'bonus'); }
     else setCenter(String(Math.max(1, b)));
   } else if (g.phase === 'play') {
     g.time -= dt;
-    if (g.time <= 0) { finish(); setCenter('終了!', 'end'); }
+    if (g.time <= 0) { finish(); setCenter(tr('終了!'), 'end'); }
     else if (g.line === 'wait') g.settle -= dt;
     else {
       g.timer -= dt;
@@ -563,7 +564,7 @@ function fit() {
 }
 window.addEventListener('resize', fit);
 app.addEventListener('contextmenu', e => e.preventDefault());
-if (window.matchMedia && matchMedia('(pointer: coarse)').matches) $('hint').textContent = '竿先がしなったらタップ';
+if (window.matchMedia && matchMedia('(pointer: coarse)').matches) $('hint').textContent = tr('竿先がしなったらタップ');
 app.addEventListener('pointerdown', e => {
   if (e.target.closest('button')) return;
   if (g.phase === 'play') { e.preventDefault(); tap(); }
@@ -578,7 +579,7 @@ window.addEventListener('keydown', e => {
 $('startBtn').addEventListener('click', start);
 $('retryBtn').addEventListener('click', start);
 $('mute').addEventListener('click', () => {
-  muted = !muted; if (hiss) hiss.gain.value = muted ? 0 : .025; $('mute').textContent = muted ? '音 切' : '音 入'; $('mute').setAttribute('aria-pressed', String(muted));
+  muted = !muted; if (hiss) hiss.gain.value = muted ? 0 : .025; $('mute').textContent = muted ? tr('音 切') : tr('音 入'); $('mute').setAttribute('aria-pressed', String(muted));
 });
 
 MG.hideWhenHosted('#retryBtn');

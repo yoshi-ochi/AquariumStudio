@@ -37,6 +37,8 @@ export function localBoxes(items, contents) {
       const step = Math.max(1, Math.floor(p.count / 6000));
       for (let k = 0; k < p.count; k += step) box.expandByPoint(_v.fromBufferAttribute(p, k).applyMatrix4(_m));
     });
+    // 水面に合わせる陸・流氷は、新しい水槽の水位で高さが決まる：高さではみ出して外されないようにする
+    if (item.userData.land && !item.userData.land.h && item.userData.landH) box.max.y = Math.min(box.max.y, box.min.y + 0.05);
     if (box.isEmpty()) box.setFromCenterAndSize(item.position, new THREE.Vector3(0.05, 0.05, 0.05));
     return box;
   });

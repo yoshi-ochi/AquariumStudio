@@ -1,0 +1,196 @@
+import * as THREE from 'three';
+import { buildObject } from '../tanks/tankBuilder.js';
+import { getDef } from '../tanks/tankData.js';
+import { mulberry32 } from '../tanks/random.js';
+import { buildSnow } from './fieldWater.js';
+import { buildRays } from './fieldRays.js';
+import { buildGround, groundHeight } from './fieldLand.js';
+import { buildWaterSurface } from './fieldSurface.js';
+import { buildSkyDome } from './fieldSky.js';
+import { makeWaves, waveHeight } from './fieldWaves.js';
+import { bakeShore } from './fieldShore.js';
+import { Weather } from './fieldWeather.js';
+
+/**
+ * 保護区のフィールドの景色（底と陸・波の立つ水面・空・光の筋・漂う粒・岩やサンゴや海藻）。
+ * 見ている人が水の上に出たら、かすみ・背景を空気のものに切り替える（update）。
+ * 置く物は水槽内の置き物と同じ形（buildObject）を拡大し、同じ形は1回の描画命令にまとめる（InstancedMesh）。
+ * 返す物：scene・solids（泳ぐ人が通り抜けない岩 [{ x, z, r, top }]）・heightAt(x, z)（底と陸の高さ）・waves（波）・
+ *   waterAt(x, z, t)（水面の高さ）・above（水の上にいるか）・update(time, camera)・dispose()
+ */
+export function buildFieldScene(f, seed = 1) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(f.fog);
+  scene.fog = new THREE.Fog(f.fog, f.near, f.far);
+  scene.add(new THREE.HemisphereLight(f.sky, f.deep, f.light * 1.15));
+  const sun = new THREE.DirectionalLight(0xffffff, f.light * 0.9);
+  sun.position.set(...f.air.sun).multiplyScalar(30);
+  scene.add(sun);
+
+  // 底の起伏（中はなだらか）と、泳げる範囲の外の陸（fieldLand.js）
+  const heightAt = groundHeight(f);
+  const uni = { uTime: { value: 0 }, uFog: { value: new THREE.Color(f.fog) }, uNear: { value: f.near }, uFar: { value: f.far } };
+  const waves = makeWaves(f.sea, seed);
+  const dome = buildSkyDome(f);
+  const shore = bakeShore(f, heightAt);
+  const surface = buildWaterSurface(f, uni, waves, shore);
+  const weather = new Weather(f, seed);
+  let wind = weather.at(0);
+  const rays = buildRays(f, uni, seed);
+  const snow = buildSnow(f, uni, seed);
+  const parts = [dome, surface, rays, snow];
+  if (f.bed) parts.push(buildGround(f, uni, heightAt));
+  scene.add(...parts);
+  // 水の下と上のかすみ（色・始まり・見えなくなる距離）
+  const air = { color: new THREE.Color(f.air.horizon), near: f.air.haze[0], far: f.air.haze[1] };
+  const water = { color: new THREE.Color(f.fog), near: f.near, far: f.far };
+  const waterAt = (x, z, t) => f.depth + waveHeight(waves, x, z, t);
+  let above = null;
+  const setAbove = (on) => {
+    if (on === above) return;
+    above = on;
+    const m = on ? air : water;
+    scene.fog.color.copy(m.color);
+    [scene.fog.near, scene.fog.far] = [m.near, m.far];
+    scene.background.copy(m.color);
+    uni.uFog.value.copy(m.color);
+    [uni.uNear.value, uni.uFar.value] = [m.near, m.far];
+    dome.material.uniforms.uAbove.value = on ? 1 : 0;
+    snow.visible = !on;
+    rays.visible = !on;
+    // 上から見る間は水面を透ける物のあとに、下から見る間は先に描く（光の筋・粒が水面に隠れないように）
+    surface.renderOrder = on ? 7 : 4;
+  };
+  setAbove(false);
+
+  const solids = [];
+  const decor = new THREE.Group();
+  scene.add(decor);
+  const rand = mulberry32(seed * 7919 + 13);
+  const ray = new THREE.Raycaster();
+  const down = new THREE.Vector3(0, -1, 0);
+  const from = new THREE.Vector3();
+  const rocks = []; // 上に物が乗る岩（InstancedMesh）
+  /** (x, z) の地面の高さ。岩があればその上 */
+  const groundAt = (x, z) => {
+    let y = heightAt(x, z);
+    if (rocks.length && solids.some((s) => Math.hypot(x - s.x, z - s.z) < s.r * 1.3)) {
+      ray.set(from.set(x, f.depth, z), down);
+      const hit = ray.intersectObjects(rocks, false)[0];
+      if (hit) y = Math.max(y, hit.point.y);
+    }
+    return y;
+  };
+  // かたまりの中心は、岩・サンゴで共通（岩のまわりにサンゴが付く）
+  const centers = new Map();
+  const patchCenters = (n, r) => {
+    const key = `${n}:${r}`;
+    if (!centers.has(key)) {
+      const pr = mulberry32(seed * 131 + n * 17 + 3);
+      centers.set(key, Array.from({ length: n }, () => {
+        const a = pr() * Math.PI * 2;
+        const d = r[0] + Math.sqrt(pr()) * (r[1] - r[0]);
+        return [Math.cos(a) * d, Math.sin(a) * d];
+      }));
+    }
+    return centers.get(key);
+  };
+  const spot = (e) => {
+    if (e.at === 'patch') {
+      const c = patchCenters(e.patches, e.r);
+      const [cx, cz] = c[Math.floor(rand() * c.length)];
+      const a = rand() * Math.PI * 2;
+      const d = Math.sqrt(rand()) * e.pr;
+      return [cx + Math.cos(a) * d, cz + Math.sin(a) * d];
+    }
+    const a = rand() * Math.PI * 2;
+    const d = e.at === 'ring' ? e.r[0] + rand() * (e.r[1] - e.r[0]) : Math.sqrt(rand()) * e.r[1];
+    return [Math.cos(a) * d, Math.sin(a) * d];
+  };
+
+  const m4 = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  const pos = new THREE.Vector3();
+  const scl = new THREE.Vector3();
+  const box = new THREE.Box3();
+  for (const e of f.decor) {
+    const def = getDef(e.def);
+    if (!def) continue;
+    // 形の種類ごとに1つ作り、数を分けて並べる
+    const kinds = Array.from({ length: e.seeds ?? 1 }, (_, k) => {
+      const obj = buildObject(def, { seed: seed * 97 + k * 31 + 5, shape: k });
+      obj.updateMatrixWorld(true);
+      let src = null;
+      obj.traverse((o) => (src ??= o.isMesh ? o : null));
+      return src && { src, base: src.matrixWorld.clone(), size: box.setFromObject(obj).getSize(new THREE.Vector3()) };
+    }).filter(Boolean);
+    const per = Math.ceil(e.n / kinds.length);
+    for (const kind of kinds) {
+      const mesh = new THREE.InstancedMesh(kind.src.geometry, kind.src.material, per);
+      mesh.frustumCulled = false; // フィールド全体に散らばる（囲む球が大きく、いつも映る）
+      const made = [];
+      for (let i = 0; i < per; i++) {
+        const [x, z] = spot(e);
+        const s = e.scale[0] + rand() * (e.scale[1] - e.scale[0]);
+        const y = (e.solid ? heightAt(x, z) : groundAt(x, z)) - kind.size.y * s * (e.sink ?? 0.04);
+        m4.compose(pos.set(x, y, z), q.setFromAxisAngle(up, rand() * Math.PI * 2), scl.setScalar(s)).multiply(kind.base);
+        mesh.setMatrixAt(i, m4);
+        made.push({ x, z, r: Math.max(kind.size.x, kind.size.z) * s * 0.42, top: y + kind.size.y * s * 0.85 });
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      decor.add(mesh);
+      if (e.solid) {
+        mesh.computeBoundingSphere();
+        mesh.updateMatrixWorld(true);
+        rocks.push(mesh);
+        solids.push(...made);
+      }
+    }
+  }
+
+  return {
+    scene,
+    solids,
+    heightAt,
+    waves,
+    waterAt,
+    uni,
+    surface,
+    weather,
+    /** 崖で波しぶきが上がる所 [[x, z], …]（fieldNabura.js が使う） */
+    spray: shore.spray,
+    /** いまの風 { u（m/s）, amp, foam, cloud } */
+    get wind() {
+      return wind;
+    },
+    get above() {
+      return above;
+    },
+    update(time, camera) {
+      uni.uTime.value = time;
+      dome.material.uniforms.uTime.value = time;
+      // 風：風の波の高さ・白波・雲
+      wind = weather.at(time);
+      waves.windAmp = wind.amp;
+      const su = surface.material.uniforms;
+      su.uWindAmp.value = wind.amp;
+      su.uFoamWind.value = wind.foam;
+      su.uSurf.value = shore.any ? (f.sea.surf ?? 0) * Math.sqrt(wind.amp) : 0;
+      dome.material.uniforms.uCloud.value = wind.cloud;
+      su.uCloud.value = wind.cloud;
+      rays.material.uniforms.uCloud.value = wind.cloud;
+      rays.material.uniforms.uRough.value = wind.amp;
+      if (camera) setAbove(camera.position.y > waterAt(camera.position.x, camera.position.z, time) + 0.03);
+    },
+    dispose() {
+      // 置き物の形・材質は水槽と共有の物もあるので、まとめた入れ物（InstancedMesh）だけ捨てる
+      for (const m of decor.children) m.dispose();
+      shore.tex.dispose();
+      for (const p of parts) {
+        p.geometry?.dispose();
+        p.material?.dispose();
+      }
+    },
+  };
+}

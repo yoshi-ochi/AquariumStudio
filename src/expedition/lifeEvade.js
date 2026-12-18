@@ -23,16 +23,16 @@ const T = { x: 0, y: 0, z: 0 };
 
 /**
  * 捕食者 p の通り道（今の位置から速度の線上、0〜PANIC.ahead 秒先）のうち m に最も近い点を out に入れ、距離を返す。
- * 速度は描画の位置の1コマの差（p.px は前のコマの位置）。止まっているときは今の位置
+ * 速度は描画の位置の1コマの差（p.px は前のコマの位置。外から入る捕食者は p.pdt 秒前の位置）。止まっているときは今の位置
  */
 function pathPoint(m, p, dt, out) {
-  const k = 1 / Math.max(dt, 1e-3);
+  const k = 1 / Math.max(p.pdt ?? dt, 1e-3);
   let vx = (p.rx - p.px) * k;
   let vy = (p.ry - p.py) * k;
   let vz = (p.rz - p.pz) * k;
   const v2 = vx * vx + vy * vy + vz * vz;
   // 水槽の端で押し戻されたときなどの飛びは、突進の速さまでに抑える
-  const lim = p.cs * 6;
+  const lim = (p.cs ?? Infinity) * 6;
   if (v2 > lim * lim) {
     const s = lim / Math.sqrt(v2);
     (vx *= s), (vy *= s), (vz *= s);
@@ -72,7 +72,8 @@ export function evade(m, ctx, dt, time) {
     if (!threatOf(m, p)) continue;
     const attacking = !!(p.hunt && p.hunt.ph !== 'back' && p.hunt.t > 0);
     // 襲ってくる捕食者には早めに、ただ通り過ぎる捕食者にはすぐ近くでだけ反応する
-    const R = attacking ? Math.max(m.L * 6, p.L * 1.0) : p.L * 0.5 + m.L * 1.5;
+    // 外から入ってくる捕食者（保護区で泳いでいる人。lifeIntruder.js）は、近づく速さで気づく距離が決まる
+    const R = p.reach ?? (attacking ? Math.max(m.L * 6, p.L * 1.0) : p.L * 0.5 + m.L * 1.5);
     const q = pathPoint(m, p, dt, T) / R;
     if (q >= 1) continue;
     const g = dangerOf(q);
@@ -89,7 +90,7 @@ export function evade(m, ctx, dt, time) {
   if (!threat) {
     // 捕食者は見えていないが、驚きが伝わってきた：群れが最後に見た捕食者の通り道から横へよける
     const P = F?.threatP;
-    if (P && m.panic > PANIC.wake && time - F.threatT < PANIC.memory && P.visible) {
+    if (P && m.panic > PANIC.wake && time - F.threatT < PANIC.memory && (P.visible || P.pdt)) {
       pathPoint(m, P, dt, C);
       const far = Math.hypot(m.ox, m.oz) > m.L * 3 + P.L * 0.5;
       if (!far) return fleeFrom(m, P, C, m.L * (m.beh.escape ?? 8) * PANIC.wave * m.panic, 6 * (1 + PANIC.turn * m.panic), dt);

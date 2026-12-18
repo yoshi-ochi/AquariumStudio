@@ -4,6 +4,7 @@ import { PEN } from '../building/seaPen.js';
 import { coin as yen } from './currency.js';
 import { jobHtml, boostButton, timeNote } from '../building/builder.js';
 import { zoneSeconds, PEN_UNLOCK_SECONDS } from '../management/buildTimes.js';
+import { t } from '../i18n/i18n.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -33,12 +34,12 @@ export class ExpandPanel {
       const job = this.builder.job('zone', z.id);
       if (job) return `<div class="ep-row"><div><b>${esc(z.name)}</b><small>${z.text}</small>${jobHtml(job)}</div>${boostButton(job)}</div>`;
       // ウミウシ館の1F は課金（ショップ）で解放する
-      if (z.paid && !unlocked.has(z.id)) return `<div class="ep-row"><div><b>${esc(z.name)}</b><small>${z.text}</small><small class="ep-lack">ショップの「ウミウシ館」で解放（¥${SLUG_STAGE.yen}）。解放すると調査隊のウミウシモードも使えます</small></div><button data-act="slug-store" class="primary">ショップへ</button></div>`;
-      if (unlocked.has(z.id)) return `<div class="ep-row done"><div><b>${esc(z.name)}</b><small>${z.text}</small></div><span>${z.wing ? '建設済み' : '解放済み'}</span></div>`;
-      const lack = z.stage > level ? `水族館レベル${z.stage}で${z.wing ? '建設' : '増築'}できます` : z.requires && !unlocked.has(z.requires) ? `先に${esc(getZone(z.requires).name)}を${z.wing ? '建設' : '増築'}` : '';
+      if (z.paid && !unlocked.has(z.id)) return `<div class="ep-row"><div><b>${esc(z.name)}</b><small>${z.text}</small><small class="ep-lack">${t('ショップの「ウミウシ館」で解放（¥{0}）。解放すると調査隊のウミウシモードも使えます', [SLUG_STAGE.yen])}</small></div><button data-act="slug-store" class="primary">${t('ショップへ')}</button></div>`;
+      if (unlocked.has(z.id)) return `<div class="ep-row done"><div><b>${esc(z.name)}</b><small>${z.text}</small></div><span>${z.wing ? t('建設済み') : t('解放済み')}</span></div>`;
+      const lack = z.stage > level ? t('水族館レベル{0}で{1}できます', [z.stage, z.wing ? t('建設') : t('増築')]) : z.requires && !unlocked.has(z.requires) ? t('先に{0}を{1}', [esc(getZone(z.requires).name), z.wing ? t('建設') : t('増築')]) : '';
       const ok = !lack && this.economy.canAfford(z.cost);
       return `<div class="ep-row"><div><b>${esc(z.name)}</b><small>${z.text}</small>${lack ? `<small class="ep-lack">${lack}</small>` : ''}</div>
-        <button data-act="zone-open" data-id="${z.id}" class="primary" ${ok ? '' : 'disabled'}>${z.wing ? '建設' : '増築'} ${yen(z.cost)}${timeNote(zoneSeconds(z))}</button></div>`;
+        <button data-act="zone-open" data-id="${z.id}" class="primary" ${ok ? '' : 'disabled'}>${z.wing ? t('建設') : t('増築')} ${yen(z.cost)}${timeNote(zoneSeconds(z))}</button></div>`;
     };
     // 次に解放できるものまでを並べる（その先は隠す）
     const chain = (list) => list.filter((z, i) => unlocked.has(z.id) || i === 0 || unlocked.has(list[i - 1].id) || !z.requires || unlocked.has(z.requires));
@@ -51,14 +52,14 @@ export class ExpandPanel {
     const penBtn = penJob
       ? boostButton(penJob)
       : pen.unlocked
-      ? '<button data-act="pen-open" class="primary">区画を編集</button>'
-      : `<button data-act="pen-unlock" class="primary" ${ready && this.economy.canAfford(PEN.unlockCost) ? '' : 'disabled'}>解放 ${yen(PEN.unlockCost)}${timeNote(PEN_UNLOCK_SECONDS)}</button>`;
-    const penState = penJob ? '' : pen.unlocked ? `区画 ${pen.sections.length}` : ready ? '' : `水族館レベル${PEN.unlockLevel}で解放できます（現在 Lv${level}）`;
-    this.el.innerHTML = `<p class="note">地下展示室・別館・ウミウシ館・屋外生け簀は、ここから増築・解放します。</p>
-      <h4>地下展示室</h4>${annex}
-      <h4>別館</h4>${wings}
-      <h4>ウミウシ館</h4>${slugs}
-      <h4>屋外生け簀</h4><div class="ep-row ${pen.unlocked ? 'done' : ''}"><div><b>屋外生け簀</b><small>100m×100m の海の生け簀。自由に区切って大型の生き物を展示できる</small>${penState ? `<small class="ep-lack">${penState}</small>` : ''}${penJob ? jobHtml(penJob) : ''}</div>${penBtn}</div>`;
+      ? `<button data-act="pen-open" class="primary">${t('区画を編集')}</button>`
+      : `<button data-act="pen-unlock" class="primary" ${ready && this.economy.canAfford(PEN.unlockCost) ? '' : 'disabled'}>${t('解放 {0}{1}', [yen(PEN.unlockCost), timeNote(PEN_UNLOCK_SECONDS)])}</button>`;
+    const penState = penJob ? '' : pen.unlocked ? t('区画 {0}', [pen.sections.length]) : ready ? '' : t('水族館レベル{0}で解放できます（現在 Lv{1}）', [PEN.unlockLevel, level]);
+    this.el.innerHTML = `<p class="note">${t('地下展示室・別館・ウミウシ館・屋外生け簀は、ここから増築・解放します。')}</p>
+      <h4>${t('地下展示室')}</h4>${annex}
+      <h4>${t('別館')}</h4>${wings}
+      <h4>${t('ウミウシ館')}</h4>${slugs}
+      <h4>${t('屋外生け簀')}</h4><div class="ep-row ${pen.unlocked ? 'done' : ''}"><div><b>${t('屋外生け簀')}</b><small>${t('100m×100m の海の生け簀。自由に区切って大型の生き物を展示できる')}</small>${penState ? `<small class="ep-lack">${penState}</small>` : ''}${penJob ? jobHtml(penJob) : ''}</div>${penBtn}</div>`;
   }
 
   _act(act, id) {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { rod, mix, loft, patch, basis, blade, wound } from './creatureKit.js';
 import { skin, skinLoft, fromImage } from './creatureSkin.js';
+import { LIMB, setPose, tagLimb, turnXY, bendHead, rise, reframe } from './creaturePose.js';
 
 /**
  * ペンギン（c.kind = 'penguin'）。立った高さをほぼ1、y=0 が足の裏、+X が顔の向き。
@@ -107,8 +108,11 @@ const SPECIES = {
     eye: { u: 15.1, a: 98, ring: 0, pupil: 0.009, pupilHex: 0x3a2a1a },
     flipper: { u: 10.4, span: 5, wide: 0.046, under: WHITE },
     feet: { hex: 0x1a1a1e, claw: 0x2a2a2e, size: 0.1, x: 0.05 },
+    neck: [0.0, 0.915, 0.79, 0.95],
   },
 };
+/** 泳ぐ姿勢で頭を曲げる軸 [x, y] と、曲がり始め・終わりの高さ（まっすぐ立つ姿の種で共通） */
+const NECK = [0.0, 0.86, 0.73, 0.9];
 
 /** 水かきのある足：短いふしょと、前へ広がるくさび形の足、3本の爪 */
 function foot(solid, x, z, s, F) {
@@ -148,6 +152,11 @@ function penguin(c, { solid }) {
       parts.push(patch(solid, q.p, q.n, 0.022, 0.016, 0xe8a0a8, 6));
     }
   }
+  // ここまで（体・目・斑）は頭と胴。泳ぐときは首を前へ伸ばし、くちばしを進む向き（頭の先 +Y）へ向ける
+  const N = S.neck ?? NECK;
+  const stretch = bendHead(N[0], N[1], 80 * DEG, rise(N[2], N[3]));
+  const core = parts.length;
+  const limbs = []; // [部品, 泳ぐ姿勢, 印]
   // 翼（フリッパー）：肩から下へ、体の脇の面に沿わせながら少しずつ離す。表は背の色、裏は白っぽく先が暗い
   const Fp = S.flipper;
   for (const s of [-1, 1]) {
@@ -156,10 +165,25 @@ function penguin(c, { solid }) {
     const widths = [0.6, 0.92, 1, 0.86, 0.6, 0.18].map((k) => k * Fp.wide);
     const axis = new THREE.Vector3(...pts[5]).sub(new THREE.Vector3(...pts[0])).normalize();
     const wdir = new THREE.Vector3(0, 0, s).cross(axis).normalize(); // 幅の向き：体の前後（こうすると羽根の表が外を向く）
-    parts.push(blade(pts, widths, [0.012, 0.014, 0.012, 0.01, 0.008, 0.005], wdir.toArray(), (j, side) => (side === 0 ? col.back : j >= 4 ? mix(Fp.under, BLACK, 0.7) : Fp.under)));
+    const g = blade(pts, widths, [0.012, 0.014, 0.012, 0.01, 0.008, 0.005], wdir.toArray(), (j, side) => (side === 0 ? col.back : j >= 4 ? mix(Fp.under, BLACK, 0.7) : Fp.under));
+    parts.push(g);
+    // 泳ぐときは体の両脇へ張り出し、少し後ろへ引く。前のふち（立つとき前を向くふち）が進む向きを向く
+    const root = pts[0];
+    const spread = reframe(root, axis.toArray(), [1, 0, 0], root, [0, -0.35, s], [0, 1, 0]);
+    limbs.push([g, spread, LIMB.WING, (p) => p.distanceTo(new THREE.Vector3(...root))]);
   }
-  for (const s of [-1, 1]) parts.push(...foot(solid, S.feet.x, s * 0.062, s, S.feet));
-  return wound(parts);
+  for (const s of [-1, 1]) for (const g of foot(solid, S.feet.x, s * 0.062, s, S.feet)) {
+    parts.push(g);
+    // 泳ぐときは足を後ろへ伸ばす（足の裏が上）。尾の両脇で舵になる
+    limbs.push([g, (p) => turnXY(p, S.feet.x - 0.015, 0.045, -80 * DEG), s < 0 ? LIMB.LEG_R : LIMB.LEG, () => 1]);
+  }
+  wound(parts);
+  for (const g of parts.slice(0, core)) setPose(g, 'aPoseA', stretch);
+  for (const [g, pose, kind, w] of limbs) {
+    tagLimb(g, kind, w);
+    setPose(g, 'aPoseA', pose);
+  }
+  return parts;
 }
 
 export const penguinKind = (c, helpers) => (c.kind === 'penguin' ? penguin(c, helpers) : null);

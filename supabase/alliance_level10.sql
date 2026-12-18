@@ -1,6 +1,6 @@
 -- 同盟レベルの上限を10にする。SQL Editor で Run。何度実行しても安全。
 -- 必要な累計の貢献：Lv2 100 / Lv3 500 / Lv4 2,000 / Lv5 5,000 / Lv6 12,000 / Lv7 25,000 / Lv8 50,000 / Lv9 100,000 / Lv10 200,000
--- （アプリの creatureData.js の ALLIANCE_XP と同じ値。メンバーの上限は 10 + レベル×5 人のまま）
+-- （アプリの creatureData.js の ALLIANCE_XP と同じ値。メンバーの上限はレベルによらず30人。alliance_member30.sql）
 create or replace function public.alliance_level(p_xp bigint) returns int
 language sql immutable as $$
   select case

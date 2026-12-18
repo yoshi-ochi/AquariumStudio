@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n/i18n.js';
 /**
  * シートの一覧を、変わった部品だけ差し替える（生き物のマスが数百あっても、全部を作り直さない）。
  *   part(html)          単独で差し替えられる部品（一覧の1マス・操作カードなど）を包む。html はルートが1つの要素。入れ子にしない
@@ -15,7 +16,7 @@ const tpl = document.createElement('template');
 function make(html) {
   tpl.innerHTML = html;
   const kids = tpl.content.childNodes;
-  if (kids.length !== 1 || kids[0].nodeType !== 1) throw new Error('part: ルートが1つの要素ではありません');
+  if (kids.length !== 1 || kids[0].nodeType !== 1) throw new Error(tr('part: ルートが1つの要素ではありません'));
   return kids[0];
 }
 

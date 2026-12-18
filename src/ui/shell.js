@@ -2,6 +2,7 @@ import { CATEGORY } from '../tanks/tankData.js';
 import { floorLabel } from '../building/blueprint.js';
 import { coin as yen, coinText } from './currency.js';
 import { fmtLeft, stageSeconds } from '../management/buildTimes.js';
+import { t, LOCALE } from '../i18n/i18n.js';
 
 /** 階の並びの中で隣の階 */
 const stepFloor = (order, floor, d) => order[order.indexOf(floor) + d];
@@ -47,7 +48,7 @@ export class AppShell {
     $('btn-back').hidden = mode !== 'tank';
     $('btn-share').hidden = mode !== 'tank'; // 水槽に注目している間：共有
     $('btn-edit').hidden = editing;
-    $('btn-edit').title = mode === 'tank' ? '水槽を編集（生物・飼育・見た目・水槽内レイアウト）' : '館内レイアウトを編集';
+    $('btn-edit').title = mode === 'tank' ? t('水槽を編集（生物・飼育・見た目・水槽内レイアウト）') : t('館内レイアウトを編集');
     $('btn-done').hidden = !editing;
     $('editor').hidden = !editing;
     $('mode-title').textContent = title;
@@ -65,7 +66,7 @@ export class AppShell {
     const e = this.economy;
     const st = e.stage;
     $('menu-stats').textContent =
-      `コイン ${coinText(e.money)} ・ 来館者 ${e.visitors.toLocaleString('ja-JP')}人 ・ 水槽 ${this.manager.countByCategory(CATEGORY.TANK)}基`;
+      t('コイン {0} ・ 来館者 {1}人 ・ 水槽 {2}基', [coinText(e.money), e.visitors.toLocaleString(LOCALE), this.manager.countByCategory(CATEGORY.TANK)]);
     $('floor-label').textContent = floorLabel(e.floor);
     const order = this.getFloorOrder();
     $('floor-down').disabled = stepFloor(order, e.floor, -1) === undefined;
@@ -75,11 +76,11 @@ export class AppShell {
     const up = $('btn-upgrade');
     const job = this.getStageJob();
     if (job) {
-      up.textContent = `昇格工事中 残り${fmtLeft((job.until - Date.now()) / 1000)} ⚡加速`;
+      up.textContent = t('昇格工事中 残り{0} ⚡加速', [fmtLeft((job.until - Date.now()) / 1000)]);
       up.disabled = false;
       return;
     }
-    up.textContent = next ? `拡張 ${coinText(next.upgradeCost)} ・ ${fmtLeft(stageSeconds(next.level))}` : '最大規模';
+    up.textContent = next ? t('拡張 {0} ・ {1}', [coinText(next.upgradeCost), fmtLeft(stageSeconds(next.level))]) : t('最大規模');
     up.disabled = !next || !e.canAfford(next.upgradeCost);
   }
 

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CELL_SIZE, GRID_X, GRID_Z0, STORY_H, SLUG_RECT } from './blueprint.js';
+import { t } from '../i18n/i18n.js';
 
 /** ウミウシ館の外観：売店の北隣に建つ、薄紫のガラスの棟（階数ぶんの高さ）と看板 */
 const MAT = {
@@ -24,7 +25,7 @@ function sign() {
   c.font = '700 60px system-ui, sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText('ウミウシ館', 256, 68);
+  c.fillText(t('ウミウシ館'), 256, 68);
   signMap = new THREE.CanvasTexture(canvas);
   signMap.colorSpace = THREE.SRGBColorSpace;
   return signMap;

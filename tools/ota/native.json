@@ -1,0 +1,13 @@
+{
+  "minNativeVersion": "1.2.0",
+  "fingerprint": "74f66f4c810fdce6",
+  "deps": [
+    "@capacitor-community/apple-sign-in@7.1.0",
+    "@capacitor/app@8.1.2",
+    "@capacitor/browser@8.0.5",
+    "@capacitor/core@8.6.2",
+    "@capacitor/ios@8.6.2",
+    "@capawesome/capacitor-live-update@8.10.0",
+    "@revenuecat/purchases-capacitor@14.1.0"
+  ]
+}
