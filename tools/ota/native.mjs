@@ -16,6 +16,8 @@ const RECORD = new URL('tools/ota/native.json', ROOT);
 const FILES = [
   'capacitor.config.json',
   'ios/App/App/Info.plist',
+  'ios/App/App/ja.lproj/InfoPlist.strings',
+  'ios/App/App/en.lproj/InfoPlist.strings',
   'ios/App/App/App.entitlements',
   'ios/App/App/PrivacyInfo.xcprivacy',
   'ios/App/App/AppDelegate.swift',

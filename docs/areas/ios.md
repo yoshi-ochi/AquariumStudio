@@ -15,17 +15,18 @@
 - Web版でショップの購入ボタンを押すと、同じ海の画面で「Web版では購入できません」と出し、App Store のアプリ版へ案内する（`showAppOnly`）。App Store のリンクは `src/online/appLinks.js` の `APP_STORE_URL`（`appStoreUrl(source)` で `utm_source` を付ける）。
 - iPhone の Safari で開いたときだけ（`isIOSWeb`）、ログイン画面と共有ページ `share.html` に App Store へのリンクを出す。プライバシーポリシーの末尾にもリンクがある。
 - 配信コンテンツ（`docs/remote-content.md`）：アプリは起動時に `https://yoshi-ochi.github.io/AquariumStudio/content/` を見て、入っていない生き物（トレースした体の種）を取り寄せる。この仕組みが入ったビルドを1回審査に出せば、以後の新種はマージだけで届く。実機では未確認。
-- 水族館スタンプの位置情報：Info.plist に利用目的（`NSLocationWhenInUseUsageDescription`）を入れた。取得は WebView の `navigator.geolocation`（`src/stamps/stampBook.js`。プラグインなし）。実機では未確認。
+- 水族館スタンプの位置情報：Info.plist に利用目的（`NSLocationWhenInUseUsageDescription`）を入れた。端末の言語で出す文は `ja.lproj`／`en.lproj` の `InfoPlist.strings`（Info.plist の文は予備。変えるときは3つそろえる）。取得は WebView の `navigator.geolocation`（`src/stamps/stampBook.js`。プラグインなし）。実機では未確認。
 - Google・Apple でのログイン（#163 で main に入った、`docs/social-login.md`）をアプリにも入れた：`@capacitor-community/apple-sign-in`・`@capacitor/browser`、`App.entitlements`（Sign in with Apple）、Info.plist の URL スキーム `com.aquariumstudio.akusuta`。実機では未確認。
 - ログインせずに始める（ゲスト）：アプリ版のログイン画面の一番下（`src/ui/loginGate.js`、`online.guest()` で Supabase の匿名アカウント）。ゲストのユーザー設定には「ゲストで遊んでいます」の注意と、メールアドレス・Apple・Google の登録（`accountView.js`）、「ログイン画面に戻る」（＝ゲストのアカウントを削除）が出る。ショップにも、ゲストのままだと消したら戻せない注意を出す。見た目はプレビューで確かめた。匿名ログインそのもの（Supabase の設定が要る）と実機は未確認。
 - 館長パスは非更新サブスクリプション `aquastu.pass.30days` に移した（`STORE_IDS`・`supabase/iap.sql`。旧 `aquastu.pass30` は返金のためだけに受け付ける）。ショップに「自動更新はありません」と出す。
 - ライブアップデート（OTA）：`@capawesome/capacitor-live-update`（MIT）を自前の配信で使う。main へのマージで `deploy.yml` がアプリ用ビルドを `/AquariumStudio/ota/` に zip と `ota/latest.json` で置き、アプリは起動後に裏で見て、新しければ取って SHA-256 を確かめ、次の起動で切り替える（`src/app/liveUpdate.js`）。壊れた版は戻す（20 秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。配る相手は `tools/ota/native.json` の `minNativeVersion`（1.2.0）以上。起動画面の右上は端末の版で、OTA の版なら `Ver. 1.2.0 (abc1234)`。#341 で main に入り、本番に `ota/latest.json` が出ている（2026-12-17、zip の SHA-256 一致を確認）。GitHub の Variables の `REVENUECAT_IOS_KEY` と Codemagic の Webhook は設定済み。いま公開中の 1.1.1 にはプラグインが無いので何も届かない。実機は未確認。
+- 英語化（#335）：Info.plist に `CFBundleLocalizations`（ja・en）を足し、`CFBundleDevelopmentRegion` を `en` にした（日本語・英語以外の端末は英語になり、Web版の「対応していない言語は英語」と同じ）。`InfoPlist.strings`（ja・en）は `project.pbxproj` に variant group で登録し、`knownRegions` に `ja` を足した。次の版 1.2.1 に入る。ホーム画面の名前（`CFBundleDisplayName`）は英語でも「アクスタ」のまま。実機では未確認。
 - `codemagic.yaml` に `ios-release`：`v*` タグの push で TestFlight → 審査に提出 → 通ったら自動で公開（`release_notes.json` が新機能の文）。手で動かす `ios-testflight` は TestFlight まで。どちらも main への push では動かない。
 - TestFlight のアプリは常に Sandbox で動く。自分の Apple アカウントのまま買えば請求されない（Sandbox アカウントへのサインインは不要。デベロッパモードが要るので Mac なしでは使いにくい）。
 
 ## 次にやること（`docs/iphone-release.md` の「まだのこと」）
-- 英語化（#335。決まりは `docs/spec.md` の「言語」）：`Info.plist` に `CFBundleLocalizations`（ja・en）を足し、位置情報の説明（`NSLocationWhenInUseUsageDescription`）の英語を `en.lproj/InfoPlist.strings` に置く。これが無いと、アプリの中の画面が端末の言語を英語と判定しない見込み（実機で `navigator.languages` を確かめる）。出すときは `MARKETING_VERSION` を 1.2.0 に上げる。App Store Connect の英語の掲載文（`docs/appstore-listing.md` に用意する）と海外の地域への配信はユーザー。課金の画面の文（`src/online/purchases.js`）も英語になった。
-- 1.2.0 が公開されたら、GitHub の Variables の `OTA_HOLD_NATIVE`（いまは 1.2.0）を消す（消すまで 1.2.0 のアプリに OTA が届かない）。TestFlight で、右上の版・マージ後に2回開き直して `(sha)` が付くか・機内モードで起動できるか、を確かめる。
+- 英語化（#335・#346）：アプリの設定は入った（上の「英語化」）。次の版 1.2.1 で出す（`MARKETING_VERSION` は 1.2.1 に上げてある。配信（OTA）の下限 `minNativeVersion` は 1.2.0 のまま：変えたのは言語の申告と位置情報の文だけで、1.2.0 のアプリでも同じ Web 版が動く）。TestFlight で、iPhone の 設定 → アプリ → アクスタ → 言語 を English にして開き直し、①最初の画面から英語で出る ②水族館スタンプの位置の許可の確認が英語で出る、を確かめる（ゲームの言語は 保存した言語 → `?lang=` → 端末の言語 の順。英語にならなければ `src/i18n/i18n.js` の判定にネイティブの言語を足す）。App Store Connect の英語の掲載文（`docs/appstore-listing.md`）と海外の地域への配信はユーザー。
+- 1.2.0 は公開された（2026-12-18 に確認）。GitHub の Variables の `OTA_HOLD_NATIVE`（いまは 1.2.0）を消す（消すまで 1.2.0 のアプリに OTA が届かない）。そのあと、右上の版・マージ後に2回開き直して `(sha)` が付くか・機内モードで起動できるか、を確かめる。
 - 大型流木セット（`aquastu.unlock.bigwood`）：買っても アイテム → 所持品 に出なかった（所持品がガチャの景品しか並べていなかった）。購入後の確認も流木を見ておらず「反映に時間がかかっています」になっていた。直したので、次のビルドで 購入 → 獲得アイテム一覧 → 所持品 に5形、を確かめる。
 - ウミウシ館（¥480、非消耗型 `aquastu.unlock.slugstage`。Issue #159）：App Store Connect・RevenueCat の登録と `supabase/iap.sql` の実行は済み（2026-12-03）。TestFlight で購入と「購入を復元」を確かめる。
 - 次の Codemagic のビルドの前に、App ID の Sign In with Apple を ON にする（`docs/social-login.md`）。署名のエラーが出たら古いプロファイルを消してビルドし直す。

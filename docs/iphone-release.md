@@ -209,7 +209,7 @@ ACCOUNT DELETION
   - 連絡先情報 → メールアドレス／ID → ユーザID／ユーザコンテンツ → ゲームプレイコンテンツ／購入 → 購入履歴／位置情報 → 正確な位置情報・おおよその位置情報（水族館スタンプ）／使用状況データ → 製品の操作（ログインの記録）
   - どれも「ユーザに関連付けられる」。用途は「アプリの機能」、製品の操作だけ「アナリティクス」。購入履歴は RevenueCat の案内に従い「アナリティクス」も選ぶ
   - Google・Apple から受け取る名前とプロフィール画像はサーバーに残さない（`supabase/strip_profile.sql`）ので申告しない
-  - 位置情報：緯度・経度は端末の中で判定に使うだけで送らないが、来館した館と日付がセーブデータで送られ、施設の座標から居場所が分かるので、正確・おおよその両方を申告する（安全側）。利用目的の文は `Info.plist` の `NSLocationWhenInUseUsageDescription`
+  - 位置情報：緯度・経度は端末の中で判定に使うだけで送らないが、来館した館と日付がセーブデータで送られ、施設の座標から居場所が分かるので、正確・おおよその両方を申告する（安全側）。利用目的の文は `Info.plist` の `NSLocationWhenInUseUsageDescription`（端末の言語で出す文は `ja.lproj`／`en.lproj` の `InfoPlist.strings`。変えるときは3つそろえる）
 - 審査用のデモアカウントを作り、審査メモを貼る（手順5。ユーザーの作業）
 - App Store の URL は `src/online/appLinks.js` の `APP_STORE_URL`（設定済み：id6840069551）
 - プライバシーポリシーの URL を App Store Connect に入れる：「アプリのプライバシー」の「プライバシーポリシー」の「編集」→ `https://yoshi-ochi.github.io/AquariumStudio/privacy.html`（購入履歴・RevenueCat・アカウント削除の記載は #123 で足した）
