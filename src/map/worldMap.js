@@ -1,9 +1,10 @@
 /**
  * 世界地図（メルカトル図法の Canvas）。ドラッグで移動、ピンチ・ホイールで拡大縮小、タップでピン選択。
- * どの操作が移動・拡大縮小・タップになるかは mapGesture.js。
+ * どの操作が移動・拡大縮小・タップになるかは mapGesture.js、印（旗・ピン・名前）の描き方は mapPins.js。
  * 地形データは Natural Earth（world-atlas）。初回に開くときだけ読み込む。
  */
 import { MapGesture } from './mapGesture.js';
+import { paintPins, pinCenter, userDetail, visiblePins } from './mapPins.js';
 
 const RAD = Math.PI / 180;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -17,8 +18,8 @@ export const toLatLon = (x, y) => ({
   lon: x * 360 - 180,
 });
 
-const PIN = { dest: '#ff9f2e', done: '#ef3b3b', locked: '#8796a3', ally: '#35c98b', friend: '#58b7ff', me: '#ffd36b', joint: '#c98bff' };
 const MARK = '#63d7e6';
+const JAPAN = [24, 46, 124, 149]; // 南・北・西・東
 
 async function loadLand() {
   const [{ feature }, topo] = await Promise.all([import('topojson-client'), import('world-atlas/land-50m.json')]);
@@ -109,10 +110,19 @@ export class WorldMap {
 
   /** 緯度経度の範囲が画面に収まるように表示する */
   fit(lat0, lat1, lon0, lon1) {
+    this.view = this._fitView(lat0, lat1, lon0, lon1);
+    this.draw();
+  }
+
+  _fitView(lat0, lat1, lon0, lon1) {
     const a = toWorld(lat1, lon0);
     const b = toWorld(lat0, lon1);
-    this.view = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, s: Math.min(this.w / (b.x - a.x), this.h / (b.y - a.y)) };
-    this.draw();
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, s: Math.min(this.w / (b.x - a.x), this.h / (b.y - a.y)) };
+  }
+
+  /** ほかのユーザーの見せ方（名前まで・ピンだけ・出さない）。画面の大きさによらず、日本全体の表示からの倍率で決める */
+  _detail() {
+    return userDetail(this.view.s / this._fitView(...JAPAN).s);
   }
 
   /** 緯度経度を画面の中心へ移す（縮尺はそのまま） */
@@ -124,7 +134,7 @@ export class WorldMap {
   }
 
   showJapan() {
-    this.fit(24, 46, 124, 149);
+    this.fit(...JAPAN);
   }
 
   setPins(pins) {
@@ -141,6 +151,11 @@ export class WorldMap {
   _screen(lat, lon) {
     const p = toWorld(lat, lon);
     return { x: (p.x - this.view.x) * this.view.s + this.w / 2, y: (p.y - this.view.y) * this.view.s + this.h / 2 };
+  }
+
+  /** 印の見た目の中心の画面上の位置（タップの判定と、操作の案内の枠） */
+  pinPoint(pin) {
+    return pinCenter(pin, this._screen(pin.lat, pin.lon));
   }
 
   _zoomAt(sx, sy, k) {
@@ -167,8 +182,8 @@ export class WorldMap {
     if (this.onPoint?.(world)) return;
     let best = null;
     let dist = 26;
-    for (const pin of this.pins) {
-      const p = this._screen(pin.lat, pin.lon);
+    for (const pin of visiblePins(this.pins, this._detail())) {
+      const p = this.pinPoint(pin);
       const d = Math.hypot(p.x - x, p.y - y);
       if (d < dist) [best, dist] = [pin, d];
     }
@@ -199,42 +214,7 @@ export class WorldMap {
       ctx.stroke(this.land.coast);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.textAlign = 'center';
-    ctx.font = '700 11px system-ui, sans-serif';
-    const labels = [];
-    // 自分の水族館を最後に描いて手前に出し、名前は重ならないものだけ表示する。
-    // 名前はピンの下、ほかの名前やピンと重なるときは上に置き、どちらも重なるときは出さない
-    const order = [...this.pins].sort((a, b) => (a.kind === 'me') - (b.kind === 'me'));
-    const dots = order.map((pin) => ({ pin, ...this._screen(pin.lat, pin.lon) }));
-    const hit = (box, self) => labels.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0)
-      || dots.some((d) => d.pin !== self && box.x0 < d.x + 10 && box.x1 > d.x - 10 && box.y0 < d.y + 10 && box.y1 > d.y - 10);
-    for (const pin of [...order].reverse()) {
-      const p = this._screen(pin.lat, pin.lon);
-      const half = ctx.measureText(pin.label).width / 2 + 3;
-      const below = { x0: p.x - half, x1: p.x + half, y0: p.y + 11, y1: p.y + 26 };
-      const above = { x0: p.x - half, x1: p.x + half, y0: p.y - 26, y1: p.y - 11 };
-      const box = !hit(below, pin) ? below : !hit(above, pin) ? above : null;
-      pin.showLabel = !!box;
-      pin.labelDy = box === above ? -15 : 22;
-      if (box) labels.push(box);
-    }
-    for (const pin of order) {
-      const p = this._screen(pin.lat, pin.lon);
-      if (p.x < -60 || p.x > w + 60 || p.y < -30 || p.y > h + 30) continue;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
-      ctx.fillStyle = PIN[pin.kind];
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#fff';
-      ctx.stroke();
-      if (!pin.showLabel) continue;
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = '#0d2c44';
-      ctx.strokeText(pin.label, p.x, p.y + pin.labelDy);
-      ctx.fillStyle = '#fff';
-      ctx.fillText(pin.label, p.x, p.y + pin.labelDy);
-    }
+    paintPins(ctx, this.pins, { detail: this._detail(), screen: (lat, lon) => this._screen(lat, lon), w, h });
     if (this.mark) this._paintMark(this.mark);
   }
 
