@@ -4,7 +4,8 @@
 
 ## いまの状態
 - **App Store**：1.2.0（ビルド 15。ライブアップデートが入る最初の版）まで公開済み（2026-12-18 に確認）。出し方は `docs/iphone-release.md` の手順6。
-- **次の版 1.2.1**：`MARKETING_VERSION` は 1.2.1 に上げてある。入るのは英語の申告（`CFBundleLocalizations` ja・en、既定は en）と、言語別の `InfoPlist.strings`（`ja.lproj`・`en.lproj`）。Web のコードは 1.2.0 でも動くので、OTA の下限 `minNativeVersion` は 1.2.0 のまま。Xcode でのビルドは未確認。
+- **審査中の版 1.2.1**：2026-12-19 に `v1.2.1` のタグで提出（通ったら自動で公開）。入るのは英語の申告（`CFBundleLocalizations` ja・en、既定は en）と、言語別の `InfoPlist.strings`（`ja.lproj`・`en.lproj`）。OTA の下限 `minNativeVersion` は 1.2.0 のまま。審査中は `OTA_HOLD_NATIVE` を 1.2.1 にしてある。
+- **ストアの掲載**：日本語と英語（English (U.S.)。1.2.1 から）。英語のアプリ名は「Aquarium Studio - Akusuta」（「Aquarium Studio」はほかの開発者が使用中）。App内課金の商品名は日本語だけ。
 - **作り**：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）。Codemagic の `ios-testflight`（手で動かす。TestFlight まで）と `ios-release`（`v*` のタグで TestFlight → 審査に提出 → 通ったら自動で公開）。main への push では動かない。
 - **ライブアップデート（OTA）**：`@capawesome/capacitor-live-update` を自前の配信で使う。main へのマージで `deploy.yml` が `/AquariumStudio/ota/` に zip と `ota/latest.json` を置き、アプリは裏で取って SHA-256 を確かめ、次の起動で切り替える（`src/app/liveUpdate.js`）。壊れた版は戻す（20秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。実機は未確認。
 - **配信コンテンツ**（`docs/remote-content.md`）：輪郭で作った新種は、マージだけでアプリに届く。実機は未確認。
@@ -18,7 +19,9 @@
 
 ## 次にやること
 ユーザーの作業・判断：
-- 1.2.1 を出すか決める（`release_notes.json` を書き、`v1.2.1` のタグを push すると審査の提出まで自動）。英語の掲載文（`docs/appstore-listing.md`）・英語のスクリーンショット（`tools/appstore/shots.mjs --en`）・海外の地域への配信は App Store Connect で。
+- 1.2.1 が公開されたら、GitHub の Variables の `OTA_HOLD_NATIVE` を消す（消すまで 1.2.1 に OTA が届かない）。
+- 海外の地域への配信（App Store Connect の「価格および配信状況」）と、App内課金の英語の表示名（`docs/appstore-listing.md`）を入れるか決める。
+- 日本語の概要の「遊ぶにはアカウントが必要」は、ゲストで始められるいまの仕様と違う。次の版で直すか決める。
 - App Store Connect の「Appのプライバシー」を、上のマニフェストと同じ内容にそろえたか確かめる。
 
 TestFlight か公開版の iPhone で確かめる：
