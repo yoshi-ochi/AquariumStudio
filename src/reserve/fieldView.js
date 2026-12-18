@@ -3,6 +3,8 @@ import { pixelRatio, QUALITY } from '../core/quality.js';
 import { syncLife, updateLife } from '../expedition/tankLife.js';
 import { dropSchools, setSchoolAvoid } from '../expedition/school/schoolLife.js';
 import { setIntruder } from '../expedition/lifeIntruder.js';
+import { threatsOf } from '../expedition/lifeBout.js';
+import { lifeOf } from '../tanks/tankLod.js';
 import { disposeObject } from '../tanks/tankBuilder.js';
 import { setSwayTime } from '../flora/floraMaterial.js';
 import { icon } from '../ui/icons.js';
@@ -177,13 +179,14 @@ export class FieldView {
     setSwayTime(time); // 海藻・ソフトコーラルの揺れ
     updateLife(this.tank, time);
     // 泳いでいる人は捕食者：群れ・魚は、近づく速さに応じて逃げる（位置と速度は 10 回/秒だけ伝える。水の上にいる間は伝えない）。
-    // 人が近くにいないときは、ナブラを起こす見えない大きな魚から逃げる（fieldNabura.js）
+    // 人が近くにいないときは、ナブラを起こす見えない大きな魚から逃げる（fieldNabura.js）。マグロ・カジキなど狩りをする魚からも逃げる（lifeBout.js）
     const { pos: p, vel: v } = this.dive;
     const at = this.stage.above ? null : [p.x, p.y, p.z, v.x, v.y, v.z];
-    const threat = this.nabura.update(dt, time, at);
+    const hunters = threatsOf(lifeOf(this.tank)?.userData.ctx);
+    const threat = this.nabura.update(dt, time, at, hunters);
     if (time - this.avoidAt > 0.1) {
       this.avoidAt = time;
-      setSchoolAvoid(this.tank, threat);
+      setSchoolAvoid(this.tank, threat ? [threat, ...hunters] : hunters);
       setIntruder(this.tank, at);
     }
     this.birds.update(dt, time);

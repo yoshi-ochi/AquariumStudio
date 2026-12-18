@@ -4,6 +4,7 @@ import { evade, threatOf } from './lifeEvade.js';
 import { PANIC } from './flockData.js';
 import { avoidFish, avoidPath, shiftAside } from './lifeAvoid.js';
 import { turnBody } from './lifeTurn.js';
+import { boutHunt } from './lifeBout.js';
 
 /**
  * 水槽の中の生き物どうしの関わり。行動ごとの動き（lifeMotion.js の mode）の上に「ずれ」を重ねて表す。
@@ -207,7 +208,7 @@ function wallOff(m, ctx, dt) {
 export function social(m, ctx, dt, time) {
   if (dt <= 0) return;
   if (m.partner) settle(m, dt, 4); // つがいの後ろの個体は相手に合わせる
-  else if (m.beh.hunt > 0) hunt(m, ctx, dt, time);
+  else if (m.beh.hunt > 0) (ctx.schools ? boutHunt : hunt)(m, ctx, dt, time); // 保護区のフィールドは、群れを囲んで襲う（lifeBout.js）
   else if (m.prey) evade(m, ctx, dt, time);
   m.ox += m.ovx * dt;
   m.oy += m.ovy * dt;
@@ -244,6 +245,7 @@ export function social(m, ctx, dt, time) {
   if (m.body) turnBody(m, want, Math.hypot(vx, vz), dt);
   else m.ryaw = turnTo(m.ryaw, want, 9 * (1 + PANIC.turn * m.panic) * dt);
   m.rpitch = m.pitch + clamp(m.ovy / Math.max(ov + Math.abs(m.ovy), 1e-4), -1, 1) * 0.5 * w;
+  if (m.hunt?.pitch !== undefined) m.rpitch = m.hunt.pitch; // 保護区の狩り：泳ぐ向きそのまま
   if (w > 0.05) m.tail = Math.max(m.tail, clamp((ov / Math.max(m.cs, 1e-4)) ** 0.8, 0, 4));
   if (m.panic > 0) m.tail *= 1 + PANIC.tail * m.panic; // 驚いているあいだは尾を速く振る
 }

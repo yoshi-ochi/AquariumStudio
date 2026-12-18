@@ -14,6 +14,14 @@ const NB = 11; // 近くの仲間の和の数（1匹あたり）。最後は近�
 /** 驚きが仲間へ伝わる割合（1回の伝わりで弱まる）・驚きが冷める時間（秒）。驚いた魚が動くと、見ていた仲間も驚く（驚きの波。Couzin らの群れの情報の伝わり方） */
 const ALARM_PASS = 0.82;
 const ALARM_COOL = 1.6;
+/**
+ * 襲われたときの動き。小魚の逃避は 0.1 秒ほどで体長の10倍/秒を超える（behaviorData.js の escape）ので、驚いた魚ほど目標の速さに早く達する
+ *   quick：速さが追いつく速さの上乗せ（驚き1で 1+quick 倍）、swift：驚きで速くなる割合（逃げる速さに対する）
+ *   ball・tight：囲まれているあいだ、渦の半径と太さをこの割合だけ縮める。半径を大きく縮めると真ん中の空きが閉じて玉になる（ベイトボール）、wary：囲まれているあいだの驚きの下限
+ *   run：群れごと捕食者から離れる速さ（逃げる速さに対する割合）、back：もとの所へ戻る速さ（1/秒）、reach：囲まれたと見る距離（渦の外側から m）
+ *   echo：仲間の驚きにつられただけの魚の速さの上限（全速に対する割合）
+ */
+const RAID = { quick: 5, swift: 0.55, ball: 0.45, tight: 0.05, wary: 0.22, run: 0.28, back: 0.06, reach: 9, echo: 0.6 };
 const SCAN = 48; // 1匹が調べる仲間の上限（密集しても計算量が増えすぎない）
 /** セル (x, y, z) の入る表の位置（空間ハッシュ。表の大きさ T は2の累乗） */
 const hash = (x, y, z, T) => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) & (T - 1);
@@ -65,7 +73,11 @@ export function createSchool(o) {
   const s = {
     n, L, box, d0, cy, hy, ra, rb, tube, margin, wander, yk,
     ox: box.cx, oy: cy, oz: 0, // 輪の中心（roam では動く）
-    avoid: null, // 捕食者（保護区で泳いでいる人）[x, y, z, vx, vy, vz]。速度は無くてもよい
+    avoid: [], // 捕食者の一覧（setAvoid）
+    avoidAge: 0, // 捕食者の位置が届いてからの時間（秒）
+    press: 0, // 狩りをする魚に囲まれている度合い（0〜1）。渦が小さく締まる
+    sx: 0, // 捕食者から離れて、渦の中心がずれた量
+    sz: 0,
     cruise: o.cruise,
     escape: Math.max(o.cruise * 2.2, o.escape ?? o.cruise * 6),
     al: new Float32Array(n), // 驚き（0〜1）。捕食者に気づくと1、仲間の驚きでも上がり、ALARM_COOL 秒で冷める
@@ -73,6 +85,8 @@ export function createSchool(o) {
     p: new Float32Array(n * 3),
     v: new Float32Array(n * 3),
     ph: new Float32Array(n), // 気まぐれの位相
+    beat: new Float32Array(n), // 速く泳いだぶん、尾の振りが先へ進んだ時間（秒。schoolMesh.js の tBeat）
+    bend: new Float32Array(n), // 旋回の体の曲がり（シェーダーの uBend）
     nb: new Float32Array(n * NB), // 近くの仲間の和（neighbors）
     tick: 0,
     lift: 0, // 追い上げ（0〜1）：捕食者が下にいる間に上がり、群れの渦を水面の近くへ持ち上げる（ナブラ）
@@ -100,17 +114,60 @@ export function createSchool(o) {
   return s;
 }
 
+/**
+ * 捕食者の一覧を置き換える。1つは [x, y, z, vx, vy, vz, 気づく距離, 間近の距離, 追い上げるか（0 は通り過ぎるだけ）, 体長]。
+ * 7番目から先は無くてもよい（泳いでいる人・ナブラの見えない魚は速さから決める）
+ */
+export function setAvoid(s, list) {
+  s.avoid = (list ?? []).map((a) => [...a]); // 次が届くまで動かすので写しを持つ
+  s.avoidAge = 0;
+}
+
+/** 次の知らせが届くまで、捕食者をその速さで進めておく（知らせは 10 回/秒。突進は1回ぶんで 0.9m 進む） */
+function runThreats(s, dt) {
+  s.avoidAge += dt;
+  if (s.avoidAge > 0.25) return;
+  for (const a of s.avoid) for (let k = 0; k < 3; k++) a[k] += (a[k + 3] ?? 0) * dt;
+}
+
+/** 狩りをする魚に囲まれたときの群れ全体の動き：渦を締め、捕食者から離れる向きへ渦ごと逃げる。いなくなるとゆっくり戻る */
+function raid(s, dt) {
+  const size = s.ra + s.tube;
+  let [near, fx, fz] = [0, 0, 0];
+  for (const a of s.avoid) {
+    if (!(a[8] > 0)) continue;
+    const dx = s.ox - a[0];
+    const dz = s.oz - a[2];
+    const d = Math.hypot(dx, dz, s.oy - a[1]);
+    if (d > size + RAID.reach) continue;
+    near++;
+    const h = Math.hypot(dx, dz) || 1;
+    fx += (dx / h) * (1 - d / (size + RAID.reach));
+    fz += (dz / h) * (1 - d / (size + RAID.reach));
+  }
+  s.press = Math.max(0, Math.min(1, s.press + (near ? 0.45 : -0.12) * dt));
+  const l = Math.max(1, Math.hypot(fx, fz));
+  const v = s.escape * RAID.run;
+  s.sx += ((fx / l) * v - s.sx * RAID.back) * dt;
+  s.sz += ((fz / l) * v - s.sz * RAID.back) * dt;
+}
+
 /** 巡る渦の中心を、いまの時刻の位置へ（ゆっくりした8の字。フィールドの端までは行かない） */
 function moveCenter(s) {
   const w = s.wander;
   const was = s.oy; // 持ち上げた後の、前の中心の高さ
   const t = s.time * w.w;
-  s.ox = s.box.cx + w.ax * Math.sin(t + w.p1);
-  s.oz = w.az * Math.sin(t * 0.73 + w.p2);
+  // 逃げてずれたぶんを足す。フィールドの端では止まる
+  const at = (c, a, k, shift) => Math.max(c - a, Math.min(c + a, c + a * k + shift));
+  const x0 = s.box.cx + w.ax * Math.sin(t + w.p1);
+  const z0 = w.az * Math.sin(t * 0.73 + w.p2);
+  s.ox = at(s.box.cx, w.ax, Math.sin(t + w.p1), s.sx);
+  s.oz = at(0, w.az, Math.sin(t * 0.73 + w.p2), s.sz);
+  s.sx = s.ox - x0;
+  s.sz = s.oz - z0;
   s.oy = s.cy + w.ay * Math.sin(t * 0.41 + w.p3);
   // 追い上げ：下から来る捕食者に押されて、渦ごと水面のすぐ下まで上がる（本物のナブラ。逃げ場が水面しかなくなる）。いなくなると 30 秒ほどで戻る
-  const a = s.avoid;
-  const below = a && a[1] < was + (s.tube / s.yk) * 0.5 && Math.hypot(a[0] - s.ox, a[2] - s.oz) < s.ra + s.tube + 6;
+  const below = s.avoid.some((a) => a[8] !== 0 && a[1] < was + (s.tube / s.yk) * 0.5 && Math.hypot(a[0] - s.ox, a[2] - s.oz) < s.ra + s.tube + 6);
   s.lift = Math.max(0, Math.min(1, s.lift + (below ? 0.1 : -0.03) * (s.dt ?? 0)));
   if (s.lift > 0) {
     const k = s.lift * s.lift * (3 - 2 * s.lift);
@@ -225,13 +282,12 @@ function neighbors(s, i, px, py, pz, vx, vy, vz, nb, o) {
  * 速さが無ければ（止まっている・速度を渡さない）通り過ぎる相手として近くでだけ反応する
  */
 function predator(s, a) {
-  if (!a) return null;
   const vx = a[3] ?? 0;
   const vy = a[4] ?? 0;
   const vz = a[5] ?? 0;
   const sp = Math.hypot(vx, vy, vz);
-  const R = Math.max(1.2, s.L * 6) + sp * 1.1; // 約1秒先にぶつかる所までを見張る
-  return { x: a[0], y: a[1], z: a[2], fx: sp > 1e-3 ? vx / sp : 0, fy: sp > 1e-3 ? vy / sp : 0, fz: sp > 1e-3 ? vz / sp : 0, sp, R, near: Math.max(0.6, s.L * 4) };
+  const R = a[6] ?? Math.max(1.2, s.L * 6) + sp * 1.1; // 約1秒先にぶつかる所までを見張る（狩りをする魚は、すぐ近くまで来てから割れる）
+  return { x: a[0], y: a[1], z: a[2], fx: sp > 1e-3 ? vx / sp : 0, fy: sp > 1e-3 ? vy / sp : 0, fz: sp > 1e-3 ? vz / sp : 0, sp, R, near: a[7] ?? Math.max(0.6, s.L * 4) };
 }
 
 /**
@@ -244,7 +300,9 @@ function flee(P, px, py, pz, L) {
   const rx = px - P.x;
   const ry = py - P.y;
   const rz = pz - P.z;
-  const d = Math.hypot(rx, ry, rz) || 1e-6;
+  const d2 = rx * rx + ry * ry + rz * rz;
+  if (d2 > P.far2) return null;
+  const d = Math.sqrt(d2) || 1e-6;
   // 前にいるほど遠くから気づく（真後ろは気づく距離が4割）
   const ahead = (rx * P.fx + ry * P.fy + rz * P.fz) / d;
   const R = P.sp > 0.3 ? P.R * (0.7 + 0.3 * ahead) : P.near * 1.5;
@@ -270,19 +328,26 @@ function flee(P, px, py, pz, L) {
 
 function step(s, dt) {
   buildGrid(s);
-  const { n, p, v, box, cy, ra, rb, tube, margin, cruise, dir, nb } = s;
+  const { n, p, v, box, cy, margin, cruise, dir, nb, beat, bend } = s;
   s.time += dt;
   s.dt = dt;
   s.tick++;
-  if (s.wander) moveCenter(s);
-  const { ox, oy, oz, avoid, yk } = s;
-  const P = predator(s, avoid);
+  if (s.avoid.length) runThreats(s, dt);
+  if (s.wander) {
+    raid(s, dt);
+    moveCenter(s);
+  }
+  const { ox, oy, oz, yk } = s;
+  const ra = s.ra * (1 - RAID.ball * s.press);
+  const rb = s.rb * (1 - RAID.ball * s.press);
+  const tube = s.tube * (1 - RAID.tight * s.press);
+  const threats = s.avoid.map((a) => predator(s, a));
+  for (const P of threats) P.far2 = Math.max(P.R, P.near * 1.5) ** 2;
   const tau = 0.6; // 目標の速度に近づく時間（秒）
   const vmin = cruise * 0.5;
   const vmax = cruise * 2.2;
   const cool = dt / ALARM_COOL;
   const al = s.al;
-  const ka = 1 - Math.exp(-dt / tau);
   const wob = cruise * FLOCK.noise * 0.6;
   const { order } = s;
   for (let q = 0; q < n; q++) {
@@ -334,24 +399,27 @@ function step(s, dt) {
     ty += Math.sin(ph * 1.3 + 2) * wob * 0.3;
     tz += Math.cos(ph * 0.9) * wob;
     // 捕食者（泳いでいる人）：気づいた魚は逃げ、驚きは見ている仲間へ伝わる。驚いている間は速く泳げる
-    let a = Math.max(0, al[i] - cool, nb[o + 10] * ALARM_PASS);
-    if (P) {
-      const e = flee(P, px, py, pz, s.L);
-      if (e) {
-        a = Math.max(a, e[3]);
-        const k = s.escape * e[3] * 1.4;
-        tx = tx * (1 - e[3]) + e[0] * k;
-        ty = ty * (1 - e[3]) + e[1] * k;
-        tz = tz * (1 - e[3]) + e[2] * k;
-      }
+    let a = Math.max(0, al[i] - cool, nb[o + 10] * ALARM_PASS, s.press * RAID.wary);
+    // 何尾もいるときは、いちばん近い（危ない）相手から逃げる
+    let e = null;
+    for (const P of threats) {
+      const f = flee(P, px, py, pz, s.L);
+      if (f && !(e?.[3] >= f[3])) e = f;
     }
-    if (s.lift > 0) a = Math.max(a, s.lift * 0.7); // 追い上げられている群れは驚いたまま（速く泳げる）
+    if (e) {
+      a = Math.max(a, e[3]);
+      const k = s.escape * e[3] * 1.4;
+      tx = tx * (1 - e[3]) + e[0] * k;
+      ty = ty * (1 - e[3]) + e[1] * k;
+      tz = tz * (1 - e[3]) + e[2] * k;
+    }
+    if (s.lift > 0) a = Math.max(a, s.lift * 0.4); // 追い上げられている群れは驚いたまま（速く泳げる）
     al[i] = a;
     // 追い上げ中は、持ち上がった渦の高さへ急いで泳ぎ上がる（下の捕食者から逃げる向き）
     if (s.lift > 0) ty += Math.max(-1, Math.min(1, (oy - py) * 0.5)) * s.lift * s.escape;
     // 驚いた仲間につられて、群れ全体が少し速く・まとまって泳ぐ（逃げる向きは仲間の向きの整列で伝わる）
     if (a > 0.05 && an) {
-      const k = 1 + a * (s.escape / cruise - 1) * 0.35;
+      const k = 1 + a * (s.escape / cruise - 1) * RAID.swift;
       tx *= k;
       ty *= k;
       tz *= k;
@@ -372,16 +440,23 @@ function step(s, dt) {
     }
     const wy = Math.abs(ey) - (s.hy - Math.min(margin, s.hy * 0.4));
     if (wy > 0) ty -= Math.sign(ey) * (wy / margin) * cruise * 3;
+    const ka = 1 - Math.exp((-dt * (1 + RAID.quick * a)) / tau);
     let nx = vx + (tx - vx) * ka;
     let ny = vy + (ty - vy) * ka;
     let nz = vz + (tz - vz) * ka;
     ny *= 1 - 0.03 * (1 - s.lift); // 上下には大きく傾かない（追い上げられている間は別）
     const ns = Math.hypot(nx, ny, nz) || 1e-6;
-    const top = vmax + (s.escape - vmax) * a;
+    const top = vmax + (s.escape - vmax) * Math.max(a * RAID.echo, e ? e[3] : 0); // 全速で逃げるのは、自分がねらわれた魚だけ
     const cl = ns < vmin ? vmin / ns : ns > top ? top / ns : 1;
     v[i3] = nx * cl;
     v[i3 + 1] = ny * cl;
     v[i3 + 2] = nz * cl;
+    // 見た目：速いほど尾を速く振り、向きを変えるほど体を曲げる（曲がりの考え方は lifeTurn.js と同じ）
+    const sp = ns * cl;
+    if (sp > cruise) beat[i] += Math.min(4, (sp / cruise) ** 0.8 - 1) * dt;
+    const turn = (vx * nz - vz * nx) / Math.max(1e-9, Math.hypot(vx, vz) * Math.hypot(nx, nz)); // 向きの変化の sin（右回りが正）
+    const want = Math.max(-0.4, Math.min(0.4, ((Math.asin(Math.max(-1, Math.min(1, turn))) / dt) * s.L * 0.5) / sp));
+    bend[i] += (want - bend[i]) * Math.min(1, dt * 12);
   }
   // 位置を進める（水槽の箱の外へは出さない）
   for (let i = 0; i < n; i++) {
