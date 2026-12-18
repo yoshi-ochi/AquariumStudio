@@ -1,4 +1,5 @@
 import { touchAppeal } from './appealVersion.js';
+import { syncLand } from './landItem.js';
 import { t } from '../i18n/i18n.js';
 /**
  * 水槽ごとの水位（tank.userData.waterLevel：0〜1、5%刻み）。
@@ -72,6 +73,7 @@ export function applyWater(tank) {
     clip.uWaterTop.value = dry ? -1e3 : top; // 水が無ければ水紋を映さない
     if (dry) clip.uCauOn.value = 0;
   }
+  syncLand(tank); // 水面に合わせた陸と流氷
   // 汚れの濁り（水の高さで作る）は次の更新で作り直す
   const care = tank.getObjectByName('care');
   if (care) {

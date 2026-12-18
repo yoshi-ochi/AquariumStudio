@@ -1,8 +1,8 @@
 import { clamp, span, turnTo, wrap, clampXZ, ease, solidTop, solidPush } from './lifeKit.js';
-import { pickWander } from './lifeRoam.js';
+import { pickWalk, pickWander, restSpot } from './lifeRoam.js';
 import { forceEvent } from './lifeCruise.js';
 import { hideInHost } from './lifeHost.js';
-import { avoidFish, avoidPath } from './lifeAvoid.js';
+import { avoidFish, avoidPath, shiftAside } from './lifeAvoid.js';
 import { turnBody } from './lifeTurn.js';
 
 /**
@@ -190,7 +190,7 @@ const CLIMB = new Set(['rest', 'walk']);
 function avoidSolids(m, ctx, y, dt) {
   const solids = ctx.anchors?.solids;
   const off = m.mode === 'cruise' || !!m.partner;
-  if (!solids?.length || !m.visible || m.air || PASS.has(m.mode)) {
+  if (!solids?.length || !m.visible || m.air || m.pass || PASS.has(m.mode)) {
     if (off) (m.ax = ease(m.ax ?? 0, 0, 4, dt)), (m.az = ease(m.az ?? 0, 0, 4, dt)), m.ay && (m.ay = ease(m.ay, 0, 2, dt));
     return;
   }
@@ -203,8 +203,7 @@ function avoidSolids(m, ctx, y, dt) {
     const bx = m.x + m.ox;
     const bz = m.z + m.oz;
     const hit = solidPush(solids, bx, y, bz, pad + m.L * 0.5);
-    m.ax = ease(m.ax ?? 0, hit ? hit.tx - bx : 0, 6, dt);
-    m.az = ease(m.az ?? 0, hit ? hit.tz - bz : 0, 6, dt);
+    shiftAside(m, ease(m.ax ?? 0, hit ? hit.tx - bx : 0, 6, dt), ease(m.az ?? 0, hit ? hit.tz - bz : 0, 6, dt), ctx.anchors.land?.length ? m.L * 2 * dt : Infinity);
     return;
   }
   // 先読み：体の少し先（体長＋速さ0.5秒ぶん）が硬い物の中なら、外向きの側へ曲がる
@@ -219,14 +218,17 @@ function avoidSolids(m, ctx, y, dt) {
     const s = tx * fx + tz * fz >= 0 ? 1 : -1;
     m.yaw = turnTo(m.yaw, Math.atan2(-(tz * s + ahead.nz * 0.4), tx * s + ahead.nx * 0.4), (2 + 4 * (1 - ahead.depth)) * dt);
   }
-  const hit = solidPush(solids, m.x + m.ox, y, m.z + m.oz, pad);
+  const hit = solidPush(solids, m.x + m.ox, y, m.z + m.oz, pad) ?? (m.shore && ctx.anchors.ramp ? solidPush(ctx.anchors.ramp, m.x + m.ox, y, m.z + m.oz, m.L * 0.12) : null);
   if (!hit) {
     m.blockT = Math.max(0, (m.blockT ?? 0) - dt);
     return;
   }
-  const k = Math.min(1, 10 * dt);
-  m.x += (hit.tx - (m.x + m.ox)) * k;
-  m.z += (hit.tz - (m.z + m.oz)) * k;
+  const px = hit.tx - (m.x + m.ox);
+  const pz = hit.tz - (m.z + m.oz);
+  // 半陸生（m.shore を持つ）は、体が大きく岩に重なっても、泳ぐ速さを大きく超えて弾き出さない
+  const k = Math.min(1, 10 * dt, m.shore ? (m.L * 3 * dt) / Math.max(1e-6, Math.hypot(px, pz)) : 1);
+  m.x += px * k;
+  m.z += pz * k;
   m.blockT = (m.blockT ?? 0) + dt;
   if (m.blockT > 1.2) {
     m.blockT = 0;
@@ -246,7 +248,8 @@ function repick(m, ctx) {
  * 急に跳ね上がらないよう、上がるときは速く・下がるときはゆっくりならす
  */
 function bodyLift(m, ctx, x, z, y, dt) {
-  const solids = ctx.anchors?.solids;
+  const A = ctx.anchors;
+  const solids = A?.land?.length ? (A.climb ??= A.solids.filter((s) => !s.prism)) : A?.solids; // 陸・流氷には登らない（wallOff）
   let need = 0;
   if (solids?.length && m.visible && !m.air && !PASS.has(m.mode)) {
     const top = solidTop(solids, x, z, m.L * 0.2);
@@ -255,6 +258,24 @@ function bodyLift(m, ctx, x, z, y, dt) {
   m.lift = ease(m.lift ?? 0, need, need > (m.lift ?? 0) ? 12 : 2.5, dt);
   // 追いつく前でも、体が半分以上めり込まないようにする
   return Math.max(m.lift, need - m.L * 0.25);
+}
+
+/** 底の生き物が、陸のブロックの側面で止まって回り込む。押され続けたら行き先を選び直す（流氷の下は通れる） */
+function wallOff(m, ctx, dt) {
+  const A = ctx.anchors;
+  if (!A?.land?.length || !m.visible) return;
+  A.walls ??= A.solids.filter((s) => s.prism);
+  const hit = solidPush(A.walls, m.x + m.ox, m.y + m.L * 0.1, m.z + m.oz, m.L * 0.25);
+  if (!hit) return void (m.blockT = Math.max(0, (m.blockT ?? 0) - dt));
+  const k = Math.min(1, 10 * dt);
+  m.x += (hit.tx - (m.x + m.ox)) * k;
+  m.z += (hit.tz - (m.z + m.oz)) * k;
+  m.blockT = (m.blockT ?? 0) + dt;
+  if (m.blockT < 1.2) return;
+  m.blockT = 0;
+  if (m.mode === 'walk') pickWalk(m, ctx);
+  else if (m.st === 'move') m.spot = restSpot(m, ctx);
+  else if (m.spot) (m.spot.x = m.x), (m.spot.z = m.z);
 }
 
 /** 行動の位置にずれを重ね、描画の位置・向きを決める */
@@ -266,8 +287,8 @@ export function social(m, ctx, dt, time) {
   m.ox += m.ovx * dt;
   m.oy += m.ovy * dt;
   m.oz += m.ovz * dt;
-  // 水槽の外へ出ない
-  const { box } = ctx;
+  // 水槽の外へ出ない（陸へ上がっているあいだは、陸まで含めた範囲 m.onLand）
+  const box = m.onLand ?? ctx.box;
   const q = { x: m.x + m.ox, z: m.z + m.oz };
   clampXZ(box, q, m.margin);
   if (q.x !== m.x + m.ox) (m.ox = q.x - m.x), (m.ovx *= 0.3);
@@ -275,6 +296,7 @@ export function social(m, ctx, dt, time) {
   // ずれで水面より上へは出ない（跳躍・滑空は行動の位置 m.y が水面より上になる）
   let y = clamp(m.y + m.oy, Math.min(m.y, box.y0 + m.L * 0.2), Math.max(m.y, box.y1));
   if (y !== m.y + m.oy) (m.oy = y - m.y), (m.ovy *= 0.3);
+  if (CLIMB.has(m.mode)) wallOff(m, ctx, dt);
   if (CLIMB.has(m.mode)) y += bodyLift(m, ctx, m.x + m.ox, m.z + m.oz, y, dt);
   else avoidSolids(m, ctx, y, dt);
   if (m.ay) y = Math.min(box.y1, y + m.ay); // 岩とガラスのすき間に入れない周回の魚は、岩の上を越える（lifeAvoid.js）

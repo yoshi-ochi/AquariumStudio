@@ -72,7 +72,7 @@ export class SwimPreview {
     const W = c.len * 15;
     const D = W * 0.45;
     const H = W * 0.5;
-    const box = { cx: 0, hx: (W / 2) * 0.86, hz: (D / 2) * 0.86, y0: 0.03 * W, y1: H - 0.03 * W, round: false };
+    const box = { cx: 0, hx: (W / 2) * 0.86, hz: (D / 2) * 0.86, y0: 0.03 * W, y1: H - 0.03 * W, surf: H, floor: 0, round: false };
     const rock = { x: -box.hx * 0.55, z: box.hz * 0.15, w: W * 0.18, d: D * 0.35, y0: 0, h: H * 0.22 };
     const weed = { x: box.hx * 0.5, z: -box.hz * 0.2, w: W * 0.06, d: W * 0.06, y0: 0, h: H * 0.7 };
     // 柔らかいサンゴ（ナガレハナサンゴ）：クマノミの住みかになる

@@ -26,3 +26,6 @@ supabase/.temp/
 
 # SNS のコメントのスクショ（人の名前が入る）
 docs/sns/**/shot-*
+
+# 館内 BGM の書き出し（tools/audio/genBgm.mjs で作り直せる）
+tools/audio/out/
