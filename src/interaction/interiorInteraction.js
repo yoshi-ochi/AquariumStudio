@@ -8,6 +8,7 @@ import { getDef } from '../tanks/tankData.js';
 import { REFUND_RATE } from '../management/stageData.js';
 import { createBrushCursor } from '../interior/brushCursor.js';
 import { ROCK_SHAPES } from '../tanks/interiorBuilder.js';
+import { isLand, fitLand, seatLand, snapLand } from '../tanks/landItem.js';
 import { askConfirm } from '../ui/dialog.js';
 import { clampPoly } from '../tanks/polyInside.js';
 import { LOCALE, t } from '../i18n/i18n.js';
@@ -186,6 +187,7 @@ export class InteriorInteraction {
     }
     // 置いた面（底砂を敷いていれば砂の上面・他の岩などの表面）から、「埋め込み」の割合だけ沈める。
     // 指定が無ければ、床にはそのまま置き、他の物の上に積むときだけ少し沈めてかみ合わせる。生き物は面の上に付く
+    if (isLand(def)) return this._placeLand(obj, def, { x, y: local.y, z, n: local.n });
     const floor = floorAt(I, x);
     const stacked = local.y > floor + 0.002;
     const base = stacked ? local.y : Math.max(local.y, floor);
@@ -195,6 +197,18 @@ export class InteriorInteraction {
     obj.position.set(x, y, z);
     const spec = def.flora ? specOf(def) : null;
     if (spec?.kind === 'grow' && local.n) this._setAnchor(obj, spec.hang === false && local.n.y < 0 ? new THREE.Vector3(0, 1, 0) : local.n); // 垂れ下がらない種は上向きのまま
+  }
+
+  /** 陸・流氷を置く：陸どうし・ガラスにそろえ、上を指したら積む・横を指したら床へ。高さは水面に合わせる（landItem.js） */
+  _placeLand(obj, def, { x, y, z, n }) {
+    const I = this.tank.userData.interior;
+    const side = n && Math.abs(n.y) < 0.5;
+    const floor = floorAt(I, x);
+    const items = this._items(obj);
+    obj.position.set(x, side ? floor : Math.max(y, floor), z);
+    seatLand(obj, n, I, items, obj.position.y > floor + 0.01);
+    snapLand(obj, items, I);
+    if (fitLand(obj, this.tank)) this.customizer.renderPanel();
   }
 
   /** 固着点から育つ種の付け根を、置いた面の向き n（水槽ローカル）にする。岩の裏に置けば下向きに付き、垂れ下がって育つ */
@@ -237,6 +251,17 @@ export class InteriorInteraction {
     // 岩に付いていたサンゴ・海藻を、新しい岩肌に沿わせ直す
     for (const o of this.manager.interiorItems(this.tank)) if (o !== item) this._conform(o);
     this.customizer.renderPanel();
+    this.onChanged?.();
+  }
+
+  /** 陸の設定（landUi.js）：land-auto 水面に合わせる、param-land-h 高さ、land-color-<番号> ステージの色 */
+  setLand(item, action, value) {
+    if (!item?.userData.interiorItem || item.userData.locked || !isLand(getDef(item.userData.defId))) return;
+    const slide = action === 'param-land-h';
+    this.history.record(slide || action === 'land-auto' ? t('陸の高さ') : t('ステージの色'), slide ? `land:${item.uuid}` : undefined);
+    this.manager.setLand(item, slide ? { h: value } : action === 'land-auto' ? { h: undefined } : { c: Number(action.slice(11)) });
+    for (const o of this.manager.interiorItems(this.tank)) if (o !== item) this._conform(o);
+    if (!slide) this.customizer.renderPanel();
     this.onChanged?.();
   }
 

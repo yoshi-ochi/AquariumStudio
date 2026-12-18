@@ -6,6 +6,7 @@ import { normalizeLook, PALETTE, FRAME_COLORS } from './tankLook.js';
 import { SAND_TYPES } from './sandLook.js';
 import { LIGHT_TYPES } from './tankLightData.js';
 import { flowSection } from './tankFlowUi.js';
+import { landSection, poolLandSection } from './landUi.js';
 import { floorLabel } from '../building/blueprint.js';
 import { specOf, pointCount, LEVELS } from '../flora/floraBuilder.js';
 import { levelLabel, snapLevel } from './waterLevel.js';
@@ -156,7 +157,7 @@ export class TankCustomizer {
       <h3>${obj.userData.name ? `${esc(obj.userData.name)}<small> ${def.name}</small>` : def.name}</h3>
       <div class="cat">${CATEGORY_LABELS[def.category]} · ${where}${obj.userData.embed ? tr(' · 壁に埋め込み中') : ''}</div>
       <dl>
-        <dt>${tr('サイズ')}</dt><dd>${cm(w)}×${cm(d)}×${cm(h)}cm</dd>
+        <dt>${tr('サイズ')}</dt><dd>${cm(w)}×${cm(d)}×${cm(obj.userData.landH ?? h)}cm</dd>
         <dt>${tr('回転')}</dt><dd>${deg}°</dd>
         <dt>${tr('価格')}</dt><dd>${yen(def.price)}</dd>
         ${isTank && this.getAppeal ? `<dt>${tr('集客')}</dt><dd>${Math.round(this.getAppeal(obj) * 10) / 10}</dd>` : ''}
@@ -178,8 +179,9 @@ export class TankCustomizer {
       ${isTank ? waterSection(obj, slider) : ''}
       ${obj.userData.interiorItem && obj.userData.locked ? `<p class="note">${tr('ロック中です。「ロック解除」で移動・回転・編集ができます（解除できるのは1つだけ。ほかの物は自動でロックされます）')}</p>` : `
       ${def.shape === 'liveRock' && obj.userData.interiorItem && !obj.userData.locked ? this._rockShapeSection(obj) : ''}
+      ${def.shape === 'land' ? landSection(obj, def, slider) : ''}
       ${def.flora && this.getGrowMode ? this._floraSection(obj, def) : def.growth && this.getGrowMode ? this._growthSection(obj) : ''}`}
-      ${obj.userData.interiorItem && !obj.userData.locked && !def.flora ? `<div class="section"><h4>${tr('埋め込み')}</h4>${slider('item-sink', tr('沈める'), 0, 0.9, 0.05, obj.userData.sink ?? 0, '%')}<small class="note">${tr('底砂・底面・下の岩へ沈めます。壁や底から出た部分は見えなくなります')}</small></div>` : ''}
+      ${obj.userData.interiorItem && !obj.userData.locked && !def.flora && def.shape !== 'land' ? `<div class="section"><h4>${tr('埋め込み')}</h4>${slider('item-sink', tr('沈める'), 0, 0.9, 0.05, obj.userData.sink ?? 0, '%')}<small class="note">${tr('底砂・底面・下の岩へ沈めます。壁や底から出た部分は見えなくなります')}</small></div>` : ''}
       ${def.bubbles ? `<div class="section"><h4>${tr('泡の量')}</h4>${slider('bubbles', tr('泡'), 0, 1, 0.05, obj.userData.bubbles ?? 0.5, '%')}</div>` : ''}`;
   }
 
@@ -233,6 +235,7 @@ export class TankCustomizer {
       ${look.frame ? `<div class="palette frames">${frameSw}</div>` : ''}
       </div>
       ${def.shape === 'box' || def.shape === 'cylinder' || def.shape === 'poly' ? this._sandSection(obj, look) : ''}
+      ${def.shape === 'mammal' ? poolLandSection(look) : ''}
       ${flowSection(look, slider)}
       <div class="section"><h4>${tr('水槽ライト')}</h4>
       <div class="seg"><button data-action="look-light" class="${look.light.on ? 'active' : ''}">💡 ${look.light.on ? 'ON' : 'OFF'}</button></div>

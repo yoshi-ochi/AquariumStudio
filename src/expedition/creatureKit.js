@@ -169,7 +169,9 @@ export function wound(parts) {
     let vol = 0;
     for (let i = 0; i < pos.count; i += 3) vol += a.fromBufferAttribute(pos, i).dot(b.fromBufferAttribute(pos, i + 1).cross(c.fromBufferAttribute(pos, i + 2)));
     if (vol < 0) {
-      for (let i = 0; i < pos.count; i += 3) for (const at of [pos, col]) {
+      const { aPoseA, aPoseB } = g.attributes; // 姿勢のずれ（creaturePose.js）も頂点と一緒に入れ替える
+      for (let i = 0; i < pos.count; i += 3) for (const at of [pos, col, aPoseA, aPoseB]) {
+        if (!at) continue;
         const [x, y, z] = [at.getX(i + 1), at.getY(i + 1), at.getZ(i + 1)];
         at.setXYZ(i + 1, at.getX(i + 2), at.getY(i + 2), at.getZ(i + 2));
         at.setXYZ(i + 2, x, y, z);

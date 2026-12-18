@@ -26,9 +26,10 @@ import { InteriorCamera } from './interior/interiorCamera.js';
 import { Room } from './room/room.js';
 import { CELL } from './room/floorPlan.js';
 import { defaultRoomSettings, defaultLight, normalizeLight } from './room/roomData.js';
-import { findRunByKey, placeEmbedded, holeFor } from './room/embed.js';
+import { findRunByKey, placeEmbedded, holesFor } from './room/embed.js';
 import { normalizeLook } from './tanks/tankLook.js';
 import { flowPatch } from './tanks/tankFlowUi.js';
+import { poolLandPatch } from './tanks/landUi.js';
 import { Splash } from './ui/splash.js';
 import { Catalog } from './ui/catalog.js';
 import { AppShell } from './ui/shell.js';
@@ -36,6 +37,8 @@ import { RoomPanel } from './ui/roomPanel.js';
 import { toast } from './ui/toast.js';
 import { gain, setRewardPreviews, rewardBusy, creatureGains } from './ui/rewardReveal.js';
 import { setupRenderSettings } from './ui/renderSettings.js';
+import { setupAudioSettings } from './ui/audioSettings.js';
+import { createSound } from './audio/sound.js';
 import { setupSchoolLab } from './expedition/school/schoolLab.js';
 import { segToggle } from './ui/segToggle.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from './water/waveBaker.js';
@@ -322,7 +325,7 @@ async function boot() {
       const run = findRunByKey(runs, e.key, e.along);
       if (run && run.key !== e.key) e.key = run.key; // 壁の種類が変わった（外壁 → 仕切り壁など）
       if (run && placeEmbedded(tank, def, run, e)) {
-        holes.push(holeFor(def, e));
+        holes.push(...holesFor(def, e, run, runs));
       } else if (def.wallMount) {
         manager.remove(tank);
         economy.earn(def.price);
@@ -435,6 +438,7 @@ async function boot() {
         customizer.select(obj);
         return;
       }
+      if (action.startsWith('land-') || action === 'param-land-h') return interior.setLand(obj, action, value);
       if (action.startsWith('rockshape-')) return interior.setRockShape(obj, action === 'rockshape-random' ? 'random' : +action.slice(10));
       if (action.startsWith('grow-')) return interior.setGrowMode(action === 'grow-off' ? null : action.slice(5));
       if (action === 'param-flora-size') return interior.setFloraSize(obj, value);
@@ -484,7 +488,9 @@ async function boot() {
     const side = customizer.lookSide;
     let rerender = true;
     const flow = flowPatch(look, action, value); // 水の流れ（tankFlowUi.js）
-    if (flow) {
+    const land = poolLandPatch(look, action); // 海獣水槽の陸の仕上げ（landUi.js）
+    if (land) manager.setTankLook(tank, { land });
+    else if (flow) {
       manager.setTankLook(tank, { flow });
       rerender = action !== 'param-flow-strength';
     } else if (action.startsWith('look-side-')) customizer.lookSide = action.slice(10);
@@ -553,7 +559,13 @@ async function boot() {
       reserve.openParcel(id);
       toast(tr('環境保護区の区画が整備されました'));
     },
-    onPenCell: (r) => {
+    onPenCell: ({ edit, ...r }) => {
+      // 形の変更：工事中に生き物が増えて入りきらないなどで変えられなければ、もとの形のまま
+      if (edit != null && seaPen.getSection(edit)) {
+        const ok = seaPen.resizeSection(edit, r);
+        toast(ok ? tr('生け簀の区画を変更しました') : tr('区画を変更できませんでした（ほかの区画と重なるか、生き物が入りきりません）'), { error: !ok });
+        return;
+      }
       if (seaPen.rectOf([r.x0, r.z0], [r.x1, r.z1])) seaPen.addSection(r);
       toast(tr('生け簀の区画が完成しました'));
     },
@@ -1444,6 +1456,9 @@ async function boot() {
   // 言語（選ぶと読み込み直す。src/i18n/i18n.js）
   const LANG_IDS = ['ja', 'en'];
   segToggle(LANG_IDS.map((l) => $(`btn-lang-${l}`)), (i) => setLang(LANG_IDS[i]))(LANG_IDS.indexOf(lang));
+  // 音（src/audio/）：BGM と、見ている水槽の音（流れ・鳴く生き物）。メニューで BGM・水槽の音・音量
+  const sound = createSound();
+  setupAudioSettings(sound, $);
   setupRenderSettings({ sceneMgr, buttons: [$('btn-quality-std'), $('btn-quality-low')], lostBox: $('gl-lost'), reloadButton: $('btn-gl-reload') });
   setupSchoolLab($('btn-quality-std').closest('.menu-row'), sceneMgr.renderer); // 群れのインスタンス描画の試作（隠しメニュー。expedition/school/）
   const allianceApi = new AllianceApi(online);
@@ -1821,7 +1836,12 @@ async function boot() {
   let cover = { state: 'show', top: 0, bottom: Infinity }; // 3D の画面のうち UI に隠れていない範囲（core/viewCover.js）
   const FROZEN_MS = 500; // 暗い幕・画面いっぱいのシートの下にある間、描き直す間隔
   let lastDrawn = 0;
+  // 音の毎コマ（見ている水槽の音・BGM の下げ）。描画を止めている間も進める
+  let soundAt = 0;
+  const soundTank = () => ((mode === 'tank' || mode === 'interior-edit') && !interiorCam.busy && cover.state !== 'hidden' ? focusTank : null);
   sceneMgr.renderer.setAnimationLoop((t) => {
+    sound.update(Math.min((t - soundAt) / 1000, 0.1), { tank: soundTank(), paused: mgView.player.isOpen });
+    soundAt = t;
     // 間取りを選んでいる間・ミニゲームを遊んでいる間は裏の館内を描画しない
     if (!$('layout-picker').hidden || manual || mgView.player.isOpen) return;
     // 120Hz の画面でも 60 コマ/秒まで（発熱を抑える。core/quality.js）
@@ -1888,7 +1908,7 @@ async function boot() {
     tankShots.update(); // 本描画の前に（隅に描いた写真を上書きする）
     sceneMgr.render(cover);
   }
-  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, frame, setManual: (v) => (manual = v), setCover: (c) => (cover = c ?? viewCover()), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots, interior, customizer });
+  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, sound, frame, setManual: (v) => (manual = v), setCover: (c) => (cover = c ?? viewCover()), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots, interior, customizer });
 
   // 最低限見せる時間の残りは、バーを館の用意の終わりまで滑らかに進める
   await splash.glide('setup', 1, MIN_SPLASH_MS - (performance.now() - startedAt));

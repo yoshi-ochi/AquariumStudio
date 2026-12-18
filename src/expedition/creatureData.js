@@ -250,6 +250,8 @@ export const JOINT_PROJECTS = [
 /** 同盟レベル（最大10）。各レベルに必要な累計の貢献（xp）。データベースの alliance_level と同じ値 */
 export const ALLIANCE_XP = [0, 100, 500, 2000, 5000, 12000, 25000, 50000, 100000, 200000];
 export const ALLIANCE_MAX = ALLIANCE_XP.length;
+/** 同盟のメンバーの上限（レベルによらない）。データベースの join_alliance と同じ値 */
+export const ALLIANCE_MEMBERS = 30;
 export const allianceLevel = (xp) => ALLIANCE_XP.filter((need) => xp >= need).length;
 /** 次のレベルに必要な累計の貢献（最大レベルでは無し） */
 export const ALLIANCE_NEXT_XP = Object.fromEntries(ALLIANCE_XP.slice(1).map((need, i) => [i + 1, need]));

@@ -2,6 +2,10 @@ import { FIELD } from './fieldData.js';
 
 /** 泳ぐ速さ（m/秒）・キーで向きを変える速さ（rad/秒）・ドラッグで向きを変える感度（rad/px）・見上げ見下ろしの限度（rad） */
 const SPEED = 3.2;
+/** 水の上では飛んで見て回る：速さの倍率と、水面から上がれる高さ（m）・陸の上で地面から離す高さ（m） */
+const AIR_SPEED = 2.2;
+const AIR_TOP = 28;
+const AIR_GAP = 1.6;
 const TURN = 1.7;
 const LOOK = 0.0052;
 const PITCH_MAX = 1.35;
@@ -15,7 +19,8 @@ const KEYS = {
 
 /**
  * 保護区のフィールドを泳いで見て回る視点。画面のドラッグで向きを変え、スティック・キーで見ている向きへ進む（上を向いて進めば浮く）。
- * 浮上・潜行のボタン（rise）でも上下に動ける。フィールドの端・底・水面・岩（solids）からは出ない。
+ * 浮上・潜行のボタン（rise）でも上下に動ける。水面を抜けると水の上を飛んで見て回れる（空・陸・海鳥。水面から AIR_TOP m まで）。
+ * フィールドの端・底・陸・岩（solids）からは出ない。above は今、水の上にいるか（fieldView.js が景色から伝える）。
  * dom：ドラッグを受ける要素（キャンバス）。stick・rise は画面の部品（fieldView.js）が書き込む
  */
 export class FieldDive {
@@ -29,6 +34,7 @@ export class FieldDive {
     this.rise = 0; // +1 浮上・-1 潜行
     this.keys = new Set();
     this.depth = 10;
+    this.above = false;
     this.solids = [];
     this.heightAt = () => 0;
     this._off = [];
@@ -93,11 +99,12 @@ export class FieldDive {
     const cy = Math.cos(this.yaw);
     const cp = Math.cos(this.pitch);
     // 前 = (sin·cosP, sinP, -cos·cosP)、右 = (cos, 0, sin)
-    const tx = (fwd * sy * cp + side * cy) * SPEED;
-    const ty = (fwd * Math.sin(this.pitch) + rise * 0.7) * SPEED;
-    const tz = (-fwd * cy * cp + side * sy) * SPEED;
-    // 水の中なので、止まるのも動き出すのもゆっくり
-    const a = 1 - Math.exp(-dt * 3.5);
+    const speed = this.above ? SPEED * AIR_SPEED : SPEED;
+    const tx = (fwd * sy * cp + side * cy) * speed;
+    const ty = (fwd * Math.sin(this.pitch) + rise * 0.7) * speed;
+    const tz = (-fwd * cy * cp + side * sy) * speed;
+    // 水の中なので、止まるのも動き出すのもゆっくり（空ではもう少しきびきび）
+    const a = 1 - Math.exp(-dt * (this.above ? 4.5 : 3.5));
     this.vel.x += (tx - this.vel.x) * a;
     this.vel.y += (ty - this.vel.y) * a;
     this.vel.z += (tz - this.vel.z) * a;
@@ -126,8 +133,9 @@ export class FieldDive {
         p.z = s.z + dz * k;
       }
     }
-    const floor = Math.max(this.heightAt(p.x, p.z) + FIELD.floorGap, FIELD.floorGap - 0.5);
-    p.y = Math.max(floor, Math.min(this.depth - FIELD.topGap, p.y));
+    const ground = this.heightAt(p.x, p.z);
+    const floor = Math.max(ground + (ground > this.depth ? AIR_GAP : FIELD.floorGap), FIELD.floorGap - 0.5);
+    p.y = Math.max(floor, Math.min(this.depth + AIR_TOP, p.y));
   }
 
   _apply() {

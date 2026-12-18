@@ -4,6 +4,7 @@ import { mulberry32 } from '../tanks/random.js';
 import { getCreature } from './creatureData.js';
 import { buildCreature, bodyBox } from './creatureBuilder.js';
 import { fishBody } from './lifeAvoid.js';
+import { behaviorOf } from './behaviorData.js';
 import { createMotion, stepMotion, reanchor } from './lifeMotion.js';
 import { lifeAnchors, anchorSig } from './lifeAnchors.js';
 import { speciesPieces, sizeOf, speciesAppeal } from './growth.js';
@@ -58,7 +59,10 @@ function swimBox(I) {
   // 自由形（L字など）は輪郭の内側だけを泳ぐ。pad はガラスから離す幅（箱の水槽の 0.86 倍に相当）
   const poly = Array.isArray(I.poly) ? I.poly : null;
   const pad = poly ? Math.min(0.12, Math.min(I.halfW, I.halfD) * 0.1) : 0;
-  return { cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, round: I.shape === 'cylinder', shallow: depth < SHALLOW, poly, pad };
+  // 陸のある水槽（海獣水槽）：whole は水と陸を合わせた範囲（陸へ上がった生き物が使う）
+  const land = I.land && top < I.land.y ? I.land : null;
+  const whole = land ? { cx: 0, hx: I.halfW * 0.97, hz: I.halfD * 0.97, y0, y1, surf: top, floor: I.floorY, land } : null;
+  return { land, whole, cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, floor: I.floorY, round: I.shape === 'cylinder', shallow: depth < SHALLOW, poly, pad };
 }
 /** これより浅い水（m）では跳躍しない */
 const SHALLOW = 0.12;
@@ -82,10 +86,10 @@ export function bodyHeight(tank, id) {
   return c.len * lifeScale(swimBox(tank.userData.interior), c, id) * (FORMS[c.form]?.h ?? 0.3);
 }
 
-/** 水深が体高より浅い種（id の一覧） */
+/** 水深が体高より浅い種（id の一覧）。浅い水に立つ鳥（wade）は除く */
 export function shallowSpecies(tank) {
   const depth = waterDepth(tank);
-  return Object.entries(tank.userData.creatures ?? {}).filter(([id, n]) => n > 0 && getCreature(id) && bodyHeight(tank, id) > depth).map(([id]) => id);
+  return Object.entries(tank.userData.creatures ?? {}).filter(([id, n]) => n > 0 && getCreature(id) && behaviorOf(getCreature(id)).mode !== 'wade' && bodyHeight(tank, id) > depth).map(([id]) => id);
 }
 
 /** tank.userData.creatures に合わせてモデルを作り直す。動きは種ごとの行動（lifeMotion.js）で決める */

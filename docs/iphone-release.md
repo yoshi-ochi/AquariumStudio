@@ -165,7 +165,9 @@ ACCOUNT DELETION
 3. main に入れたら、そのコミットに `v<版>` のタグを付けて push する（例：`git tag v1.2.0 origin/main` → `git push origin v1.2.0`）。タグと `MARKETING_VERSION` が違うとビルドの最初で止まる
 4. Codemagic が TestFlight へ送り、そのまま審査に提出する（`submit_to_app_store`）。通ったら自動で公開される（`release_type: AFTER_APPROVAL`）。審査中の版には OTA を配らないよう、GitHub の Variables の `OTA_HOLD_NATIVE` にその版（例 `1.2.0`）を入れ、公開されたら消す
 - 最初に使う前に（ユーザーの作業）：Codemagic のアプリ設定 → Webhooks で、このリポジトリの Webhook を有効にする（タグの push を受けるため）。API キーは App Manager で足りる
-- 未確認（最初のタグで確かめる）：App Store Connect に版が無いときに Codemagic が作るか（確実にするなら先に同じ番号の版を作っておく）／デモアカウントと審査メモが前の版から引き継がれるか。新しい App内課金は自動では提出に足されないので、あるときは手で出す（下の「手で出す」）
+- 先に App Store Connect に同じ番号の版を作っておく（`asc versions create --app 6840069551 --version <版> --copy-metadata-from <前の版> --release-type AFTER_APPROVAL`。版が無いときに Codemagic が作るかは未確認）。デモアカウントと審査メモは前の版から引き継がれる（1.2.0 で確認）
+- 外部テストの審査（`submit_to_testflight`）は使わない。テスト情報（フィードバック用のメール・連絡先）が未入力だと失敗し、審査への提出まで止まる（1.2.0 で起きた）。内部テストはアップロードだけで届く
+- 提出まで進まなかったときは、Codemagic のビルドの「App Store Connect」の後処理のログを見て、下の「手で出す」の手順3で出す。新しい App内課金は自動では提出に足されないので、あるときも手で出す
 
 ### 手で出す（これまでの方法）
 1. `MARKETING_VERSION` を上げて main に入れ、App Store Connect に同じ番号の版を作る（ユーザーの作業）

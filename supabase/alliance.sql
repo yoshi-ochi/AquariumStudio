@@ -73,14 +73,14 @@ end $$;
 
 create or replace function public.join_alliance(p_id uuid) returns void
 language plpgsql security definer set search_path = public as $$
-declare v_xp bigint; v_count int;
+declare v_count int;
 begin
   if auth.uid() is null then raise exception 'ログインが必要です'; end if;
   if my_alliance() is not null then raise exception 'すでに同盟に入っています'; end if;
-  select xp into v_xp from alliances where id = p_id for update;
+  perform 1 from alliances where id = p_id for update; -- 同時の加入で上限を超えないように、同盟の行をロックする
   if not found then raise exception '同盟が見つかりません'; end if;
   select count(*) into v_count from alliance_members where alliance_id = p_id;
-  if v_count >= 10 + alliance_level(v_xp) * 5 then raise exception 'この同盟は満員です'; end if;
+  if v_count >= 30 then raise exception 'この同盟は満員です'; end if;
   insert into alliance_members (user_id, alliance_id) values (auth.uid(), p_id);
 end $$;
 

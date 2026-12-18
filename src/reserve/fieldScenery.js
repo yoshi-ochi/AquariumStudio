@@ -2,13 +2,21 @@ import * as THREE from 'three';
 import { buildObject } from '../tanks/tankBuilder.js';
 import { getDef } from '../tanks/tankData.js';
 import { mulberry32 } from '../tanks/random.js';
-import { FIELD } from './fieldData.js';
-import { buildSeabed, buildSurface, buildDome, buildRays, buildSnow } from './fieldWater.js';
+import { buildSnow } from './fieldWater.js';
+import { buildRays } from './fieldRays.js';
+import { buildGround, groundHeight } from './fieldLand.js';
+import { buildWaterSurface } from './fieldSurface.js';
+import { buildSkyDome } from './fieldSky.js';
+import { makeWaves, waveHeight } from './fieldWaves.js';
+import { bakeShore } from './fieldShore.js';
+import { Weather } from './fieldWeather.js';
 
 /**
- * 保護区のフィールドの景色（底・水面・光の筋・漂う粒・岩やサンゴや海藻）。
+ * 保護区のフィールドの景色（底と陸・波の立つ水面・空・光の筋・漂う粒・岩やサンゴや海藻）。
+ * 見ている人が水の上に出たら、かすみ・背景を空気のものに切り替える（update）。
  * 置く物は水槽内の置き物と同じ形（buildObject）を拡大し、同じ形は1回の描画命令にまとめる（InstancedMesh）。
- * 返す物：scene・solids（泳ぐ人が通り抜けない岩 [{ x, z, r, top }]）・heightAt(x, z)・update(time, camera)・dispose()
+ * 返す物：scene・solids（泳ぐ人が通り抜けない岩 [{ x, z, r, top }]）・heightAt(x, z)（底と陸の高さ）・waves（波）・
+ *   waterAt(x, z, t)（水面の高さ）・above（水の上にいるか）・update(time, camera)・dispose()
  */
 export function buildFieldScene(f, seed = 1) {
   const scene = new THREE.Scene();
@@ -16,19 +24,44 @@ export function buildFieldScene(f, seed = 1) {
   scene.fog = new THREE.Fog(f.fog, f.near, f.far);
   scene.add(new THREE.HemisphereLight(f.sky, f.deep, f.light * 1.15));
   const sun = new THREE.DirectionalLight(0xffffff, f.light * 0.9);
-  sun.position.set(8, 30, 5);
+  sun.position.set(...f.air.sun).multiplyScalar(30);
   scene.add(sun);
 
-  // 底の起伏（中はなだらか。泳げる範囲の外は遠くへ向けて少し盛り上がる）
-  const heightAt = (x, z) => {
-    if (!f.bed) return -1000;
-    const d = Math.max(0, Math.hypot(x, z) - FIELD.half);
-    return f.hill * (Math.sin(x * 0.21 + 1) * Math.cos(z * 0.17) + 0.5 * Math.sin(x * 0.53 + z * 0.41)) + d * d * 0.004;
-  };
+  // 底の起伏（中はなだらか）と、泳げる範囲の外の陸（fieldLand.js）
+  const heightAt = groundHeight(f);
   const uni = { uTime: { value: 0 }, uFog: { value: new THREE.Color(f.fog) }, uNear: { value: f.near }, uFar: { value: f.far } };
-  const parts = [buildDome(f), buildSurface(f, uni), buildRays(f, uni, seed), buildSnow(f, uni, seed)];
-  if (f.bed) parts.push(buildSeabed(f, uni, heightAt));
+  const waves = makeWaves(f.sea, seed);
+  const dome = buildSkyDome(f);
+  const shore = bakeShore(f, heightAt);
+  const surface = buildWaterSurface(f, uni, waves, shore);
+  const weather = new Weather(f, seed);
+  let wind = weather.at(0);
+  const rays = buildRays(f, uni, seed);
+  const snow = buildSnow(f, uni, seed);
+  const parts = [dome, surface, rays, snow];
+  if (f.bed) parts.push(buildGround(f, uni, heightAt));
   scene.add(...parts);
+  // 水の下と上のかすみ（色・始まり・見えなくなる距離）
+  const air = { color: new THREE.Color(f.air.horizon), near: f.air.haze[0], far: f.air.haze[1] };
+  const water = { color: new THREE.Color(f.fog), near: f.near, far: f.far };
+  const waterAt = (x, z, t) => f.depth + waveHeight(waves, x, z, t);
+  let above = null;
+  const setAbove = (on) => {
+    if (on === above) return;
+    above = on;
+    const m = on ? air : water;
+    scene.fog.color.copy(m.color);
+    [scene.fog.near, scene.fog.far] = [m.near, m.far];
+    scene.background.copy(m.color);
+    uni.uFog.value.copy(m.color);
+    [uni.uNear.value, uni.uFar.value] = [m.near, m.far];
+    dome.material.uniforms.uAbove.value = on ? 1 : 0;
+    snow.visible = !on;
+    rays.visible = !on;
+    // 上から見る間は水面を透ける物のあとに、下から見る間は先に描く（光の筋・粒が水面に隠れないように）
+    surface.renderOrder = on ? 7 : 4;
+  };
+  setAbove(false);
 
   const solids = [];
   const decor = new THREE.Group();
@@ -120,12 +153,40 @@ export function buildFieldScene(f, seed = 1) {
     scene,
     solids,
     heightAt,
-    update(time) {
+    waves,
+    waterAt,
+    uni,
+    surface,
+    weather,
+    /** 崖で波しぶきが上がる所 [[x, z], …]（fieldNabura.js が使う） */
+    spray: shore.spray,
+    /** いまの風 { u（m/s）, amp, foam, cloud } */
+    get wind() {
+      return wind;
+    },
+    get above() {
+      return above;
+    },
+    update(time, camera) {
       uni.uTime.value = time;
+      dome.material.uniforms.uTime.value = time;
+      // 風：風の波の高さ・白波・雲
+      wind = weather.at(time);
+      waves.windAmp = wind.amp;
+      const su = surface.material.uniforms;
+      su.uWindAmp.value = wind.amp;
+      su.uFoamWind.value = wind.foam;
+      su.uSurf.value = shore.any ? (f.sea.surf ?? 0) * Math.sqrt(wind.amp) : 0;
+      dome.material.uniforms.uCloud.value = wind.cloud;
+      su.uCloud.value = wind.cloud;
+      rays.material.uniforms.uCloud.value = wind.cloud;
+      rays.material.uniforms.uRough.value = wind.amp;
+      if (camera) setAbove(camera.position.y > waterAt(camera.position.x, camera.position.z, time) + 0.03);
     },
     dispose() {
       // 置き物の形・材質は水槽と共有の物もあるので、まとめた入れ物（InstancedMesh）だけ捨てる
       for (const m of decor.children) m.dispose();
+      shore.tex.dispose();
       for (const p of parts) {
         p.geometry?.dispose();
         p.material?.dispose();

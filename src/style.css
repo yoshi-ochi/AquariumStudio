@@ -438,6 +438,7 @@ body.visiting #side-actions { display: none; }
 #map-legend { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 4px; margin: 0; padding: 4px 8px; color: #fff; background: rgba(15, 53, 80, .86); border-radius: 8px; font-size: 11px; pointer-events: none; }
 #map-legend i { display: inline-block; width: 9px; height: 9px; margin-left: 6px; border-radius: 50%; }
 #map-legend i:first-child { margin-left: 0; }
+#map-legend i.buoy { width: 11px; height: 11px; background: linear-gradient(#ff9f2e 50%, #fff 50%); }
 body.map-open #side-actions, body.map-open #hint { display: none; }
 .ex-species { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .ex-sp { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
@@ -776,8 +777,10 @@ button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; us
 .sp-cell { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 1px; background: #2a7fa3; }
 .sp-cell.sec { background: hsl(var(--h) 60% 64%); }
 .sp-cell.sel { background: hsl(var(--h) 70% 45%); }
+.sp-cell.edit { background: hsl(var(--h) 45% 40%); }
 .sp-cell.pend { background: #ffd36b; }
 .sp-cell.anchor { background: #ffb020; outline: 2px solid #fff; outline-offset: -2px; }
+.sp-tools > button { flex: 1 1 auto; }
 
 /* レイアウト編集の「増築」タブ（expandPanel.js） */
 #expand-panel { padding: 0 12px 12px; max-height: 42vh; overflow-y: auto; }

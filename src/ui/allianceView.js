@@ -1,4 +1,4 @@
-import { JOINT_PROJECTS, ALLIANCE_NEXT_XP, allianceLevel, allianceBonus, getCreature } from '../expedition/creatureData.js';
+import { JOINT_PROJECTS, ALLIANCE_MEMBERS, ALLIANCE_NEXT_XP, allianceLevel, allianceBonus, getCreature } from '../expedition/creatureData.js';
 import { mulberry32 } from '../tanks/random.js';
 import { countIds } from './catchBlocks.js';
 import { artIcon } from './artIcons.js';
@@ -166,7 +166,7 @@ export class AllianceView {
   }
 
   _browse() {
-    const rows = (this.list ?? []).map((a) => `<div class="gs-row"><div class="gs-info"><b>${esc(a.name)}</b><small>${t('Lv{0} ・ {1}人', [allianceLevel(a.xp), a.count])}</small></div><button data-act="ally-join" data-id="${a.id}" class="primary">${t('加入')}</button></div>`);
+    const rows = (this.list ?? []).map((a) => `<div class="gs-row"><div class="gs-info"><b>${esc(a.name)}</b><small>${t('Lv{0} ・ {1}/{2}人', [allianceLevel(a.xp), a.count, ALLIANCE_MEMBERS])}</small></div><button data-act="ally-join" data-id="${a.id}" class="primary"${a.count >= ALLIANCE_MEMBERS ? ' disabled' : ''}>${a.count >= ALLIANCE_MEMBERS ? t('満員') : t('加入')}</button></div>`);
     return `<p class="gs-empty">${t('同盟に入ると来館者が増え、仲間の水族館を訪問したり、合同調査に出資できます。')}</p>
       <div class="al-new"><input id="al-name" maxlength="16" placeholder="${t('新しい同盟の名前')}" aria-label="${t('新しい同盟の名前')}"><button data-act="ally-create" class="primary">${t('設立')}</button></div>
       <h4 class="gs-sub">${t('同盟を探す')}</h4>${rows.join('') || `<p class="gs-empty">${t('まだ同盟がありません。')}</p>`}`;
@@ -189,7 +189,7 @@ export class AllianceView {
         <div class="st-bar"><i style="width:${next ? Math.min(100, (a.xp / next) * 100) : 100}%"></i></div>
         <small>${next ? t('次のレベルまで {0} 貢献', [(next - a.xp).toLocaleString(LOCALE)]) : t('最大レベル')}</small></div>
       <h4 class="gs-sub">${t('合同調査')}</h4>${projects.join('')}
-      <h4 class="gs-sub">${t('メンバー {0}人', [members.length])}</h4>${memberRows.join('')}
+      <h4 class="gs-sub">${t('メンバー {0}/{1}人', [members.length, ALLIANCE_MEMBERS])}</h4>${memberRows.join('')}
       <button data-act="ally-leave" class="al-leave">${t('同盟を脱退')}</button>`;
   }
 

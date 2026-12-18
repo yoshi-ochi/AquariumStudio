@@ -14,35 +14,67 @@ export const alongOf = (run, x, z) => (run.axis === 'x' ? x : z);
 /** 壁の内向き法線が水槽の前面(+Z)になる回転 */
 export const runTheta = (run) => Math.atan2(run.normal[0], run.normal[1]);
 
+/** 水槽を埋め込めない壁：手すり・未解放エリアとの境の工事パネル・裏に観客席がある通路の壁 */
+const blocked = (run) => run.kind === 'rail' || run.kind === 'shutter' || !!run.noEmbed;
+
+const flipKey = (key) => {
+  const [axis, line, n, kind] = key.split(':');
+  return [axis, line, -n, kind].join(':');
+};
+
 /**
- * (x,z) に最も近い壁（距離 maxDist 以内）。
- * 仕切り壁なら奥はバックヤードに、外壁なら奥を囲う張り出し（アルコーブ）を作るので、
- * どちらでも水槽が建物の外にむき出しにならない。
+ * 水槽を埋め込める壁の面。展示室どうしの境の壁（room）は1つのランで両面を持つので、
+ * 裏から埋め込むときの面（キーの向きと法線が逆のラン）を足す
  */
-export function findNearestRun(runs, x, z, maxDist = 1.2, bothSides = false, partitionOnly = false) {
+export function embedRuns(runs) {
+  const out = [];
+  for (const run of runs) {
+    if (blocked(run)) continue;
+    out.push(run);
+    if (run.kind === 'room') out.push({ ...run, key: flipKey(run.key), normal: run.normal.map((n) => -n) });
+  }
+  return out;
+}
+
+/** (x,z) にいちばん近いラン。half(run) は物の中心から壁側の面までの長さ（距離は面から測る） */
+function nearest(runs, x, z, maxDist, bothSides, half) {
   let best = null;
   for (const run of runs) {
-    if (run.kind === 'rail' || run.kind === 'shutter' || run.noEmbed) continue; // 手すりや工事パネル、裏に観客席がある通路の壁には埋め込めない
-    if (partitionOnly && run.kind !== 'partition') continue;
     const a = alongOf(run, x, z);
     if (a < run.from || a > run.to) continue;
     const perp = run.axis === 'x' ? z - run.line : x - run.line;
     // 部屋の内側（法線方向）にある場合だけ
     const inside = perp * (run.axis === 'x' ? run.normal[1] : run.normal[0]);
     if (!bothSides && inside < -0.05) continue;
-    const dist = Math.abs(perp);
+    const dist = Math.abs(perp) - half(run);
     if (dist <= maxDist && (!best || dist < best.dist)) best = { run, along: a, dist };
   }
   return best;
 }
 
+/** 壁付けの物（飼育員用ドア）を付ける、(x,z) に最も近い仕切り壁。どちらの側からでもよい */
+export const findPartition = (runs, x, z, maxDist) => nearest(runs.filter((r) => r.kind === 'partition'), x, z, maxDist, true, () => 0);
+
+/**
+ * 水槽（中心 x,z・占める範囲の半分 hx,hz）の面から maxDist 以内で、最も近い壁。
+ * 仕切り壁なら奥はバックヤードに、外壁なら奥を囲う張り出し（アルコーブ）を作るので、
+ * どちらでも水槽が建物の外にむき出しにならない。
+ * near = 埋め込める壁（無ければ null）、shut = 無いときに近くにある、埋め込めない壁
+ */
+export function findEmbedWall(runs, x, z, { hx, hz }, maxDist) {
+  const half = (run) => (run.axis === 'x' ? hz : hx);
+  const near = nearest(embedRuns(runs), x, z, maxDist, false, half);
+  return { near, shut: near ? null : (nearest(runs.filter(blocked), x, z, maxDist, false, half)?.run ?? null) };
+}
+
 export function findRunByKey(runs, key, along) {
+  const faces = embedRuns(runs);
   const inRun = (r) => along >= r.from - 1e-6 && along <= r.to + 1e-6;
-  const hit = runs.find((r) => r.key === key && inRun(r));
+  const hit = [...faces, ...runs].find((r) => r.key === key && inRun(r)); // 前から埋め込んである物は、いまは埋め込めない壁でもそのまま残す
   if (hit) return hit;
   // 同じ線・同じ向きで、壁の種類だけ変わったもの（外壁の裏にバックヤードができて仕切り壁になった等）
   const line = key.split(':').slice(0, 3).join(':') + ':';
-  return runs.find((r) => r.key.startsWith(line) && inRun(r) && !r.noEmbed && r.kind !== 'rail' && r.kind !== 'shutter') ?? null;
+  return faces.find((r) => r.key.startsWith(line) && inRun(r)) ?? null;
 }
 
 /** 埋め込み状態に合わせて水槽の位置・向きを決める。ランに収まらなければ false */
@@ -59,15 +91,26 @@ export function placeEmbedded(tank, def, run, embed) {
   return true;
 }
 
-/** 壁に開ける穴（ラン座標系） */
-export function holeFor(def, embed) {
-  return {
-    key: embed.key,
+/**
+ * 壁に開ける穴（ラン座標系）。奥行が深く、裏のバックヤードなどの向こうの壁まで届くときは、その壁にも開ける
+ * （開けないと、水槽の中に壁が見える）。side = 水槽の正面が、壁のランの法線と同じ側なら 1、裏なら -1
+ */
+export function holesFor(def, embed, run, runs) {
+  const base = {
     along: embed.along,
     width: def.size.w + 0.004,
     bottom: embed.bottom - 0.002,
     top: embed.bottom + def.size.h + 0.004,
-    depth: def.size.d * embed.ratio, // 壁の向こう側へ出る奥行き（外壁の張り出しの深さ）
     lightTop: def.size.h + 0.12, // 水槽ライトの分の余裕
   };
+  const n = run.normal[0] + run.normal[1];
+  const depth = def.size.d * embed.ratio; // 壁の向こう側へ出る奥行き（外壁の張り出しの深さ）
+  const out = [];
+  for (const r of runs) {
+    if (r.axis !== run.axis || r.kind === 'rail' || r.kind === 'shutter' || embed.along < r.from || embed.along > r.to) continue;
+    const behind = (run.line - r.line) * n; // 埋め込んだ壁から奥への距離
+    if (behind < -1e-6 || behind >= depth) continue;
+    out.push({ ...base, key: r.key, side: Math.sign((r.normal[0] + r.normal[1]) * n), depth: depth - behind });
+  }
+  return out;
 }

@@ -3,7 +3,7 @@ import { t } from '../i18n/i18n.js';
  * 操作の案内の手順（guide.js で使う）。チュートリアルと、目標カードをタップしたときの「進め方」。
  * env：main.js から渡す画面の情報
  *   tankRect()   館内の水槽（画面に映っているもの）の画面上の位置
- *   pinRect(id)  地図の採取地のピンの位置
+ *   pinRect(id)  地図の採取地のブイの位置
  *   firstDest()  今行ける採取地の id
  * done(c) の c：LifeSystems.stats() ＋ { mode, mapOpen, sheet }（sheet はいま開いている画面の名前）
  */
@@ -20,8 +20,8 @@ const closeMap = { text: t('下の「水族館」をタップして、館内へ�
 const closeSheet = { text: t('右上の ✕ で画面を閉じましょう。'), target: '#game-sheet [data-act="close"]', done: (c) => !c.sheet };
 const toHome = [closeMap, closeSheet];
 const openMap = { text: t('下の「地図」をタップして、採取地の地図を開きましょう。'), target: '#nav-map', done: (c) => c.mapOpen };
-// 地図のピンは絵なので、行き先の画面が開いたら次へ（タップの位置では進めない）
-const pickDest = (env) => ({ text: t('オレンジ色のピン（採取地）をタップしましょう。'), target: () => env.pinRect(env.firstDest()), wait: t('地図を開いてください。'), tap: false, done: (c) => c.sheet === 'expedition' });
+// 地図のブイは絵なので、行き先の画面が開いたら次へ（タップの位置では進めない）
+const pickDest = (env) => ({ text: t('オレンジ色のブイ（採取地）をタップしましょう。'), target: () => env.pinRect(env.firstDest()), wait: t('地図を開いてください。'), tap: false, done: (c) => c.sheet === 'expedition' });
 const depart = { text: t('漁法を選んで「出港」をタップ。調査隊が生き物を採りに出かけます。'), target: 'button[data-act="depart"]:not([disabled])', wait: t('採取地を選ぶと「出港」が出ます（コインが足りないと押せません）。'), done: (c) => c.trips > 0 };
 const ITEM_TABS = ['stock', 'creatures', 'diashop'];
 const openItems = (tab, label) => [
@@ -58,7 +58,7 @@ export function tutorialSteps(env) {
   return [
     { title: t('ようこそ、館長！'), text: t('あなたの水族館がオープンしました。生き物を集めて展示し、来館者でにぎわう水族館に育てましょう。指のマークの所をタップして、実際に操作してみましょう。'), next: t('はじめる') },
     { title: t('採取に出かける'), ...openMap },
-    { title: t('採取地を選ぶ'), ...pickDest(env), text: t('オレンジ色のピン（採取地）をタップしましょう。最初は近くの採取地がおすすめです。') },
+    { title: t('採取地を選ぶ'), ...pickDest(env), text: t('オレンジ色のブイ（採取地）をタップしましょう。最初は近くの採取地がおすすめです。') },
     { title: t('出港する'), ...depart },
     { title: t('調査隊の帰りを待つ'), text: t('調査隊が戻りました。「受け取る」をタップして、採った生き物を受け取りましょう。'), target: visible('button[data-act="claim"]', '#side-mail'), wait: t('調査隊が採取しています（はじめての遠征は20秒ほど）。そのまま待ちましょう。'), done: (c) => c.species > 0 },
     { title: t('館内へ戻る'), ...closeMap },

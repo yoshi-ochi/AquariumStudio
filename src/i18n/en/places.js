@@ -23,6 +23,7 @@ export const places = {
   biwa: ['Lake Biwa', 'Japan\'s largest lake, 4 million years old, with many endemic species'],
   kushiro: ['Kushiro Marsh', 'A river through Japan\'s largest wetland, home to the elusive Sakhalin taimen'],
   eastaus: ['Eastern Australia', 'Sea dragons live in seaweed forests, and ancient lungfish survive in the rivers'],
+  guinea: ['Gulf of Guinea', 'A warm West African gulf fed by the Niger River. Manatees live in its mangrove lagoons'],
   mississippi: ['Mississippi River', 'North America\'s largest river, home to ancient fish like gars and paddlefish'],
   africa: ['African Rivers & Lakes', 'Lake Tanganyika\'s cichlids and the Congo River\'s ancient fish'],
   mekong: ['Mekong River', 'A great river through Southeast Asia, home to giant catfish and carp'],

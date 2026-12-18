@@ -10,6 +10,7 @@ import { normalizeGrowth } from './growth.js';
 import { waterSurfaceMesh } from '../water/waterSurface.js';
 import { markWater, markSurface } from './waterLevel.js';
 import { tunnelShape, tunnelWater, tunnelSurface, tunnelDims } from './tunnelShape.js';
+import { buildLand } from './landShape.js';
 import { DECOR_BUILDERS, buildStandSkin } from '../decor/decorBuilders.js';
 
 /** 水平な水面ジオメトリ（XZ 平面）を高さ y に置く */
@@ -272,14 +273,17 @@ function buildMammalTank(g, def) {
   // 陸地（岩場）
   const landX = w / 2 - t - landW / 2;
   const landH = h * 0.92;
-  box(g, landW, landH, id, MATERIALS.rock, landX, t + landH / 2, 0);
+  box(g, landW, landH, id, MATERIALS.rock, landX, t + landH / 2, 0).userData.poolLand = 'deck'; // 仕上げを変えられる（poolLand.js）
   // 決定的な配置の岩
   const rocks = [
     [-0.35, 0.3, 0.32], [0.1, -0.25, 0.28], [0.3, 0.2, 0.22], [-0.2, -0.3, 0.2],
   ];
+  const bumps = []; // 岩とスロープの当たり判定（球の列。expedition/lifeAnchors.js）
   for (const [fx, fz, s] of rocks) {
     const rock = mesh(new THREE.DodecahedronGeometry(s, 0), MATERIALS.rock);
+    rock.userData.poolLand = 'boulder';
     rock.position.set(landX + fx * landW, t + landH + s * 0.3, fz * id);
+    bumps.push({ x: rock.position.x, y: rock.position.y, z: rock.position.z, r: s * 0.9 });
     rock.rotation.set(fx * 3, fz * 5, 0.4);
     g.add(rock);
   }
@@ -287,8 +291,12 @@ function buildMammalTank(g, def) {
   const slope = mesh(new THREE.BoxGeometry(0.9, 0.08, id * 0.6), MATERIALS.rock);
   slope.position.set(landX - landW / 2 - 0.25, t + landH * 0.6, 0);
   slope.rotation.z = 0.5;
+  slope.userData.poolLand = 'ramp';
   g.add(slope);
+  for (let i = -2; i <= 2; i++) for (let j = -5; j <= 5; j++) bumps.push({ x: slope.position.x + i * 0.2 * Math.cos(0.5), y: slope.position.y + i * 0.2 * Math.sin(0.5) - 0.06, z: j * id * 0.055, r: 0.12, ramp: true });
   g.userData.interior = { shape: 'box', floorY: t + 0.06, halfW: w / 2 - t, halfD: d / 2 - t, waterTop: t + waterH, swim: { cx: -w / 2 + t + poolW / 2, halfW: poolW / 2 } };
+  // 陸（半陸生の生き物が上がる。expedition/lifeShore.js）
+  g.userData.interior.land = { x0: landX - landW / 2, x1: landX + landW / 2, hz: id / 2, y: t + landH, bumps };
 }
 
 function buildStand(g, def, { skin } = {}) {
@@ -417,6 +425,7 @@ const BUILDERS = {
   driftwood: buildDriftwood,
   flora: buildFlora,
   airstone: buildAirstone,
+  land: buildLand,
   ...DECOR_BUILDERS,
 };
 
