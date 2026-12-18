@@ -193,4 +193,6 @@ export const RELEASES = {
   manatee: '2026-12-17',
   amazonmanatee: '2026-12-17',
   africanmanatee: '2026-12-17',
+  // 2026-12-18
+  asianarowana: '2026-12-18',
 };

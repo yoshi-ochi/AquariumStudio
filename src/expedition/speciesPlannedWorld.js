@@ -80,7 +80,7 @@ export const PLANNED_WORLD = [
   q('pakaho', 'パーカーホ', 'Catlocarpio siamensis', 'perch', 2.0, 4, 35, 0xb8b8a0, 0xe8e8d8, 0xa8a890, 'gill', 'mekong', '世界最大のコイの仲間。頭がとても大きい。'),
   q('snakehead', 'ジャイアントスネークヘッド', 'Channa micropeltes', 'eel', 1.0, 3, 10, 0x3a4a5a, 0xd8dce0, 0x2a3a4a, 'gill', 'mekong', '空気呼吸ができる大型のライギョ。子を群れで守る。', { pat: 'stripes', mark: 0x1a1a18 }),
   q('datnioid', 'ダトニオ', 'Datnioides pulcher', 'perch', 0.4, 4, 12, 0xd8b860, 0xf0e0a0, 0xc8a850, 'gill', 'mekong', '金色の体に黒い横帯が入る。じっと待ち伏せて小魚を襲う。', { pat: 'bands', bands: 6, mark: 0x1a1a18 }),
-  q('asianarowana', 'アジアアロワナ', 'Scleropages formosus', 'needle', 0.9, 4, 30, 0xd8a840, 0xf0d080, 0xc8402a, 'gill', 'mekong', '大きなうろこが金や赤に輝く「竜魚」。オスが口の中で稚魚を守る。'),
+  q('asianarowana', 'アジアアロワナ', 'Scleropages formosus', 'needle', 0.6, 4, 30, 0xd8a840, 0xf0d080, 0xc8402a, 'gill', 'mekong', '大きなうろこが金や赤に輝く「竜魚」。オスが口の中で稚魚を守る。'),
   q('betta', 'ベタ', 'Betta splendens', 'perch', 0.06, 1, 3, 0xc82a3a, 0xd84a5a, 0xc82a3a, 'diving', 'mekong', '水田にすむ闘魚。オスは泡で巣を作り、大きなひれを広げて争う。'),
   q('archerfish', 'テッポウウオ', 'Toxotes chatareus', 'perch', 0.3, 2, 6, 0xd8d8c0, 0xf0f0e0, 0xc8c8a8, 'diving', 'mekong', '口から水を鉄砲のように飛ばして、葉の上の虫を撃ち落とす。', { pat: 'spots', mark: 0x1a1a18 }),
   q('harlequin', 'ラスボラ・ヘテロモルファ', 'Trigonostigma heteromorpha', 'perch', 0.04, 1, 2, 0xe8986a, 0xf0c0a0, 0xe8886a, 'diving', 'mekong', '体の後ろに黒い三角形の模様がある小魚。葉の裏に卵を産む。', { school: true }),
