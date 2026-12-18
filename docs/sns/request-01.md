@@ -1,6 +1,6 @@
 # コメントの要望から生き物を追加するリール ①「海牛類4種」
 
-作成 2026-12-17。**撮影済み（2026-12-17。4種のモデルが PR #354 で main にマージされたあとに撮った）。予約に入れ、ユーザーが承認した（2026-12-18。Instagram リールと Threads の画像。下書きは `docs/sns/posts/request-01.json`。日時は承認のときに、下書きの 19:00 から Instagram 16:00・Threads 14:00 に変えられた）。** 動画は `docs/sns/request-01/request-01-zundamon-bgm.mp4`（31秒。git の外）、表紙は `docs/sns/request-01/cover.jpg`、Threads 用の画像は `threads.jpg`。
+作成 2026-12-17。**撮影済み（2026-12-17。4種のモデルが PR #354 で main にマージされたあとに撮った）。投稿済み（2026-12-18 の夕方。Instagram リール https://www.instagram.com/reel/DhFZgHQBBoP/ と Threads の画像。下書きは `docs/sns/posts/request-01.json`）。** 動画は `docs/sns/request-01/request-01-zundamon-bgm.mp4`（31秒。git の外）、表紙は `docs/sns/request-01/cover.jpg`、Threads 用の画像は `threads.jpg`。
 2026-12-17 のユーザーの指示で、次のように決まった。
 - 海牛類の今いる4種（アメリカマナティー・ジュゴン・アマゾンマナティー・アフリカマナティー）をまとめてリリースし、このリールで4種を見せる。ジュゴンは作り直し、アマゾンマナティーとアフリカマナティーは新しく作る（モデルのセッションへ渡した）。
 - 見せ方は、生き物の話のシリーズ（`docs/sns/reel-12.md` ほか）と同じ「光が集まって生まれる」入り。モデルができていく順番は見せない。
