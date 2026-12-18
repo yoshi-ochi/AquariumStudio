@@ -29,6 +29,7 @@ import { defaultRoomSettings, defaultLight, normalizeLight } from './room/roomDa
 import { findRunByKey, placeEmbedded, holeFor } from './room/embed.js';
 import { normalizeLook } from './tanks/tankLook.js';
 import { flowPatch } from './tanks/tankFlowUi.js';
+import { poolLandPatch } from './tanks/landUi.js';
 import { Splash } from './ui/splash.js';
 import { Catalog } from './ui/catalog.js';
 import { AppShell } from './ui/shell.js';
@@ -437,6 +438,7 @@ async function boot() {
         customizer.select(obj);
         return;
       }
+      if (action.startsWith('land-') || action === 'param-land-h') return interior.setLand(obj, action, value);
       if (action.startsWith('rockshape-')) return interior.setRockShape(obj, action === 'rockshape-random' ? 'random' : +action.slice(10));
       if (action.startsWith('grow-')) return interior.setGrowMode(action === 'grow-off' ? null : action.slice(5));
       if (action === 'param-flora-size') return interior.setFloraSize(obj, value);
@@ -486,7 +488,9 @@ async function boot() {
     const side = customizer.lookSide;
     let rerender = true;
     const flow = flowPatch(look, action, value); // 水の流れ（tankFlowUi.js）
-    if (flow) {
+    const land = poolLandPatch(look, action); // 海獣水槽の陸の仕上げ（landUi.js）
+    if (land) manager.setTankLook(tank, { land });
+    else if (flow) {
       manager.setTankLook(tank, { flow });
       rerender = action !== 'param-flow-strength';
     } else if (action.startsWith('look-side-')) customizer.lookSide = action.slice(10);

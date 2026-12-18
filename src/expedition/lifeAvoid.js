@@ -245,8 +245,19 @@ export function avoidPath(m, ctx, solids, y, dt) {
       }
     }
   }
-  m.ax = ease(m.ax ?? 0, tx, 6, dt);
-  m.az = ease(m.az ?? 0, tz, 6, dt);
+  shiftAside(m, ease(m.ax ?? 0, tx, 6, dt), ease(m.az ?? 0, tz, 6, dt), ctx.anchors.land?.length ? m.L * 8 * dt : Infinity);
   m.ay = ease(m.ay ?? 0, ty, ty > (m.ay ?? 0) ? 6 : 2, dt);
 }
 const Q = { x: 0, z: 0 };
+
+/**
+ * よけるずれ（m.ax, m.az）を (ax, az) へ。1コマに動かすのは max まで：
+ * 大きな陸・流氷のそばでは、よける向きが変わる所でずれが一気に入れ替わるため（陸の無い水槽では制限しない）
+ */
+export function shiftAside(m, ax, az, max) {
+  const dx = ax - (m.ax ?? 0);
+  const dz = az - (m.az ?? 0);
+  const k = Math.min(1, max / Math.max(1e-9, Math.hypot(dx, dz)));
+  m.ax = (m.ax ?? 0) + dx * k;
+  m.az = (m.az ?? 0) + dz * k;
+}

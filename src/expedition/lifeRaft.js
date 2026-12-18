@@ -1,5 +1,5 @@
 import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, steer } from './lifeKit.js';
-import { depthOf, floorY, groundY, joinShore } from './lifeShore.js';
+import { bedY, depthOf, floorY, joinShore } from './lifeShore.js';
 import { RAFT } from './semiData.js';
 
 // ---- ラッコ：仰向けで浮いて暮らし、底へ潜って餌をとり、水面へ戻って胸の上で食べる ----------------
@@ -88,7 +88,7 @@ const ST = {
     m.roll = ease(m.roll, Math.PI, 4, dt);
     pose(m, dt, 1, 0.1, 1.1);
     if (m.p < 0.6) return;
-    const y = groundY(ctx, m.tx, m.tz) + m.L * 0.14;
+    const y = bedY(ctx, m.tx, m.tz) + m.L * 0.14;
     const near = steer(m, ctx, dt, m.tx, Math.min(y, ctx.box.surf - m.L * 0.2), m.tz, m.S.dive * m.L, { turn: 1.6 });
     // 真下に近い急な角度で潜る
     const down = clamp((m.y - y) / (m.L * 0.8), 0, 1);
@@ -99,7 +99,7 @@ const ST = {
   forage(m, ctx, dt) {
     m.roll = ease(m.roll, Math.PI, 4, dt);
     pose(m, dt, 1, 0.05, 0.9);
-    const y = Math.min(groundY(ctx, m.x, m.z) + m.L * 0.16, ctx.box.surf - m.L * 0.2);
+    const y = Math.min(bedY(ctx, m.x, m.z) + m.L * 0.16, ctx.box.surf - m.L * 0.2);
     if (steer(m, ctx, dt, m.tx, y, m.tz, m.S.dive * m.L * 0.45, { turn: 1.6 })) {
       const p = randXZ(ctx, m, { x: m.x, z: m.z }, m.L * 1.5);
       Object.assign(m, { tx: p.x, tz: p.z });

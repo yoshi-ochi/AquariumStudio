@@ -3,6 +3,8 @@ import { MATERIALS } from './materials.js';
 import { applySand } from './sandLook.js';
 import { buildTankLight } from './tankLights.js';
 import { DEFAULT_LIGHT_TYPE, lightTypeOf } from './tankLightData.js';
+import { normalizeLand } from './landData.js';
+import { applyPoolLand } from './poolLand.js';
 import { applyFlow, defaultFlow, normalizeFlow } from './tankFlow.js';
 
 /**
@@ -14,6 +16,7 @@ import { applyFlow, defaultFlow, normalizeFlow } from './tankFlow.js';
  *   sand: { on, type, depth }（depth: 砂の厚さ m。null なら水槽の大きさに合わせた標準）,
  *   caustics: 水面のゆらぎが底に映す光の模様,
  *   flow: { on, dir, strength }（水の流れ。dir は流れていく向き（度）、strength 0.1〜1。tankFlow.js）,
+ *   land: { finish, c }（海獣水槽の陸の仕上げ。landData.js の POOL_FINISHES）,
  * }
  */
 
@@ -46,6 +49,7 @@ export function defaultTankLook() {
     sand: { on: true, type: 'fine', depth: null },
     caustics: true,
     flow: defaultFlow(),
+    land: normalizeLand(),
   };
 }
 
@@ -75,6 +79,7 @@ export function normalizeLook(look = {}) {
     sand: { ...d.sand, ...(look.sand ?? {}) },
     caustics: look.caustics ?? d.caustics,
     flow: normalizeFlow(look.flow),
+    land: normalizeLand(look.land),
   };
 }
 
@@ -94,6 +99,7 @@ export function applyTankLook(tank, def, lookIn) {
   tank.userData.look = look;
   const body = tank.getObjectByName('body');
   applySand(tank, look);
+  applyPoolLand(tank, look.land);
 
   for (const o of [...body.children]) {
     if (!o.name.startsWith('look-')) continue;

@@ -56,7 +56,10 @@ export function resetSeal(m, ctx) {
   go(m, 'swim', span(m.r, m.S.swim));
 }
 
-const spots = (m, ctx) => landSpots(m, ctx, { climb: m.S.climb * m.L, deep: m.L * 0.25, flat: 0.34 }).filter((s) => s.d < m.L * 1.4);
+const spots = (m, ctx) => {
+  const all = landSpots(m, ctx, { climb: m.S.climb * m.L, deep: m.L * 0.25, flat: 0.34 });
+  return all.filter((s) => s.d < Math.max(m.L * 1.4, Math.min(m.L * 2.2, all.near * 1.3))); // 水ぎわに近い足場だけ
+};
 
 /** 頭を a だけ起こしたとき、鼻先が水面から少し出る、体の中心の高さ */
 const noseUp = (m, ctx, a) => ctx.box.surf + m.L * 0.05 - m.L * 0.5 * Math.sin(a);
@@ -184,9 +187,12 @@ const ST = {
     const s = m.spot;
     m.still = false;
     m.roll = ease(m.roll, 0, 3, dt);
+    const far = Math.hypot(s.ex - m.x, s.ez - m.z);
+    m.pass = far < m.L * 1.5; // 水ぎわの浅い坂には、よけずに寄る
     const near = steer(m, ctx, dt, s.ex, ctx.box.surf - m.L * 0.14, s.ez, m.cs, { turn: 1.8 });
-    if (near || Math.hypot(s.ex - m.x, s.ez - m.z) < m.L * 0.35) Object.assign(go(m, 'mount', 0), { from: { x: m.x, y: m.y, z: m.z } });
+    if (near || far < m.L * 0.35) Object.assign(go(m, 'mount', 0), { from: { x: m.x, y: m.y, z: m.z } });
     else if ((m.t -= dt) <= 0) {
+      m.pass = false;
       claim(m, null);
       go(m, 'breathe', span(m.r, m.S.breathe));
     }
@@ -218,7 +224,7 @@ const ST = {
 function slide(m, ctx, dt, a, b, dur, lean) {
   m.p = Math.min(1, m.p + dt / dur);
   const k = smooth(m.p);
-  Object.assign(m, { air: true, onLand: ctx.box.whole, still: true, margin: m.L * 0.3, fit: m.fits.free });
+  Object.assign(m, { air: true, pass: false, onLand: ctx.box.whole, still: true, margin: m.L * 0.3, fit: m.fits.free });
   m.x = a.x + (b.x - a.x) * k;
   m.z = a.z + (b.z - a.z) * k;
   const line = a.y + (b.y - a.y) * smooth(lean > 0 ? m.p * 1.35 : m.p * 1.1 - 0.1);

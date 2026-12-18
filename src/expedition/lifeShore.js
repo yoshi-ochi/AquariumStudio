@@ -3,6 +3,7 @@ import { TAU, clamp, ease, insideXZ, randXZ, solidPush, solidTop } from './lifeK
 /**
  * 陸と水ぎわ（半陸生の生き物。lifeDiver.js・lifeSeal.js・lifeWade.js の共通部品）。
  * 陸＝海獣水槽の陸地（box.land。tankBuilder.js の buildMammalTank）・水面から出ている岩・流木の上・水を抜いた浅い水槽の底。
+ * 陸・流氷の置き物（tanks/landData.js）にも上がる。
  * 岩・流木は当たり判定（lifeAnchors.js の solids）から読む。水位を下げるか岩を積んで水面から出せば、そこへ上がる。陸が無ければ水面で休む。
  */
 
@@ -14,6 +15,35 @@ export const depthOf = (ctx) => Math.max(0, ctx.box.surf - floorY(ctx));
 export function groundY(ctx, x, z, pad = 0) {
   const { land } = ctx.box;
   return Math.max(land && x > land.x0 ? land.y : floorY(ctx), solidTop(ctx.anchors?.solids ?? [], x, z, pad));
+}
+
+/** 泳ぐ生き物から見た底の高さ（浮いている流氷は、下をくぐれるので数えない） */
+export function bedY(ctx, x, z) {
+  const A = ctx.anchors;
+  if (!A?.land?.length) return groundY(ctx, x, z);
+  A.bed ??= A.solids.filter((s) => !s.float);
+  return Math.max(floorY(ctx), solidTop(A.bed, x, z));
+}
+
+/** (x, z) まで、段差や水をはさまずに歩いて行けるか */
+export function landPath(m, ctx, x, z) {
+  let y = groundY(ctx, m.x, m.z);
+  const step = Math.max(m.L * 0.2, (Math.hypot(x - m.x, z - m.z) / 6) * 0.75); // 坂は歩ける
+  for (let i = 1; i <= 6; i++) {
+    const g = groundY(ctx, m.x + ((x - m.x) * i) / 6, m.z + ((z - m.z) * i) / 6);
+    if (Math.abs(g - y) > step || g < ctx.box.surf - m.L * 0.1) return false;
+    y = g;
+  }
+  return true;
+}
+
+/** 水面のすぐ下が、今の所から向き (ux, uz) へ体長の n 倍先まで、陸・流氷でふさがれているか（息つぎ・跳躍をしない所。lifeCruise.js） */
+export function lidAhead(m, ctx, ux, uz, n) {
+  const A = ctx.anchors;
+  if (!A?.land?.length) return false;
+  A.lids ??= A.solids.filter((s) => s.prism);
+  for (let k = 0; k <= n; k += 0.5) if (solidPush(A.lids, m.x + ux * m.L * k, ctx.box.surf - 0.01, m.z + uz * m.L * k, m.L * 0.35)) return true;
+  return false;
 }
 
 /** 水の中の点が、岩などの硬い物の外か */
@@ -74,7 +104,7 @@ function entryOf(ctx, p, L, margin, deep) {
 }
 
 /**
- * 上がれる場所の一覧 [{ x, y, z, ex, ez, d, rock }]（ex, ez は水ぎわの水の中、d はそこまでの水平の距離）。置き物が変わるまで覚えておく。
+ * 上がれる場所の一覧 [{ x, y, z, ex, ez, d }]（ex, ez は水ぎわの水の中、d はそこまでの水平の距離）。置き物が変わるまで覚えておく。
  *   climb 水面からの高さの上限（m）・deep 水ぎわに要る水深（m）・flat 平らさを確かめる半径（体長の倍数。寝そべる生き物は広く）
  */
 export function landSpots(m, ctx, { climb, deep, flat = 0.14 }) {
@@ -87,10 +117,13 @@ export function landSpots(m, ctx, { climb, deep, flat = 0.14 }) {
   const margin = Math.min(m.margin, L * 0.3);
   const { land } = box;
   const deck = land && { x: (land.x0 + land.x1) / 2, z: 0, w: land.x1 - land.x0, d: land.hz * 2, y0: 0, h: land.y };
-  for (const [rock, a] of [...(anchors?.rocks ?? []), ...(deck ? [deck] : [])].entries()) {
-    if (a.y0 + a.h < box.surf + L * 0.02 || Math.min(a.w, a.d) < L * 0.25) continue;
-    const nx = clamp(Math.round(a.w / (L * 0.2)), 2, 12);
-    const nz = clamp(Math.round(a.d / (L * 0.2)), 2, 16);
+  const list = [...(anchors?.rocks ?? []), ...(anchors?.land ?? []), ...(deck ? [deck] : [])].filter((a) => a.y0 + a.h >= box.surf + L * 0.02 && Math.min(a.w, a.d) >= L * 0.25);
+  // 足場の間隔：陸が広いほどあける（全部で約200か所まで）
+  const gap = Math.max(L * 0.2, Math.sqrt(list.reduce((s, a) => s + a.w * a.d, 0) / 200));
+  out.gap = gap;
+  for (const a of list) {
+    const nx = Math.max(2, Math.round(a.w / gap));
+    const nz = Math.max(2, Math.round(a.d / gap));
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const x = a.x + ((i + 0.5) / nx - 0.5) * a.w;
       const z = a.z + ((j + 0.5) / nz - 0.5) * a.d;
@@ -102,9 +135,11 @@ export function landSpots(m, ctx, { climb, deep, flat = 0.14 }) {
       const rough = Math.max(...[[r, 0], [-r, 0], [0, r], [0, -r]].map(([dx, dz]) => Math.abs(groundY(ctx, x + dx, z + dz) - y)));
       if (rough > L * 0.14) continue;
       const e = entryOf(ctx, { x, y, z }, L, margin, deep);
-      if (e) out.push({ x, y, z, ex: e.x, ez: e.z, d: e.d, rock });
+      if (e) out.push({ x, y, z, ex: e.x, ez: e.z, d: e.d });
     }
   }
+  out.L = L;
+  out.near = out.reduce((a, s) => Math.min(a, s.d), Infinity); // 水ぎわにいちばん近い足場
   ctx.shore.set(key, out);
   return out;
 }
