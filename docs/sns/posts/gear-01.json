@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-19T19:00+09:00",
+      "media": [
+        "docs/sns/gear-01/gear-01-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/gear-01/cover.jpg",
+      "caption": "サンマ漁は、光で群れをあやつる💡\n\nゲームの中の「棒受け網」漁を、作業の順にアニメーションにしました。\n集魚灯で群れを船に寄せる → 反対側に網を張る → 灯りを切り替えて網の上へ → 赤い灯りで落ち着かせる → 網をたぐり寄せて、ポンプで船へ。\nゲームでは、三陸沖へ調査隊を出すとサンマが手に入ります。\n（漁の場面は、ゲームの動きを早送りにして、近くから撮っています）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次は、どの漁が見たいですか？\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #水族館 #アクアリウム #サンマ #棒受け網 #漁業 #水産 #海の生き物 #経営シミュレーション #indiegame",
+      "note": "gear-01（漁法のアニメ① サンマの棒受け網）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-19T19:00+09:00",
+      "media": [
+        "docs/sns/gear-01/threads.jpg"
+      ],
+      "caption": "アクスタの漁の場面は、漁法ごとに作業の順を追って作り込んでいます。\nきょうはサンマの棒受け網。集魚灯の灯りを切り替えて、群れを網の上へ誘導します💡\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "gear-01（漁法のアニメ① サンマの棒受け網）（Threads）"
+    }
+  ]
+}

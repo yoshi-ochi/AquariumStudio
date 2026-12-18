@@ -1,7 +1,9 @@
 """リールの1コマから、表紙（1080x1920）と Threads 用の画像（3:4）を作る。
-  python tools/reel/cover.py <字幕の無いコマ.jpg> <出力フォルダ> "1行目" "2行目" [--tag "Day 1"]
+  python tools/reel/cover.py <字幕の無いコマ.jpg> <出力フォルダ> "1行目" "2行目" [--tag "Day 1"] [--note "ほしい生き物、コメントで募集中"]
 題はフィードの 4:5 の切り抜きに収まる高さに置く（reel01.js の still(t, name, title) と同じ見た目）。
---tag を付けると、表紙の題の上に札（例「Day 1」）を出す（Threads 用の画像には出さない）。"""
+--tag を付けると、表紙の題の上に札（例「Day 1」）を出す（Threads 用の画像には出さない）。
+--note を付けると、表紙の題の下に枠つきの1行を出す（Threads 用の画像には出さない）。
+生き物を追加する動画の表紙には、コメントで募集していることを --note で入れる（docs/areas/sns.md の決まりごと）。"""
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -11,13 +13,18 @@ if '--tag' in args:
     i = args.index('--tag')
     tag = args[i + 1]
     del args[i:i + 2]
+note = None
+if '--note' in args:
+    i = args.index('--note')
+    note = args[i + 1]
+    del args[i:i + 2]
 src, out, *lines = args
 FONT = 'C:/Windows/Fonts/YuGothB.ttc'
 big = ImageFont.truetype(FONT, 76)
 small = ImageFont.truetype(FONT, 44)
 
 
-def draw(top, badge):
+def draw(top, badge, memo=None):
     im = Image.open(src).convert('RGB')
     d = ImageDraw.Draw(im)
     if badge:
@@ -29,8 +36,13 @@ def draw(top, badge):
     for i, line in enumerate(lines):
         d.text((540, top + i * 96), line, font=big, fill='#ffffff', anchor='mm')
     d.text((540, top - 13 + len(lines) * 96), '水族館をつくるゲーム「アクスタ」', font=small, fill='#bfe1ff', anchor='mm')
+    if memo:
+        y = top + 80 + len(lines) * 96
+        w = d.textlength(memo, font=small) + 72
+        d.rounded_rectangle((540 - w / 2, y - 40, 540 + w / 2, y + 40), radius=40, fill='#0b2247', outline='#ffffff', width=3)
+        d.text((540, y - 1), memo, font=small, fill='#ffffff', anchor='mm')
     return im
 
 
-draw(385, tag).save(f'{out}/cover.jpg', quality=92)
+draw(385, tag, note).save(f'{out}/cover.jpg', quality=92)
 draw(385, None).crop((0, 290, 1080, 1730)).save(f'{out}/threads.jpg', quality=92)
