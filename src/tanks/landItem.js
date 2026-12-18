@@ -102,7 +102,8 @@ function halfOf(o) {
 /**
  * 置く中心：ほかの物の側面を指したら（n が横向き）、その面の外側へ自分の半分だけずらして隣に置く。
  * 体がガラスの内側に収まる大きさなら収め、収まらなければ真ん中へ（箱形の水槽だけ）。
- * 床に置くとき（stacked でない）、ほかの陸に重なるなら、ずらす量がいちばん少なく、ガラスの内側に収まる側へ寄せて隣に並べる
+ * 陸どうしは重ねて置ける（水槽の内側はガラスの厚みだけ狭く、3m の水槽に 2m と 1m を並べると数cm 重なる）。
+ * 床に置くとき（stacked でない）、中心がほかの陸の中に入って見えなくなるなら、隣のいちばん近い所へ出す
  */
 export function seatLand(obj, n, I, items, stacked) {
   const [hx, hz] = halfOf(obj);
@@ -114,20 +115,22 @@ export function seatLand(obj, n, I, items, stacked) {
   p.z = fit(p.z, I.halfD, hz);
   if (stacked) return;
   const others = items.filter((o) => isLand(getDef(o.userData.defId)) && !fixed(getDef(o.userData.defId)) && Math.abs(o.position.y - p.y) < 0.05).map((o) => ({ x: o.position.x, z: o.position.z, h: halfOf(o) }));
-  const hits = (x, z) => others.find((o) => Math.abs(x - o.x) < o.h[0] + hx - 2e-3 && Math.abs(z - o.z) < o.h[1] + hz - 2e-3);
-  const first = hits(p.x, p.z);
+  const buried = (x, z) => others.find((o) => Math.abs(x - o.x) < o.h[0] - 2e-3 && Math.abs(z - o.z) < o.h[1] - 2e-3);
+  const first = buried(p.x, p.z);
   if (!first) return;
-  // 並びの先の空いた所まで、4方向を順にたどる
+  // ほかの陸との重なりの深さ（いちばん深い所）
+  const overlap = (x, z) => others.reduce((m, o) => Math.max(m, Math.min(o.h[0] + hx - Math.abs(x - o.x), o.h[1] + hz - Math.abs(z - o.z))), 0);
+  // 4方向へ、陸を1つずつ越えながらたどる。ガラスに当たる所では重ねる。近くて重なりの少ない所を選ぶ
   let best = null;
   for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     let [x, z] = [p.x, p.z];
-    for (let o = first, i = 0; o && i < 20; o = hits(x, z), i++) {
-      if (ax) x = o.x + ax * (o.h[0] + hx);
-      else z = o.z + az * (o.h[1] + hz);
+    for (let o = first, i = 0; o && i < 20; o = buried(x, z), i++) {
+      if (ax) x = fit(o.x + ax * (o.h[0] + hx), I.halfW, hx);
+      else z = fit(o.z + az * (o.h[1] + hz), I.halfD, hz);
     }
-    if (hits(x, z) || Math.abs(x) > Math.max(0, I.halfW - hx) + 0.01 || Math.abs(z) > Math.max(0, I.halfD - hz) + 0.01) continue;
-    const d = Math.hypot(x - p.x, z - p.z);
-    if (!best || d < best.d) best = { x, z, d };
+    if (buried(x, z)) continue;
+    const cost = Math.hypot(x - p.x, z - p.z) + overlap(x, z) * 4;
+    if (!best || cost < best.cost) best = { x, z, cost };
   }
   if (best) (p.x = best.x), (p.z = best.z);
 }
@@ -164,6 +167,7 @@ export function snapLand(obj, items, I) {
     if (Math.abs(p.z - o.position.z) < hz + oz + tol) for (const s of [-1, 1]) (tryAt('x', o.position.x + s * (ox + hx)), tryAt('x', o.position.x + s * (ox - hx)));
     if (Math.abs(p.x - o.position.x) < hx + ox + tol) for (const s of [-1, 1]) (tryAt('z', o.position.z + s * (oz + hz)), tryAt('z', o.position.z + s * (oz - hz)));
   }
-  if (best.x[1] !== null) p.x = best.x[1];
-  if (best.z[1] !== null) p.z = best.z[1];
+  // 隣にそろえると、ガラスの外へ出るときはそろえない（少し重ねたままにする）
+  if (best.x[1] !== null && (hx >= I.halfW || Math.abs(best.x[1]) <= I.halfW - hx + 1e-4)) p.x = best.x[1];
+  if (best.z[1] !== null && (hz >= I.halfD || Math.abs(best.z[1]) <= I.halfD - hz + 1e-4)) p.z = best.z[1];
 }
