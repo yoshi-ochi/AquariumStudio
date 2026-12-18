@@ -53,6 +53,7 @@ export default {
   '表示名を変更しました': 'Display name changed',
   'コードを入力してください': 'Please enter a code',
   '受け取りました。生物の在庫から水槽に入れられます': 'Claimed! You can add it to a tank from your creature stock',
+  'ダイヤを受け取りました': 'Diamonds claimed!',
   'メールアドレスを登録': 'Register email address',
   'メールアドレス': 'Email address',
   '登録': 'Register',

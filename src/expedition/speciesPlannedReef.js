@@ -158,7 +158,7 @@ export const PLANNED_REEF = [
   q('katsuonoeboshi', 'カツオノエボシ', 'Physalia physalis', 'jelly', 0.3, 3, 6, 0x6a8ae8, 0xa8c0f8, 0x3a5ad8, 'diving', 'ocean iso', '青い浮き袋を水面の上に出し、帆で風を受けて海面をただよう。多くの個体が集まった群体で、触手の毒が強い。', { model: true, mark: 0xd88ac8, jelly: { kind: 'physalia' } }),
   q('urikurage', 'ウリクラゲ', 'Beroe cucumis', 'jelly', 0.1, 2, 2.5, 0xf0d8e0, 0xf8ecf0, 0xe8c0d0, 'diving', 'iso okhotsk', '瓜のような形のクシクラゲ。他のクシクラゲを丸のみにする。'),
   q('oumugai', 'オウムガイ', 'Nautilus pompilius', 'cuttle', 0.2, 4, 25, 0xf0ece0, 0xf8f4ec, 0xc8602a, 'pots', 'palau', '5億年前から姿を変えない「生きた化石」。殻の中のガスで浮き沈みを調節する。', { model: true, kind: 'nautilus', mark: 0x8a3430 }),
-  q('hanaika', 'ハナイカ', 'Metasepia tullbergi', 'cuttle', 0.07, 3, 6, 0x5a2a26, 0xf2ece4, 0xd0306a, 'diving', 'iso reef', '体色を波打つように変えて警告する小さなコウイカ。泳ぐより海底を歩く。', { model: true, kind: 'flamboyant', mark: 0xf0c428 }),
+  q('hanaika', 'ハナイカ', 'Metasepia tullbergi', 'cuttle', 0.07, 3, 6, 0x5a2a26, 0xf2ece4, 0xd0306a, 'diving', 'iso reef', '体色を波打つように変えて警告する小さなコウイカ。泳ぐより海底を歩く。', { model: true, kind: 'hanaika', mark: 0xf0c428 }),
   q('kobushime', 'コブシメ', 'Sepia latimanus', 'cuttle', 0.5, 2, 6, 0xb8a888, 0xe8e0d0, 0xa89878, 'diving', 'reef palau', 'サンゴ礁にすむ大型のコウイカ。サンゴの枝の間に卵を産む。'),
   q('hyoumondako', 'ヒョウモンダコ', 'Hapalochlaena fasciata', 'octopus', 0.1, 3, 6, 0xd8b060, 0xf0d898, 0xc8a050, 'diving', 'iso reef', '興奮すると青い輪の模様が浮かぶ小さなタコ。唾液に猛毒がある。', { pat: 'spots', mark: 0x3a8ad8 }),
   q('nishikiebi', 'ニシキエビ', 'Panulirus ornatus', 'lobster', 0.5, 3, 8, 0x4a8a8a, 0xd8e8e8, 0xf0c040, 'pots diving', 'reef palau gbr', '緑や青の美しい模様があるイセエビの仲間の最大種。'),

@@ -125,6 +125,11 @@ export class Purchases {
         const { data, error } = await sb.rpc('claim_promo_creatures');
         if (!error && data) this._givePromo(data);
       }
+      if (row('promo_dia')?.count > 0) {
+        // 配布コードの無償ダイヤ：サーバーで0に戻してから財布へ（二重に受け取らない）
+        const { data: n, error } = await sb.rpc('claim_promo_dia');
+        if (!error && n > 0) this.wallet.grant(n, t('プレゼントコード'));
+      }
       if (row('pass_cards')?.count > 0) {
         // 館長パスの採取倍カード：サーバーで0に戻してから持ち物へ（二重に受け取らない）
         const { data: n, error } = await sb.rpc('claim_pass_cards');
@@ -136,9 +141,10 @@ export class Purchases {
     }
   }
 
-  /** 配布コードを使う（付与はサーバーの redeem_promo_code）。開発中は端末内のテスト用コード TEST-MIDNIGHT だけ */
+  /** 配布コードを使う（付与はサーバーの redeem_promo_code）。返すのはコードの中身（'color_…' か 'dia_free'）。開発中は端末内のテスト用コード TEST-MIDNIGHT・TEST-DIA だけ */
   async redeem(code) {
     if (this.mode === 'dev') {
+      if (code.trim().toUpperCase() === 'TEST-DIA') return this.wallet.grant(5000, t('プレゼントコード')), 'dia_free';
       if (code.trim().toUpperCase() !== 'TEST-MIDNIGHT') throw new Error(t('コードが見つかりません（開発中は TEST-MIDNIGHT）'));
       const d = readDev();
       writeDev({ ...d, colors: [...new Set([...(d.colors ?? []), 'color_kakure_midnight'])] });

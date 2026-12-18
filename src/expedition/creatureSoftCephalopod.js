@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { at, tube, mix, lump, loft, spine, body, basis, plate } from './creatureKit.js';
+import { at, tube, mix, lump, loft } from './creatureKit.js';
+import { hanaika } from './creatureSoftHanaika.js';
 
 /**
  * 殻や突起のある頭足類（c.kind で選ぶ。体形は cuttle）。全長1に正規化。
  *   nautilus   オウムガイ：巻いた殻・ずきん・多数の細い触手。殻（+X）を前にして泳ぐ
- *   flamboyant ハナイカ：太く短い外套、背の突起、幅の広い腕。第4腕と外套の下のひれで、頭（+X）を前に海底を歩く
+ *   hanaika    ハナイカ：creatureSoftHanaika.js（頭（+X）を前に、第4腕と外套の腹側のひだで海底を歩く）
  */
 
 /**
@@ -77,93 +78,7 @@ function nautilus(c, { grid, solid }) {
   return parts;
 }
 
-/**
- * 参考画像の比率：外套の長さに対して幅 0.66、高さ 0.36。背に3対の尖った突起、目の上に1対。
- * 腕は幅が広く、先が紅色。外套のふちと模様の境に黄色い線
- */
-function flamboyant(c, { fin: sheet, solid }) {
-  const { body: dark, belly: white, fin: pink } = c.colors;
-  const yellow = c.mark ?? 0xf0c428;
-  // 輪の角度（背 0° → 腹 180°）。ひれの付け根の黄色い線を細くするため、脇の面だけ狭くする
-  const HALF = [0, 30, 58, 82, 94, 125, 155, 180];
-  const ANG = [...HALF, ...HALF.slice(1, -1).reverse().map((d) => 360 - d)].map((d) => (d * Math.PI) / 180);
-  const N = ANG.length;
-  const CY = 0.115;
-  const parts = [];
-  const half = (t) => 0.165 * Math.pow(Math.sin(Math.PI * (0.06 + t * 0.86)), 0.55);
-  const rings = [];
-  const RN = 11;
-  for (let k = 0; k <= RN; k++) {
-    const t = k / RN; // 0 が外套の後ろの端、1 が頭側のふち
-    const w = half(t);
-    const x = -0.48 + t * 0.5;
-    rings.push(ANG.map((a) => [x, CY + Math.cos(a) * w * (Math.cos(a) > 0 ? 0.82 : 0.52), Math.sin(a) * w]));
-  }
-  parts.push(loft(rings, (j, i) => {
-    const k = Math.min(i, N - 1 - i); // 0 背 / 1 肩 / 2 脇 / 3 ひれの付け根 / 4〜6 腹
-    if (k === 3) return yellow; // ひれの付け根に沿う黄色い線
-    if (k <= 1) {
-      if (j === 4 || (j === 8 && k === 0)) return white; // 背を横切る白い斑
-      if (j === 3 || j === 5) return k === 0 ? white : yellow; // 白い斑のふちの黄色
-      if (j === 7 || j === 9) return k === 0 ? yellow : dark;
-      return (j + i) % 3 === 0 ? mix(dark, 0x1a0c10, 0.4) : dark;
-    }
-    if (k === 2) return j % 4 === 1 ? mix(dark, pink, 0.3) : dark;
-    return k === 6 ? mix(dark, pink, 0.35) : mix(dark, yellow, j % 3 === 0 ? 0.45 : 0.08);
-  }));
-  // ひれ：外套のふちを囲む細い膜
-  for (const s of [-1, 1]) {
-    const f = sheet((u) => [-0.46 + u * 0.46, CY, s * half(0.04 + u * 0.92)], (u) => [-0.46 + u * 0.46, CY - 0.01, s * (half(0.04 + u * 0.92) + 0.03 * Math.sin(Math.PI * u))], mix(yellow, white, 0.4), 12);
-    f.userData.clear = true;
-    f.userData.opacity = 0.7;
-    parts.push(f);
-  }
-  // 背の突起（3対）と、目の上の突起
-  const horn = (x, y, z, h, lean) => solid(new THREE.ConeGeometry(h * 0.3, h, 4), mix(dark, 0x1a0c10, 0.2), basis([x, y + h * 0.4, z], [-lean, 1, z > 0 ? 0.25 : -0.25]));
-  for (const s of [-1, 1]) {
-    parts.push(horn(-0.36, CY + 0.085, s * 0.06, 0.07, 0.5), horn(-0.22, CY + 0.12, s * 0.085, 0.085, 0.3), horn(-0.07, CY + 0.115, s * 0.08, 0.075, 0.1));
-    parts.push(horn(0.07, CY + 0.07, s * 0.05, 0.045, -0.2));
-  }
-  // 頭と目（黄色いまぶた）
-  parts.push(solid(new THREE.SphereGeometry(1, 8, 6).scale(0.1, 0.09, 0.105), dark, at(0.07, CY, 0)));
-  for (const s of [-1, 1]) {
-    parts.push(lump(solid, 0.034, yellow, at(0.1, CY + 0.03, s * 0.08)));
-    parts.push(lump(solid, 0.022, 0x0c1014, at(0.105, CY + 0.03, s * 0.098)));
-  }
-  // 腕（4対）：幅の広い平たい刃で、ふちに保護膜（ひらひらした膜）がある。
-  //   第1腕（背側）は短く、上へ立てて振る。第2・第3腕は前へ。第4腕（腹側）は幅広く平たく、海底について前足になる。
-  //   [付け根の高さ, 先の位置, 刃の幅, 刃の向き（0 = 縦の刃、1 = 横に寝た刃）, 曲がり]
-  const ARMS = [
-    [0.055, [0.3, 0.33, 0.045], 0.03, 0, 0.05],
-    [0.03, [0.42, 0.21, 0.09], 0.034, 0.3, 0.02],
-    [0.0, [0.45, 0.11, 0.13], 0.036, 0.6, -0.01],
-    [-0.035, [0.4, 0.006, 0.1], 0.042, 1, -0.03],
-  ];
-  for (const s of [-1, 1]) {
-    ARMS.forEach(([dy, [tx, ty, tz], wide, flat, bend], k) => {
-      const y0 = CY + dy;
-      const P = (f, b) => [0.12 + (tx - 0.12) * f, y0 + (ty - y0) * f + bend * b, s * (0.025 + k * 0.01 + (tz - 0.025 - k * 0.01) * f)];
-      const r = (w) => [w * (1 - flat) + w * 0.32 * flat, w * 0.32 * (1 - flat) + w * flat]; // 刃の幅と厚み
-      const W = wide * 1.45;
-      const sp = spine([P(0, 0), P(0.35, 0.8), P(0.7, 1), [tx, ty, s * tz]], [r(W), r(W * 0.95), r(W * 0.72), r(W * 0.25)], 9);
-      // 腕の色：根元は暗い地に黄の斑、中ほどに白、先は紅色。刃のふち（保護膜）は黄白色
-      parts.push(body(sp, (j, i) => {
-        const rim = flat < 0.5 ? i === 0 || i === 3 : i === 1 || i === 4;
-        if (j >= 6) return rim ? mix(pink, white, 0.3) : pink;
-        if (j === 5) return white;
-        if (rim) return mix(yellow, white, 0.4);
-        return j === 3 ? yellow : (j + i) % 3 === 0 ? mix(dark, yellow, 0.4) : dark;
-      }, 6));
-    });
-    // 歩行用のひれ：外套の腹側の後ろ寄りの左右のふち。第4腕と一緒に海底につく後ろ足
-    parts.push(plate(solid, 0.06, 0.03, 0.01, mix(dark, pink, 0.25), basis([-0.27, 0.025, s * 0.075], [0, 0.35, s * 1], [1, 0, 0]), 7));
-    parts.push(plate(solid, 0.05, 0.022, 0.012, mix(dark, 0x1a0c10, 0.3), basis([-0.27, 0.03, s * 0.072], [0, 0.35, s * 1], [1, 0, 0]), 7));
-  }
-  // 触腕（2本）は、ふだんは腕の付け根の袋にしまってあり見えない（獲物を捕るときだけ体長の2〜3倍に伸ばす）
-  return parts;
-}
-
-const KINDS = { nautilus, flamboyant };
+const KINDS = { nautilus, hanaika };
 
 /** c.kind がここの体形なら部品の配列を返す（creatureSoft の cuttle から呼ぶ） */
 export const cephalopodKind = (c, helpers) => KINDS[c.kind]?.(c, helpers) ?? null;

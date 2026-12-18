@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { solidGeometry } from '../tanks/rockLod.js';
+import { prismTop, prismPush } from './landSolid.js';
 
 /**
  * 当たり判定の形（生き物が入り込めない硬い物）を、置き物の実際の形から作る。座標は水槽ローカル。
@@ -197,6 +198,7 @@ function probe(s, lx, ly, lz, padL) {
 
 /** 位置 (x, z) の真上での、輪郭の上面の高さ（無ければ -Infinity） */
 export function shapeTop(s, x, z, pad) {
+  if (s.prism) return prismTop(s.prism, x, z, pad); // 陸・流氷（landSolid.js）
   const B = s.br + pad;
   const e = s.i;
   if ((x - s.x) ** 2 + (z - s.z) ** 2 >= B * B || Math.abs(e[5]) < 1e-3) return -Infinity;
@@ -212,6 +214,7 @@ export function shapeTop(s, x, z, pad) {
 
 /** 位置 (x, y, z) が輪郭の中なら、同じ高さで外へ押し出す先と外向きの向き { depth, nx, nz, tx, tz }（外なら null） */
 export function shapePush(s, x, y, z, pad) {
+  if (s.prism) return prismPush(s.prism, x, y, z, pad);
   const B = s.br + pad;
   if ((x - s.x) ** 2 + (y - s.y) ** 2 + (z - s.z) ** 2 >= B * B) return null;
   const S = s.S;

@@ -107,8 +107,8 @@ export class AccountPanel {
       } else if (act === 'redeem') {
         const code = val('code');
         if (!code) return this.toast(t('コードを入力してください'), { error: true });
-        await this.onRedeem(code);
-        this.toast(t('受け取りました。生物の在庫から水槽に入れられます'));
+        const got = await this.onRedeem(code);
+        this.toast(got === 'dia_free' ? t('ダイヤを受け取りました') : t('受け取りました。生物の在庫から水槽に入れられます'));
       } else if (act === 'save') return await this.onSave();
       else if (act === 'load') return await this.onLoad();
       this.render();

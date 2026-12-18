@@ -5,6 +5,7 @@ import { isDefaultGrowth } from './growthDefault.js';
 import { createClipUniforms, updateClipUniforms, applyClip, floorAt } from './tankClip.js';
 import { conformFlora } from '../flora/floraSurface.js';
 import { ROCK_SHAPES } from './interiorBuilder.js';
+import { isLand, fitLand, refitLand } from './landItem.js';
 import { applyTankLook, normalizeLook } from './tankLook.js';
 import { applySand } from './sandLook.js';
 import { updateBubbles } from './aeration.js';
@@ -98,7 +99,7 @@ export class TankManager {
   }
 
   /** 水槽内オブジェを生成してクリップを適用する（座標は水槽ローカル） */
-  createInterior(tank, defId, { x = 0, y, z = 0, rotY = 0, seed, shape, growth, bubbles, locked, sink } = {}) {
+  createInterior(tank, defId, { x = 0, y, z = 0, rotY = 0, seed, shape, growth, bubbles, locked, sink, land } = {}) {
     y ??= floorAt(tank.userData.interior, x); // 高さの指定が無ければ床（底砂を敷いていれば砂の上面）
     const def = getDef(defId);
     // 新しく置く岩は形の種類をくじで選ぶ。保存から読む岩で形の指定が無いもの（以前の版）は丸い岩
@@ -110,8 +111,11 @@ export class TankManager {
     if (sink !== undefined) item.userData.sink = sink;
     item.position.set(x, y, z);
     item.rotation.y = rotY;
-    applyClip(item, tank.userData.clip);
     this.contentsOf(tank).add(item);
+    if (isLand(def)) {
+      if (land) item.userData.land = { ...land };
+      fitLand(item, tank, true); // 水位に合わせた高さで作り直す（landItem.js）
+    } else applyClip(item, tank.userData.clip);
     touchAppeal();
     return item;
   }
@@ -129,6 +133,15 @@ export class TankManager {
     item.userData.shape = shape;
     const tank = item.parent?.parent;
     if (tank?.userData.clip) applyClip(newBody, tank.userData.clip);
+  }
+
+  /** 陸の高さ・色を変えて作り直す。上に載っている物も一緒に動かす（landItem.js） */
+  setLand(item, patch) {
+    const tank = item.parent?.parent;
+    if (!tank) return;
+    item.userData.land = { ...item.userData.land, ...patch };
+    refitLand(item, tank, this.interiorItems(tank), true);
+    touchAppeal();
   }
 
   /** 成長パラメータを変えて水槽内オブジェの形を作り直す（seed は同じ） */
@@ -160,6 +173,7 @@ export class TankManager {
       ...(c.userData.bubbles !== undefined && { bubbles: c.userData.bubbles }),
       ...(c.userData.shape && { shape: c.userData.shape }),
       ...(c.userData.sink !== undefined && { sink: round(c.userData.sink) }),
+      ...((c.userData.land?.h || c.userData.land?.c) && { land: { ...(c.userData.land.h && { h: round(c.userData.land.h) }), ...(c.userData.land.c && { c: c.userData.land.c }) } }),
     }));
   }
 
