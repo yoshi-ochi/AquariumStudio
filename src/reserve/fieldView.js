@@ -101,6 +101,7 @@ export class FieldView {
     this._changed();
     this.clock = new THREE.Clock();
     this.avoidAt = 0;
+    this.faced = false;
     this.renderer.setAnimationLoop(() => this._frame());
   }
 
@@ -173,6 +174,7 @@ export class FieldView {
   _frame() {
     const dt = Math.min(this.clock.getDelta(), 0.1);
     const time = this.clock.elapsedTime;
+    if (!this.faced) this._faceSchool();
     this.dive.update(dt);
     this.stage.update(time, this.camera);
     this.dive.above = this.stage.above;
@@ -191,6 +193,14 @@ export class FieldView {
     }
     this.birds.update(dt, time);
     this.renderer.render(this.stage.scene, this.camera);
+  }
+
+  /** 入ったとき、いちばん数の多い群れの前に出る（広い海で小さな魚が見つからないことがないように）。先に操作したら動かさない */
+  _faceSchool() {
+    const s = lifeOf(this.tank)?.userData.ctx?.schools?.().sort((a, b) => b.n - a.n)[0];
+    if (s && this.dive.idle) this.dive.face(s);
+    // 群れの計算の最初の結果は、重いときは数秒かかる。群れがいる間は届くまで待つ
+    if (s || !this.dive.idle || !this.tank.children.some((o) => o.name === 'lifeSchool')) this.faced = true;
   }
 
   /** 開発用：海鳥の種ができるまで、型だけで飛ばして試す（例：demoBirds({ plunge: 6, gull: 8, shearwater: 10 })。{} で消す） */

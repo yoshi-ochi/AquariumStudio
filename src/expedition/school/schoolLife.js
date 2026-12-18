@@ -3,6 +3,7 @@ import { FORMS } from '../creatureForms.js';
 import { lodMinSize } from '../../tanks/tankLod.js';
 import { SCHOOL } from './schoolOption.js';
 import { buildSchoolMesh } from './schoolMesh.js';
+import { swimOf } from '../swimStyles.js';
 import { createSchool, stepSchool, setAvoid } from './schoolSim.js';
 import { packSchool, packScale, summarize, STRIDE } from './schoolPack.js';
 
@@ -54,12 +55,13 @@ export function schoolable(c, n) {
 
 /**
  * 群れ1つを水槽に出す。box は泳げる範囲（tankLife.js の swimBox）、scale は水槽で見せる大きさの倍率。
- * roam：広い海（保護区のフィールド）。群れは小さな渦にまとまって巡る（schoolSim.js）
+ * roam：広い海（保護区のフィールド）。群れは決まった輪を持たず、まとまって巡る（schoolShoal.js）
  */
 export function addSchool(tank, c, n0, box, scale, roam = false) {
   const n = Math.min(SCHOOL.max, SCHOOL.forceN || n0);
   const L = c.len * scale;
-  const cruise = Math.max(0.002, behaviorOf(c).cruise * L);
+  // 小さな魚ほど、体長の割に速く泳ぐ（広い海では、水槽のような遅い巡航だと漂って見える）
+  const cruise = Math.max(0.002, behaviorOf(c).cruise * L, roam ? 1.2 * Math.sqrt(L) : 0);
   const sbox = { cx: box.cx, hx: box.hx, hz: box.hz, y0: box.y0, y1: box.y1, round: box.round };
   const mesh = buildSchoolMesh(c, n, L, cruise, packScale(sbox, cruise));
   const clip = tank.userData.clip;
@@ -67,7 +69,7 @@ export function addSchool(tank, c, n0, box, scale, roam = false) {
   mesh.group.name = NAME;
   mesh.group.visible = false; // 最初の結果が届くまで
   tank.add(mesh.group);
-  const o = { n, L, cruise, escape: (behaviorOf(c).escape ?? 8) * L, tight: !!behaviorOf(c).tight, box: sbox, seed: (tank.userData.uid ?? 1) * 977 + n, roam };
+  const o = { n, L, cruise, escape: (behaviorOf(c).escape ?? 8) * L, tight: !!behaviorOf(c).tight, box: sbox, seed: (tank.userData.uid ?? 1) * 977 + n, roam, freq: swimOf(c).a[0] };
   const e = { id: nextId++, tank, c, mesh, n, L, prey: null, recv: 0, seen: performance.now(), paused: false, sim: null, acc: 0, buf: null, last: null };
   // 計算は Worker（比べ用の mode 'main' のときだけメインスレッド）。保護区のフィールドは mode が切でもここへ来る
   if (SCHOOL.mode !== 'main') getWorker().postMessage({ type: 'init', id: e.id, o, hz: SCHOOL.hz });
@@ -97,12 +99,12 @@ export function dropSchools(tank) {
 
 /**
  * tank の群れが逃げる捕食者の一覧（水槽のローカル座標。中身は schoolSim.js の setAvoid）。保護区のフィールドで泳いでいる人と、狩りをする魚。
- * 体長（10番目の値）のある捕食者は、その 2.5 分の1以下の大きさの群れだけが逃げる（lifeEvade.js の threatOf と同じ）
+ * 体長（7番目の値）のある捕食者は、その 2.5 分の1以下の大きさの群れだけが逃げる（lifeEvade.js の threatOf と同じ）
  */
 export function setSchoolAvoid(tank, list) {
   for (const e of live.values()) {
     if (e.tank !== tank) continue;
-    const p = list.filter((a) => !a[9] || a[9] >= e.L * 2.5);
+    const p = list.filter((a) => !a[6] || a[6] >= e.L * 2.5);
     if (!p.length && !e.scared) continue;
     e.scared = p.length > 0;
     if (e.sim) setAvoid(e.sim, p);
@@ -164,7 +166,7 @@ export function preyOf(tank) {
   for (const e of live.values()) {
     if (e.tank !== tank || !e.sum) continue;
     const [x, y, z, top, , r] = e.sum;
-    e.prey ??= { school: true, c: e.c, L: e.L };
+    e.prey ??= { school: true, c: e.c, L: e.L, n: e.n };
     out.push(Object.assign(e.prey, { rx: x, ry: y, rz: z, r: Math.max(e.L * 2, r), h: Math.max(e.L, top - y) }));
   }
   return out;

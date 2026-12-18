@@ -3,7 +3,7 @@ import { pickWalk, pickWander, restSpot } from './lifeRoam.js';
 import { evade, threatOf } from './lifeEvade.js';
 import { PANIC } from './flockData.js';
 import { avoidFish, avoidPath, shiftAside } from './lifeAvoid.js';
-import { turnBody } from './lifeTurn.js';
+import { turnBody, swimBody } from './lifeTurn.js';
 import { boutHunt } from './lifeBout.js';
 
 /**
@@ -235,6 +235,7 @@ export function social(m, ctx, dt, time) {
   m.rx = r.x;
   m.ry = y;
   m.rz = r.z;
+  if (m.hunt?.yaw !== undefined) return swimBody(m, m.hunt, dt); // 保護区の狩り：泳ぐ向きそのまま（lifeBout.js）
   // ずれが速いあいだは、その向きへ体を向ける（尾びれも速く振る）
   const ov = Math.hypot(m.ovx, m.ovz);
   const w = clamp(ov / Math.max(m.cs, 1e-4) / 1.5, 0, 1);
@@ -245,7 +246,6 @@ export function social(m, ctx, dt, time) {
   if (m.body) turnBody(m, want, Math.hypot(vx, vz), dt);
   else m.ryaw = turnTo(m.ryaw, want, 9 * (1 + PANIC.turn * m.panic) * dt);
   m.rpitch = m.pitch + clamp(m.ovy / Math.max(ov + Math.abs(m.ovy), 1e-4), -1, 1) * 0.5 * w;
-  if (m.hunt?.pitch !== undefined) m.rpitch = m.hunt.pitch; // 保護区の狩り：泳ぐ向きそのまま
   if (w > 0.05) m.tail = Math.max(m.tail, clamp((ov / Math.max(m.cs, 1e-4)) ** 0.8, 0, 4));
   if (m.panic > 0) m.tail *= 1 + PANIC.tail * m.panic; // 驚いているあいだは尾を速く振る
 }
