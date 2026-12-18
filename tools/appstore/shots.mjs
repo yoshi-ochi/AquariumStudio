@@ -94,27 +94,35 @@ async function prepare(page, dev) {
     const { CREATURES } = await import('/src/expedition/creatureData.js');
     for (const c of CREATURES) { try { window.__app.expeditions.discover(c.id); } catch (e) {} }
     const st = document.createElement('style');
-    st.textContent = '#goal-card,#hud-save{display:none!important}';
+    st.textContent = '#goal-card,#hud-save,.gd-card,.gd-ring,.gd-finger,.gd-dim{display:none!important}';
     document.head.appendChild(st);
     // 表示名は「ゲスト」ではなく見本の名前にする
-    setInterval(() => {
+    const rename = () => {
       for (const el of document.querySelectorAll('#hud *, #hud-avatar')) {
         if (el.children.length) continue;
         for (const [a, b] of ${JSON.stringify(NAMES)}) if (el.textContent === a) { el.textContent = b; break; }
       }
-    }, 100);
+    };
+    rename();
+    new MutationObserver(rename).observe(document.body, { subtree: true, childList: true, characterData: true }); // 描き直すたびに、画面に出る前に直す
     window.__app.sceneMgr.renderer.setPixelRatio(${dev.dpr});
     window.dispatchEvent(new Event('resize'));
     return 1;`);
   await dismiss(page);
 }
 
+/** 出ているダイアログを閉じる。獲得アイテム一覧は遅れて出るので、出し終わるまで待って閉じる。ほかは1つにつき3回まで押す（閉じないシートで止まらない） */
 async function dismiss(page) {
   await page.evalJs(`
+    const { rewardBusy } = await import('/src/ui/rewardReveal.js');
+    const tried = new Map();
     for (let i = 0; i < 60; i++) {
-      const r = [...document.querySelectorAll('[role=dialog]')].find((d) => d.id !== 'offline-report' && !d.classList.contains('gd-card') && getComputedStyle(d).display !== 'none');
-      if (!r) break;
-      const close = r.id === 'reward-reveal' ? r : [...r.querySelectorAll('button')].find((b) => b.textContent.trim() === '${CLOSE}' || b.getAttribute('aria-label') === '${CLOSE}');
+      const reveal = document.getElementById('reward-reveal');
+      const r = reveal ?? [...document.querySelectorAll('[role=dialog]')].find((d) => d.id !== 'offline-report' && !d.classList.contains('gd-card') && (tried.get(d) ?? 0) < 3 && getComputedStyle(d).display !== 'none');
+      if (!r && !rewardBusy()) break;
+      if (!r) { await new Promise((ok) => setTimeout(ok, 400)); continue; }
+      tried.set(r, (tried.get(r) ?? 0) + 1);
+      const close = r === reveal ? r : [...r.querySelectorAll('button')].find((b) => b.textContent.trim() === '${CLOSE}' || b.getAttribute('aria-label') === '${CLOSE}');
       (close ?? r).click();
       await new Promise((ok) => setTimeout(ok, 400));
     }
@@ -130,6 +138,13 @@ async function run(kind) {
     await dismiss(page);
     await page.evalJs(scene.setup);
     await sleep(scene.wait ?? 2500);
+    // 場面の準備のあいだに獲得アイテム一覧が出ていたら閉じる。残っていたら使えない画像なので止める
+    const covered = await page.evalJs(`
+      const { rewardBusy } = await import('/src/ui/rewardReveal.js');
+      for (let i = 0; i < 20 && rewardBusy(); i++) { document.getElementById('reward-reveal')?.click(); await new Promise((ok) => setTimeout(ok, 500)); }
+      await new Promise((ok) => setTimeout(ok, 1500));
+      return rewardBusy();`);
+    if (covered) throw new Error(`${kind} ${scene.id}: 獲得アイテム一覧が閉じません`);
     const name = `${String(i + 1).padStart(2, '0')}_${scene.id}`;
     const raw = await shot(page, path.join(OUT, 'raw', kind, `${name}.jpg`), 95);
     if (kind === 'iap') fs.copyFileSync(path.join(OUT, 'raw', kind, `${name}.jpg`), path.join(OUT, kind, `${name}.jpg`));

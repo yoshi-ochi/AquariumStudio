@@ -5,12 +5,12 @@
 const S = 'const A = window.__app; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));';
 const reset = `${S} A.gameSheet.close(); if (A.mapPage.isOpen) A.mapPage.close(); await sleep(600);`;
 
-/** ストアに並べる画像（並び順のまま 01〜） */
+/** ストアに並べる画像（並び順のまま 01〜）。英語の見出しは1行24文字まで（iPhone の幅で折り返さない） */
 export const SHOTS = [
   {
     id: 'aquarium',
     title: '大水槽もイルカのスタジアムも\n自分だけの水族館をつくろう',
-    titleEn: 'Giant tanks, a dolphin stadium —\nbuild your own aquarium',
+    titleEn: 'Build your own aquarium,\ndolphin stadium and all',
     setup: `${reset} A.goHome(); await sleep(1800);
       const c = A.cameraCtl; c.controls.minDistance = 0;
       // iPad は横に広く地面の外（黒）が映るので近づける
@@ -21,7 +21,7 @@ export const SHOTS = [
   {
     id: 'tank',
     title: '水槽ごとに生き物を選んで\nエサやり・掃除で育てよう',
-    titleEn: 'Pick creatures for each tank\nand keep them happy',
+    titleEn: 'Stock every tank\nand keep creatures happy',
     setup: `${reset} A.goHome(); await sleep(1500);
       const t = [...A.manager.objects.values()].find((o) => o.userData.uid === 1); A.openTank(t); await sleep(1500);
       if (innerWidth > 700) { const c = A.cameraCtl; c.controls.minDistance = 0; c.camera.position.lerp(c.controls.target, 0.25); c.camera.position.y += 10; c.controls.update(); }
@@ -37,8 +37,13 @@ export const SHOTS = [
   {
     id: 'map',
     title: '日本と世界の海へ\n調査隊を送り出そう',
-    titleEn: 'Send expedition teams to the seas\nof Japan and the world',
-    setup: `${reset} A.goHome(); await sleep(1200); A.mapPage.open(); return 1;`,
+    titleEn: 'Send expedition teams\nto seas around the world',
+    setup: `${reset} A.goHome(); await sleep(1200); A.mapPage.open();
+      // 地形は初回に読み込む（数秒かかる）。届くまで待ち、描き直す時間もとる
+      for (let i = 0; i < 120 && !A.mapPage.map.land; i++) await sleep(500);
+      if (!A.mapPage.map.land) throw new Error('地図の地形が届きません');
+      await sleep(3000);
+      return 1;`,
     wait: 3500,
   },
 ];
@@ -68,7 +73,7 @@ export function frameHtml(scene, rawBase64, dev, en = false) {
     html,body{margin:0;width:${dev.w}px;height:${dev.h}px;overflow:hidden}
     body{background:radial-gradient(ellipse at 50% 30%,#1a4a7a 0%,#0b2347 50%,#04101f 100%);color:#fff;
       font-family:${en ? '"Segoe UI",system-ui,sans-serif' : '"Yu Gothic UI","Yu Gothic","Meiryo",sans-serif'};display:flex;flex-direction:column;align-items:center}
-    h1{margin:${top}px 0 0;font-size:${font}px;line-height:1.4;font-weight:800;text-align:center;letter-spacing:${en ? '0' : '.04em'}}
+    h1{white-space:nowrap;margin:${top}px 0 0;font-size:${en && !big ? 28 : font}px;line-height:1.4;font-weight:800;text-align:center;letter-spacing:${en ? '0' : '.04em'}}
     .frame{margin-top:${gap}px;width:${imgW}px;height:${imgH}px;border-radius:${big ? 36 : 30}px;
       overflow:hidden;border:${big ? 6 : 4}px solid rgba(255,255,255,.85)}
     img{display:block;width:100%;height:100%;object-fit:cover}

@@ -88,7 +88,7 @@ Open the shop from the diamond counter at the top of the screen. Diamond packs a
 ## 英語（English (U.S.)。#335）
 App Store Connect の「App情報」でローカリゼーションに「English (U.S.)」を足し、版のページと App内課金の各商品に下の文を入れる。入力と、海外の地域への配信（「価格および配信状況」）はユーザー。
 
-- **画像**：`store/appstore/en/{iphone,ipad,iap}/`（英語の画面と英語の見出し。`node tools/appstore/shots.mjs all --en` で撮り直せる）。見出し：01「Giant tanks, a dolphin stadium — build your own aquarium」／02「Pick creatures for each tank and keep them happy」／03「Collect 250+ species in your Field Guide」／04「Send expedition teams to the seas of Japan and the world」。English (U.S.) の版のページに入れる。
+- **画像**：`store/appstore/en/{iphone,ipad,iap}/`（英語の画面と英語の見出し。`node tools/appstore/shots.mjs all --en` で撮り直せる）。見出し：01「Build your own aquarium, dolphin stadium and all」／02「Stock every tank and keep creatures happy」／03「Collect 250+ species in your Field Guide」／04「Send expedition teams to seas around the world」。English (U.S.) の版のページに入れる。
 
 - **サブタイトル**（30文字まで）：`Build & run your 3D aquarium`
 - **プロモーション用テキスト**：
