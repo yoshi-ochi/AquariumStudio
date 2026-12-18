@@ -1,7 +1,8 @@
 /**
  * App Store 用のスクリーンショットを撮る（開発用）。
  * 使い方：dev-offline（localhost:5174）を起動してから
- *   node tools/appstore/shots.mjs [iphone|ipad|iap|all]
+ *   node tools/appstore/shots.mjs [iphone|ipad|iap|all] [--en]
+ *   --en：英語の画面（?lang=en）と英語の見出しで、store/appstore/en/ に出す（App Store の English (U.S.) 用）
  * ヘッドレスの Chrome を端末の解像度で開き、見本の水族館（tools/showcase）を組み立てて撮る。
  * 出力：store/appstore/{iphone,ipad,iap}/*.jpg（ストア用は上に見出しを付けた合成画像）
  */
@@ -13,8 +14,12 @@ import { fileURLToPath } from 'node:url';
 import { SHOTS, IAP_SHOTS, frameHtml } from './shotScenes.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const OUT = path.join(ROOT, 'store/appstore');
-const URL_APP = 'http://localhost:5174/';
+const EN = process.argv.includes('--en');
+const OUT = path.join(ROOT, EN ? 'store/appstore/en' : 'store/appstore');
+const URL_APP = `http://localhost:5174/${EN ? '?lang=en' : ''}`;
+/** 表示名の差し替え（「ゲスト」ではなく見本の名前） */
+const NAMES = EN ? [['Guest', 'Director'], ['G', 'D']] : [['ゲスト', '館長'], ['ゲ', '館']];
+const CLOSE = EN ? 'Close' : '閉じる';
 const PORT = 9333;
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
 
@@ -65,7 +70,7 @@ async function compose(raw, scene, dev, file) {
   const page = await newPage();
   await page.send('Emulation.setDeviceMetricsOverride', { width: dev.w, height: dev.h, deviceScaleFactor: dev.dpr, mobile: false });
   const frameId = (await page.send('Page.getFrameTree')).frameTree.frame.id;
-  await page.send('Page.setDocumentContent', { frameId, html: frameHtml(scene, raw, dev) });
+  await page.send('Page.setDocumentContent', { frameId, html: frameHtml(scene, raw, dev, EN) });
   await page.evalJs('await document.fonts.ready; const i = document.querySelector("img"); if (!i.complete) await new Promise((r) => (i.onload = r)); return 1;');
   await sleep(300);
   await shot(page, file);
@@ -89,28 +94,35 @@ async function prepare(page, dev) {
     const { CREATURES } = await import('/src/expedition/creatureData.js');
     for (const c of CREATURES) { try { window.__app.expeditions.discover(c.id); } catch (e) {} }
     const st = document.createElement('style');
-    st.textContent = '#goal-card,#hud-save{display:none!important}';
+    st.textContent = '#goal-card,#hud-save,.gd-card,.gd-ring,.gd-finger,.gd-dim{display:none!important}';
     document.head.appendChild(st);
     // 表示名は「ゲスト」ではなく見本の名前にする
-    setInterval(() => {
+    const rename = () => {
       for (const el of document.querySelectorAll('#hud *, #hud-avatar')) {
         if (el.children.length) continue;
-        if (el.textContent === 'ゲスト') el.textContent = '館長';
-        else if (el.textContent === 'ゲ') el.textContent = '館';
+        for (const [a, b] of ${JSON.stringify(NAMES)}) if (el.textContent === a) { el.textContent = b; break; }
       }
-    }, 100);
+    };
+    rename();
+    new MutationObserver(rename).observe(document.body, { subtree: true, childList: true, characterData: true }); // 描き直すたびに、画面に出る前に直す
     window.__app.sceneMgr.renderer.setPixelRatio(${dev.dpr});
     window.dispatchEvent(new Event('resize'));
     return 1;`);
   await dismiss(page);
 }
 
+/** 出ているダイアログを閉じる。獲得アイテム一覧は遅れて出るので、出し終わるまで待って閉じる。ほかは1つにつき3回まで押す（閉じないシートで止まらない） */
 async function dismiss(page) {
   await page.evalJs(`
+    const { rewardBusy } = await import('/src/ui/rewardReveal.js');
+    const tried = new Map();
     for (let i = 0; i < 60; i++) {
-      const r = [...document.querySelectorAll('[role=dialog]')].find((d) => d.id !== 'offline-report' && !d.classList.contains('gd-card') && getComputedStyle(d).display !== 'none');
-      if (!r) break;
-      const close = r.id === 'reward-reveal' ? r : [...r.querySelectorAll('button')].find((b) => b.textContent.trim() === '閉じる' || b.getAttribute('aria-label') === '閉じる');
+      const reveal = document.getElementById('reward-reveal');
+      const r = reveal ?? [...document.querySelectorAll('[role=dialog]')].find((d) => d.id !== 'offline-report' && !d.classList.contains('gd-card') && (tried.get(d) ?? 0) < 3 && getComputedStyle(d).display !== 'none');
+      if (!r && !rewardBusy()) break;
+      if (!r) { await new Promise((ok) => setTimeout(ok, 400)); continue; }
+      tried.set(r, (tried.get(r) ?? 0) + 1);
+      const close = r === reveal ? r : [...r.querySelectorAll('button')].find((b) => b.textContent.trim() === '${CLOSE}' || b.getAttribute('aria-label') === '${CLOSE}');
       (close ?? r).click();
       await new Promise((ok) => setTimeout(ok, 400));
     }
@@ -126,6 +138,13 @@ async function run(kind) {
     await dismiss(page);
     await page.evalJs(scene.setup);
     await sleep(scene.wait ?? 2500);
+    // 場面の準備のあいだに獲得アイテム一覧が出ていたら閉じる。残っていたら使えない画像なので止める
+    const covered = await page.evalJs(`
+      const { rewardBusy } = await import('/src/ui/rewardReveal.js');
+      for (let i = 0; i < 20 && rewardBusy(); i++) { document.getElementById('reward-reveal')?.click(); await new Promise((ok) => setTimeout(ok, 500)); }
+      await new Promise((ok) => setTimeout(ok, 1500));
+      return rewardBusy();`);
+    if (covered) throw new Error(`${kind} ${scene.id}: 獲得アイテム一覧が閉じません`);
     const name = `${String(i + 1).padStart(2, '0')}_${scene.id}`;
     const raw = await shot(page, path.join(OUT, 'raw', kind, `${name}.jpg`), 95);
     if (kind === 'iap') fs.copyFileSync(path.join(OUT, 'raw', kind, `${name}.jpg`), path.join(OUT, kind, `${name}.jpg`));
@@ -135,7 +154,7 @@ async function run(kind) {
   page.close();
 }
 
-const want = process.argv[2] ?? 'all';
+const want = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'all';
 fs.mkdirSync(path.join(OUT, 'iap'), { recursive: true });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'aqshots-'));
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
