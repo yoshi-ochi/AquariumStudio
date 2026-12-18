@@ -438,7 +438,7 @@ body.visiting #side-actions { display: none; }
 #map-legend { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 4px; margin: 0; padding: 4px 8px; color: #fff; background: rgba(15, 53, 80, .86); border-radius: 8px; font-size: 11px; pointer-events: none; }
 #map-legend i { display: inline-block; width: 9px; height: 9px; margin-left: 6px; border-radius: 50%; }
 #map-legend i:first-child { margin-left: 0; }
-#map-legend i.flag { width: 11px; height: 13px; border-radius: 0; clip-path: polygon(0 0, 100% 27%, 18% 54%, 18% 100%, 0 100%); }
+#map-legend i.buoy { width: 11px; height: 11px; background: linear-gradient(#ff9f2e 50%, #fff 50%); }
 body.map-open #side-actions, body.map-open #hint { display: none; }
 .ex-species { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .ex-sp { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }

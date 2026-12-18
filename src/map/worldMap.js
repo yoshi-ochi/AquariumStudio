@@ -1,10 +1,10 @@
 /**
  * 世界地図（メルカトル図法の Canvas）。ドラッグで移動、ピンチ・ホイールで拡大縮小、タップでピン選択。
- * どの操作が移動・拡大縮小・タップになるかは mapGesture.js、印（旗・ピン・名前）の描き方は mapPins.js。
+ * どの操作が移動・拡大縮小・タップになるかは mapGesture.js、印（ブイ・ピン・名前）の描き方は mapPins.js。
  * 地形データは Natural Earth（world-atlas）。初回に開くときだけ読み込む。
  */
 import { MapGesture } from './mapGesture.js';
-import { paintPins, pinCenter, userDetail, visiblePins } from './mapPins.js';
+import { paintPins, userDetail, visiblePins } from './mapPins.js';
 
 const RAD = Math.PI / 180;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -153,11 +153,6 @@ export class WorldMap {
     return { x: (p.x - this.view.x) * this.view.s + this.w / 2, y: (p.y - this.view.y) * this.view.s + this.h / 2 };
   }
 
-  /** 印の見た目の中心の画面上の位置（タップの判定と、操作の案内の枠） */
-  pinPoint(pin) {
-    return pinCenter(pin, this._screen(pin.lat, pin.lon));
-  }
-
   _zoomAt(sx, sy, k) {
     const v = this.view;
     const min = Math.max(this.w, 300) * 0.9;
@@ -183,7 +178,7 @@ export class WorldMap {
     let best = null;
     let dist = 26;
     for (const pin of visiblePins(this.pins, this._detail())) {
-      const p = this.pinPoint(pin);
+      const p = this._screen(pin.lat, pin.lon);
       const d = Math.hypot(p.x - x, p.y - y);
       if (d < dist) [best, dist] = [pin, d];
     }

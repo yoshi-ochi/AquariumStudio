@@ -10,7 +10,7 @@ const TOOLS = [['home', 'move', t('立地')], ['trips', 'survey', t('調査隊')
 /**
  * 地図ページ：採取地・自分の立地・同盟の仲間とフレンドの水族館を表示する。「スタンプ」で現実の水族館のスタンプ帳（stampView.js）を開く。
  * 開くと自分の立地を中心に表示する（立地が無ければ日本全体）。世界全体はピンチ・ホイールで縮小して見る。
- * 採取地の旗・水族館のピンをタップすると onDest / onPlace を呼ぶ。仲間とフレンドは縮尺で名前・ピン・非表示が変わる（mapPins.js）。
+ * 採取地のブイ・水族館のピンをタップすると onDest / onPlace を呼ぶ。仲間とフレンドは縮尺で名前・ピン・非表示が変わる（mapPins.js）。
  * 立地の位置決め（「立地」／「移転」）：ボタンで位置決めモードに入り、その間だけ地図のタップが候補地の印になる（ピンは反応しない）。
  * 候補地は何度でも置き直せ、下の帯の「ここに移転する」で初めて確定する（onHomeSet）。「やめる」か地図を閉じると元の立地のまま。
  */
@@ -25,7 +25,7 @@ export class MapPage {
       <p id="map-note" hidden></p>
       <div id="map-pick" hidden><b class="mp-spot"></b><small class="mp-cost"></small>
         <div class="mp-btns"><button data-pick="cancel">${t('やめる')}</button><button data-pick="ok" class="primary" disabled></button></div></div>
-      <p id="map-legend"><i style="background:#ffd36b"></i>${t('自分')}<i class="flag" style="background:#ff9f2e"></i>${t('採取地')}<i style="background:#35c98b"></i>${t('同盟')}<i style="background:#58b7ff"></i>${t('フレンド')}</p>`;
+      <p id="map-legend"><i style="background:#ffd36b"></i>${t('自分')}<i class="buoy"></i>${t('採取地')}<i style="background:#35c98b"></i>${t('同盟')}<i style="background:#58b7ff"></i>${t('フレンド')}</p>`;
     this.map = new WorldMap({
       canvas: el.querySelector('#map-canvas'),
       onPin: (pin) => this._pin(pin),
@@ -48,7 +48,7 @@ export class MapPage {
     return !this.el.hidden;
   }
 
-  /** 採取地の旗の画面上の位置（操作の案内で指し示す）。地図を閉じていれば null。画面の外なら地図をその旗へ寄せる */
+  /** 採取地のブイの画面上の位置（操作の案内で指し示す）。地図を閉じていれば null。画面の外なら地図をそのブイへ寄せる */
   pinRect(destId) {
     if (!this.isOpen) return null;
     const d = DESTINATIONS.find((x) => x.id === destId);
@@ -57,8 +57,8 @@ export class MapPage {
     let p = this.map._screen(d.lat, d.lon);
     if (this.map.w && (p.x < 32 || p.x > this.map.w - 72 || p.y < 32 || p.y > this.map.h - 48)) {
       this.map.centerOn(d.lat, d.lon); // 立地を中心に開くので、案内の採取地が外れていることがある
+      p = this.map._screen(d.lat, d.lon);
     }
-    p = this.map.pinPoint({ ...d, kind: 'dest' });
     const x = c.left + p.x;
     const y = c.top + p.y;
     return new DOMRect(x - 16, y - 16, 32, 32);
