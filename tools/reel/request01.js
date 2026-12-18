@@ -1,7 +1,7 @@
 /**
  * コメントの要望のリール①「海牛の仲間4種」（台本は docs/sns/request-01.md）のコマを作る。
  * 生き物の話のシリーズ（reel10.js ほか）と同じ舞台・同じ「光が集まって生まれる」入り。ちがうのは、
- * はじめにコメントのカードを大きく出し、小さくして上に残すところ（字幕はその下）。
+ * はじめの3秒だけコメントのカードを大きく出すところ。
  * 22.2 秒までが4種の場面、22.2 秒からが終わりの全体。編集で 22.2 秒に地図の場面（flagMap.py）をはさむ。
  * 海の種（ジュゴン）と川にもすむ種を1本の水槽に入れている。大きさは実物の比ではない。
  *
@@ -67,7 +67,7 @@ async function loadCard() {
 
 export async function createReel({ cover = false } = {}) {
   const card = cover ? null : await loadCard();
-  const stage = createStage({ tank: 'round', layout: 'amazon', duration: DURATION, captions: CAPTIONS, tagline: [23.0, 24.9], captionY: 452 });
+  const stage = createStage({ tank: 'round', layout: 'amazon', duration: DURATION, captions: CAPTIONS, tagline: [23.0, 24.9] });
   const { F } = stage;
   // 画面の右 u・手前 v・高さ y（砂から）で書いた点を水槽の座標へ
   const at = (u, v, y) => new THREE.Vector3(u * C + v * S, F + y, -u * S + v * C);
@@ -119,13 +119,14 @@ export async function createReel({ cover = false } = {}) {
   const update = (t) => {
     for (const a of actors) a.update(t);
   };
-  // カード：まん中に大きく出て、2.5〜3.2 秒に小さくなって上へ（上220px の外）。そのあとは終わりまで残す
+  // カード：はじめだけ。まん中に大きく出て、2.5〜3.0 秒に消える（2026-12-18 ユーザーの指示。上に残さない）
   const overlay = card && ((ctx, t) => {
-    const k = smooth(2.5, 3.2, t);
-    const w = 960 + (680 - 960) * k;
+    const a = smooth(0.35, 0.8, t) * (1 - smooth(2.5, 3.0, t));
+    if (a <= 0) return;
+    const w = 960;
     const h = (card.h * w) / card.w;
-    const cy = 860 + (236 + h / 2 - 860) * k - (1 - smooth(0.35, 0.8, t)) * 24;
-    ctx.globalAlpha = smooth(0.35, 0.8, t);
+    const cy = 860 - (1 - smooth(0.35, 0.8, t)) * 24 - smooth(2.5, 3.0, t) * 24;
+    ctx.globalAlpha = a;
     ctx.drawImage(card.img, card.x, card.y, card.w, card.h, (W - w) / 2, cy - h / 2, w, h);
     ctx.globalAlpha = 1;
   });

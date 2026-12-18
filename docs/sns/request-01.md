@@ -35,16 +35,16 @@ Instagram の直近12投稿のコメントを読み、追加する生き物を�
   - ログインしていない公開ページからは、コメントが見えず写せなかった（2026-12-17 に確かめた）。
 - スクショが無いときの代わり：同じ道具で、文面から組んだ再現（`commentCard.py <出力.png> "文面"`。名前はぼかし、アイコンは無地の人型。`--dark` で黒い地）。見本は `docs/sns/request-01/card-mock-1.jpg`〜`3.jpg`。再現に名前を書き足すことはしない（名前を出すなら本物のスクショ）。
 - 文面は届いたまま。日時（「1日前」など）の行は切る。
-- 動かし方：冒頭に大きく出し、そのあと小さくして画面の上（上220px の外）に残す。リールの終わりまで出したままにする（コメントに答える動画だと、どこから見ても分かる）。字幕はカードの下に置く。
+- 動かし方：はじめの3秒だけ、まん中に大きく出す。そのあとは消す（2026-12-18 ユーザーの指示「リクエストのカードを出すのははじめだけでいい」。上に小さく残すのはやめた。地図の場面にも重ねない）。
 - 2026-12-17 にユーザーからスクショが届いた（パソコンの Instagram・黒い地。館内を歩く紹介のリールの「海牛類…」のコメント）。`shot-01.webp` に置き、`--crop 480,704,790,138` で名前と文面の行だけを切り出した（`shot-card-01.png`。となりの別の人のコメントと、「1日前・返信」の行は外した。「1日前」を切るのは同日のユーザーの指示）。カードの主役はこのコメントにする。
 - 「マナティー追加して〜」（Day 11）と「アロワナ」（Day 9）も出すなら、同じようにスクショが要る。
 
 ## 構成（約31秒・縦 9:16）
-生き物の話のシリーズと同じ撮り方（`tools/reel/reelStage.js`・`reelActor.js`・`reelBirth.js`。1行の字幕、声はずんだもんで字幕と同じ文）。ちがうのは、はじめにコメントのカードを出して上に残すところと、終わりの地図の場面。水槽は円形水槽の「アマゾン川」のレイアウト（水草と流木）。
+生き物の話のシリーズと同じ撮り方（`tools/reel/reelStage.js`・`reelActor.js`・`reelBirth.js`。1行の字幕、声はずんだもんで字幕と同じ文）。ちがうのは、はじめの3秒にコメントのカードを出すところと、終わりの地図の場面。水槽は円形水槽の「アマゾン川」のレイアウト（水草と流木）。
 | 秒 | 絵 | 画面の文字（＝声） |
 |---|---|---|
 | 0〜3 | 暗い水槽の上に、スクショのカード「海牛類「アメリカマナティーやジュゴンといった生き物」を追加して欲しいです」が大きく出る | リクエストが、届きました |
-| 3〜8.4 | カードが小さくなって画面の上へ（終わりまで残す）。光が集まってアメリカマナティーが現れ、手前を横切る | 海牛類、全4種がそろいました／アメリカマナティー／丸い、しゃもじ形の尾 |
+| 3〜8.4 | カードが消える。光が集まってアメリカマナティーが現れ、手前を横切る | 海牛類、全4種がそろいました／アメリカマナティー／丸い、しゃもじ形の尾 |
 | 8.4〜12.8 | 光が集まってジュゴン（作り直したモデル）が現れる | ジュゴン／尾の形で、見分けられる |
 | 12.8〜17.2 | 光が集まってアマゾンマナティーが現れる | アマゾンマナティー／淡水だけにすむ。胸に白い模様 |
 | 17.2〜22 | 光が集まってアフリカマナティーが現れる | アフリカマナティー／西アフリカの、川と沿岸にすむ |
@@ -58,9 +58,9 @@ Instagram の直近12投稿のコメントを読み、追加する生き物を�
 - モデルのセッションが用意した「できていく順番」の素材（共有メモの `manatee-reel/`）は使わない。
 
 ## 道具と撮り方
-1. 4種の場面：`tools/reel/request01.js`。開発サーバー（`dev-offline` など、空いているもの）で `/privacy.html` を開き、コンソールで `const { createReel } = await import('/tools/reel/request01.js'); await (await createReel()).capture('rq1/')`（756コマ。コマの受け取りは `docs/sns/reel-06.md` の「道具」と同じ）。カード `docs/sns/request-01/shot-card-01.png` は道具が読んで重ねる（無ければカードなしで撮れる）。舞台には、字幕の高さ（`captionY`）と重ね描き（`overlay`）を足した。生き物は、道へ乗り始める所の少し左で生まれる（生まれた所と道が離れていたり、ゆれ（`sway`）があったりすると、泳ぎ出すときに体が立って見える）。
+1. 4種の場面：`tools/reel/request01.js`。開発サーバー（`dev-offline` など、空いているもの）で `/privacy.html` を開き、コンソールで `const { createReel } = await import('/tools/reel/request01.js'); await (await createReel()).capture('rq1/')`（756コマ。コマの受け取りは `docs/sns/reel-06.md` の「道具」と同じ）。カード `docs/sns/request-01/shot-card-01.png` は道具が読んで重ねる（無ければカードなしで撮れる）。舞台には重ね描き（`overlay`）を足した（字幕の高さ `captionY` も足したが、この回は既定のまま）。生き物は、道へ乗り始める所の少し左で生まれる（生まれた所と道が離れていたり、ゆれ（`sway`）があったりすると、泳ぎ出すときに体が立って見える）。
 2. 地図の場面：`node tools/reel/flagMapLand.mjs <陸地.json>`（ゲームの地図と同じ world-atlas の陸地）→ `python tools/reel/flagMap.py <陸地.json> docs/sns/request-01/flags.json docs/sns/request-01/flags.mp4`。旗の場所は採取地の緯度・経度（`speciesRoster.js` ほか）。
-3. つなぐ：`python tools/reel/requestEdit.py <コマのフォルダ> docs/sns/request-01/shot-card-01.png docs/sns/request-01/flags.mp4 docs/sns/request-01/request-01.mp4 --water docs/sns/request-01/water_loop.wav`（22.2 秒に地図をはさみ、地図の上にもカードを重ねる。水の音は `reel-01/water.wav` を2本つないだもの）。
+3. つなぐ：`python tools/reel/requestEdit.py <コマのフォルダ> docs/sns/request-01/flags.mp4 docs/sns/request-01/request-01.mp4 --water docs/sns/request-01/water_loop.wav`（22.2 秒に地図をはさむ。水の音は `reel-01/water.wav` を2本つないだもの）。
 4. 声と曲：`node tools/reel/voiceover.mjs docs/sns/voice/request-01.json`（曲は `docs/sns/gear-01/bgm_loop.wav`）。
 5. 表紙：`await (await createReel({ cover: true })).still(21.0, 'cover/raw.jpg', [])` → `python tools/reel/cover.py <コマ> docs/sns/request-01 "コメントから" "海牛類4種" --tag "リクエスト"`。
 動画・音・カードは git の外。
