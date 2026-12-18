@@ -1,32 +1,36 @@
 # SNS
 
-最終更新：2026-12-15
+最終更新：2026-12-18
 
 ## いまの状態
-- 運用中の SNS は Instagram と Threads。2026-12-14 に SNS のセッションを「Instagram・Threads」「X（Twitter）」「その他の SNS」の3つに分けた。X は `@natureadvdev` を作った（ユーザー）。動画は Instagram・Threads とは別に X 用に作り、投稿は手動（予約の仕組みは使わない。運用と仕様は `docs/sns/x.md`）。その他の SNS は、アカウントも投稿の仕組みもまだない（始めるかどうか・どれを使うかはユーザーが決める）。
-- 表示名「アクスタ｜水族館づくりゲーム」。アイコンは夜の紺の円形水槽（`docs/sns/headers/profile_icon_1024.png`）。設定の文面は `docs/sns/profiles.md`。
-- 最初のリール「空っぽの水槽に、3匹がやってくる」は台本（`docs/sns/reel-01.md`）と動画・表紙（`docs/sns/reel-01/`、git 管理外）まで出来ている。投稿したかどうかは未確認。
-- リールのコマは `tools/reel/reel01.js` で作る（開発サーバーのブラウザで撮り、ffmpeg で MP4 にする）。
-- 承認制の予約投稿を作った（#132・#133。定期実行の呼び出しに公開キーを付ける修正あり。仕組みと最初の設定は `docs/sns/auto-post.md`）。Claude が `npm run sns:add` で下書きを入れ、ユーザーが管理者ツールの「SNS予約」で承認したものだけが Supabase（pg_cron + Edge Function `sns-publish`）から投稿される。本番の Supabase に SQL・Vault・Function・Secrets を入れ、Instagram（統合ログイン）と Threads の両方につながった（2026-11-29、@aqu.sta_aquarium）。Threads は承認制の自動投稿が本番で通った（2026-12-04、最初のリールと同日の文）。Instagram のリールは撮り直し（凹型レイアウト・赤いアカヤギ・上部照明・水紋・ずんだもんの声＋曲）を下書きに入れ、承認待ち。Threads の画像つき投稿は投稿済み（2026-12-05、URL なし）。Web版の URL は返信で足す：予約に `reply_to` を足した（`docs/sns/posts/reel-01-reply.json`）。Function は置き直し済み。Instagram のリールと Threads の URL の投稿も出た（2026-12-05）。
+| SNS | アカウント | 投稿のしかた | 資料 |
+|---|---|---|---|
+| Instagram・Threads | @aqu.sta_aquarium（運用中） | Claude が下書き → ユーザーが「SNS予約」で承認 → Supabase（pg_cron ＋ `sns-publish`）が投稿 | `docs/sns/auto-post.md` |
+| X | @natureadvdev（運用中） | Claude が動画と文を用意 → ユーザーが手動で投稿 | `docs/sns/x.md` |
+| TikTok・YouTube ショート | まだない（2026-12-14 に始めると決めた） | 最初は手動 | `docs/sns/short-video.md` |
+| 英語の Instagram | まだない（準備だけ） | それまでは手動（予約の仕組みは1アカウント分） | `docs/sns/instagram-en.md` |
 
-- 生き物の話のシリーズ（入りは光が集まって生まれる場面）：Day 1 カクレクマノミ（`docs/sns/reel-02.md`）、Day 2 ナンヨウハギ・ツノダシ、Day 3 オニイトマキエイ・サンマ・マンボウ（`docs/sns/reel-03.md`）は投稿済み（12/6〜12/8、Instagram・Threads）。道具は `tools/reel/reelStage.js`・`reelActor.js` と回ごとの `reel03.js`〜`reel05.js`。
-- Day 4 リュウグウノツカイ・シーラカンス（立ち泳ぎと逆立ち。台本と裏取りは `docs/sns/reel-05.md`）は投稿済み（2026-12-09）。
-- プレー画面の動画2本は投稿済み（2026-12-07。`tools/reel/playRecord.mjs`・`playStage.js`・`playLayout.js`・`playEdit.py`。手順は `docs/sns/reel-03.md`）。① は実際の地図・出港・漁の画面のあと、飼育員が魚を運び入れて水槽へ。② は操作画面を映さず、飼育員が手で石と海藻を入れるプロモーション用の演出。チュートリアル風の説明・手順の題・タップの印は付けない。飼育員の場面はゲームにない演出で、投稿文にそう書く。
-- Day 5 バショウカジキ・クロマグロ・シイラ、Day 6 アカシュモクザメ・ジンベエザメ・コバンザメ、Day 7 ニシキフウライウオ・カミソリウオ（台本と裏取りは `docs/sns/reel-06.md`）は投稿済み（2026-12-11〜12-13）。
-- Day 8 モンガラカワハギ・ムラサメモンガラ・ゴマモンガラは投稿済み（2026-12-14）。Day 9 ピラルク・ポルカドットスティングレイ・ピラニア（アマゾン川のレイアウト）、Day 10 ヤマメ・アマゴ・オイカワ（渓流のレイアウト）は承認済み（12/15・12/16 の各 10:00。台本と裏取りは `docs/sns/reel-09.md`、道具は `reel09.js`〜`reel11.js`）。
-- Day 11 ミズクラゲ・サカサクラゲ・カツオノエボシ、Day 12 カブトガニ・オウムガイ・ポリプテルス（恐竜より古いルーツの3種）は予約に下書きで入れた（承認待ち。12/17・12/18 の各 10:00。Instagram リールと Threads の画像。台本と裏取りは `docs/sns/reel-12.md`、道具は `reel12.js`・`reel13.js`）。撮影用の開発サーバーは `dev-reel`（5178）。ほかのセッションが 5178 を使っているときは中身が同じ `dev-offline-alt`（5176）で撮る。
+- 表示名「アクスタ｜水族館づくりゲーム」。アイコンは `docs/sns/headers/profile_icon_1024.png`。文面は `docs/sns/profiles.md`。
+- 生き物の話のシリーズ（Instagram リール＋Threads の画像）：Day 1〜12 は投稿済み（〜2026-12-18）。Day 13（モンハナシャコ・ハナイカ・ニシキテグリ、12/19 10:00）と Day 14（リーフィー・ウィーディー・タツノオトシゴ、12/20 10:00）はユーザーの承認済みで、自動で投稿される。台本と裏取りは `docs/sns/reel-NN.md`、道具は `tools/reel/reelNN.js`。
+- コメントの要望の回 ①「海牛類4種」は投稿済み（2026-12-18。`docs/sns/request-01.md`、道具は `request01.js`・`requestEdit.py`・`flagMap.py`・`commentCard.py`）。コメントした人の名前が入るスクショとカードは git に入れない。
+- 漁法のアニメ ① サンマの棒受け網は投稿済み（2026-12-17。`docs/sns/gear-01.md`、道具は `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・`waveSound.py`）。
+- プレー画面の動画2本（2026-12-07）と「館内を歩く紹介」（X 用の 4:5。Instagram は 2026-12-15 に投稿済み）も出した。
+- 動画・音・写真は git 管理外。本体のフォルダの `docs/sns/` に全部ある（2026-12-18 に各ワークツリーから集めた）。
 
 ## 次にやること
-- 承認待ちの Day 11・Day 12（Instagram・Threads）を、動画を音つきで見てから管理者ツールで承認する（Claude は音を聞いて確かめていない）。
+- Instagram・Threads：Day 15 から続ける（候補：小さなウミウシ3種〈ホホベニモ・イチゴミルク・パンダツノ〉、ラッコとゴマフアザラシ、駿河湾の深海〈ミツクリザメ・ラブカ・メンダコ〉、アジアアロワナ）。プレー画面の続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）。
+- 漁法のアニメの続き（まき網・定置網・一本釣りなど。漁法 id を替える）。要望の回の続き（`request01.js` を手本に）。コメントした人への返信をするかはユーザーが決める。
+- X：1本目の投稿はユーザーが手動でする（投稿したかは未確認）。表示名・自己紹介・ヘッダーもユーザーが決める。
+- その他：ユーザーが TikTok のアカウントと YouTube のチャンネルを作る。最初の1本は非公開で上げ、文字の位置と音をスマホで確かめる。
+- 英語の Instagram：ゲームの英語版は本番に出た。ユーザーがアカウントを作り、1本目（`reel-01` の英語の文字・声なし版）を書き出して見せる。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
-- X：動画は 4:5（1080×1350）。1本目「館内を歩く紹介」（43秒・水の音つき）は撮影用の館で撮り、ユーザーの確認が済んだ（館・撮影のルール・水槽の中の作り込み・音は `docs/sns/x.md`）。投稿はユーザーが手動でする（本文と、URL を付ける1つ目の返信は用意済み）。表示名・自己紹介・ヘッダーはユーザーが決める。同じ動画を Instagram（リール）と Threads（動画）にも予約に下書きで入れた（12/16 19:00・承認待ち。管理者ツールの「SNS予約」でユーザーが承認する）。
-- 生き物の話は Day 13 から続ける（候補：ウミウシ、海の哺乳類）。プレー画面は続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）を作れる。
 
 ## 決まりごと
 - コンセプト：ゲームの公式であり、かつ「水産系の大学院生が作っている」ことを出す（詳しくは `docs/sns/profiles.md` の「コンセプト」）。「ひとりで作っている」「個人開発」とは書かない。大学名・研究室・研究の中身・本名はユーザーが決めるまで出さない。
 - 出すもの：Instagram はリール（毎日1本）とストーリーズ、Threads は開発日記・お知らせ・`#マイ水槽` の紹介（1日1〜3回）。
-- ハッシュタグ：`#アクスタ` `#マイ水槽` `#水族館` `#アクアリウム` `#indiegame`。
-- リールは縦 9:16（1080×1920）。文字は中央寄り（上220px・下420px は隠れるので置かない）。声はずんだもん（編集の決まりは `docs/sns/reel-edit.md`）。MP4 は `-movflags +faststart` で作る。
+- ハッシュタグ：Instagram は1投稿5個まで。`#アクスタ` を先頭に、`#マイ水槽` `#水族館` `#アクアリウム` `#indiegame` と生き物の名前から選ぶ。
+- 生き物を追加する動画（「新しい仲間」のシリーズ・リクエストの回）では、コメントで欲しい生き物を募集していることを伝える：動画の終わりの字幕と声「ほしい生き物、コメントで募集中」、表紙の題の下の枠（`cover.py` の `--note`）、投稿文の1行（2026-12-18 ユーザーの指示。文面は `docs/sns/reel-14.md`）。
+- リールは縦 9:16（1080×1920）。文字は中央寄り（上220px・下420px は隠れるので置かない）。声はずんだもん（編集の決まりは `docs/sns/reel-edit.md`）。最初は光が集まって生き物が生まれる場面で入る。飼育員が出る場面などゲームに無い演出は、投稿文にそう書く。MP4 は `-movflags +faststart` で作る。
 - リンクには SNS ごとの `utm_source` を付ける（貼る URL は `docs/sns/profiles.md`。`npm run sns:add` の点検は付いていないゲームの URL を通さない）。どこから何回来たかは管理者ツールの「アクセス」タブの「来た元」で見る。
 - 投稿は「Claude が用意し、ユーザーの承認で仕組みが投稿する」。Claude は承認しない・承認の画面を操作しない・アカウントの設定を変えない。鍵はチャットにも git にも入れない。
 - ゲームの画面にない機能や、未公開の生き物を「遊べる」と書かない。
@@ -34,10 +38,10 @@
 - iPhone 版の App Store リンクを `docs/sns/profiles.md` に追加済み。Instagram・Threads のプロフィール（2つ目のリンクと自己紹介）はユーザーが手で直す。
 
 ## 関連ファイル
-- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`、予約の下書き `docs/sns/posts/`
+- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`reel-14.md`・`gear-01.md`（漁法のアニメ）・`request-01.md`（コメントの要望）、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
-- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel13.js`、実画面の録画 `playRecord.mjs`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
+- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel15.js`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`、コメントのカード `commentCard.py`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
 
 ## 起動
 - `dev`（5173）か `dev-reel`（5178）を開き、ブラウザのコンソールから撮影の道具を読み込む（使い方は各ファイルの先頭）。

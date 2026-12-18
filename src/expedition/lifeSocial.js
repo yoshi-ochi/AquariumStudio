@@ -1,7 +1,7 @@
-import { clamp, span, turnTo, wrap, clampXZ, ease, solidTop, solidPush } from './lifeKit.js';
+import { clamp, span, turnTo, wrap, clampXZ, ease, solidTop, solidPush, settle, push } from './lifeKit.js';
 import { pickWalk, pickWander, restSpot } from './lifeRoam.js';
-import { forceEvent } from './lifeCruise.js';
-import { hideInHost } from './lifeHost.js';
+import { evade, threatOf } from './lifeEvade.js';
+import { PANIC } from './flockData.js';
 import { avoidFish, avoidPath, shiftAside } from './lifeAvoid.js';
 import { turnBody } from './lifeTurn.js';
 
@@ -10,19 +10,17 @@ import { turnBody } from './lifeTurn.js';
  *   並走   つがいで暮らす魚（チョウチョウウオ類）・イルカは、相手の横に並んで同じ向きに泳ぐ
  *   狩り   捕食者（hunt 秒ごと）が獲物の群れの中心へ突っ込み、すり抜けて元の泳ぎに戻る。群れで狩る魚は同じ獲物を少し遅れて追う
  *          （バショウカジキは6〜40尾で同じイワシの群れを交互に襲う。1回の突進で捕らえるのは2割強）
- *   逃避   獲物は捕食者が近づくと、群れが左右に割れて捕食者を避け（ファウンテン効果。横から襲われたときに多い）、
- *          ごく近いと四方へ散る（フラッシュ拡散）。去ったあとは元の位置へ戻って群れを組み直す（再集合）
- *          トビウオは水面から飛び出して滑空し、クマノミは宿主に潜り、チンアナゴは巣穴へ引っ込む
+ *   逃避   獲物は捕食者の通り道から横へ逃げて群れが割れ、驚きが群れの中を波のように伝わる（lifeEvade.js・lifePanic.js）
  * 位置は m.x/y/z（行動の位置）＋ m.ox/oy/oz（ずれ）。描画の位置と向きは m.rx/ry/rz・m.ryaw・m.rpitch
  */
 const REACT = new Set(['cruise', 'wander', 'host', 'burrow']);
-/** p は m にとっての捕食者か（狩りをし、2.5倍以上大きい別の種） */
-const threatOf = (m, p) => p !== m && p.beh.hunt > 0 && p.L >= m.L * 2.5 && p.c.id !== m.c.id;
 const len = (x, y, z) => Math.hypot(x, y, z) || 1e-9;
 
 export function initSocial(m, ctx, sh, index) {
   Object.assign(m, { ox: 0, oy: 0, oz: 0, ovx: 0, ovy: 0, ovz: 0, rx: m.x, ry: m.y, rz: m.z, ryaw: m.yaw, rpitch: m.pitch, px: m.x, py: m.y, pz: m.z });
   m.side = index % 2 ? 1 : -1;
+  m.panic = 0; // 驚き（0〜1）。群れの中を波のように伝わる（lifePanic.js）
+  m.danger = 0; // 自分が見た捕食者の危険度（0〜1。lifeEvade.js）
   m.prey = REACT.has(m.mode);
   m.huntT = m.beh.hunt > 0 ? span(m.r, [0.3, 1]) * m.beh.hunt : Infinity;
   (ctx.agents ??= []).push(m);
@@ -60,22 +58,6 @@ function center(t, ctx, time) {
     sh.cenT = time;
   }
   return sh.cen;
-}
-
-/** ずれを元へ戻す（再集合）。k が大きいほど早く戻る */
-function settle(m, dt, k = 3) {
-  const c = 2 * Math.sqrt(k);
-  m.ovx += (-m.ox * k - m.ovx * c) * dt;
-  m.ovy += (-m.oy * k - m.ovy * c) * dt;
-  m.ovz += (-m.oz * k - m.ovz * c) * dt;
-}
-
-/** ずれの速さを目標の速さへ近づける */
-function push(m, vx, vy, vz, rate, dt) {
-  const a = Math.min(1, rate * dt);
-  m.ovx += (vx - m.ovx) * a;
-  m.ovy += (vy - m.ovy) * a;
-  m.ovz += (vz - m.ovz) * a;
 }
 
 function pickPrey(m, ctx) {
@@ -116,63 +98,6 @@ function hunt(m, ctx, dt, time) {
     settle(m, dt, 1.5);
     if (H.t > 1 && Math.hypot(m.ox, m.oy, m.oz) < m.L * 0.1) m.hunt = null;
   }
-}
-
-function evade(m, ctx, dt, time) {
-  let threat = null;
-  let best = 1;
-  let attack = false;
-  for (const p of ctx.agents) {
-    if (!threatOf(m, p)) continue;
-    const attacking = !!(p.hunt && p.hunt.ph !== 'back' && p.hunt.t > 0);
-    // 襲ってくる捕食者には早めに、ただ通り過ぎる捕食者にはすぐ近くでだけ反応する
-    // 外から入ってくる捕食者（保護区で泳いでいる人。lifeIntruder.js）は、近づく速さで気づく距離が決まる
-    const R = p.reach ?? (attacking ? Math.max(m.L * 6, p.L * 1.0) : p.L * 0.5 + m.L * 1.5);
-    const q = Math.hypot(m.rx - p.rx, m.ry - p.ry, m.rz - p.rz) / R;
-    if (q < best) (best = q), (threat = p), (attack = attacking);
-  }
-  if (!threat) return settle(m, dt, m.beh.school ? 2.5 : 1.5);
-  const urg = 1 - best;
-  // 隠れられる生き物は隠れる
-  if (m.mode === 'host') return hideInHost(m, ctx), settle(m, dt);
-  if (m.mode === 'burrow') {
-    if (m.col) m.col.scareT = Math.min(m.col.scareT ?? 0, 0);
-    else m.scareT = Math.min(m.scareT, 0);
-    return;
-  }
-  if (attack && urg > 0.4 && (m.beh.events ?? []).includes('glide') && forceEvent(m, ctx, 'glide')) return settle(m, dt);
-  const p = threat;
-  const rx = m.rx - p.rx;
-  const ry = m.ry - p.ry;
-  const rz = m.rz - p.rz;
-  const rl = len(rx, ry, rz);
-  // 捕食者の進む向き
-  let fx = p.rx - p.px;
-  let fz = p.rz - p.pz;
-  const fl = Math.hypot(fx, fz);
-  if (fl < 1e-6) (fx = Math.cos(p.ryaw)), (fz = -Math.sin(p.ryaw));
-  else (fx /= fl), (fz /= fl);
-  let dx;
-  let dz;
-  if (best < 0.3) {
-    // ごく近い：四方へ散る
-    dx = rx / rl;
-    dz = rz / rl;
-  } else {
-    // 捕食者の進路から左右へ割れる（進路の真上なら決まった側へ）
-    const along = rx * fx + rz * fz;
-    let lx = rx - fx * along;
-    let lz = rz - fz * along;
-    let ll = Math.hypot(lx, lz);
-    if (ll < m.L * 0.2) (lx = -fz * m.side), (lz = fx * m.side), (ll = 1);
-    dx = lx / ll + (rx / rl) * 0.5;
-    dz = lz / ll + (rz / rl) * 0.5;
-  }
-  const dl = Math.hypot(dx, dz) || 1;
-  // 捕食者の体をかわせるだけ離れたら、それ以上は逃げない（群れはすぐ後ろで組み直す）
-  const far = Math.hypot(m.ox, m.oz) > m.L * 3 + p.L * 0.5;
-  const v = far ? 0 : m.L * (m.beh.escape ?? 8) * (0.35 + 0.65 * urg);
-  push(m, (dx / dl) * v, (ry / rl) * v * 0.3, (dz / dl) * v, far ? 3 : 8, dt);
 }
 
 /** 当たり判定を付けない動き方：岩穴にすむ・砂に潜る・海藻に掴まる（岩・海藻に入り込むのが本来の姿） */
@@ -317,7 +242,8 @@ export function social(m, ctx, dt, time) {
   const want = w > 0.05 && Math.hypot(vx, vz) > 1e-5 ? m.yaw + wrap(Math.atan2(-vz, vx) - m.yaw) * w : m.yaw;
   // 体形を持つ魚は、角速度をなめらかにし、体を曲げて旋回する（lifeTurn.js）
   if (m.body) turnBody(m, want, Math.hypot(vx, vz), dt);
-  else m.ryaw = turnTo(m.ryaw, want, 9 * dt);
+  else m.ryaw = turnTo(m.ryaw, want, 9 * (1 + PANIC.turn * m.panic) * dt);
   m.rpitch = m.pitch + clamp(m.ovy / Math.max(ov + Math.abs(m.ovy), 1e-4), -1, 1) * 0.5 * w;
   if (w > 0.05) m.tail = Math.max(m.tail, clamp((ov / Math.max(m.cs, 1e-4)) ** 0.8, 0, 4));
+  if (m.panic > 0) m.tail *= 1 + PANIC.tail * m.panic; // 驚いているあいだは尾を速く振る
 }

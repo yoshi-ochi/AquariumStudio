@@ -1,15 +1,18 @@
 import { clamp, span } from './lifeKit.js';
-import { FLOCK } from './flockData.js';
+import { FLOCK, PANIC } from './flockData.js';
+import { stepPanic } from './lifePanic.js';
 
 /**
  * 群れの中の位置取り（分離・整列・結合、分裂と合流）。数値と出典は flockData.js。
  * 群れ全体の進み方（周回の道 lifeCruise.js・先導役 lifeRoam.js）は今までどおりで、その「群れの座標」の中で
  * 1匹ずつが近くの仲間だけを見て位置を変える。座標は a（進む向き・周回では道に沿った長さ）・u（上下）・b（左右）、単位 m。
- *   分離 … 近すぎる仲間（体長の約0.9倍以内）から離れる。主に前後（速さの加減）で空け、真後ろ・真正面を避けて斜めに並ぶ
+ *   分離 … いちばん近い輪（分離の半径 d0 ＝体長の約0.9倍の内側）の仲間からだけ離れる。主に前後（速さの加減）で空け、真後ろ・真正面を避けて斜めに並ぶ
+ *   密度 … 近くの仲間の数が目安より多ければ局所の中心から離れ、少なければ寄る（塊を保ちつつ、むらなく埋まる）
  *   整列 … 前後の速さは周りの仲間に、横・上下の動きは前にいる仲間に合わせる（真後ろは死角）
  *   結合 … 近い順に数匹（位相的近傍）の中心へ寄る。群れの外へはぐれたら自分の小群の中心へ戻る
  *   分裂と合流 … ときどき群れの一部が小群に分かれ、後ろ・横へ離れて泳ぎ、しばらくして追いついて合流する
  * 近傍探索は格子（セルの大きさ＝分離の半径）で、個体数に比例する計算量。力の計算は1コマに3分の1ずつ（反応の遅れ 約0.05〜0.1秒）。
+ * 驚いている魚（lifePanic.js の驚きの波）は群れの中で速く動ける
  * 群れは同じ種・同じ大きさなので、遠くて省かれる水槽（tankLod.js）では群れごと呼ばれない
  */
 const NA = 8;
@@ -114,6 +117,7 @@ function forces(F, m, cell) {
   let la = 0, an = 0; // 速さ（前後）を合わせる：周りの仲間すべて
   let lu = 0, lb = 0, ln = 0; // 横・上下の動きを合わせる：前の仲間だけ
   let cn = 0; // 結合（近い順の一覧に入っている数）
+  let dn = 0, da0 = 0, du0 = 0, db0 = 0; // 密度：近くの仲間の数と、その中心へのずれ
   const K = Math.min(KMAX, FLOCK.near);
   const ia = Math.floor(k.a / (cell * FLOCK.repLong));
   const iu = Math.floor(k.u / (cell * FLOCK.repFlat));
@@ -132,6 +136,7 @@ function forces(F, m, cell) {
           if (d < 1e-6) continue;
           // 分離：前後は長め・上下は短めのだ円（体が細長い。前後に詰めず、斜め横に並ぶ）
           const e = Math.hypot(da / FLOCK.repLong, du / FLOCK.repFlat, db) / d0;
+          if (e < FLOCK.densR) (dn++), (da0 += da), (du0 += du), (db0 += db);
           if (e < 1) {
             // 体が重なるほど近いとき（だ円の半分より内側）は、さらに強く押し返す
             const p = ((1 - e) * (1 + FLOCK.core * Math.max(0, 1 - 2 * e))) / d;
@@ -159,9 +164,11 @@ function forces(F, m, cell) {
   const out = Math.max(0, hl - FLOCK.edge) * FLOCK.home + FLOCK.homeIn * hl;
   const hk = hl > 1e-6 ? -out / hl : 0;
   const v = F.vmax;
-  k.fa = v * (sa * FLOCK.kSep + hk * ha) + (an ? (la / an - k.wa) * FLOCK.kSpeed : 0) + (cn ? (ca / cn / d0) * v * FLOCK.kCoh : 0);
-  k.fu = v * (su * FLOCK.kSep + hk * hu) + (ln ? (lu / ln - k.wu) * FLOCK.kAli : 0) + (cn ? (cu / cn / d0) * v * FLOCK.kCoh : 0);
-  k.fb = v * (sb * FLOCK.kSep + hk * hb) + (ln ? (lb / ln - k.wb) * FLOCK.kAli : 0) + (cn ? (cb / cn / d0) * v * FLOCK.kCoh : 0);
+  // 密度の圧力：目安より混んでいれば局所の中心から離れ、すいていれば寄る
+  const pr = dn ? -Math.max(-1, Math.min(1, (dn - F.dens) / F.dens)) * (v * FLOCK.kDens) / (dn * d0) : 0;
+  k.fa = pr * da0 + v * (sa * FLOCK.kSep + hk * ha) + (an ? (la / an - k.wa) * FLOCK.kSpeed : 0) + (cn ? (ca / cn / d0) * v * FLOCK.kCoh : 0);
+  k.fu = pr * du0 + v * (su * FLOCK.kSep + hk * hu) + (ln ? (lu / ln - k.wu) * FLOCK.kAli : 0) + (cn ? (cu / cn / d0) * v * FLOCK.kCoh : 0);
+  k.fb = pr * db0 + v * (sb * FLOCK.kSep + hk * hb) + (ln ? (lb / ln - k.wb) * FLOCK.kAli : 0) + (cn ? (cb / cn / d0) * v * FLOCK.kCoh : 0);
 }
 
 /**
@@ -185,14 +192,20 @@ export function stepFlock(F, dt, time, tight = false, calm = false) {
     k.next = head[h];
     head[h] = i;
   }
-  const v = F.vmax * (calm ? 0.5 : 1);
+  stepPanic(F, dt, cell);
+  // 密度の目安：densR のだ円に、群れ全体と同じ密度なら入る仲間の数
+  const S = F.S * F.sq;
+  const near = FLOCK.densR ** 3 * FLOCK.repLong * FLOCK.repFlat * F.d0 ** 3;
+  F.dens = Math.max(FLOCK.densMin, Math.min(FLOCK.densMax, (near * list.length) / (S ** 3 * FLOCK.flat * 0.5 * (FLOCK.front + FLOCK.rear))));
+  const v0 = F.vmax * (calm ? 0.5 : 1);
   const damp = Math.exp(-dt / FLOCK.damp);
   const nk = Math.exp(-dt / FLOCK.noiseT);
-  const ns = Math.sqrt(1 - nk * nk) * FLOCK.noise * v;
+  const ns = Math.sqrt(1 - nk * nk) * FLOCK.noise * v0;
   for (let i = 0; i < list.length; i++) {
     const m = list[i];
     const k = m.fk;
     if ((i + F.tick) % FLOCK.every === 0) forces(F, m, cell);
+    const v = v0 * (1 + PANIC.flock * m.panic);
     // 気まぐれ（ゆっくり変わるゆらぎ）
     k.na = k.na * nk + (m.r() * 2 - 1) * ns;
     k.nu = k.nu * nk + (m.r() * 2 - 1) * ns * 0.5;

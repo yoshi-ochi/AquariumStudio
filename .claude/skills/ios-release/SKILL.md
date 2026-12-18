@@ -1,6 +1,6 @@
 ---
 name: ios-release
-description: AquariumStudio を iPhone アプリ（Capacitor）として出すときの手順。TestFlight・Codemagic・App Store 審査・App内課金（RevenueCat）・アイコンや起動画面・プライバシー申告で使う。返答は日本語。
+description: AquariumStudio を iPhone アプリ（Capacitor）として出すときの手順。TestFlight・Codemagic・App Store 審査・ライブアップデート（OTA）・App内課金（RevenueCat）・アイコンや起動画面・プライバシー申告で使う。返答は日本語。
 ---
 
 # アプリ化（iOS）の手順
@@ -8,8 +8,9 @@ description: AquariumStudio を iPhone アプリ（Capacitor）として出す�
 最初に `docs/areas/ios.md` だけ読む。外部サービスの画面での手順が要るときだけ `docs/iphone-release.md` の該当する節を読む。
 
 ## 0. 前提
-- Mac は無い。ビルドは Codemagic（`codemagic.yaml` の「iOS TestFlight」）、実機確認はユーザーの iPhone の TestFlight。
-- Apple Developer・App Store Connect・RevenueCat・Codemagic の画面操作はユーザーが行う。Claude は手順を示し、コードと設定ファイルを直す。
+- Mac は無い。ビルドは Codemagic（`codemagic.yaml`）、実機確認はユーザーの iPhone の TestFlight。
+- App Store Connect の状況は Skill `app-store-connect`（`asc`）、ビルドは Skill `codemagic` で見る。読み取りは確認なしでよい。**審査提出・公開・タグの push・商品や価格の変更は、ユーザーの了承を得てから。**
+- Apple Developer・RevenueCat の画面操作と、契約・税・鍵の入力はユーザーが行う。
 - 鍵・証明書・パスワードはチャットに書かせない（Codemagic や Supabase の Secrets に直接入れてもらう）。
 
 ## 1. コードを変えるとき
@@ -29,12 +30,19 @@ description: AquariumStudio を iPhone アプリ（Capacitor）として出す�
 - アカウントを作れるアプリは、アプリの中からアカウントを消せること（`supabase/delete_account.sql` と画面の入口）。
 - 審査用のデモアカウントと、課金を試す手順を審査メモに書く。
 - ガチャは提供割合を表示する（卵ガチャ・内装ガチャ）。
-- 外部ログインを出さない（出すと Sign in with Apple が要る）。アプリ内から外部の課金へ誘導しない。
+- ログインは ゲスト・メール・Google・Apple。Google を出すので Apple も必ず出す（4.8）。アカウント削除で Apple の連携も取り消す（`docs/social-login.md`）。アプリ内から外部の課金へ誘導しない。
 - 審査ガイドラインは変わるので、提出の前に Apple の最新のページを確かめる（記憶で断言しない）。
 
-## 4. ビルドが失敗したら
-- Codemagic のログ（または artifacts の xcodebuild のログ）をユーザーに貼ってもらい、原因の行を特定してから直す。
+## 4. 出し方は2通り
+| 変えたもの | 出し方 |
+|---|---|
+| 遊びの調整・不具合の修正・画面の改善（Web のコードだけ） | main へのマージで OTA が届く（`src/app/liveUpdate.js`。`tools/ota/native.json` の `minNativeVersion` 以上のアプリだけ） |
+| プラグイン・Info.plist・新しい機能・課金・ログイン・集めるデータ | 審査を通す版。`MARKETING_VERSION`（`project.pbxproj` の2か所）を上げる → `npm run ota:native` → `release_notes.json` → 了承後に `v<版>` のタグを push（審査提出まで自動） |
+- 審査中は GitHub の Variables の `OTA_HOLD_NATIVE` にその版を入れ、公開されたら消す（消すまで OTA が届かない）。
 
-## 5. 仕上げ
+## 5. ビルドが失敗したら
+- Skill `codemagic` で失敗したステップを特定し、ログの原因の行を見てから直す。
+
+## 6. 仕上げ
 - `npm run docs:check` → `docs/areas/ios.md` の「いまの状態」「次にやること」を書き換える。手順が変わったら `docs/iphone-release.md` も直す。
 - コミット → push → `gh pr create … --web=false`。マージはユーザーの確認後。

@@ -66,7 +66,7 @@ Apple Developer Program の登録が「保留中」の間はできない（App S
      - `VITE_REVENUECAT_IOS_KEY`（手順3の RevenueCat の Apple 用公開キー。`appl_` で始まる。空や別のキーだとビルドの最初の段「App内課金のキーを確かめる」で止まる）
      - `APP_STORE_APPLE_ID`（手順2の数字）
 5. Codemagic で **Start new build** → ブランチ main・ワークフロー「iOS TestFlight」
-   - 署名の証明書とプロファイルは Codemagic が API キーで自動で作る
+   - 署名には Codemagic の Code signing identities に保存したプロファイル `akusuta_appstore` を使う。App ID の機能（Sign In with Apple など）を変えたら、Apple Developer でプロファイルを Edit → Save で作り直し、Codemagic の分も差し替える（`docs/social-login.md`）
    - 15〜25分ほどで TestFlight に届く（Apple の処理にさらに数分〜数十分）
 6. **TestFlight で試す**：App Store Connect → アプリ → TestFlight → 内部テスト → グループを作って自分を追加
    - iPhone に「TestFlight」アプリを入れ、届いた招待から「アクスタ」を入れる
@@ -209,7 +209,7 @@ ACCOUNT DELETION
   - 連絡先情報 → メールアドレス／ID → ユーザID／ユーザコンテンツ → ゲームプレイコンテンツ／購入 → 購入履歴／位置情報 → 正確な位置情報・おおよその位置情報（水族館スタンプ）／使用状況データ → 製品の操作（ログインの記録）
   - どれも「ユーザに関連付けられる」。用途は「アプリの機能」、製品の操作だけ「アナリティクス」。購入履歴は RevenueCat の案内に従い「アナリティクス」も選ぶ
   - Google・Apple から受け取る名前とプロフィール画像はサーバーに残さない（`supabase/strip_profile.sql`）ので申告しない
-  - 位置情報：緯度・経度は端末の中で判定に使うだけで送らないが、来館した館と日付がセーブデータで送られ、施設の座標から居場所が分かるので、正確・おおよその両方を申告する（安全側）。利用目的の文は `Info.plist` の `NSLocationWhenInUseUsageDescription`
+  - 位置情報：緯度・経度は端末の中で判定に使うだけで送らないが、来館した館と日付がセーブデータで送られ、施設の座標から居場所が分かるので、正確・おおよその両方を申告する（安全側）。利用目的の文は `Info.plist` の `NSLocationWhenInUseUsageDescription`（端末の言語で出す文は `ja.lproj`／`en.lproj` の `InfoPlist.strings`。変えるときは3つそろえる）
 - 審査用のデモアカウントを作り、審査メモを貼る（手順5。ユーザーの作業）
 - App Store の URL は `src/online/appLinks.js` の `APP_STORE_URL`（設定済み：id6840069551）
 - プライバシーポリシーの URL を App Store Connect に入れる：「アプリのプライバシー」の「プライバシーポリシー」の「編集」→ `https://yoshi-ochi.github.io/AquariumStudio/privacy.html`（購入履歴・RevenueCat・アカウント削除の記載は #123 で足した）

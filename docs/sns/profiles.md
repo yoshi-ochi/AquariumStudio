@@ -23,12 +23,27 @@
 - 2つ目のリンク（App Store）：`https://apps.apple.com/jp/app/id6840069551?utm_source=instagram&utm_medium=social&utm_campaign=profile`（表示名「iPhone アプリ」）
 - キャプションの URL は押せないので書かない（「プロフィールのリンクから」と書く）。
 
+## Instagram（英語・海外向け）
+- 別のアカウント。文面・リンク（`utm_source=instagram_en`）・ハッシュタグは `docs/sns/instagram-en.md`。ゲームの英語版が本番に出てから始める。
+
 ## Threads
 - Instagram のアカウントでログインすると、名前・アイコン・ユーザー名がそのまま使われる。
 - 自己紹介：Instagram と同じ文。
 - リンク（プロフィール）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=profile`
 - 2つ目のリンク（App Store）：`https://apps.apple.com/jp/app/id6840069551?utm_source=threads&utm_medium=social&utm_campaign=profile`
 - 投稿に付けるリンク（本文または `link_attachment`）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post`
+
+## TikTok（アカウントはまだない。作成と設定はユーザー）
+- 表示名・アイコン・自己紹介：Instagram と同じ。
+- リンク（プロフィール）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=tiktok&utm_medium=social&utm_campaign=profile`
+- App Store：`https://apps.apple.com/jp/app/id6840069551?utm_source=tiktok&utm_medium=social&utm_campaign=profile`
+- 一般アカウントで始める（2026-12-14 ユーザーの決定）。プロフィールのリンクはフォロワー 1,000人から置ける。それまでは自己紹介に「アクスタで検索」など、押せなくても伝わる書き方にする。投稿文の URL は押せないので書かない（`docs/sns/short-video.md`）。
+
+## YouTube（チャンネルはまだない。作成と設定はユーザー）
+- チャンネル名・アイコン・説明：Instagram と同じ。
+- リンク（チャンネルのプロフィール）：`https://yoshi-ochi.github.io/AquariumStudio/?utm_source=youtube&utm_medium=social&utm_campaign=profile`
+- 2つ目のリンク（App Store）：`https://apps.apple.com/jp/app/id6840069551?utm_source=youtube&utm_medium=social&utm_campaign=profile`（表示名「iPhone アプリ」）
+- ショートの説明・コメントの URL は押せないので書かない（「チャンネルのリンクから」と書く）。
 
 ## X（Twitter）
 - アカウント：`@natureadvdev`。表示名・自己紹介の案は Instagram と同じ文（どちらも X の上限内。決めるのはユーザー）。
@@ -42,6 +57,7 @@
 |---|---|---|
 | Instagram | リール（癒しの水槽・新種）、ストーリーズ（アンケート・実況） | リール 毎日1本、ストーリーズ 毎日 |
 | Threads | 開発日記・生き物の話（水産系の大学院生の目線）・館長のつぶやき・お知らせ・#マイ水槽 の紹介 | 1日1〜3回 |
+| TikTok・YouTube ショート | 生き物の話のリール（Instagram と同じ動画） | 未定（ユーザーが決める） |
 | X | X 用に作った動画（リールの流用はしない）。手動で投稿 | 未定 |
 
 ## App Store のリンク

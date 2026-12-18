@@ -208,3 +208,19 @@ export function steer(m, ctx, dt, tx, ty, tz, speed, { turn = m.turn, side = fal
   m.tail = tailOf(m, m.v);
   return near < Math.max(m.L * 0.35, 0.004);
 }
+
+/** ずれ（m.ox/oy/oz。lifeSocial.js）を元へ戻す（再集合）。k が大きいほど早く戻る */
+export function settle(m, dt, k = 3) {
+  const c = 2 * Math.sqrt(k);
+  m.ovx += (-m.ox * k - m.ovx * c) * dt;
+  m.ovy += (-m.oy * k - m.ovy * c) * dt;
+  m.ovz += (-m.oz * k - m.ovz * c) * dt;
+}
+
+/** ずれの速さを目標の速さへ近づける */
+export function push(m, vx, vy, vz, rate, dt) {
+  const a = Math.min(1, rate * dt);
+  m.ovx += (vx - m.ovx) * a;
+  m.ovy += (vy - m.ovy) * a;
+  m.ovz += (vz - m.ovz) * a;
+}
