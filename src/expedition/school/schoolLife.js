@@ -3,8 +3,8 @@ import { FORMS } from '../creatureForms.js';
 import { lodMinSize } from '../../tanks/tankLod.js';
 import { SCHOOL } from './schoolOption.js';
 import { buildSchoolMesh } from './schoolMesh.js';
-import { createSchool, stepSchool } from './schoolSim.js';
-import { packSchool, packScale, summarize } from './schoolPack.js';
+import { createSchool, stepSchool, setAvoid } from './schoolSim.js';
+import { packSchool, packScale, summarize, STRIDE } from './schoolPack.js';
 
 /**
  * 水槽の群れをインスタンス描画で出す（試作。schoolOption.js で入にしたときだけ）。tankLife.js の syncLife・updateLife から呼ぶ。
@@ -68,12 +68,12 @@ export function addSchool(tank, c, n0, box, scale, roam = false) {
   mesh.group.visible = false; // 最初の結果が届くまで
   tank.add(mesh.group);
   const o = { n, L, cruise, escape: (behaviorOf(c).escape ?? 8) * L, tight: !!behaviorOf(c).tight, box: sbox, seed: (tank.userData.uid ?? 1) * 977 + n, roam };
-  const e = { id: nextId++, tank, mesh, n, L, recv: 0, seen: performance.now(), paused: false, sim: null, acc: 0, buf: null, last: null };
+  const e = { id: nextId++, tank, c, mesh, n, L, prey: null, recv: 0, seen: performance.now(), paused: false, sim: null, acc: 0, buf: null, last: null };
   // 計算は Worker（比べ用の mode 'main' のときだけメインスレッド）。保護区のフィールドは mode が切でもここへ来る
   if (SCHOOL.mode !== 'main') getWorker().postMessage({ type: 'init', id: e.id, o, hz: SCHOOL.hz });
   else {
     e.sim = createSchool(o);
-    e.buf = new Int16Array(n * 6);
+    e.buf = new Int16Array(n * STRIDE);
     mesh.push(packSchool(e.sim, e.buf));
   }
   live.set(e.id, e);
@@ -95,11 +95,17 @@ export function dropSchools(tank) {
   for (const e of [...live.values()]) if (e.tank === tank) drop(e);
 }
 
-/** tank の群れが逃げる捕食者（水槽のローカル座標 [x, y, z, vx, vy, vz]。null で無し）。保護区のフィールドで泳いでいる人 */
-export function setSchoolAvoid(tank, p) {
+/**
+ * tank の群れが逃げる捕食者の一覧（水槽のローカル座標。中身は schoolSim.js の setAvoid）。保護区のフィールドで泳いでいる人と、狩りをする魚。
+ * 体長（10番目の値）のある捕食者は、その 2.5 分の1以下の大きさの群れだけが逃げる（lifeEvade.js の threatOf と同じ）
+ */
+export function setSchoolAvoid(tank, list) {
   for (const e of live.values()) {
     if (e.tank !== tank) continue;
-    if (e.sim) e.sim.avoid = p;
+    const p = list.filter((a) => !a[9] || a[9] >= e.L * 2.5);
+    if (!p.length && !e.scared) continue;
+    e.scared = p.length > 0;
+    if (e.sim) setAvoid(e.sim, p);
     else worker?.postMessage({ type: 'avoid', id: e.id, p });
   }
 }
@@ -148,6 +154,18 @@ export function schoolSummary(tank) {
     if (e.tank !== tank || !e.sum) continue;
     const [x, y, z, top, alarm, r] = e.sum;
     out.push({ x, y, z, top, alarm, r, L: e.L, n: e.n });
+  }
+  return out;
+}
+
+/** 狩りの相手になる群れ（lifeBout.js）。同じ群れにはいつも同じ物を返す。rx・ry・rz は中心、r は横の広がり、h は上下の広がりの半分 */
+export function preyOf(tank) {
+  const out = [];
+  for (const e of live.values()) {
+    if (e.tank !== tank || !e.sum) continue;
+    const [x, y, z, top, , r] = e.sum;
+    e.prey ??= { school: true, c: e.c, L: e.L };
+    out.push(Object.assign(e.prey, { rx: x, ry: y, rz: z, r: Math.max(e.L * 2, r), h: Math.max(e.L, top - y) }));
   }
   return out;
 }

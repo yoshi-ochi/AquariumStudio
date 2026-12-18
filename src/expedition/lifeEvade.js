@@ -70,7 +70,7 @@ export function evade(m, ctx, dt, time) {
   let attack = false;
   for (const p of ctx.agents) {
     if (!threatOf(m, p)) continue;
-    const attacking = !!(p.hunt && p.hunt.ph !== 'back' && p.hunt.t > 0);
+    const attacking = !!(p.hunt && p.hunt.ph !== 'back' && p.hunt.ph !== 'home' && p.hunt.t > 0);
     // 襲ってくる捕食者には早めに、ただ通り過ぎる捕食者にはすぐ近くでだけ反応する
     // 外から入ってくる捕食者（保護区で泳いでいる人。lifeIntruder.js）は、近づく速さで気づく距離が決まる
     const R = p.reach ?? (attacking ? Math.max(m.L * 6, p.L * 1.0) : p.L * 0.5 + m.L * 1.5);
