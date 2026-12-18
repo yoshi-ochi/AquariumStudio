@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { rod, mix, lump, loft, plate, basis, blade, wound } from './creatureKit.js';
 import { skin, skinLoft, fromImage, tubeSections } from './creatureSkin.js';
+import { LIMB, setPose, tagLimb, turnXY, bendHead, reframe, diffPose, rise } from './creaturePose.js';
 
 /**
  * 長い脚で立つ鳥（c.kind = 'wader'）。立った高さをほぼ1、y=0 が足の裏、+X が顔の向き。
@@ -95,9 +96,14 @@ function shoebill(c, { solid }) {
     const brow = sk.at(20.1, s * 52 * D, 0.002);
     parts.push(plate(solid, 0.034, 0.014, 0.008, mix(plume, slate, 0.6), basis(brow.p.toArray(), brow.n.toArray(), [0.85, -0.4, -s * 0.25]), 5));
   }
+  // 狙うとき：首の付け根から頭を下げ、くちばしを足元の水面へ向ける
+  const stare = bendHead(0.12, 0.8, -42 * D, rise(0.74, 0.9));
+  const core = parts.length;
   // 脚：腹の羽から出る裸のすね → かかと → ふしょ → 長い指
   const px = (x, y, z) => [(x - img.x0) / img.scale, (img.y0 - y) / img.scale, z];
+  let left = core; // 右脚（s = -1）が先、ここから左脚
   for (const s of [-1, 1]) {
+    if (s > 0) left = parts.length;
     const z = s * 0.055;
     const dx = s * 12; // 手前の脚と奥の脚を、画像のように前後へ少しずらす
     parts.push(rod(solid, 0.05, 0.02, px(272 + dx, 455, z), px(270 + dx, 505, z), mix(plume, belly, 0.4), 6)); // 羽に覆われたすねの上
@@ -107,7 +113,7 @@ function shoebill(c, { solid }) {
     parts.push(lump(solid, 0.019, mix(legHex, BLACK, 0.2), new THREE.Matrix4().setPosition(...heel)), lump(solid, 0.016, legHex, new THREE.Matrix4().setPosition(...foot)));
     parts.push(...toe(solid, foot, [1, 0, s * 0.06], 0.15, 0.009, legHex, BLACK), ...toe(solid, foot, [0.8, 0, s * 0.62], 0.125, 0.008, legHex, BLACK), ...toe(solid, foot, [0.8, 0, -s * 0.5], 0.12, 0.008, legHex, BLACK), ...toe(solid, foot, [-1, 0, -s * 0.15], 0.085, 0.008, legHex, BLACK));
   }
-  return parts;
+  return { parts, pose: () => parts.forEach((g, i) => (i < core ? setPose(g, 'aPoseA', stare) : tagLimb(g, i < left ? LIMB.LEG_R : LIMB.LEG, (p) => Math.min(1, Math.max(0, (0.36 - p.y) / 0.34))))) };
 }
 
 /**
@@ -125,39 +131,64 @@ const FL_NECK = [[0.178, 0.702], [0.171, 0.759], [0.12, 0.795], [0.074, 0.838], 
 const FL_R = [0.042, 0.037, 0.032, 0.029, 0.027, 0.026, 0.026, 0.028, 0.034, 0.03, 0.026, 0.027, 0.018, 0.005];
 const FL_W = [0.042, 0.036, 0.03, 0.027, 0.025, 0.024, 0.024, 0.026, 0.03, 0.027, 0.021, 0.021, 0.015, 0.005];
 
+/**
+ * 採食のときの首：付け根から前へ出て足元へ下り、くちばしの折れ目で後ろへ返る（頭頂が下を向き、上のくちばしが下になる）。
+ * 点の数は FL_NECK と同じ。S字を伸ばすので、長さは約1.5倍になる
+ */
+const FL_TILT = -26 * D; // 体の前への傾き
+const FEED_DIR = [38, -22, -58, -78, -88, -94, -100, -118, -150, -172, 178, 170, 160, 150];
+const FL_FEED = (() => {
+  const deg = FEED_DIR; // 体を傾けたあとの向き（度。0 が前、-90 が真下）
+  const out = [FL_NECK[0]];
+  for (let i = 1; i < FL_NECK.length; i++) {
+    const l = Math.hypot(FL_NECK[i][0] - FL_NECK[i - 1][0], FL_NECK[i][1] - FL_NECK[i - 1][1]) * (i <= 7 ? 1.5 : 1);
+    const a = deg[i - 1] * D - FL_TILT;
+    const [x, y] = out[i - 1];
+    out.push([x + Math.cos(a) * l, y + Math.sin(a) * l]);
+  }
+  return out;
+})();
+
 function flamingo(c, { solid }) {
   const { body: pink, belly: pale, fin: black } = c.colors;
   const vivid = mix(pink, 0xf0501e, 0.4);
   const leg = 0xe88088;
   const joint = 0xd05a68;
-  const sk = skin([...FL_BODY, ...tubeSections(FL_NECK, FL_R, FL_W)], { sub: 2 });
-  const NB = FL_BODY.length; // 首の最初の断面の番号
-  const parts = [skinLoft(sk, (u, k, j, i) => {
-    if (u >= NB + 11) return BLACK; // くちばしの折れ目から先
-    if (u >= NB + 9.6) return 0xf0906a; // くちばしの中ほど
-    if (u >= NB + 8.9) return 0xf6e6d6; // くちばしの付け根
-    if (u > 6.4) return vivid; // 胸・首・頭
-    if (u < 1) return mix(pink, 0xd83a2a, 0.35); // 尾
-    if (k >= 6) return mix(pale, pink, 0.35);
-    return k <= 2 ? mix(pale, 0xf8f0ec, 0.25) : (j + i) % 2 ? mix(pink, pale, 0.3) : pink; // 背は淡く、脇に朱色の雨覆
-  })];
-  for (const s of [-1, 1]) {
-    // 肩羽：背から後ろへ流れ、尾を越えて垂れる長い飾り羽
-    for (let q = 0; q < 4; q++) {
-      const a = (22 + q * 16) * D;
-      const p0 = sk.at(5.6 - q * 0.7, s * a, 0.004).p;
-      const end = V(p0.x - 0.36 + q * 0.03, 0.66 - q * 0.02, s * (0.035 + q * 0.012));
-      const mid = p0.clone().lerp(end, 0.55).add(V(0, 0.035, s * 0.02));
-      parts.push(blade([p0.toArray(), mid.toArray(), end.toArray()], [0.018, 0.03, 0.006], [0.006, 0.005, 0.003], [0, -Math.sin(a) * 0.5, s], () => (q % 2 ? mix(pale, pink, 0.25) : mix(pale, 0xf8f0ec, 0.2))));
+  // 胴・首・頭と羽（脚より上）。採食の姿勢は、首の曲線だけを替えて同じ作り方で作り、差を姿勢として持たせる
+  const upper = (neck) => {
+    const sk = skin([...FL_BODY, ...tubeSections(neck, FL_R, FL_W)], { sub: 2 });
+    const NB = FL_BODY.length; // 首の最初の断面の番号
+    const parts = [skinLoft(sk, (u, k, j, i) => {
+      if (u >= NB + 11) return BLACK; // くちばしの折れ目から先
+      if (u >= NB + 9.6) return 0xf0906a; // くちばしの中ほど
+      if (u >= NB + 8.9) return 0xf6e6d6; // くちばしの付け根
+      if (u > 6.4) return vivid; // 胸・首・頭
+      if (u < 1) return mix(pink, 0xd83a2a, 0.35); // 尾
+      if (k >= 6) return mix(pale, pink, 0.35);
+      return k <= 2 ? mix(pale, 0xf8f0ec, 0.25) : (j + i) % 2 ? mix(pink, pale, 0.3) : pink; // 背は淡く、脇に朱色の雨覆
+    })];
+    for (const s of [-1, 1]) {
+      // 肩羽：背から後ろへ流れ、尾を越えて垂れる長い飾り羽
+      for (let q = 0; q < 4; q++) {
+        const a = (22 + q * 16) * D;
+        const p0 = sk.at(5.6 - q * 0.7, s * a, 0.004).p;
+        const end = V(p0.x - 0.36 + q * 0.03, 0.66 - q * 0.02, s * (0.035 + q * 0.012));
+        const mid = p0.clone().lerp(end, 0.55).add(V(0, 0.035, s * 0.02));
+        parts.push(blade([p0.toArray(), mid.toArray(), end.toArray()], [0.018, 0.03, 0.006], [0.006, 0.005, 0.003], [0, -Math.sin(a) * 0.5, s], () => (q % 2 ? mix(pale, pink, 0.25) : mix(pale, 0xf8f0ec, 0.2))));
+      }
+      // 黒い風切羽：たたんだ翼の後ろの下側
+      parts.push(blade([[-0.2, 0.652, s * 0.088], [-0.3, 0.64, s * 0.066], [-0.385, 0.63, s * 0.03]], [0.022, 0.02, 0.007], [0.005, 0.004, 0.003], [0, 1, 0], () => black));
+      // 尾の先の朱色の羽
+      parts.push(blade([[-0.28, 0.66, s * 0.02], [-0.38, 0.635, s * 0.03], [-0.45, 0.595, s * 0.035]], [0.02, 0.018, 0.005], [0.004, 0.004, 0.002], [0, 0.3, s], () => mix(pink, 0xd83a2a, 0.3)));
+      // 目：黄色。頭の脇の、頭頂寄り
+      const e = sk.at(NB + 8.1, s * 62 * D, 0);
+      parts.push(lump(solid, 0.0085, 0xf0d040, new THREE.Matrix4().setPosition(e.p)), lump(solid, 0.004, BLACK, new THREE.Matrix4().setPosition(e.p.clone().addScaledVector(e.n, 0.006))));
     }
-    // 黒い風切羽：たたんだ翼の後ろの下側
-    parts.push(blade([[-0.2, 0.652, s * 0.088], [-0.3, 0.64, s * 0.066], [-0.385, 0.63, s * 0.03]], [0.022, 0.02, 0.007], [0.005, 0.004, 0.003], [0, 1, 0], () => black));
-    // 尾の先の朱色の羽
-    parts.push(blade([[-0.28, 0.66, s * 0.02], [-0.38, 0.635, s * 0.03], [-0.45, 0.595, s * 0.035]], [0.02, 0.018, 0.005], [0.004, 0.004, 0.002], [0, 0.3, s], () => mix(pink, 0xd83a2a, 0.3)));
-    // 目：黄色。頭の脇の、頭頂寄り
-    const e = sk.at(NB + 8.1, s * 62 * D, 0);
-    parts.push(lump(solid, 0.0085, 0xf0d040, new THREE.Matrix4().setPosition(e.p)), lump(solid, 0.004, BLACK, new THREE.Matrix4().setPosition(e.p.clone().addScaledVector(e.n, 0.006))));
-  }
+    return parts;
+  };
+  const parts = upper(FL_NECK);
+  diffPose(parts, upper(FL_FEED), 'aPoseA', (p) => turnXY(p, -0.04, 0.61, FL_TILT));
+  const legs = parts.length; // ここから先の部品は脚
   // 立つ脚：すね → かかと（やや後ろ）→ ふしょ → 水かきのある足
   const heel = [-0.062, 0.335, 0.012];
   const foot = [-0.04, 0.014, 0.012];
@@ -173,7 +204,26 @@ function flamingo(c, { solid }) {
   parts.push(rod(solid, 0.012, 0.01, [-0.06, 0.62, -0.035], h2, leg, 6), rod(solid, 0.0095, 0.0085, h2, a2, leg, 6));
   parts.push(solid(new THREE.SphereGeometry(1, 6, 4).scale(0.018, 0.015, 0.014), joint, new THREE.Matrix4().setPosition(...h2)));
   parts.push(blade([a2, [-0.07, 0.51, -0.035], [-0.068, 0.47, -0.035]], [0.012, 0.016, 0.006], [0.008, 0.007, 0.004], [1, 0, 0], () => joint));
-  return parts;
+  // 姿勢（creaturePose.js）。A：体を前へ傾け、首を足元へ下ろして頭を逆さにする（採食）。B：たたんだ脚を下ろして両脚で立つ
+  const z1 = -0.022;
+  const H = [-0.062, 0.335, z1];
+  const F = [-0.04, 0.014, z1];
+  const sub = (a, b) => [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const len = (a, b) => Math.hypot(...sub(a, b));
+  const down = [
+    reframe([-0.06, 0.62, -0.035], sub([-0.06, 0.62, -0.035], h2), [0, 0, 1], [-0.04, 0.61, -0.02], sub([-0.04, 0.61, -0.02], H), [0, 0, 1], len([-0.04, 0.61, -0.02], H) / len([-0.06, 0.62, -0.035], h2)),
+    reframe(h2, sub(h2, a2), [0, 0, 1], H, sub(H, F), [0, 0, 1], len(H, F) / len(h2, a2)),
+    reframe(h2, [1, 0, 0], [0, 0, 1], H, [1, 0, 0], [0, 0, 1]),
+    reframe(a2, [0, -1, 0], [1, 0, 0], [F[0] - 0.005, 0.006, z1], [1, 0, 0], [0, 0, 1], 1),
+  ];
+  const weight = (p) => Math.min(1, Math.max(0, (0.61 - p.y) / 0.6));
+  return { parts, pose: () => parts.forEach((g, i) => {
+    const fold = i - (parts.length - 4); // 最後の4つがたたんだ脚（すね・ふしょ・かかと・足先）
+    if (i < legs) return g;
+    if (fold < 0) return tagLimb(g, LIMB.LEG, weight);
+    setPose(g, 'aPoseB', down[fold]);
+    return tagLimb(g, LIMB.LEG_R, (p) => (down[fold](p), weight(p)));
+  }) };
 }
 
 const KINDS = { shoebill, flamingo };
@@ -181,7 +231,9 @@ const KINDS = { shoebill, flamingo };
 /** 色は写真から決めたので、陰影で色相を動かさない（userData.photo） */
 export function waderKind(c, helpers) {
   if (c.kind !== 'wader' || !KINDS[c.id]) return null;
-  const parts = wound(KINDS[c.id](c, helpers));
+  const { parts, pose } = KINDS[c.id](c, helpers);
+  pose();
+  wound(parts);
   parts.forEach((g) => { g.userData.photo = true; });
   return parts;
 }

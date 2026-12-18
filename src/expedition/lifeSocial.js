@@ -219,14 +219,17 @@ function avoidSolids(m, ctx, y, dt) {
     const s = tx * fx + tz * fz >= 0 ? 1 : -1;
     m.yaw = turnTo(m.yaw, Math.atan2(-(tz * s + ahead.nz * 0.4), tx * s + ahead.nx * 0.4), (2 + 4 * (1 - ahead.depth)) * dt);
   }
-  const hit = solidPush(solids, m.x + m.ox, y, m.z + m.oz, pad);
+  const hit = solidPush(solids, m.x + m.ox, y, m.z + m.oz, pad) ?? (m.shore && ctx.anchors.ramp ? solidPush(ctx.anchors.ramp, m.x + m.ox, y, m.z + m.oz, m.L * 0.12) : null);
   if (!hit) {
     m.blockT = Math.max(0, (m.blockT ?? 0) - dt);
     return;
   }
-  const k = Math.min(1, 10 * dt);
-  m.x += (hit.tx - (m.x + m.ox)) * k;
-  m.z += (hit.tz - (m.z + m.oz)) * k;
+  const px = hit.tx - (m.x + m.ox);
+  const pz = hit.tz - (m.z + m.oz);
+  // 半陸生（m.shore を持つ）は、体が大きく岩に重なっても、泳ぐ速さを大きく超えて弾き出さない
+  const k = Math.min(1, 10 * dt, m.shore ? (m.L * 3 * dt) / Math.max(1e-6, Math.hypot(px, pz)) : 1);
+  m.x += px * k;
+  m.z += pz * k;
   m.blockT = (m.blockT ?? 0) + dt;
   if (m.blockT > 1.2) {
     m.blockT = 0;
@@ -266,8 +269,8 @@ export function social(m, ctx, dt, time) {
   m.ox += m.ovx * dt;
   m.oy += m.ovy * dt;
   m.oz += m.ovz * dt;
-  // 水槽の外へ出ない
-  const { box } = ctx;
+  // 水槽の外へ出ない（陸へ上がっているあいだは、陸まで含めた範囲 m.onLand）
+  const box = m.onLand ?? ctx.box;
   const q = { x: m.x + m.ox, z: m.z + m.oz };
   clampXZ(box, q, m.margin);
   if (q.x !== m.x + m.ox) (m.ox = q.x - m.x), (m.ovx *= 0.3);

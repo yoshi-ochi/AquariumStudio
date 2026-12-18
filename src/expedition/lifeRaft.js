@@ -1,0 +1,137 @@
+import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, steer } from './lifeKit.js';
+import { depthOf, floorY, groundY, joinShore } from './lifeShore.js';
+import { RAFT } from './semiData.js';
+
+// ---- ラッコ：仰向けで浮いて暮らし、底へ潜って餌をとり、水面へ戻って胸の上で食べる ----------------
+
+/**
+ * モデルは仰向け（+Y が腹、y=0 が水面）。泳ぐ・潜るときは体を半回転させてうつぶせになり、頭を前へ伸ばす（uPose.x）。
+ * 状態：float 浮く（毛づくろいで体を回す）→ dive 潜る → forage 底で探す → rise 浮き上がる → eat 胸の上で食べる → float
+ * 浮いているあいだは仲間の近くに集まる（いかだ）。
+ */
+const go = (m, st, t) => Object.assign(m, { st, t, p: 0 });
+
+function drift(m, ctx) {
+  // 仲間の真ん中の近くへ（重ならないように間をあける）
+  const mates = m.sh.members.filter((o) => o !== m && o.st !== 'dive' && o.st !== 'forage');
+  const c = mates.length ? { x: mates.reduce((s, o) => s + o.x, 0) / mates.length, z: mates.reduce((s, o) => s + o.z, 0) / mates.length } : null;
+  let p = randXZ(ctx, m, c, m.L * (0.8 + 0.5 * Math.sqrt(mates.length)));
+  for (let i = 0; i < 6 && mates.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < m.L * 0.6); i++) p = randXZ(ctx, m, c, m.L * (1 + 0.5 * Math.sqrt(mates.length) + i * 0.4));
+  Object.assign(m, { tx: p.x, tz: p.z });
+}
+
+export function initRaft(m, ctx, sh) {
+  m.S = RAFT[m.c.id] ?? RAFT.rakko;
+  m.sh = sh;
+  joinShore(m, ctx);
+  (sh.members ??= []).push(m);
+  m.pose = { a: 0, b: 0, amp: 0.01, ph: m.r() * TAU };
+  m.low = m.fit?.low ?? m.L * 0.1;
+  m.shoal = depthOf(ctx) < m.L * 0.45; // 潜れない浅さ
+  const p = randXZ(ctx, m);
+  Object.assign(m, { x: p.x, z: p.z, y: rest(m, ctx) });
+  drift(m, ctx);
+  go(m, 'float', span(m.r, m.S.float) * (0.2 + m.r()));
+}
+
+/** 浮く高さ。水が体の厚みより浅ければ底に寝る */
+const rest = (m, ctx) => Math.max(ctx.box.surf, floorY(ctx) + m.low);
+
+function pose(m, dt, a, amp, hz) {
+  m.pose.a = ease(m.pose.a, a, 3, dt);
+  m.pose.amp = ease(m.pose.amp, amp, 4, dt);
+  m.pose.ph = (m.pose.ph + TAU * hz * dt) % TAU;
+}
+
+/** 水面に仰向けで浮く。v は進む速さ（体長/秒） */
+function afloat(m, ctx, dt, time, v) {
+  const dx = m.tx - m.x;
+  const dz = m.tz - m.z;
+  const far = Math.hypot(dx, dz);
+  if (far > m.L * 0.3) steer(m, ctx, dt, m.tx, m.y, m.tz, v * m.L, { turn: 0.5 });
+  else {
+    m.v = ease(m.v, 0, 1, dt);
+    m.yaw += Math.sin(time * 0.13 + m.ph) * 0.1 * dt;
+  }
+  m.y = ease(m.y, rest(m, ctx) + Math.sin(time * 1.5 + m.ph) * m.L * 0.008, 4, dt);
+  m.pitch = ease(m.pitch, 0, 3, dt);
+  pose(m, dt, 0, 0.012 + 0.05 * clamp(m.v / (0.25 * m.L), 0, 1), 0.9);
+}
+
+const ST = {
+  float(m, ctx, dt, time) {
+    afloat(m, ctx, dt, time, 0.18);
+    // 毛づくろい：体を軸のまわりに1〜2回まわして、毛に空気を入れる
+    if (m.spin) {
+      m.spin.t += dt;
+      const p = m.spin.t / m.spin.dur;
+      m.roll = m.spin.n * TAU * smooth(p);
+      if (p >= 1) (m.spin = null), (m.roll = 0);
+    } else m.roll = Math.sin(time * 0.6 + m.ph) * 0.07;
+    m.next = (m.next ?? span(m.r, [6, 16])) - dt;
+    if (m.next <= 0) {
+      m.next = span(m.r, [8, 22]);
+      if (m.r() < m.S.groom) {
+        const n = m.r() < 0.5 ? 1 : 2;
+        m.spin = { t: 0, n: m.r() < 0.5 ? n : -n, dur: 1.8 * n };
+      } else drift(m, ctx);
+    }
+    if ((m.t -= dt) > 0 || m.spin) return;
+    if (m.shoal) return void (drift(m, ctx), go(m, 'float', span(m.r, m.S.float)));
+    const p = randXZ(ctx, m, { x: m.x + Math.cos(m.yaw) * m.L, z: m.z - Math.sin(m.yaw) * m.L }, m.L * 1.2);
+    Object.assign(m, { tx: p.x, tz: p.z });
+    go(m, 'dive', 12);
+  },
+  dive(m, ctx, dt) {
+    // うつぶせに返り、頭から潜る
+    m.p += dt;
+    m.roll = ease(m.roll, Math.PI, 4, dt);
+    pose(m, dt, 1, 0.1, 1.1);
+    if (m.p < 0.6) return;
+    const y = groundY(ctx, m.tx, m.tz) + m.L * 0.14;
+    const near = steer(m, ctx, dt, m.tx, Math.min(y, ctx.box.surf - m.L * 0.2), m.tz, m.S.dive * m.L, { turn: 1.6 });
+    // 真下に近い急な角度で潜る
+    const down = clamp((m.y - y) / (m.L * 0.8), 0, 1);
+    m.pitch = ease(m.pitch, -0.95 * down, 4, dt);
+    m.y -= m.S.dive * m.L * 0.5 * down * dt;
+    if (near || (m.t -= dt) <= 0) go(m, 'forage', span(m.r, m.S.forage));
+  },
+  forage(m, ctx, dt) {
+    m.roll = ease(m.roll, Math.PI, 4, dt);
+    pose(m, dt, 1, 0.05, 0.9);
+    const y = Math.min(groundY(ctx, m.x, m.z) + m.L * 0.16, ctx.box.surf - m.L * 0.2);
+    if (steer(m, ctx, dt, m.tx, y, m.tz, m.S.dive * m.L * 0.45, { turn: 1.6 })) {
+      const p = randXZ(ctx, m, { x: m.x, z: m.z }, m.L * 1.5);
+      Object.assign(m, { tx: p.x, tz: p.z });
+    }
+    m.pitch = ease(m.pitch, -0.35, 3, dt); // 鼻先を底へ向けて探る
+    if ((m.t -= dt) <= 0) {
+      drift(m, ctx);
+      go(m, 'rise', 10);
+    }
+  },
+  rise(m, ctx, dt) {
+    const top = rest(m, ctx) - m.L * 0.04;
+    steer(m, ctx, dt, m.tx, top, m.tz, m.S.dive * m.L, { turn: 1.4 });
+    const up = clamp((top - m.y) / (m.L * 0.5), 0, 1);
+    m.pitch = ease(m.pitch, 0.8 * up, 4, dt);
+    m.y = Math.min(top, m.y + m.S.dive * m.L * 0.6 * up * dt);
+    pose(m, dt, up > 0.2 ? 1 : 0, 0.1, 1.1);
+    m.roll = ease(m.roll, up > 0.2 ? Math.PI : 0, 4, dt);
+    if (up < 0.1 && Math.abs(m.roll) < 0.25) go(m, 'eat', span(m.r, m.S.eat));
+  },
+  eat(m, ctx, dt, time) {
+    // 胸の上の餌へ頭を寄せては起こす
+    afloat(m, ctx, dt, time, 0.05);
+    m.roll = ease(m.roll, 0, 4, dt);
+    const bite = Math.max(0, Math.sin(time * 7 + m.ph)) * (Math.sin(time * 0.9 + m.ph) > -0.2 ? 1 : 0);
+    m.pose.a = -0.16 * bite;
+    if ((m.t -= dt) <= 0) go(m, 'float', span(m.r, m.S.float));
+  },
+};
+
+export function raft(m, ctx, dt, time) {
+  if (dt <= 0) return;
+  ST[m.st](m, ctx, dt, time);
+  clampXZ(ctx.box, m, m.margin);
+}

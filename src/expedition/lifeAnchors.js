@@ -33,6 +33,8 @@ const HOLD_DECOR = new Set(['driftwood', 'plants']);
 
 export function lifeAnchors(tank) {
   const out = { rocks: [], holds: [], coral: [], solids: [], sig: '' };
+  // 海獣水槽の陸の岩。スロープ（ramp）は下をくぐれる板で、ほかの魚の道は変えず、半陸生の生き物だけがよける（lifeShore.js）
+  for (const b of tank.userData.interior?.land?.bumps ?? []) (b.ramp ? (out.ramp ??= []) : out.solids).push({ t: 'ball', ...b });
   const contents = tank.getObjectByName('contents');
   if (!contents) return out;
   tank.updateMatrixWorld(true);
