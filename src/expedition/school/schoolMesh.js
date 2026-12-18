@@ -2,17 +2,20 @@ import * as THREE from 'three';
 import { VERT_DECL, VERT_BODY, shapeOf } from '../creatureBuilder.js';
 import { swimOf } from '../swimStyles.js';
 import { addCaustics, causticUniforms } from '../../tanks/caustics.js';
+import { STRIDE, BEAT } from './schoolPack.js';
 
 /**
  * 群れを1回の描画命令で描く（インスタンス描画。試作）。形は creatureBuilder.js の種類ごとの形、泳ぎは同じ頂点シェーダー。
- * 1匹ずつの位置・速度は Int16 の2組（A・B）で持ち、新しい結果が届くたびに古い方へ書き込む（uFlip で前後を入れ替える）。
- * 表示は2組の間を uAlpha で補間し、体の向きは速度から、尾の振りの位相は個体の番号（aId）から頂点シェーダーで作る。
+ * 1匹ずつの位置・速度・尾の振りの進み・体の曲がりは Int16 の2組（A・B）で持ち、新しい結果が届くたびに古い方へ書き込む（uFlip で前後を入れ替える）。
+ * 表示は2組の間を uAlpha で補間し、体の向きは速度から、尾の振りの位相は個体の番号（aId）と、速く泳いだぶんの進み（aTA・aTB）から頂点シェーダーで作る。
  * 透けるひれの膜があれば2回目の描画命令（同じバッファーを共有）。CPU は毎コマ uniform を変えるだけ
  */
 const INST_DECL = `attribute vec3 aPA;
 attribute vec3 aVA;
 attribute vec3 aPB;
 attribute vec3 aVB;
+attribute vec2 aTA;
+attribute vec2 aTB;
 attribute float aId;
 uniform float uFlip;
 uniform float uAlpha;
@@ -28,9 +31,14 @@ const PRE = `
   vec3 iP = mix(mix(aPA, aPB, uFlip), mix(aPB, aPA, uFlip), uAlpha) * uHalf + uCenter;
   vec3 iV = mix(mix(aVA, aVB, uFlip), mix(aVB, aVA, uFlip), uAlpha) * uVs;
   float iS = length(iV);
-  float tI = uTime * (0.85 + 0.3 * fract(aId * 0.6180339)) + aId * 7.31;
+  vec2 t0 = mix(aTA, aTB, uFlip);
+  vec2 t1 = mix(aTB, aTA, uFlip);
+  float tStep = t1.x - t0.x;
+  if (tStep < -1.0) tStep += 2.0;
+  float tBeat = (t0.x + max(tStep, 0.0) * uAlpha) * ${(32767 / BEAT).toFixed(3)};
+  float tI = uTime * (0.85 + 0.3 * fract(aId * 0.6180339)) + aId * 7.31 + tBeat;
   float kI = clamp(iS / max(uCruise, 1e-5), 0.6, 2.6);
-  float bI = 0.0;
+  float bI = mix(t0.y, t1.y, uAlpha);
   float aI = 0.0;`;
 const POST = `
   vec3 fw = iS > 1e-6 ? iV / iS : vec3(1.0, 0.0, 0.0);
@@ -49,6 +57,8 @@ function instGeo(src, A, B, ids, sphere) {
   g.setAttribute('aVA', new THREE.InterleavedBufferAttribute(A, 3, 3, true));
   g.setAttribute('aPB', new THREE.InterleavedBufferAttribute(B, 3, 0, true));
   g.setAttribute('aVB', new THREE.InterleavedBufferAttribute(B, 3, 3, true));
+  g.setAttribute('aTA', new THREE.InterleavedBufferAttribute(A, 2, 6, true));
+  g.setAttribute('aTB', new THREE.InterleavedBufferAttribute(B, 2, 6, true));
   g.setAttribute('aId', ids);
   g.instanceCount = ids.count;
   g.boundingSphere = sphere; // カメラの外の水槽では描かない（群れが泳ぐ箱を囲む球）
@@ -62,8 +72,8 @@ function instGeo(src, A, B, ids, sphere) {
 export function buildSchoolMesh(c, n, L, cruise, pack) {
   const shape = shapeOf(c);
   const sw = swimOf(c);
-  const A = new THREE.InstancedInterleavedBuffer(new Int16Array(n * 6), 6, 1).setUsage(THREE.DynamicDrawUsage);
-  const B = new THREE.InstancedInterleavedBuffer(new Int16Array(n * 6), 6, 1).setUsage(THREE.DynamicDrawUsage);
+  const A = new THREE.InstancedInterleavedBuffer(new Int16Array(n * STRIDE), STRIDE, 1).setUsage(THREE.DynamicDrawUsage);
+  const B = new THREE.InstancedInterleavedBuffer(new Int16Array(n * STRIDE), STRIDE, 1).setUsage(THREE.DynamicDrawUsage);
   const ids = new THREE.InstancedBufferAttribute(Float32Array.from({ length: n }, (_, i) => i), 1);
   const uni = {
     uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: shape.mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uWave: { value: shape.wave },

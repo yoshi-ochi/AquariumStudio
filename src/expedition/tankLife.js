@@ -16,7 +16,7 @@ import { touchAppeal } from '../tanks/appealVersion.js';
 import { swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
 import { faceFlow } from './lifeFace.js';
 import { SCHOOL, schoolOn } from './school/schoolOption.js';
-import { schoolable, addSchool, dropSchools, updateSchools } from './school/schoolLife.js';
+import { schoolable, addSchool, dropSchools, updateSchools, preyOf } from './school/schoolLife.js';
 
 /** 水槽内の展示生物：収容枠の計算、モデルの同期、遊泳アニメーション */
 const LIFE = 'life';
@@ -44,6 +44,8 @@ export const crowding = (tank, def) => usedCapacity(tank) / tankCapacity(def);
 
 /** 描画する個体数の上限（それ以上は数だけ持つ）。群れは多めに見せる */
 const MAX_MODELS = SCHOOL.lifeMax || 120;
+/** 保護区のフィールドで、群れの描画に移った捕食者のうち1匹ずつ泳がせて狩りをさせる数 */
+const HUNTERS = 10;
 
 /**
  * 泳げる範囲（水槽ローカル）。哺乳類用は水域のみ。トンネル水槽はここではアーチより上で、横の通路は区画として足す（swimZones.js）。
@@ -113,6 +115,7 @@ export function syncLife(tank) {
   // 水の流れの向き（チンアナゴなどが一斉に向く）は水槽ごとに決まっている
   const ctx = { box, anchors: lifeAnchors(tank), sig: anchorSig(tank), current: mulberry32(tank.userData.uid * 31 + 7)() * Math.PI * 2, checked: 0, last: null };
   group.userData.ctx = ctx;
+  if (tank.userData.field) ctx.schools = () => preyOf(tank); // 保護区のフィールド：狩りの相手になる群れ（lifeBout.js）
   const zctx = zones.map((z) => (zones.length > 1 ? zoneCtx(ctx, z) : ctx));
   let index = 0;
   let entries = Object.entries(tank.userData.creatures ?? {}).filter(([id]) => getCreature(id));
@@ -123,8 +126,10 @@ export function syncLife(tank) {
     const big = entries.filter(([id, n]) => schoolable(getCreature(id), n));
     const sum = big.reduce((s, [, n]) => s + n, 0);
     const cap = field?.schoolMax ?? Infinity;
-    for (const [id, n] of big) addSchool(tank, getCreature(id), sum <= cap ? n : Math.max(SCHOOL.min, Math.round((n / sum) * cap)), box, lifeScale(box, getCreature(id), id), !!field);
-    entries = entries.filter((e) => !big.includes(e));
+    // フィールドで狩りをする種は、先頭の数匹を1匹ずつのモデルで泳がせる（群れの計算は狩りをしないため）
+    const solo = (id) => (field && behaviorOf(getCreature(id)).hunt > 0 ? HUNTERS : 0);
+    for (const [id, n] of big) addSchool(tank, getCreature(id), (sum <= cap ? n : Math.max(SCHOOL.min, Math.round((n / sum) * cap))) - solo(id), box, lifeScale(box, getCreature(id), id), !!field);
+    entries = entries.map((e) => (big.includes(e) ? [e[0], solo(e[0])] : e)).filter(([, n]) => n > 0);
   }
   const total = entries.reduce((s, [, n]) => s + n, 0);
   for (const [id, n] of entries) {
