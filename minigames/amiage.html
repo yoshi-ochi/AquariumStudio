@@ -13,7 +13,7 @@
 :root{color-scheme:dark;--sea:#0b3f52;--ink:#0b2230;--paper:#fff;--buoy:#ff6a1f;--crab:#2f8cff;--ise:#ff4b2b;--rare:#ffc21a;--star:#b9b3c7;--mut:#566a75}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--sea);color:#fff;font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
-#app{position:fixed;inset:0;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .D{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400}
 .hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
@@ -128,7 +128,7 @@ tfoot td{border-bottom:0;border-top:3px solid var(--ink);font:400 20px "Dela Got
     <div class="btns"><button class="go" id="again">もう一度</button><button class="go alt" id="back">難易度を変える</button></div>
   </div>
 </section>
-<div id="err" hidden><p>3D描画ライブラリを読み込めなかった。通信環境を確認して再読み込みしてほしい。</p></div>
+<div id="err" hidden><p>3Dの表示を始められませんでした。ゲームを閉じて、アプリを開き直してください。</p></div>
 </div>
 
 <script type="module" src="/src/minigames/amiage/main.js"></script>
