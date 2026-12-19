@@ -25,10 +25,20 @@ function aim(m, ctx, a = 0.1, b = 0.95) {
 
 const go = (m, st, t) => Object.assign(m, { st, t, p: 0 });
 
+/** 次の点へ向き直す、手前の距離。小さな水槽では、選んだ点がいつも近くて毎フレーム選び直すのを防ぐ */
+const near = (m, ctx) => Math.min(m.L * 1.1, Math.max(ctx.box.hx, ctx.box.hz) * 0.35);
+
+/** 物や仲間に挟まれて進めない（lifeSkirt.js）：行き先を選び直す */
+function reaim(m, ctx) {
+  if (m.st === 'walk') (m.gx = m.x), (m.gz = m.z);
+  else if (m.st === 'toLand') m.t = 0;
+  else aim(m, ctx);
+}
+
 export function initDiver(m, ctx, sh) {
   const S = DIVER[m.c.id] ?? DIVER.humboldt;
   const { box } = ctx;
-  m.S = S;
+  Object.assign(m, { S, reaim });
   joinShore(m, ctx);
   (sh.members ??= []).push(m);
   m.pose = { a: 0, b: 0, amp: 0, ph: m.r() * TAU };
@@ -164,7 +174,7 @@ const ST = {
     const slide = m.glide > 0 && f < 1.2;
     // 着く手前で次の点へ向き直し、止まらずに回り続ける
     m.tt += dt;
-    if (Math.hypot(m.tx - m.x, m.tz - m.z) < m.L * 1.1 || m.tt > 9) aim(m, ctx);
+    if (Math.hypot(m.tx - m.x, m.tz - m.z) < near(m, ctx) || m.tt > 9) aim(m, ctx);
     const R = clamp(Math.min(ctx.box.hx, ctx.box.hz) * 0.5, m.L * 0.35, m.L * 1.2); // 曲がりの半径
     steer(m, ctx, dt, m.tx, m.ty, m.tz, m.cs * f * (slide ? 0.75 : 1), { turn: Math.max(1.2, m.v / R) });
     wings(m, dt, slide ? 0.08 : 1, 0.7 + 0.3 * f);

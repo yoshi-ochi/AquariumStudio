@@ -31,7 +31,7 @@ const BLEND = 0.16; // 道を丘へ持ち上げるときの角の丸め（m）
 const TURN_R = 1.2; // around の輪の曲がりの半径の目安（m）。まっすぐな体の頭と尾が輪の外へはみ出す量の見積もりに使う
 const GLASS = 0.04; // 体をガラスの内面から離す幅の上限（m。小さな水槽は内寸の5%）
 const SURF = 0.005; // 泳ぐあいだ、背と水面のあいだに空ける幅（m）
-const AFLOAT = 0.85; // 泳ぐ層の下端（behaviorData.js の layer）がこれ以上の種は、水面に浮かぶ生き物（ラッコ・カツオノエボシなど）：背を水面から出してよい
+export const AFLOAT = 0.85; // 泳ぐ層の下端（behaviorData.js の layer）がこれ以上の種は、水面に浮かぶ生き物（ラッコ・カツオノエボシなど）：背を水面から出してよい
 const GROUNDED = new Set(['walk', 'burrow', 'crevice', 'wade']); // 底にいる生き物（水が浅ければ体が水面から出る。水鳥・ペンギンなど）：水面の決まりを掛けない
 const BOTTOM = new Set(['rest', 'crevice', 'burrow', 'cling', 'walk', 'host', 'station', 'wade']);
 

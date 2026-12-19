@@ -13,7 +13,8 @@ import { FORMS } from './creatureForms.js';
 import { variantList } from '../breeding/variants.js';
 import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
-import { swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
+import { AFLOAT, swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
+import { insideXZ } from './lifeKit.js';
 import { faceFlow } from './lifeFace.js';
 import { SCHOOL, schoolOn } from './school/schoolOption.js';
 import { schoolable, addSchool, dropSchools, updateSchools, preyOf } from './school/schoolLife.js';
@@ -213,17 +214,48 @@ export function updateLife(tank, time) {
   }
 }
 
-/** 魚が水面を抜けた・落ちたら、しぶきと波紋を出す（跳躍・滑空）。部品は最初に要るときに作る */
-function surfaceSplash(tank, ctx, m, dt) {
-  const { surf } = ctx.box;
-  if (dt <= 0 || !m.visible || ctx.box.shallow || (m.py - surf) * (m.ry - surf) >= 0) return; // 浅い水では跳ねない
+/** しぶきを出す、水面からの高さ（体長の倍数）。これより低ければ、水面で揺れているだけとみなす */
+const DROP_H = 0.08;
+
+const DRIPS = 40; // 跳び上がったペンギンの体から落ちる滴（毎秒）
+
+/** しぶきの部品（最初に要るときに作る） */
+function splashFx(tank, ctx) {
   if (!ctx.fx) {
-    ctx.fx = new LeapFx(surf, Math.min(ctx.box.hx, ctx.box.hz) * 1.1);
+    ctx.fx = new LeapFx(ctx.box.surf, (x, z) => insideXZ(ctx.box.whole ?? ctx.box, x, z, 0));
     ctx.fx.group.name = FX;
     tank.add(ctx.fx.group);
   }
-  const dx = m.rx - m.px;
-  const dz = m.rz - m.pz;
-  const l = Math.hypot(dx, dz) || 1;
-  ctx.fx.splash(m.rx, m.rz, m.L, Math.abs(m.ry - m.py) / dt, m.ry > surf, dx / l, dz / l);
+  return ctx.fx;
+}
+
+/**
+ * 水面より上から水へ落ちたとき（跳躍の着水・飛び込み）に、しぶきを出す。水面を抜けて上がるときは出さない。
+ * ペンギンだけは、陸へ跳び上がるとき（hop）にも水を引き上げ、空中で体から滴を落とす。飛び込み（dive）は前寄りに大きめに立てる。
+ * 水面に浮かんで暮らす種（ラッコ・カツオノエボシなど）には付けない
+ */
+function surfaceSplash(tank, ctx, m, dt) {
+  const { surf, shallow } = ctx.box;
+  if (dt <= 0) return;
+  const vx = (m.rx - m.px) / dt;
+  const vz = (m.rz - m.pz) / dt;
+  const vy = Math.abs(m.ry - m.py) / dt;
+  const sp = Math.hypot(vx, vz) || 1;
+  const dive = m.mode === 'diver' && m.st === 'dive' && !shallow && m.visible;
+  if (dive && !m.dipped && m.p > 0.5 && m.ry - surf < m.L * 0.3) {
+    // 頭が水に触れた所（体の中心より前）
+    m.dipped = true;
+    splashFx(tank, ctx).splash(m.rx + (vx / sp) * m.L * 0.32, m.rz + (vz / sp) * m.L * 0.32, m.L, vy, { fx: (vx / sp) * 0.3, fz: (vz / sp) * 0.3, k: 0.6 });
+  } else if (m.dipped && m.st !== 'dive') m.dipped = false;
+  if (m.ry > surf) {
+    m.peak = Math.max(m.peak ?? 0, m.ry - surf);
+    if (m.mode !== 'diver' || m.st !== 'hop' || shallow || !m.visible) return;
+    if (m.py <= surf) splashFx(tank, ctx).splash(m.rx, m.rz, m.L, vy, { fx: (vx / sp) * 0.5, fz: (vz / sp) * 0.5, k: 0.9, up: 1.1 });
+    else if (Math.random() < DRIPS * dt) splashFx(tank, ctx).drip(m.rx, m.ry, m.rz, m.L, vx, vz);
+    return;
+  }
+  const fell = (m.peak ?? 0) > m.L * DROP_H;
+  m.peak = 0;
+  if (!fell || !m.visible || shallow || m.beh.layer?.[0] >= AFLOAT) return; // 浅い水では跳ねない
+  splashFx(tank, ctx).splash(m.rx, m.rz, m.L, vy, dive ? { fx: (vx / sp) * 0.35, fz: (vz / sp) * 0.35, k: 1.1, up: 1.4 } : undefined);
 }

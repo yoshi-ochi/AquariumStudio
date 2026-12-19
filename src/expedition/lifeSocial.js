@@ -3,6 +3,7 @@ import { pickWalk, pickWander, restSpot } from './lifeRoam.js';
 import { evade, threatOf } from './lifeEvade.js';
 import { PANIC } from './flockData.js';
 import { avoidFish, avoidPath, shiftAside } from './lifeAvoid.js';
+import { SOFT, skirt } from './lifeSkirt.js';
 import { turnBody, swimBody } from './lifeTurn.js';
 import { boutHunt } from './lifeBout.js';
 
@@ -144,15 +145,14 @@ function avoidSolids(m, ctx, y, dt) {
     const s = tx * fx + tz * fz >= 0 ? 1 : -1;
     m.yaw = turnTo(m.yaw, Math.atan2(-(tz * s + ahead.nz * 0.4), tx * s + ahead.nx * 0.4), (2 + 4 * (1 - ahead.depth)) * dt);
   }
-  const hit = solidPush(solids, m.x + m.ox, y, m.z + m.oz, pad) ?? (m.shore && ctx.anchors.ramp ? solidPush(ctx.anchors.ramp, m.x + m.ox, y, m.z + m.oz, m.L * 0.12) : null);
+  const hit = solidPush(solids, m.x + m.ox, y, m.z + m.oz, pad);
   if (!hit) {
     m.blockT = Math.max(0, (m.blockT ?? 0) - dt);
     return;
   }
   const px = hit.tx - (m.x + m.ox);
   const pz = hit.tz - (m.z + m.oz);
-  // 半陸生（m.shore を持つ）は、体が大きく岩に重なっても、泳ぐ速さを大きく超えて弾き出さない
-  const k = Math.min(1, 10 * dt, m.shore ? (m.L * 3 * dt) / Math.max(1e-6, Math.hypot(px, pz)) : 1);
+  const k = Math.min(1, 10 * dt);
   m.x += px * k;
   m.z += pz * k;
   m.blockT = (m.blockT ?? 0) + dt;
@@ -224,6 +224,7 @@ export function social(m, ctx, dt, time) {
   if (y !== m.y + m.oy) (m.oy = y - m.y), (m.ovy *= 0.3);
   if (CLIMB.has(m.mode)) wallOff(m, ctx, dt);
   if (CLIMB.has(m.mode)) y += bodyLift(m, ctx, m.x + m.ox, m.z + m.oz, y, dt);
+  else if (SOFT.has(m.mode)) skirt(m, ctx, y, dt); // ペンギン・アザラシ・ラッコ
   else avoidSolids(m, ctx, y, dt);
   if (m.ay) y = Math.min(box.y1, y + m.ay); // 岩とガラスのすき間に入れない周回の魚は、岩の上を越える（lifeAvoid.js）
   m.px = m.rx;
