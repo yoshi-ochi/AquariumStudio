@@ -30,7 +30,7 @@
 - **配布コード**（`src/promo/`、`supabase/promo_codes.sql`）：色違いか無償ダイヤ。Web版だけ。
 - **配信コンテンツ**（`docs/remote-content.md`、`src/content/`）：審査なしで新種をアプリへ届ける。
 - **ログインと購入**：Google・Apple（#163、`docs/social-login.md`）、アプリのゲスト、Web版の購入の案内、App Store へのリンク（`src/online/appLinks.js`）。iOS 側は `docs/areas/ios.md`。
-- **管理者ツール**：「モデル待ち」（和名だけで仮登録）、「アクセス」（ページとログインの回数）、分類のタブ（`src/expedition/speciesCategories.js`）。
+- **管理者ツール**：「モデル待ち」（和名だけで仮登録）、「アクセス」（ページとログインの回数）、「コメントの依頼」（#395。準備は `docs/sns/auto-post.md`）、分類のタブ（`src/expedition/speciesCategories.js`）。
 - 残した提案：ボタン全体の高さ 38px→44px（見た目が大きく変わるので保留）。
 
 ## 次にやること

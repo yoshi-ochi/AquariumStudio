@@ -18,7 +18,7 @@ Claude が素材と文面を「下書き」として入れ、ユーザーが管�
 - Threads：24時間で250件（カルーセルは1件）。本文500文字（絵文字は UTF-8 のバイト数で数える）。リンク5つまで。画像は JPEG・PNG で8MB まで。動画は MP4・MOV（moov が先頭：ffmpeg の `-movflags +faststart`）で5分・1GB まで。カルーセルは2〜20枚。
 - Instagram は統合ログイン（Unified Login）の API。鍵はビジネスポートフォリオのシステムユーザーの鍵で、期限は設定で決まる（「なし」を選ぶ）。API の送り先は graph.facebook.com、アカウントは `/me/assigned_instagram_accounts` で引く。
 - Threads の鍵は60日。発行から24時間以降に更新できる。週1回（月曜 12:00 JST）に Function が更新して表 `sns_tokens` に書き戻す。
-- 自分のアカウントだけで使うので、Meta の審査（App Review）は要らない。審査が要る機能（ハッシュタグ検索・キーワード検索など）とコメントの返信は入れていない。
+- 自分のアカウントだけで使うので、Meta の審査（App Review）は要らない。審査が要る機能（ハッシュタグ検索・キーワード検索など）とコメントの返信は入れていない（コメントは読むだけ。下の「コメントの取り込み」）。
 - 出典：developers.facebook.com の Instagram Platform「Content Publishing」「Unified Loginを利用したInstagram API」（スタートガイド・認証とアクセストークン）、Threads API「Overview」「Posts」「Long-lived tokens」。
 
 ## 最初に1回だけやること（ユーザー）
@@ -26,7 +26,7 @@ Claude が素材と文面を「下書き」として入れ、ユーザーが管�
 
 1. **Instagram をプロアカウントにする**：Instagram アプリ → プロフィール → メニュー → 「アカウントの種類とツール」→「プロアカウントに切り替える」（クリエイターかビジネス）。公開アカウントのままにする。
 2. **Meta for Developers でアプリを作る（Instagram 用）**：developers.facebook.com → 開発者登録 → 「アプリを作成」→ アプリの詳細 → ユースケースの左のフィルター「コンテンツ管理」→ Instagram の API のユースケース（「Instagramでメッセージとコンテンツを管理」など）にチェック → ビジネスは「今はリンクしない」でよい → 作成。「その他」の「他の」（古い作り方・廃止予定）は使わない。
-3. **Instagram をつなぐ（統合ログイン）**：ユースケース「Instagram API」→「カスタマイズ」→「API setup with Unified login」→「Business portfolio」でビジネスポートフォリオを作ってリンク（無料。Instagram アカウントもそのポートフォリオに入れる）→「新しい設定を作成」→ アクセス許可は `instagram_basic`・`instagram_content_publish` だけ残し、広告アカウントは外す → 鍵の期限は「なし」→「この設定を使用」（リダイレクト URL は求められたら `https://yoshi-ochi.github.io/AquariumStudio/` でよい。使わない）→「アクセストークンを生成」→「アカウントを追加」で自分の Instagram を招待 → Instagram（Web）の 設定 → ウェブサイトのアクセス許可 → アプリとウェブサイト → テスターの招待 で承認 →「トークンを生成」で出た鍵を控える（一度しか表示されない）。
+3. **Instagram をつなぐ（統合ログイン）**：ユースケース「Instagram API」→「カスタマイズ」→「API setup with Unified login」→「Business portfolio」でビジネスポートフォリオを作ってリンク（無料。Instagram アカウントもそのポートフォリオに入れる）→「新しい設定を作成」→ アクセス許可は `instagram_basic`・`instagram_content_publish`・`instagram_manage_comments`（コメントの取り込み用）だけ残し、広告アカウントは外す → 鍵の期限は「なし」→「この設定を使用」（リダイレクト URL は求められたら `https://yoshi-ochi.github.io/AquariumStudio/` でよい。使わない）→「アクセストークンを生成」→「アカウントを追加」で自分の Instagram を招待 → Instagram（Web）の 設定 → ウェブサイトのアクセス許可 → アプリとウェブサイト → テスターの招待 で承認 →「トークンを生成」で出た鍵を控える（一度しか表示されない）。
 4. **Threads をつなぐ**：2 のユースケースで「Threads APIにアクセス」も一緒に選べればそれでよい。選べなければ、もう1つアプリを作ってそのユースケースを選ぶ → ユースケースのカスタマイズで `threads_basic`・`threads_content_publish`（返信も出すなら `threads_manage_replies` も）を有効にする →「アプリの役割」→「役割」→「利用者を追加」で自分を Threads テスターに招待 → Threads の「設定」→「アカウント」→「ウェブサイトのアクセス許可」で招待を承認 → トークンを生成する（Graph API エクスプローラーで Threads を選んでもよい）。アプリの設定 →「ベーシック」の Threads app secret も控える（短い鍵を60日の鍵に替えるのに使う）。
 5. **Supabase に SQL を入れる**：SQL Editor で `supabase/sns.sql` を Run。続けて、自分のプロジェクトの URL と、自分で決めた長い合言葉を Vault に入れる（合言葉は PowerShell の `-join (1..2 | % { [guid]::NewGuid().ToString('N') })` などで作る）：
    `select vault.create_secret('https://<プロジェクト>.supabase.co', 'sns_project_url');`
@@ -36,6 +36,21 @@ Claude が素材と文面を「下書き」として入れ、ユーザーが管�
 7. **Secrets に鍵を入れる**：Supabase → Edge Functions → Secrets に `IG_ACCESS_TOKEN`（3 の鍵）・`THREADS_ACCESS_TOKEN`（4 の鍵）・`SNS_CRON_SECRET`（5 の合言葉と同じ値）。あれば `THREADS_APP_SECRET` も（Threads の短い鍵を自動で60日の鍵に替える）。Instagram のアカウントが複数共有されたときだけ `IG_USERNAME` も。
 8. **確かめる**：管理者ツールの「SNS予約」→「確かめる」で、両方に @アカウント名と期限が出れば完了（投稿はしない）。
 9. **テストの投稿**：Claude が下書きを1件入れ、ユーザーが承認して時刻どおりに出るかを見る。開発モードのアプリからの投稿がほかの人にも見えるかも、ここで確かめる。
+
+## コメントの取り込み（依頼の処理状況）
+Instagram の投稿に付いたコメントを読み、管理者ツールの「コメントの依頼」に出す。**読むだけ**で、返信・いいね・非表示・削除はしない。
+- 流れ：3時間ごと（pg_cron の `sns-comments`）と「今すぐ取り込む」→ Edge Function `sns-publish` の `mode: comments`（`comments.ts`）→ 表 `sns_comments`（`supabase/sns_comments.sql`）。鍵と定期実行の仕組みは予約投稿と同じものを使う。
+- 見る範囲：新しい順に 300 投稿の、コメントと返信の全部。コメントの ID が主キーなので二重に入らない。取り込み直しても、種類・状況・メモは変わらない。
+- Instagram から消えたコメントは、次の取り込みでこちらも消す（手を付けたものは、投稿者名と本文だけ消して状況とメモを残す）。300 投稿より古いものには反映されない。
+- 要る権限：`instagram_basic`・`instagram_manage_comments`（2026-12-19 に公式の「Instagram Media / Comments」「Instagram Comment」で確認）。**最初の手順で作った鍵には `instagram_manage_comments` が無い**ので、下の 1〜2 が要る。
+- 未確認：公開前（開発モード・標準アクセス）のアプリで、アプリに役割の無い人のコメントが返るか。公式の該当ページに記載が無い。件数があるのに0件しか返らないときは、取り込みの結果に「読めなかった投稿」と出る（そのときは消さない）。
+
+使い始めるとき（ユーザー。1回だけ）：
+1. **権限を足して鍵を作り直す**：developers.facebook.com → アプリ → ユースケース「Instagram API」→「カスタマイズ」→「API setup with Unified login」→ 設定のアクセス許可に `instagram_manage_comments` を足す（`instagram_basic`・`instagram_content_publish` は残す。期限は「なし」）→ 保存 →「アクセストークンを生成」で自分の Instagram を選び直して、新しい鍵を控える。画面の名前は変わることがある。古い鍵がその時点で使えなくなるかは公式に記載が無いので、予約投稿の時刻の直前は避け、続けて 2 まで済ませる。
+2. **鍵を入れ替える**：Supabase → Edge Functions → Secrets の `IG_ACCESS_TOKEN` を新しい鍵にする → 管理者ツールの「SNS予約」→「確かめる」で Instagram が接続済みと出るか見る（予約投稿も同じ鍵を使うため）。
+3. **SQL を入れる**：SQL Editor で `supabase/sns_comments.sql` を Run。
+4. **Function を置き直す**：`npx supabase functions deploy sns-publish --no-verify-jwt --project-ref <プロジェクト>`（ダッシュボードなら `comments.ts` を足し、`index.ts`・`meta.ts` を貼り直す）。
+5. **確かめる**：管理者ツールの「コメントの依頼」→「今すぐ取り込む」。投稿とコメントの件数が出れば完了。
 
 ## 困ったとき
 - 「失敗」：理由は同じタブに出る。文面や時刻を直して保存し、もう一度承認すればやり直す（素材は失敗のときは残る）。

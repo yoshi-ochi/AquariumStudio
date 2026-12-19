@@ -1,4 +1,5 @@
 // 承認済みの SNS 予約を投稿する（supabase/sns.sql の sns_posts）。毎分の sns_tick が、時刻が来た予約があるときだけ呼ぶ。
+// mode: comments は、投稿に付いたコメントの取り込み（comments.ts。読むだけ）。
 // 公開：npx supabase functions deploy sns-publish --no-verify-jwt（手順は docs/sns/auto-post.md）。
 // 呼べるのは：定期実行（x-sns-secret が Secrets の SNS_CRON_SECRET と同じ）か、管理者ツールにログインした管理者。
 //
@@ -6,6 +7,7 @@
 // 1行ずつ approved → processing → posted と進め、途中で落ちても次の回に続きから（公開済みのコンテナは二重に公開しない）。
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import * as meta from './meta.ts';
+import { syncComments } from './comments.ts';
 import { getToken, refreshAll, type Token } from './tokens.ts';
 
 const BUCKET = 'sns-media';
@@ -198,6 +200,7 @@ Deno.serve(async (req) => {
   try {
     if (mode === 'refresh') return json({ ok: true, refresh: await refreshAll(sb) });
     if (mode === 'status') return json({ ok: true, status: await runStatus(sb) });
+    if (mode === 'comments') return json({ ok: true, comments: await syncComments(sb, () => getToken(sb, 'instagram')) });
     return json({ ok: true, publish: await runPublish(sb) });
   } catch (e) {
     return json({ error: msg(e) }, 500);

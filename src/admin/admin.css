@@ -188,6 +188,14 @@ textarea { resize: vertical; }
 .ad-sns-media video, .ad-sns-media img { width: 100%; max-height: 420px; object-fit: contain; border-radius: 8px; background: #000; }
 .ad-edit textarea { resize: vertical; }
 
+/* コメントの依頼（adminComments.js） */
+.ad-cm-body { margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ad-cm-body.sub { margin-left: 16px; }
+.ad-cm-table th { white-space: nowrap; }
+.ad-cm-cell { min-width: 150px; max-width: 420px; white-space: normal !important; overflow-wrap: anywhere; }
+.ad-cm-cell small { display: inline; margin-left: 4px; }
+.ad-cm-seg { flex-wrap: wrap; }
+
 /* ログインタブ（adminLogins.js・loginChart.js）。Web版＝s1、iPhone＝s2 */
 .lc-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 8px; }
 .lc-tile { padding: 10px 12px; border-radius: 10px; background: var(--bg); }

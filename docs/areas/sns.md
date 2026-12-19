@@ -15,6 +15,7 @@
 - コメントの要望の回 ①「海牛類4種」は投稿済み（2026-12-18。`docs/sns/request-01.md`、道具は `request01.js`・`requestEdit.py`・`flagMap.py`・`commentCard.py`）。コメントした人の名前が入るスクショとカードは git に入れない。
 - 漁法のアニメ ① サンマの棒受け網は投稿済み（2026-12-17。`docs/sns/gear-01.md`、道具は `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・`waveSound.py`）。
 - プレー画面の動画2本（2026-12-07）と「館内を歩く紹介」（X 用の 4:5。Instagram は 2026-12-15 に投稿済み、X も1本目として投稿済み）も出した。
+- コメントの依頼：投稿に付いたコメントを管理者ツールの「コメントの依頼」に取り込み、状況（未対応・対応中・対応済み・見送り）とメモを付ける（#395。読むだけ）。**使い始めるには、鍵の権限の追加・SQL・Function の置き直しが要る**（`docs/sns/auto-post.md` の「コメントの取り込み」）。
 - 動画・音・写真は git 管理外。本体のフォルダの `docs/sns/` に全部ある（2026-12-18 に各ワークツリーから集めた）。
 
 ## 次にやること
@@ -23,6 +24,7 @@
 - X：2本目の題材を決める。表示名・自己紹介・ヘッダーはユーザーが決める。
 - その他：ユーザーが TikTok のアカウントと YouTube のチャンネルを作る。最初の1本は非公開で上げ、文字の位置と音をスマホで確かめる。
 - 英語の Instagram：ゲームの英語版は本番に出た。ユーザーがアカウントを作り、1本目（`reel-01` の英語の文字・声なし版）を書き出して見せる。
+- コメントの取り込み：準備が済んだら「今すぐ取り込む」で、アプリに役割の無い人のコメントが返るか・投稿者名が出るかを確かめる（返らなければ Meta の審査の要否を調べる）。種類の推定（`src/admin/commentData.js`）は実際のコメントを見て調整する。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
 
 ## 決まりごと
@@ -40,6 +42,7 @@
 ## 関連ファイル
 - 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`reel-14.md`・`gear-01.md`（漁法のアニメ）・`request-01.md`（コメントの要望）、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
+- コメントの依頼：`supabase/sns_comments.sql`、`supabase/functions/sns-publish/comments.ts`、`src/admin/adminComments.js`・`commentData.js`
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
 - 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel15.js`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`、コメントのカード `commentCard.py`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
 
