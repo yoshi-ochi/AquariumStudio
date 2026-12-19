@@ -780,7 +780,7 @@ async function boot() {
     customizer.deselect();
     view.enabled = views.mode === 'floor';
     shell.setMode('home');
-    shell.setHint(HINT.home);
+    shell.setHint(homeHint());
   }
 
   function openTank(tank) {
@@ -994,7 +994,7 @@ async function boot() {
     roomView = null;
     camRestore(saved);
     previewBtn.hidden = true;
-    if (mode === 'home') shell.setHint(HINT.home);
+    if (mode === 'home') shell.setHint(homeHint());
   }
 
   // ---- レイアウト編集：部屋をタップして、その部屋を真上から見た2Dの画面で編集する ----
@@ -1194,6 +1194,8 @@ async function boot() {
   // ---- オンライン：クラウド保存・フレンド・訪問 -------------------------------
   const online = new Online();
   let visiting = null; // { mine: 自分のスナップショット }
+  /** ホームの操作の案内。訪問中は水槽の管理ができないので出さない（歩き方の案内は visit/walkUi.js） */
+  const homeHint = () => (visiting ? '' : HINT.home);
 
   // ---- 水槽の共有（URL を知っている人がログインなしで見られる。src/share/） ----
   const shareApi = new ShareApi(online);
@@ -1273,6 +1275,7 @@ async function boot() {
     $('visit-label').textContent = tr('{0} さんの水族館', [name]);
     $('visit-bar').hidden = false;
     hud.setVisit({ name });
+    shell.setHint(homeHint());
     visitWalk.start();
   }
 
@@ -1752,6 +1755,7 @@ async function boot() {
     document.body.classList.remove('visiting');
     $('visit-bar').hidden = true;
     hud.setVisit(null);
+    shell.setHint(homeHint());
     toast(tr('自分の水族館に戻りました'));
   });
 
