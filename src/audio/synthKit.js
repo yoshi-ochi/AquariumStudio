@@ -67,3 +67,12 @@ export function vibrato(ctx, param, t0, end, rate, depth) {
   lfo.start(t0);
   lfo.stop(end);
 }
+
+/** 値を不規則に揺らす（生き物の声の震え・かすれ）。rate 回/秒くらいの速さ、depth は揺れの大きさ（標準偏差） */
+export function wander(ctx, param, t0, end, rate, depth) {
+  const g = ctx.createGain();
+  // 白い雑音から遅い揺れだけを通すと小さくなるので、その分を戻す
+  g.gain.value = depth / (0.577 * Math.sqrt((rate * 1.11 * 2) / ctx.sampleRate));
+  g.connect(param);
+  hiss(ctx, filter(ctx, g, 'lowpass', rate, 0.707), t0, end);
+}

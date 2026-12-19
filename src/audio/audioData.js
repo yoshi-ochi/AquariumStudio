@@ -16,19 +16,19 @@ export const BGM_DUCK = 0.55;
  * gap は次に鳴くまでの秒（最小・最大。この間でランダム。同じ声の種が多いほど詰まる）
  */
 const v = (kind, p = 1, gap = [8, 22]) => ({ kind, p, gap });
-const PENGUIN = [5, 14];
+const PENGUIN = [7, 20];
 const DOLPHIN = [4, 12];
 export const VOICES = {
-  // ペンギン
-  adelie: v('penguin', 1, PENGUIN),
-  galapenguin: v('penguin', 1.1, PENGUIN),
-  humboldt: v('penguin', 1.05, PENGUIN),
-  capepenguin: v('penguin', 1, PENGUIN),
-  magellanpenguin: v('penguin', 0.95, PENGUIN),
-  kogatapenguin: v('penguin', 1.35, PENGUIN),
-  rockhopper: v('penguin', 1.15, PENGUIN),
-  kingpenguin: v('penguin', 0.75, PENGUIN),
-  emperorpenguin: v('penguin', 0.62, PENGUIN),
+  // ペンギン（なかまごとに鳴き方が違う。penguinVoices.js）
+  adelie: v('adelie', 1, PENGUIN),
+  galapenguin: v('bray', 1.12, PENGUIN),
+  humboldt: v('bray', 0.97, PENGUIN),
+  capepenguin: v('bray', 1, PENGUIN),
+  magellanpenguin: v('bray', 0.93, PENGUIN),
+  kogatapenguin: v('little', 1, PENGUIN),
+  rockhopper: v('rockhopper', 1, PENGUIN),
+  kingpenguin: v('king', 1, PENGUIN),
+  emperorpenguin: v('emperor', 1, PENGUIN),
   // 海鳥・水辺の鳥
   umiu: v('gull', 0.55),
   puffin: v('gull', 0.75),
