@@ -13,7 +13,8 @@ import { FORMS } from './creatureForms.js';
 import { variantList } from '../breeding/variants.js';
 import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
-import { swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
+import { AFLOAT, swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
+import { insideXZ } from './lifeKit.js';
 import { faceFlow } from './lifeFace.js';
 import { SCHOOL, schoolOn } from './school/schoolOption.js';
 import { schoolable, addSchool, dropSchools, updateSchools, preyOf } from './school/schoolLife.js';
@@ -213,17 +214,24 @@ export function updateLife(tank, time) {
   }
 }
 
-/** 魚が水面を抜けた・落ちたら、しぶきと波紋を出す（跳躍・滑空）。部品は最初に要るときに作る */
+/** しぶきを出す、水面からの高さ（体長の倍数）。これより低ければ、水面で揺れているだけとみなす */
+const DROP_H = 0.08;
+
+/**
+ * 水面より上から水へ落ちたとき（跳躍の着水・飛び込み）だけ、しぶきを出す。水面を抜けて上がるときは出さない。
+ * 水面に浮かんで暮らす種（ラッコ・カツオノエボシなど）には付けない。部品は最初に要るときに作る
+ */
 function surfaceSplash(tank, ctx, m, dt) {
   const { surf } = ctx.box;
-  if (dt <= 0 || !m.visible || ctx.box.shallow || (m.py - surf) * (m.ry - surf) >= 0) return; // 浅い水では跳ねない
+  if (dt <= 0) return;
+  if (m.ry > surf) return void (m.peak = Math.max(m.peak ?? 0, m.ry - surf));
+  const fell = (m.peak ?? 0) > m.L * DROP_H;
+  m.peak = 0;
+  if (!fell || !m.visible || ctx.box.shallow || m.beh.layer?.[0] >= AFLOAT) return; // 浅い水では跳ねない
   if (!ctx.fx) {
-    ctx.fx = new LeapFx(surf, Math.min(ctx.box.hx, ctx.box.hz) * 1.1);
+    ctx.fx = new LeapFx(surf, (x, z) => insideXZ(ctx.box.whole ?? ctx.box, x, z, 0));
     ctx.fx.group.name = FX;
     tank.add(ctx.fx.group);
   }
-  const dx = m.rx - m.px;
-  const dz = m.rz - m.pz;
-  const l = Math.hypot(dx, dz) || 1;
-  ctx.fx.splash(m.rx, m.rz, m.L, Math.abs(m.ry - m.py) / dt, m.ry > surf, dx / l, dz / l);
+  ctx.fx.splash(m.rx, m.rz, m.L, Math.abs(m.ry - m.py) / dt);
 }
