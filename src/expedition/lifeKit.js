@@ -163,6 +163,16 @@ export function kickFactor(o, beh, dt, period) {
 
 export const tailOf = (m, v) => clamp((v / m.cs) ** 0.8, 0.15, 3) * (m.kickTail ?? 1);
 
+/**
+ * 向きを want へ向ける（半陸生の生き物の steer。上限は turn ラジアン/秒）。角速度をなめらかに変えるので、行き先や舵のずれが変わっても首を振らない
+ */
+export function headTo(m, ctx, want, turn, dt) {
+  if (m.ywT === undefined || ctx.last - m.ywT > dt * 2.5) m.yw = 0; // しばらく舵を切っていなかった
+  m.ywT = ctx.last;
+  m.yw = ease(m.yw, clamp(wrap(want - m.yaw) * 4, -turn, turn), 8, dt);
+  m.yaw += m.yw * dt;
+}
+
 /** 目標へ泳ぐ。着いたら true。side = 横歩き、rev = 後ろ向き（イカの噴射）、flat = 体を傾けずに直接向かう */
 export function steer(m, ctx, dt, tx, ty, tz, speed, { turn = m.turn, side = false, rev = false, flat = false } = {}) {
   const dx = tx - m.x;
@@ -176,15 +186,17 @@ export function steer(m, ctx, dt, tx, ty, tz, speed, { turn = m.turn, side = fal
   m.aimZ = tz;
   m.aimT = ctx.last;
   if (dodge) speed *= m.dodgeSlow ?? 1;
+  if (m.reaim) speed *= m.slow ?? 1;
   if (dh > 1e-4 && !dodge) {
-    const want = Math.atan2(-dz, dx);
+    const want = Math.atan2(-dz, dx) + (m.detour ?? 0); // 障害物をよける舵のずれ（lifeSkirt.js）
     let face = rev ? want + Math.PI : want;
     if (side) {
       const a = want + Math.PI / 2;
       const b = want - Math.PI / 2;
       face = Math.abs(wrap(a - m.yaw)) < Math.abs(wrap(b - m.yaw)) ? a : b;
     }
-    m.yaw = turnTo(m.yaw, face, turn * dt);
+    if (m.reaim) headTo(m, ctx, face, turn, dt);
+    else m.yaw = turnTo(m.yaw, face, turn * dt);
   }
   const tp = flat ? 0 : clamp(Math.atan2(dy, Math.max(dh, 1e-4)), -0.6, 0.6) * (rev ? -1 : 1);
   m.pitch = ease(m.pitch, tp, 3, dt);
@@ -199,7 +211,7 @@ export function steer(m, ctx, dt, tx, ty, tz, speed, { turn = m.turn, side = fal
     }
   } else {
     // 体の向きに進む（曲がりながら近づく）。向きが大きくずれている間は減速する
-    const err = dh > 1e-4 ? Math.abs(wrap(Math.atan2(-dz, dx) - m.yaw)) : 0;
+    const err = dh > 1e-4 ? Math.abs(wrap(Math.atan2(-dz, dx) + (m.detour ?? 0) - m.yaw)) : 0;
     const s = step * (err > 1.2 && !dodge ? 0.4 : 1);
     m.x += Math.cos(m.yaw) * s;
     m.z -= Math.sin(m.yaw) * s;
