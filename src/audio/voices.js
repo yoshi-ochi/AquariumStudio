@@ -1,10 +1,8 @@
 import { env, osc, hiss, filter, vibrato } from './synthKit.js';
-import { bray, little, adelie, rockhopper, king, emperor } from './penguinVoices.js';
 
 /**
  * 生き物の鳴き声の合成（#353）。録音は使わず、発振器と雑音で毎回少しずつ違う声を作る。
  * どの声も (ctx, out, t, p, r)：t は鳴き始めの時刻、p は声の高さの倍率、r は 0〜1 の乱数。鳴き終わりの時刻を返す。
- * ペンギンは鳴き方の組み立てが違うので penguinVoices.js に分けてある（bray・little・adelie・rockhopper・king・emperor）。
  */
 const pick = (r, a, b) => a + (b - a) * r();
 const int = (r, a, b) => Math.floor(pick(r, a, b + 1));
@@ -196,4 +194,4 @@ function tick(ctx, out, t, p, r) {
   return t;
 }
 
-export const VOICE_FNS = { bray, little, adelie, rockhopper, king, emperor, gull, honk, clatter, dolphin, clicks, orca, beluga, bark, moan, rumble, chirp, squeal, croak, trill, tick };
+export const VOICE_FNS = { gull, honk, clatter, dolphin, clicks, orca, beluga, bark, moan, rumble, chirp, squeal, croak, trill, tick };

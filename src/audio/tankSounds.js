@@ -75,8 +75,8 @@ export class TankSounds {
     this._flowTick(ctx, now);
     for (const v of this.voices) {
       if (now < v.next) continue;
-      const end = VOICE_FNS[v.kind]?.(ctx, this.dest, now + 0.05, v.p * (0.94 + this.r() * 0.12), this.r) ?? now;
-      v.next = Math.max(now + this._gap(v), end + 0.5); // 長い声は、鳴き終わってから次
+      VOICE_FNS[v.kind]?.(ctx, this.dest, now + 0.05, v.p * (0.94 + this.r() * 0.12), this.r);
+      v.next = now + this._gap(v);
     }
   }
 
