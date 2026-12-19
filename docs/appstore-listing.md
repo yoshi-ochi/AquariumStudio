@@ -86,7 +86,7 @@ Open the shop from the diamond counter at the top of the screen. Diamond packs a
 - 初めての商品は、版の「App内課金またはサブスクリプション」で選んで、版と一緒に審査に出す。
 
 ## 英語（English (U.S.)。#335）
-App Store Connect の「App情報」でローカリゼーションに「English (U.S.)」を足し、版のページと App内課金の各商品に下の文を入れる。版のページとアプリ名は 1.2.1 で入れた（2026-12-19）。App内課金の英語は各商品の版2に入れた（承認済みの商品は `asc iap versions create` で新しい版を作り、`asc iap versions localizations create` で足して、審査に出す）。海外の地域への配信（「価格および配信状況」）はまだ。
+App Store Connect の「App情報」でローカリゼーションに「English (U.S.)」を足し、版のページと App内課金の各商品に下の文を入れる。版のページとアプリ名は 1.2.1 で入れた（2026-12-19）。App内課金の英語は各商品の版2に入れ、2026-12-19 に審査へ提出した（承認済みの商品は `asc iap versions create` で新しい版を作り、`asc iap versions localizations create` で足して、審査に出す）。海外の地域への配信（「価格および配信状況」）はまだ。
 
 - **画像**：`store/appstore/en/{iphone,ipad,iap}/`（英語の画面と英語の見出し。`node tools/appstore/shots.mjs all --en` で撮り直せる）。見出し：01「Build your own aquarium, dolphin stadium and all」／02「Stock every tank and keep creatures happy」／03「Collect 250+ species in your Field Guide」／04「Send expedition teams to seas around the world」。English (U.S.) の版のページに入れる。
 
