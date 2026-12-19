@@ -2,7 +2,8 @@
  * 音の土台（#353）：AudioContext と出口の音量、鳴らし始め、裏に回ったときの停止と戻ったときの再開。
  * ・ブラウザは利用者の操作の前に音を出せないので、最初のタップ（キー）で AudioContext を作って始める。
  *   戻ったときの再開や着信のあとの中断（interrupted）で resume が効かなかったときも、次のタップでやり直す。
- * ・iPhone（Safari 16.4〜・アプリ）では種類を ambient にして、本体の消音スイッチに従い、ほかのアプリの音楽を止めない。
+ * ・iPhone（Safari 16.4〜・アプリ）では種類を playback にして、本体が消音（マナー）モードでもスピーカーから鳴らす。
+ *   ほかのアプリの音楽は止まるので、音の設定をどちらもオフにしている間は ambient にして止めない。
  */
 const AC = window.AudioContext || window.webkitAudioContext;
 
@@ -14,14 +15,18 @@ export class AudioCore {
     /** 操作のたび（鳴らし始め・やり直し）と、裏に回ったときに呼ぶ */
     this.onWake = null;
     this.onSleep = null;
-    try {
-      if ('audioSession' in navigator) navigator.audioSession.type = 'ambient';
-    } catch {
-      /* 対応していない環境 */
-    }
     const wake = () => this.wake();
     for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, wake, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => this._visibility());
+  }
+
+  /** 音の設定がどれかオンか（iPhone の音の種類を決める） */
+  setAudible(on) {
+    try {
+      if ('audioSession' in navigator) navigator.audioSession.type = on ? 'playback' : 'ambient';
+    } catch {
+      /* 対応していない環境 */
+    }
   }
 
   get running() {

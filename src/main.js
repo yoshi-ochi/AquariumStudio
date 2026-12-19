@@ -1941,7 +1941,7 @@ async function boot() {
         const use = kept ?? data;
         // 岩の形を少しずつ先に作る（反映は1回のかたまりなので、岩の多い館で読み込み画面が長く止まらないように）
         if (use) await prebuildRocks(use.objects, (i, n) => n > 50 && splash.step('rocks', i / n, tr('水族館を読み込み中…')));
-        await splash.paint('apply', 0, tr('水族館を組み立て中…')); // 反映は1回のかたまりなので、先に文字とバーを出す
+        await splash.creep('apply', 0.9, tr('水族館を組み立て中…')); // 反映は1回のかたまりなので、先に文字を出し、その間もバーを進める
         if (use && applySnapshot(use)) {
           creatureResetDone = true;
           life.mail.add({ key: `reset:creature${CREATURE_RESET}`, kind: 'room', title: tr('生き物のデータをリセットしました'), body: tr('β版の仕様変更（レア度・成長の見直し）にともない、捕まえた生き物・図鑑・成長と合同調査の記録をリセットしました。水族館のレイアウト・資金・同盟はそのまま残っています。') });
