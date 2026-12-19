@@ -5,6 +5,9 @@
 /** 館内 BGM。file は public/ からの道のり。loop は曲の長さ（秒）。ファイルはその後ろに余韻が付いていて、次の回と重ねて鳴らす */
 export const BGM = { file: 'audio/bgm-hikari.mp3', loop: 120 };
 
+/** 聞こえない大きさの雑音（4秒）。iPhone の消音モードでも本体から鳴らすために流し続ける（speakerKey.js） */
+export const QUIET_FILE = 'audio/quiet.mp3';
+
 /** 音量［小］［中］［大］の倍率 */
 export const VOLUMES = [0.35, 0.6, 1];
 
