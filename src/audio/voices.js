@@ -7,24 +7,6 @@ import { env, osc, hiss, filter, vibrato } from './synthKit.js';
 const pick = (r, a, b) => a + (b - a) * r();
 const int = (r, a, b) => Math.floor(pick(r, a, b + 1));
 
-/** ペンギン：短い「ガッ、ガッ」を何度か続け、最後を長く伸ばす（ロバのような声） */
-function penguin(ctx, out, t, p, r) {
-  const n = int(r, 3, 6);
-  const bp = filter(ctx, out, 'bandpass', 950 * p, 1.6);
-  for (let i = 0; i < n; i++) {
-    const last = i === n - 1;
-    const dur = last ? pick(r, 0.45, 0.75) : pick(r, 0.13, 0.24);
-    const f = (last ? 360 : pick(r, 280, 340)) * p;
-    const g = env(ctx, bp, t, 0.02, dur, 0.06, 0.5);
-    const o = osc(ctx, g, t, t + dur + 0.1, 'sawtooth', [[0, f], [dur, f * (last ? 0.88 : 0.8)]]);
-    if (last) vibrato(ctx, o.frequency, t, t + dur + 0.1, 7, 9 * p);
-    t += dur + pick(r, 0.05, 0.11);
-    // 息を吸う音（かすれた高い音）
-    if (!last && i % 2) hiss(ctx, env(ctx, filter(ctx, out, 'bandpass', 2600, 2), t - 0.05, 0.02, 0.05, 0.03, 0.05), t - 0.05, t + 0.06);
-  }
-  return t;
-}
-
 /** 海鳥：上がって下がる「キュウ」を2〜4回 */
 function gull(ctx, out, t, p, r) {
   const n = int(r, 2, 4);
@@ -212,4 +194,4 @@ function tick(ctx, out, t, p, r) {
   return t;
 }
 
-export const VOICE_FNS = { penguin, gull, honk, clatter, dolphin, clicks, orca, beluga, bark, moan, rumble, chirp, squeal, croak, trill, tick };
+export const VOICE_FNS = { gull, honk, clatter, dolphin, clicks, orca, beluga, bark, moan, rumble, chirp, squeal, croak, trill, tick };
