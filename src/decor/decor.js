@@ -155,13 +155,13 @@ export class Decor extends EventTarget {
   }
 }
 
-/** 出る確率の表 [{ rarity, rate, items: [{ name, rate }] }] */
+/** 出る確率の表 [{ rarity, rate, items: [{ key, chip, name, rate }] }] */
 export function decorOdds() {
   const tiers = [...new Set(DECOR_POOL.map((p) => p.rarity))].sort();
   const total = tiers.reduce((s, r) => s + RATES[r], 0);
   return tiers.map((r) => {
     const list = DECOR_POOL.filter((p) => p.rarity === r);
     const rate = (RATES[r] / total) * 100;
-    return { rarity: r, rate, items: list.map((p) => ({ name: p.name, rate: rate / list.length })) };
+    return { rarity: r, rate, items: list.map((p) => ({ key: p.key, chip: p.chip, name: p.name, rate: rate / list.length })) };
   });
 }
