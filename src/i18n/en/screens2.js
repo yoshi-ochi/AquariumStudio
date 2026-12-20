@@ -72,7 +72,6 @@ export default {
   '🎁 受け取れる{0} {1}件': '🎁 {0} to claim: {1}',
   'まとめて受け取る': 'Claim all',
   '{0} を受け取りました': 'Claimed {0}',
-  '成果を受け取る': 'Claim results',
   'エサやり {0}': 'Feed {0}',
   'メールの削除': 'Delete mail',
   'まだ対応していないメールです。削除しますか？': 'This mail hasn’t been handled yet. Delete it?',
