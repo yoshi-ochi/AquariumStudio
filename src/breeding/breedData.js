@@ -1,5 +1,6 @@
 // 繁殖の定義（データと計算だけ）：雌雄比・繁殖のしかた・段階の時間・世話・生まれる数・アルビノの確率
 import { getCreature, DESTINATIONS, JOINT_PROJECTS } from '../expedition/creatureData.js';
+import { JOINT_ZONE } from '../expedition/husbandry.js';
 import { researchBonus } from '../building/backyardData.js';
 import { t } from '../i18n/i18n.js';
 
@@ -84,6 +85,7 @@ export function isDeepSea(id) {
   const c = getCreature(id);
   if (!c) return false;
   if (c.deep || ['barreleye', 'dumbo'].includes(c.form)) return true;
+  if (c.home === 'deep' || JOINT_ZONE[id]) return true; // スタンプ限定になって採取地・合同調査から外れた種
   return !!DESTINATIONS.find((d) => d.id === 'deep')?.pool.includes(id) || JOINT_PROJECTS.some((p) => p.pool.includes(id));
 }
 

@@ -66,7 +66,7 @@ export default {
   // ui/sheetPatch.js
   'part: ルートが1つの要素ではありません': 'part: the root is not a single element',
   // ui/stampView.js
-  '日本の水族館に実際に行き、館内でスタンプを押すと、その館の代表の生き物がもらえます。代表の生き物は館ごとに2種で、来館のたびに順番にもらえます（準備中の生き物は除く）。1種目は、その館のスタンプでしか手に入らない限定の生き物です。同じ館は1日1回です（ほかの館なら同じ日でも押せます）。': 'Visit a real aquarium in Japan and stamp inside to receive that aquarium’s signature creature. Each aquarium has two signature creatures, given in turn on each visit (except those coming soon). The first is exclusive: you can only get it from that aquarium’s stamp. Once a day per aquarium (you can stamp other aquariums the same day).',
+  '日本の水族館に実際に行き、館内でスタンプを押すと、その館の代表の生き物がもらえます。代表の生き物は館ごとに1種で、スタンプでしか手に入らない限定の生き物です（準備中の館ではコインがもらえます）。同じ館は1日1回です（ほかの館なら同じ日でも押せます）。': 'Visit a real aquarium in Japan and stamp inside to receive that aquarium’s signature creature. Each aquarium has one signature creature that you can only get from aquarium stamps (you get coins instead while it is coming soon). Once a day per aquarium (you can stamp other aquariums the same day).',
   '限定': 'Exclusive',
   'スタンプ限定の生き物は図鑑の発見数・目標には数えません。': 'Stamp-only creatures don’t count toward Field Guide discoveries or goals.',
   'このゲームは各水族館とは関係がなく、公式のスタンプラリーではありません。': 'This game is not affiliated with any aquarium and is not an official stamp rally.',
@@ -74,7 +74,6 @@ export default {
   '現在地を確認中…': 'Checking your location…',
   '現在地でスタンプを押す': 'Stamp at my location',
   '（準備中）': ' (coming soon)',
-  '次': 'Next',
   '来館': 'Visits',
   '未': 'Not yet',
   '今日は押しました': 'Stamped today',

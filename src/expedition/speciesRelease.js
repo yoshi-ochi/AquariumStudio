@@ -3,7 +3,7 @@ import { SPECIES_METHODS } from './fishingData.js';
 import { NOTES } from './creatureNotes.js';
 import { PLANNED, NEW_PLACES, MIN_POOL, plannedPlaceIds } from './speciesRoster.js';
 import { RELEASES } from './speciesReleases.js';
-import { limitedIds } from '../stamps/aquariums.js';
+import { isWild, markExclusive } from './exclusive.js';
 
 /**
  * モデルが出来た予定種を本番の魚種に加え、新しい採取地を捕れる種がそろったものだけ公開する。
@@ -19,11 +19,7 @@ export function releaseModeled({ creatures, places, hidden }) {
     if (methods?.length && !SPECIES_METHODS[p.id]) SPECIES_METHODS[p.id] = [...methods];
     if (note && !NOTES[p.id]) NOTES[p.id] = note;
   }
-  const limited = limitedIds();
-  for (const c of creatures) {
-    if (RELEASES[c.id]) c.released = RELEASES[c.id];
-    if (limited.has(c.id)) c.visit = true;
-  }
+  for (const c of creatures) if (RELEASES[c.id]) c.released = RELEASES[c.id];
 
   for (const d of NEW_PLACES) if (!places.some((x) => x.id === d.id)) places.push(structuredClone(d));
   // 後から足した予定種は、項目の at に書いた採取地に加わる
@@ -34,7 +30,8 @@ export function releaseModeled({ creatures, places, hidden }) {
       if (d && !d.pool.includes(p.id)) d.pool.push(p.id);
     }
   }
-  const alive = new Set(creatures.filter((c) => !c.visit).map((c) => c.id)); // 水族館スタンプ限定種は採取地に入れない
+  markExclusive(creatures, places);
+  const alive = new Set(creatures.filter(isWild).map((c) => c.id)); // スタンプ限定種とガチャの種は採取地に入れない
   for (const d of places) d.pool = d.pool.filter((id) => alive.has(id));
   // 捕れる種が少ない採取地は地図に出さない（予定種のモデルがそろったら出る）
   for (let i = places.length - 1; i >= 0; i--) if (places[i].pool.length < MIN_POOL) hidden.push(...places.splice(i, 1));

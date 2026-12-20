@@ -21,5 +21,5 @@ const BY_FORM = new Map(CATEGORIES.flatMap((c) => (c.forms ?? []).map((f) => [f,
 const BY_NAME = new Map(CATEGORIES.flatMap((c) => (c.names ?? []).map((n) => [n, c.key])));
 
 /** 種（def）の分類のキー */
-export const categoryOf = (def) => BY_NAME.get(def.nameJa ?? def.name) ?? BY_FORM.get(def.form) ?? 'fish';
+export const categoryOf = (def) => BY_NAME.get(def.nameJa ?? def.name) ?? (def.kind === 'penguin' ? 'bird' : undefined) ?? BY_FORM.get(def.form) ?? 'fish';
 export const categoryName = (key) => CATEGORIES.find((c) => c.key === key)?.name ?? '';

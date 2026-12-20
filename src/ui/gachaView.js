@@ -26,7 +26,7 @@ const egg = (cat, rarity) => `<i class="gc-egg" style="--egg:${CATS[cat].egg};--
 const pct = (n) => `${n >= 1 ? n.toFixed(1) : n.toFixed(2)}%`;
 
 /**
- * 卵ガチャ：並んでいる2台・確率の表示・天井・卵のふ化。
+ * 卵ガチャ：並んでいる台・確率の表示・天井・卵のふ化。
  * 卵のレア度は引いたときに分かり、中身（種）はかえるまで分からない。
  */
 export class GachaView {
@@ -45,12 +45,12 @@ export class GachaView {
   html() {
     const now = Date.now();
     const machines = machinesAt(now).map(({ cat, until }) => this._machine(cat, until, now)).join('');
-    return `<p class="gs-empty">${tr('卵ガチャでしか手に入らない生き物がいます。2台のうち1台が3日ごとに入れ替わります。')}</p>${machines}${this._eggs(now)}${this.decor ? this._decor() : ''}`;
+    return `<p class="gs-empty">${tr('卵ガチャでしか手に入らない生き物がいます。海獣はいつでも引けます。ほかは2台が並び、3日ごとに1台が入れ替わります。')}</p>${machines}${this._eggs(now)}${this.decor ? this._decor() : ''}`;
   }
 
   _machine(cat, until, now) {
     const c = CATS[cat];
-    const head = `<div class="st-head"><b>${egg(cat, 4)} ${c.name}</b><small>${tr('入れ替わりまで {0}', [fmtLeft((until - now) / 1000)])}</small></div><small>${c.text}</small>`;
+    const head = `<div class="st-head"><b>${egg(cat, 4)} ${c.name}</b><small>${until ? tr('入れ替わりまで {0}', [fmtLeft((until - now) / 1000)]) : tr('いつでも')}</small></div><small>${c.text}</small>`;
     if (!isOpen(cat)) {
       return `<div class="st-sum gc-machine gc-soon">${head}<em class="gc-soon-note">${tr('近日登場 ・ 準備ができしだい引けるようになります')}</em></div>`;
     }
@@ -58,8 +58,10 @@ export class GachaView {
     const left = this.gacha.pityLeft(cat);
     const btn = (count, price) => `<button ${diaBtn(w, price, 'gc-pull', `${cat}:${count}`, { busy: this.busy })}>${count === 10 ? tr('10連') : tr('1回')} ${dia(price)}</button>`;
     const odds = this.odds === cat ? this._odds(cat) : '';
+    const tiers = oddsOf(cat);
+    const rule = tiers.length === 1 ? tr('出る生き物はすべて{0}です', [RARITY_NAME[tiers[0].rarity]]) : tr('10連は{0}以上が1つ確定 ・ {1}が出ずに{2}回引くと{3}が確定（あと{4}回）', [RARITY_NAME[3], RARITY_NAME[4], PITY, RARITY_NAME[4], left]);
     return `<div class="st-sum gc-machine">${head}
-      <small>${tr('10連は{0}以上が1つ確定 ・ {1}が出ずに{2}回引くと{3}が確定（あと{4}回）', [RARITY_NAME[3], RARITY_NAME[4], PITY, RARITY_NAME[4], left])}</small>
+      <small>${rule}</small>
       <div class="gs-btns">${btn(1, PRICE.one)}${btn(10, PRICE.ten)}<button data-act="gc-odds" data-id="${cat}">${this.odds === cat ? tr('確率を閉じる') : tr('出る確率')}</button></div>${odds}</div>`;
   }
 

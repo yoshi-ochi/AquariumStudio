@@ -9,6 +9,7 @@ export const CATS = {
   amphibian: { name: t('両生類'), egg: '#9ad08a', text: t('水と陸を行き来するイモリやカエル') },
   reptile: { name: t('爬虫類'), egg: '#d8c8a0', text: t('カメ・ワニ・ウミヘビ') },
   bird: { name: t('鳥類'), egg: '#c8dcf0', text: t('ペンギンや水辺の鳥') },
+  mammal: { name: t('海獣'), egg: '#8fb4d8', text: t('イルカ・マナティー・ラッコなど海や水辺の哺乳類') }, // 種は exclusive.js が決める
 };
 export const CAT_IDS = Object.keys(CATS);
 
@@ -24,9 +25,9 @@ export const HATCH_SECONDS = { 1: 600, 2: 3600, 3: 6 * 3600, 4: 24 * 3600 };
 export const MIN_SPECIES = 3;
 
 /**
- * 並ぶ2台の入れ替わり。3日ごとに片方ずつ交代する（各台は6日間並ぶ）。
+ * 並ぶ台と入れ替わり。3日ごとに片方ずつ交代する（各台は6日間並ぶ）。
  * 12日で一巡：（魚類・両生類）→（爬虫類・両生類）→（爬虫類・鳥類）→（魚類・鳥類）
- * 区切りは日本時間の 2026-11-30 0時から3日ごと。
+ * 区切りは日本時間の 2026-11-30 0時から3日ごと。海獣は入れ替わらず、いつも並ぶ（until: null）。
  */
 const EPOCH = Date.UTC(2026, 10, 29, 15); // 2026-11-30 0:00 JST
 const PERIOD = 3 * 86400000;
@@ -38,11 +39,11 @@ export function machinesAt(now = Date.now()) {
   // それぞれの台が次に入れ替わる時刻（交互に交代するので片方は3日後、もう片方は6日後）
   const slot0Ends = (k + 1) % 2 === 1 ? end : end + PERIOD;
   const slot1Ends = (k + 1) % 2 === 0 ? end : end + PERIOD;
-  return [{ cat: slot0, until: slot0Ends }, { cat: slot1, until: slot1Ends }];
+  return [{ cat: slot0, until: slot0Ends }, { cat: slot1, until: slot1Ends }, { cat: 'mammal', until: null }];
 }
 
 /** その区分でガチャに出る種（モデルのある種） */
-export const poolOf = (cat) => CREATURES.filter((c) => c.gacha === cat && !c.visit && !c.promo); // 水族館スタンプ限定種（キングペンギンなど）はガチャに出さない
+export const poolOf = (cat) => CREATURES.filter((c) => c.gacha === cat && !c.visit && !c.promo); // 水族館スタンプ限定種はガチャに出さない
 /** モデル待ちの種の数 */
 export const waitingOf = (cat) => GACHA_PLANNED.filter((p) => p.gacha === cat && !CREATURES.some((c) => c.id === p.id)).length;
 export const isOpen = (cat) => poolOf(cat).length >= MIN_SPECIES;

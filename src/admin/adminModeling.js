@@ -5,10 +5,11 @@ import { limitedIds } from '../stamps/aquariums.js';
 import { RELEASES } from '../expedition/speciesReleases.js';
 import { esc, toast } from './adminUi.js';
 import { addFormHtml, bindAddForm } from './modelingAdd.js';
+import { isMammal } from '../expedition/exclusive.js';
 import { categoryOf } from '../expedition/speciesCategories.js';
 import { categoryTabsHtml, inCategory, bindCategoryTabs } from './categoryTabs.js';
 
-const GACHA_CAT = { fish: '魚類・古代魚', amphibian: '両生類', reptile: '爬虫類', bird: '鳥類' };
+const GACHA_CAT = { fish: '魚類・古代魚', amphibian: '両生類', reptile: '爬虫類', bird: '鳥類', mammal: '海獣' };
 
 /**
  * モデル待ちタブ：追加予定種（speciesRoster.js）と、和名だけで仮登録した種の一覧。参考画像（横・上・正面・その他）とメモを登録し、
@@ -109,7 +110,7 @@ export class ModelingTab {
   _list() {
     const rows = this.rows ?? {};
     const limited = limitedIds();
-    const out = PLANNED.map((p) => ({ id: p.id, name: p.name, planned: p, places: p.gacha ? [`卵ガチャ（${GACHA_CAT[p.gacha]}）`] : p.visit || limited.has(p.id) ? ['水族館スタンプ'] : plannedPlaceIds(p).map(placeName) }));
+    const out = PLANNED.map((p) => ({ id: p.id, name: p.name, planned: p, places: p.gacha ? [`卵ガチャ（${GACHA_CAT[p.gacha]}）`] : limited.has(p.id) ? ['水族館スタンプ'] : isMammal(p) ? ['海獣ガチャ'] : plannedPlaceIds(p).map(placeName) }));
     for (const r of Object.values(rows)) {
       if (out.some((x) => x.id === r.id)) continue;
       const hit = out.find((x) => x.name === r.name); // 仮登録を補完して追加予定種になった種は、和名で行とつなぐ
