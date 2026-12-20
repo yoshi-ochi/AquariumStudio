@@ -1,0 +1,48 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { referenceDir } from './species-lib.mjs'; // 参考画像の置き場（ワークツリーでは本体のフォルダ。git が使えなくても .git から探す）
+
+/** 参考画像（reference/fish、git 管理外）を /ref で出す Vite のプラグイン。model-viewer と model-editor で使う */
+const IMAGE = /\.(png|jpe?g|webp|gif)$/i;
+const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
+
+/** 和名から参考画像の一覧を作る（メインが先頭）。フォルダの外は読まない */
+function listImages(dir, name) {
+  if (!dir || !name || /[\\/]|\.\./.test(name)) return [];
+  const out = [];
+  const folder = path.join(dir, name);
+  if (fs.existsSync(folder) && fs.statSync(folder).isDirectory()) {
+    const files = fs.readdirSync(folder).filter((f) => IMAGE.test(f));
+    files.sort((a, b) => Number(b.startsWith('main.')) - Number(a.startsWith('main.')) || a.localeCompare(b));
+    for (const f of files) out.push(f);
+  }
+  // 以前の形式：reference/fish/<和名>.png
+  for (const ext of Object.keys(TYPES)) if (fs.existsSync(path.join(dir, name + ext))) out.push(`../${name}${ext}`);
+  return out;
+}
+
+export const referenceImages = () => ({
+  name: 'reference-images',
+  configureServer(server) {
+    const dir = referenceDir();
+    server.middlewares.use('/ref', (req, res) => {
+      const url = new URL(req.url, 'http://localhost');
+      const name = url.searchParams.get('name') ?? '';
+      const files = listImages(dir, name);
+      const file = url.searchParams.get('file');
+      if (!file) {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify(files));
+        return;
+      }
+      if (!files.includes(file)) {
+        res.statusCode = 404;
+        res.end();
+        return;
+      }
+      const full = path.join(dir, name, file);
+      res.setHeader('Content-Type', TYPES[path.extname(full).toLowerCase()] ?? 'application/octet-stream');
+      fs.createReadStream(full).pipe(res);
+    });
+  },
+});

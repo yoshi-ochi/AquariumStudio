@@ -43,35 +43,42 @@ function curlOf(amount) {
 const FLOOR = -0.242;
 const sag = (w) => (p) => {
   const s = 0.5 - p.x;
-  p.y -= 0.055 * w * smooth(0.32, 0.02, s);
+  p.y -= 0.01 * w * smooth(0.32, 0.02, s);
   const m = w * smooth(0.02, 0.2, s) * smooth(0.72, 0.54, s);
   const low = smooth(0.1, -0.12, p.y);
   p.z *= 1 + 0.17 * m * low * smooth(0.1, 0.3, s);
   p.y = Math.max(Math.min(p.y, FLOOR), p.y - 0.05 * m * low);
 };
 
-export function restPose({ body, sucker, fins }) {
-  for (const [name, w] of [['aPoseA', 0.5], ['aPoseB', 1]]) {
-    const [curl, belly] = [curlOf(w), sag(w)];
-    for (const g of body) {
-      const c = g.userData.rigid;
-      const d = c?.clone();
-      if (d) belly(d), d.sub(c);
-      setPose(g, name, (p) => { if (d) p.add(d); else belly(p), curl(p); });
-    }
-    setPose(sucker, name, (p) => {
-      p.y += (-0.228 + (p.y + 0.2) * 0.25 - p.y) * w;
-      curl(p);
-    });
-    for (const [g, kind, base] of fins) {
-      const B = base.map((b) => new THREE.Vector3(...b));
-      const mid = B.reduce((m, b) => m.add(b), new THREE.Vector3()).divideScalar(B.length);
-      setPose(g, name, (p) => {
-        if (kind === 3) p.y = mid.y + (p.y - mid.y) * (1 - 0.35 * w); // 尾びれはすぼめる
-        else if (kind < 3) p.lerp(B.reduce((m, b) => (b.distanceToSquared(p) < m.distanceToSquared(p) ? b : m), B[0]), 0.45 * w); // 背びれ・尻びれは寝かせる
-        belly(p);
-        curl(p);
-      });
-    }
+/**
+ * 部品1つぶんの、着底の姿勢の動かし方 (p) => p を書き換える。w は丸め込みの割合（0.5 途中、1 着底）。
+ * meta：{ role 役割（body 体・skin 体の面に沿う部品・rigid 小さな突起・eye 目・sucker 吸盤・fin ひれ）, fin ひれの種類, base 付け根の点, center 目の中心 }
+ */
+export function poseOf({ role, fin, base, center }, w) {
+  const [curl, belly] = [curlOf(w), sag(w)];
+  if (role === 'eye') { // 形を変えずに、置かれた所と一緒に動く
+    const c = new THREE.Vector3(...center);
+    const d = c.clone();
+    belly(d);
+    curl(d);
+    d.sub(c);
+    return (p) => p.add(d);
   }
+  if (role === 'sucker') return (p) => {
+    p.y += (-0.228 + (p.y + 0.2) * 0.25 - p.y) * w;
+    curl(p);
+  };
+  const B = role === 'fin' && base?.length ? base.map((b) => new THREE.Vector3(...b)) : null;
+  const mid = B?.reduce((m, b) => m.add(b), new THREE.Vector3()).divideScalar(B.length);
+  return (p) => {
+    if (B && fin === 3) p.y = mid.y + (p.y - mid.y) * (1 - 0.35 * w); // 尾びれはすぼめる
+    else if (B && fin < 3) p.lerp(B.reduce((m, b) => (b.distanceToSquared(p) < m.distanceToSquared(p) ? b : m), B[0]), 0.45 * w); // 背びれ・尻びれは寝かせる
+    belly(p);
+    curl(p);
+  };
+}
+
+/** 部品（userData.meta を持つ）に、途中の形と着底の形を記録する */
+export function restPose(parts) {
+  for (const [name, w] of [['aPoseA', 0.5], ['aPoseB', 1]]) for (const g of parts) setPose(g, name, poseOf(g.userData.meta, w));
 }

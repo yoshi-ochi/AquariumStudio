@@ -386,7 +386,7 @@ function jellyParts(c) {
 }
 
 /** クラゲ・クリオネ・メンダコ・イカ・エイ */
-function softParts(c) {
+export function softParts(c) {
   const extra = extraSoftParts(c, { grid, fin, solid, tint });
   if (extra) return extra;
   const { body, belly, fin: finC } = c.colors;
