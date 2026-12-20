@@ -76,7 +76,7 @@ export const PLANNED_WORLD = [
   q('hatchet', 'マーブルハチェット', 'Carnegiella strigata', 'perch', 0.035, 2, 2, 0xc8c0a8, 0xe8e0d0, 0xb8b098, 'diving', 'amazon', '斧のような形の小魚。水面近くを群れで泳ぎ、跳んで逃げる。', { school: true, pat: 'mottle', mark: 0x3a3428 }),
   q('rummynose', 'ラミーノーズテトラ', 'Hemigrammus bleheri', 'perch', 0.04, 1, 2, 0xd8d8d0, 0xf0f0ec, 0xe8e8e0, 'diving', 'amazon', '頭が赤く、尾に白黒のしまがある小魚。群れの動きがそろう。', { school: true }),
   // ---- メコン川 ----
-  q('megaloncatfish', 'メコンオオナマズ', 'Pangasianodon gigas', 'cod', 3.0, 4, 50, 0x8a9098, 0xe0e4e8, 0x7a8088, 'gill', 'mekong', '体長3mになる世界最大級の淡水魚。歯がなく藻を食べる。'),
+  q('megaloncatfish', 'メコンオオナマズ', 'Pangasianodon gigas', 'cod', 3.0, 4, 50, 0x8a9098, 0xe0e4e8, 0x7a8088, 'gill', 'mekong', '体長3mになる世界最大級の淡水魚。歯がなく藻を食べる。', { kind: 'catfish', model: true }),
   q('pakaho', 'パーカーホ', 'Catlocarpio siamensis', 'perch', 2.0, 4, 35, 0xb8b8a0, 0xe8e8d8, 0xa8a890, 'gill', 'mekong', '世界最大のコイの仲間。頭がとても大きい。'),
   q('snakehead', 'ジャイアントスネークヘッド', 'Channa micropeltes', 'eel', 1.0, 3, 10, 0x3a4a5a, 0xd8dce0, 0x2a3a4a, 'gill', 'mekong', '空気呼吸ができる大型のライギョ。子を群れで守る。', { pat: 'stripes', mark: 0x1a1a18 }),
   q('datnioid', 'ダトニオ', 'Datnioides pulcher', 'perch', 0.4, 4, 12, 0xd8b860, 0xf0e0a0, 0xc8a850, 'gill', 'mekong', '金色の体に黒い横帯が入る。じっと待ち伏せて小魚を襲う。', { pat: 'bands', bands: 6, mark: 0x1a1a18 }),

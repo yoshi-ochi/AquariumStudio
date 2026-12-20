@@ -13,7 +13,7 @@ export const VISIT_PLANNED = [
   v('capepenguin', 'ケープペンギン', 'Spheniscus demersus', 'whale', 0.6, 3, 55, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'アフリカ南端の海岸にすむペンギン。胸に黒い帯が1本あり、ロバのような声で鳴く。', { kind: 'penguin', model: true }),
   v('magellanpenguin', 'マゼランペンギン', 'Spheniscus magellanicus', 'whale', 0.7, 3, 55, 0x1a1a20, 0xf4f4f0, 0x1a1a20, '南米の海岸に巣穴を掘って暮らすペンギン。胸に黒い帯が2本ある。', { kind: 'penguin', model: true }),
   v('seiuchi', 'セイウチ', 'Odobenus rosmarus', 'whale', 3.0, 4, 95, 0x9a6a50, 0xb8866a, 0x7a5040, '長い牙を氷に引っかけて体を引き上げる。ひげの生えた口先で海底の貝を探して吸い込む。', { model: true }),
-  v('hokkyokuguma', 'ホッキョクグマ', 'Ursus maritimus', 'whale', 2.4, 4, 100, 0xf0ece0, 0xe8e2d4, 0xd8d0c0, '北極の海氷の上でアザラシを狩るクマ。大きな前足で水をかき、何十キロも泳ぎ続けられる。', { kind: 'bear' }),
+  v('hokkyokuguma', 'ホッキョクグマ', 'Ursus maritimus', 'whale', 2.4, 4, 100, 0xf0ece0, 0xe8e2d4, 0xd8d0c0, '北極の海氷の上でアザラシを狩るクマ。大きな前足で水をかき、何十キロも泳ぎ続けられる。', { kind: 'bear', model: true }),
   v('kobiregondou', 'コビレゴンドウ', 'Globicephala macrorhynchus', 'whale', 5.0, 4, 90, 0x2a2c30, 0x4a4c50, 0x222428, '丸く張り出した額をもつ黒いイルカの仲間。家族の群れで深く潜り、イカを追う。', { model: true }),
   v('irowakeiruka', 'イロワケイルカ', 'Cephalorhynchus commersonii', 'whale', 1.4, 4, 75, 0x1c1e22, 0xf2f4f2, 0x1c1e22, '白と黒にくっきり染め分けた小さなイルカ。背びれは丸く、南米の南端の海岸近くを速く泳ぐ。'),
   v('baikalazarashi', 'バイカルアザラシ', 'Pusa sibirica', 'whale', 1.3, 4, 70, 0x6c6e70, 0xb0aca2, 0x4c4c4c, 'シベリアのバイカル湖だけにすむ、一生を淡水で過ごすアザラシ。大きな目で暗い水の中の魚を追う。'),

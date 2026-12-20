@@ -12,6 +12,7 @@
 | `docs/remote-content.md` | 配信コンテンツ（アプリの審査なしで新しい生き物を届ける仕組み・届かないもの・使用量） |
 | `docs/dev-notes.md` | 開発の補足（機能ごとの仕組み・確かめたこと・未確認。触る機能の節だけ読む） |
 | `docs/model/modes.md` | モデル作成の2つの方式（画像登録型・参照なし型）の決め方と、確認・本番への流れ |
+| `docs/model/mammal.md` | 四足の哺乳類の作り方（骨格 → 筋肉 → 1枚の皮）と道具 `tools/mammal/` |
 | `docs/model/fish.md`・`slug.md`・`creature.md` | モデルの作り方の蓄積とユーザーの指示（分類ごと） |
 | `docs/stamps-species.md` | 水族館スタンプの代表種（37館×2種）の表。選んだ理由・出典・確認日・確かさ |
 | `docs/species-add.md` | 和名だけで仮登録した種の情報を補う手順（`npm run species:add`） |
