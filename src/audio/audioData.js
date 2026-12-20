@@ -35,6 +35,7 @@ export const VOICES = {
   amazondolphin: v('dolphin', 0.8, DOLPHIN),
   ishiiruka: v('clicks', 1, DOLPHIN),
   sunameri: v('clicks', 1.1, DOLPHIN),
+  irowakeiruka: v('clicks', 1.2, DOLPHIN),
   shachi: v('orca', 1, [6, 16]),
   shiroiruka: v('beluga', 1, [4, 11]),
   // アシカ・アザラシ
@@ -43,6 +44,7 @@ export const VOICES = {
   todo: v('bark', 0.7),
   gomafuazarashi: v('moan', 1, [12, 28]),
   zenigata: v('moan', 1, [12, 28]),
+  baikalazarashi: v('moan', 1.1, [12, 28]),
   leopardseal: v('moan', 0.8, [12, 28]),
   elephantseal: v('rumble', 1, [12, 28]),
   // ジュゴン・マナティー・ラッコ

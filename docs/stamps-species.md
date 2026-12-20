@@ -23,8 +23,8 @@
 | 北の大地の水族館（山の水族館） | ピラルク | 温泉水で育てる熱帯の大型魚 | イトウ（準備中） | 1m級の群れの大水槽が看板 | [公式](https://onneyu-aq.com/about/)・[イトウ](https://onneyu-aq.com/maximum) | 高 |  |
 | 青森県営浅虫水族館 | バンドウイルカ | 通年の屋内イルカショーの主役 | カマイルカ（準備中） | 同じショーに出る | [ショー](https://asamushi-aqua.com/event-program/345)・[まっぷる](https://www.mapple.net/article/33784/) | 中 | 公式はイルカの種名を書いていない。種名は2024年の旅行誌の記事による |
 | 男鹿水族館GAO | ハタハタ | 秋田の県魚。通年展示 | ホッキョクグマ（準備中） | 豪太・モモ・モモ太の3頭。館の顔 | [ハタハタ](https://www.gao-aqua.jp/news/53470.html)・[ホッキョクグマ](https://www.gao-aqua.jp/blog/53501.html) | 高 |  |
-| 鶴岡市立加茂水族館 | ミズクラゲ | 直径5mの水槽に約1万匹 | オワンクラゲ（準備中） | 地元の海に出る光るクラゲ。ノーベル賞の研究で館の名を広めた種 | [クラネタリウム](https://kamo-kurage.jp/floormap/floor01/)・[クラゲ図鑑](https://kamo-kurage.jp/shonaikurage/owankurage/) | 1種目 高／2種目 中 | 2種目は、館の図鑑で解説されているが、いま展示中かは確認できず |
-| 仙台うみの杜水族館 | マイワシ | 約2万5千尾の大水槽 | イロワケイルカ（準備中） | 館内ガイドに種名で載る、白と黒の小さなイルカ | [大水槽](https://www.uminomori.jp/umino/event/sol.html)・[館内](https://www.uminomori.jp/umino/guide/) | 高 |  |
+| 鶴岡市立加茂水族館 | ミズクラゲ | 直径5mの水槽に約1万匹 | オワンクラゲ | 地元の海に出る光るクラゲ。ノーベル賞の研究で館の名を広めた種 | [クラネタリウム](https://kamo-kurage.jp/floormap/floor01/)・[クラゲ図鑑](https://kamo-kurage.jp/shonaikurage/owankurage/) | 1種目 高／2種目 中 | 2種目は、館の図鑑で解説されているが、いま展示中かは確認できず |
+| 仙台うみの杜水族館 | マイワシ | 約2万5千尾の大水槽 | イロワケイルカ | 館内ガイドに種名で載る、白と黒の小さなイルカ | [大水槽](https://www.uminomori.jp/umino/event/sol.html)・[館内](https://www.uminomori.jp/umino/guide/) | 高 |  |
 | アクアマリンふくしま | サンマ | 通年展示と世界初の水槽内繁殖 | シーラカンス | 生態調査と標本の展示 | [サンマ](https://www.aquamarine.or.jp/events/exhibition_sanma2026/)・[シーラカンス](https://www.aquamarine.or.jp/animals/coelacanth/) | 高 | シーラカンスは標本と映像（生きた展示ではない） |
 | アクアワールド茨城県大洗水族館 | シロワニ | 国内で唯一繁殖に成功。サメの種類数日本一の館 | マンボウ | 国内最大級の専用水槽 | [エリア](https://www.aquaworld-oarai.com/floor/zone/)・[繁殖](https://sp.jorudan.co.jp/zoo_aqua/news/jrd_250515_2.html)・[水槽](https://media.jreast.co.jp/articles/1077) | 高 |  |
 | 鴨川シーワールド | シロイルカ | 1976年に日本で初めて飼育。50周年の催し | シャチ（準備中） | シャチのショーが看板 | [50周年](https://www.kamogawa-seaworld.jp/event/event_info/15821/)・[シャチ](https://www.kamogawa-seaworld.jp/guide/program/orca/) | 高 | シロイルカのショーは2026年12月から休止 |
@@ -41,7 +41,7 @@
 | 名古屋港水族館 | シロイルカ | 繁殖研究と公開トレーニング | シャチ（準備中） | 北館のメインプール。国内で3館だけ | [館内](https://nagoyaaqua.jp/floormap/)・[シロイルカ](https://nagoyaaqua.jp/friends/north/1215/)・[シャチ](https://nagoyaaqua.jp/friends/north/1223/)・[国内3館](https://kids.rurubu.jp/article/59461/) | 高 |  |
 | 蒲郡市竹島水族館 | タカアシガニ | 深海大水槽の主役 | オオグソクムシ | さわれるプールの定番 | [館内](https://www.takesuideepsea.com/%E9%A4%A8%E5%86%85map)・[大水槽](https://www.takesuideepsea.com/%E8%A4%87%E8%A3%BD-%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9-1)・[紹介](https://www.walkerplus.com/spot/ar0623s06433/) | 高 |  |
 | 鳥羽水族館 | ラッコ | 飼育40年を超える館の人気者（いまはメイ1頭） | ジュゴン | 国内で飼うのはこの館だけ。2027年に入館40周年 | [ラッコ](https://aquarium.co.jp/seaotter/)・[ジュゴン](https://aquarium.co.jp/event/newyear2027/) | 高 | ラッコのキラは2026-11-05に死亡（[報道](https://zoo-research.net/50-17)） |
-| 滋賀県立琵琶湖博物館 | ビワコオオナマズ | 琵琶湖の主。2026年4月に新しい水槽 | バイカルアザラシ（準備中） | 「古代湖の世界」の展示のアザラシ。一生を淡水で暮らす | [水族展示](https://www.biwahaku.jp/exhibition/aqua.html) | 高 |  |
+| 滋賀県立琵琶湖博物館 | ビワコオオナマズ | 琵琶湖の主。2026年4月に新しい水槽 | バイカルアザラシ | 「古代湖の世界」の展示のアザラシ。一生を淡水で暮らす | [水族展示](https://www.biwahaku.jp/exhibition/aqua.html) | 高 |  |
 | 京都水族館 | ゴマフアザラシ | 床下とつながる筒型の水槽 | オオサンショウウオ（準備中） | 入口「京の川」の主役。館の催しの顔 | [アザラシ](https://www.kyoto-aquarium.com/about/floor/seal/)・[京の川](https://www.kyoto-aquarium.com/about/floor/kyoto-river/)・[公式](https://www.kyoto-aquarium.com/) | 1種目 中／2種目 高 | クラゲは大水槽「GURURI」が休止中のため見送り |
 | 海遊館 | ジンベエザメ | 大水槽「太平洋」の主役 | ワモンアザラシ（準備中） | 2013年から展示。2021年に完全人工哺育 | [展示](https://www.kaiyukan.com/about/exhibition/)・[ワモンアザラシ](https://www.kaiyukan.com/connect/laboratory/artificial_nursing/) | 高 | 2026-12-07からラッコ4頭を公開（[館の発表](https://www.kaiyukan.com/about/news/20784.html)）。ワモンアザラシはここでだけもらえるスタンプ限定種なので残した |
 | 神戸須磨シーワールド | バンドウイルカ | イルカショーの主役。開業後初の赤ちゃん（2025年2月） | シャチ（準備中） | 西日本で唯一 | [赤ちゃん](https://resemom.jp/release/prtimes/20250327/140135.html)・[シャチ](https://www.kobesuma-seaworld.jp/facilities/area/orca-stadium/) | 高 |  |
@@ -52,10 +52,10 @@
 | 下関市立しものせき水族館 海響館 | トラフグ | 下関の魚。フグの展示は約100種で世界一 | フンボルトペンギン | 国内最大級のペンギン村。生息地を再現 | [展示](https://www.kaikyokan.com/display.php)・[ペンギン](https://www.kaikyokan.com/cms/cp_sealife/penguinseibetu2026/) | 高 |  |
 | 大分マリーンパレス水族館 うみたまご | バンドウイルカ | イルカショーの「ララ」 | セイウチ（準備中） | 館の看板娘と紹介。ショーの主役 | [海獣](https://www.umitamago.jp/exhibition_guide/mammalian/)・[ショー](https://www.umitamago.jp/exhibition_guide/show/) | 高 |  |
 | 長崎ペンギン水族館 | フンボルトペンギン | 自然の海で泳ぐ「ふれあいペンギンビーチ」の主役 | キングペンギン（準備中） | 世界最長寿の「ぎん吉」 | [館内](https://penguin-aqua.jp/guidemap/)・[歴史](https://penguin-aqua.jp/history/)・[種名](https://www.mapple.net/article/8847/) | 高 |  |
-| いおワールド かごしま水族館 | ジンベエザメ | 黒潮大水槽の主役。放流調査も続ける | サツマハオリムシ（準備中） | 鹿児島湾の火山ガスのわく海底にすむチューブワーム。公式サイトの題名でジンベエザメと並ぶ | [公式](https://ioworld.jp/)・[調査](https://ioworld.jp/study/study-316)・[黒潮大水槽](https://ioworld.jp/place/area08) | 高 |  |
+| いおワールド かごしま水族館 | ジンベエザメ | 黒潮大水槽の主役。放流調査も続ける | サツマハオリムシ | 鹿児島湾の火山ガスのわく海底にすむチューブワーム。公式サイトの題名でジンベエザメと並ぶ | [公式](https://ioworld.jp/)・[調査](https://ioworld.jp/study/study-316)・[黒潮大水槽](https://ioworld.jp/place/area08) | 高 |  |
 | 沖縄美ら海水族館 | ジンベエザメ | 「黒潮の海」大水槽の主役 | ナンヨウマンタ（準備中） | 同じ大水槽の主役 | [黒潮への旅](https://churaumi.okinawa/area/the-kuroshio/) | 高 |  |
 
-## モデル待ちの2種目（20種・26館）
+## モデル待ちの2種目（16種・22館）
 - シャチ：鴨川シーワールド、名古屋港水族館、神戸須磨シーワールド
 - キングペンギン：登別マリンパークニクス、長崎ペンギン水族館
 - イトウ：サケのふるさと 千歳水族館、北の大地の水族館（山の水族館）
@@ -63,16 +63,12 @@
 - マゼランペンギン：すみだ水族館、上越市立水族博物館 うみがたり
 - トド：おたる水族館
 - ホッキョクグマ：男鹿水族館GAO
-- オワンクラゲ：鶴岡市立加茂水族館
-- イロワケイルカ：仙台うみの杜水族館
 - コガタペンギン：葛西臨海水族園
 - ケープペンギン：サンシャイン水族館
 - カタクチイワシ：新江ノ島水族館
 - メコンオオナマズ：世界淡水魚園水族館 アクア・トト ぎふ
-- バイカルアザラシ：滋賀県立琵琶湖博物館
 - オオサンショウウオ：京都水族館
 - ワモンアザラシ：海遊館
 - コビレゴンドウ：太地町立くじらの博物館
 - セイウチ：大分マリーンパレス水族館 うみたまご
-- サツマハオリムシ：いおワールド かごしま水族館
 - ナンヨウマンタ：沖縄美ら海水族館
