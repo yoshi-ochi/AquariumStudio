@@ -31,28 +31,34 @@ import { FIN, tagFin } from './finTag.js';
  * - 正面の輪郭は裾が広く頭頂が狭い釣鐘形（高さの割合 0.2・0.4・0.6・0.8 で、幅は最大の 1・0.93・0.75・0.46 倍）。高さと幅はほぼ同じ
  * - 目の間隔は頭の幅の 0.52〜0.61 倍、高さは下から約 0.4。黒い目の径は高さの 0.04〜0.09 倍で、まわりを赤い斑の皮膚が囲む
  * - 口の幅は頭の幅の 0.54〜0.57 倍、上下のくちびるの厚さは高さの約 0.13 倍。角が下がる。下あごの厚さは高さの約 0.2 倍
- * - 横から見ると、吻の前面は高さの下半分がほぼ垂直で、そこから第1背びれまで急に上がる
+ * - 横から見ると、吻の前面は高さの 0.6〜0.7 までほぼ垂直で、眉間で角になって折れ、こぶ（第1背びれ）まで斜めに上がる。胴は後ろまで高く、尾の手前で急に細くなる
+ * - 目は頭の側面につく。口の先から体高の 0.25〜0.36 倍だけ後ろ、高さは下から 0.37〜0.61。正面からは細いだ円に見える（幅は高さの約半分）
  * 推定：体長に対する体高、胸びれの条の数（片側 22）と広さ、吸盤の大きさ、桃色の濃さ。
  */
 const X = (s) => 0.5 - s;
-// s ごとの背の高さ・腹の高さ・いちばん広い所の半幅。吻の前面はほぼ垂直で、そこから背の高い所まで急に上がる
-const TOP = curve([[0, 0.05], [0.03, 0.1], [0.07, 0.14], [0.12, 0.174], [0.18, 0.213], [0.25, 0.255], [0.31, 0.277], [0.36, 0.27], [0.42, 0.236], [0.5, 0.188], [0.57, 0.15], [0.64, 0.117], [0.71, 0.091], [0.765, 0.076], [0.8, 0.068]]);
-const BOT = curve([[0, -0.208], [0.05, -0.226], [0.12, -0.235], [0.25, -0.24], [0.36, -0.234], [0.43, -0.215], [0.5, -0.184], [0.57, -0.149], [0.64, -0.115], [0.71, -0.089], [0.765, -0.074], [0.8, -0.066]]);
-const WID = curve([[0, 0.122], [0.03, 0.166], [0.07, 0.211], [0.12, 0.239], [0.18, 0.249], [0.235, 0.244], [0.285, 0.226], [0.34, 0.237], [0.41, 0.214], [0.5, 0.17], [0.57, 0.135], [0.64, 0.098], [0.71, 0.066], [0.765, 0.036], [0.8, 0.012]]);
+// s ごとの背の高さ・腹の高さ・いちばん広い所の半幅。吻の前面はほぼ垂直で、眉間で角になって折れ、そこから背のこぶへ上がる
+const TOP = curve([[0, 0.112], [0.03, 0.12], [0.07, 0.131], [0.115, 0.15], [0.17, 0.187], [0.23, 0.23], [0.29, 0.262], [0.35, 0.278], [0.42, 0.273], [0.49, 0.25], [0.56, 0.21], [0.63, 0.158], [0.7, 0.107], [0.76, 0.079], [0.8, 0.068]]);
+const BOT = curve([[0, -0.212], [0.05, -0.228], [0.12, -0.236], [0.25, -0.24], [0.4, -0.236], [0.48, -0.222], [0.55, -0.193], [0.62, -0.153], [0.69, -0.109], [0.76, -0.077], [0.8, -0.066]]);
+const WID = curve([[0, 0.128], [0.03, 0.144], [0.07, 0.149], [0.12, 0.151], [0.165, 0.164], [0.21, 0.2], [0.255, 0.238], [0.3, 0.246], [0.345, 0.226], [0.4, 0.232], [0.47, 0.209], [0.55, 0.166], [0.63, 0.115], [0.7, 0.072], [0.765, 0.036], [0.8, 0.012]]);
 // 正面の輪郭：高さ（腹 0 → 背 1）ごとの幅の割合。裾が広く、頭頂が狭い釣鐘形（写真から測った）
 const BELL = curve([[0, 0.96], [0.1, 0.975], [0.23, 1], [0.4, 0.93], [0.5, 0.855], [0.61, 0.785], [0.72, 0.675], [0.81, 0.565], [0.92, 0.44], [1, 0.35]]);
+// 頭の前半（目より前）は、眉間まで幅がほとんど変わらない箱形
+const BOX = curve([[0, 0.95], [0.12, 1], [0.35, 1], [0.55, 0.98], [0.68, 0.93], [0.8, 0.8], [1, 0.6]]);
 const round = (t) => (t >= 1 ? 1 : Math.sqrt(Math.max(0, 1 - (1 - t) ** 2)));
 /** s の輪切り：{ t 背, b 腹, w(y) 高さ y の半幅 } */
 function cut(s) {
-  const f = s >= 0.07 ? 1 : (1 - (1 - Math.max(0, s) / 0.07) ** 2.8) ** (1 / 2.8); // 前面は角を丸めた平らな面
+  const f = s >= 0.05 ? 1 : (1 - (1 - Math.max(0, s) / 0.05) ** 3.2) ** (1 / 3.2); // 前面は角を丸めた平らな面
   const t = -0.08 + (TOP(s) + 0.08) * f;
   const b = -0.08 + (BOT(s) + 0.08) * f;
   const k = smooth(0.66, 0.4, s); // 尾へ向かって、だ円の断面に変わる
   const W = WID(s) * f;
+  const bx = smooth(0.25, 0.15, s);
+  const jowl = 0.36 * smooth(0.015, 0.11, s) * smooth(0.28, 0.17, s); // 目より下のほほは、目の所より外へ張る
   const half = Math.max(1e-5, (t - b) / 2);
   return { t, b, w: (y) => {
     const e = Math.sqrt(Math.max(0, 1 - ((y - b) / half - 1) ** 2));
-    return W * (k * BELL((y + 0.235) / 0.512) * round((t - y) / Math.min(0.075, half)) * round((y - b) / Math.min(0.062, half)) + (1 - k) * e);
+    const h = (y + 0.235) / 0.512;
+    return W * (1 + jowl * smooth(0.46, 0.18, h)) * (k * (BELL(h) + (BOX(h) - BELL(h)) * bx) * round((t - y) / Math.min(0.075 - 0.03 * bx, half)) * round((y - b) / Math.min(0.062, half)) + (1 - k) * e);
   } };
 }
 const yAt = (c, deg) => (c.t + c.b) / 2 + ((c.t - c.b) / 2) * Math.cos((deg * Math.PI) / 180);
@@ -68,20 +74,21 @@ function depth(y, z) {
   }
   return b;
 }
-const EYE = V(X(depth(-0.012, 0.143)), -0.012, 0.143); // 間隔は頭の幅の 0.59 倍、高さは下から 0.43
-const MOUTH = { y: -0.14, w: 0.136 }; // くちびるの合わせ目の高さと、口の角までの幅（頭の幅の 0.55 倍）
-/** 顔の肉の盛り上がり：目のまわりの丘・口のまわり・下あごの角。吻とくちびるの間には浅い溝 */
+const EYE = { s: 0.15, y: 0.004 }; // 頭の側面につく。口の先から体高の 0.3 倍だけ後ろ、高さは下から 0.47
+const MOUTH = { y: -0.135, w: 0.14 }; // くちびるの合わせ目の高さと、口の角までの幅（頭の幅の 0.55 倍）
+/** 顔の肉の盛り上がり：目のまわりの丘・目の上の張り出し・眉間・口のまわり。吻とくちびるの間には浅い溝 */
 function shape(q) {
   if (q.x < X(0.3)) return q;
   const z = Math.abs(q.z);
   const side = Math.sign(q.z);
   const g = (a, b, c, ra, rb, rc) => Math.exp(-(((q.x - a) / ra) ** 2) - ((q.y - b) / rb) ** 2 - ((z - c) / rc) ** 2);
-  const e = g(EYE.x, EYE.y, EYE.z, 0.055, 0.055, 0.055);
-  const jaw = g(X(0.09), -0.165, 0.215, 0.07, 0.05, 0.06);
+  const e = g(X(EYE.s), EYE.y, 0.16, 0.05, 0.05, 0.06);
+  const ridge = g(X(0.095), 0.083, 0.14, 0.075, 0.03, 0.06); // 目の上から眉間の角へ続く張り出し
   const front = smooth(X(0.1), X(0.03), q.x);
   const lip = front * Math.exp(-(((q.y - MOUTH.y) / 0.05) ** 2) - (z / 0.15) ** 4);
-  const dent = front * Math.exp(-(((q.y + 0.075) / 0.028) ** 2) - (z / 0.12) ** 4);
-  return q.add(V(e * 0.011 + lip * 0.018 - dent * 0.005, 0, side * (e * 0.009 + jaw * 0.01)));
+  const brow = smooth(X(0.09), X(0.03), q.x) * Math.exp(-(((q.y - 0.07) / 0.05) ** 4) - (z / 0.135) ** 6);
+  const dent = front * Math.exp(-(((q.y + 0.035) / 0.04) ** 2) - (z / 0.12) ** 4);
+  return q.add(V(brow * 0.014 + lip * 0.014 - dent * 0.006, 0, side * (e * 0.01 + ridge * 0.01)));
 }
 const S = (x, deg, side = 1) => {
   const c = cut(0.5 - x);
@@ -89,7 +96,7 @@ const S = (x, deg, side = 1) => {
   const k = 1 + 0.03 * Math.sin(x * 33 + deg * 0.06) * smooth(0.22, 0.34, 0.5 - x) * smooth(0.62, 0.48, 0.5 - x); // 胴のゆるいこぶ
   return shape(V(x, y * k, side * c.w(y) * k));
 };
-const US = [0.0003, 0.0025, 0.007, 0.014, 0.025, 0.04, 0.06, 0.085, 0.115, 0.15, 0.19, 0.235, 0.285, 0.34, 0.4, 0.47, 0.55, 0.63, 0.71, 0.8].map(X);
+const US = [0.0003, 0.0025, 0.007, 0.014, 0.025, 0.042, 0.065, 0.095, 0.125, 0.155, 0.185, 0.22, 0.26, 0.305, 0.35, 0.41, 0.48, 0.55, 0.625, 0.71, 0.8].map(X);
 /** 正面から見た位置 (y, z) の、顔の面の上の点と前向きの法線 */
 function face(y, z, lift = 0) {
   const at = (u, v) => shape(V(X(depth(u, v)), u, v));
@@ -128,15 +135,15 @@ function rayFin(base, tips, n, t, hex, bulge = null) {
   return f.build(true);
 }
 
-/** 吻の平らな前面では、体の軸からの向きで面の表裏を決められない。前を向くようにそろえる */
+/** 箱形の頭の前面と角では、体の軸からの向きで面の表裏を決められない。頭の中の1点から外を向くようにそろえる */
 function frontOut(g) {
   const P = g.attributes.position;
   const v = [0, 1, 2].map(() => new THREE.Vector3());
   for (let i = 0; i < P.count; i += 3) {
     v.forEach((p, k) => p.fromBufferAttribute(P, i + k));
-    if (Math.min(v[0].x, v[1].x, v[2].x) < X(0.055)) continue;
+    if (Math.min(v[0].x, v[1].x, v[2].x) < X(0.1)) continue;
     const [a, b, c] = v;
-    if (b.clone().sub(a).cross(c.clone().sub(a)).x >= 0) continue;
+    if (b.clone().sub(a).cross(c.clone().sub(a)).dot(a.clone().sub(V(X(0.14), -0.05, 0))) >= 0) continue;
     P.setXYZ(i + 1, c.x, c.y, c.z);
     P.setXYZ(i + 2, b.x, b.y, b.z);
   }
@@ -160,49 +167,49 @@ function dango(c, { solid }) {
   const web = mix(fin, 0xf4d8d4, 0.35);
   const rayHex = mix(fin, rose, 0.45);
   for (const s of [1, -1]) {
-    // 目：小さい。赤い斑の皮膚の低い丘の先に、細い金の輪で縁取られた黒い目がはまる。前の外側を向く
-    const { p } = face(EYE.y, EYE.z * s);
-    const n = V(0.6, 0.1, s * 0.79).normalize();
+    // 目：小さい。赤い斑の皮膚の低い丘の先に、細い金の輪で縁取られた黒い目がはまる。頭の側面にあり、横を向く
+    const p = S(X(EYE.s), degAt(cut(EYE.s), EYE.y), s);
+    const n = V(0.42, 0.08, s * 0.9).normalize();
     const e1 = V(0, 1, 0).addScaledVector(n, -n.y).normalize();
     const e2 = V(-n.z * s, 0, n.x * s); // 後ろ向き
     const M = 14;
     const ring = (r, d) => Array.from({ length: M }, (_, i) => { const a = (i / M) * Math.PI * 2; return p.clone().addScaledVector(n, d).addScaledVector(e1, Math.sin(a) * r * 1.12).addScaledVector(e2, Math.cos(a) * r).toArray(); });
     const red = mix(0xd9583c, pink, 0.3);
     const speck = (j, i) => hash3(i * 1.7, j * 3.1, 0.4);
-    core.push(loft([ring(0.053, -0.013), ring(0.042, 0.0025), ring(0.0315, 0.01), ring(0.0255, 0.012)], (j, i) => (j === 0 ? mix(skin(X(0.08), 80, 0.5), red, 0.25 + speck(j, i) * 0.4) : mix(red, speck(j, i) > 0.6 ? 0xf6d6c4 : 0xb03a34, 0.15 + speck(i, j) * 0.35)), { capStart: false, capEnd: false }));
+    core.push(loft([ring(0.053, -0.013), ring(0.042, 0.0025), ring(0.0315, 0.01), ring(0.0255, 0.012)], (j, i) => (j === 0 ? mix(skin(X(EYE.s), 85, 0.5), red, 0.25 + speck(j, i) * 0.4) : mix(red, speck(j, i) > 0.6 ? 0xf6d6c4 : 0xb03a34, 0.15 + speck(i, j) * 0.35)), { capStart: false, capEnd: false }));
     core.push(loft([ring(0.0258, 0.0105), ring(0.0228, 0.0142), ring(0.0202, 0.016), ring(0.0105, 0.0195), ring(0.004, 0.0205)], (j) => [0xd9602e, 0xe0a048, 0x0b0d0e, 0x13201f][j], { capStart: false }));
     core.push(solid(new THREE.IcosahedronGeometry(0.004, 0), 0xf4f4f4, new THREE.Matrix4().setPosition(p.clone().addScaledVector(n, 0.0185).addScaledVector(e1, 0.009).addScaledVector(e2, -0.004))));
     // 目から後ろ上へのびる白い筋と、まわりの短い筋
     for (const [a, d0, d1, w] of [[38, 0.056, 0.125, 0.009], [-35, 0.056, 0.076, 0.006]]) {
       const at = (d) => {
-        const q = p.clone().addScaledVector(e1, Math.sin((a * Math.PI) / 180) * d).addScaledVector(V(-0.9, 0, s * 0.43), Math.cos((a * Math.PI) / 180) * d);
+        const q = p.clone().addScaledVector(e1, Math.sin((a * Math.PI) / 180) * d).addScaledVector(V(-1, 0, 0), Math.cos((a * Math.PI) / 180) * d);
         return [q.x, degAt(cut(0.5 - q.x), q.y)];
       };
       core.push(line(S, [at(d0), at((d0 * 2 + d1) / 3), at((d0 + d1 * 2) / 3), at(d1)], [w * 0.5, w, w * 0.8, w * 0.3], { hex: mix(pale, pink, 0.25), side: s }));
     }
     // 鼻の管：目と口の間に2対。内側の前の管が長い
-    for (const [y, z, r, l] of [[-0.078, 0.056, 0.0075, 0.02], [-0.055, 0.1, 0.0065, 0.008]]) {
+    for (const [y, z, r, l] of [[-0.072, 0.05, 0.0075, 0.015], [-0.052, 0.095, 0.0065, 0.008]]) {
       const m = face(y, z * s, -0.004);
       const tip = m.p.clone().addScaledVector(m.n, l).add(V(0, l * 0.3, 0));
       core.push(rod(solid, r, r * 0.8, m.p.toArray(), tip.toArray(), mix(pink, plum, 0.45), 6));
       core.push(rod(solid, r * 0.5, r * 0.45, tip.toArray(), tip.clone().addScaledVector(tip.clone().sub(m.p).normalize(), 0.0006).toArray(), 0x6a2c48, 5));
     }
     // 下あごの縁に並ぶ、ひげのような白い管。ほほの下の1本は長く横へ出る
-    for (const [y, z] of [[-0.207, 0.036], [-0.204, 0.092], [-0.192, 0.15]]) {
+    for (const [y, z] of [[-0.207, 0.034], [-0.204, 0.085], [-0.196, 0.128]]) {
       const m = face(y, z * s, -0.005);
       core.push(rod(solid, 0.0058, 0.003, m.p.toArray(), m.p.clone().addScaledVector(m.n, 0.016).add(V(0, -0.003, s * 0.005)).toArray(), mix(0xf3e6dc, pink, 0.25), 5));
     }
-    const ch = onSurf(S, X(0.15), 112, s, -0.005);
+    const ch = onSurf(S, X(0.25), 112, s, -0.005);
     core.push(rod(solid, 0.006, 0.0035, ch.p.toArray(), ch.p.clone().addScaledVector(ch.n, 0.028).toArray(), mix(0xf3e6dc, pink, 0.15), 5));
     // 皮膚の小さな白い粒
     for (let i = 0; i < 15; i++) {
       const [u, d] = [0.075 + 0.4 * hash3(i, 2.3, 0.7), 22 + 95 * hash3(i * 1.3, 5.1, 0.2)];
-      if (u < 0.12 || Math.hypot((u - 0.07) * 4, (d - 85) / 60) < 0.5) continue; // 顔の前と目のまわりには置かない
+      if (u < 0.1 || Math.hypot((u - EYE.s) * 4, (d - 85) / 60) < 0.5 || Math.hypot((u - 0.3) * 25, (d - 73) / 18) < 1) continue; // 顔の前・目のまわり・えら穴には置かない
       const k = 0.0045 + 0.003 * hash3(i, 0.4, 0.9);
       core.push(oval(S, { u: X(u), deg: d, ru: k, rd: k * 230, hex: mix(pale, pink, 0.35), side: s, n: 5 }));
     }
     // えら穴：目の径よりずっと短い。えらぶたの端は小さく丸く、後ろ上を向く
-    core.push(line(S, [[X(0.222), 63], [X(0.238), 69], [X(0.24), 77], [X(0.23), 84]], [0.003, 0.0065, 0.006, 0.003], { hex: mix(rose, 0x7a3038, 0.45), side: s }));
+    core.push(line(S, [[X(0.29), 63], [X(0.306), 69], [X(0.308), 77], [X(0.298), 84]], [0.003, 0.0065, 0.006, 0.003], { hex: mix(rose, 0x7a3038, 0.45), side: s }));
   }
   // 口：厚い上下のくちびるが合わさる。幅が広く、角へ向かって下がる。下くちびるの下は厚いあご
   const lip = (dy, lift, rad, n, hex) => {
@@ -220,26 +227,26 @@ function dango(c, { solid }) {
   core.push(lip(-0.0155, 0, 0.0175, 7, (j, i) => mix(lipHex, pink, (i < 4 ? 0.2 : 0.36) + (j % 2) * 0.1)));
   core.push(lip(0, 0.0085, 0.0045, 4, () => 0x431a30));
   // 腹の吸盤：左右の腹びれが変わった円盤。縁に小さな突起が並ぶ
-  const dy = BELLY(X(0.24)) + 0.018;
-  const disc = (r, y, k = 1) => Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return V(X(0.235) + Math.cos(a) * r * 1.08 * k, y, Math.sin(a) * r * k); });
+  const dy = BELLY(X(0.28)) + 0.018;
+  const disc = (r, y, k = 1) => Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return V(X(0.28) + Math.cos(a) * r * 1.08 * k, y, Math.sin(a) * r * k); });
   const cup = new Faces();
   const rings = [[0.1, dy + 0.03], [0.116, dy - 0.004], [0.113, dy - 0.02], [0.092, dy - 0.021], [0.074, dy - 0.009], [0.04, dy - 0.004]].map(([r, y]) => disc(r, y));
   const dHex = [mix(pale, pink, 0.4), mix(pale, 0xffffff, 0.2), mix(pale, 0xffffff, 0.35), mix(pale, rose, 0.25), mix(pale, rose, 0.1)];
   for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < 24; i++) {
     const [a, b, d, e] = [rings[j][i], rings[j][(i + 1) % 24], rings[j + 1][i], rings[j + 1][(i + 1) % 24]];
-    const out = j < 2 ? a.clone().sub(V(X(0.235), dy + 0.02, 0)) : V(0, -1, 0);
+    const out = j < 2 ? a.clone().sub(V(X(0.28), dy + 0.02, 0)) : V(0, -1, 0);
     cup.tri(a, b, d, dHex[j] ?? pale, out);
     cup.tri(b, e, d, i % 2 && j === 2 ? mix(dHex[2], rose, 0.3) : dHex[j] ?? pale, out);
   }
-  for (let i = 0; i < 24; i++) cup.tri(rings[5][i], rings[5][(i + 1) % 24], V(X(0.235), dy - 0.003, 0), mix(pale, pink, 0.3), V(0, -1, 0));
+  for (let i = 0; i < 24; i++) cup.tri(rings[5][i], rings[5][(i + 1) % 24], V(X(0.28), dy - 0.003, 0), mix(pale, pink, 0.3), V(0, -1, 0));
   core.push(cup.build(true));
 
   const tone = (i, r) => mix(i % 4 < 2 ? web : mix(web, rayHex, 0.45), rayHex, r ? 0 : 0.35);
   const fins = [];
   const on = (P, pts) => pts.map(([s, h]) => [X(s), P(X(s)) + h, 0]);
   // 第1背びれ：いちばん高い所に立つ短い棘（6本）。膜で厚くつながる
-  const d1 = on(BACK, [[0.25, -0.02], [0.285, -0.016], [0.325, -0.016], [0.37, -0.016]]);
-  fins.push([rayFin(d1, [[X(0.262), BACK(X(0.25)) + 0.034, 0], [X(0.3), BACK(X(0.285)) + 0.05, 0], [X(0.35), BACK(X(0.325)) + 0.04, 0], [X(0.395), BACK(X(0.37)) + 0.012, 0]], 6, 0.022, (i, r) => mix(pink, r ? pale : rose, 0.3)), FIN.DORSAL, d1]);
+  const d1 = on(BACK, [[0.285, -0.02], [0.32, -0.016], [0.36, -0.016], [0.405, -0.016]]);
+  fins.push([rayFin(d1, [[X(0.297), BACK(X(0.285)) + 0.034, 0], [X(0.335), BACK(X(0.32)) + 0.05, 0], [X(0.385), BACK(X(0.36)) + 0.04, 0], [X(0.43), BACK(X(0.405)) + 0.012, 0]], 6, 0.022, (i, r) => mix(pink, r ? pale : rose, 0.3)), FIN.DORSAL, d1]);
   // 第2背びれと尻びれ：尾の近くで向かい合う、丸いうちわ
   const d2 = on(BACK, [[0.52, -0.012], [0.59, -0.012], [0.665, -0.01], [0.725, -0.008]]);
   fins.push([rayFin(d2, [[X(0.56), BACK(X(0.52)) + 0.075, 0], [X(0.67), BACK(X(0.59)) + 0.125, 0], [X(0.77), BACK(X(0.665)) + 0.1, 0], [X(0.8), BACK(X(0.725)) + 0.035, 0]], 8, 0.008, tone), FIN.DORSAL, d2]);
@@ -250,8 +257,8 @@ function dango(c, { solid }) {
   fins.push([rayFin(cb, [[X(0.94), 0.118, 0], [X(0.99), 0.066, 0], [X(1), 0, 0], [X(0.99), -0.064, 0], [X(0.94), -0.114, 0]], 10, 0.01, tone), FIN.CAUDAL, cb]);
   for (const s of [1, -1]) {
     // 胸びれ：付け根がとても広く、頭の後ろから下へ回り込む大きな扇
-    const base = [[0.295, 80], [0.278, 94], [0.268, 109], [0.264, 124], [0.268, 139]].map(([u, deg]) => onSurf(S, X(u), deg, s, -0.006).p.toArray());
-    const tips = [[0.37, 76, 0.026], [0.42, 90, 0.045], [0.43, 108, 0.055], [0.405, 126, 0.055], [0.345, 143, 0.036]].map(([u, deg, l]) => onSurf(S, X(u), deg, s, l).p.toArray());
+    const base = [[0.36, 80], [0.343, 94], [0.333, 109], [0.329, 124], [0.333, 139]].map(([u, deg]) => onSurf(S, X(u), deg, s, -0.006).p.toArray());
+    const tips = [[0.435, 76, 0.026], [0.485, 90, 0.045], [0.495, 108, 0.055], [0.47, 126, 0.055], [0.41, 143, 0.036]].map(([u, deg, l]) => onSurf(S, X(u), deg, s, l).p.toArray());
     fins.push([rayFin(base, tips, 11, 0.007, tone, [0, 0, s * 0.022]), FIN.PAIRED, base]);
   }
   const parts = [...core.filter(Boolean), ...fins.map(([g]) => g)];
