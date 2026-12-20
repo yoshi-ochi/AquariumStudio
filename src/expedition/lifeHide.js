@@ -191,17 +191,17 @@ export function burrow(m, ctx, dt, time) {
     m.z = B.z + az * e;
     m.pitch = p;
   } else {
-    // チンアナゴ：体は縦向きのモデル。流れの来る方を向いて体を揺らす
-    m.yaw = m.yaw0 + sway + snap;
+    // チンアナゴ：体は縦向きのモデル。流れの来る方を向いて体を揺らす。fixed（ハオリムシの棲管）は揺れず、沈まない
+    m.yaw = m.beh.fixed ? m.yaw0 : m.yaw0 + sway + snap;
     m.x = B.x;
-    m.y = B.y - (1 - m.ext) * L * 0.85;
+    m.y = m.beh.fixed ? B.y : B.y - (1 - m.ext) * L * 0.85;
     m.z = B.z;
     m.pitch = 0;
   }
   m.roll = 0;
   m.v = 0;
   m.tail = 0.5;
-  m.visible = m.ext > 0.03;
+  m.visible = m.beh.fixed || m.ext > 0.03;
 }
 
 // ---- 海藻に尾を巻き付ける（タツノオトシゴ） --------------------------------

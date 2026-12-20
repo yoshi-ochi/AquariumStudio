@@ -21,6 +21,7 @@ import { waderKind } from './creatureSoftWader.js';
 import { herpKind } from './creatureSoftHerp.js';
 import { crocKind } from './creatureSoftCroc.js';
 import { tortoiseKind } from './creatureSoftTortoise.js';
+import { tubeworm } from './creatureSoftTubeworm.js';
 import { POSE_MODE } from './creaturePose.js';
 
 /** 魚以外の体形（カニ・エビ・タコ・ヒラメ・タツノオトシゴ・チンアナゴ）。全長1に正規化 */
@@ -217,7 +218,7 @@ const lobsterKind = (c, h) => crustaceanKind(c, h) ?? lobster(c, h);
 /** ミノウミウシ類：ミノが透きとおる種（フジエラミノウミウシ）は作り方が違うので、種で分ける */
 const aeolidian = (c) => (c.id === 'fujieramino' ? tenellia(c) : aeolid(c));
 
-const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, cuttle: cuttleKind, horseshoe, leafslug: sacoglossan, aeolid: aeolidian, doris: dorid, polycera, batwing, tritonia, bubble, glaucus };
+const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, cuttle: cuttleKind, horseshoe, leafslug: sacoglossan, aeolid: aeolidian, doris: dorid, polycera, batwing, tritonia, bubble, glaucus, tubeworm };
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない、6〜8 = 半陸生の姿勢。creaturePose.js） */
 export function extraSoftParts(c, helpers) {
@@ -228,6 +229,6 @@ export function extraSoftParts(c, helpers) {
 }
 
 /** 水槽の底付近で暮らす体形 */
-export const BENTHIC_FORMS = new Set(['crab', 'lobster', 'octopus', 'flat', 'garden', 'horseshoe', 'leafslug', 'aeolid', 'doris', 'polycera', 'batwing', 'tritonia', 'bubble']);
+export const BENTHIC_FORMS = new Set(['crab', 'lobster', 'octopus', 'flat', 'garden', 'horseshoe', 'leafslug', 'aeolid', 'doris', 'polycera', 'batwing', 'tritonia', 'bubble', 'tubeworm']);
 /** その場からあまり動かない体形 */
-export const STATIONARY_FORMS = new Set(['seahorse', 'garden']);
+export const STATIONARY_FORMS = new Set(['seahorse', 'garden', 'tubeworm']);
