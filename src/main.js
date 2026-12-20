@@ -1456,7 +1456,7 @@ async function boot() {
     firstDest: () => (DESTINATIONS.find((d) => d.stage <= economy.stage.level) ?? DESTINATIONS[0]).id,
   };
   const tutorial = new Tutorial({ guide, env: guideEnv, getState: () => life.state, getStats: () => life.stats(), economy, toast });
-  // 目標カードをタップ：ミッションの画面（デイリーを先に出す）。達成済みの目標のボタンは、カードのまま受け取る
+  // ミッションの画面。左上のボタンからは、ボタンに出ているほう（デイリーか章ごとの目標）のタブを開く
   const missionView = new MissionView({
     daily, life,
     onGuide: (g) => {
@@ -1466,11 +1466,14 @@ async function boot() {
     onGo: (go) => goMission(go),
     onChange: () => gameSheet.view === 'mission' && gameSheet.render(),
   });
-  const openMissions = () => {
-    missionView.tab = 'daily';
+  const openMissions = (tab = 'daily') => {
+    missionView.tab = tab;
     gameSheet.openPanel('mission');
   };
-  life.onGoalTap = openMissions;
+  life.onGoalTap = () => {
+    const d = daily.info;
+    openMissions(d.done >= d.total && !d.ready && life.currentGoal ? 'section' : 'daily');
+  };
   /** デイリーミッションをタップ：それを進める画面を開く（go は missionData.js） */
   function goMission(go) {
     if (visiting) return;
@@ -1655,7 +1658,7 @@ async function boot() {
       mission: { title: tr('ミッション'), live: true, view: missionView },
       stamps: { title: tr('水族館スタンプ'), view: new StampView({ book: stamps, expeditions, economy, previews, toast, save: () => autoSave.flush().catch((err) => console.warn(err.message)), canStamp: () => !visiting }) },
       gacha: { title: tr('卵ガチャ'), live: true, view: new GachaView({ gacha, decor, wallet, items, purchases, previews, toast, onChange: () => gameSheet.view === 'gacha' && gameSheet.render() }) },
-      store: { title: tr('ショップ'), live: true, view: new StoreView({ wallet, items, daily, purchases, builder, toast, onMissions: openMissions, onChange: () => gameSheet.view && gameSheet.render() }) },
+      store: { title: tr('ショップ'), live: true, view: new StoreView({ wallet, items, daily, purchases, builder, toast, onMissions: () => openMissions(), onChange: () => gameSheet.view && gameSheet.render() }) },
       mail: { title: tr('メール'), live: true, view: mailView },
       pool: { title: tr('イルカプール'), view: new PoolView({ pool, expeditions, previews, toast }) },
       diner: { title: tr('食堂'), view: new DinerView({ expeditions, economy, previews, isOpen: () => unlocked.has('diner') }) },

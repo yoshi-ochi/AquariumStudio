@@ -54,7 +54,7 @@ export default {
   '展示が充実するほど来館者が増え、コインがたまります。コインで水槽を増やしたり、水族館を拡張しましょう。':
     'Better exhibits bring more visitors and more coins. Use coins to add tanks and expand your aquarium.',
   '目標に挑戦': 'Take on goals',
-  '左上の目標カードをタップすると、ミッションの画面が開きます。「デイリーミッション」は毎日の報酬、「セクションミッション」は章ごとの目標で、「進め方」を押すと達成のしかたを同じように案内します。':
+  '左上のミッションをタップすると、ミッションの画面が開きます。「デイリーミッション」は毎日の報酬、「セクションミッション」は章ごとの目標で、「進め方」を押すと達成のしかたを同じように案内します。':
     'Tap the goal card at the top left to open Missions. “Daily missions” give rewards every day. “Chapter missions” are goals by chapter: tap “How to” to be guided the same way.',
   'わかった': 'Got it',
   '育成': 'Raise',
@@ -83,7 +83,7 @@ export default {
   'チュートリアル': 'Tutorial',
   'チュートリアルを終えてから案内します': 'Guidance starts after the tutorial',
   '目標：{0}': 'Goal: {0}',
-  '目標を達成したら、目標カードの「報酬」をタップしましょう': 'When you complete a goal, tap “Reward” on the goal card',
+  '目標を達成したら、左上のミッションから報酬を受け取りましょう': 'When you complete a goal, claim the reward from Missions at the top left',
   '{0}日': '{0}d',
   '{0}時間': '{0}h',
   '{0}分': '{0}m',

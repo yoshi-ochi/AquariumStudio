@@ -7,7 +7,6 @@ export default {
   '受け取り忘れのデイリーミッション': 'Unclaimed daily missions',
   'デイリーミッションを達成しました。左上のカードから報酬を受け取れます': 'Daily mission complete. Claim the reward from the card at the top left',
   'デイリー {0}/{1}': 'Daily {0}/{1}',
-  ' ・ 報酬を受け取れます': ' · Reward ready',
   'ミッション': 'Missions',
   'ミニゲームの本番を1回遊ぶ（イベント→ミニゲーム）': 'Play one scored minigame round (Events → Minigames)',
   '調査隊の成果を3回受け取る': 'Collect expedition results 3 times',
@@ -118,8 +117,6 @@ export default {
   '産卵せず': 'No spawning',
   '今月の特集「{0}」が始まりました': 'This month’s feature “{0}” has started',
   '{0}。特集の生き物を展示すると来館者が増えます。イベントタブでミッションに挑戦しましょう。': '{0}. Displaying the featured creatures brings more visitors. Try the missions in the Events tab.',
-  '第{0}章 {1} {2}/{3}': 'Ch.{0} {1} {2}/{3}',
-  '達成！受け取る': 'Done! Claim',
   '目標達成': 'Goal complete',
   // game/lifeViews.js
   '{0}時間{1}分': '{0}h {1}m',
