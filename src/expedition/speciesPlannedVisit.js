@@ -2,7 +2,7 @@
  * 水族館スタンプのために足した生き物（データのみ）。
  * speciesRoster.js の PLANNED に加わり、管理者ツールの「モデル待ち」から参考画像を登録できる。
  * 採取地には入らない（at を持たない）。スタンプ限定か海獣ガチャかは exclusive.js が決める。
- * スタンプ限定でなくなったペンギンは gacha: 'bird'（鳥類の卵ガチャ）を付ける。
+ * スタンプ限定でなくなったペンギンは gacha: 'bird'（鳥類の卵ガチャ）を付ける。ケープを★1、マゼランを★2 にして、フンボルトだけに偏らないようにする（ユーザーの決定）。
  * ペンギンは form 'whale' に kind: 'penguin'（アデリーペンギンと同じ）。zone は暮らす水温（無ければ温帯）。
  */
 const v = (id, name, sci, form, len, rarity, appeal, body, belly, fin, note, extra = {}) =>
@@ -11,8 +11,8 @@ const v = (id, name, sci, form, len, rarity, appeal, body, belly, fin, note, ext
 export const VISIT_PLANNED = [
   v('wamonazarashi', 'ワモンアザラシ', 'Pusa hispida', 'whale', 1.3, 4, 70, 0x6a6a68, 0xb8b4a8, 0x4a4a48, '灰色の体に白い輪の模様が散らばる小さなアザラシ。北極の氷に爪で呼吸穴をあけて暮らす。', { pat: 'spots', mark: 0xd8d4c8, model: true, zone: 'cold' }),
   v('kogatapenguin', 'コガタペンギン', 'Eudyptula minor', 'whale', 0.35, 3, 50, 0x4a6a8a, 0xf4f4f0, 0x4a6a8a, '世界で一番小さなペンギン。背中は青みがかった灰色で、夜になると群れで巣へ帰る。', { gacha: 'bird', kind: 'penguin', model: true }),
-  v('capepenguin', 'ケープペンギン', 'Spheniscus demersus', 'whale', 0.6, 3, 55, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'アフリカ南端の海岸にすむペンギン。胸に黒い帯が1本あり、ロバのような声で鳴く。', { gacha: 'bird', kind: 'penguin', model: true }),
-  v('magellanpenguin', 'マゼランペンギン', 'Spheniscus magellanicus', 'whale', 0.7, 3, 55, 0x1a1a20, 0xf4f4f0, 0x1a1a20, '南米の海岸に巣穴を掘って暮らすペンギン。胸に黒い帯が2本ある。', { gacha: 'bird', kind: 'penguin', model: true }),
+  v('capepenguin', 'ケープペンギン', 'Spheniscus demersus', 'whale', 0.6, 1, 55, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'アフリカ南端の海岸にすむペンギン。胸に黒い帯が1本あり、ロバのような声で鳴く。', { gacha: 'bird', kind: 'penguin', model: true }),
+  v('magellanpenguin', 'マゼランペンギン', 'Spheniscus magellanicus', 'whale', 0.7, 2, 55, 0x1a1a20, 0xf4f4f0, 0x1a1a20, '南米の海岸に巣穴を掘って暮らすペンギン。胸に黒い帯が2本ある。', { gacha: 'bird', kind: 'penguin', model: true }),
   v('seiuchi', 'セイウチ', 'Odobenus rosmarus', 'whale', 3.0, 4, 95, 0x9a6a50, 0xb8866a, 0x7a5040, '長い牙を氷に引っかけて体を引き上げる。ひげの生えた口先で海底の貝を探して吸い込む。', { model: true, zone: 'cold' }),
   v('hokkyokuguma', 'ホッキョクグマ', 'Ursus maritimus', 'whale', 2.4, 4, 100, 0xf0ece0, 0xe8e2d4, 0xd8d0c0, '北極の海氷の上でアザラシを狩るクマ。大きな前足で水をかき、何十キロも泳ぎ続けられる。', { kind: 'bear', model: true, zone: 'cold' }),
   v('kobiregondou', 'コビレゴンドウ', 'Globicephala macrorhynchus', 'whale', 5.0, 4, 90, 0x2a2c30, 0x4a4c50, 0x222428, '丸く張り出した額をもつ黒いイルカの仲間。家族の群れで深く潜り、イカを追う。', { model: true }),
