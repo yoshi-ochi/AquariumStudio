@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ease } from './lifeKit.js';
 
 /**
  * 半陸生の生き物の姿勢をモデルに反映する（lifeMotion.js の stepMotion から）。
@@ -20,4 +21,11 @@ export function applyPose(fish, m) {
   _v.set(0, MID * m.L * lie, 0).applyQuaternion(_q).applyQuaternion(fish.quaternion);
   fish.quaternion.multiply(_q);
   fish.position.sub(_v);
+}
+
+/** 着底して休むあいだ尾を丸め込む魚（behaviorData.js の curl）。底に着いてからゆっくり丸め、泳ぎ出すときはすぐほどく */
+export function curlTail(fish, m, dt) {
+  const on = m.st === 'rest' && m.v < m.cs * 0.3;
+  m.curl = m.curl === undefined ? +on : ease(m.curl, +on, on ? 1.2 : 4, dt);
+  fish.userData.uni.uPose.value.x = m.curl > 0.995 ? 1 : m.curl < 0.005 ? 0 : m.curl;
 }

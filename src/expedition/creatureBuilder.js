@@ -489,6 +489,8 @@ if (uMode < 0.5) {
       transformed.z += cos(pp) * amp * 0.5 * aFinT * side;
     }
   }
+  // 着底の姿勢（尾を丸め込む魚だけ。creatureSoftLumpRest.js）：途中の形 A を通って B へ
+  if (uPose.x > 0.0) transformed += aPoseA * (4.0 * uPose.x * (1.0 - uPose.x)) + aPoseB * (uPose.x * (2.0 * uPose.x - 1.0));
 } else if (uMode < 1.5) {
   transformed.y += sin(uTime * 2.2 + position.x * 2.0) * 0.5 * abs(position.z) * abs(position.z) * 1.4;
 } else if (uMode < 2.5) {
@@ -544,7 +546,7 @@ export function shapeOf(c, variant = null) {
   if (s) return s;
   const f = c.kind === 'salamander' || c.kind === 'catfish' || c.kind === 'dango' ? null : FORMS[c.form]; // オオサンショウウオ（体形 eel）・メコンオオナマズ（cod）・サクラダンゴウオ（lump）は、組み立てで作る
   const make = (a) => {
-    const { parts, mode = 0, opacity = 1 } = a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
+    const { parts, mode = 0, opacity = 1, rest = 0 } = a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
     if (variant) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
     const merge = (list) => {
       ensurePose(list);
@@ -564,7 +566,7 @@ export function shapeOf(c, variant = null) {
     const clearGeo = clear.length ? merge(clear) : null;
     const glowGeo = glow.length ? merge(glow) : null;
     parts.forEach((g) => g.dispose());
-    return { geo, clearGeo, clearAlpha, glowGeo, mode, opacity };
+    return { geo, clearGeo, clearAlpha, glowGeo, mode, opacity, rest };
   };
   const aid = ANATOMY[c.id] ? c.id : c.base ?? c.id;
   s = make(ANATOMY[aid]);
@@ -594,7 +596,7 @@ export function buildCreature(c, variant = null) {
   const { geo, clearGeo, glowGeo, mode, opacity } = shape;
   const sw = swimOf(c);
   // 水紋の uniform（uCauOn など）：水槽に入れたら、その水槽のものに差し替える（tankLife.js）
-  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uPose: { value: new THREE.Vector4() }, uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
+  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uPose: { value: new THREE.Vector4(shape.rest) }, uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
   // 色は焼き込み済みなので、館内の照明に左右されない
   const addMesh = (g, alpha, parent = root) => {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1 });

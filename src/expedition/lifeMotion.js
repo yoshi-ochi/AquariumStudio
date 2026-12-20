@@ -15,7 +15,7 @@ import { initDiver, diver, resetDiver } from './lifeDiver.js';
 import { initSeal, seal, resetSeal } from './lifeSeal.js';
 import { initRaft, raft } from './lifeRaft.js';
 import { initWade, wade } from './lifeWade.js';
-import { applyPose } from './lifePose.js';
+import { applyPose, curlTail } from './lifePose.js';
 /**
  * 水槽内の生き物の動きの入口。行動の種類（behaviorData.js の mode）ごとに状態を持って毎フレーム進める。
  * 座標は水槽ローカル。向きは yaw（水平の向き）・pitch（頭の上下）・roll（体軸まわりの傾き）。
@@ -105,6 +105,7 @@ export function stepMotion(fish, m, ctx, dt, time) {
   fish.rotation.set(m.roll, m.ryaw, m.rpitch, 'YZX');
   fish.visible = m.visible;
   if (m.pose || m.arch0 !== undefined) applyPose(fish, m);
+  if (m.beh.curl) curlTail(fish, m, dt);
   // 胸びれで泳ぐ魚は止まっていても胸びれを漕ぎ続ける（idle）。速く泳ぐと尾びれ泳ぎに切り替わる（gait）
   m.clock += dt * m.tempo * Math.max(m.tail, m.sw.idle ?? 0);
   const u = fish.userData.uni;

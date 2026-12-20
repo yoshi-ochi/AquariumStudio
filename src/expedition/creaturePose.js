@@ -6,6 +6,7 @@ import * as THREE from 'three';
  *   aPoseA … uPose.x の割合で足す（ペンギン：泳ぐ姿勢／水鳥：首を下ろして食べる／ラッコ：頭を伸ばして潜る）
  *   aPoseB … uPose.y の割合で足す（フラミンゴ：たたんだ脚を下ろして両脚で立つ）
  *   aFin 6 翼（フリッパー）・7 左脚・8 右脚（足先は中心線をまたぐので、左右は位置でなく印で分ける）。aFinT は翼では肩からの距離、脚では付け根 0 → 足先 1。uPose.z が振れ幅、uPose.w が位相
+ * サクラダンゴウオ（uMode 0）だけは、uPose.x の 0〜1 で A を通って B へ動く（creatureSoftLumpRest.js）。
  * 使わない種は属性を持たない（WebGL の既定値 0 になり、形は変わらない）。
  */
 export const LIMB = { WING: 6, LEG: 7, LEG_R: 8 };

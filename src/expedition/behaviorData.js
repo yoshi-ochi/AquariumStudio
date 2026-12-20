@@ -290,7 +290,7 @@ export const ID_BEH = {
   minamiottosei: B('cruise', 1.3, { burst: 2.5, every: 20, layer: [0.2, 0.95], events: ['breathe', 'leap'], leapH: 0.6, hunt: 50 }), // 長い前あしで羽ばたき、すばやく回る
   otaria: B('cruise', 1.0, { burst: 2.5, every: 26, layer: [0.15, 0.95], events: ['breathe', 'leap'], leapH: 0.3, hunt: 50 }),
   longnosegar: B('cruise', 0.3, { burst: 4, every: 90, layer: [0.5, 0.9], hunt: 90, events: ['breathe'] }), // 水面近くに浮いて待ち、細長い口を横に振ってとらえる。水面で空気も吸う
-  sakuradangouo: B('rest', 0.3, { ground: 0.26, rest: [40, 120], burst: 2 }), // 腹の吸盤で付いて休み、ときどき泳ぐ
+  sakuradangouo: B('rest', 0.3, { ground: 0.25, rest: [40, 120], burst: 2, curl: true }), // 腹の吸盤で付き、尾を右へ丸め込んで休む。ときどき泳ぐ
   rockhopper: B('diver', 3.0, { ground: 0, burst: 1.6, every: 16 }),
   megaloncatfish: B('cruise', 0.3, { burst: 2, every: 90, layer: [0.1, 0.6] }), // 大きな体でゆったり回る
 };
