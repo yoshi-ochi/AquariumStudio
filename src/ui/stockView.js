@@ -61,8 +61,8 @@ export class StockView {
     }));
     const owned = DECOR_POOL.filter((p) => this.decor?.owns(p.key));
     const objects = [...owned.filter((p) => p.key.startsWith('obj:')), ...owned.filter((p) => !p.key.startsWith('obj:'))].map((p) => ({
-      key: `decor:${p.key}`, img: picture({ kind: 'decor', key: p.key, chip: p.chip }, this.previews), label: p.name.replace(/^.+?：/, '').replace(/（.+?）/, ''), n: 0, tone: `decor r${p.rarity}`, title: p.name,
-      text: p.key.startsWith('obj:') ? t('レイアウトのカタログから何個でも置けます（置くときはコイン）。') : t('水槽台・説明プレート・天井照明の見た目として選べます。'),
+      key: `decor:${p.key}`, img: picture({ kind: 'decor', key: p.key, chip: p.chip }, this.previews), label: p.name.replace(/^.+?：/, '').replace(/（.+?）/, ''), n: this.decor.count(p.key), tone: `decor r${p.rarity}`, title: p.name,
+      text: `${t('所持 {0} ・ 使用中 {1} ・ 残り {2}', [this.decor.count(p.key), this.decor.count(p.key) - this.decor.left(p.key), this.decor.left(p.key)])}<br>${p.key.startsWith('obj:') ? t('レイアウトのカタログから置けます（無料。撤去すると戻ります）。') : t('水槽台・説明プレート・天井照明の見た目として選べます。')}`,
     }));
     // ダイヤや大型流木セットで解放した物（ガチャの景品ではないので DECOR_POOL に無い）
     const unlocked = INTERIOR_DEFS.filter((d) => d.unlock === 'dia' && this.decor?.ownsDef(d)).map((d) => ({

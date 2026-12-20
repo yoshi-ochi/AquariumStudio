@@ -137,6 +137,7 @@ import { Purchases } from './online/purchases.js';
 import { StoreView } from './ui/storeView.js';
 import { Gacha } from './gacha/gacha.js';
 import { Decor } from './decor/decor.js';
+import { countDecorUse } from './decor/decorUse.js';
 import { Reserve } from './reserve/reserve.js';
 import { ReserveView } from './reserve/reserveView.js';
 import { FieldView } from './reserve/fieldView.js';
@@ -196,7 +197,7 @@ async function boot() {
   const construction = new Construction();
   const gacha = new Gacha({ expeditions });
   const stamps = new StampBook({ expeditions }); // 現実の水族館のスタンプ帳（src/stamps）
-  const decor = new Decor({ economy, wallet }); // 内装ガチャのデザイン・館内オブジェと大型流木
+  const decor = new Decor({ wallet, getUse: () => countDecorUse(manager.objects.values(), roomSettings.lights) }); // 内装ガチャのデザイン・館内オブジェと大型流木
   const reserve = new Reserve({ economy, wallet }); // Lv6 の環境保護区
   expeditions.getBonusTeams = () => wallet.extraTeams();
   wallet.addEventListener('granted', (e) => gain([{ kind: 'dia', n: e.detail.n, note: e.detail.reason }]));
@@ -432,13 +433,15 @@ async function boot() {
     gizmoEl: $('gizmo'),
     getDef,
     stairsTo,
+    getDecorLeft: (def) => decor.leftDef(def),
     getGrowMode: () => interior.growMode,
     getFloraRadius: () => interior.floraRadius,
     getSkins: (kind) => decor.ownedSkins(kind),
     onAction: (action, obj, value) => {
       if (action.startsWith('skin-')) {
+        if (!decor.canUseSkin(getDef(obj.userData.defId).skin, action.slice(5))) return;
         manager.setSkin(obj, action.slice(5));
-        customizer.select(obj);
+        customizer.renderPanel(); // 選択中の印と残りの数（同じ物の select は描き直さない）
         return;
       }
       if (action.startsWith('land-') || action === 'param-land-h') return interior.setLand(obj, action, value);
@@ -598,10 +601,11 @@ async function boot() {
         toast(tr('在庫がありません。取引先から購入できます'));
         return gameSheet.openItems('supplier');
       }
+      if (getDef(id).unlock === 'gacha' && decor.leftDef(getDef(id)) <= 0) return toast(tr('持っている数をすべて置いています。内装ガチャで当たると増えます'));
       active.startPlacement(id);
     },
-    // 水槽：持っていれば所持数、無ければ値段（押すと取引先が開く）
-    priceLabel: (def) => (def.category !== CATEGORY.TANK ? null : inventory.count(def.id) > 0 ? tr('所持 {0}', [inventory.count(def.id)]) : `<b class="card-buy">${tr('購入 {0}', [coin(def.price)])}</b>`),
+    // 内装ガチャの物：残りの数。水槽：持っていれば所持数、無ければ値段（押すと取引先が開く）
+    priceLabel: (def) => (def.unlock === 'gacha' ? tr('残り{0}', [decor.leftDef(def)]) : def.category !== CATEGORY.TANK ? null : inventory.count(def.id) > 0 ? tr('所持 {0}', [inventory.count(def.id)]) : `<b class="card-buy">${tr('購入 {0}', [coin(def.price)])}</b>`),
     // 内装ガチャの物は出るまで並べない。大型流木はダイヤで解放してから置ける
     isOwned: (def) => decor.ownsDef(def),
     onUnlock: async (def) => {
@@ -662,6 +666,8 @@ async function boot() {
       shell.setHint(id ? HINT.place : HINT.hall);
     },
     onChanged: () => shell.update(),
+    onDecorUsed: () => catalog.refresh(), // 内装ガチャの物の残りの数
+    getDecorLeft: (def) => decor.leftDef(def),
     onWallsChanged: () => (wallsDirty = true),
     onTankRemoved: (tank) => {
       returnTankToStock(tank, expeditions); // アルビノなども一緒に戻す
@@ -1157,6 +1163,7 @@ async function boot() {
     roomSettings.zoneNames = setZoneNames(roomSettings.zoneNames);
     roomSettings.zoneLook = { ...roomSettings.zoneLook };
     manager.deserialize(data.objects);
+    if (!visiting) decor.coverUse(); // 以前「解放」で置いた物は、置いた数だけ持っていることにする
     unlocked = new Set([...START_ZONES, ...(data.room?.building ? data.room.unlocked ?? [] : zonesForLegacyStage(economy.stage.level))]);
     // 以前にレベルアップ済みのセーブにも、レベルに応じたエリアを反映する
     zonesUpToLevel(economy.stage.level).forEach((id) => unlocked.add(id));

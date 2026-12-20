@@ -196,9 +196,8 @@ export default {
   'かえった卵をまとめてふ化（{0}個）': 'Hatch all ready eggs ({0})',
   'ふ化中の卵 {0}個': 'Eggs incubating {0}',
   '内装ガチャ（いつでも）': 'Décor Gacha (always)',
-  '水槽台・説明プレート・天井照明のデザインと、観葉植物・和風の館内オブジェが出ます。出た物は何個でも使えます（置くときはコイン）。持っている物が出たらコインに替わります。': 'Gives designs for tank stands, info plates and ceiling lights, plus houseplants and Japanese-style objects. Use what you get as many times as you like (placing costs coins). Duplicates turn into coins.',
+  '水槽台・説明プレート・天井照明のデザインと、観葉植物・和風の館内オブジェが出ます。当たった数だけ置けます・使えます（無料。撤去や付け替えで戻ります）。': 'Gives designs for tank stands, info plates and ceiling lights, plus houseplants and Japanese-style objects. Place or use as many as you win (free; removing or switching returns them).',
   '10連は{0}以上が1つ確定 ・ {1}が出ずに{2}回で{3}が確定（あと{4}回）': '×10 guarantees one {0} or higher · {2} pulls without {1} guarantees {3} ({4} to go)',
-  '持っていた{0}個をコインに': '{0} duplicates turned into coins',
   '卵のふ化の加速': 'Speed up egg hatching',
   // ui/growPanel.js
   '{0}つ目の星の次のピースまで あと{1}匹（{2}/{3}）': '{1} more to the next piece of star {0} ({2}/{3})',

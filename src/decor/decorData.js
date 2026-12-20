@@ -35,7 +35,7 @@ export const SKINS = {
 export const getSkin = (kind, id) => SKINS[kind]?.find((s) => s.id === id) ?? SKINS[kind]?.[0];
 export const skinKey = (kind, id) => `skin:${kind}:${id}`;
 
-/** ガチャで解放する館内オブジェ（tankData.js の STRUCTURE_DEFS に unlock: 'gacha' で入っている） */
+/** ガチャで出る館内オブジェ（tankData.js の STRUCTURE_DEFS に unlock: 'gacha' で入っている） */
 export const GACHA_OBJECTS = [
   { id: 'tatami', rarity: 1 },
   { id: 'monstera', rarity: 2 },
@@ -50,6 +50,3 @@ export const objKey = (id) => `obj:${id}`;
 /** 大型流木（水槽内オブジェ。ダイヤで1形ずつ解放、または課金のセットで全部） */
 export const BIGWOOD_DIA = 300;
 export const BIGWOOD_SET = { id: 'bigwoodSet', yen: 480 };
-
-/** 重なったときにもらえるコイン */
-export const DUP_COINS = { 1: 5000, 2: 15000, 3: 50000, 4: 150000 };

@@ -146,12 +146,12 @@ export class RoomPanel {
         <button data-act="light-preset" data-v="#e8f2ff">${tr('昼光色')}</button></div>` : ''}`;
   }
 
-  /** 照明器具のデザイン（増やすのは内装ガチャ） */
+  /** 照明器具のデザイン（内装ガチャの物は持っている数まで） */
   _fixtureRow(l) {
     const list = this.getSkins?.('light') ?? [];
     if (list.length < 2) return '';
     const cur = l.fixture ?? list[0].id;
-    return `<div class="row wrap"><span class="label">${tr('器具')}</span>${list.map((f) => `<button data-act="light-fixture" data-v="${f.id}" class="${cur === f.id ? 'active' : ''}">${f.name}</button>`).join('')}</div>`;
+    return `<div class="row wrap"><span class="label">${tr('器具')}</span>${list.map((f) => `<button data-act="light-fixture" data-v="${f.id}" class="${cur === f.id ? 'active' : ''}" ${cur !== f.id && f.left === 0 ? 'disabled' : ''}>${f.name}${f.left == null ? '' : ` ${tr('残り{0}', [f.left])}`}</button>`).join('')}</div>`;
   }
 
   _act(act, v) {

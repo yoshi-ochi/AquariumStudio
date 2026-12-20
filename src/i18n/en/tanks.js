@@ -31,7 +31,8 @@ export default {
   // tanks/tankCustom.js
   'ロック解除': 'Unlock',
   'デザイン': 'Design',
-  '内装ガチャでデザインが増えます': 'Get more designs from the décor gacha',
+  '内装ガチャで当たった数だけ使えます。別のデザインに変えると戻ります': 'Use as many as you have won in the décor gacha. Switching to another design returns it.',
+  '残り{0}': '{0} left',
   '上の階なし': 'No floor above',
   '下の階なし': 'No floor below',
   '{0}へ': 'To {0}',

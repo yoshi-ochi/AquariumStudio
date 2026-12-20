@@ -43,8 +43,8 @@ export function format(fmt, v) {
  * パネルの追加セクション：岩肌ブラシ（ライブロック）、成長（サンゴ・流木・海藻）、壁埋め込み（水槽・館内編集時）
  */
 export class TankCustomizer {
-  constructor({ scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins, getAppeal }) {
-    Object.assign(this, { scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins, getAppeal });
+  constructor({ scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins, getDecorLeft, getAppeal }) {
+    Object.assign(this, { scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins, getDecorLeft, getAppeal });
     // 水位のスライダーはここで処理する（詳細パネルと編集シートの「見た目」タブのどちらからも onAction で届く）
     this.onAction = (action, obj, value) => (action === 'param-water-level' ? this._setWater(obj, value) : onAction(action, obj, value));
     this.selected = null;
@@ -128,12 +128,15 @@ export class TankCustomizer {
     document.body.classList.remove('has-selection');
   }
 
-  /** デザイン（水槽台・説明プレート）：持っているデザインから選ぶ。増やすのは内装ガチャ */
+  /** デザイン（水槽台・説明プレート）：持っている数まで使える。増やすのは内装ガチャ */
   _skinSection(obj, def) {
     const cur = obj.userData.skin ?? null;
     const list = this.getSkins(def.skin);
-    const btns = list.map((s, i) => `<button data-action="skin-${s.id}" class="${(cur ?? list[0].id) === s.id ? 'active' : ''}"><i class="chip" style="background:${s.chip}"></i>${esc(s.name)}</button>`).join('');
-    return `<div class="section"><h4>${tr('デザイン')}</h4><div class="seg wrap">${btns}</div><small class="note">${tr('内装ガチャでデザインが増えます')}</small></div>`;
+    const btns = list.map((s) => {
+      const on = (cur ?? list[0].id) === s.id;
+      return `<button data-action="skin-${s.id}" class="${on ? 'active' : ''}" ${!on && s.left === 0 ? 'disabled' : ''}><i class="chip" style="background:${s.chip}"></i>${esc(s.name)}${s.left == null ? '' : ` ${tr('残り{0}', [s.left])}`}</button>`;
+    }).join('');
+    return `<div class="section"><h4>${tr('デザイン')}</h4><div class="seg wrap">${btns}</div><small class="note">${tr('内装ガチャで当たった数だけ使えます。別のデザインに変えると戻ります')}</small></div>`;
   }
 
   /** 階段：上下の階へ移動するボタン */
@@ -159,7 +162,7 @@ export class TankCustomizer {
       <dl>
         <dt>${tr('サイズ')}</dt><dd>${cm(w)}×${cm(d)}×${cm(obj.userData.landH ?? h)}cm</dd>
         <dt>${tr('回転')}</dt><dd>${deg}°</dd>
-        <dt>${tr('価格')}</dt><dd>${yen(def.price)}</dd>
+        ${def.unlock === 'gacha' ? `<dt>${tr('残り')}</dt><dd>${this.getDecorLeft(def)}</dd>` : `<dt>${tr('価格')}</dt><dd>${yen(def.price)}</dd>`}
         ${isTank && this.getAppeal ? `<dt>${tr('集客')}</dt><dd>${Math.round(this.getAppeal(obj) * 10) / 10}</dd>` : ''}
       </dl>
       <div class="actions">
