@@ -41,8 +41,8 @@ const { toBody, turn, cm } = A.face; const E = { ...A.face.eye, r: A.face.eye.r 
   // 鼻先は、中心 turn[0] から見た角度ごとに（0° が真正面）、横は x ごとに、外から当てて面の上の点を拾う
   const { turn: [cu, around], side } = A.face.lips;
   const M = [...around.map(([a, cv]) => { const [c, s] = [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]; return cast(F, toBody([cu + c * 30, cv, s * 30]), turn([-c, 0, -s])); }), ...side.map(([u, v]) => cast(F, toBody([u, v, 40]), [0, 0, -1]))];
-  const w = M.map((_, k) => 0.0031 * Math.min(1, 0.4 + (M.length - 1 - k) * 0.3)); const L = [];
-  M.forEach((p, i) => { const n = gradient(F, p, 0.003).n; const t = unit(sub(M[Math.min(M.length - 1, i + 1)], M[Math.max(0, i - 1)])); const b = unit(cross(t, n)); for (const s of [1, -1]) { const q = move(project(F, move(p, b, (s * w[i]) / 2), 3), n, 0.0013); if (i === 0) q[2] = 0; L.push(q); } });
+  const w = M.map((_, k) => 0.0042 * Math.min(1, 0.4 + (M.length - 1 - k) * 0.3)); const L = [];
+  M.forEach((p, i) => { const n = gradient(F, p, 0.003).n; const t = unit(sub(M[Math.min(M.length - 1, i + 1)], M[Math.max(0, i - 1)])); const b = unit(cross(t, n)); for (const s of [1, -1]) { const q = move(project(F, move(p, b, (s * w[i]) / 2), 3), n, 0.0026); if (i === 0) q[2] = 0; L.push(q); } });
   for (let i = 0; i < M.length - 1; i++) { const n = gradient(F, M[i], 0.003).n; const o = i * 2; for (const t of [[o, o + 1, o + 2], [o + 1, o + 3, o + 2]]) add(t.map((k) => L[k]), [dot(cross(sub(L[t[1]], L[t[0]]), sub(L[t[2]], L[t[0]])), n) < 0 ? [0, 2, 1] : [0, 1, 2]], ROLE.BLACK); }
 }
 // ---- 鼻：上が広く下がせまい、黒い鼻鏡（左半分）。横の輪郭を前へ少し出す
@@ -87,10 +87,10 @@ console.log('点', V.length, '三角形', T.length, '大きさ', [0, 1, 2].map((
 if (PNG) {
   const C = [[232, 226, 212], [34, 30, 30], [20, 17, 16], [240, 240, 240], [60, 54, 50]]; const faces = T.map((t, i) => [...t.map((v) => V[v]), C[role[i]]]);
   const c = [0, 0.3, 0]; const h = toBody([22, 3, 0]);
-  sheet(PNG, faces, [{ dir: [0, 0.03, 1], at: c, span: 1.1 }, { dir: [1, 0.35, 1.2], at: c, span: 1.1 }, { dir: [1, 0.06, 0.001], at: c, span: 1.0 }, { dir: [0.001, 1, 0], at: c, span: 1.45 }, { dir: [-1, 0.3, 0.9], at: c, span: 1.1 }, { dir: [1, -0.5, 1], at: c, span: 1.1 }, { dir: [0, 0.03, 1], at: h, span: 0.3 }, { dir: [1, 0.25, 1.1], at: h, span: 0.28 }, { dir: [1, 0.1, 0.001], at: h, span: 0.28 }], { wire: process.argv.includes('--wire') });
+  sheet(PNG, faces, [{ dir: [0, 0.03, 1], at: c, span: 1.1 }, { dir: [1, 0.35, 1.2], at: c, span: 1.1 }, { dir: [1, 0.06, 0.001], at: c, span: 1.0 }, { dir: [0.001, 1, 0], at: c, span: 1.45 }, { dir: [-1, 0.3, 0.9], at: c, span: 1.1 }, { dir: [1, -0.5, 1], at: c, span: 1.1 }, { dir: [0, 0.03, 1], at: h, span: 0.38 }, { dir: [1, 0.25, 1.1], at: h, span: 0.36 }, { dir: [1, 0.02, 0.001], at: h, span: 0.36 }], { wire: process.argv.includes('--wire') });
 }
 if (!process.argv.includes('--dry')) {
   const b64 = (a) => Buffer.from(a.buffer).toString('base64');
   fs.mkdirSync(new URL('../../src/expedition/mammal/', import.meta.url), { recursive: true });
-  fs.writeFileSync(new URL(`../../src/expedition/mammal/${id}.js`, import.meta.url), `/** 自動生成：node tools/mammal/build.mjs ${id} ${GOAL}（手で直さない。骨格と筋肉は tools/mammal/${id}.mjs。読み方は ../creatureMammal.js） */\nexport default {\n  pos: '${b64(Int16Array.from(V.flat(), (v) => Math.round(v * 30000)))}',\n  tri: '${b64(Uint16Array.from(T.flat()))}',\n  role: '${b64(Uint8Array.from(role))}',\n  hollow: '${b64(Uint8Array.from(hollow, (v) => Math.round(v * 255)))}',\n  kind: '${b64(Uint8Array.from(limb, (l) => l.kind))}',\n  sway: '${b64(Uint8Array.from(limb, (l) => Math.round(l.t * 255)))}',\n};\n`);
+  fs.writeFileSync(new URL(`../../src/expedition/mammal/${id}.js`, import.meta.url), `/** 自動生成：node tools/mammal/build.mjs ${id} ${GOAL}（手で直さない。骨格と筋肉は tools/mammal/${id}.mjs。読み方は ../creatureMammal.js） */\nexport default {\n  head: ${JSON.stringify(A.face.frame)}, // 頭の原点 x・y、うつむき（度）、1 cm の長さ\n  pos: '${b64(Int16Array.from(V.flat(), (v) => Math.round(v * 30000)))}',\n  tri: '${b64(Uint16Array.from(T.flat()))}',\n  role: '${b64(Uint8Array.from(role))}',\n  hollow: '${b64(Uint8Array.from(hollow, (v) => Math.round(v * 255)))}',\n  kind: '${b64(Uint8Array.from(limb, (l) => l.kind))}',\n  sway: '${b64(Uint8Array.from(limb, (l) => Math.round(l.t * 255)))}',\n};\n`);
 }
