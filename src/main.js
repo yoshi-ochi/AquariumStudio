@@ -1463,6 +1463,7 @@ async function boot() {
       gameSheet.close();
       tutorial.guideGoal(g);
     },
+    onGo: (go) => goMission(go),
     onChange: () => gameSheet.view === 'mission' && gameSheet.render(),
   });
   const openMissions = () => {
@@ -1470,6 +1471,23 @@ async function boot() {
     gameSheet.openPanel('mission');
   };
   life.onGoalTap = openMissions;
+  /** デイリーミッションをタップ：それを進める画面を開く（go は missionData.js） */
+  function goMission(go) {
+    if (visiting) return;
+    if (go === 'mini') {
+      life.panels.event.view.act('ev-tab', 'mini');
+      return gameSheet.openPanel('event');
+    }
+    if (go !== 'trip') return gameSheet.openPanel(go);
+    // 帰った隊がいるか、全部の隊が出ていれば隊の一覧へ。出せる隊があれば、行き先を選ぶ地図へ
+    const back = expeditions.trips.some((t) => expeditions.isDone(t));
+    if (!back && expeditions.canDepart(economy.stage.level)) {
+      gameSheet.close();
+      return mapPage.isOpen ? undefined : mapPage.open();
+    }
+    expeditionView.focus = null;
+    gameSheet.openPanel('expedition');
+  }
   minigames.addEventListener('played', () => daily.count('minis'));
   // 案内の判定に使う数（4回/秒だけ計算する）
   let guideCtx = null;

@@ -24,7 +24,7 @@
 - **ミニゲーム5種**（#247、`minigames/*.html`）：ランキングの SQL は本番に適用済み。網あげ拍子の進みは音の時計で数えない（`amiage/rhythm.js`）。
 - **BGM と水槽の音**（#353・#360・#388、`src/audio/`）：自作の曲は `tools/audio/genBgm.mjs`。ペンギンは鳴かせない。
 - **連続ログインボーナス**（`src/game/loginStreak.js`・`src/ui/loginBonus.js`）：50〜500 ダイヤ、途切れたら 3,000 ダイヤで回復。決まりは `docs/spec.md`。
-- **ミッション**（`src/ui/missionView.js`・`src/game/missionData.js`）：目標カードから開く。デイリー（最大300ダイヤ＋コイン）と章ごとの目標の2つのタブ。
+- **ミッション**（`src/ui/missionView.js`・`src/game/missionData.js`）：目標カードから開く。デイリー（最大300ダイヤ＋コイン。行のタップで進める画面へ）と章ごとの目標の2つのタブ。
 - **多言語化**（#335、`src/i18n/`）：日本語と英語。足した文は `npm run i18n:check` で訳をそろえる。
 - **見た目の土台**（#203、`src/ui/theme.css`）：丸ゴシック、地と行の濃淡、Lucide のアイコン。
 - **ガチャと獲得アイテム一覧**（#131・#135・#137）：結果は獲得アイテム一覧で見せる。内装ガチャは 2026-12-21 0:00 から当たった数だけ置ける・使える（`src/decor/`）。
