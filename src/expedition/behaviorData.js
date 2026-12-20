@@ -87,6 +87,7 @@ const FORM_BEH = {
   seahorse: B('cling', 0.15),
   garden: B('burrow', 0),
   tubeworm: B('burrow', 0, { fixed: true }), // ハオリムシ：棲管の束が底に立ったまま動かない
+  tunicate: B('burrow', 0, { fixed: true }), // ホヤ：柄で岩に付いたまま動かない
   ray: B('rest', 0.5, { bury: 0.3, rest: [20, 60] }),
   squid: B('wander', 0.8, { burst: 4, every: 35, back: true, school: true }),
   cuttle: B('wander', 0.3, { pause: 0.5, layer: [0.05, 0.4], back: true }),
@@ -284,6 +285,13 @@ export const ID_BEH = {
   oosanshouuo: B('walk', 0.04, { ground: 0, rest: [40, 180] }), // 底でじっとして、ときどきゆっくり歩く
   itou: B('wander', 0.5, { kick: 0.4, burst: 4, every: 50, layer: [0.1, 0.55], pause: 0.4, hunt: 60 }), // 川の深みにひそみ、小魚へ突進する
   katakuchi: B('cruise', 1.6, { burst: 3, every: 18, school: true, tight: true, escape: 10 }),
+  // 第36弾（水族館スタンプの限定種）
+  hanagondou: B('cruise', 0.7, { burst: 2.5, every: 45, layer: [0.2, 0.95], events: ['breathe', 'leap'], leapH: 0.4, pair: true }), // ゆっくり泳ぎ、深く潜ってイカをとる。ときどき跳ねる
+  minamiottosei: B('cruise', 1.3, { burst: 2.5, every: 20, layer: [0.2, 0.95], events: ['breathe', 'leap'], leapH: 0.6, hunt: 50 }), // 長い前あしで羽ばたき、すばやく回る
+  otaria: B('cruise', 1.0, { burst: 2.5, every: 26, layer: [0.15, 0.95], events: ['breathe', 'leap'], leapH: 0.3, hunt: 50 }),
+  longnosegar: B('cruise', 0.3, { burst: 4, every: 90, layer: [0.5, 0.9], hunt: 90, events: ['breathe'] }), // 水面近くに浮いて待ち、細長い口を横に振ってとらえる。水面で空気も吸う
+  sakuradangouo: B('rest', 0.3, { ground: 0.26, rest: [40, 120], burst: 2 }), // 腹の吸盤で付いて休み、ときどき泳ぐ
+  rockhopper: B('diver', 3.0, { ground: 0, burst: 1.6, every: 16 }),
   megaloncatfish: B('cruise', 0.3, { burst: 2, every: 90, layer: [0.1, 0.6] }), // 大きな体でゆったり回る
 };
 
@@ -319,5 +327,5 @@ export function behaviorOf(c) {
 }
 
 /** 体の中心から腹（接地面）までの高さ（全長比）。モデルの原点が底にある体形は 0 */
-export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, tubeworm: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, tritonia: 0, bubble: 0, dumbo: 0.02, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
+export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, tubeworm: 0, tunicate: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, tritonia: 0, bubble: 0, dumbo: 0.02, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
 export const groundOf = (c, beh) => beh.ground ?? GROUND[c.form] ?? 0.09;

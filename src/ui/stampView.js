@@ -4,7 +4,6 @@ import { speciesName } from '../i18n/dataLocale.js';
 import { AQUARIUMS } from '../stamps/aquariums.js';
 import { StampBook, currentPosition } from '../stamps/stampBook.js';
 import { creatureThumb } from './creatureThumb.js';
-import { coin } from './currency.js';
 import { gain } from './rewardReveal.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
@@ -16,14 +15,14 @@ const km = (d) => (d < 10 ? d.toFixed(1) : Math.round(d).toLocaleString(LOCALE))
  * 現地で「スタンプを押す」と位置情報で来館を判定し、その館の代表種を獲得アイテム一覧で見せる。
  */
 export class StampView {
-  constructor({ book, expeditions, economy, previews, toast, save, canStamp }) {
-    Object.assign(this, { book, expeditions, economy, previews, toast, save, canStamp });
+  constructor({ book, expeditions, previews, toast, save, canStamp }) {
+    Object.assign(this, { book, expeditions, previews, toast, save, canStamp });
     this.busy = false;
   }
 
   html() {
     const b = this.book;
-    const head = `<p class="gs-empty">${t('日本の水族館に実際に行き、館内でスタンプを押すと、その館の代表の生き物がもらえます。代表の生き物は館ごとに1種で、スタンプでしか手に入らない限定の生き物です（準備中の館ではコインがもらえます）。同じ館は1日1回です（ほかの館なら同じ日でも押せます）。')}<br>${t('スタンプ限定の生き物は図鑑の発見数・目標には数えません。')}<br>${t('このゲームは各水族館とは関係がなく、公式のスタンプラリーではありません。')}</p>
+    const head = `<p class="gs-empty">${t('日本の水族館に実際に行き、館内でスタンプを押すと、その館の代表の生き物がもらえます。代表の生き物は館ごとに1種で、スタンプでしか手に入らない限定の生き物です（準備中の館ではスタンプだけを押せます）。同じ館は1日1回です（ほかの館なら同じ日でも押せます）。')}<br>${t('スタンプ限定の生き物は図鑑の発見数・目標には数えません。')}<br>${t('このゲームは各水族館とは関係がなく、公式のスタンプラリーではありません。')}</p>
       <div class="stamp-top"><b>${t('スタンプ {0} / {1}館', [b.stampedCount, AQUARIUMS.length])}</b>
       <button data-act="stamp-check" class="primary" ${this.busy ? 'disabled' : ''}>${this.busy ? t('現在地を確認中…') : t('現在地でスタンプを押す')}</button></div>`;
     return head + `<div class="stamp-list">${AQUARIUMS.map((a) => this._card(a)).join('')}</div>`;
@@ -72,11 +71,7 @@ export class StampView {
     const isNew = r.creature && seenBefore(r.creature) === 1;
     this.toast(t('{0}のスタンプを押しました（{1}回目）', [r.aquarium.name, r.n]));
     if (r.creature) gain([{ kind: 'creature', id: r.creature, isNew }]);
-    else {
-      this.economy.earn(r.coin);
-      gain([{ kind: 'coin', n: r.coin }]);
-      this.toast(t('代表の生き物は準備中のため、{0}を受け取りました', [coin(r.coin)]));
-    }
+    else this.toast(t('代表の生き物は準備中です'));
     this.save?.();
   }
 }

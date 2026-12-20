@@ -17,14 +17,14 @@ import { FIN, tagFin } from './finTag.js';
  * 推定（数値の出典が見つからない）：体の太さの移り変わり、頭の長さ、ひれの長さと幅、輪の数と並び、しわ・いぼの位置。
  * セイウチの牙は 0.55 m ほどの成獣にした（牙 17〜65 cm・胴回り 2〜3 m は Gemini の調べで、出典は未確認）。
  */
-const rows = (list) => profile(list.map(([s, ...r]) => [0.5 - s, ...r]).reverse());
-const X = (s) => 0.5 - s;
-const at = (pts) => { const f = curve(pts); return (x) => f(0.5 - x); };
-const add = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
-const unit = (v) => { const m = Math.hypot(...v) || 1; return v.map((c) => c / m); };
+export const rows = (list) => profile(list.map(([s, ...r]) => [0.5 - s, ...r]).reverse());
+export const X = (s) => 0.5 - s;
+export const at = (pts) => { const f = curve(pts); return (x) => f(0.5 - x); };
+export const add = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
+export const unit = (v) => { const m = Math.hypot(...v) || 1; return v.map((c) => c / m); };
 
 /** ひげ：頬のふくらみから生える細い毛。list：[s, 角度, 長さ] */
-function whiskers(S, list, hex, side, r = 0.0013, sweep = [-0.75, -0.35, 0]) {
+export function whiskers(S, list, hex, side, r = 0.0013, sweep = [-0.75, -0.35, 0]) {
   return spikes(list.map(([s, deg, len]) => {
     const { p, n } = onSurf(S, X(s), deg, side, -0.002);
     const d = new THREE.Vector3(sweep[0], sweep[1], side * 0.4 + sweep[2]).addScaledVector(n, 0.9).normalize();
@@ -58,7 +58,7 @@ function hindFlipper(solid, side, { s0, s1, z, thick, r, spread, tips, hex, web,
 }
 
 /** 前あし：体の面の点 [s, 角度] から、先の点へ。secs：[付け根からの割合, 前の縁までの幅, 後ろの縁までの幅, 厚み, 体の面から離す量] */
-function foreFlipper(S, side, { from, to, secs, hex, chord }) {
+export function foreFlipper(S, side, { from, to, secs, hex, chord }) {
   const c = unit([chord[0], chord[1], side * chord[2]]);
   const A = onSurf(S, X(from[0]), from[1], side, 0).p.toArray();
   const B = Array.isArray(to[0]) ? null : to;

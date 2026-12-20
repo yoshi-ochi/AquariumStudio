@@ -17,7 +17,7 @@ import { LIMB, setPose, tagLimb, turnXY, bendHead, rise, reframe } from './creat
  *   頭はくちばしの向きに長く、顔とくちばしが首より前へ出る。あごの下はのどへ引っ込み、その下で胸が前へふくらむ。
  *   ひざは体の中に隠れ、外に出るのは短いふしょと足だけ。足は体の後ろ寄りにつく。
  *   翼（フリッパー）は肩から出る硬く平たい板。尾は硬い羽のくさび形。
- * 参照なし型の種（キング・コガタ・ケープ・マゼラン）の断面・色・顔は creatureSoftPenguinSpecies.js。
+ * 参照なし型の種（キング・コガタ・ケープ・マゼラン）の断面・色・顔は creatureSoftPenguinSpecies.js、ミナミイワトビは creatureSoftRockhopper.js。
  */
 const BLACK = 0x101216;
 const WHITE = 0xf2f2f2; // 彩度の無い白（陰影で色が付かない）

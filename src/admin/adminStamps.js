@@ -17,7 +17,7 @@ export class StampsTab {
   }
 
   html() {
-    return `<p class="ad-note">代表種は館ごとに${SPECIES_PER_AQUARIUM}種で、置いた種がスタンプ限定になります（同じ種を複数の館に置けます。理由と出典は docs/stamps-species.md）。モデル待ちの館はコインだけです。同じ館は1日1回、ほかの館は同じ日でも押せます。</p>
+    return `<p class="ad-note">代表種は館ごとに${SPECIES_PER_AQUARIUM}種で、置いた種がスタンプ限定になります（同じ種を複数の館に置けます。理由と出典は docs/stamps-species.md）。モデル待ちの館はスタンプだけです。同じ館は1日1回、ほかの館は同じ日でも押せます。</p>
       ${this._limited()}${AQUARIUMS.map((a) => this._aquarium(a)).join('')}`;
   }
 
@@ -43,7 +43,7 @@ export class StampsTab {
     return `<section class="ad-card"><h3>${esc(a.name)} <small>${esc(a.pref)}</small></h3>
       <div class="ad-bar"><label>判定の半径(km) <input type="number" data-r="${a.id}" value="${a.r}" step="0.1" min="0.1" max="5"></label>
       <span class="ad-note">位置 ${a.lat}, ${a.lon}（位置の誤差は最大300m まで半径に足す）</span></div>
-      <h4>もらえる種 ${a.species.length}種</h4><div class="ad-chips">${chips || '<span class="ad-note">いません（コインだけ）</span>'}</div>
+      <h4>もらえる種 ${a.species.length}種</h4><div class="ad-chips">${chips || '<span class="ad-note">いません（スタンプだけ）</span>'}</div>
       ${a.species.length < SPECIES_PER_AQUARIUM ? `<div class="ad-bar"><select data-add="${a.id}"><option value="">生き物を加える…</option>${options}</select></div>` : '<p class="ad-note">替えるときは、先に1種を外します。</p>'}</section>`;
   }
 

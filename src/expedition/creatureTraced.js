@@ -107,7 +107,7 @@ function flatSpot(mesh, a, P, [x, y], r, n, hex, side) {
 }
 
 /** 模様を体表の面に埋もれさせない高さ（面の折れ目は推定値より外へ張り出すため余裕を持たせる） */
-const aboveSurface = (a, p) => (a.free ? exactDepth(a, p) + 0.004 : surfaceDepth(a, p) * 1.16 + 0.006);
+const aboveSurface = (a, p) => (a.free ? exactDepth(a, p) + (a.off ?? 0.004) : surfaceDepth(a, p) * 1.16 + 0.006);
 
 function tracedBody(a, c, P) {
   const mesh = new Mesh();
@@ -130,10 +130,11 @@ function tracedBody(a, c, P) {
   return mesh.build();
 }
 
-/** 2本の点列の間に面を張る */
-function band(from, to, hex) {
+/** 2本の点列の間に面を張る。dots: ひれの斑点 [[点, 半径, 色], ...]。データ側の半径は写真の px（同じ形に入れて、ひれと一緒に揺らす） */
+function band(from, to, hex, dots = []) {
   const mesh = new Mesh();
   for (let i = 0; i < from.length - 1; i++) mesh.quad(from[i], from[i + 1], to[i], to[i + 1], Array.isArray(hex) ? hex[i] : hex, i % 2);
+  for (const [[x, y], r, h] of dots) for (const s of [-1, 1]) disc(mesh, [x, y, s * 0.003], r, 6, h, s);
   return mesh.build();
 }
 
@@ -161,7 +162,7 @@ function tracedFin(a, f, hex, P, side) {
   if (f.rim) {
     const inner = base.map((p, i) => mix(p, outer[i], 1 - f.rim));
     parts.push(band(base, inner, hex), band(inner, outer, f.rimHex ?? RIM));
-  } else parts.push(band(base, outer, hex));
+  } else parts.push(band(base, outer, hex, f.dots?.map(([x, y, r, h]) => [P([x, y], tipZ), r / a.photo.length, h])));
   if (f.clear) {
     const g = band(outer, f.clear.map((p) => P(p, tipZ)), new THREE.Color(hex).lerp(new THREE.Color(0xffffff), 0.45).getHex());
     g.userData.clear = true;
