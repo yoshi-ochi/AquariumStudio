@@ -22,6 +22,8 @@ import { herpKind } from './creatureSoftHerp.js';
 import { crocKind } from './creatureSoftCroc.js';
 import { tortoiseKind } from './creatureSoftTortoise.js';
 import { tubeworm } from './creatureSoftTubeworm.js';
+import { bearKind } from './creatureSoftBear.js';
+import { salamanderKind } from './creatureSoftSalamander.js';
 import { dolphinKind } from './creatureSoftDolphin.js';
 import { pinnipedKind } from './creatureSoftPinniped.js';
 import { POSE_MODE } from './creaturePose.js';
@@ -226,7 +228,7 @@ const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, 
 export function extraSoftParts(c, helpers) {
   const swimmer = dolphinKind(c, helpers) ?? pinnipedKind(c, helpers); // 泳ぐ海獣（泳ぎ方 mode も種ごとに返す）
   if (swimmer) return swimmer;
-  const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
+  const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? bearKind(c, helpers) ?? salamanderKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
   if (animal) return { parts: animal, mode: POSE_MODE[c.kind] ?? 3 };
   const build = BUILDERS[c.form];
   return build ? { parts: build(c, helpers), mode: 3 } : null;

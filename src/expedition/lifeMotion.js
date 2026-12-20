@@ -46,7 +46,7 @@ const MODES = {
   wade: [initWade, wade],
 };
 /** 体のつくり（姿勢）が要る動き方。違う体の種に指定されたら（管理者の上書き）うろつく動きにする */
-const NEEDS = { diver: 'penguin', raft: 'otter', wade: 'wader' };
+const NEEDS = { diver: 'penguin', raft: 'otter', wade: ['wader', 'bear'] };
 
 /**
  * 1匹の動きを作る。L は水槽内での体長（m）、sh は同じ水槽の同じ種で共有する状態（群れ・コロニー）、
@@ -60,7 +60,7 @@ export function createMotion(c, L, ctx, r, sh, index) {
     beh,
     L,
     r,
-    mode: MODES[beh.mode] && (NEEDS[beh.mode] ?? c.kind) === c.kind ? beh.mode : 'wander',
+    mode: MODES[beh.mode] && [NEEDS[beh.mode] ?? c.kind].flat().includes(c.kind) ? beh.mode : 'wander',
     cs: Math.max(0.002, beh.cruise * L),
     x: 0,
     y: 0,

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { rod, mix, loft, patch, basis, blade, wound } from './creatureKit.js';
 import { skin, skinLoft, fromImage } from './creatureSkin.js';
+import { zoned } from './creatureZone.js';
+import { ZONED } from './creatureSoftPenguinSpecies.js';
 import { LIMB, setPose, tagLimb, turnXY, bendHead, rise, reframe } from './creaturePose.js';
 
 /**
@@ -15,6 +17,7 @@ import { LIMB, setPose, tagLimb, turnXY, bendHead, rise, reframe } from './creat
  *   頭はくちばしの向きに長く、顔とくちばしが首より前へ出る。あごの下はのどへ引っ込み、その下で胸が前へふくらむ。
  *   ひざは体の中に隠れ、外に出るのは短いふしょと足だけ。足は体の後ろ寄りにつく。
  *   翼（フリッパー）は肩から出る硬く平たい板。尾は硬い羽のくさび形。
+ * 参照なし型の種（キング・コガタ・ケープ・マゼラン）の断面・色・顔は creatureSoftPenguinSpecies.js。
  */
 const BLACK = 0x101216;
 const WHITE = 0xf2f2f2; // 彩度の無い白（陰影で色が付かない）
@@ -114,6 +117,9 @@ const SPECIES = {
 /** 泳ぐ姿勢で頭を曲げる軸 [x, y] と、曲がり始め・終わりの高さ（まっすぐ立つ姿の種で共通） */
 const NECK = [0.0, 0.86, 0.73, 0.9];
 
+/** 細かい翼：[付け根からの割合, 幅, 厚み] */
+const FINE = [[0, 0.58, 0.012], [0.08, 0.8, 0.014], [0.18, 0.96, 0.014], [0.3, 1, 0.012], [0.44, 0.96, 0.011], [0.58, 0.88, 0.01], [0.72, 0.75, 0.009], [0.86, 0.55, 0.007], [0.95, 0.33, 0.006], [1, 0.14, 0.004]];
+
 /** 水かきのある足：短いふしょと、前へ広がるくさび形の足、3本の爪 */
 function foot(solid, x, z, s, F) {
   const L = F.size;
@@ -131,10 +137,11 @@ function foot(solid, x, z, s, F) {
 }
 
 function penguin(c, { solid }) {
-  const S = SPECIES[c.id] ?? SPECIES.adelie;
+  const S = SPECIES[c.id] ?? ZONED[c.id] ?? SPECIES.adelie;
   const col = { back: c.colors.body };
   const sk = skin(S.img ? fromImage(S.sections, S.img) : S.sections, { sub: 2 });
-  const parts = [skinLoft(sk, (u, k) => S.color(u, k, col))];
+  const surf = (u, deg, side) => sk.at(u, side * deg * DEG).p;
+  const parts = S.zones ? [zoned(surf, S.us, S.zones(col.back)), ...S.deco(surf, solid)] : [skinLoft(sk, (u, k) => S.color(u, k, col))];
   // 腹の黒い点（フンボルト）
   for (const [u, a] of S.spots ?? []) for (const s of [-1, 1]) {
     if (s < 0 && a > 160) continue;
@@ -142,7 +149,7 @@ function penguin(c, { solid }) {
     parts.push(patch(solid, p, n, 0.009, 0.009, BLACK, 5));
   }
   // 目（白い輪・瞳）と、くちばしの付け根の桃色の皮膚
-  for (const s of [-1, 1]) {
+  if (S.eye) for (const s of [-1, 1]) {
     const E = S.eye;
     const { p, n } = sk.at(E.u, s * E.a * DEG, 0.002);
     if (E.ring) parts.push(patch(solid, p, n, E.ring, E.ring, E.ringHex ?? WHITE, 8));
@@ -160,12 +167,14 @@ function penguin(c, { solid }) {
   // 翼（フリッパー）：肩から下へ、体の脇の面に沿わせながら少しずつ離す。表は背の色、裏は白っぽく先が暗い
   const Fp = S.flipper;
   for (const s of [-1, 1]) {
-    const fr = [0, 0.14, 0.34, 0.58, 0.82, 1];
+    const fr = Fp.n ? FINE.map((r) => r[0]) : [0, 0.14, 0.34, 0.58, 0.82, 1];
+    const end = fr.length - 1;
     const pts = fr.map((f) => sk.at(Fp.u - Fp.span * f, s * (90 - f * 14) * DEG, f === 0 ? -0.012 : 0.012 + f * 0.05).p.toArray());
-    const widths = [0.6, 0.92, 1, 0.86, 0.6, 0.18].map((k) => k * Fp.wide);
-    const axis = new THREE.Vector3(...pts[5]).sub(new THREE.Vector3(...pts[0])).normalize();
+    const widths = (Fp.n ? FINE.map((r) => r[1]) : [0.6, 0.92, 1, 0.86, 0.6, 0.18]).map((k) => k * Fp.wide);
+    const top = Fp.sheen?.(col.back) ?? col.back;
+    const axis = new THREE.Vector3(...pts[end]).sub(new THREE.Vector3(...pts[0])).normalize();
     const wdir = new THREE.Vector3(0, 0, s).cross(axis).normalize(); // 幅の向き：体の前後（こうすると羽根の表が外を向く）
-    const g = blade(pts, widths, [0.012, 0.014, 0.012, 0.01, 0.008, 0.005], wdir.toArray(), (j, side) => (side === 0 ? col.back : j >= 4 ? mix(Fp.under, BLACK, 0.7) : Fp.under));
+    const g = blade(pts, widths, Fp.n ? FINE.map((r) => r[2]) : [0.012, 0.014, 0.012, 0.01, 0.008, 0.005], wdir.toArray(), (j, side, i) => (side === 0 ? (i === 0 && Fp.front) || top : j >= end - 1 ? mix(Fp.under, BLACK, 0.7) : Fp.under));
     parts.push(g);
     // 泳ぐときは体の両脇へ張り出し、少し後ろへ引く。前のふち（立つとき前を向くふち）が進む向きを向く
     const root = pts[0];
@@ -177,7 +186,8 @@ function penguin(c, { solid }) {
     // 泳ぐときは足を後ろへ伸ばす（足の裏が上）。尾の両脇で舵になる
     limbs.push([g, (p) => turnXY(p, S.feet.x - 0.015, 0.045, -80 * DEG), s < 0 ? LIMB.LEG_R : LIMB.LEG, () => 1]);
   }
-  wound(parts);
+  wound(parts.filter((g) => !g.userData.wound)); // 面に貼る斑は作るときにそろえてある
+  if (S.zones) parts.forEach((g) => { g.userData.photo = true; });
   for (const g of parts.slice(0, core)) setPose(g, 'aPoseA', stretch);
   for (const [g, pose, kind, w] of limbs) {
     tagLimb(g, kind, w);
