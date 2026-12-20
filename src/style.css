@@ -467,11 +467,8 @@ body.map-open #side-actions, body.map-open #hint { display: none; }
 .al-leave { margin-top: 8px; color: var(--danger); }
 
 /* ---------- 目標・留守中の報告・図鑑 ---------- */
-#goal-card { position: fixed; left: 8px; top: calc(var(--hud-h) + 44px + var(--safe-top)); z-index: 15; display: flex; flex-direction: column; gap: 3px; width: min(210px, 56vw); padding: 7px 9px; color: #fff; background: rgba(15, 53, 80, .92); border: 1px solid var(--bar-line); border-radius: 10px; font-size: 12px; }
+#goal-card { position: fixed; left: 8px; top: calc(var(--hud-h) + 44px + var(--safe-top)); z-index: 15; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 11px 6px 9px; color: #fff; background: rgba(15, 53, 80, .92); border: 1px solid var(--bar-line); border-radius: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
 #goal-card[hidden], body:not([data-mode=home]) #goal-card, body.map-open #goal-card, body.visiting #goal-card { display: none; }
-#goal-card small { color: #a9d3e6; font-size: 11px; }
-#goal-card button { min-height: 32px; padding: 3px 8px; font-size: 12px; }
-#goal-card .goal-prog { color: #fff; font-size: 11px; font-weight: 600; }
 /* おかえりなさい、館長（留守中の収入。src/ui/welcomeBack.js） */
 #offline-report { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgba(8, 25, 40, .55); }
 #offline-report[hidden] { display: none; }
@@ -847,7 +844,6 @@ button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; us
 .gd-acts .gd-stop { margin-right: auto; color: var(--muted); background: none; border: none; }
 .gd-shake { animation: gd-shake .35s; }
 @keyframes gd-shake { 25% { margin-left: -8px; } 75% { margin-left: 8px; } }
-#goal-card { cursor: pointer; } #goal-card .goal-how { color: #ffe08a; font-weight: 700; }
 
 /* 通貨の表示（コイン・ダイヤ） */
 .cur { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; vertical-align: -2px; }
