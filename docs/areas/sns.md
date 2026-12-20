@@ -1,6 +1,6 @@
 # SNS
 
-最終更新：2026-12-19
+最終更新：2026-12-20
 
 ## いまの状態
 | SNS | アカウント | 投稿のしかた | 資料 |
@@ -13,12 +13,14 @@
 - 表示名「アクスタ｜水族館づくりゲーム」。アイコンは `docs/sns/headers/profile_icon_1024.png`。文面は `docs/sns/profiles.md`。
 - 生き物の話のシリーズ（Instagram リール＋Threads の画像）：Day 1〜12 は投稿済み（〜2026-12-18）。Day 13（モンハナシャコ・ハナイカ・ニシキテグリ、12/19 10:00）と Day 14（リーフィー・ウィーディー・タツノオトシゴ、12/20 10:00）はユーザーの承認済みで、自動で投稿される。台本と裏取りは `docs/sns/reel-NN.md`、道具は `tools/reel/reelNN.js`。
 - コメントの要望の回 ①「海牛類4種」は投稿済み（2026-12-18。`docs/sns/request-01.md`、道具は `request01.js`・`requestEdit.py`・`flagMap.py`・`commentCard.py`）。コメントした人の名前が入るスクショとカードは git に入れない。
+- お知らせ「ウミウシモード」（2026-12-20 作成。`docs/sns/slug-01.md`、道具は `tools/reel/slugMode.js`）：16種を1種ずつアップで映し、最後に本番の55種を並べる30秒。課金であることは出さない（ユーザーの指示）。予約に下書きで入れた（Instagram リールと Threads の画像、12/21 10:00。承認待ち）。
 - 漁法のアニメ ① サンマの棒受け網は投稿済み（2026-12-17。`docs/sns/gear-01.md`、道具は `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・`waveSound.py`）。
 - プレー画面の動画2本（2026-12-07）と「館内を歩く紹介」（X 用の 4:5。Instagram は 2026-12-15 に投稿済み、X も1本目として投稿済み）も出した。
 - コメントの依頼：投稿に付いたコメントを管理者ツールの「コメントの依頼」に取り込み、状況（未対応・対応中・対応済み・見送り）とメモを付ける（#395。読むだけ）。鍵の権限・SQL・Function は本番に入り、3時間ごとに取り込んでいる（2026-12-20 に確認。仕組みは `docs/sns/auto-post.md` の「コメントの取り込み」）。選んだコメントは Instagram と同じ見た目のカードにして、リールに重ねる画像で保存できる（使い方は `docs/sns/request-01.md` の「コメントのカード」）。
 - 動画・音・写真は git 管理外。本体のフォルダの `docs/sns/` に全部ある（2026-12-18 に各ワークツリーから集めた）。
 
 ## 次にやること
+- ユーザー：「SNS予約」でお知らせ「ウミウシモード」（`slug-01`）の動画と文面を確かめて承認する（時刻もそこで変えられる）。
 - Instagram・Threads：Day 15 から続ける（候補：小さなウミウシ3種〈ホホベニモ・イチゴミルク・パンダツノ〉、ラッコとゴマフアザラシ、駿河湾の深海〈ミツクリザメ・ラブカ・メンダコ〉、アジアアロワナ）。プレー画面の続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）。
 - 漁法のアニメの続き（まき網・定置網・一本釣りなど。漁法 id を替える）。要望の回の続き（`request01.js` を手本に）。コメントした人への返信をするかはユーザーが決める。
 - X：2本目の題材を決める。表示名・自己紹介・ヘッダーはユーザーが決める。
@@ -36,15 +38,16 @@
 - リンクには SNS ごとの `utm_source` を付ける（貼る URL は `docs/sns/profiles.md`。`npm run sns:add` の点検は付いていないゲームの URL を通さない）。どこから何回来たかは管理者ツールの「アクセス」タブの「来た元」で見る。
 - 投稿は「Claude が用意し、ユーザーの承認で仕組みが投稿する」。Claude は承認しない・承認の画面を操作しない・アカウントの設定を変えない。鍵はチャットにも git にも入れない。
 - ゲームの画面にない機能や、未公開の生き物を「遊べる」と書かない。
+- お金のかかる機能（ウミウシ館・ウミウシモードなど）を知らせる投稿には、「無料で遊べます」を並べて書かない（その機能も無料と読める）。
 - PR 用動画の撮影の決まりは `docs/sns/pr-video.md`（全 SNS 共通）。水槽・展示・館内の紹介は俯瞰で撮らず、来館者が館内を歩いて見て回る視点で撮る。
 - iPhone 版の App Store リンクを `docs/sns/profiles.md` に追加済み。Instagram・Threads のプロフィール（2つ目のリンクと自己紹介）はユーザーが手で直す。
 
 ## 関連ファイル
-- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`reel-14.md`・`gear-01.md`（漁法のアニメ）・`request-01.md`（コメントの要望）、予約の下書き `docs/sns/posts/`
+- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`reel-14.md`・`gear-01.md`（漁法のアニメ）・`request-01.md`（コメントの要望）・`slug-01.md`（お知らせ：ウミウシモード）、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
 - コメントの依頼：`supabase/sns_comments.sql`、`supabase/functions/sns-publish/comments.ts`、`src/admin/adminComments.js`・`commentData.js`・`commentCard.js`・`commentCardPanel.js`（カード）
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
-- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel15.js`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`、コメントのカード `commentCard.py`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
+- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel15.js`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`、コメントのカード `commentCard.py`、ウミウシを1種ずつアップで映す `slugMode.js`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
 
 ## 起動
 - `dev`（5173）か `dev-reel`（5178）を開き、ブラウザのコンソールから撮影の道具を読み込む（使い方は各ファイルの先頭）。
