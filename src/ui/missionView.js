@@ -10,11 +10,11 @@ const bar = (have, need) => `<div class="mo-bar"><span style="width:${(have / ne
 
 /**
  * ミッションの画面（左上の目標カードから開く）。タブは［デイリー］（先に出す）と［セクション］（第1章〜の目標）。
- * life：セクションの目標（lifeSystems）、daily：デイリーと連続ログイン。onGuide(goal)：進め方の案内を始める
+ * life：セクションの目標（lifeSystems）、daily：デイリーと連続ログイン。onGuide(goal)：進め方の案内を始める、onGo(go)：デイリーを進める画面を開く
  */
 export class MissionView {
-  constructor({ daily, life, onGuide, onChange }) {
-    Object.assign(this, { daily, life, onGuide, onChange, tab: 'daily' });
+  constructor({ daily, life, onGuide, onGo, onChange }) {
+    Object.assign(this, { daily, life, onGuide, onGo, onChange, tab: 'daily' });
   }
 
   html() {
@@ -29,7 +29,8 @@ export class MissionView {
     const rows = d.missions().map((m) => {
       const pay = `${m.dia ? dia(m.dia) : ''}${m.coin ? coin(m.coin) : ''}`;
       const btn = m.claimed ? `<button disabled>${t('受け取り済み')}</button>` : `<button data-act="ms-claim" data-id="${m.id}" class="primary" ${m.done ? '' : 'disabled'} aria-label="${t('{0}：報酬を受け取る', [m.text])}">${pay}</button>`;
-      return `<div class="gs-row ${m.bonus ? 'ms-bonus' : ''} ${m.claimed ? 'ms-got' : ''}"><div class="gs-info"><b>${m.text}</b>${bar(m.have, m.n)}<small>${m.have} / ${m.n}</small></div>${btn}</div>`;
+      const info = `<b>${m.text}</b>${bar(m.have, m.n)}<small>${m.have} / ${m.n}</small>`;
+      return `<div class="gs-row ${m.bonus ? 'ms-bonus' : ''} ${m.claimed ? 'ms-got' : ''}">${m.go ? `<button data-act="ms-go" data-id="${m.go}" class="gs-info ms-go">${info}</button>` : `<div class="gs-info">${info}</div>`}${btn}</div>`;
     });
     const streak = `<div class="st-sum"><b>${t('連続ログイン {0}日目', [d.streak])}</b><small>${t('今日のボーナス {0} は受け取り済み ・ 明日は {1}', [dia(loginDia(d.streak)), dia(loginDia(d.streak + 1))])}</small>${restoreHtml(d, 'ms-streak')}</div>`;
     return `${streak}<p class="gs-empty">${t('日本時間の0時に新しくなります。達成して受け取り忘れた報酬は、次に開いたときに自動で届きます。')}</p>
@@ -63,6 +64,7 @@ export class MissionView {
 
   act(act, id) {
     if (act === 'ms-tab') this.tab = id === 'section' ? 'section' : 'daily';
+    else if (act === 'ms-go') this.onGo(id);
     else if (act === 'ms-claim') this.daily.claim([id]);
     else if (act === 'ms-all') this.daily.claim();
     else if (act === 'ms-goal') this.life.claimGoal(id);

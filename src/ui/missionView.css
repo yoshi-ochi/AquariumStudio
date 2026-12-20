@@ -2,6 +2,10 @@
 .ms-all { width: 100%; min-height: 42px; }
 .ms-dot { display: inline-block; width: 8px; height: 8px; margin-left: 5px; background: #e5484d; border-radius: 50%; vertical-align: middle; }
 .ms-bonus { border-color: #f2b632; background: #fffaf0; }
+/* デイリーの行の左側：タップでそのミッションを進める画面へ（右の「›」が目印） */
+button.ms-go { position: relative; padding: 4px 22px 4px 4px; text-align: left; white-space: normal; background: none; border: 0; border-radius: 8px; }
+button.ms-go::after { content: '›'; position: absolute; top: 50%; right: 4px; color: var(--muted); font-size: 22px; line-height: 1; transform: translateY(-55%); }
+button.ms-go.gs-info:active:not(:disabled) { background: #eaf3f9; border: 0; transform: none; }
 .ms-now { border-color: var(--accent); }
 .ms-got .gs-info { opacity: .6; }
 .ms-chapter { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 10px; color: var(--muted); background: #f1f7fb; border-radius: 10px; }
