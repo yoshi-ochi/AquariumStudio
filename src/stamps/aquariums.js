@@ -47,7 +47,7 @@ export const AQUARIUMS = [
   a('kushimoto', t('串本海中公園'), t('和歌山県'), 33.4836, 135.7378, ['akaumigame', 'aoumigame'], 0.7),
   a('taiji', t('太地町立くじらの博物館'), t('和歌山県'), 33.6019, 135.9458, ['bandou', 'kobiregondou']),
   // ---- 中国・四国 ----
-  a('aquas', t('島根県立しまね海洋館アクアス'), t('島根県'), 34.9594, 132.1444, ['shiroiruka', 'kingpenguin']),
+  a('aquas', t('島根県立しまね海洋館アクアス'), t('島根県'), 34.9594, 132.1444, ['shiroiruka', 'tobiuo']),
   a('miyajima', t('宮島水族館'), t('広島県'), 34.2955, 132.3157, ['sunameri', 'tachiuo']),
   a('kaikyokan', t('下関市立しものせき水族館 海響館'), t('山口県'), 33.9544, 130.9424, ['torafugu', 'humboldt']),
   // ---- 九州・沖縄 ----

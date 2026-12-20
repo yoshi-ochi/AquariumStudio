@@ -11,6 +11,7 @@
 
 ## 調べ方と確かさ
 - 確認日はすべて 2026-12-20。出典は公式サイトを優先し、足りない所だけ館の発表の転載・旅行誌・報道で補った。
+- 候補は Gemini で洗い出し、表に載せた2種と出典は、出典のページを開いて確かめた。
 - 確かさ：高＝館の公式か館の発表で確認／中＝公式では種名や推し方がはっきりしない／低＝公式に名前はあるが、展示中か・推しているかを確認できない。
 
 ## 37館の表
@@ -46,12 +47,12 @@
 | 神戸須磨シーワールド | バンドウイルカ | イルカショーの主役。開業後初の赤ちゃん（2025年2月） | シャチ（準備中） | 西日本で唯一 | [赤ちゃん](https://resemom.jp/release/prtimes/20250327/140135.html)・[シャチ](https://www.kobesuma-seaworld.jp/facilities/area/orca-stadium/) | 高 |  |
 | 串本海中公園 | アカウミガメ | 毎年の繁殖 | アオウミガメ | 毎年の繁殖 | [館の発表](https://iko-yo.net/facilities/1142/news/112863)・[紹介](https://www.kushimoto.co.jp/facilities_aqua.php) | 高 |  |
 | 太地町立くじらの博物館 | バンドウイルカ | ショーとふれあいの主役 | コビレゴンドウ（準備中） | 自然の入江のクジラショー | [館内のクジラ](https://www.kujirakan.jp/wptaiji/whales-in-the-museum/) | 高 |  |
-| 島根県立しまね海洋館アクアス | シロイルカ | 館生まれを含む3頭。館の顔 | キングペンギン（準備中） | ペンギン館の4種のひとつ | [シロイルカ](https://aquas.or.jp/friends/dolphin-performance-pool/)・[ペンギン](https://aquas.or.jp/friends/penguin/) | 1種目 高／2種目 中 | シロイルカは2026年8月に1頭死亡。ショーは短い催しに変更中 |
-| 宮島水族館 | スナメリ | 館の顔。瀬戸内海の食物連鎖の頂点として紹介 | タチウオ | 長期飼育は全国でも珍しい | [館内](https://miyajima-aqua.jp/floor/index.html) | 高 |  |
+| 島根県立しまね海洋館アクアス | シロイルカ | 西日本ではこの館だけ。館生まれの子も展示 | トビウオ | 島根県の魚。日本海ゾーンの主役 | [シロイルカ](https://aquas.or.jp/friends/dolphin-performance-pool/)・[西日本で唯一](https://www.walkerplus.com/spot/ar0832s16388/)・[日本海ゾーン](https://aquas.or.jp/friends/japan-seazone/) | 高 | シロイルカは2026年8月に1頭死亡（[館の発表](https://aquas.or.jp/newstopics/post-19524/)） |
+| 宮島水族館 | スナメリ | 館の顔。瀬戸内海の食物連鎖の頂点として紹介 | タチウオ | 長期飼育は全国でも珍しい | [館内](https://miyajima-aqua.jp/floor/index.html) | 高 | **2026-12-01〜2027-03-31 は休館**（[営業案内](https://miyajima-aqua.jp/guide/)）。再開後に展示を確かめ直す |
 | 下関市立しものせき水族館 海響館 | トラフグ | 下関の魚。フグの展示は約100種で世界一 | フンボルトペンギン | 国内最大級のペンギン村。生息地を再現 | [展示](https://www.kaikyokan.com/display.php)・[ペンギン](https://www.kaikyokan.com/cms/cp_sealife/penguinseibetu2026/) | 高 |  |
 | 大分マリーンパレス水族館 うみたまご | バンドウイルカ | イルカショーの「ララ」 | セイウチ（準備中） | 館の看板娘と紹介。ショーの主役 | [海獣](https://www.umitamago.jp/exhibition_guide/mammalian/)・[ショー](https://www.umitamago.jp/exhibition_guide/show/) | 高 |  |
 | 長崎ペンギン水族館 | フンボルトペンギン | 自然の海で泳ぐ「ふれあいペンギンビーチ」の主役 | キングペンギン（準備中） | 世界最長寿の「ぎん吉」 | [館内](https://penguin-aqua.jp/guidemap/)・[歴史](https://penguin-aqua.jp/history/)・[種名](https://www.mapple.net/article/8847/) | 高 |  |
-| いおワールド かごしま水族館 | ジンベエザメ | 黒潮大水槽の主役。放流調査も続ける | カツオ | 黒潮大水槽で群泳 | [公式](https://ioworld.jp/)・[調査](https://ioworld.jp/study/study-316)・[黒潮大水槽](https://kids.rurubu.jp/article/1847/) | 1種目 高／2種目 中 | カツオの根拠は2019年の記事。いまの展示は確認できず |
+| いおワールド かごしま水族館 | ジンベエザメ | 黒潮大水槽の主役。放流調査も続ける | カツオ | 黒潮大水槽の紹介でジンベエザメと並ぶ回遊魚 | [公式](https://ioworld.jp/)・[調査](https://ioworld.jp/study/study-316)・[黒潮大水槽](https://ioworld.jp/place/area08) | 高 |  |
 | 沖縄美ら海水族館 | ジンベエザメ | 「黒潮の海」大水槽の主役 | ナンヨウマンタ（準備中） | 同じ大水槽の主役 | [黒潮への旅](https://churaumi.okinawa/area/the-kuroshio/) | 高 |  |
 
 ## 本来の種と代わりの種
@@ -64,9 +65,9 @@
 | 滋賀県立琵琶湖博物館 | バイカルアザラシ | アユ | [水族展示](https://www.biwahaku.jp/exhibition/aqua.html) |
 | いおワールド かごしま水族館 | サツマハオリムシ | カツオ | [公式](https://ioworld.jp/)（題名にジンベエザメと並ぶ） |
 
-## モデル待ちの2種目（16種・23館）
-- キングペンギン：登別マリンパークニクス、島根県立しまね海洋館アクアス、長崎ペンギン水族館
+## モデル待ちの2種目（16種・22館）
 - シャチ：鴨川シーワールド、名古屋港水族館、神戸須磨シーワールド
+- キングペンギン：登別マリンパークニクス、長崎ペンギン水族館
 - イトウ：サケのふるさと 千歳水族館、北の大地の水族館（山の水族館）
 - カマイルカ：青森県営浅虫水族館、のとじま水族館
 - マゼランペンギン：すみだ水族館、上越市立水族博物館 うみがたり
