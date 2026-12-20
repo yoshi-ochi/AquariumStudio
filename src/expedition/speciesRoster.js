@@ -33,7 +33,7 @@ const PLANNED_FIRST = [
   p('kyusen', 'キュウセン', 'perch', 0.2, 1, 1.5, 0x9ab47a, 0xe8e0c0, 0xd8a050, { pat: 'stripes', mark: 0x5a4030, methods: ['setnet', 'diving'], note: 'ベラの仲間。夜や冬は砂に潜って眠る。オスは青緑、メスは黄褐色の縦じま。' }),
   p('kurosoi', 'クロソイ', 'grouper', 0.4, 1, 2, 0x3e3c3a, 0x8a8680, 0x2e2c2a, { methods: ['setnet', 'gill'], note: '岩礁の陰でじっと待ち伏せる。卵ではなく子どもを産む「卵胎生」の魚。' }),
   // ---- 熱帯の海（パラオ・モルディブ・紅海・ハワイ・カリブ海） ----
-  p('nanyoumanta', 'ナンヨウマンタ', 'ray', 3.5, 3, 28, 0x262e38, 0xf0f2f2, 0x1c242c, { methods: ['setnet', 'diving'], note: 'サンゴ礁の近くにすむマンタ。クリーニングステーションで小魚に体を掃除してもらい、後ろ向きに宙返りしながらプランクトンを食べる。' }),
+  p('nanyoumanta', 'ナンヨウマンタ', 'ray', 3.5, 3, 28, 0x262e38, 0xf0f2f2, 0x1c242c, { methods: ['setnet', 'diving'], note: 'サンゴ礁の近くにすむマンタ。クリーニングステーションで小魚に体を掃除してもらい、後ろ向きに宙返りしながらプランクトンを食べる。', model: true }),
   p('nemuribuka', 'ネムリブカ', 'shark', 1.6, 2, 12, 0x7b8188, 0xe8eaec, 0x6c7278, { methods: ['longline', 'diving'], note: '昼は洞窟や岩棚の底でじっと休み、夜に獲物を探す。泳がなくてもえらに水を送って呼吸できる。' }),
   p('rouninaji', 'ロウニンアジ', 'tuna', 1.2, 2, 10, 0x6a7680, 0xd8dde0, 0x3e4850, { methods: ['pole', 'troll'], note: 'アジの仲間の最大種。単独で礁の外縁を巡回し、高速で小魚の群れに突っ込む。' }),
   p('kumanomi', 'クマノミ', 'clown', 0.12, 1, 1.5, 0x3a2416, 0xf0902e, 0xf0a030, { pat: 'clown', mark: 0xffffff, methods: ['diving'], note: '住みかのイソギンチャクから離れずに暮らす。尾びれが黄色い。' }),

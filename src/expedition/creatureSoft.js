@@ -24,6 +24,7 @@ import { tortoiseKind } from './creatureSoftTortoise.js';
 import { tubeworm } from './creatureSoftTubeworm.js';
 import { bearKind } from './creatureSoftBear.js';
 import { salamanderKind } from './creatureSoftSalamander.js';
+import { mantaKind } from './creatureSoftManta.js';
 import { dolphinKind } from './creatureSoftDolphin.js';
 import { pinnipedKind } from './creatureSoftPinniped.js';
 import { POSE_MODE } from './creaturePose.js';
@@ -226,7 +227,7 @@ const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, 
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない、6〜8 = 半陸生の姿勢。creaturePose.js） */
 export function extraSoftParts(c, helpers) {
-  const swimmer = dolphinKind(c, helpers) ?? pinnipedKind(c, helpers); // 泳ぐ海獣（泳ぎ方 mode も種ごとに返す）
+  const swimmer = dolphinKind(c, helpers) ?? pinnipedKind(c, helpers) ?? mantaKind(c, helpers); // 泳ぐ海獣・マンタ（泳ぎ方 mode も種ごとに返す）
   if (swimmer) return swimmer;
   const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? bearKind(c, helpers) ?? salamanderKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
   if (animal) return { parts: animal, mode: POSE_MODE[c.kind] ?? 3 };

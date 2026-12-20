@@ -31,7 +31,7 @@ export function onSurf(S, u, deg, side = 1, lift = 0, eps = 0.004) {
 }
 
 /** 三角形を集めて、外向きにそろえた部品にする */
-class Faces {
+export class Faces {
   pos = [];
   col = [];
   c = new THREE.Color();

@@ -30,6 +30,7 @@ import { PHOTO_ANATOMY_30 } from './creatureAnatomyPhoto30.js';
 import { PHOTO_ANATOMY_31 } from './creatureAnatomyPhoto31.js';
 import { PHOTO_ANATOMY_32 } from './creatureAnatomyPhoto32.js';
 import { PHOTO_ANATOMY_33 } from './creatureAnatomyPhoto33.js';
+import { PHOTO_ANATOMY_34 } from './creatureAnatomyPhoto34.js';
 
 /**
  * 実物の真横写真からトレースした、種ごとの頂点データ（写真上のピクセル座標）。
@@ -349,4 +350,5 @@ export const ANATOMY = {
   ...PHOTO_ANATOMY_31,
   ...PHOTO_ANATOMY_32,
   ...PHOTO_ANATOMY_33,
+  ...PHOTO_ANATOMY_34,
 };

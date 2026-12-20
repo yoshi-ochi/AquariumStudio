@@ -51,7 +51,7 @@ function bear(c, { solid }) {
     for (let k = 0; k < 5; k++) {
       const f = (k - 2) / 2;
       const q = [x + len * (0.47 - 0.1 * f * f), 0.017, z + f * wide * 0.78];
-      out.push(solid(new THREE.SphereGeometry(1, 5, 3).scale(len * 0.17, 0.0175, wide * 0.23), fur, new THREE.Matrix4().setPosition(...q)));
+      out.push(solid(new THREE.IcosahedronGeometry(1, 0).scale(len * 0.18, 0.0175, wide * 0.23), fur, new THREE.Matrix4().setPosition(...q)));
       out.push(rod(solid, 0.0042, 0.0008, [q[0] + len * 0.12, 0.017, q[2]], [q[0] + len * 0.27, 0.005, q[2]], BLACK, 3));
     }
     return out;
