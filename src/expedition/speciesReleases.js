@@ -226,4 +226,7 @@ export const RELEASES = {
   magellanpenguin: '2026-12-20',
   seiuchi: '2026-12-20',
   kobiregondou: '2026-12-20',
+  // 2026-12-20
+  megaloncatfish: '2026-12-20',
+  hokkyokuguma: '2026-12-20',
 };
