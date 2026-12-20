@@ -14,7 +14,7 @@ export const CATEGORIES = [
   { key: 'bird', name: t('鳥類'), forms: ['bird'], names: ['ガラパゴスペンギン', 'コウテイペンギン', 'アデリーペンギン'] },
   { key: 'amphibian', name: t('両生類'), forms: ['amphibian'], names: ['オオサンショウウオ'] },
   { key: 'reptile', name: t('爬虫類'), forms: ['reptile', 'turtle'] },
-  { key: 'other', name: t('その他'), forms: ['tubeworm'] }, // ハオリムシ
+  { key: 'other', name: t('その他'), forms: ['tubeworm', 'tunicate'] }, // ハオリムシ・ホヤ
 ];
 
 const BY_FORM = new Map(CATEGORIES.flatMap((c) => (c.forms ?? []).map((f) => [f, c.key])));

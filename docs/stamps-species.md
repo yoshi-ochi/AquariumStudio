@@ -3,10 +3,10 @@
 水族館スタンプ（`src/stamps/aquariums.js`）で、館ごとに渡す種と、選んだ理由・出典。種を変えるときは、データとこの表を同じ PR で直す。仕組みは `docs/spec.md` の「水族館スタンプ」。
 
 ## 決まり（2026-12-20 ユーザーの決定）
-- 館ごとに**1種**で、その種は**スタンプ限定**。同じ種を複数の館に置いてよい（シロイルカは4館、ケープペンギンは2館）。
+- 館ごとに**1種**で、その種は**スタンプ限定**。同じ種を複数の館に置いてよい（シロイルカは4館）。
 - `src/stamps/aquariums.js` に置くだけで限定になり、採取地・合同調査・卵ガチャから外れる（印を付けるのは `src/expedition/exclusive.js`）。水温と深海の判定は、もといた採取地のものを保つ。
-- 限定にしない種：ジンベエザメ・チンアナゴ・ヤマメ・キイロハギ・コウテイペンギン・ピラルク・ホッキョクグマ・サンマ。
-- 限定でない哺乳類は、すべて海獣ガチャに入る（自動。`docs/monetization.md` の A-6）。
+- 限定にしない種：ジンベエザメ・チンアナゴ・ヤマメ・キイロハギ・コウテイペンギン・ピラルク・ホッキョクグマ・サンマ・シーラカンス。
+- 限定でない哺乳類は、すべて海獣ガチャに入る（自動。`docs/monetization.md` の A-6）。限定から外れたペンギンは鳥類の卵ガチャに入れる（データに `gacha: 'bird'`）。
 - モデル待ちの種を置いてもよい（表の「準備中」）。できるまで、その館はコインだけ。
 - 採取地の種を限定にするときは、その採取地に3種以上残ることを確かめる（3種未満だと地図から消える）。月替わりの特集（`src/game/gameData.js`）に入っていたら、ほかの種に替える。
 - 館の写真・文章は使わず、種の名前と自分たちの言葉の理由だけを書く。
@@ -27,15 +27,15 @@
 | 男鹿水族館GAO | ハタハタ | 秋田の県魚。通年展示 | [ハタハタ](https://www.gao-aqua.jp/news/53470.html) | 高 |  |
 | 鶴岡市立加茂水族館 | オワンクラゲ | 地元の海に出る光るクラゲ。ノーベル賞の研究で館の名を広めた種 | [クラゲ図鑑](https://kamo-kurage.jp/shonaikurage/owankurage/) | 中 | 館の図鑑で解説されているが、いま展示中かは確認できず |
 | 仙台うみの杜水族館 | イロワケイルカ | 館内ガイドに種名で載る、白と黒の小さなイルカ | [館内](https://www.uminomori.jp/umino/guide/) | 高 |  |
-| アクアマリンふくしま | シーラカンス | 生態調査と標本の展示 | [シーラカンス](https://www.aquamarine.or.jp/animals/coelacanth/) | 高 | シーラカンスは標本と映像（生きた展示ではない） |
+| アクアマリンふくしま | オオグチボヤ（準備中） | 「親潮アイスボックス」で生きた姿を展示。大きな口を開けたような深海のホヤ | [オオグチボヤ](https://www.aquamarine.or.jp/animals/predatory-tunicate/)・[展示エリア](https://www.aquamarine.or.jp/exhibition-area/area07-oyashio-ice-box/) | 高 | いまも展示中かは確認できず（深海の生き物は入れ替わる） |
 | アクアワールド茨城県大洗水族館 | シロワニ | 国内で唯一繁殖に成功。サメの種類数日本一の館 | [エリア](https://www.aquaworld-oarai.com/floor/zone/)・[繁殖](https://sp.jorudan.co.jp/zoo_aqua/news/jrd_250515_2.html) | 高 |  |
 | 鴨川シーワールド | シロイルカ | 1976年に日本で初めて飼育。50周年の催し | [50周年](https://www.kamogawa-seaworld.jp/event/event_info/15821/) | 高 | シロイルカのショーは2026年12月から休止 |
-| 葛西臨海水族園 | コガタペンギン | 館の表記はフェアリーペンギン。豪州から有精卵を運んで繁殖 | [見どころ](https://www.tokyo-zoo.net/kasai/exhibits/index.html)・[有精卵](https://www.tokyo-zoo.net/kasai/news/12156/index.html) | 高 |  |
-| サンシャイン水族館 | ケープペンギン | 空を飛ぶように見える屋外水槽 | [ペンギン](https://sunshinecity.jp/aquarium/area/sky-journey.html) | 高 |  |
+| 葛西臨海水族園 | ミナミイワトビペンギン（準備中） | 国内最大級のペンギン展示場の1種。園の記事で子の成長記録も紹介 | [お知らせ](https://www.tokyo-zoo.net/kasai/)・[見どころ](https://www.tokyo-zoo.net/kasai/exhibits/index.html) | 高 | 夏は冷房室へ移るので見られない（2026年は5月〜10月） |
+| サンシャイン水族館 | オタリア（準備中） | 仕切りのない屋外のステージで、カリフォルニアアシカとともに間近に見られる | [生きもの](https://sunshinecity.jp/aquarium/animals/) | 高 |  |
 | すみだ水族館 | ミナミアメリカオットセイ（準備中） | 上からも下のトンネルからも泳ぎを見られるオットセイのプール | [オットセイ](https://www.sumida-aquarium.com/about/floor/fur-seal/) | 高 |  |
-| 新江ノ島水族館 | カタクチイワシ | シラス（カタクチイワシの子）の展示は世界初 | [相模湾](https://www.enosui.com/exhibition_sagami.php) | 高 |  |
+| 新江ノ島水族館 | ハナゴンドウ（準備中） | イルカショースタジアムで、バンドウイルカとともに暮らす | [スタジアム](https://www.enosui.com/exhibition_stadium.php) | 高 |  |
 | 横浜・八景島シーパラダイス | シロイルカ | ふれあいとショーの人気者 | [アクアミュージアム](https://www.seaparadise.co.jp/aquaresorts/aquamuseum/)・[ショー](https://www.seaparadise.co.jp/aquaresorts/aquamuseum/facility/aqua_stadium.html) | 高 | ホッキョクグマは2026-10-01に死亡したため外した（[館の発表](https://www.seaparadise.co.jp/file/202610_information.pdf)） |
-| 上越市立水族博物館 うみがたり | マゼランペンギン | 飼育数が日本一 | [館内](https://www.umigatari.jp/joetsu/)・[ペンギン](https://www.umigatari.jp/joetsu/animals/penguin/index.html) | 高 |  |
+| 上越市立水族博物館 うみがたり | サクラダンゴウオ（準備中） | 公式サイトの「生きものたち」に並ぶ、日本海の小さな魚 | [館内](https://www.umigatari.jp/joetsu/)・[サクラダンゴウオ](https://www.umigatari.jp/joetsu/animals/sakuradangouo/index.html) | 高 |  |
 | 魚津水族館 | ホタルイカ | 富山湾の名物。発光の展示 | [館の歴史](https://www.uozu-aquarium.jp/about/)・[研究](https://www.uozu-aquarium.jp/research/) | 高 | ホタルイカの生きた展示は春だけ |
 | のとじま水族館 | カマイルカ | 一番人気のイルカ・アシカショーに出る | [ショー](https://www.notoaqua.jp/event/) | 高 |  |
 | 沼津港深海水族館 | ラブカ | 「古代ザメ」として、館の紹介で見どころに挙がる深海のサメ | [公式](http://www.numazu-deepsea.com/)・[展示](https://www.numazu-deepsea.com/exhibition/) | 中 | 館の紹介に並ぶ。剥製の展示で、生きた展示があるかは確認できず |
@@ -57,4 +57,4 @@
 | いおワールド かごしま水族館 | サツマハオリムシ | 鹿児島湾の火山ガスのわく海底にすむチューブワーム。公式サイトの題名でジンベエザメと並ぶ | [公式](https://ioworld.jp/) | 高 |  |
 | 沖縄美ら海水族館 | ナンヨウマンタ | 同じ大水槽の主役 | [黒潮への旅](https://churaumi.okinawa/area/the-kuroshio/) | 高 |  |
 
-モデル待ち：キタオットセイ・ミナミアメリカオットセイ・ロングノーズガー。
+モデル待ち（8館）：キタオットセイ・ミナミアメリカオットセイ・ロングノーズガー・オオグチボヤ・ミナミイワトビペンギン・オタリア・ハナゴンドウ・サクラダンゴウオ。

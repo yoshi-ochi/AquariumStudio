@@ -12,7 +12,7 @@
 **参考画像のある作り方（画像登録型）と無い作り方（参照なし型）の2つがあり、依頼の文から決める：`docs/model/modes.md`**（判定の表・情報の補完・確認・本番への流れ・報告の形。3つの Skill に共通）。弾ごとの工夫とユーザーの指示は `docs/model/fish.md`・`slug.md`・`creature.md`（作る分類のものだけ読む）。
 
 ## いまの状態
-- 本番の生き物は298種（うちウミウシ55種。第35弾の2種を含む）。追加予定でモデル待ちは508種（うちウミウシ146種）。
+- 本番の生き物は298種（うちウミウシ55種。第35弾の2種を含む）。追加予定でモデル待ちは511種（うちウミウシ146種）。
 - 採取地は26か所が地図に出ている（メコン川は第32弾のジャイアントスネークヘッドで3種になって出た。アジアアロワナも手に入る）。種が3種そろうまで出ないのは、アフリカの川と湖（2種）・南極海（1種）・有明海（0種）。
 - 最新は第35弾（下）。次は第36弾（第27弾は未採用のダンゴウオが使ったので欠番）。生成スクリプトは本体のフォルダの `reference/fish/_gen/genNN.py`（第33・34弾だけはワークツリーの同じ場所）。
 - **第35弾（ホッキョクグマ・メコンオオナマズの作り直し。2026-12-20、ブランチ `fish/bear-catfish-redo`、クマは画像登録型・ナマズは参照なし型）は、ユーザーが形を承認した（PR #415。公開日と配信サムネイルも記録済み。マージで公開）**：クマは、四足の哺乳類専用の方法（骨格 → 筋肉 → 1枚の皮。`docs/model/mammal.md`、道具は `tools/mammal/`）を新しく作った（`creatureSoftBear.js`、2,938 枚。写真2枚で比を測った）。ナマズは組み立て（`creatureSoftCatfish.js`、1,826 枚）。確認の画像は、クマ `reference/fish/compare_batch35d.png`、ナマズ `compare_batch35.png`。男鹿水族館GAO とアクア・トト ぎふのスタンプの2種目になる。
@@ -40,7 +40,7 @@
 - 登録画像のメインはユーザーが選ぶ。`memo.txt` は必ず読む。参考画像は計測にだけ使い、アプリに組み込まない。
 - 形態の特徴を毎回調べ、調べたことと反映したことを報告する。参照なし型は、数値の出典と推定で決めた値も書く。
 - ユーザーの確認をもらってから本番へ。
-- 卵ガチャ限定種（`src/gacha/gachaSpecies.js`）と水族館スタンプのために足した種（`speciesPlannedVisit.js`、13種。限定種は各館の代表種。`src/stamps/aquariums.js`）も、同じ2つの方式で作る。
+- 卵ガチャ限定種（`src/gacha/gachaSpecies.js`）と水族館スタンプのために足した種（`speciesPlannedVisit.js`、16種。限定種は各館の代表種。`src/stamps/aquariums.js`）も、同じ2つの方式で作る。
 
 ## 関連ファイル
 - 種のデータ：`src/expedition/speciesRoster.js`（予定種）、`speciesPlannedJapan.js`・`speciesPlannedReef.js`・`speciesPlannedWorld.js`・`speciesPlannedSlug.js`（ウミウシ）・`speciesPlannedVisit.js`（水族館スタンプ限定）、`speciesReleases.js`（公開日）

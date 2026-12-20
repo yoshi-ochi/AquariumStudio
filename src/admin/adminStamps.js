@@ -37,8 +37,8 @@ export class StampsTab {
       return `<span class="ad-chip ${c ? `r${c.rarity}` : ''}">${esc(nameOf(id))}<small>${tag}</small><button data-drop="${a.id}:${i}" aria-label="${esc(nameOf(id))}を外す">×</button></span>`;
     }).join('');
     const options = [
-      ...activeCreatures().filter((c) => !a.species.includes(c.id) && (!c.gacha || c.gacha === 'mammal') && !c.promo).map((c) => `<option value="${c.id}">${esc(c.name)}（${RARITY_NAME[c.rarity]}）</option>`),
-      ...PLANNED.filter((p) => !getCreature(p.id) && !p.gacha && !a.species.includes(p.id)).map((p) => `<option value="${p.id}">${esc(p.name)}（モデル待ち）</option>`),
+      ...activeCreatures().filter((c) => !a.species.includes(c.id) && !c.promo).map((c) => `<option value="${c.id}">${esc(c.name)}（${RARITY_NAME[c.rarity]}）</option>`),
+      ...PLANNED.filter((p) => !getCreature(p.id) && !a.species.includes(p.id)).map((p) => `<option value="${p.id}">${esc(p.name)}（モデル待ち）</option>`),
     ].join('');
     return `<section class="ad-card"><h3>${esc(a.name)} <small>${esc(a.pref)}</small></h3>
       <div class="ad-bar"><label>判定の半径(km) <input type="number" data-r="${a.id}" value="${a.r}" step="0.1" min="0.1" max="5"></label>
