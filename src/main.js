@@ -129,6 +129,7 @@ import { Construction } from './management/construction.js';
 import { PASS } from './management/walletData.js';
 import { Builder } from './building/builder.js';
 import { Daily } from './game/daily.js';
+import { showLoginBonus } from './ui/loginBonus.js';
 import { OFFLINE_MAX_HOURS } from './game/gameData.js';
 import { Purchases } from './online/purchases.js';
 import { StoreView } from './ui/storeView.js';
@@ -1365,7 +1366,16 @@ async function boot() {
   life.offlineHours = () => (wallet.hasPass() ? PASS.offlineHours : OFFLINE_MAX_HOURS);
   life.extraCostPerSec = () => reserve.stats().net / 3600;
   reserve.addEventListener('unpaid', (e) => e.detail && life.mail.add({ key: `reserve-unpaid:${new Date().toDateString()}`, kind: 'room', title: tr('環境保護区の維持費が払えていません'), body: tr('コインが足りないため、保護区の効果（来館者の増加）が止まっています。収入を増やすか、保護している生き物を減らしてください。') }));
-  const daily = new Daily({ wallet, mail: life.mail, toast });
+  const daily = new Daily({ wallet, mail: life.mail, toast, streak: { get: () => life.state.streak, set: (s) => (life.state.streak = s) } });
+  // 連続ログインボーナス：渡したらすぐ保存し、画面を出す（閉じると獲得アイテム一覧）
+  let loginShown = null;
+  const saveStreak = () => autoSave.flush().catch((err) => console.warn(err.message));
+  daily.addEventListener('restored', saveStreak);
+  daily.addEventListener('login', () => {
+    saveStreak();
+    loginShown = showLoginBonus(daily);
+  });
+  if (import.meta.env.DEV) window.__daily = daily;
   let dailyReady = false; // セーブを反映してスプラッシュを閉じてから（ログインボーナスなどを渡す）
   daily.isActive = () => !visiting && dailyReady;
   const purchases = new Purchases({ wallet, items, online, decor });
@@ -1986,6 +1996,7 @@ async function boot() {
   dailyReady = true;
   daily.catchUp();
   daily.tick();
+  await loginShown;
   // 前回から追加された魚種・採取地を知らせる（他人の水族館を見ているときは出さない）
   if (!visiting) await showNewSpecies({ previews, uid: online.user?.id, onOpenMap: () => mapPage.open(), quiet: tutorial.isNew() }).catch((err) => console.warn(err));
   introDone = true;

@@ -1,6 +1,8 @@
 import { ITEMS, PACKS, PASS, TEAM_UNLOCK, EXCHANGE, EARN } from '../management/walletData.js';
 import { jobHtml, boostButton } from '../building/builder.js';
 import { coin, dia, diaBtn } from './currency.js';
+import { loginDia } from '../game/loginStreak.js';
+import { confirmRestore, restoreHtml } from './loginBonus.js';
 import { BIGWOOD_SET } from '../decor/decorData.js';
 import { INTERIOR_DEFS } from '../tanks/tankData.js';
 import { SLUG_STAGE } from '../building/slugHall.js';
@@ -63,7 +65,7 @@ export class StoreView {
       <div class="gs-btns">${ex(1)}${ex(10)}</div></div>`;
     const d = this.daily;
     const tasks = d.tasks.map((t) => `<li class="${t.done ? 'done' : ''}">${t.done ? '✓' : tr('・')} ${t.text}（${dia(t.dia)}）</li>`).join('');
-    const daily = `<h4 class="gs-sub">${tr('毎日のダイヤ')}</h4><div class="st-sum"><small>${tr('ログインボーナス {0}{1}', [dia(EARN.login), d.state.login ? tr(' ・ 受け取り済み') : ''])}</small>
+    const daily = `<h4 class="gs-sub">${tr('毎日のダイヤ')}</h4><div class="st-sum"><small>${tr('連続ログインボーナス 今日 {0}（連続{1}日目 ・ 受け取り済み） ・ 明日 {2}', [dia(loginDia(d.streak)), d.streak, dia(loginDia(d.streak + 1))])}</small>${restoreHtml(d, 'st-streak')}
       <ul class="st-tasks">${tasks}</ul>
       <small>${tr('清掃完了 {0}/回 ・ 今日あと{1}回 ・ 1日の評価 S {2}〜C {3}', [dia(EARN.clean), d.cleanLeft, EARN.daily.S, EARN.daily.C])}</small></div>`;
     const job = this.builder.construction.jobs[0];
@@ -100,6 +102,8 @@ export class StoreView {
   act(act, id) {
     if (act === 'st-exchange') {
       if (this.wallet.exchange(+id)) gain([{ kind: 'coin', n: EXCHANGE.coin * id }]);
+    } else if (act === 'st-streak') {
+      confirmRestore(this.daily).then((ok) => ok && this.onChange?.());
     } else if (act === 'st-item') {
       if (this.items.buy(id)) gain([{ kind: 'item', id }]);
       else this.toast(tr('ダイヤが足りません'), { error: true });

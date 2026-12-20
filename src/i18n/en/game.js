@@ -1,7 +1,8 @@
 /** 英語：目標・特集・日課・図鑑・メール（game/） */
 export default {
   // game/daily.js
-  'ログインボーナス': 'Login bonus',
+  '連続ログイン {0}日目': 'Login streak: day {0}',
+  '連続ログインの回復（{0}日目との差）': 'Login streak restored (difference up to day {0})',
   '毎日の依頼「{0}」': 'Daily request “{0}”',
   '清掃完了（今日 {0}/{1}回）': 'Cleaning done ({0}/{1} today)',
   '1日の評価': 'Daily rating',

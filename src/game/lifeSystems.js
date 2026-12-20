@@ -16,7 +16,7 @@ import { coinText } from '../ui/currency.js';
 import { gain } from '../ui/rewardReveal.js';
 import { t as tr } from '../i18n/i18n.js';
 
-const emptyState = () => ({ goals: [], flags: {}, zukan: [], event: null, cooldown: {}, monthly: null, badges: [], offline: null });
+const emptyState = () => ({ goals: [], flags: {}, zukan: [], event: null, cooldown: {}, monthly: null, badges: [], offline: null, streak: null });
 
 /** 目標・オフライン収入・来館者・飼育・図鑑・イベントをまとめて管理する */
 export class LifeSystems {
