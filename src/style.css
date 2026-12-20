@@ -1050,9 +1050,8 @@ button.lack { opacity: 0.55; }
 .stamp-sp { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 2px; border: 1px solid var(--border); border-radius: 8px; }
 .stamp-sp .cthumb img { width: 36px; height: 27px; object-fit: cover; border-radius: 6px; }
 .stamp-sp small { color: var(--text, #223); }
-.stamp-sp em { margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #d0403a; color: #fff; font-style: normal; font-size: 10px; }
+.stamp-sp em { margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #b07a10; color: #fff; font-style: normal; font-size: 10px; }
 .stamp-sp.soon { opacity: .6; padding-left: 6px; }
-.stamp-sp.next { border-color: #d0403a; }
 /* 帰還報告のまとめ（mailBundle.js）：隊ごとの成果の一覧 */
 .mb-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; padding: 0; list-style: none; }
 .mb-item { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 6px 8px; background: #f3f8fb; border-radius: 8px; }

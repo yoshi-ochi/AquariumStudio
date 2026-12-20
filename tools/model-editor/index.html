@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>モデルエディター</title>
+    <link rel="stylesheet" href="./editor.css" />
+  </head>
+  <body>
+    <header>
+      <strong id="me-name"></strong>
+      <span class="group" id="me-mode" role="group" aria-label="編集する姿">
+        <button data-mode="swim" aria-pressed="true">泳ぐ姿</button>
+        <button data-mode="rest" aria-pressed="false">休む姿</button>
+      </span>
+      <label><input type="checkbox" id="me-sym" checked />左右対称</label>
+      <span class="group">
+        <button id="me-undo" title="Ctrl+Z">元に戻す</button>
+        <button id="me-redo" title="Ctrl+Y">やり直す</button>
+      </span>
+      <button id="me-play" aria-pressed="false">動かして見る</button>
+      <span class="gap"></span>
+      <button id="me-reset">最初の形へ</button>
+      <button id="me-save" class="main">保存</button>
+    </header>
+    <nav id="me-tools" role="group" aria-label="道具">
+      <button data-tool="inflate" title="1">ふくらます</button>
+      <button data-tool="carve" title="2">削る</button>
+      <button data-tool="grab" title="3">つまんで引く</button>
+      <button data-tool="smooth" title="4">ならす</button>
+      <button data-tool="detail" title="5">面を細かく</button>
+      <button data-tool="lasso" title="6">囲んでヒレに</button>
+      <button data-tool="part" title="7">部品を動かす</button>
+    </nav>
+    <section id="me-opts">
+      <div data-for="brush">
+        <label>大きさ<input type="range" id="me-size" min="0.02" max="0.35" step="0.005" value="0.12" /></label>
+        <label>強さ<input type="range" id="me-power" min="0.05" max="1" step="0.05" value="0.4" /></label>
+        <label>さわる所<select id="me-target"><option value="auto">自動（体・ヒレ）</option><option value="body">体だけ</option><option value="picked">選んだ部品だけ</option></select></label>
+      </div>
+      <div data-for="lasso">
+        <select id="me-how" aria-label="囲み方">
+          <option value="draw">囲んだ形のヒレを新しく作る</option>
+          <option value="face">囲んだ所の面をヒレにする</option>
+        </select>
+        <label>種類<select id="me-kind"></select></label>
+        <label><input type="checkbox" id="me-clear" checked />透ける</label>
+        <label data-how="draw">条の数<input type="range" id="me-rays" min="4" max="16" step="1" value="8" /></label>
+        <label data-how="face"><input type="checkbox" id="me-through" checked />裏側も選ぶ</label>
+        <label data-how="face"><input type="checkbox" id="me-paint" />色を塗る<input type="color" id="me-color" /></label>
+        <button id="me-make" class="main" disabled>ヒレにする</button>
+        <button id="me-cut" data-how="face" disabled>切り取る</button>
+        <button id="me-cancel" disabled>囲みを消す</button>
+      </div>
+      <div data-for="part">
+        <b id="me-picked">部品をクリックで選ぶ</b>
+        <label>大きさ<input type="range" data-form="all" min="0.4" max="1.6" step="0.01" value="1" /></label>
+        <label>前後<input type="range" data-form="x" min="0.4" max="1.6" step="0.01" value="1" /></label>
+        <label>上下<input type="range" data-form="y" min="0.4" max="1.6" step="0.01" value="1" /></label>
+        <label>左右<input type="range" data-form="z" min="0.4" max="1.6" step="0.01" value="1" /></label>
+        <label>回転<input type="range" data-form="turn" min="-90" max="90" step="1" value="0" /></label>
+        <label>出っぱり<input type="range" data-form="out" min="-0.04" max="0.04" step="0.001" value="0" /></label>
+        <button id="me-del">削除</button>
+      </div>
+    </section>
+    <div id="me-bar">
+      <div id="me-views" class="group" role="group" aria-label="向き">
+        <button data-view="left">左</button><button data-view="right">右</button><button data-view="front">正面</button><button data-view="back">後ろ</button><button data-view="top">上</button><button data-view="bottom">下</button><button data-view="quarter">斜め</button>
+      </div>
+      <p id="me-msg" role="status"></p>
+    </div>
+    <main>
+      <div id="me-canvas">
+        <svg id="me-over" aria-hidden="true"><circle id="me-ring" r="0" /><circle id="me-ring2" r="0" /><path id="me-line" /></svg>
+      </div>
+      <aside>
+        <h2>写真を重ねる</h2>
+        <div id="me-photos"></div>
+        <div id="me-photo-opts" hidden>
+          <label>濃さ<input type="range" data-photo="alpha" min="0" max="1" step="0.02" /></label>
+          <label>大きさ<input type="range" data-photo="w" min="0.4" max="3" step="0.005" /></label>
+          <label>横<input type="range" data-photo="x" min="-1" max="1" step="0.003" /></label>
+          <label>縦<input type="range" data-photo="y" min="-1" max="1" step="0.003" /></label>
+        </div>
+        <h2>部品</h2>
+        <ul id="me-parts"></ul>
+        <label><input type="checkbox" id="me-wire" />面の線を出す</label>
+        <div class="group">
+          <button id="me-export">書き出し</button>
+          <button id="me-import">読み込み</button>
+          <input type="file" id="me-file" accept="application/json,.json" hidden />
+        </div>
+        <p id="me-info"></p>
+      </aside>
+    </main>
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>

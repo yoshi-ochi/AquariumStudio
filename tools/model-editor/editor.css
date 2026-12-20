@@ -1,0 +1,80 @@
+:root {
+  --bg: #12181d;
+  --panel: #1b242b;
+  --line: #2c3942;
+  --text: #dfe7ec;
+  --dim: #8fa1ad;
+  --accent: #4fb3d9;
+  --ink: #06222d;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+}
+button, select, input { font: inherit; color: inherit; }
+button, select { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; }
+button { cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.4; cursor: default; }
+button[aria-pressed='true'],
+button.main:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type='range'] { width: 92px; accent-color: var(--accent); }
+input[type='checkbox'] { accent-color: var(--accent); }
+input[type='color'] { width: 30px; height: 22px; padding: 0; border: 1px solid var(--line); background: none; }
+label { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+
+header, nav, #me-opts > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px; }
+header { border-bottom: 1px solid var(--line); }
+nav { gap: 4px; padding-bottom: 2px; }
+nav button { padding: 6px 11px; }
+#me-opts { border-bottom: 1px solid var(--line); min-height: 42px; }
+.group { display: inline-flex; gap: 3px; }
+.gap { flex: 1; }
+
+main { flex: 1; min-height: 0; display: flex; }
+#me-canvas { flex: 1; min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+#me-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#me-over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#me-ring, #me-ring2 { fill: none; stroke: #fff; stroke-width: 1.2; }
+#me-ring2 { opacity: 0.35; }
+#me-line { fill: rgb(255 140 20 / 0.16); stroke: #ffa53c; stroke-width: 2; }
+#me-bar { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-bottom: 1px solid var(--line); }
+#me-msg { margin: 0; min-width: 0; line-height: 1.35; color: var(--dim); }
+
+aside { width: 216px; flex: none; border-left: 1px solid var(--line); overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+h2 { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--dim); }
+#me-photos { display: flex; flex-wrap: wrap; gap: 4px; }
+#me-photos button { padding: 0; width: 46px; height: 36px; overflow: hidden; }
+#me-photos button[aria-pressed='true'] { outline: 2px solid var(--accent); }
+#me-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#me-photo-opts label { display: flex; justify-content: space-between; }
+#me-parts { list-style: none; margin: 0; padding: 0; }
+#me-parts li { display: flex; align-items: center; gap: 4px; }
+#me-parts button { border-color: transparent; background: none; padding: 2px 6px; }
+#me-parts .name { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+#me-parts .on .name { background: var(--accent); color: var(--ink); }
+#me-parts .off .name { opacity: 0.45; }
+#me-parts .eye { color: var(--dim); font-size: 11px; }
+#me-info { margin: 0; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+  header, nav, #me-opts > div { gap: 4px 7px; padding: 4px 8px; }
+  #me-opts { min-height: 36px; }
+  button, select { padding: 3px 7px; }
+  nav button { padding: 4px 7px; }
+  input[type='range'] { width: 70px; }
+  #me-bar { padding: 4px 8px; font-size: 12px; }
+  aside { width: 168px; }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  main { flex-direction: column; }
+  aside { width: auto; max-height: 34%; border-left: 0; border-top: 1px solid var(--line); }
+  #me-parts { display: flex; flex-wrap: wrap; }
+}

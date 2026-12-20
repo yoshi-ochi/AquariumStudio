@@ -14,12 +14,12 @@ export const CATEGORIES = [
   { key: 'bird', name: t('鳥類'), forms: ['bird'], names: ['ガラパゴスペンギン', 'コウテイペンギン', 'アデリーペンギン'] },
   { key: 'amphibian', name: t('両生類'), forms: ['amphibian'], names: ['オオサンショウウオ'] },
   { key: 'reptile', name: t('爬虫類'), forms: ['reptile', 'turtle'] },
-  { key: 'other', name: t('その他'), forms: ['tubeworm'] }, // ハオリムシ
+  { key: 'other', name: t('その他'), forms: ['tubeworm', 'tunicate'] }, // ハオリムシ・ホヤ
 ];
 
 const BY_FORM = new Map(CATEGORIES.flatMap((c) => (c.forms ?? []).map((f) => [f, c.key])));
 const BY_NAME = new Map(CATEGORIES.flatMap((c) => (c.names ?? []).map((n) => [n, c.key])));
 
 /** 種（def）の分類のキー */
-export const categoryOf = (def) => BY_NAME.get(def.nameJa ?? def.name) ?? BY_FORM.get(def.form) ?? 'fish';
+export const categoryOf = (def) => BY_NAME.get(def.nameJa ?? def.name) ?? (def.kind === 'penguin' ? 'bird' : undefined) ?? BY_FORM.get(def.form) ?? 'fish';
 export const categoryName = (key) => CATEGORIES.find((c) => c.key === key)?.name ?? '';

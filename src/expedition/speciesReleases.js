@@ -229,4 +229,12 @@ export const RELEASES = {
   // 2026-12-20
   megaloncatfish: '2026-12-20',
   hokkyokuguma: '2026-12-20',
+  // 2026-12-20
+  hanagondou: '2026-12-20',
+  rockhopper: '2026-12-20',
+  minamiottosei: '2026-12-20',
+  longnosegar: '2026-12-20',
+  otaria: '2026-12-20',
+  sakuradangouo: '2026-12-20',
+  ooguchiboya: '2026-12-20',
 };

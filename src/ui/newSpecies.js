@@ -44,7 +44,7 @@ export function newArrivals(uid, now = Date.now()) {
 
 // ウミウシはウミウシ館のウミウシモードでだけ捕れる
 // 水族館スタンプ限定種は採取地が無いので、もらえる場所を書く
-const placeOf = (id, visit) => (visit ? tr('水族館スタンプ') : `${DESTINATIONS.find((d) => d.pool.includes(id))?.name ?? ''}${isSlugId(id) ? tr('（ウミウシ館）') : ''}`);
+const placeOf = ({ id, visit, gacha }) => (visit ? tr('水族館スタンプ') : gacha ? tr('卵ガチャ') : `${DESTINATIONS.find((d) => d.pool.includes(id))?.name ?? ''}${isSlugId(id) ? tr('（ウミウシ館）') : ''}`);
 const day = (date) => (date ? `${+date.slice(5, 7)}/${+date.slice(8, 10)}` : 'NEW');
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 
@@ -62,7 +62,7 @@ export function showNewSpecies({ previews, uid, onOpenMap, quiet = false }) {
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', tr('新しく追加された魚種'));
     const cards = species
-      .map((c) => `<li class="ns-card">${creatureThumb(previews, c.id)}<span class="ns-text"><b>${esc(c.name)}</b><small>${esc(placeOf(c.id, c.visit))}</small><small class="ns-meta"><span class="ns-r r${c.rarity}">${RARITY_NAME[c.rarity]}</span>${tr('{0} 追加', [day(c.released)])}</small></span></li>`)
+      .map((c) => `<li class="ns-card">${creatureThumb(previews, c.id)}<span class="ns-text"><b>${esc(c.name)}</b><small>${esc(placeOf(c))}</small><small class="ns-meta"><span class="ns-r r${c.rarity}">${RARITY_NAME[c.rarity]}</span>${tr('{0} 追加', [day(c.released)])}</small></span></li>`)
       .join('');
     const placeHtml = places.map((d) => `<li><b>${esc(d.name)}</b><small>${esc(d.text)}</small></li>`).join('');
     // 見出しと閉じるボタンは固定し、一覧だけをスクロールする（長い一覧でも閉じるボタンが見える）

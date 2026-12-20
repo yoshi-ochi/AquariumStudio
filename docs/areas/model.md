@@ -12,9 +12,10 @@
 **参考画像のある作り方（画像登録型）と無い作り方（参照なし型）の2つがあり、依頼の文から決める：`docs/model/modes.md`**（判定の表・情報の補完・確認・本番への流れ・報告の形。3つの Skill に共通）。弾ごとの工夫とユーザーの指示は `docs/model/fish.md`・`slug.md`・`creature.md`（作る分類のものだけ読む）。
 
 ## いまの状態
-- 本番の生き物は298種（うちウミウシ55種。第35弾の2種を含む）。追加予定でモデル待ちは505種（うちウミウシ146種）。
+- 本番の生き物は298種（うちウミウシ55種）。第36弾の7種を公開すると305種。追加予定でモデル待ちは504種（うちウミウシ146種）。
 - 採取地は26か所が地図に出ている（メコン川は第32弾のジャイアントスネークヘッドで3種になって出た。アジアアロワナも手に入る）。種が3種そろうまで出ないのは、アフリカの川と湖（2種）・南極海（1種）・有明海（0種）。
-- 最新は第35弾（下）。次は第36弾（第27弾は未採用のダンゴウオが使ったので欠番）。生成スクリプトは本体のフォルダの `reference/fish/_gen/genNN.py`（第33・34弾だけはワークツリーの同じ場所）。
+- 最新は第36弾（下）。次は第37弾（第27弾は未採用のダンゴウオが使ったので欠番）。生成スクリプトは本体のフォルダの `reference/fish/_gen/genNN.py`（第33・34・36弾だけはワークツリーの同じ場所）。
+- **第36弾（水族館スタンプの限定種7種。2026-12-20、ブランチ `feat/stamp-limited`、PR #421、サクラダンゴウオだけ画像登録型・ほかは参照なし型）は、ユーザーが7種とも形を承認した（公開日・英名・配信サムネイルも記録済み。マージで公開）**：ミナミアメリカオットセイ・オタリア（`creatureSoftOtariid.js`）、ハナゴンドウ（`creatureSoftDolphin.js`）、ロングノーズガー（`gen36.py` → `creatureAnatomyPhoto36.js`）、サクラダンゴウオ（`creatureSoftLump.js`）、ミナミイワトビペンギン（`creatureSoftRockhopper.js`）、オオグチボヤ（`creatureSoftTunicate.js`）。2,346〜4,038 枚。オオグチボヤの柄は指摘を受けて作り直し、サクラダンゴウオは、横の輪郭を合わせた版が却下され、顔を写真の比に合わせた版（コミット 2bb1328）に戻した（着底すると尾を右へ丸め込む動きは残す）。その形をユーザーがモデルエディターで直し、ヒレを真横の写真に合わせて作り直した版（4,038 枚、`src/expedition/edited/sakuradangouo.json`）を採用（2026-12-20）。確認の画像は `reference/fish/compare_batch36.png`。マージの前に `supabase/gacha.sql` の本番への適用が要る。
 - **第35弾（ホッキョクグマ・メコンオオナマズの作り直し。2026-12-20、ブランチ `fish/bear-catfish-redo`、クマは画像登録型・ナマズは参照なし型）は、ユーザーが形を承認した（PR #415。公開日と配信サムネイルも記録済み。マージで公開）**：クマは、四足の哺乳類専用の方法（骨格 → 筋肉 → 1枚の皮。`docs/model/mammal.md`、道具は `tools/mammal/`）を新しく作った（`creatureSoftBear.js`、2,938 枚。写真2枚で比を測った）。ナマズは組み立て（`creatureSoftCatfish.js`、1,826 枚）。確認の画像は、クマ `reference/fish/compare_batch35d.png`、ナマズ `compare_batch35.png`。男鹿水族館GAO とアクア・トト ぎふのスタンプの2種目になる。
 - **第34弾（水族館スタンプの2種目。2026-12-20、ブランチ `fish/stamp-second`、参照なし型）は、16種のうち14種をユーザーが承認した（PR #414。公開日と配信サムネイルも記録済み。マージで公開）**：シャチ・カマイルカ・コビレゴンドウ・ワモンアザラシ・トド・セイウチ・ペンギン4種（キング・コガタ・ケープ・マゼラン）・オオサンショウウオ・イトウ・カタクチイワシ・ナンヨウマンタ。残りの2種は第35弾で作り直した。確認の画像は `reference/fish/compare_batch34.png`。魚2種は `gen34.py`（`docs/model/fish.md`）、ほかは組み立て（`docs/model/creature.md`）。
 - 第33弾（オワンクラゲ・イロワケイルカ・バイカルアザラシ・サツマハオリムシ）は 2026-12-20 に公開した（#411・#412）。
@@ -40,11 +41,12 @@
 - 登録画像のメインはユーザーが選ぶ。`memo.txt` は必ず読む。参考画像は計測にだけ使い、アプリに組み込まない。
 - 形態の特徴を毎回調べ、調べたことと反映したことを報告する。参照なし型は、数値の出典と推定で決めた値も書く。
 - ユーザーの確認をもらってから本番へ。
-- 卵ガチャ限定種（`src/gacha/gachaSpecies.js`）と水族館スタンプ限定種（`speciesPlannedVisit.js`、10種。館との対応は `src/stamps/aquariums.js`）も、同じ2つの方式で作る。
+- 卵ガチャ限定種（`src/gacha/gachaSpecies.js`）と水族館スタンプのために足した種（`speciesPlannedVisit.js`、16種。限定種は各館の代表種。`src/stamps/aquariums.js`）も、同じ2つの方式で作る。
 
 ## 関連ファイル
 - 種のデータ：`src/expedition/speciesRoster.js`（予定種）、`speciesPlannedJapan.js`・`speciesPlannedReef.js`・`speciesPlannedWorld.js`・`speciesPlannedSlug.js`（ウミウシ）・`speciesPlannedVisit.js`（水族館スタンプ限定）、`speciesReleases.js`（公開日）
 - 組み立ての入口：`src/expedition/creatureBuilder.js`、行動は `behaviorData.js`（渓流魚を足すときは `ID_BEH` に `station`＝流れに向かう定位を付ける。値の意味は `stationData.js`）
 - 取り込み：`tools/species-pull.mjs`、`tools/fish-intake/README.md`、管理者ツールの「モデル待ち」タブ（`src/admin/adminModeling.js`・`src/admin/modelingAdd.js`）
 - 和名だけの種の補完：`docs/species-add.md`、`tools/species-add.mjs`（検証と追記）、`tools/species-lib.mjs`、`src/admin/intakeNames.js`
+- 手直し：モデルエディター `tools/model-editor/`（`npm run editor`、起動名 `model-editor`）。使い方と、種の足し方は `docs/model/creature.md` の「モデルエディター」
 - 確認：`tools/model-viewer/`（`npm run viewer`、起動名 `model-viewer`）。参考画像はワークツリーでも本体のフォルダから出る（`tools/species-lib.mjs` の `referenceDir`）。一覧は分類のタブ（魚類・ウミウシ・クラゲ・イカ・タコ・エビ・カニ・海獣・鳥類・両生類・爬虫類）で分かれる。分類は体形から決め、定義は `src/expedition/speciesCategories.js`（体形と分類が合わない種は和名で指定）。管理者ツールの「魚種」「モデル待ち」タブも同じ定義の分類タブで絞り込める（`src/admin/categoryTabs.js`）

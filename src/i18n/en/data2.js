@@ -113,6 +113,7 @@ export default {
   '愛知県': 'Aichi',
   '蒲郡市竹島水族館': 'Takeshima Aquarium',
   '鳥羽水族館': 'Toba Aquarium',
+  '伊勢シーパラダイス': 'Ise Sea Paradise',
   '三重県': 'Mie',
   '滋賀県立琵琶湖博物館': 'Lake Biwa Museum',
   '滋賀県': 'Shiga',

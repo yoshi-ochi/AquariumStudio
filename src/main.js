@@ -1656,7 +1656,7 @@ async function boot() {
       shop: { title: tr('店舗運営'), live: true, view: new ShopView({ ops, economy, inventory, onPlace: (id) => { gameSheet.close(); mapPage.close(); if (mode !== 'hall-edit') enterHallEdit(); hall.startPlacement(id); } }) },
       ...life.panels,
       mission: { title: tr('ミッション'), live: true, view: missionView },
-      stamps: { title: tr('水族館スタンプ'), view: new StampView({ book: stamps, expeditions, economy, previews, toast, save: () => autoSave.flush().catch((err) => console.warn(err.message)), canStamp: () => !visiting }) },
+      stamps: { title: tr('水族館スタンプ'), view: new StampView({ book: stamps, expeditions, previews, toast, save: () => autoSave.flush().catch((err) => console.warn(err.message)), canStamp: () => !visiting }) },
       gacha: { title: tr('卵ガチャ'), live: true, view: new GachaView({ gacha, decor, wallet, items, purchases, previews, toast, onChange: () => gameSheet.view === 'gacha' && gameSheet.render() }) },
       store: { title: tr('ショップ'), live: true, view: new StoreView({ wallet, items, daily, purchases, builder, toast, onMissions: () => openMissions(), onChange: () => gameSheet.view && gameSheet.render() }) },
       mail: { title: tr('メール'), live: true, view: mailView },

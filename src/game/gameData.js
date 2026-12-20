@@ -61,7 +61,7 @@ export const OFFLINE_MAX_HOURS = 8;
 export const OFFLINE_RATE = 0.5;
 
 /**
- * 月替わりの特集イベント（1月〜12月）。featured の生き物を集めて展示するほど来館者が増える。
+ * 月替わりの特集イベント（1月〜12月）。featured（スタンプ限定種とガチャの種は入れない）の生き物を集めて展示するほど来館者が増える。
  * 採取地の違う種を混ぜ、はじめたばかりでも何種かは手に入るようにしている。
  */
 export const MONTHLY = [
@@ -72,11 +72,11 @@ export const MONTHLY = [
   { name: t('こどもの日 サンゴ礁'), text: t('子どもたちに人気のカラフルな熱帯魚'), featured: ['kakure', 'nanyouhagi', 'kiirohagi', 'rurisuzume', 'nishikianago'] },
   { name: t('梅雨のクラゲ展'), text: t('ふわふわ漂うクラゲで館内を涼しく'), featured: ['mizukurage', 'akakurage', 'takokurage', 'bluejelly', 'seanettle'] },
   { name: t('夏の回遊魚'), text: t('外洋を泳ぎ回るスピードスターたち'), featured: ['katsuo', 'buri', 'maaji', 'tobiuo', 'kuromaguro', 'shiira'] },
-  { name: t('サメ・エイ特集'), text: t('夏休みの主役、サメとエイが大集合'), featured: ['nekozame', 'akaei', 'shirowani', 'hammer', 'itachizame', 'manta'] },
+  { name: t('サメ・エイ特集'), text: t('夏休みの主役、サメとエイが大集合'), featured: ['nekozame', 'akaei', 'tsumaguro', 'hammer', 'itachizame', 'manta'] },
   { name: t('お月見 夜の海'), text: t('夜に活動する生き物と、光る深海魚'), featured: ['chochin', 'hanamino', 'utsubo', 'madako', 'mendako', 'kinmedai'] },
   { name: t('ハロウィン ふしぎな生き物'), text: t('トゲや毒、変わった姿の生き物たち'), featured: ['oniokoze', 'harisenbon', 'hakofugu', 'utsubo', 'mongara', 'kabutogani'] },
-  { name: t('秋の味覚の海'), text: t('旬をむかえた秋の魚を展示しよう'), featured: ['sanma', 'sake', 'maiwashi', 'katsuo', 'madai', 'surume'] },
-  { name: t('クリスマス 赤と白の海'), text: t('赤と白の生き物で館内をクリスマスに'), featured: ['kakure', 'hanamino', 'iseebi', 'shiroiruka', 'akahata', 'kinmedai'] },
+  { name: t('秋の味覚の海'), text: t('旬をむかえた秋の魚を展示しよう'), featured: ['sanma', 'tachiuo', 'maiwashi', 'katsuo', 'madai', 'surume'] },
+  { name: t('クリスマス 赤と白の海'), text: t('赤と白の生き物で館内をクリスマスに'), featured: ['kakure', 'hanamino', 'iseebi', 'taraba', 'akahata', 'kinmedai'] },
 ];
 
 /**

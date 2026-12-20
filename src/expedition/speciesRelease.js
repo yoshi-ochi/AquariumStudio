@@ -3,6 +3,7 @@ import { SPECIES_METHODS } from './fishingData.js';
 import { NOTES } from './creatureNotes.js';
 import { PLANNED, NEW_PLACES, MIN_POOL, plannedPlaceIds } from './speciesRoster.js';
 import { RELEASES } from './speciesReleases.js';
+import { isWild, markExclusive } from './exclusive.js';
 
 /**
  * モデルが出来た予定種を本番の魚種に加え、新しい採取地を捕れる種がそろったものだけ公開する。
@@ -29,7 +30,8 @@ export function releaseModeled({ creatures, places, hidden }) {
       if (d && !d.pool.includes(p.id)) d.pool.push(p.id);
     }
   }
-  const alive = new Set(creatures.filter((c) => !c.visit).map((c) => c.id)); // 水族館スタンプ限定種は採取地に入れない
+  markExclusive(creatures, places);
+  const alive = new Set(creatures.filter(isWild).map((c) => c.id)); // スタンプ限定種とガチャの種は採取地に入れない
   for (const d of places) d.pool = d.pool.filter((id) => alive.has(id));
   // 捕れる種が少ない採取地は地図に出さない（予定種のモデルがそろったら出る）
   for (let i = places.length - 1; i >= 0; i--) if (places[i].pool.length < MIN_POOL) hidden.push(...places.splice(i, 1));

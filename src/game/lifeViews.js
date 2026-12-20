@@ -89,7 +89,7 @@ export class ZukanView {
   get groups() {
     const joint = [...new Set(JOINT_PROJECTS.flatMap((p) => p.pool))];
     // 卵ガチャ限定種は見るだけ（達成報酬なし：コンプガチャ規制のため）
-    const gacha = CREATURES.filter((c) => c.gacha).map((c) => c.id);
+    const gacha = CREATURES.filter((c) => c.gacha && !c.visit).map((c) => c.id);
     const visit = CREATURES.filter((c) => c.visit).map((c) => c.id); // 水族館スタンプ限定種も同じ（現地に行けない人がいるため）
     const promo = CREATURES.filter((c) => c.promo).map((c) => c.id); // 配布コードの限定種も同じ（受け取れなかった人がいるため）
     // 採取地の達成はウミウシを数えない（ウミウシ館の課金で捕れるようになるため。need が達成に要る種）

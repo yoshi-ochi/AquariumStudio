@@ -126,7 +126,7 @@ export const PLANNED_JAPAN = [
   q('ishiiruka', 'イシイルカ', 'Phocoenoides dalli', 'whale', 2.0, 4, 70, 0x1a1a20, 0xf0f0f0, 0x1a1a20, 'diving', 'okhotsk sanriku', '水しぶきを立てて高速で泳ぐ白黒のネズミイルカ。'),
   q('kamairuka', 'カマイルカ', 'Lagenorhynchus obliquidens', 'whale', 2.2, 4, 75, 0x2a2e38, 0xf0f2f4, 0x3a3e48, 'diving', 'sanriku iso', '鎌のような形の背びれを持つ。群れでジャンプしながら泳ぐ。', { model: true }),
   q('sunameri', 'スナメリ', 'Neophocaena asiaeorientalis', 'whale', 1.7, 4, 70, 0xa8b0b8, 0xd8dce0, 0x98a0a8, 'diving', 'iso', '背びれのない丸い頭の小さなイルカ。沿岸の浅い海にすむ。'),
-  q('hanagondou', 'ハナゴンドウ', 'Grampus griseus', 'whale', 3.5, 4, 80, 0x8a9098, 0xc8ccd0, 0x6a7078, 'diving', 'sanriku ocean', '仲間とじゃれ合ってできた白い傷あとが全身に残るイルカ。'),
+  q('hanagondou', 'ハナゴンドウ', 'Grampus griseus', 'whale', 3.5, 4, 80, 0x8a9098, 0xc8ccd0, 0x6a7078, 'diving', 'sanriku ocean', '仲間とじゃれ合ってできた白い傷あとが全身に残るイルカ。', { model: true }),
   q('shachi', 'シャチ', 'Orcinus orca', 'whale', 7.0, 4, 150, 0x141418, 0xf4f4f4, 0x141418, 'diving', 'okhotsk monterey', '海の最強の捕食者。家族の群れで協力して狩りをする。', { model: true }),
   // ---- 日本の川・湖 ----
   q('ayu', 'アユ', 'Plecoglossus altivelis', 'tuna', 0.2, 1, 3, 0x7a8a6a, 0xe8ece0, 0xd8c050, 'diving gill', 'shimanto biwa', '川の石についた藻をそぎ取って食べる。縄張りを守る習性を使った「友釣り」が有名。'),

@@ -101,6 +101,15 @@
       "port": 5182
     },
     {
+      "name": "model-editor",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "editor"
+      ],
+      "port": 5186
+    },
+    {
       "name": "layout-viewer",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

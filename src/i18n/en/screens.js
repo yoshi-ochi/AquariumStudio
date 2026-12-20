@@ -180,7 +180,10 @@ export default {
   'ガチャの演出': 'Gacha animation',
   'タップでスキップ': 'Tap to skip',
   // ui/gachaView.js
-  '卵ガチャでしか手に入らない生き物がいます。2台のうち1台が3日ごとに入れ替わります。': 'Some creatures can only be found in the Egg Gacha. One of the two machines changes every 3 days.',
+  '卵ガチャでしか手に入らない生き物がいます。海獣はいつでも引けます。ほかは2台が並び、3日ごとに1台が入れ替わります。': 'Some creatures can only be found in the Egg Gacha. Marine mammals are always available. Two other machines are out at a time, and one of them changes every 3 days.',
+  'いつでも': 'Always available',
+  '出る生き物はすべて{0}です': 'Every creature here is {0}',
+  'イルカ・マナティー・ラッコなど海や水辺の哺乳類': 'Dolphins, manatees, sea otters and other mammals of the sea and shore',
   '入れ替わりまで {0}': 'Changes in {0}',
   '近日登場 ・ 準備ができしだい引けるようになります': 'Coming soon · You can pull as soon as it’s ready',
   '10連': '×10',

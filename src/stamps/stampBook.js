@@ -6,10 +6,9 @@ import { t } from '../i18n/i18n.js';
  * 水族館スタンプ帳。現地の位置情報で来館を判定し、スタンプを押して代表種を1匹わたす。
  * state = { v: { 水族館id: { n: 来館回数, first: 'YYYY-MM-DD', last: 'YYYY-MM-DD' } } }
  * 同じ館は1日1回まで（端末の日付）。位置の誤差は ACC_MAX m まで判定の半径に足す。
- * 位置の偽装は端末だけでは防げない（サーバーでの確認は今後。報酬は生き物1匹とコインだけにしてある）。
+ * 位置の偽装は端末だけでは防げない（サーバーでの確認は今後。報酬は生き物1匹だけにしてある）。
  */
 const ACC_MAX = 300; // 位置の誤差として認める上限（m）
-export const STAMP_COIN = 3000; // 代表種がまだ準備中の館のスタンプ報酬
 
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -61,7 +60,7 @@ export class StampBook extends EventTarget {
   }
 
   /**
-   * 来館を記録する。{ ok, reason, aquarium, n, creature, coin } を返す（コインは呼び出し側で economy に入れる）
+   * 来館を記録する。{ ok, reason, aquarium, n, creature } を返す（代表種がモデル待ちの館は creature が null。スタンプだけ）
    *   reason：'far'（範囲外）・'today'（今日は押した）
    */
   stamp(pos, now = new Date()) {
@@ -75,7 +74,7 @@ export class StampBook extends EventTarget {
     const creature = StampBook.rewardOf(a, rec.n);
     if (creature) this.expeditions.discover(creature);
     this.dispatchEvent(new Event('change'));
-    return { ok: true, aquarium: a, n: rec.n, creature, coin: creature ? 0 : STAMP_COIN };
+    return { ok: true, aquarium: a, n: rec.n, creature };
   }
 
   toJSON() {

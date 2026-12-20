@@ -40,6 +40,7 @@ export const DIVER = {
   kogatapenguin: { ...PENGUIN, flap: 3.4, walk: 0.8, climb: 0.7 },
   capepenguin: PENGUIN,
   magellanpenguin: PENGUIN,
+  rockhopper: { ...PENGUIN, flap: 3, climb: 1.1 }, // 第36弾【未】：岩場を両足で跳んで登る。翼はフンボルトより小さいぶん速く打つ
 };
 
 /** アザラシ */

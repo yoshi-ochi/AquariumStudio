@@ -1,4 +1,4 @@
-import { DESTINATIONS, getCreature } from './creatureData.js';
+import { DESTINATIONS, getCreature, getDestination } from './creatureData.js';
 import { getDef } from '../tanks/tankData.js';
 import { crowding, shallowSpecies } from './tankLife.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
@@ -30,7 +30,7 @@ export function zoneOf(id) {
   const z = getCreature(id)?.zone; // 管理者が設定した生息環境
   if (WATER[z]) return z;
   if (JOINT_ZONE[id]) return JOINT_ZONE[id];
-  const d = DESTINATIONS.find((x) => x.pool.includes(id));
+  const d = DESTINATIONS.find((x) => x.pool.includes(id)) ?? getDestination(getCreature(id)?.home); // スタンプ限定種・ガチャの種は、もといた採取地
   return (WATER[d?.zone] && d.zone) || REGION_ZONE[d?.id] || 'temperate';
 }
 
