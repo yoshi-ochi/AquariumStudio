@@ -85,8 +85,10 @@ const tidy = (model) => {
 function newGroup(model, kind, pair) {
   let n = 1;
   while (model.groups[`made${n}`] || model.groups[`made${n}L`]) n++;
-  const count = Object.values(model.groups).filter((g) => g.name.startsWith(`${FIN_NAMES[kind]} `)).length;
-  const name = kind ? `${FIN_NAMES[kind]} ${count + 2}` : `部品 ${n}`;
+  const used = Object.values(model.groups).map((g) => g.name);
+  let count = 2;
+  while (used.some((v) => v.startsWith(`${FIN_NAMES[kind]} ${count}`))) count++;
+  const name = kind ? `${FIN_NAMES[kind]} ${count}` : `部品 ${n}`;
   if (!pair) {
     model.groups[`made${n}`] = { name, pair: null };
     return [`made${n}`];
@@ -129,22 +131,32 @@ export function drawFin(model, view, poly, { kind, rays, clear }) {
   const made = kind >= 4 ? pairedShape(model, view, line) : midShape(model, view, line);
   if (typeof made === 'string') return { error: made };
   const { base, tips, bulge } = made;
-  const { fin } = model.def.colors;
   const ids = newGroup(model, kind, kind >= 4);
-  const g = rayFin(base, tips, rays, kind >= 4 ? 0.0036 : 0.0042, mix(fin, 0xa8483c, kind >= 4 ? 0.2 : 0.5), mix(fin, 0xf6e4e0, 0.55), bulge);
-  for (const [geo, glass] of [[g.rays, 0], [g.web, clear]]) {
-    const col = geo.attributes.color.array;
-    const w = weld(geo.attributes.position.array, (t) => [0, 1, 2].map((a) => Math.round(srgb(col[t * 9 + a]) * 255)));
-    const B = Array.from({ length: w.P.length / 3 }, (_, i) => i).filter((i) => Math.min(...seg(base, 40).map((b) => Math.hypot(w.P[i * 3] - b[0], w.P[i * 3 + 1] - b[1], w.P[i * 3 + 2] - b[2]))) < 0.008);
-    model.parts.push({ g: ids[0], role: 'fin', fin: kind, clear: glass, P: w.P, Q: Float32Array.from(w.P), R: new Float32Array(w.P.length), I: w.I, C: w.C, B });
-  }
-  if (ids[1]) {
-    const sym = model.sym;
-    model.sym = true;
-    model.mirror(ids[0]);
-    model.sym = sym;
-  }
+  addFin(model, ids[0], { kind, base, tips, rays, clear, bulge });
   return { id: ids[0] };
+}
+
+/** 付け根と縁の点列から、縁の丸いヒレを組 g に作る（対のヒレは右側で作り、左へ写す）。clear 0 は透けないヒレ */
+export function addFin(model, g, { kind, base, tips, rays, clear, bulge = null, thick = clear ? 0 : 0.008, rows = 2 }) {
+  const { fin, body } = model.def.colors;
+  const pair = kind >= 4;
+  const hex = mix(fin, 0xa8483c, pair ? 0.35 : 0.5);
+  const made = rayFin(base, tips, rays, clear
+    ? { w: 0.0033, hex, webHex: mix(fin, 0xf6e4e0, 0.55), bulge, rows }
+    : { w: 0, webHex: (u, t, i) => mix(body, i % 2 ? hex : 0xf6e4e0, (i % 2 ? 0.02 : 0.08) + 0.14 * t), bulge, rows, thick });
+  const root = seg(base, 60);
+  for (const [geo, glass] of [[made.rays, 0], [made.web, clear]]) {
+    if (!geo) continue;
+    const col = geo.attributes.color.array;
+    const w = weld(geo.attributes.position.array, (t) => [0, 1, 2].map((k) => Math.round(srgb(col[t * 9 + k]) * 255)));
+    const B = Array.from({ length: w.P.length / 3 }, (_, i) => i).filter((i) => Math.min(...root.map((q) => Math.hypot(w.P[i * 3] - q[0], w.P[i * 3 + 1] - q[1], w.P[i * 3 + 2] - q[2]))) < Math.max(0.008, thick * 1.3));
+    model.parts.push({ g, role: 'fin', fin: kind, clear: glass, P: w.P, Q: Float32Array.from(w.P), R: new Float32Array(w.P.length), I: w.I, C: w.C, B });
+  }
+  if (!pair) return;
+  const { sym } = model;
+  model.sym = true;
+  model.mirror(g);
+  model.sym = sym;
 }
 
 const srgb = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);

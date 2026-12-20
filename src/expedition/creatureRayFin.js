@@ -1,38 +1,48 @@
+import * as THREE from 'three';
 import { Faces, V } from './creatureZone.js';
 
+/** 点の列を、なめらかな曲線の上の u（0〜1）の点にする */
+const curveOf = (P) => {
+  const c = new THREE.CatmullRomCurve3(P.map((p) => V(...p)), false, 'centripetal');
+  return (u) => c.getPoint(Math.min(1, Math.max(0, u)));
+};
+
 /**
- * モデルエディター（tools/model-editor）で新しく作るひれ。透ける膜と、赤茶色の条のひれ：base の点列から tips の点列へ n 本。{ rays 不透明の条, web 透ける膜 }
+ * 縁の丸いひれ（モデルエディターと、手直しした形で使う）：付け根 base の点列から縁 tips の点列へ、条を n 本。
+ * 縁は tips を通るなめらかな曲線で、条は縁の少し手前で終わる。{ rays 不透明の条, web 膜 }
+ * opt：{ w 条の太さ, hex 条の色, webHex 膜の色, bulge 中ほどのふくらみ, rows 根元から縁までの段, thick 膜の厚み（0 は1枚の膜。厚みがあると付け根が厚く縁が薄い） }
  */
-export function rayFin(base, tips, n, w, hex, webHex, bulge = null) {
+export function rayFin(base, tips, n, { w, hex, webHex, bulge = null, rows = 2, thick = 0 }) {
   const [rays, web] = [new Faces(), new Faces()];
-  const along = (P, u) => { const k = u * (P.length - 1); const i = Math.min(P.length - 2, Math.floor(k)); return V(...P[i]).lerp(V(...P[i + 1]), k - i); };
-  const A = Array.from({ length: n * 2 - 1 }, (_, i) => {
-    const u = i / (n * 2 - 2);
-    const a = along(base, u);
-    const b = along(tips, u).sub(a).multiplyScalar(i % 2 ? 0.88 : 1).add(a); // 条の間の膜はへこむ
-    const m = a.clone().lerp(b, 0.5);
-    if (bulge) m.add(V(...bulge));
-    return [a, m, b];
-  });
-  const nrm = A[n - 1][2].clone().sub(A[n - 1][0]).cross(A[n][2].clone().sub(A[n - 2][2])).normalize();
-  for (let i = 0; i < A.length - 1; i++) for (let r = 0; r < 2; r++) {
-    web.tri(A[i][r], A[i + 1][r], A[i][r + 1], webHex, nrm);
-    web.tri(A[i + 1][r], A[i + 1][r + 1], A[i][r + 1], webHex, nrm);
+  const [from, to] = [curveOf(base), curveOf(tips)];
+  const at = (u, t) => {
+    const p = from(u).lerp(to(u), t);
+    return bulge ? p.addScaledVector(V(...bulge), 4 * t * (1 - t)) : p;
+  };
+  const nrm = at(0.5, 1).sub(at(0.5, 0)).cross(at(0.8, 0.8).sub(at(0.2, 0.8))).normalize();
+  const M = n * 2 - 2;
+  for (const s of thick ? [1, -1] : [1]) {
+    const G = Array.from({ length: M + 1 }, (_, i) => Array.from({ length: rows + 1 }, (_, r) => at(i / M, r / rows).addScaledVector(nrm, s * thick * (1 - r / rows) ** 0.8 * Math.sin((Math.PI * (i + 0.6)) / (M + 1.2)) ** 0.5)));
+    for (let i = 0; i < M; i++) for (let r = 0; r < rows; r++) {
+      const c = typeof webHex === 'function' ? webHex(i / M, (r + 0.5) / rows, i) : webHex;
+      const out = nrm.clone().multiplyScalar(s);
+      web.tri(G[i][r], G[i + 1][r], G[i][r + 1], c, out);
+      web.tri(G[i + 1][r], G[i + 1][r + 1], G[i][r + 1], c, out);
+    }
   }
-  for (let i = 0; i < A.length; i += 2) {
-    const P = A[i];
-    const d = P[2].clone().sub(P[0]).normalize();
+  for (let i = 0; w && i < n; i++) {
+    const u = (i + 0.12) / (n - 0.76);
+    const T = bulge ? [0.03, 0.5, 0.96] : [0.07, 0.96]; // 付け根は膜だけにして、条が体の面から出ないようにする
+    const P = T.map((t) => at(u, t));
+    const d = P.at(-1).clone().sub(P[0]).normalize();
     const e = nrm.clone().cross(d).normalize();
-    const sec = P.map((p, r) => { const k = w * [1, 0.8, 0.35][r]; return [e.clone().multiplyScalar(k), nrm.clone().multiplyScalar(k), e.clone().multiplyScalar(-k)].map((v) => v.add(p)); });
-    for (let r = 0; r < 2; r++) for (let j = 0; j < 3; j++) {
+    const sec = P.map((p, r) => { const k = w * (1 - 0.6 * T[r]); return [e.clone().multiplyScalar(k), nrm.clone().multiplyScalar(k), e.clone().multiplyScalar(-k).addScaledVector(nrm, -k)].map((v) => v.add(p)); });
+    for (let r = 0; r < P.length - 1; r++) for (let j = 0; j < 3; j++) {
       const [a, b, c, f] = [sec[r][j], sec[r][(j + 1) % 3], sec[r + 1][j], sec[r + 1][(j + 1) % 3]];
       const out = a.clone().add(b).sub(P[r].clone().multiplyScalar(2));
       rays.tri(a, b, c, hex, out);
       rays.tri(b, f, c, hex, out);
     }
   }
-  const g = { rays: rays.build(true), web: web.build(true) };
-  g.web.userData.clear = true;
-  g.web.userData.opacity = 0.42;
-  return g;
+  return { rays: w ? rays.build(true) : null, web: web.build(true) };
 }

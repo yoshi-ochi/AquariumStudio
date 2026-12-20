@@ -74,6 +74,10 @@ export function poseOf({ role, fin, base, center }, w) {
     if (B && fin === 3) p.y = mid.y + (p.y - mid.y) * (1 - 0.35 * w); // 尾びれはすぼめる
     else if (B && fin < 3) p.lerp(B.reduce((m, b) => (b.distanceToSquared(p) < m.distanceToSquared(p) ? b : m), B[0]), 0.45 * w); // 背びれ・尻びれは寝かせる
     belly(p);
+    if (fin === 5 && p.y < FLOOR) { // 腹びれ：底より下へ出る分は、外側へ広げて底に沿わせる
+      p.z += Math.sign(p.z) * (FLOOR - p.y) * 0.8 * w;
+      p.y += (FLOOR + 0.002 - p.y) * w;
+    }
     curl(p);
   };
 }

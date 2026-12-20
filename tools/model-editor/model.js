@@ -10,7 +10,7 @@ import { weld } from './mesh.js';
  * 編集中のモデル。parts：{ g 組, role, fin, clear, P 位置（泳ぐ姿）, R 休む姿の追加のずれ, I 面, C 面の色, B 付け根の頂点番号 }
  * Q は、いま画面に出ている姿（泳ぐ／休む）の位置。操作は Q を動かし、commit で P か R へ戻す
  */
-const NAMES = { body: '体', eye: '目', mouth: '口', streak: '目のまわりの筋', noseA: '鼻の管（前）', noseB: '鼻の管（後ろ）', whisker: 'あごのひげ', dot: '白い粒', gill: 'えら穴', sucker: '吸盤', spine: '第1背びれ', dorsal: '背びれ', anal: '尻びれ', caudal: '尾びれ', pectoral: '胸びれ' };
+const NAMES = { body: '体', eye: '目', mouth: '口', streak: '目のまわりの筋', noseA: '鼻の管（前）', noseB: '鼻の管（後ろ）', whisker: 'あごのひげ', dot: '白い粒', gill: 'えら穴', sucker: '吸盤', spine: '第1背びれ', dorsal: '背びれ', anal: '尻びれ', caudal: '尾びれ', pectoral: '胸びれ', pelvic: '腹びれ' };
 export const FIN_NAMES = { 1: '背びれ', 2: '尻びれ', 3: '尾びれ', 4: '胸びれ', 5: '腹びれ', 0: '動かさない' };
 
 /** 組の名前の末尾（1 右・-1 左）から、表示名と左右の相手を決める */
@@ -54,7 +54,7 @@ export class Model {
     });
     for (const g of Object.values(this.groups)) if (g.pair && !this.groups[g.pair]) g.pair = null;
     // 体・目・口・ひれ…の順に並べ、同じ名前には番号を付ける
-    const order = ['body', 'eye', 'mouth', 'spine', 'dorsal', 'anal', 'caudal', 'pectoral', 'sucker'];
+    const order = ['body', 'eye', 'mouth', 'spine', 'dorsal', 'anal', 'caudal', 'pectoral', 'pelvic', 'sucker'];
     const rank = (id) => { const i = order.findIndex((k) => id.startsWith(k)); return i < 0 ? 99 : i; };
     this.groups = Object.fromEntries(Object.entries(this.groups).sort(([a], [b]) => rank(a) - rank(b)));
     const all = Object.values(this.groups);
