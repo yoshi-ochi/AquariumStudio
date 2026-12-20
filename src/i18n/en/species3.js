@@ -268,4 +268,7 @@ export default {
   seiuchi: ['Walrus', 'It hooks its long tusks on ice to haul itself up, and sucks up clams from the seabed with its whiskered snout.'],
   hokkyokuguma: ['Polar bear', 'A bear that hunts seals on Arctic sea ice. Paddling with its big front paws, it can swim for dozens of kilometers.'],
   kobiregondou: ['Short-finned pilot whale', 'A black dolphin relative with a round, bulging forehead. Family groups dive deep to chase squid.'],
+  irowakeiruka: ['Commerson\'s dolphin', 'A small dolphin sharply patterned in black and white. It has a rounded dorsal fin and swims fast along the southern coasts of South America.'],
+  baikalazarashi: ['Baikal seal', 'A seal found only in Siberia\'s Lake Baikal, where it spends its whole life in fresh water. Its big eyes find fish in the dark.'],
+  satsumahaorimushi: ['Satsuma tubeworm', 'A tubeworm that clusters around volcanic gas vents in Kagoshima Bay. It has no mouth or gut and lives on food made by bacteria inside its body.'],
 };

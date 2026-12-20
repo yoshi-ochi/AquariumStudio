@@ -2,7 +2,7 @@ import { CREATURES, DESTINATIONS, JOINT_PROJECTS, RETIRED_PLACES, RARITY_LIST, g
 import { SPECIES_METHODS, getMethod } from '../expedition/fishingData.js';
 import { baseCreature, basePlace, baseAquarium, baseMethods, baseNote, baseRules } from '../expedition/creatureConfig.js';
 import { PLANNED } from '../expedition/speciesRoster.js';
-import { AQUARIUMS } from '../stamps/aquariums.js';
+import { AQUARIUMS, SPECIES_PER_AQUARIUM } from '../stamps/aquariums.js';
 
 /**
  * 下書きの設定（cfg）を書き換える関数と、保存前の整理・点検。
@@ -135,6 +135,8 @@ export function auditConfig() {
   for (const p of JOINT_PROJECTS) if (!p.pool.length) err(`合同調査「${p.name}」：捕れる生き物がいません`);
   for (const a of AQUARIUMS) {
     if (!a.species.length) warn(`水族館スタンプ「${a.name}」：もらえる種がありません（コインだけ）`);
+    else if (a.species.length !== SPECIES_PER_AQUARIUM) warn(`水族館スタンプ「${a.name}」：代表種が${a.species.length}種です（${SPECIES_PER_AQUARIUM}種で固定）`);
+    else if (!getCreature(a.species[0])) warn(`水族館スタンプ「${a.name}」：1種目がモデル待ちです（モデルのある種を先にする）`);
     for (const id of a.species) if (!getCreature(id) && !PLANNED.some((p) => p.id === id)) err(`水族館スタンプ「${a.name}」：不明な種「${id}」`);
   }
   for (const c of CREATURES) if (c.visit && !c.retired && !AQUARIUMS.some((a) => a.species.includes(c.id))) warn(`${c.name}：スタンプ限定ですが、どの水族館でももらえません`);

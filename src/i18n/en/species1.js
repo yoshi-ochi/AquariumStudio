@@ -153,6 +153,7 @@ export default {
   echizenkurage: ['Nomura\'s jellyfish', 'A giant jellyfish with a bell up to 2 m across. Born in the Yellow Sea, it drifts into the Sea of Japan on the Tsushima Current.'],
   amakusakurage: ['Amakusa jellyfish', 'Sixteen tentacles line the rim of its bell. Its sting is very painful.'],
   hanagasakurage: ['Flower hat jelly', 'A beautiful jellyfish that spreads colorful tentacles like a parasol. It rests on the seabed by day.'],
+  owankurage: ['Crystal jelly', 'A clear, bowl-shaped jellyfish. When disturbed, the rim of its bell glows green; its glowing protein is famous in research.'],
   mitsukurizame: ['Goblin shark', 'A deep-sea shark with a long pointed snout. It thrusts its jaws forward to catch prey.'],
   houraieso: ['Sloane\'s viperfish', 'A deep-sea fish with fangs too long to fit in its mouth. It lures prey with light organs.'],
   midorifusaankou: ['Chaunax abei', 'A red deep-sea anglerfish speckled with green dots. It inflates its body by sucking in water.'],
