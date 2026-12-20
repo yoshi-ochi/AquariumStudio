@@ -1,7 +1,7 @@
 /**
  * 3D の画面（キャンバス）のうち、UI に隠れていない範囲を調べる（main.js が毎コマ呼ぶ）。
  *   ・全部隠れている（地図・採取の再現・保護区のフィールド・ガチャの演出・購入の待ち画面）→ 'hidden'：描かない
- *   ・暗い幕の下（獲得アイテム一覧・新しい生き物のお知らせ・留守中の報告）、画面いっぱいのシート（メール・図鑑など）の下
+ *   ・暗い幕の下（獲得アイテム一覧・新しい生き物のお知らせ・留守中の報告・連続ログイン）、画面いっぱいのシート（メール・図鑑など）の下
  *     → 'frozen'：ほぼ止める（0.5 秒に1コマだけ描く）
  *   ・上下の帯（上部のバー・下部のメニュー・シート・編集パネル）に隠れた所 → 'show'：見えている帯（top〜bottom）だけ描く
  * 帯は不透明で画面の幅いっぱいの物だけ数える。角の丸み（ROUND）の分は描く範囲を広げる。
@@ -10,7 +10,7 @@ const ROUND = 18; // シート・編集パネルの上の角の丸み（16px）�
 // 画面全体を覆う不透明の画面（body の直下に作られる・消えかけは除く）
 const OPAQUE = ':scope > #gacha-motion:not(.gm-out), :scope > #purchase-wait:not(.out), :scope > #fishing-scene:not([hidden]), :scope > #reserve-field:not([hidden])';
 // 画面全体に暗い幕を掛ける画面
-const DIM = ':scope > #reward-reveal, :scope > #new-species, :scope > #offline-report:not([hidden])';
+const DIM = ':scope > #reward-reveal, :scope > #new-species, :scope > #login-bonus, :scope > #offline-report:not([hidden])';
 
 const els = {};
 const el = (id) => (els[id] ??= document.getElementById(id));

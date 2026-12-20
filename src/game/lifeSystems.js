@@ -16,7 +16,7 @@ import { coinText } from '../ui/currency.js';
 import { gain } from '../ui/rewardReveal.js';
 import { t as tr } from '../i18n/i18n.js';
 
-const emptyState = () => ({ goals: [], flags: {}, zukan: [], event: null, cooldown: {}, monthly: null, badges: [], offline: null });
+const emptyState = () => ({ goals: [], flags: {}, zukan: [], event: null, cooldown: {}, monthly: null, badges: [], offline: null, streak: null });
 
 /** 目標・オフライン収入・来館者・飼育・図鑑・イベントをまとめて管理する */
 export class LifeSystems {
@@ -41,12 +41,9 @@ export class LifeSystems {
       zukan: { title: tr('生き物図鑑'), view: new ZukanView({ expeditions, manager, previews, economy, state: this.state, toast, wallet, backyard: this.backyard }) },
       event: { title: tr('イベント'), live: true, view: new EventView({ economy, items, state: this.state, monthly: this.monthly, previews, getStats: () => this.stats(), toast, onStart: () => { this.state.flags.event = true; this.state.flags.events = (this.state.flags.events ?? 0) + 1; this.monthly.countEvent(); } }) },
     };
-    // 報酬のボタンで受け取る。カードのほかの所をタップすると、進め方の案内（main.js の onGoalTap）
-    goalEl.addEventListener('click', (e) => {
-      if (e.target.closest('button')) return this._claimGoal();
-      const g = this._goal;
-      if (g && !g.done(this.stats())) this.onGoalTap?.(g);
-    });
+    this.dailyInfo = () => null; // デイリーミッションの数 { done, total, ready }（main.js が差し込む）
+    // 報酬のボタンで受け取る。カードのほかの所をタップすると、ミッションの画面（main.js の onGoalTap）
+    goalEl.addEventListener('click', (e) => (e.target.closest('button') ? this.claimGoal() : this.onGoalTap?.()));
   }
 
   /**
@@ -159,29 +156,40 @@ export class LifeSystems {
     this.mail.add({ key: `monthly:${this.state.monthly.key}`, kind: 'monthly', title: tr('今月の特集「{0}」が始まりました', [t.name]), body: tr('{0}。特集の生き物を展示すると来館者が増えます。イベントタブでミッションに挑戦しましょう。', [t.text]) });
   }
 
-  get _goal() {
+  /** 今のセクションの目標（全部済んだら undefined） */
+  get currentGoal() {
     return GOALS.find((g) => !this.state.goals.includes(g.id));
   }
 
+  get goalReady() {
+    return !!this.currentGoal?.done(this.stats());
+  }
+
   _renderGoal(s) {
-    const g = this._goal;
+    const g = this.currentGoal;
+    const d = this.dailyInfo();
     const prog = g?.progress?.(s);
-    const key = g ? `${g.id}:${g.done(s)}:${prog ?? ''}` : 'none';
-    this.goalEl.hidden = !g;
+    const key = `${g ? `${g.id}:${g.done(s)}:${prog ?? ''}` : 'none'}|${d ? `${d.done}/${d.total}/${d.ready}` : ''}`;
+    this.goalEl.hidden = !g && !d;
     if (key === this._goalKey) return;
     this._goalKey = key;
-    if (!g) return;
+    const daily = d ? `<small class="goal-daily ${d.ready ? 'ready' : ''}">${tr('デイリー {0}/{1}', [d.done, d.total])}${d.ready ? tr(' ・ 報酬を受け取れます') : ''}</small>` : '';
+    if (!g) {
+      this.goalEl.innerHTML = `<b>${tr('ミッション')}</b>${daily}`;
+      return;
+    }
     const ready = g.done(s);
     const inCh = GOALS.filter((x) => x.chapter === g.chapter);
     const head = tr('第{0}章 {1} {2}/{3}', [g.chapter, CHAPTERS[g.chapter - 1], inCh.indexOf(g) + 1, inCh.length]);
     const bar = prog && !ready ? `<small class="goal-prog">${prog[0]} / ${prog[1]}</small>` : '';
     // 目標の中身だけを出す（報酬の額や「タップで進め方」は出さない。受け取った物は獲得アイテム一覧で見せる）
-    this.goalEl.innerHTML = `<small>${head}</small><b>${g.text}</b>${bar}${ready ? `<button class="primary">${tr('達成！受け取る')}</button>` : ''}`;
+    this.goalEl.innerHTML = `<small>${head}</small><b>${g.text}</b>${bar}${ready ? `<button class="primary">${tr('達成！受け取る')}</button>` : ''}${daily}`;
   }
 
-  _claimGoal() {
-    const g = this._goal;
-    if (!g || !g.done(this.stats())) return;
+  /** 今の目標の報酬を受け取る。id：画面に出ていた目標（続けて押して次の目標まで受け取らないように） */
+  claimGoal(id = this.currentGoal?.id) {
+    const g = this.currentGoal;
+    if (!g || g.id !== id || !g.done(this.stats())) return;
     this.state.goals.push(g.id);
     this.economy.earn(g.reward);
     const gem = EARN.goal[g.chapter] ?? 0;

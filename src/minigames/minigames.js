@@ -87,6 +87,7 @@ export class Minigames extends EventTarget {
     }
     this._send(id, score);
     this._emit();
+    this.dispatchEvent(new Event('played')); // デイリーミッション
     return { score, best: e.best, newBest, star, prevStar, got, gains };
   }
 

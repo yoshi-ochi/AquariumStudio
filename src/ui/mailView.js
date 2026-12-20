@@ -1,5 +1,5 @@
 import { askConfirm } from './dialog.js';
-import { getDestination } from '../expedition/creatureData.js';
+import { getDestination, JOINT_PROJECTS } from '../expedition/creatureData.js';
 import { isHungry, feedCost, hasLife } from '../expedition/husbandry.js';
 import { isCleaning, needsCleaning } from '../tanks/tankCleaning.js';
 import { tankLabel } from '../tanks/tankLabel.js';
@@ -19,7 +19,7 @@ const when = (t) => {
   const hm = d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
   return sameDay ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
 };
-const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', discovery: 'coin', news: 'event' };
+const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', allyall: 'ally', discovery: 'coin', news: 'event' };
 const TABS = [['system', tr('システム')], ['report', tr('報告')], ['ally', tr('同盟')]];
 
 /**
@@ -36,7 +36,6 @@ export class MailView {
     Object.assign(this, { mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding, onOpenClean });
     this.open = null;
     this.tab = 'system';
-    this.busy = false;
   }
 
   /** シートを開き直したとき：未読のあるタブを開く */
@@ -50,6 +49,7 @@ export class MailView {
 
   scan(now = Date.now()) {
     const mb = this.mailbox;
+    this.allianceView?.claims.sync();
     for (const trip of this.expeditions.trips) {
       if (!this.expeditions.isDone(trip, now)) continue;
       const d = getDestination(trip.dest);
@@ -148,14 +148,9 @@ export class MailView {
       report: tr('調査隊が帰還すると、採取結果がここに届きます。'),
       ally: tr('同盟の設立・加入や、合同調査の完了と成果の受け取りが記録されます。'),
     }[this.tab];
-    const ctx = { busy: this.busy, when, expeditions: this.expeditions, previews: this.previews };
+    const ctx = { when, expeditions: this.expeditions, previews: this.previews };
     const rows = list.map((e) => (e.group ? groupRow(e.group, { ...ctx, open: this.open === e.group.key }) : this._row(e.mail))).join('');
     return `<div class="gs-tabs ml-tabs">${tabs}</div>${top}${tools}${rows || `<p class="gs-empty">${empty}</p>`}`;
-  }
-
-  /** 受け取り待ちの合同調査のメール */
-  get pendingRuns() {
-    return this.mailbox.items.filter((m) => m.kind === 'allyrun' && m.actionable && !m.done);
   }
 
   /** 受け取り待ちの留守中の報告（売上。古い版のメール） */
@@ -175,12 +170,13 @@ export class MailView {
         return [tr('採取結果'), ready.length, ready.map((t) => getDestination(t.dest).name).join(tr('・'))];
       },
       ally: () => {
-        const runs = this.pendingRuns;
-        return [tr('合同調査の成果'), runs.length, [...new Set(runs.map((m) => m.title.replace(/^合同調査「(.+)」.*$/, '$1')))].join(tr('・'))];
+        const by = this.allianceView.claims.counts();
+        const list = JOINT_PROJECTS.filter((p) => by[p.id]);
+        return [tr('合同調査の成果'), list.reduce((s, p) => s + by[p.id], 0), list.map((p) => p.name).join(tr('・'))];
       },
     }[this.tab]();
     if (!n) return '';
-    const busy = this.tab === 'ally' && this.busy;
+    const busy = this.tab === 'ally' && this.allianceView.claims.busy;
     return `<div class="st-sum gf-ready"><b>${tr('🎁 受け取れる{0} {1}件', [label, n])}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<button data-act="mail-claim-all" class="primary tv-wide" ${busy ? 'disabled' : ''}>${busy ? tr('受け取り中…') : tr('まとめて受け取る')}</button></div>`;
   }
 
@@ -193,26 +189,9 @@ export class MailView {
     for (const m of mails) this.mailbox.finish(m.id, tr('{0} を受け取りました', [coinText(m.data.net)]));
   }
 
-  /** 合同調査の成果をまとめて受け取る（サーバーへ数件ずつ並行で確認し、最後に1回だけ読み直す） */
-  async claimAllRuns(rerender) {
-    if (this.busy) return;
-    this.busy = true;
-    rerender?.();
-    const mails = this.pendingRuns;
-    const bundle = tagBundle(mails);
-    if (bundle && this.open === 'pending:allyrun') this.open = `done:${bundle}`;
-    try {
-      const lists = await this.allianceView.claimMany(mails.map((m) => m.data));
-      lists.forEach((list, i) => {
-        if (!list) return;
-        if (!list.length) this.mailbox.finish(mails[i].id, tr('受け取り済みです'));
-      });
-    } catch (err) {
-      this.toast(err.message, { error: true });
-    } finally {
-      this.busy = false;
-    }
-    rerender?.();
+  /** 合同調査の成果を全部受け取る（同盟画面と同じ処理） */
+  claimAllRuns(rerender) {
+    this.allianceView.claims.claimAll().catch((err) => this.toast(err.message, { error: true })).finally(() => rerender?.());
   }
 
   _row(m) {
@@ -223,14 +202,14 @@ export class MailView {
     if (!open) return `<div class="ml-mail"><div class="ml-line">${top}${this._quick(m)}</div></div>`;
     const result = m.result ? `<p class="ml-result">${esc(m.result)}</p>` : '';
     const actions = m.done ? '' : this._actions(m);
-    return `<div class="ml-mail open">${top}<div class="ml-body"><p>${esc(m.body)}</p>${mailDetail(m, this)}${result}<div class="gs-btns">${actions}<button data-act="mail-del" data-id="${m.id}">${tr('削除')}</button></div></div></div>`;
+    return `<div class="ml-mail open">${top}<div class="ml-body"><p>${esc(m.body)}</p>${mailDetail(m, this)}${result}<div class="gs-btns">${actions}${m.kind === 'allyall' && !m.done ? '' : `<button data-act="mail-del" data-id="${m.id}">${tr('削除')}</button>`}</div></div></div>`;
   }
 
   /** 一覧の行から開かずに受け取るボタン（受け取れるメールだけ） */
   _quick(m) {
     if (!m.actionable || m.done) return '';
-    const act = { trip: 'mail-claim', offline: 'mail-take', allyrun: 'mail-ally-claim' }[m.kind];
-    return act ? `<button class="ml-quick primary" data-act="${act}" data-id="${m.id}" ${m.kind === 'allyrun' && this.busy ? 'disabled' : ''}>${tr('受け取る')}</button>` : '';
+    const act = { trip: 'mail-claim', offline: 'mail-take', allyall: 'mail-ally-all' }[m.kind];
+    return act ? `<button class="ml-quick primary" data-act="${act}" data-id="${m.id}" ${m.kind === 'allyall' && this.allianceView.claims.busy ? 'disabled' : ''}>${tr('受け取る')}</button>` : '';
   }
 
   _actions(m) {
@@ -238,7 +217,7 @@ export class MailView {
     const btn = (act, text, ok = true, primary = true) => `<button data-act="${act}" data-id="${m.id}" class="${primary ? 'primary' : ''}" ${ok ? '' : 'disabled'}>${text}</button>`;
     if (m.kind === 'trip') return btn('mail-claim', tr('受け取る'));
     if (m.kind === 'offline') return btn('mail-take', tr('受け取る {0}', [yen(m.data.net)]));
-    if (m.kind === 'allyrun') return btn('mail-ally-claim', tr('成果を受け取る'));
+    if (m.kind === 'allyall') return btn('mail-ally-all', tr('成果をまとめて受け取る'), !this.allianceView.claims.busy);
     const t = this.manager.objects.get(m.data.uid);
     if (!t) return '';
     if (m.kind === 'breed') return btn('mail-breed', tr('世話をする'));
@@ -288,8 +267,6 @@ export class MailView {
       if (!m.done) this.takeOffline([m]);
     } else if (act === 'mail-claim') {
       if (!this.claimTrips([m.data.seed]).trips) mb.finish(m.id, tr('受け取り済みです'));
-    } else if (act === 'mail-ally-claim') {
-      this.allianceView.claimRun(m.data.project, m.data.run).then(() => rerender?.()).catch((err) => this.toast(err.message, { error: true }));
     } else if (act === 'mail-breed') {
       if (this.breeding?.care(m.data.uid)) mb.finish(m.id, tr('世話をしました'));
       else mb.finish(m.id, tr('期限が過ぎたか、済んでいます'));

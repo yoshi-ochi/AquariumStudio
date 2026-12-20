@@ -1,38 +1,29 @@
 import { JOINT_PROJECTS, ALLIANCE_MEMBERS, ALLIANCE_NEXT_XP, allianceLevel, allianceBonus, getCreature } from '../expedition/creatureData.js';
-import { mulberry32 } from '../tanks/random.js';
-import { countIds } from './catchBlocks.js';
 import { artIcon } from './artIcons.js';
 import { coin as yen, shortNum } from './currency.js';
-import { gain, creatureGains } from './rewardReveal.js';
 import { AllianceFriends } from './allianceFriends.js';
+import { AllianceClaims } from './allianceClaims.js';
+import { AllianceFund } from './allianceFund.js';
 import { fundBurst } from './fundBurst.js';
 import { LOCALE, t, lang } from '../i18n/i18n.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const FUND_STEPS = [100000, 1000000, 10000000];
-const REWARD_COUNT = 2;
-/** 同じ合同調査を同時に進められる回数（supabase/joint_carryover.sql と同じ値） */
+/** 同じ合同調査を同時に進められる回数（supabase/joint_daily.sql と同じ値） */
 const MAX_PARALLEL = 99;
-
-/** 合同調査の成果（調査と本人ごとに固定） */
-function rollReward(project, runId, userId) {
-  let seed = 7;
-  for (const ch of runId + userId) seed = (Math.imul(seed, 31) + ch.charCodeAt(0)) >>> 0;
-  const rand = mulberry32(seed);
-  return Array.from({ length: REWARD_COUNT }, () => project.pool[Math.floor(rand() * project.pool.length)]);
-}
-
-/** 受け取った成果を1行で（シーラカンス×2、…） */
-function gotText(got) {
-  const all = Object.entries(countIds(got)).filter(([id]) => getCreature(id)).map(([id, n]) => `${getCreature(id).name}×${n}`).join('、');
-  return all ? t('成果：{0}', [all]) : t('受け取れる成果はありませんでした（受け取り済みです）。');
-}
 
 /** 同盟水族館：加入・メンバー訪問・合同調査 */
 export class AllianceView {
-  /** scene は採取の再現を再生する画面（fishingScene.js）。成果を受け取るときに、調査ごとの採取の様子を見せる */
-  constructor({ api, online, economy, expeditions, mailbox, toast, onVisit, onChanged, scene }) {
-    Object.assign(this, { api, online, economy, expeditions, mailbox, toast, onVisit, onChanged, scene });
+  /** scene は採取の再現を再生する画面（fishingScene.js）。tokens・save は成果の受け取り（allianceClaims.js） */
+  constructor({ api, online, economy, expeditions, mailbox, toast, onVisit, onChanged, scene, tokens, save }) {
+    Object.assign(this, { api, online, economy, mailbox, toast, onVisit, onChanged });
+    this.rerender = () => {};
+    const changed = () => {
+      this.onChanged();
+      this.rerender();
+    };
+    this.claims = new AllianceClaims({ api, online, expeditions, mailbox, toast, scene, tokens, save, onChanged: changed });
+    this.fund = new AllianceFund({ api, economy, toast, onChanged: changed });
     this.list = null;
     this.error = '';
     this.loading = false;
@@ -42,12 +33,13 @@ export class AllianceView {
 
   /** シートを開くときに最新の情報を読む */
   async load(rerender) {
+    this.rerender = rerender;
     this.loading = true;
     this.error = '';
     try {
       await Promise.all([this.api.refresh(), this.friends.load()]);
       this.list = this.api.state ? null : await this.api.list();
-      this.notifyRuns();
+      this.claims.sync();
     } catch (err) {
       this.error = err.message;
     }
@@ -59,100 +51,6 @@ export class AllianceView {
   /** 同盟の活動をメール（同盟タブ）に記録する */
   _log(title, body, extra = {}) {
     this.mailbox?.add({ key: `ally:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`, kind: 'ally', title, body, ...extra });
-  }
-
-  /** 同盟の合同調査が完了していたら、メンバー全員に受け取りのメールを届ける */
-  notifyRuns() {
-    const st = this.api.state;
-    if (!st || !this.mailbox) return;
-    const now = new Date();
-    for (const r of st.runs) {
-      if (!this.api.canClaim(r, now)) continue;
-      const p = JOINT_PROJECTS.find((x) => x.id === r.project);
-      if (!p) continue;
-      this.mailbox.add({ key: `allyrun:${r.id}`, kind: 'allyrun', title: t('合同調査「{0}」が完了しました', [p.name]), body: t('同盟「{0}」の合同調査が完了しました。出資していないメンバーも成果を受け取れます。', [st.alliance.name]), data: { project: p.id, run: r.id }, actionable: true });
-    }
-  }
-
-  /**
-   * 受け取るあいだ、その調査（pids）の採取の様子を再生する。
-   * サーバーへの確認と読み直し（work）は再生の裏で進め、終わると成果を画面の最後に表示する。
-   */
-  _withMotion(pids, work) {
-    const done = work();
-    const text = done.then((got) => gotText(got.flat().filter(Boolean)), (err) => t('受け取れませんでした（{0}）', [err.message]));
-    this.scene?.playSurveys(JOINT_PROJECTS.map((p) => p.id).filter((id) => pids.includes(id)), text).catch((err) => console.warn(err.message));
-    return done;
-  }
-
-  /** 合同調査の成果を受け取る（同盟画面・メールの両方から）。採取の様子を再生する */
-  claimRun(pid, runId) {
-    return this._withMotion([pid], () => this._claim(pid, runId));
-  }
-
-  async _claim(pid, runId, { quiet = false, refresh = true } = {}) {
-    if (!(await this.api.claim(runId, { refresh }))) return [];
-    const got = this._reward(pid, runId);
-    if (!quiet) this.onChanged();
-    return got;
-  }
-
-  /** サーバーで受け取りが済んだ回の成果を、図鑑・獲得アイテム一覧・メールに反映する */
-  _reward(pid, runId) {
-    const project = JOINT_PROJECTS.find((p) => p.id === pid);
-    const got = rollReward(project, runId, this.online.user.id);
-    const seenBefore = { ...this.expeditions.seen }; // 初めての種に NEW を付けるため
-    got.forEach((c) => this.expeditions.discover(c));
-    gain(creatureGains(got, false, seenBefore)); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
-    const mail = this.mailbox?.items.find((m) => m.key === `allyrun:${runId}`);
-    if (mail) {
-      mail.data.got = countIds(got);
-      this.mailbox.finish(mail.id, t('成果を受け取りました'));
-    } else {
-      this.mailbox?.add({ key: `allyrun:${runId}`, kind: 'allyrun', title: t('合同調査「{0}」の成果を受け取りました', [project.name]), body: t('合同調査で見つかった生き物を受け取りました。'), data: { project: pid, run: runId, got: countIds(got) } });
-    }
-    return got;
-  }
-
-  /** 複数の回をまとめて受け取る。サーバーへは1回の通信でまとめて確認し（supabase/alliance_batch.sql。
-   *  未適用のデータベースでは数件ずつ並行で問い合わせる）、最後に1回だけ読み直す。
-   *  そのあいだ、含まれる調査の採取の様子を順に再生する。
-   *  返り値は回ごとの成果（失敗で中断した回は undefined）。失敗はトーストで知らせる */
-  claimMany(items, parallel = 8) {
-    if (!items.length) return Promise.resolve([]);
-    return this._withMotion(items.map((x) => x.project), () => this._claimMany(items, parallel));
-  }
-
-  async _claimMany(items, parallel) {
-    const out = new Array(items.length);
-    let next = 0;
-    let error = null;
-    let batched = false;
-    try {
-      const claimed = await this.api.claimMany(items.map((x) => x.run)); // まとめての受け取りが使えなければ null
-      if (claimed) {
-        batched = true;
-        const ok = new Set(claimed);
-        items.forEach((x, i) => (out[i] = ok.has(x.run) ? this._reward(x.project, x.run) : []));
-      }
-    } catch (err) {
-      error = err;
-    }
-    const worker = async () => {
-      while (next < items.length && !error) {
-        const i = next++;
-        try {
-          out[i] = await this._claim(items[i].project, items[i].run, { quiet: true, refresh: false });
-        } catch (err) {
-          error = err;
-        }
-      }
-    };
-    if (!batched && !error) await Promise.all(Array.from({ length: Math.min(parallel, items.length) }, worker));
-    await this.api.refresh().catch(() => {});
-    this.onChanged();
-    if (error) this.toast(error.message, { error: true });
-    return out;
   }
 
   html() {
@@ -173,7 +71,7 @@ export class AllianceView {
   }
 
   _joined() {
-    const { alliance: a, members, runs, contribs } = this.api.state;
+    const { alliance: a, members } = this.api.state;
     const level = allianceLevel(a.xp);
     const next = ALLIANCE_NEXT_XP[level];
     const bonus = Math.round((allianceBonus(level) - 1) * 100);
@@ -184,30 +82,59 @@ export class AllianceView {
       if (m.id === me) return `<div class="gs-row"><div class="gs-info">${inner}</div></div>`;
       return `<div class="gs-row">${this.friends.memberBar(m, inner)}<button data-act="ally-visit" data-id="${m.id}" data-name="${esc(m.name)}" class="primary">${t('訪問')}</button></div>`;
     });
-    const projects = JOINT_PROJECTS.map((p) => this._project(p, level, runs, contribs));
+    const projects = JOINT_PROJECTS.map((p) => this._project(p, level));
     return `<div class="st-sum"><div class="st-head"><b>${esc(a.name)} Lv${level}</b><small>${t('来館者 +{0}%', [bonus])}</small></div>
         <div class="st-bar"><i style="width:${next ? Math.min(100, (a.xp / next) * 100) : 100}%"></i></div>
         <small>${next ? t('次のレベルまで {0} 貢献', [(next - a.xp).toLocaleString(LOCALE)]) : t('最大レベル')}</small></div>
-      <h4 class="gs-sub">${t('合同調査')}</h4>${projects.join('')}
+      <h4 class="gs-sub">${t('合同調査')}</h4>${this._claimBox()}${this._quota()}${projects.join('')}
       <h4 class="gs-sub">${t('メンバー {0}/{1}人', [members.length, ALLIANCE_MEMBERS])}</h4>${memberRows.join('')}
       <button data-act="ally-leave" class="al-leave">${t('同盟を脱退')}</button>`;
   }
 
-  _project(p, level, runs, contribs) {
+  /** 受け取れる成果（全部の調査をまとめて1回で受け取る） */
+  _claimBox() {
+    const by = this.claims.counts();
+    const list = JOINT_PROJECTS.filter((p) => by[p.id]);
+    if (!list.length) return '';
+    const n = list.reduce((s, p) => s + by[p.id], 0);
+    const busy = this.claims.busy;
+    return `<div class="st-sum gf-ready"><b>${t('🎁 受け取れる{0} {1}件', [t('合同調査の成果'), n.toLocaleString(LOCALE)])}</b><small>${list.map((p) => `${p.name} ${t('{0}回', [by[p.id].toLocaleString(LOCALE)])}`).join(t('・'))}</small><button data-act="ally-claim" class="primary tv-wide" ${busy ? 'disabled' : ''}>${busy ? t('受け取り中…') : t('全部まとめて受け取る')}</button></div>`;
+  }
+
+  /** 今日あと何回始められるか（3つの調査を合わせて、同盟で1日300回。日本時間の0時に戻る） */
+  _quota() {
+    const left = this._left();
+    if (left == null) return '';
+    if (left > 0) return `<p class="gs-empty">${t('今日始められる合同調査：あと{0}回（同盟で1日{1}回まで・日本時間の0時に戻ります）', [left, this.api.state.limit])}</p>`;
+    return `<p class="gs-alert al-full" role="status">${t('今日の合同調査は上限（{0}回）に達しました。日本時間の0時から、また出資できます。調査中の分はそのまま進み、成果も受け取れます。', [this.api.state.limit])}</p>`;
+  }
+
+  /** 送っている途中の出資で始まる分を引いた、今日の残り（分からなければ null） */
+  _left() {
+    if (this.api.left == null) return null;
+    return Math.max(0, this.api.left - JOINT_PROJECTS.reduce((s, p) => s + this._funding(p).starting, 0));
+  }
+
+  /** 資金集め中の回の金額と、返事を待っている出資で始まる見込みの回数 */
+  _funding(p) {
+    const total = this.api.project(p.id).funded + this.fund.pending(p.id);
+    return { funded: total % p.cost, starting: Math.floor(total / p.cost) };
+  }
+
+  _project(p, level) {
     if (p.level > level) return `<div class="gs-row locked">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>${t('同盟Lv{0}で解放 ・ 総額 {1}', [p.level, yen(p.cost)])}</small></div></div>`;
-    const { claimable, running, open } = this._runsOf(p.id, runs);
-    const funded = open?.funded ?? 0;
-    const full = running.length >= MAX_PARALLEL;
+    const { running, next } = this.api.project(p.id);
+    const { funded, starting } = this._funding(p);
+    const full = running + starting >= MAX_PARALLEL;
+    const stop = full || this._left() === 0;
     const species = p.pool.map((id) => getCreature(id).name).join('、');
-    const buttons = FUND_STEPS.map((n) => `<button data-act="ally-fund" data-repeat="300" data-id="${p.id}:${n}" ${!full && this.economy.canAfford(n) ? '' : 'disabled'}>${t('{0}万出資', [lang === 'ja' ? n / 10000 : shortNum(n)])}</button>`).join('');
-    const status = running.length
-      ? `<small class="al-runs"><b>${t('調査中 {0}回', [running.length])}</b> ${t('・ 次の完了まで')} <span data-until="${new Date(running[0].done_at).getTime()}"></span></small>`
-      : '';
+    const buttons = FUND_STEPS.map((n) => `<button data-act="ally-fund" data-repeat="300" data-id="${p.id}:${n}" ${!stop && this.economy.canAfford(n) ? '' : 'disabled'}>${t('{0}万出資', [lang === 'ja' ? n / 10000 : shortNum(n)])}</button>`).join('');
+    const status = running ? `<small class="al-runs"><b>${t('調査中 {0}回', [running])}</b> ${t('・ 次の完了まで')} <span data-until="${next}"></span></small>` : '';
     return `<div class="gs-row wrap">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>${t('発見：{0}', [species])}</small>
         ${status}
         ${this._fundBar(p, funded)}<small>${t('{0} / {1} ・ {2}時間', [yen(funded), yen(p.cost), p.hours])}</small>
         ${full ? `<small class="gs-alert">${t('上限（{0}回）まで調査中', [MAX_PARALLEL])}</small>` : ''}</div>
-      <div class="gs-btns">${claimable.length ? `<button data-act="ally-claim" data-id="${p.id}" class="primary">${t('成果を受け取る（{0}回分）', [claimable.length])}</button>` : ''}${buttons}</div></div>`;
+      <div class="gs-btns">${buttons}</div></div>`;
   }
 
   /** 出資の進み具合のバー。出資した直後の1回だけ、前の長さから伸ばす */
@@ -218,20 +145,11 @@ export class AllianceView {
     return f ? `<div class="st-bar al-funding"><i style="width:${w}%;--from:${Math.min(w, (f.from / p.cost) * 100)}%"></i></div>` : `<div class="st-bar"><i style="width:${w}%"></i></div>`;
   }
 
-  /** 調査ごとの回：受け取れる回・調査中の回（完了が近い順）・資金集め中の回 */
-  _runsOf(pid, runs, now = new Date()) {
-    const list = runs.filter((r) => r.project === pid);
-    return {
-      claimable: list.filter((r) => this.api.canClaim(r, now)),
-      running: list.filter((r) => r.done_at && new Date(r.done_at) > now).sort((a, b) => new Date(a.done_at) - new Date(b.done_at)),
-      open: list.find((r) => !r.done_at),
-    };
-  }
-
   act(act, id, btn, rerender) {
     if (!act.startsWith('ally-')) return false;
+    this.rerender = rerender;
     if (act === 'ally-tab') return (this.tab = id === 'friend' ? 'friend' : 'ally'), true;
-    if (act === 'ally-fund' && this.economy.canAfford(+id.split(':')[1])) fundBurst(btn, +id.split(':')[1]); // コインが調査のバーへ飛ぶ
+    if (act === 'ally-fund') return this._fund(id, btn), true;
     this._run(act, id, btn).catch((err) => this.toast(err.message, { error: true })).finally(() => { this.onChanged(); rerender(); });
     return true;
   }
@@ -258,25 +176,20 @@ export class AllianceView {
       this._log(t('同盟{0}を脱退しました', [name ? `「${name}」` : '']), t('同盟から脱退しました。'));
     } else if (act === 'ally-visit') {
       await this.onVisit(id, btn.dataset.name);
-    } else if (act === 'ally-fund') {
-      const [pid, n] = id.split(':');
-      const amount = +n;
-      if (!this.economy.spend(amount)) return;
-      const before = this._runsOf(pid, api.state?.runs ?? []).open?.funded ?? 0;
-      try {
-        const taken = await api.fund(pid, amount);
-        if (taken < amount) this.economy.earn(amount - taken); // 99回分が調査中で受け付けられなかった分は返金
-        // バーを前の長さから伸ばす（集め終わって次の回に移ったときは 0 から）
-        const after = this._runsOf(pid, api.state?.runs ?? []).open?.funded ?? 0;
-        this.lastFund = { pid, from: after >= before ? before : 0, shown: false };
-      } catch (err) {
-        this.economy.earn(amount);
-        throw err;
-      }
     } else if (act === 'ally-claim') {
-      // その調査の受け取れる回をまとめて受け取る
-      const { claimable } = this._runsOf(id, api.state?.runs ?? []);
-      await this.claimMany(claimable.map((r) => ({ project: id, run: r.id })));
+      await this.claims.claimAll();
     }
+  }
+
+  /** 出資：押した分はすぐ画面に出し、通信は続けて押した分をまとめて送る（allianceFund.js） */
+  _fund(id, btn) {
+    const [pid, n] = id.split(':');
+    const p = JOINT_PROJECTS.find((x) => x.id === pid);
+    const before = this._funding(p).funded;
+    if (!this.fund.add(pid, +n)) return;
+    fundBurst(btn, +n); // コインが調査のバーへ飛ぶ
+    // バーを前の長さから伸ばす（集め終わって次の回に移ったときは 0 から）
+    const after = this._funding(p).funded;
+    this.lastFund = { pid, from: after >= before ? before : 0, shown: false };
   }
 }

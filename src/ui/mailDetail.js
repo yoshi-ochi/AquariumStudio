@@ -25,7 +25,7 @@ export function mailSummary(m) {
   const d = m.data;
   if (m.kind === 'daily') return tr('総合評価 {0} ・ 収入 {1} ・ 来館者 最大{2}人', [gradeOf(d), coinText(d.income), num(d.peak)]);
   if (m.kind === 'offline') return tr('受け取り {0}（来館者 {1}人）{2}', [coinText(d.net), num(d.visitors), m.done ? tr(' ・ 受け取り済み') : '']);
-  if ((m.kind === 'trip' || m.kind === 'allyrun') && d.got) {
+  if (['trip', 'allyrun', 'allyall'].includes(m.kind) && d.got) {
     // 受け取った物は獲得アイテム一覧で見せたので、ここは数だけ（削除した魚種は数えない）
     const known = Object.entries(d.got).filter(([id]) => getCreature(id));
     return known.length ? tr('{0}種 {1}匹', [known.length, known.reduce((s, [, n]) => s + n, 0)]) : tr('持ち帰れる生き物はいませんでした');
@@ -50,6 +50,10 @@ export function mailDetail(m, { ops }) {
   if (m.kind === 'allyrun') {
     const p = JOINT_PROJECTS.find((x) => x.id === d.project);
     return dl([[tr('合同調査'), esc(p?.name ?? '—')], [tr('完了'), stamp(m.at)], [tr('状態'), state ?? tr('受け取り済み')], catchCount(d.got)]);
+  }
+  if (m.kind === 'allyall') {
+    const by = JOINT_PROJECTS.filter((p) => d.by?.[p.id]).map((p) => [esc(p.name), tr('{0}回', [num(d.by[p.id])])]);
+    return dl([...by, [tr('状態'), state], catchCount(d.got)]);
   }
   if (m.kind === 'discovery') {
     return dl([[tr('発見した生き物'), esc(getCreature(d.id)?.name ?? '—')], [tr('発見の報酬'), tr('{0}{1}（受け取り済み）', [yen(d.yen), d.dia ? tr(' と {0}ダイヤ', [d.dia]) : ''])]]);

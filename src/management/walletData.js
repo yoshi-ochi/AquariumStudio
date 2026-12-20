@@ -4,10 +4,16 @@ import { t } from '../i18n/i18n.js';
 /** 両替：100ダイヤ → 50,000コイン（固定。コインはダイヤにできない） */
 export const EXCHANGE = { dia: 100, coin: 50000 };
 
+/**
+ * 連続ログインボーナス（無償ダイヤ）：1日目 50、毎日 50 ずつ増えて10日目に 500、そのあとは毎日 500。
+ * restore：途切れた連続を回復するダイヤ。戻ってきた日から restoreDays 日のあいだ回復できる（restoreMin 日より短い連続は対象外）
+ */
+export const LOGIN = { step: 50, max: 500, restore: 3000, restoreDays: 7, restoreMin: 2 };
+/** 前の版の毎日同じ額のログインボーナス（同じ日に前の版で受け取っていたら、その分を引く） */
+export const OLD_LOGIN_DIA = 100;
+
 /** 無償ダイヤの入手量 */
 export const EARN = {
-  login: 100,
-  dailyTask: 50,
   daily: { S: 200, A: 150, B: 100, C: 50 },
   clean: 20,
   cleanPerDay: 25,
@@ -17,13 +23,6 @@ export const EARN = {
   goal: { 1: 30, 2: 60, 3: 100, 4: 150, 5: 200 },
   place: 200,
 };
-
-/** 毎日の依頼（エサやり・清掃・遠征）。flag は daily.js が数える出来事 */
-export const DAILY_TASKS = [
-  { id: 'feed', text: t('生き物にエサをあげる') },
-  { id: 'clean', text: t('水槽を掃除する') },
-  { id: 'trip', text: t('調査隊の成果を受け取る') },
-];
 
 /**
  * アイテム（ダイヤで買う。所持数は無期限）
