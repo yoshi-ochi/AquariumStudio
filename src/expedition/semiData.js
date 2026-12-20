@@ -35,6 +35,11 @@ export const DIVER = {
   adelie: { ...PENGUIN, walk: 0.9 },
   // 大きいぶん翼はゆっくり打ち、歩みも遅い。跳ねながら進むことはまれ
   emperorpenguin: { ...PENGUIN, flap: 1.5, walk: 0.45, land: [40, 110], float: [12, 30], leaps: false },
+  // 第34弾【未】：大きさの近い種から決めた値。キングはコウテイとアデリーの間、コガタは小さいぶん翼も歩みも細かい
+  kingpenguin: { ...PENGUIN, flap: 1.9, walk: 0.5, land: [35, 100], leaps: false },
+  kogatapenguin: { ...PENGUIN, flap: 3.4, walk: 0.8, climb: 0.7 },
+  capepenguin: PENGUIN,
+  magellanpenguin: PENGUIN,
 };
 
 /** アザラシ */
@@ -50,6 +55,8 @@ export const SEAL = {
     climb: 0.35,
     scoot: 0.5, // 陸で腹ばいのまま体を波打たせて進む速さ
   },
+  // セイウチ【未】：重いので動きは遅く、寝る・寝そべる時間が長い
+  seiuchi: { swim: [20, 50], breathe: [6, 14], bottle: [30, 70], sleep: [25, 60], land: [60, 150], belly: 0.1, ashore: 0.5, climb: 0.25, scoot: 0.22 },
 };
 
 /** ラッコ */
@@ -63,7 +70,7 @@ export const RAFT = {
   },
 };
 
-/** 長い脚で立つ鳥。sink は足が届かない深さでも、これより深くは沈まない（体長の倍数） */
+/** 長い脚で立つ鳥と、ホッキョクグマ。sink は足が届かない深さでも、これより深くは沈まない（体長の倍数） */
 export const WADER = {
   flamingo: {
     sink: 0.58, // 脚の長さ。これより深い水では、体を水面に浮かべて泳ぐ（フラミンゴは泳げる）
@@ -77,6 +84,20 @@ export const WADER = {
     stamp: 2.5, // 採食で足踏みする回数（毎秒）
     circle: 0.28, // くちばしを中心に回る速さ（1周 20〜25秒）
     march: [70, 150], // 群れがそろって歩く（集団ディスプレイ）間隔
+  },
+  // ホッキョクグマ【未】：フラミンゴと同じ型（歩く・頭を下げる・立ち止まる）。群れの行進と足踏みはさせない
+  hokkyokuguma: {
+    sink: 0.36, // 深い所では背中と頭を水面に出して泳ぐ
+    feedMin: 0,
+    walk: 0.24,
+    step: 0.3,
+    share: { feed: 0.25, stroll: 0.45, rest: 0.3 }, // feed は首を下げてにおいをかぎながら歩く
+    feed: [8, 20],
+    stroll: [12, 30],
+    rest: [10, 30],
+    stamp: 0.6,
+    circle: 0.05,
+    march: [1e9, 1e9],
   },
   shoebill: {
     sink: 0.36, // 泳がない。深い水槽では、浮いた草の上に立つ深さに留める

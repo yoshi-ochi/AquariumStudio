@@ -161,7 +161,9 @@ function penguin(c, { solid }) {
   }
   // ここまで（体・目・斑）は頭と胴。泳ぐときは首を前へ伸ばし、くちばしを進む向き（頭の先 +Y）へ向ける
   const N = S.neck ?? NECK;
-  const stretch = bendHead(N[0], N[1], 80 * DEG, rise(N[2], N[3]));
+  // 長いくちばしは目より低い所まで下がるので、高さだけで決めると先ほど曲がり足りずに反る。前へ出た分も足して、顔ごと曲げる
+  const lift = rise(N[2], N[3]);
+  const stretch = bendHead(N[0], N[1], 80 * DEG, S.zones ? (p) => lift({ y: p.y + 0.8 * Math.max(0, p.x - 0.04) }) : lift);
   const core = parts.length;
   const limbs = []; // [部品, 泳ぐ姿勢, 印]
   // 翼（フリッパー）：肩から下へ、体の脇の面に沿わせながら少しずつ離す。表は背の色、裏は白っぽく先が暗い

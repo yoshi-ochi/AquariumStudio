@@ -121,6 +121,7 @@ export default {
   '亜鯵型（タイ・ハタ）': 'Subcarangiform (sea bream, grouper)',
   '鯵型（アジ・イワシ）': 'Carangiform (jack, sardine)',
   'マグロ型（カツオ・カジキ）': 'Thunniform (skipjack, marlin)',
+  'アシカ科（前あしで羽ばたく）': 'Sea lion (foreflipper strokes)',
   'ウナギ型': 'Eel-like',
   'サメ': 'Shark',
   'ベラ型（胸びれで漕ぐ）': 'Wrasse-like (rows with pectoral fins)',

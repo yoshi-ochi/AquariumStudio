@@ -7,16 +7,17 @@
 |---|---|---|---|
 | 魚類（＋ウミガメ・イルカなど輪郭をなぞる種） | 参考画像のトレース（Python の生成スクリプト） | `fish-model` | `src/expedition/creatureAnatomyPhotoNN.js` |
 | ウミウシ | 三角形での組み立て（面の数を抑える） | `slug-model` | `src/expedition/creatureSlug.js`（部品と嚢舌類）、`creatureSlugCyerce.js`・`creatureSlugCyerceNigra.js`・`creatureSlugMantle*.js`（輪切り式のドーリス類）・`creatureSlugAeolid.js`・`creatureSlugDoris.js`・`creatureSlugPolycera.js`・`creatureSlugTritonia.js`・`creatureSlugShell.js`・`creatureSlugWing.js` |
-| それ以外（クラゲ・イカ・タコ・甲殻類・カブトガニ・ペンギン・水鳥・ラッコなど） | 部品の組み立て。手足のある動物の体は一枚の皮（`creatureSkin.js`） | `creature-model` | `src/expedition/creatureSoft.js`（入口）、`creatureSoftJelly.js`・`creatureSoftCephalopod.js`・`creatureSoftHanaika.js`・`creatureSoftCrustacean.js`・`creatureSoftPenguin.js`・`creatureSoftOtter.js`・`creatureSoftWader.js`・`creatureSoftHerp.js`（イモリ・ウーパールーパー）・`creatureSoftCroc.js`・`creatureSoftTortoise.js`、部品は `creatureKit.js`（両生類・爬虫類は `creatureHerpKit.js` も） |
+| それ以外（クラゲ・イカ・タコ・甲殻類・カブトガニ・ペンギン・水鳥・ラッコなど） | 部品の組み立て。手足のある動物の体は一枚の皮（`creatureSkin.js`） | `creature-model` | `src/expedition/creatureSoft.js`（入口）、`creatureSoftJelly.js`・`creatureSoftCephalopod.js`・`creatureSoftHanaika.js`・`creatureSoftCrustacean.js`・`creatureSoftPenguin.js`・`creatureSoftOtter.js`・`creatureSoftWader.js`・`creatureSoftHerp.js`（イモリ・ウーパールーパー）・`creatureSoftCroc.js`・`creatureSoftTortoise.js`・`creatureSoftDolphin.js`・`creatureSoftPinniped.js`・`creatureSoftPenguinSpecies.js`・`creatureSoftBear.js`・`creatureSoftSalamander.js`・`creatureSoftManta.js`（この6つの共有部品は `creatureZone.js`）、部品は `creatureKit.js`（両生類・爬虫類は `creatureHerpKit.js` も） |
 
 **参考画像のある作り方（画像登録型）と無い作り方（参照なし型）の2つがあり、依頼の文から決める：`docs/model/modes.md`**（判定の表・情報の補完・確認・本番への流れ・報告の形。3つの Skill に共通）。弾ごとの工夫とユーザーの指示は `docs/model/fish.md`・`slug.md`・`creature.md`（作る分類のものだけ読む）。
 
 ## いまの状態
-- 本番の生き物は282種（うちウミウシ55種）。追加予定でモデル待ちは521種（うちウミウシ146種）。
+- 本番の生き物は286種（うちウミウシ55種）。第34弾（下）を公開すると302種。追加予定でモデル待ちは、第34弾を除いて505種（うちウミウシ146種）。
 - 採取地は26か所が地図に出ている（メコン川は第32弾のジャイアントスネークヘッドで3種になって出た。アジアアロワナも手に入る）。種が3種そろうまで出ないのは、アフリカの川と湖（2種）・南極海（1種）・有明海（0種）。
-- 最新は第33弾（下）。その前は第32弾（カムルチー・ジャイアントスネークヘッド、参照なし型、2026-12-20。カムルチーはリストに無かったので `species:add` で足した。採取地は琵琶湖）。次は第34弾（第27弾は未採用のダンゴウオが使ったので欠番）。生成スクリプトは本体のフォルダの `reference/fish/_gen/genNN.py`。
-- **第33弾（水族館スタンプの看板の4種。2026-12-20、ブランチ `fish/stamp-originals`、参照なし型）は 2026-12-20 にユーザーの確認を得た（PR #412。公開日と配信サムネイルも記録済み。マージで公開）**：オワンクラゲ（加茂）・イロワケイルカ（仙台）・バイカルアザラシ（琵琶湖）・サツマハオリムシ（かごしま）。確認の画像は `reference/fish/compare_batch33.png`。イルカとアザラシは `gen33.py`（`docs/model/fish.md`）、クラゲとハオリムシは組み立て（`docs/model/creature.md`）。スタンプ限定種にモデルが付くのはこの3種が初めて。
-- 組み立てで作った種は21種（クラゲ5・サツマハオリムシ・オウムガイ・ハナイカ・モンハナシャコ・ラッコ・ペンギン2・ハシビロコウ・フラミンゴ・アカハライモリ・ウーパールーパー4系統・イリエワニ・ケヅメリクガメ）。ハナイカは 2026-12-18 に参照なし型で作り直した（#372）。
+- 最新は第34弾（下）。次は第35弾（第27弾は未採用のダンゴウオが使ったので欠番）。生成スクリプトは本体のフォルダの `reference/fish/_gen/genNN.py`（第33・34弾だけはワークツリーの同じ場所）。
+- **第34弾（水族館スタンプの2種目でモデル待ちだった16種。2026-12-20、ブランチ `fish/stamp-second`、参照なし型）は、ユーザーの形の確認待ち**：シャチ・カマイルカ・コビレゴンドウ・ワモンアザラシ・トド・セイウチ・ペンギン4種（キング・コガタ・ケープ・マゼラン）・ホッキョクグマ・オオサンショウウオ・イトウ・カタクチイワシ・メコンオオナマズ・ナンヨウマンタ。確認の画像は `reference/fish/compare_batch34.png`。魚3種は `gen34.py`（`docs/model/fish.md`）、ほかは組み立て（`docs/model/creature.md`）。これでスタンプの37館は2種ともモデルがそろう。
+- 第33弾（オワンクラゲ・イロワケイルカ・バイカルアザラシ・サツマハオリムシ）は 2026-12-20 に公開した（#411・#412）。
+- 組み立てで作った種は、第34弾の13種のほかに21種（クラゲ5・サツマハオリムシ・オウムガイ・ハナイカ・モンハナシャコ・ラッコ・ペンギン2・ハシビロコウ・フラミンゴ・アカハライモリ・ウーパールーパー4系統・イリエワニ・ケヅメリクガメ）。ハナイカは 2026-12-18 に参照なし型で作り直した（#372）。
 - 両生類・爬虫類の第2弾（アカハライモリ・ウーパールーパー4系統・イリエワニ・ケヅメリクガメ、計7種）は参照なし型で作り、2026-12-19 に公開した（#383。作り方は `docs/model/creature.md`）。ウーパールーパーの4系統は別の種、ケヅメリクガメは卵ガチャ（爬虫類）に置く（どちらもユーザーの決定）。
 
 ## 作らない種（ユーザーが名指しするまで）
@@ -25,7 +26,8 @@
 - 参考画像の差し替え待ち：クエ（青く斜め）、ソラスズメダイ（別種に見える）、アカククリ（ぼやけ・緑かぶり）、ヘコアユ（2匹重なり）、ブチウミウシ・フジタウミウシ（届いた画像は別の種だった）。
 
 ## 次にやること
-- 第33弾の4種：PR #411 → #412 の順にマージすると公開される（マージはユーザー）。`gen33.py` と撮影の補助を本体の `reference/fish/_gen/` へ写す。クラゲとハオリムシは組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。暗い水槽でのクラゲの発光・アザラシの上陸・イルカのジャンプは未確認。
+- 第34弾の16種：形の確認をもらったら、公開日の記録（`species:release`。#356 の行は手で消す）と配信サムネイルを足してマージする。暗い水槽・深い水槽でのホッキョクグマ、実機は未確認。
+- `gen33.py`・`gen34.py` と撮影の補助を本体の `reference/fish/_gen/` へ写す（本体への書き込みが止められたため、ワークツリーを片付ける前に）。組み立ての種は、iPhone アプリにはアプリの更新（OTA か審査）で届く。
 - 爬虫類の卵ガチャは3種で開く。いまは2種（イリエワニ・ケヅメリクガメ）なので、爬虫類をもう1種足すまでこの2種は手に入らない。第2弾の7種は組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。水槽の中での見え方と動きは未確認。
 - カクレクマノミ（ミッドナイト）の公開日が未記録（Issue #356。`npm run species:release` が今日の日付で足そうとする）。
 - 画像が届いた未作成の種を、「追加予定（採取地あり）」（`speciesRoster.js` の PLANNED）から順に作る。`npm run species:pull` は本体のフォルダで、main を最新にしてから実行する（古いと、公開済みの種が「情報が未補完」として `reference/fish/_custom.json` に戻る）。
