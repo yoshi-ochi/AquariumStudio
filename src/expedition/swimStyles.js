@@ -77,6 +77,8 @@ const ID_STYLE = {
   ookamiuo: 'ang', utsubo: 'ang', hanahige: 'ang',
   clione: 'clio',
   polypterus: 'poly',
+  // ライギョの仲間は胸びれで漕いで浮かび、速いときだけ体をくねらせる
+  kamuruchi: 'poly', snakehead: 'poly',
   // クマノミ類（スズメダイ科でも、デバスズメダイなど縦横比の大きい胸びれで羽ばたく種は lab のまま）
   kakure: 'clown', kumanomi: 'clown',
 };

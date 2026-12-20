@@ -205,5 +205,7 @@ export const RELEASES = {
   saltwatercroc: '2026-12-19',
   // 2026-12-20
   bluegill: '2026-12-20',
+  kamuruchi: '2026-12-20',
   largemouth: '2026-12-20',
+  snakehead: '2026-12-20',
 };

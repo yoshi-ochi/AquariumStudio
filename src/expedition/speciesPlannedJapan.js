@@ -173,4 +173,5 @@ export const PLANNED_JAPAN = [
   q('benishibori', 'ベニシボリ', 'Bullina lineata', 'bubble', 0.025, 2, 4, 0xf6f2ec, 0xd4e2ea, 0x58d0d8, 'diving', 'iso reef eastaus', '白い殻に紅色の線が走る巻貝の仲間。殻より大きな体には青く光るふち取りがあり、砂地でゴカイ類を食べる。', { mark: 0xd83a3a, model: true }),
   q('nabeka', 'ナベカ', 'Omobranchus elegans', 'eel', 0.07, 1, 1.5, 0xd8c840, 0xe8e0c0, 0xc8c040, 'diving', 'iso', '体の前半は暗い横帯、後半は黄色に黒い点。岩の穴やカキ殻にすみ、オスが卵を守る。', { pat: 'spots', mark: 0x1a1a16 }),
   q('tairikubaratanago', 'タイリクバラタナゴ', 'Rhodeus ocellatus', 'perch', 0.06, 1, 1.5, 0x9ab8c8, 0xf0d8d8, 0xd8a0a0, 'gill', 'biwa', '大陸から来て全国に広がったタナゴ。産卵期のオスはバラ色に染まり、二枚貝の中に卵を産む。'),
+  q('kamuruchi', 'カムルチー', 'Channa argus', 'eel', 0.7, 2, 4, 0x8c8050, 0xdad8c6, 0x5e5836, 'gill pots', 'biwa', '「ライギョ」と呼ばれる。体側にひし形の暗い斑が2列に並ぶ。えらの上の器官で空気を吸える。', { pat: 'spots', mark: 0x383322 }),
 ];
