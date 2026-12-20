@@ -130,6 +130,7 @@ import { PASS } from './management/walletData.js';
 import { Builder } from './building/builder.js';
 import { Daily } from './game/daily.js';
 import { showLoginBonus } from './ui/loginBonus.js';
+import { MissionView } from './ui/missionView.js';
 import { OFFLINE_MAX_HOURS } from './game/gameData.js';
 import { Purchases } from './online/purchases.js';
 import { StoreView } from './ui/storeView.js';
@@ -1366,7 +1367,11 @@ async function boot() {
   life.offlineHours = () => (wallet.hasPass() ? PASS.offlineHours : OFFLINE_MAX_HOURS);
   life.extraCostPerSec = () => reserve.stats().net / 3600;
   reserve.addEventListener('unpaid', (e) => e.detail && life.mail.add({ key: `reserve-unpaid:${new Date().toDateString()}`, kind: 'room', title: tr('環境保護区の維持費が払えていません'), body: tr('コインが足りないため、保護区の効果（来館者の増加）が止まっています。収入を増やすか、保護している生き物を減らしてください。') }));
-  const daily = new Daily({ wallet, mail: life.mail, toast, streak: { get: () => life.state.streak, set: (s) => (life.state.streak = s) } });
+  const daily = new Daily({ wallet, mail: life.mail, toast, streak: { get: () => life.state.streak, set: (s) => (life.state.streak = s) }, payCoin: (n) => {
+    economy.earn(n);
+    gain([{ kind: 'coin', n }]);
+  }, scale: () => economy.stage.visitorFactor / 4 });
+  life.dailyInfo = () => daily.info;
   // 連続ログインボーナス：渡したらすぐ保存し、画面を出す（閉じると獲得アイテム一覧）
   let loginShown = null;
   const saveStreak = () => autoSave.flush().catch((err) => console.warn(err.message));
@@ -1442,8 +1447,21 @@ async function boot() {
     firstDest: () => (DESTINATIONS.find((d) => d.stage <= economy.stage.level) ?? DESTINATIONS[0]).id,
   };
   const tutorial = new Tutorial({ guide, env: guideEnv, getState: () => life.state, getStats: () => life.stats(), economy, toast });
-  // 目標カードをタップ：達成済みなら報酬、まだなら進め方を案内する
-  life.onGoalTap = (g) => tutorial.guideGoal(g);
+  // 目標カードをタップ：ミッションの画面（デイリーを先に出す）。達成済みの目標のボタンは、カードのまま受け取る
+  const missionView = new MissionView({
+    daily, life,
+    onGuide: (g) => {
+      gameSheet.close();
+      tutorial.guideGoal(g);
+    },
+    onChange: () => gameSheet.view === 'mission' && gameSheet.render(),
+  });
+  const openMissions = () => {
+    missionView.tab = 'daily';
+    gameSheet.openPanel('mission');
+  };
+  life.onGoalTap = openMissions;
+  minigames.addEventListener('played', () => daily.count('minis'));
   // 案内の判定に使う数（4回/秒だけ計算する）
   let guideCtx = null;
   let guideCtxAt = 0;
@@ -1604,9 +1622,10 @@ async function boot() {
       staff: { title: tr('スタッフ'), live: true, view: new StaffView({ ops }) },
       shop: { title: tr('店舗運営'), live: true, view: new ShopView({ ops, economy, inventory, onPlace: (id) => { gameSheet.close(); mapPage.close(); if (mode !== 'hall-edit') enterHallEdit(); hall.startPlacement(id); } }) },
       ...life.panels,
+      mission: { title: tr('ミッション'), live: true, view: missionView },
       stamps: { title: tr('水族館スタンプ'), view: new StampView({ book: stamps, expeditions, economy, previews, toast, save: () => autoSave.flush().catch((err) => console.warn(err.message)), canStamp: () => !visiting }) },
       gacha: { title: tr('卵ガチャ'), live: true, view: new GachaView({ gacha, decor, wallet, items, purchases, previews, toast, onChange: () => gameSheet.view === 'gacha' && gameSheet.render() }) },
-      store: { title: tr('ショップ'), live: true, view: new StoreView({ wallet, items, daily, purchases, builder, toast, onChange: () => gameSheet.view && gameSheet.render() }) },
+      store: { title: tr('ショップ'), live: true, view: new StoreView({ wallet, items, daily, purchases, builder, toast, onMissions: openMissions, onChange: () => gameSheet.view && gameSheet.render() }) },
       mail: { title: tr('メール'), live: true, view: mailView },
       pool: { title: tr('イルカプール'), view: new PoolView({ pool, expeditions, previews, toast }) },
       diner: { title: tr('食堂'), view: new DinerView({ expeditions, economy, previews, isOpen: () => unlocked.has('diner') }) },

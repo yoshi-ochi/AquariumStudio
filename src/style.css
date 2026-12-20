@@ -868,8 +868,6 @@ body.editing #hud .hud-stat.gem, body[data-mode=tank] #hud .hud-stat.gem { displ
 body.visiting #hud .hud-stat.money, body.visiting #hud .hud-stat.gem, body.visiting #hud-save { display: none; }
 body.visiting #hud-avatar { border-color: var(--gold); }
 body.editing #hud .hud-stat.money, body[data-mode=tank] #hud .hud-stat.money { grid-row: 1; }
-.st-tasks { list-style: none; margin: 4px 0; padding: 0; font-size: 12px; }
-.st-tasks li.done { opacity: .6; }
 .bd-job { color: #e0a000; }
 /* 卵ガチャ */
 .gc-egg { display: inline-block; flex: none; width: 22px; height: 28px; vertical-align: middle; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; background: var(--egg); border: 3px solid var(--ring); }

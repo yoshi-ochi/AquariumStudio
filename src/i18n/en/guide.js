@@ -54,7 +54,8 @@ export default {
   '展示が充実するほど来館者が増え、コインがたまります。コインで水槽を増やしたり、水族館を拡張しましょう。':
     'Better exhibits bring more visitors and more coins. Use coins to add tanks and expand your aquarium.',
   '目標に挑戦': 'Take on goals',
-  '左上の目標カードをタップすると、達成のしかたを同じように案内します。': 'Tap the goal card at the top left and you’ll be guided the same way.',
+  '左上の目標カードをタップすると、ミッションの画面が開きます。「デイリーミッション」は毎日の報酬、「セクションミッション」は章ごとの目標で、「進め方」を押すと達成のしかたを同じように案内します。':
+    'Tap the goal card at the top left to open Missions. “Daily missions” give rewards every day. “Chapter missions” are goals by chapter: tap “How to” to be guided the same way.',
   'わかった': 'Got it',
   '育成': 'Raise',
   '育てたい生き物をタップして、図鑑の中の「育てる」で育てます（同じ生き物を使います）。': 'Tap the creature you want to raise and use “Raise” in the Field Guide (uses duplicates of the same creature).',
