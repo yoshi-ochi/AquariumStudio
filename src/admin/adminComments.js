@@ -1,4 +1,5 @@
 import { esc, select, toast } from './adminUi.js';
+import { CommentCard } from './commentCardPanel.js';
 import { FILTERS, KINDS, STATES, inFilter, kindOf } from './commentData.js';
 
 /**
@@ -21,6 +22,7 @@ export class CommentsTab {
     this.sel = null;
     this.filter = 'open';
     this.draft = null; // 書きかけのメモ（選んだコメントの分）
+    this.card = new CommentCard(); // Instagram と同じ見た目のカード（リール用）
     this.busy = false;
     this.error = '';
   }
@@ -63,14 +65,18 @@ export class CommentsTab {
       <section class="ad-card ad-edit">${x ? this._detailHtml(x, link(x)) : '<p class="ad-note">左の一覧からコメントを選んでください。</p>'}</section></div>`;
   }
 
+  _repliesOf(x) {
+    return this.rows.filter((r) => r.parent_id === x.id).sort((a, b) => a.commented_at.localeCompare(b.commented_at));
+  }
+
   _detailHtml(x, link) {
     const kind = kindOf(x);
     const parent = x.parent_id && this.rows.find((r) => r.id === x.parent_id);
-    const replies = this.rows.filter((r) => r.parent_id === x.id).sort((a, b) => a.commented_at.localeCompare(b.commented_at));
+    const replies = this._repliesOf(x);
     const sub = (r) => `<div class="ad-cm-body sub"><small>${who(r)}${r.is_own ? '（自分）' : ''}・${esc(when(r.commented_at))}</small>${esc(text(r))}</div>`;
     return `<h3>${who(x)} <small>${esc(when(x.commented_at))}${x.like_count ? `・いいね ${x.like_count}` : ''}</small></h3>
       ${parent ? `<h4>返信先</h4>${sub(parent)}` : ''}
-      <div class="ad-cm-body">${esc(text(x))}</div>
+      ${x.gone_at || !x.body ? `<div class="ad-cm-body">${esc(text(x))}</div>` : this.card.html(x, replies)}
       ${replies.length ? `<h4>返信</h4>${replies.map(sub).join('')}` : ''}
       <p class="ad-note">元の投稿：${link}　${esc(x.media_caption)}</p>
       ${select('種類', 'kind', kind, Object.entries(KINDS).map(([v, t]) => [v, !x.kind && v === kind ? `${t}（推定）` : t]))}
@@ -82,6 +88,8 @@ export class CommentsTab {
   }
 
   bind(root) {
+    const x = this.rows?.find((r) => r.id === this.sel);
+    if (x) this.card.bind(root, x, this._repliesOf(x));
     const on = (sel, type, fn) => root.querySelector(sel)?.addEventListener(type, fn);
     on('#ad-cmreload', 'click', () => {
       this.rows = null;
