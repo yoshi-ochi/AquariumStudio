@@ -74,6 +74,7 @@ import { finishCleaning, needsCleaning } from './tanks/tankCleaning.js';
 import { icon } from './ui/icons.js';
 import { AllianceApi } from './online/allianceApi.js';
 import { AllianceView } from './ui/allianceView.js';
+import { newToken } from './ui/allianceClaims.js';
 import { MapPage } from './ui/mapPage.js';
 import { LifeSystems } from './game/lifeSystems.js';
 import { BUILDING_VERSION, STORY_H, FLOOR_COUNT, START_ZONES, ATRIUM_TANK_POS, BASEMENT, isWing, isExtraFloor, isSlugFloor, SLUG_RECT, floorLevel, wingCount, slugCount, floorOrder, DEFAULT_LAYOUT, LAYOUT, WALL_EDITS, zonesUpToLevel, getZone, setLayout, setWallEdits, setZoneNames, zoneAt, zoneCenter, ZONES, floorLabel, GRID_X, GRID_Z0, CELL_SIZE } from './building/blueprint.js';
@@ -1393,7 +1394,7 @@ async function boot() {
   minigames.addEventListener('change', renderEvent);
   // 操作の案内（チュートリアル・目標の進め方）：押す場所を指のマークで示す
   const guide = new Guide();
-  if (import.meta.env.DEV) Object.assign(window, { __guide: guide, __hall: hall, __manager: manager, __life: life, __ex: expeditions, __decor: decor, __builder: builder, __reserve: reserve }); // 開発用：動作を調べる
+  if (import.meta.env.DEV) Object.assign(window, { __guide: guide, __hall: hall, __manager: manager, __life: life, __ex: expeditions, __decor: decor, __builder: builder, __reserve: reserve, __daily: daily, __mini: minigames }); // 開発用：動作を調べる
   const _box = new THREE.Box3();
   const _v = new THREE.Vector3();
   const guideEnv = {
@@ -1471,7 +1472,11 @@ async function boot() {
     api: allianceApi, online, economy, expeditions, toast,
     onVisit: (id, name) => visitAquarium(id, name),
     onChanged: () => mapPage.refresh(),
+    // 成果の受け取りの合い言葉（セーブに入れる。allianceClaims.js）と、受け取った直後の保存
+    tokens: { get: () => life.state.jointToken, renew: () => (life.state.jointToken = newToken()) },
+    save: () => autoSave.flush(),
   });
+  if (import.meta.env.DEV) window.__ally = allianceView; // 開発用：同盟の画面をログインなしで試す
   const expeditionView = new ExpeditionView({ economy, expeditions, toast, previews, getHome: () => home, getDiscount: () => researchBonus(life.backyard.level('field')), getCapacity: () => life.backyard.capacity, fishing: fishingScene, items, wallet, hasSlug: () => unlocked.has('slug1'), onChange: () => gameSheet.view === 'expedition' && gameSheet.render() });
   // 地図で選んだ仲間の水族館
   const placeView = {
@@ -1493,12 +1498,11 @@ async function boot() {
     isTripDone: (dest) => expeditions.trips.some((t) => t.dest === dest && expeditions.isDone(t)),
     loadPlaces: async () => {
       if (!online.user) return [];
-      await allianceApi.refresh();
+      await allianceApi.refresh({ maxAge: 600000 }); // 仲間の立地はめったに変わらない
       const allies = (allianceApi.state?.members ?? []).filter((m) => m.id !== online.user.id).map((m) => ({ ...m, kind: 'ally' }));
       const { friends } = await online.friends();
       const others = friends.filter((f) => !allies.some((a) => a.id === f.id));
-      const places = await allianceApi.places(others.map((f) => f.id));
-      return [...allies, ...places.map((p) => ({ ...p, kind: 'friend' }))];
+      return [...allies, ...others.map((p) => ({ ...p, kind: 'friend' }))];
     },
     onDest: (id) => {
       expeditionView.focus = id;
@@ -1960,11 +1964,12 @@ async function boot() {
       life.settleOffline(lastSavedAt, ops.visitorMult);
       autoSave.flush(); // 受け取り待ちの収入をすぐ保存（同じ時間を二重に数えない）
     }
-    // 同盟ボーナスの反映と、完了した合同調査のメール（10分ごとに確認。通信は1回）
-    const checkAlliance = () => allianceApi.refresh().then(() => allianceView.notifyRuns()).catch((err) => console.warn(err.message));
+    // 同盟ボーナスの反映と、完了した合同調査のメール（30分ごとに確認。通信は1回）。
+    // 完了の時刻は始まった時点で分かり、いちばん短い調査でも1時間かかるので、30分ごとでも知らせは遅れない
+    const checkAlliance = () => allianceApi.refresh().then(() => allianceView.claims.sync()).catch((err) => console.warn(err.message));
     checkAlliance();
     // 同盟に入っていない人は確認しない（加入したら同盟画面を開いた時点で state が入る）
-    setInterval(() => allianceApi.state && !visiting && document.visibilityState === 'visible' && checkAlliance(), 600000);
+    setInterval(() => allianceApi.state && !visiting && document.visibilityState === 'visible' && checkAlliance(), 1800000);
     if (online.recovery) friendPanel.open(); // 再設定メールから来たら新しいパスワードの入力へ
     // 別タブでログアウトしたらこのタブも閉じる
     online.sb.auth.onAuthStateChange((event) => event === 'SIGNED_OUT' && location.reload());

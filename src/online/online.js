@@ -254,12 +254,12 @@ export class Online {
 
   // ---- フレンド --------------------------------------------------------------
 
-  /** { friends, incoming, outgoing }：各要素は { id, name, friend_code } */
+  /** { friends, incoming, outgoing }：各要素は { id, name, friend_code, lat, lon } */
   async friends() {
     const me = this.user.id;
     const rows = this._check(await this.sb.from('friendships').select('requester, addressee, status'));
     const ids = [...new Set(rows.flatMap((r) => [r.requester, r.addressee]).filter((x) => x !== me))];
-    const profs = ids.length ? this._check(await this.sb.from('profiles').select('id, name, friend_code').in('id', ids)) : [];
+    const profs = ids.length ? this._check(await this.sb.from('profiles').select('id, name, friend_code, lat, lon').in('id', ids)) : [];
     const byId = new Map(profs.map((p) => [p.id, p]));
     const out = { friends: [], incoming: [], outgoing: [] };
     for (const r of rows) {

@@ -49,6 +49,17 @@ export class Expeditions extends EventTarget {
     if (fresh) this._newSpecies([id]);
   }
 
+  /** まとめて手に入れた生物（{ 種: 数 }）を在庫に加える。知らせは1回だけ（合同調査は一度に数千匹になることがある） */
+  discoverMany(counts) {
+    const fresh = Object.keys(counts).filter((id) => this.seenCount(id) === 0);
+    for (const [id, n] of Object.entries(counts)) {
+      this.seen[id] = this.seenCount(id) + n;
+      this.creatures[id] = this.count(id) + n;
+    }
+    this._emit();
+    this._newSpecies(fresh);
+  }
+
   /** 初めて図鑑に載った魚種を知らせる（新種発見の報酬。lifeSystems が受け取る） */
   _newSpecies(ids) {
     if (ids.length) this.dispatchEvent(new CustomEvent('discovered', { detail: ids }));

@@ -15,7 +15,7 @@ const today = (t = Date.now()) => {
 const newDay = (date = today()) => ({ date, income: 0, peak: 0, trips: 0, cleans: 0, feeds: 0, caught: 0, satSum: 0, satN: 0 });
 
 /** メールの種類 → 表示するタブ（system / report / ally） */
-export const TAB_OF = (kind) => (kind === 'trip' ? 'report' : kind === 'ally' || kind === 'allyrun' ? 'ally' : 'system');
+export const TAB_OF = (kind) => (kind === 'trip' ? 'report' : ['ally', 'allyrun', 'allyall'].includes(kind) ? 'ally' : 'system');
 
 /** 1日の総合評価：お客さまの満足度の平均で決める */
 export function gradeOf(day) {
@@ -84,6 +84,14 @@ export class Mailbox extends EventTarget {
 
   readAll() {
     this.items.forEach((m) => (m.read = true));
+    this._emit();
+  }
+
+  /** 届いているメールの件名・本文・中身を書き換える（件数が変わる知らせ） */
+  update(id, patch) {
+    const m = this.get(id);
+    if (!m) return;
+    Object.assign(m, patch);
     this._emit();
   }
 

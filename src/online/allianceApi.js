@@ -1,17 +1,45 @@
 import { t } from '../i18n/i18n.js';
 import { serverError } from '../i18n/serverText.js';
-/** 同盟・立地のサーバー通信（supabase/alliance.sql の表と関数を使う） */
+/** 同盟・立地のサーバー通信（supabase/alliance.sql の表と、supabase/joint_daily.sql の関数を使う） */
 const NOT_READY = /alliance|joint|lat|schema cache|does not exist/i;
-/** まとめて通信する関数（supabase/alliance_batch.sql）がまだ無いデータベースか */
+/** 関数（supabase/joint_daily.sql）がまだ無いデータベースか */
 const missingFn = (error) => !!error && (error.code === 'PGRST202' || /could not find the function/i.test(error.message));
 const CLAIM_CHUNK = 300;
+const DAY = 86400000;
+/** 日本時間の日付の番号（合同調査の1日の区切り。サーバーの joint_started_today と同じ0時） */
+const jstDay = (ms) => Math.floor((ms + 9 * 3600000) / DAY);
+
+/** サーバーの読み直しの結果を、画面で使う形にそろえる（未加入なら null） */
+function fromSync(s) {
+  if (!s) return null;
+  return { alliance: s.alliance, members: s.members, funded: s.funded, running: s.running, claimable: s.claimable, today: s.today, limit: s.limit, lastToken: s.last_token, skew: s.now * 1000 - Date.now(), at: Date.now() };
+}
+
+/** 前の関数（alliance_state）の結果から同じ形を作る。1日の回数は分からない（limit: null） */
+function fromRuns(s) {
+  if (!s) return null;
+  const now = Date.now();
+  const st = { alliance: s.alliance, members: s.members, funded: {}, running: {}, claimable: {}, today: 0, limit: null, skew: 0, at: now, runs: [] };
+  const claimed = new Set(s.contribs.filter((c) => c.claimed).map((c) => c.run_id));
+  for (const r of s.runs) {
+    const done = r.done_at && Date.parse(r.done_at);
+    if (!done) st.funded[r.project] = r.funded;
+    else if (done > now) (st.running[r.project] ??= []).push([done / 1000, 1]);
+    else if (!claimed.has(r.id) && done >= Date.parse(s.joined_at)) {
+      st.claimable[r.project] = (st.claimable[r.project] ?? 0) + 1;
+      st.runs.push(r);
+    }
+  }
+  for (const list of Object.values(st.running)) list.sort((a, b) => a[0] - b[0]);
+  return st;
+}
 
 export class AllianceApi {
   constructor(online) {
     this.online = online;
-    this.state = null; // { alliance, members, runs, contribs }
+    this.state = null; // fromSync の形
     this.ready = true;
-    this.noBatch = false; // alliance_batch.sql が未適用なら true（従来の通信に切り替える）
+    this.old = false; // joint_daily.sql が未適用なら true（前の関数で動く）
   }
 
   get sb() {
@@ -29,45 +57,24 @@ export class AllianceApi {
     return res.data;
   }
 
-  /** 自分の同盟の情報を読み直す。未加入なら state = null。通信は1回（alliance_state）。未適用なら従来の読み方 */
-  async refresh() {
-    if (!this.online.user) throw new Error(t('同盟機能にはログインが必要です'));
-    if (!this.noBatch) {
-      const res = await this.sb.rpc('alliance_state');
-      if (!missingFn(res.error)) {
-        const s = this._check(res);
-        return (this.state = s ? { alliance: s.alliance, members: s.members, runs: s.runs, contribs: s.contribs, joinedAt: s.joined_at } : null);
-      }
-      this.noBatch = true;
-    }
-    return this._refreshLegacy();
+  /** 新しい関数を呼ぶ。未適用のデータベースなら undefined（前の関数に切り替える） */
+  async _rpc(fn, args) {
+    if (this.old) return undefined;
+    const res = await this.sb.rpc(fn, args);
+    if (!missingFn(res.error)) return this._check(res);
+    this.old = true;
+    return undefined;
   }
 
-  async _refreshLegacy() {
-    const me = this.online.user.id;
-    const rows = this._check(await this.sb.from('alliance_members').select('alliance_id, joined_at').eq('user_id', me).limit(1));
-    if (!rows.length) return (this.state = null);
-    const id = rows[0].alliance_id;
-    // 合同調査：資金集め中・調査中のすべてと、最近30日に完了したもの（同じ調査は同時に99回まで）
-    const now = new Date().toISOString();
-    const since = new Date(Date.now() - 30 * 86400000).toISOString();
-    const [a, mem, active, done] = await Promise.all([
-      this.sb.from('alliances').select('*').eq('id', id).single(),
-      this.sb.from('alliance_members').select('user_id').eq('alliance_id', id),
-      this.sb.from('joint_runs').select('*').eq('alliance_id', id).or(`done_at.is.null,done_at.gt.${now}`).limit(400),
-      this.sb.from('joint_runs').select('*').eq('alliance_id', id).lte('done_at', now).gt('done_at', since).order('done_at', { ascending: false }).limit(300),
-    ]);
-    const memberIds = this._check(mem).map((m) => m.user_id);
-    const members = this._check(await this.sb.from('profiles').select('id, name, lat, lon').in('id', memberIds));
-    const runList = [...this._check(active), ...this._check(done)];
-    // URL が長くなりすぎないよう、100件ずつ問い合わせる
-    const contribs = [];
-    for (let i = 0; i < runList.length; i += 100) {
-      const ids = runList.slice(i, i + 100).map((r) => r.id);
-      contribs.push(...this._check(await this.sb.from('joint_contribs').select('run_id, amount, claimed').eq('user_id', me).in('run_id', ids)));
-    }
-    this.state = { alliance: this._check(a), members, runs: runList, contribs, joinedAt: rows[0].joined_at };
-    return this.state;
+  /**
+   * 自分の同盟の情報を読み直す。未加入なら state = null。通信は1回。
+   * maxAge（ミリ秒）を渡すと、それより新しい情報を持っているときは通信しない
+   */
+  async refresh({ maxAge = 0 } = {}) {
+    if (!this.online.user) throw new Error(t('同盟機能にはログインが必要です'));
+    if (maxAge && this.state && Date.now() - this.state.at < maxAge) return this.state;
+    const s = await this._rpc('alliance_sync');
+    return (this.state = s !== undefined ? fromSync(s) : fromRuns(this._check(await this.sb.rpc('alliance_state'))));
   }
 
   /** 加入できる同盟の一覧（人数つき） */
@@ -92,40 +99,69 @@ export class AllianceApi {
     this.state = null;
   }
 
-  /** 実際に受け付けられた金額を返す */
+  /** 出資する。実際に受け付けられた金額を返す。そのあとのようすも同じ通信で受け取る */
   async fund(project, amount) {
-    const taken = this._check(await this.sb.rpc('fund_joint', { p_project: project, p_amount: amount }));
-    await this.refresh();
+    const args = { p_project: project, p_amount: amount };
+    const r = await this._rpc('fund_joint_sync', args);
+    if (r !== undefined) {
+      this.state = fromSync(r.state);
+      return r.taken;
+    }
+    const taken = this._check(await this.sb.rpc('fund_joint', args));
+    await this.refresh().catch(() => {}); // 出資は済んでいるので、読み直しの失敗で返金しない
     return taken;
   }
 
-  /** 完了した調査の成果を受け取れるか：完了時点で同盟にいて、まだ受け取っていない（出資の有無は問わない） */
-  canClaim(run, now = new Date()) {
+  /** サーバーの時計の今（端末の時計のずれを直す） */
+  _now() {
+    return Date.now() + (this.state?.skew ?? 0);
+  }
+
+  /** 調査ごとのようす：{ claimable: 受け取れる回数, running: 調査中の回数, next: 次の完了（端末の時計）, funded } */
+  project(pid) {
     const st = this.state;
-    if (!st || !run.done_at || new Date(run.done_at) > now) return false;
-    if (st.joinedAt && new Date(st.joinedAt) > new Date(run.done_at)) return false;
-    return !st.contribs.some((c) => c.run_id === run.id && c.claimed);
-  }
-
-  /** refresh: false なら読み直さない（まとめて受け取るときは最後に1回だけ読み直す） */
-  async claim(runId, { refresh = true } = {}) {
-    const ok = this._check(await this.sb.rpc('claim_joint', { p_run: runId }));
-    if (refresh) await this.refresh();
-    return ok;
-  }
-
-  /** 複数の回を1回の通信でまとめて受け取る。受け取れた回の id の配列を返す。関数が未適用なら null（呼ぶ側が1件ずつ受け取る） */
-  async claimMany(runIds) {
-    if (this.noBatch) return null;
-    const out = [];
-    for (let i = 0; i < runIds.length; i += CLAIM_CHUNK) {
-      const res = await this.sb.rpc('claim_joint_many', { p_runs: runIds.slice(i, i + CLAIM_CHUNK) });
-      if (missingFn(res.error)) {
-        if (!i) return null;
-        throw serverError(res.error.message);
+    const now = this._now();
+    let claimable = st?.claimable[pid] ?? 0;
+    let running = 0;
+    let next = null;
+    for (const [sec, n] of st?.running[pid] ?? []) {
+      if (sec * 1000 <= now) claimable += n; // 読み直したあとに完了した分
+      else {
+        running += n;
+        next ??= sec * 1000 - st.skew;
       }
-      out.push(...(this._check(res) ?? []));
     }
+    return { claimable, running, next, funded: st?.funded[pid] ?? 0 };
+  }
+
+  /** 今日あと何回始められるか（日本時間の0時に戻る）。分からなければ null */
+  get left() {
+    const st = this.state;
+    if (st?.limit == null) return null;
+    const sameDay = jstDay(st.at + st.skew) === jstDay(this._now());
+    return Math.max(0, st.limit - (sameDay ? st.today : 0));
+  }
+
+  /**
+   * 受け取れる成果を全部受け取る：{ 調査: [回の id, …] }。同じ token で呼び直すと、同じ成果をもう一度返す（joint_daily.sql）。
+   */
+  async claimAll(token) {
+    const r = await this._rpc('claim_joint_all', { p_token: token });
+    if (r === null) return {};
+    if (r !== undefined) {
+      this.state = fromSync(r.state);
+      return r.runs;
+    }
+    // 前の関数：300件ずつ確認する
+    if (!this.state?.runs) await this.refresh();
+    const runs = this.state?.runs ?? [];
+    const out = {};
+    for (let i = 0; i < runs.length; i += CLAIM_CHUNK) {
+      const part = runs.slice(i, i + CLAIM_CHUNK);
+      const got = new Set(this._check(await this.sb.rpc('claim_joint_many', { p_runs: part.map((x) => x.id) })));
+      for (const x of part) if (got.has(x.id)) (out[x.project] ??= []).push(x.id);
+    }
+    await this.refresh().catch(() => {});
     return out;
   }
 
@@ -133,11 +169,5 @@ export class AllianceApi {
   async setLocation({ lat, lon }) {
     const round = (v) => Math.round(v * 10) / 10;
     this._check(await this.sb.from('profiles').update({ lat: round(lat), lon: round(lon) }).eq('id', this.online.user.id));
-  }
-
-  /** 指定ユーザーの立地つきプロフィール */
-  async places(ids) {
-    if (!ids.length) return [];
-    return this._check(await this.sb.from('profiles').select('id, name, lat, lon').in('id', ids));
   }
 }
