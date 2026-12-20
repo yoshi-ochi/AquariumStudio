@@ -11,7 +11,9 @@ import { curve } from './creatureHerpKit.js';
  * | 大きさ | 高さ 26 cm まで（モデルは 15 cm） | MBARI「Predatory tunicate」（Megalodicopia spp.） |
  * | 口 | 入水孔が大きな1対のくちびるに変わり、素早く閉じて獲物を包む。洞くつのような口を流れの来る方へ向ける | 同上 |
  * | 暮らし | 深さ 200〜3,900 m の岩の海底に付く | 同上 |
- * 推定（数値の出典が見つからない）：柄の長さ（高さの約 1/3）と太さ、口の幅（高さの 55%）、出水孔の位置（背の後ろ寄り）、触手の数、色の濃さ、透け具合。
+ * | 皮 | ゼラチン質で半透明。なめらかか、しわがある | Mandre & Rouse 2025（Diversity 17:859）の属の記載 |
+ * | 柄と体のつながり | 柄から体への移り変わりは短い。縦の筋肉が通る | 同上（属の記載。種の記載は見つからない） |
+ * 推定（数値の出典が見つからない）：柄の長さ（高さの約 1/3）と太さ、柄の付く位置（袋の底のやや後ろ）と広がり、口の幅（高さの 55%）、出水孔の位置（背の後ろ寄り）、触手の数、色の濃さ、透け具合。
  * 外の皮（被のう）は透ける膜、内側の壁は不透明にして、透けた体に見せる。口を閉じる動きは付けていない。
  */
 const TAU = Math.PI * 2;
@@ -33,6 +35,41 @@ function hood(t, a, k = 1, back = 0) {
   const z = Math.sin(a) * (RZ(t) + wavy);
   return [C[0] + x, C[1] + y * k + (c > 0 ? 0.02 : 0) * lip, z * k];
 }
+/** 柄の芯の位置 [x, z] と太さ。h は岩からの高さ */
+const STEM = { x: curve([[0.03, 0.004], [0.12, -0.012], [0.22, -0.034], [0.34, -0.056]]), r: curve([[0.03, 0.06], [0.07, 0.044], [0.14, 0.036], [0.24, 0.035], [0.34, 0.042]]) };
+
+/**
+ * 袋の底から岩まで続く、1枚の柄の皮。いちばん上の輪は袋の面の上に置き、面に沿って出てから下へ向きを変える（継ぎ目の段を出さない）。
+ * t0・t1 袋の面の格子のうち、柄の付く所の前後の端と、その間の段（後ろ → 前）。k・back は hood と同じ、w 柄の太さの倍率
+ */
+const HALF = 3; // 柄の付く所の左右の幅（格子の数。片側）
+function stalk(ts, k, back, w, hex, round = false) {
+  // 柄の付く所の縁を一周する格子の点：前の縁の中央から
+  const n = ts.length - 1;
+  const edge = [...Array(HALF * 2 + 1).keys()].map((i) => [n, i - HALF]).slice(HALF)
+    .concat([...Array(n - 1).keys()].map((j) => [n - 1 - j, HALF]), [...Array(HALF * 2 + 1).keys()].map((i) => [0, HALF - i]), [...Array(n - 1).keys()].map((j) => [j + 1, -HALF]), [...Array(HALF).keys()].map((i) => [n, i - HALF]));
+  const V3 = (p) => new THREE.Vector3(...p);
+  const top = 0.33;
+  const tm = (ts[0] + ts[n]) / 2;
+  const mid = V3(hood(tm, Math.PI, k, back));
+  const rows = [];
+  const P = edge.map(([j, i]) => {
+    const f = Math.atan2(i / HALF, (ts[j] - tm) / (ts[n] - tm));
+    const p = V3(round ? hood(tm + (ts[n] - tm) * 1.06 * Math.cos(f), Math.PI + (HALF / N) * TAU * 1.06 * Math.sin(f), k, back) : hood(ts[j], Math.PI + (i / N) * TAU, k, back));
+    const q = V3([STEM.x(top) + Math.cos(f) * STEM.r(top) * w, top, -Math.sin(f) * STEM.r(top) * w]);
+    const along = mid.clone().sub(p).setY(0).multiplyScalar(0.95).add(V3([0, -0.05, 0]));
+    return { p, q, along, f };
+  });
+  for (const t of [0, 0.14, 0.3, 0.48, 0.7, 1]) { // エルミート曲線
+    const [a, b, c, d] = [2 * t ** 3 - 3 * t * t + 1, t ** 3 - 2 * t * t + t, 3 * t * t - 2 * t ** 3, t ** 3 - t * t];
+    rows.push(P.map(({ p, q, along }) => p.clone().multiplyScalar(a).addScaledVector(along, b).addScaledVector(q, c).add(V3([0, -0.16 * d, 0])).toArray()));
+  }
+  [0.28, 0.23, 0.18, 0.13, 0.08, 0.03].forEach((y, j) => rows.push(P.map(({ f }, i) => {
+    const r = STEM.r(y) * w * (1 + (j % 2 ? 0.05 : -0.03) + 0.05 * Math.sin(i * 2.4 + j)); // 横と縦の浅いしわ
+    return [STEM.x(y) + Math.cos(f) * r, y, -Math.sin(f) * r];
+  })));
+  return loft(rows, hex, { capStart: false });
+}
 const ring = (fn) => Array.from({ length: N }, (_, i) => fn((i / N) * TAU));
 
 export function tunicate(c, { solid }) {
@@ -45,6 +82,13 @@ export function tunicate(c, { solid }) {
   // 外の皮：透ける膜。細い筋（筋肉）がくちびるへ放射状に走る
   const T = [0, 0.1, 0.22, 0.36, 0.5, 0.64, 0.77, 0.89, 1];
   const outer = loft(T.map((t) => ring((a) => hood(t, a))), (j, i) => mix(i % 2 ? milk : 0xffffff, skin, 0.12 + 0.2 * (1 - T[j])), { capEnd: false });
+  // 柄の付く所は皮をあけ、その縁から柄の皮を続ける（二重に重ねると縁が見える）
+  const [J0, J1] = [2, 5];
+  for (const name of ['position', 'color']) {
+    const a = outer.attributes[name].array;
+    const keep = [...a.keys()].filter((v) => { const q = Math.floor(v / 18); const [j, i] = [Math.floor(q / N), q % N]; return j < J0 || j >= J1 || i < N / 2 - HALF || i >= N / 2 + HALF; });
+    outer.setAttribute(name, new THREE.Float32BufferAttribute(keep.map((v) => a[v]), 3));
+  }
   outer.userData.clear = true;
   outer.userData.opacity = 0.46;
 
@@ -75,10 +119,11 @@ export function tunicate(c, { solid }) {
     const L = i % 2 ? 0.42 : 0.28;
     parts.push(rod(solid, 0.0052, 0.0014, p, [p[0] + 0.035, p[1] + (C[1] - p[1]) * L, p[2] * (1 - L)], mix(flesh, 0xffffff, 0.45), 4));
   }
-  // 柄：岩から立ち上がり、袋の後ろ下へ太くつながる。横に浅いしわ
-  const stem = spine([[0.0, 0.035, 0], [-0.012, 0.13, 0.004], [-0.035, 0.25, 0.004], [-0.052, 0.36, 0], [-0.062, 0.42, 0], [-0.07, 0.47, 0]], [0.05, 0.034, 0.032, 0.042, 0.062, 0.076], 15);
-  stem.forEach((s, k) => { if (k % 2 && k < 12) s.r = s.r.map((r) => r * 1.1); });
-  parts.push(body(stem, (j, i, t) => mix(mix(stalkHex, milk, smooth(0.35, 1, t)), 0x8a7e70, (j % 2 ? 0.16 : 0) * (1 - t) + (i % 2 ? 0.05 : 0)), 10));
+  // 柄：袋の底の面からそのまま細くなる。外は袋と同じ透ける皮、芯は内側の壁から続く不透明な組織
+  const tunic = stalk(T.slice(J0, J1 + 1), 1, 0, 1, (j, i) => mix(mix(i % 2 ? milk : 0xffffff, skin, 0.22), stalkHex, smooth(3, 9, j) * 0.8));
+  tunic.userData.clear = true;
+  tunic.userData.opacity = 0.46;
+  parts.push(stalk([0.2, 0.34, 0.49, 0.64], 0.925, 0.008, 0.74, (j, i) => mix(mix(mix(flesh, 0x8f735c, 0.62), deep, (i + j) % 2 ? 0.1 : 0), mix(stalkHex, milk, [8, 10].includes(i) ? 0.95 : 0.4 - (j % 2) * 0.12), smooth(0, 7, j)), true));
   // 出水孔：袋の背の後ろ寄りから上へ立つ短い管
   const [ox, oy] = [C[0] - 0.12, C[1] + 0.172];
   parts.push(body(spine([[ox + 0.012, oy - 0.02, 0], [ox - 0.012, oy + 0.035, 0], [ox - 0.03, oy + 0.075, 0]], [0.043, 0.033, 0.029], 5), (j) => mix(milk, skin, 0.5 - j * 0.1), 9));
@@ -96,7 +141,8 @@ export function tunicate(c, { solid }) {
     const a = (i / 6) * TAU + 0.4;
     parts.push(rod(solid, 0.014, 0.004, [Math.cos(a) * 0.032, 0.062, Math.sin(a) * 0.032], [Math.cos(a) * (0.09 + 0.02 * (i % 2)), 0.045, Math.sin(a) * (0.085 + 0.015 * (i % 2))], stalkHex, 4));
   }
-  wound([outer, ...parts]);
-  [outer, ...parts].forEach((g) => { g.userData.photo = true; });
-  return [...parts, outer];
+  const all = [...parts, tunic, outer];
+  wound(all);
+  all.forEach((g) => { g.userData.photo = true; });
+  return all;
 }
