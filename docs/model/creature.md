@@ -25,7 +25,7 @@
 - 動きは歩き（`behaviorData.js` の `walk`）。形そのものは動かさない（`mode` 3）。水槽の中での見え方と動きは未確認。
 
 ## オワンクラゲとサツマハオリムシ（参照なし型。細い帯と管）
-- 2026-12-20、ブランチ `fish/stamp-originals`。水族館スタンプの看板の種で、ユーザーの指示で優先して作った（**ユーザーの確認待ち**。確認の画像は `reference/fish/compare_batch33.png`）。数値の表と出典・推定値は各ファイルの先頭にある。
+- 2026-12-20、ブランチ `fish/stamp-originals`。水族館スタンプの看板の種で、ユーザーの指示で優先して作った（2026-12-20 にユーザーの確認を得た。確認の画像は `reference/fish/compare_batch33.png`）。数値の表と出典・推定値は各ファイルの先頭にある。
 - オワンクラゲ（`owankurage`、`jelly.kind: 'aequorea'`、`creatureSoftAequorea.js`、1,616 枚）：傘は低く厚い（高さ÷直径 0.36 は推定）、胃は傘の幅の約半分、放射管は約100本（モデルは96本）、触手は放射管の3〜6倍の数（48本に減らした）、傘の縁が緑に光る（加茂水族館のクラゲ図鑑・Naturalis「Zooplankton of the South Atlantic Ocean」）。縁の輪と暈は `glow`（水槽が暗いほど強く光る）。
 - サツマハオリムシ（`satsumahaorimushi`、体形 `tubeworm`、`creatureSoftTubeworm.js`、2,112 枚）：棲管 16 本の束。上はまっすぐ、基部は巻く、成長の節と不規則な明暗の帯、先に赤いえらと殻蓋（原記載 Miura, Tsukahara & Hashimoto 1997）。3本は半分引っ込めた姿。**太さは実寸の約2倍**（実寸だと糸のように細くて見えない）、棲管の色は推定。新しい分類「その他」（`speciesCategories.js`）に入る。
 - 細い帯（放射管・触手）は `grid` で作らない：`grid` は列の数を最低3にするので、細い帯に使うと三角形が増える。2点の組を並べる自前の `ribbon` か、`creatureKit.js` の `loft`（管）を使う。

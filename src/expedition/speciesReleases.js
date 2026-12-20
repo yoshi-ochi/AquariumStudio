@@ -208,4 +208,8 @@ export const RELEASES = {
   kamuruchi: '2026-12-20',
   largemouth: '2026-12-20',
   snakehead: '2026-12-20',
+  owankurage: '2026-12-20',
+  irowakeiruka: '2026-12-20',
+  baikalazarashi: '2026-12-20',
+  satsumahaorimushi: '2026-12-20',
 };
