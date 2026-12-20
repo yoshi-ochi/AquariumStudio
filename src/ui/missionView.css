@@ -1,4 +1,4 @@
-/* ミッションの画面（missionView.js）と、左上の目標カードのデイリーの行 */
+/* ミッションの画面（missionView.js）。.ms-dot は左上のミッションのボタンでも使う */
 .ms-all { width: 100%; min-height: 42px; }
 .ms-dot { display: inline-block; width: 8px; height: 8px; margin-left: 5px; background: #e5484d; border-radius: 50%; vertical-align: middle; }
 .ms-bonus { border-color: #f2b632; background: #fffaf0; }
@@ -11,5 +11,4 @@ button.ms-go.gs-info:active:not(:disabled) { background: #eaf3f9; border: 0; tra
 .ms-chapter { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 10px; color: var(--muted); background: #f1f7fb; border-radius: 10px; }
 .ms-chapter.open { color: var(--text); background: #dcebf4; }
 .ms-chapter small { flex-shrink: 0; font-variant-numeric: tabular-nums; }
-#goal-card .goal-daily { padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, .2); }
-#goal-card .goal-daily.ready { color: #ffe08a; font-weight: 700; }
+#goal-card .ms-dot { margin-left: 0; }

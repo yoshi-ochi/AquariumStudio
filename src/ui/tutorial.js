@@ -77,7 +77,7 @@ export class Tutorial {
       label: t('目標：{0}', [goal.text.replace(/（.*$/, '')]),
       onEnd: (completed) => {
         this.kind = null;
-        if (completed) this.toast(t('目標を達成したら、目標カードの「報酬」をタップしましょう'));
+        if (completed) this.toast(t('目標を達成したら、左上のミッションから報酬を受け取りましょう'));
       },
     });
   }

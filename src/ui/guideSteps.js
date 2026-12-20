@@ -70,7 +70,7 @@ export function tutorialSteps(env) {
     { title: t('水槽の中をレイアウト'), text: t('「水槽内レイアウトを編集」をタップ。水槽の中に入って、岩やサンゴ、海藻を置けます。'), target: 'button[data-act="tank-interior"]', done: (c) => c.mode === 'interior-edit' },
     { title: t('岩を置いてみる'), text: t('下のカタログから岩などを選び、水槽の中をタップして置きましょう。終わったら右上の「完了」。'), target: '#btn-done', tap: false, free: true, done: (c) => c.mode !== 'interior-edit' },
     { title: t('来館者とコイン'), text: t('展示が充実するほど来館者が増え、コインがたまります。コインで水槽を増やしたり、水族館を拡張しましょう。'), target: '.hud-stat.money', next: t('次へ') },
-    { title: t('目標に挑戦'), text: t('左上の目標カードをタップすると、ミッションの画面が開きます。「デイリーミッション」は毎日の報酬、「セクションミッション」は章ごとの目標で、「進め方」を押すと達成のしかたを同じように案内します。'), target: '#goal-card', next: t('はじめる') },
+    { title: t('目標に挑戦'), text: t('左上のミッションをタップすると、ミッションの画面が開きます。「デイリーミッション」は毎日の報酬、「セクションミッション」は章ごとの目標で、「進め方」を押すと達成のしかたを同じように案内します。'), target: '#goal-card', next: t('はじめる') },
   ];
 }
 
