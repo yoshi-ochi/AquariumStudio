@@ -41,7 +41,7 @@ function merge(list, entries) {
 
 /** 獲得アイテム一覧を出している・出す予定があるか（チュートリアルを重ねないため） */
 export function rewardBusy() {
-  return pending.length > 0 || !!(open && open.el.isConnected);
+  return pending.length > 0 || !!document.getElementById('login-bonus') || !!(open && open.el.isConnected);
 }
 
 /** 受け取った物を一覧に出す */
@@ -56,12 +56,16 @@ export function gain(entries) {
   timer = setTimeout(flush, BATCH_MS);
 }
 
+/** 起動画面・起動時の案内・採取の様子の再生・ガチャの開封の演出・購入の待ち画面・ミニゲームの途中か */
+export function sceneBusy() {
+  const splash = document.getElementById('splash');
+  return !!((splash && !splash.hidden && getComputedStyle(splash).display !== 'none') || document.querySelector('#fishing-scene:not([hidden]), #new-species, #layout-picker:not([hidden]), #gacha-motion, #purchase-wait, #mg-player'));
+}
+
 function flush() {
   if (!pending.length || open) return;
-  // 起動画面・起動時の案内・採取の様子の再生・ガチャの開封の演出・購入の待ち画面・ミニゲームが終わるまで待つ
-  const splash = document.getElementById('splash');
-  const busy = (splash && !splash.hidden && getComputedStyle(splash).display !== 'none') || document.querySelector('#fishing-scene:not([hidden]), #new-species, #layout-picker:not([hidden]), #gacha-motion, #purchase-wait, #mg-player');
-  if (busy) {
+  // 連続ログインボーナスの画面も、閉じてから出す
+  if (sceneBusy() || document.getElementById('login-bonus')) {
     timer = setTimeout(flush, 400);
     return;
   }

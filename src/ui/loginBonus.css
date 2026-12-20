@@ -1,0 +1,19 @@
+/* 連続ログインボーナス（loginBonus.js） */
+#login-bonus { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(8, 25, 40, .55); }
+#login-bonus .lb-card { display: flex; flex-direction: column; gap: 10px; width: min(360px, 100%); padding: 18px 16px 16px; color: var(--text); background: #fff; border: 3px solid var(--bar-line); border-radius: 14px; animation: wb-in .28s ease-out; }
+#login-bonus h3 { margin: 0; color: var(--bar); font-size: 19px; text-align: center; }
+#login-bonus p { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
+#login-bonus .lb-day { display: flex; justify-content: center; align-items: baseline; gap: 12px; color: var(--text); font-size: 16px; }
+#login-bonus .lb-day span { color: var(--bar); font-size: 22px; font-weight: 700; }
+.lb-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lb-days li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 6px 2px; font-size: 12px; font-weight: 700; background: #f1f7fb; border: 2px solid transparent; border-radius: 10px; font-variant-numeric: tabular-nums; }
+.lb-days li small { color: var(--muted); font-size: 11px; font-weight: 500; white-space: nowrap; }
+.lb-days li.done { background: #dcebf4; }
+.lb-days li.today { background: #fff6dd; border-color: #f2b632; }
+.lb-days li i { position: absolute; top: -5px; right: -3px; display: grid; place-items: center; width: 16px; height: 16px; color: #fff; background: #2f9e5f; border-radius: 50%; font-size: 10px; font-style: normal; }
+.lb-restore { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: #fff4f2; border: 1px solid #f0b8ae; border-radius: 10px; }
+.lb-restore b { font-size: 14px; }
+.lb-restore small { color: var(--text); font-size: 12px; line-height: 1.6; }
+#login-bonus button { min-height: 46px; font-size: 16px; }
+#login-bonus .lb-restore button { min-height: 40px; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { #login-bonus .lb-card { animation: none; } }

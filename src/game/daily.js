@@ -1,4 +1,5 @@
-import { EARN, DAILY_TASKS } from '../management/walletData.js';
+import { EARN, DAILY_TASKS, LOGIN, OLD_LOGIN_DIA } from '../management/walletData.js';
+import { jstDay, loginDia, restoreOffer, stepStreak } from './loginStreak.js';
 import { t as tr } from '../i18n/i18n.js';
 
 /** 日付の区切りは mailbox の1日の報告と同じ（端末の日付） */
@@ -7,16 +8,18 @@ const today = (t = Date.now()) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 const FIELD_TASK = { feeds: 'feed', cleans: 'clean', trips: 'trip' };
-const emptyDay = (date) => ({ date, login: false, tasks: [], cleanDia: 0 });
+const emptyDay = (date) => ({ date, login: false, streakLogin: false, tasks: [], cleanDia: 0 });
 
 /**
- * 毎日のダイヤ：ログインボーナス・毎日の依頼（エサやり・清掃・遠征）・清掃完了（1日25回まで）・1日の評価。
- * state = { date, login, tasks: [達成した依頼id], cleanDia: その日に清掃でもらった回数, evalDate: 評価のダイヤを渡した最後の日 }
+ * 毎日のダイヤ：連続ログインボーナス（数え方は loginStreak.js）・毎日の依頼（エサやり・清掃・遠征）・清掃完了（1日25回まで）・1日の評価。
+ * 連続の記録は streak（{ get(), set(s) }。main.js が life.state.streak につなぐ。この state は前の版のアプリが日付の変わり目に作り直すため）。
+ * 'login'：その日のボーナスを渡した（画面を出す）。
+ * state = { date, login, streakLogin: この版で渡した, tasks: [達成した依頼id], cleanDia: その日に清掃でもらった回数, evalDate: 評価のダイヤを渡した最後の日 }
  */
 export class Daily extends EventTarget {
-  constructor({ wallet, mail, toast }) {
+  constructor({ wallet, mail, toast, streak }) {
     super();
-    Object.assign(this, { wallet, mail, toast });
+    Object.assign(this, { wallet, mail, toast, streakStore: streak });
     this.state = { ...emptyDay(today()), evalDate: '' };
     this.isActive = () => false; // 自分の水族館を遊んでいる間だけ true（main.js が差し込む。訪問中は渡さない）
     mail.addEventListener('counted', (e) => this._counted(e.detail.field));
@@ -27,11 +30,43 @@ export class Daily extends EventTarget {
   tick(now = Date.now()) {
     if (!this.isActive()) return;
     this._roll(now);
-    if (!this.state.login) {
-      this.state.login = true;
-      this.wallet.grant(EARN.login, tr('ログインボーナス'));
-      this._emit();
+    this._login(jstDay(now));
+  }
+
+  _login(day) {
+    const next = stepStreak(this.streakStore.get(), day);
+    if (!next) return;
+    const { back, ...s } = next;
+    this.streakStore.set(s);
+    const old = this.state.login && !this.state.streakLogin ? OLD_LOGIN_DIA : 0; // 今日、前の版のアプリで受け取った分
+    this.state.login = this.state.streakLogin = true;
+    const n = back ? 0 : Math.max(0, loginDia(s.n) - old);
+    if (n) {
+      this.wallet.grant(n, tr('連続ログイン {0}日目', [s.n]));
+      this.dispatchEvent(new Event('login'));
     }
+    this._emit();
+  }
+
+  /** 連続ログインの日数 */
+  get streak() {
+    return this.streakStore.get()?.n ?? 0;
+  }
+
+  /** 今、回復できる連続（なければ null） */
+  get restoreOffer() {
+    return restoreOffer(this.streakStore.get(), jstDay());
+  }
+
+  /** ダイヤを使って、途切れた連続を回復する。今日のボーナスの差額も渡す */
+  restoreStreak() {
+    const o = this.restoreOffer;
+    if (!o || !this.isActive() || !this.wallet.spend(LOGIN.restore, 'login-restore')) return false;
+    this.streakStore.set({ ...this.streakStore.get(), n: o.n, lost: null });
+    if (o.diff) this.wallet.grant(o.diff, tr('連続ログインの回復（{0}日目との差）', [o.n]));
+    this.dispatchEvent(new Event('restored'));
+    this._emit();
+    return true;
   }
 
   get tasks() {

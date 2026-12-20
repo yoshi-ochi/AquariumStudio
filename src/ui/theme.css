@@ -36,19 +36,19 @@ b, strong, h1, h2, h3, h4, th { font-weight: 700; }
 .gs-tabs button.active, .sp-seg button.active, .menu-seg button[aria-pressed="true"] { color: var(--tab-on); background: #fff; }
 
 /* ---- B: ボタン（シートと確認の画面の中だけ。高さは min-height 38px のまま） ---- */
-:where(#game-sheet, #friend-sheet, #menu-sheet, #offline-report, #login-host, #save-conflict, #gl-lost) button {
+:where(#game-sheet, #friend-sheet, #menu-sheet, #offline-report, #login-bonus, #login-host, #save-conflict, #gl-lost) button {
   background: #fff; border: 2px solid var(--ghost-edge); border-bottom-width: 4px; border-radius: 12px; font-weight: 700;
 }
-:where(#game-sheet, #friend-sheet, #menu-sheet, #offline-report, #login-host, #save-conflict, #gl-lost) button:is(.primary, .accent) {
+:where(#game-sheet, #friend-sheet, #menu-sheet, #offline-report, #login-bonus, #login-host, #save-conflict, #gl-lost) button:is(.primary, .accent) {
   color: #fff; background: var(--accent); border-color: var(--btn-edge);
 }
-:where(#game-sheet, #friend-sheet, #menu-sheet, #offline-report, #login-host, #save-conflict, #gl-lost) button.dia {
+:where(#game-sheet, #friend-sheet, #menu-sheet, #offline-report, #login-bonus, #login-host, #save-conflict, #gl-lost) button.dia {
   color: var(--dia-ink); background: var(--dia); border-color: var(--dia-edge);
 }
-:where(#game-sheet, #friend-sheet, #menu-sheet, #offline-report, #login-host, #save-conflict, #gl-lost) button.lack {
+:where(#game-sheet, #friend-sheet, #menu-sheet, #offline-report, #login-bonus, #login-host, #save-conflict, #gl-lost) button.lack {
   color: var(--muted); background: var(--lack); border-color: var(--lack-edge); opacity: 1;
 }
-:where(#game-sheet, #friend-sheet, #menu-sheet, #offline-report, #login-host, #save-conflict, #gl-lost) button:active:not(:disabled) {
+:where(#game-sheet, #friend-sheet, #menu-sheet, #offline-report, #login-bonus, #login-host, #save-conflict, #gl-lost) button:active:not(:disabled) {
   transform: translateY(2px); border-bottom-width: 2px;
 }
 /* 溝の中のタブは段を付けない */
