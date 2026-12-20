@@ -1,0 +1,16 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/slug-01/slug-01.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/slug-01/slug-01-zundamon-bgm.mp4",
+  "lines": [
+    { "at": 0.4, "text": "ウミウシモードを、解放できるようになりました。" },
+    { "at": 4.5, "text": "ウミウシだけを探す、調査隊を出せます。" },
+    { "at": 9.1, "text": "色も、形も、こんなにちがう。" },
+    { "at": 13.7, "text": "いま会えるのは、55種。" },
+    { "at": 18.3, "text": "見つけたら、あなたの水族館で展示。" },
+    { "at": 24.2, "text": "ほしいウミウシ、コメントで募集中。" }
+  ],
+  "speed": 1.25
+}

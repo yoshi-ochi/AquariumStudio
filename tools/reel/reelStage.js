@@ -41,8 +41,9 @@ export const back = (k) => 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2;
  * @param {Array} o.captions [出る秒, 消える秒, 文]
  * @param {[number, number]} o.tagline 最後の「水族館をつくるゲーム『アクスタ』」を出す秒・消す秒
  * @param {number} [o.captionY] 字幕の高さ（上にカードを置く回は下げる）
+ * @param {number} [o.near] カメラが描きはじめる距離（小さな生き物にガラスの外から寄る回は小さくする）
  */
-export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip = [], k = 1, duration, captions, tagline, captionY = 300 }) {
+export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip = [], k = 1, duration, captions, tagline, captionY = 300, near = null }) {
   const gl = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -119,11 +120,12 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
     return o;
   }
 
-  const cam = new THREE.PerspectiveCamera(22, W / H, 1 * k, 12 * k);
+  const cam = new THREE.PerspectiveCamera(22, W / H, near ?? 1 * k, 12 * k);
 
   /**
    * 回ごとの動きを受け取り、コマを作る関数を返す。
-   * @param {{ view: (t: number) => { pos: THREE.Vector3, target: THREE.Vector3 }, light: (t: number) => number, update: (t: number) => void, overlay?: (ctx: CanvasRenderingContext2D, t: number) => void }} show
+   * @param {{ view: (t: number) => { pos: THREE.Vector3, target: THREE.Vector3, fov?: number }, light: (t: number) => number, update: (t: number) => void, overlay?: (ctx: CanvasRenderingContext2D, t: number) => void }} show
+   *   view の fov は画角（度。省くと 22）。小さな生き物を遠くから大きく映すときに狭くする
    *   overlay は字幕の上に重ねて描くもの（コメントのカードなど）。題だけのコマには描かない
    */
   function run({ view, light, update, overlay = null }) {
@@ -131,6 +133,10 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
       const v = view(t);
       cam.position.copy(v.pos);
       cam.lookAt(v.target);
+      if (cam.fov !== (v.fov ?? 22)) {
+        cam.fov = v.fov ?? 22;
+        cam.updateProjectionMatrix();
+      }
       updateWater(t);
       setSwayTime(t);
       const lit = light(t); // 生まれる間は水槽を暗くして、光を目立たせる
