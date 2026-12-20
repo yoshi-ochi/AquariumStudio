@@ -28,10 +28,10 @@ const gem = (c, r, role, ax = null) => { // 正二十面体（目）
 };
 
 // ---- 目：まぶたのくぼみに埋める。ふちの黒い皮膚 → 眼球 → 光
-const E = A.face.eye; const hit = cast(F, E.from, sub(E.to, E.from)); const en = gradient(F, hit, 0.004).n;
+const { toBody, turn, cm } = A.face; const E = { ...A.face.eye, r: A.face.eye.r * cm }; const hit = cast(F, toBody(E.from), turn(sub(E.to, E.from))); const en = gradient(F, hit, 0.004).n;
 {
   const f = unit(sub([1, -0.28, 0], en.map((v) => v * dot([1, -0.28, 0], en)))); const u = cross(en, f); const N = 9; // アーモンド形のふち
-  const rim = Array.from({ length: N }, (_, i) => { const a = (i / N) * Math.PI * 2; const c = Math.cos(a); return move(project(F, move(move(hit, f, c * E.r * 1.75), u, Math.sin(a) * E.r * 1.12 * (1 - 0.18 * c)), 3), en, 0.0022); });
+  const rim = Array.from({ length: N }, (_, i) => { const a = (i / N) * Math.PI * 2; const c = Math.cos(a); return move(project(F, move(move(hit, f, c * E.r * 1.6), u, Math.sin(a) * E.r * 1.12 * (1 - 0.18 * c)), 3), en, 0.0022); });
   const pts = [move(hit, en, 0.003), ...rim]; const T = rim.map((_, i) => [0, i + 1, ((i + 1) % N) + 1]);
   add(pts, T.map((t) => (dot(cross(sub(pts[t[1]], pts[t[0]]), sub(pts[t[2]], pts[t[0]])), en) < 0 ? [t[0], t[2], t[1]] : t)), ROLE.RIM);
   const c = move(hit, en, -E.r * 0.3); gem(c, E.r, ROLE.EYE); gem(move(c, unit([en[0] + 0.25, en[1] + 0.65, en[2] + 0.1]), E.r * 0.92), E.r * 0.2, ROLE.GLINT);
@@ -39,20 +39,20 @@ const E = A.face.eye; const hit = cast(F, E.from, sub(E.to, E.from)); const en =
 // ---- くちびる：面に沿う黒い帯（鼻の下 → 口の角）
 {
   // 鼻先は、中心 turn[0] から見た角度ごとに（0° が真正面）、横は x ごとに、外から当てて面の上の点を拾う
-  const { y, turn: [cx, deg], side } = A.face.lips;
-  const M = [...deg.map((a) => { const [c, s] = [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]; return cast(F, [cx + c * 0.2, y, s * 0.2], [-c, 0, -s]); }), ...side.map(([x, yy]) => cast(F, [x, yy, 0.3], [0, 0, -1]))];
-  const w = M.map((_, k) => 0.0036 * Math.min(1, 0.4 + (M.length - 1 - k) * 0.3)); const L = [];
+  const { turn: [cu, around], side } = A.face.lips;
+  const M = [...around.map(([a, cv]) => { const [c, s] = [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]; return cast(F, toBody([cu + c * 30, cv, s * 30]), turn([-c, 0, -s])); }), ...side.map(([u, v]) => cast(F, toBody([u, v, 40]), [0, 0, -1]))];
+  const w = M.map((_, k) => 0.0031 * Math.min(1, 0.4 + (M.length - 1 - k) * 0.3)); const L = [];
   M.forEach((p, i) => { const n = gradient(F, p, 0.003).n; const t = unit(sub(M[Math.min(M.length - 1, i + 1)], M[Math.max(0, i - 1)])); const b = unit(cross(t, n)); for (const s of [1, -1]) { const q = move(project(F, move(p, b, (s * w[i]) / 2), 3), n, 0.0013); if (i === 0) q[2] = 0; L.push(q); } });
   for (let i = 0; i < M.length - 1; i++) { const n = gradient(F, M[i], 0.003).n; const o = i * 2; for (const t of [[o, o + 1, o + 2], [o + 1, o + 3, o + 2]]) add(t.map((k) => L[k]), [dot(cross(sub(L[t[1]], L[t[0]]), sub(L[t[2]], L[t[0]])), n) < 0 ? [0, 2, 1] : [0, 1, 2]], ROLE.BLACK); }
 }
 // ---- 鼻：上が広く下がせまい、黒い鼻鏡（左半分）。横の輪郭を前へ少し出す
 {
-  const ny = A.face.nose[1]; const nx = cast(F, [0.7, ny, 0], [-1, 0, 0])[0] + 0.003;
-  const ring = (x, k, top, low) => [[x, ny + top, 0], [x, ny + top * 0.93, 0.0095 * k], [x - 0.001, ny + top * 0.35, 0.0155 * k], [x - 0.0005, ny + low * 0.35, 0.0135 * k], [x, ny + low * 0.85, 0.006 * k], [x, ny + low, 0]];
-  const R = [ring(nx - 0.014, 1.02, 0.0135, -0.013), ring(nx - 0.002, 1.04, 0.0135, -0.013), ring(nx + 0.0055, 0.82, 0.0095, -0.0105)]; const P = [...R.flat(), [nx + 0.0075, ny - 0.0005, 0]]; const T = [];
+  const { v, half: h, up, low } = A.face.nose; const tip = cast(F, toBody([60, v, 0]), turn([-1, 0, 0])); const o = toBody([0, v, 0]); const f = turn([1, 0, 0]); const nu = dot(sub(tip, o), f) / cm;
+  const ring = (u, k, slope) => [[0, up], [h * 0.62, up * 0.94], [h, up * 0.3], [h * 0.86, low * 0.4], [h * 0.4, low * 0.88], [0, low]].map(([w, y]) => toBody([nu + u + slope * y, v + y * k, w * k]));
+  const R = [ring(-3.6, 1, 0), ring(-0.5, 1.02, -0.12), ring(0.45, 0.8, -0.12)]; const P = [...R.flat(), toBody([nu + 0.7, v, 0])]; const T = [];
   for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) T.push([j * 6 + i, j * 6 + i + 1, (j + 1) * 6 + i], [j * 6 + i + 1, (j + 1) * 6 + i + 1, (j + 1) * 6 + i]);
   for (let i = 0; i < 5; i++) T.push([12 + i, 13 + i, 18]);
-  const c = [nx - 0.008, ny, 0]; add(P, T.map((t) => (dot(cross(sub(P[t[1]], P[t[0]]), sub(P[t[2]], P[t[0]])), sub(P[t[0]].map((v, i) => (v + P[t[1]][i] + P[t[2]][i]) / 3), c)) < 0 ? [t[0], t[2], t[1]] : t)), ROLE.BLACK);
+  const c = toBody([nu - 1.6, v, 0]); add(P, T.map((t) => (dot(cross(sub(P[t[1]], P[t[0]]), sub(P[t[2]], P[t[0]])), sub(P[t[0]].map((v, i) => (v + P[t[1]][i] + P[t[2]][i]) / 3), c)) < 0 ? [t[0], t[2], t[1]] : t)), ROLE.BLACK);
 }
 // ---- 爪：下へ曲がる3面のとげ
 for (const { a, b, r } of A.claws) {
@@ -81,11 +81,13 @@ const hollow = T.map((t, i) => {
   const m = [0, 1, 2].map((k) => (V[t[0]][k] + V[t[1]][k] + V[t[2]][k]) / 3); const p = project(F, m, 2); const { n } = gradient(F, p, 0.002);
   const H = [0.015, 0.03, 0.055, 0.09]; return H.reduce((s, h) => s + 1 - Math.min(1, Math.max(0, F(...move(p, n, h)) / h)), 0) / H.length;
 });
+const bad = T.filter((t, i) => { if (role[i] !== ROLE.FUR) return false; const q = t.map((v) => V[v]); return dot(cross(sub(q[1], q[0]), sub(q[2], q[0])), gradient(F, [0, 1, 2].map((k) => (q[0][k] + q[1][k] + q[2][k]) / 3)).n) < 0; });
+console.log('裏返った面', bad.length, bad.slice(0, 4).map((t) => V[t[0]].map((v) => v.toFixed(3)).join(',')).join(' '));
 console.log('点', V.length, '三角形', T.length, '大きさ', [0, 1, 2].map((i) => { const c = V.map((p) => p[i]); return [Math.min(...c), Math.max(...c)].map((v) => v.toFixed(3)).join('〜'); }).join(' / '));
 if (PNG) {
   const C = [[232, 226, 212], [34, 30, 30], [20, 17, 16], [240, 240, 240], [60, 54, 50]]; const faces = T.map((t, i) => [...t.map((v) => V[v]), C[role[i]]]);
-  const c = [0, 0.3, 0]; const h = [0.4, 0.425, 0];
-  sheet(PNG, faces, [{ dir: [0, 0.03, 1], at: c, span: 1.1 }, { dir: [1, 0.35, 1.2], at: c, span: 1.1 }, { dir: [1, 0.06, 0.001], at: c, span: 1.0 }, { dir: [0.001, 1, 0], at: c, span: 1.45 }, { dir: [-1, 0.3, 0.9], at: c, span: 1.1 }, { dir: [1, -0.5, 1], at: c, span: 1.1 }, { dir: [0, 0.03, 1], at: h, span: 0.36 }, { dir: [1, 0.25, 1.1], at: h, span: 0.32 }, { dir: [1, 0.12, 0.001], at: h, span: 0.32 }], { wire: process.argv.includes('--wire') });
+  const c = [0, 0.3, 0]; const h = toBody([22, 3, 0]);
+  sheet(PNG, faces, [{ dir: [0, 0.03, 1], at: c, span: 1.1 }, { dir: [1, 0.35, 1.2], at: c, span: 1.1 }, { dir: [1, 0.06, 0.001], at: c, span: 1.0 }, { dir: [0.001, 1, 0], at: c, span: 1.45 }, { dir: [-1, 0.3, 0.9], at: c, span: 1.1 }, { dir: [1, -0.5, 1], at: c, span: 1.1 }, { dir: [0, 0.03, 1], at: h, span: 0.3 }, { dir: [1, 0.25, 1.1], at: h, span: 0.28 }, { dir: [1, 0.1, 0.001], at: h, span: 0.28 }], { wire: process.argv.includes('--wire') });
 }
 if (!process.argv.includes('--dry')) {
   const b64 = (a) => Buffer.from(a.buffer).toString('base64');

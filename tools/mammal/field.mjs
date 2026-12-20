@@ -74,3 +74,26 @@ export function cast(F, o, d) {
   }
   throw new Error('面に当たらない');
 }
+
+/** なめらかに結ぶ（行き過ぎない3次）。P = [[x, 値…], …] */
+export function curve(P, k) {
+  const n = P.length; const X = P.map((p) => p[0]); const Y = P.map((p) => p[k]);
+  const s = X.slice(1).map((x, i) => (Y[i + 1] - Y[i]) / (x - X[i]));
+  const m = X.map((_, i) => (i === 0 ? s[0] : i === n - 1 ? s[n - 2] : s[i - 1] * s[i] <= 0 ? 0 : (2 * s[i - 1] * s[i]) / (s[i - 1] + s[i])));
+  return (x) => {
+    if (x <= X[0]) return Y[0]; if (x >= X[n - 1]) return Y[n - 1];
+    let i = 0; while (x > X[i + 1]) i++;
+    const h = X[i + 1] - X[i]; const u = (x - X[i]) / h; const v = 1 - u;
+    return (1 + 2 * u) * v * v * Y[i] + u * v * v * h * m[i] + u * u * (3 - 2 * u) * Y[i + 1] - u * u * v * h * m[i + 1];
+  };
+}
+/** 断面を並べた立体（頭）。行 = [前後 u, 上の線, 下の線, 半幅, いちばん広い高さ, 角ばり（2 = だ円、大きいほど箱）]。(u, v 上, w 外) で聞く */
+export function loft(rows) {
+  const [top, low, half, mid, pow] = [1, 2, 3, 4, 5].map((k) => curve(rows, k)); const [u0, u1] = [rows[0][0], rows[rows.length - 1][0]];
+  return (u, v, w) => {
+    const c = Math.min(u1, Math.max(u0, u)); const m = mid(c); const dv = v - m; const e = pow(c); const r = Math.hypot(dv, w);
+    const a = Math.abs(w) / half(c); const b = Math.abs(dv) / (dv > 0 ? top(c) - m : m - low(c)); const q = (a ** e + b ** e) ** (1 / e);
+    const d = q < 1e-5 ? -Math.min(half(c), top(c) - m, m - low(c)) : r - r / q;
+    return u === c ? d : Math.hypot(Math.max(0, d), u - c);
+  };
+}

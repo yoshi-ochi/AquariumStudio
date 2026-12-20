@@ -38,9 +38,24 @@ export function polygonise(F, min, max, h) {
   return { V, T };
 }
 
+/** 面の向きを隣どうしでそろえる（細い三角形は、計算の誤差で逆向きに始まることがある）。少ないほうを裏返す */
+function orient(T) {
+  const E = new Map(); T.forEach((t, i) => { for (let k = 0; k < 3; k++) { const [a, b] = [t[k], t[(k + 1) % 3]]; const q = a < b ? `${a},${b}` : `${b},${a}`; if (!E.has(q)) E.set(q, []); E.get(q).push([i, a < b]); } });
+  const side = new Int8Array(T.length); const next = T.map(() => []);
+  for (const l of E.values()) if (l.length === 2) { const [[i, p], [j, q]] = l; next[i].push([j, p === q ? -1 : 1]); next[j].push([i, p === q ? -1 : 1]); }
+  let fixed = 0;
+  for (let s = 0; s < T.length; s++) {
+    if (side[s]) continue;
+    side[s] = 1; const part = [s]; for (let h = 0; h < part.length; h++) for (const [j, k] of next[part[h]]) if (!side[j]) { side[j] = side[part[h]] * k; part.push(j); }
+    const less = part.filter((v) => side[v] > 0).length * 2 >= part.length ? -1 : 1;
+    for (const v of part) if (side[v] === less) { T[v] = [T[v][0], T[v][2], T[v][1]]; fixed++; }
+  }
+  return fixed;
+}
+
 /** 三角形の張り直し（長い辺を割る・短い辺を縮める・辺を入れ替える・点をならして面に戻す、のくり返し） */
 export function remesh(F, mesh, size, rounds = 10) {
-  let V = mesh.V.map((p) => [...p]); let T = mesh.T.map((t) => [...t]);
+  let V = mesh.V.map((p) => [...p]); let T = mesh.T.map((t) => [...t]); orient(T);
   const mid = (p) => p[2] < 1e-7;
   let VF;
   const link = () => { VF = V.map(() => new Set()); T.forEach((t, i) => t && t.forEach((v) => VF[v].add(i))); };
@@ -97,6 +112,8 @@ export function remesh(F, mesh, size, rounds = 10) {
       if (cost(Q, [-1, -1, 1, 1]) + off(c, d) * 60 >= cost(Q, [0, 0, 0, 0]) + off(a, b) * 60) continue;
       fs.forEach(drop); put(n1); put(n2);
     }
+    const careful = r >= rounds - 4; // 終わりの数回は、面を裏返す動きをしない（裏返っていたら直る向きにだけ動かす）
+    const worst = (v, p) => Math.min(...[...VF[v]].map((f) => { const q = T[f].map((x) => (x === v ? p : V[x])); const m = normal(...q); return dot(m, gradient(F, [0, 1, 2].map((i) => (q[0][i] + q[1][i] + q[2][i]) / 3)).n) / (Math.hypot(...m) || 1e-12); }));
     const next = V.map((p, v) => {
       if (!VF[v].size) return p;
       const flat = mid(p); const R = [...ring(v)].filter((w) => !flat || (mid(V[w]) && of(v, w).length === 1)); if (!R.length) return p;
@@ -104,10 +121,22 @@ export function remesh(F, mesh, size, rounds = 10) {
       for (const w of R) { const k = 1 / size(V[w]); W += k; for (let i = 0; i < 3; i++) c[i] += V[w][i] * k; }
       const { n } = gradient(F, p); const d = sub(c.map((q) => q / W), p); const k = dot(d, n);
       const q = p.map((o, i) => o + (d[i] - n[i] * k) * 0.6); if (!flat) q[2] = Math.max(q[2], 1e-4); else q[2] = 0;
-      return fit(q, flat);
+      const to = fit(q, flat); if (!careful) return to;
+      if (flat) to[2] = 0;
+      const now = worst(v, p); if (worst(v, to) < Math.min(0.25, now + 1e-6)) return p;
+      V[v] = to; return to;
     });
     V = next.map((p, v) => (mid(V[v]) ? [p[0], p[1], 0] : p));
     T = T.filter(Boolean);
+  }
+  // 折れて裏返ったまま残った所は、まわりの点の平均へ引いてほどき、面に戻す
+  link();
+  const wrong = () => T.filter((t) => { const q = t.map((v) => V[v]); return dot(normal(...q), gradient(F, [0, 1, 2].map((i) => (q[0][i] + q[1][i] + q[2][i]) / 3)).n) < 0; });
+  for (let i = 0; i < 12; i++) {
+    const bad = wrong(); if (!bad.length) break;
+    let S = new Set(bad.flat()); for (let g = 0; g < (i > 5 ? 2 : 1); g++) S = new Set([...S].flatMap((v) => [v, ...ring(v)]));
+    for (let k = 0; k < 10; k++) for (const v of S) if (!mid(V[v])) { const R = [...ring(v)]; V[v] = [0, 1, 2].map((c) => R.reduce((s, w) => s + V[w][c], 0) / R.length); }
+    for (const v of S) if (!mid(V[v])) V[v] = fit(V[v], false);
   }
   const map = new Map(); const out = [];
   const tris = T.map((t) => t.map((v) => { if (!map.has(v)) map.set(v, out.push(V[v]) - 1); return map.get(v); }));
