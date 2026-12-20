@@ -1,6 +1,6 @@
 import { CREATURES, RARITY_NAME, getCreature, activeCreatures } from '../expedition/creatureData.js';
 import { PLANNED } from '../expedition/speciesRoster.js';
-import { AQUARIUMS } from '../stamps/aquariums.js';
+import { AQUARIUMS, SPECIES_PER_AQUARIUM } from '../stamps/aquariums.js';
 import { aquariumEntry, speciesEntry } from './adminState.js';
 import { esc } from './adminUi.js';
 
@@ -17,7 +17,7 @@ export class StampsTab {
   }
 
   html() {
-    return `<p class="ad-note">n 回目の来館で、モデルのある種のうち n 番目（一巡したら最初から）をわたします。モデル待ちの種は飛ばし、もらえる種が無い館はコインだけです。同じ館は1日1回、ほかの館は同じ日でも押せます。</p>
+    return `<p class="ad-note">代表種は館ごとに${SPECIES_PER_AQUARIUM}種で固定です（1種目はモデルのある種。理由と出典は docs/stamps-species.md）。n 回目の来館で、モデルのある種のうち n 番目（一巡したら最初から）をわたします。モデル待ちの種は飛ばし、もらえる種が無い館はコインだけです。同じ館は1日1回、ほかの館は同じ日でも押せます。</p>
       ${this._limited()}${AQUARIUMS.map((a) => this._aquarium(a)).join('')}`;
   }
 
@@ -49,7 +49,7 @@ export class StampsTab {
       <div class="ad-bar"><label>判定の半径(km) <input type="number" data-r="${a.id}" value="${a.r}" step="0.1" min="0.1" max="5"></label>
       <span class="ad-note">位置 ${a.lat}, ${a.lon}（位置の誤差は最大300m まで半径に足す）</span></div>
       <h4>もらえる種 ${a.species.length}種 <small>来館の順</small></h4><div class="ad-chips">${chips || '<span class="ad-note">いません（コインだけ）</span>'}</div>
-      <div class="ad-bar"><select data-add="${a.id}"><option value="">生き物を加える…</option>${options}</select></div></section>`;
+      ${a.species.length < SPECIES_PER_AQUARIUM ? `<div class="ad-bar"><select data-add="${a.id}"><option value="">生き物を加える…</option>${options}</select></div>` : '<p class="ad-note">替えるときは、先に1種を外します。</p>'}</section>`;
   }
 
   _set(id, species) {

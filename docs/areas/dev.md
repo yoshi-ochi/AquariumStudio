@@ -26,7 +26,7 @@
 - **見た目の土台**（#203、`src/ui/theme.css`）：丸ゴシック、地と行の濃淡、Lucide のアイコン。
 - **ガチャと獲得アイテム一覧**（#131・#135・#137）：結果は獲得アイテム一覧で見せる。
 - **ウミウシ館**（#160）：¥480 で解放。ウミウシはここでだけ捕れる。
-- **水族館スタンプ**（#186、`src/stamps/`）：日本の37館。
+- **水族館スタンプ**（#186・#409、`src/stamps/`）：日本の37館。代表種は館ごとに2種で固定（`docs/stamps-species.md`）。
 - **配布コード**（`src/promo/`、`supabase/promo_codes.sql`）：色違いか無償ダイヤ。Web版だけ。
 - **配信コンテンツ**（`docs/remote-content.md`、`src/content/`）：審査なしで新種をアプリへ届ける。
 - **ログインと購入**：Google・Apple（#163、`docs/social-login.md`）、アプリのゲスト、Web版の購入の案内、App Store へのリンク（`src/online/appLinks.js`）。iOS 側は `docs/areas/ios.md`。
