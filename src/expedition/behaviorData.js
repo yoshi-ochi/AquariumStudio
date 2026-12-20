@@ -260,6 +260,9 @@ export const ID_BEH = {
   weedysea: B('wander', 0.12, { home: 0.4, layer: [0.15, 0.6], pause: 0.7 }), // 尾を巻き付けず、海藻のように漂う
   africanmanatee: B('cruise', 0.4, { layer: [0.1, 0.8], events: ['breathe'] }), // 川や入り江の浅い所を、丸い尾をゆっくり上下に振って泳ぐ。数分おきに息つぎ
   amazonmanatee: B('cruise', 0.35, { layer: [0.3, 0.9], events: ['breathe'] }), // 浮き草を食べるので水面寄りにいることが多い。数分おきに息つぎ
+  // 第31弾
+  largemouth: B('wander', 0.5, { kick: 0.5, burst: 4, every: 60, layer: [0.1, 0.5], pause: 0.5, hunt: 60 }), // 物かげでじっと待ち、小魚へ突進して丸のみにする
+  bluegill: B('wander', 0.6, { pause: 0.5, layer: [0.3, 0.8] }), // 胸びれで漕いで中層に浮かび、止まっては向きを変える
 };
 
 /** 管理者ツールの表示名 */

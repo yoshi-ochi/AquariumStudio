@@ -203,4 +203,7 @@ export const RELEASES = {
   axolotl_black: '2026-12-19',
   kezume: '2026-12-19',
   saltwatercroc: '2026-12-19',
+  // 2026-12-20
+  bluegill: '2026-12-20',
+  largemouth: '2026-12-20',
 };
