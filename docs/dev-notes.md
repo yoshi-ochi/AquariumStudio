@@ -135,6 +135,8 @@
 - 学名の形のチェック（`src/admin/intakeNames.js` の `validSci`）は、和名のある未記載種を番号つきの形（`Costasiella sp. 5` など）で通す。番号なしの sp. は総称として通さない。
 - 管理者ツールに「アクセス」タブ（決まりは `docs/spec.md` の「アクセスの記録」）。上半分はWeb版のページを開いた回数（`src/admin/adminVisits.js`、送るのは `src/online/pageView.js`、SQL は `supabase/page_views.sql`）。下半分はゲームに入った回数（`adminLogins.js`・`loginChart.js`、SQL は `supabase/login_log.sql`。#206 で本番に入り、SQL も本番に適用済み）。**`page_views.sql` は本番の SQL Editor で実行が要る（ユーザー）**。実行前は上半分に「読み込めませんでした」と出て、ページ側は失敗を無視する。どちらも表示は見本のデータで確かめただけで、本番のデータでは未確認。「SNS予約」タブ（`src/admin/adminSns.js`）の中身は SNS 領域（`docs/areas/sns.md`）。
 
+- 管理者ツールの「コメントの依頼」タブ（決まりは `docs/spec.md` の「コメントの依頼」、準備は `docs/sns/auto-post.md`）。保存は `sns_comments_sync` の1回の通信にまとめ、権限や鍵の問題で読めなかったときは何も消さない。結果は `sns_comment_sync` の1行に残り、定期実行の失敗も画面に出る。SQL（権限・二重・削除の反映）は手元の PGlite と偽の Meta の応答で、画面は偽のデータで確かめた。本番の取り込みは 2026-12-20 に確認（20投稿・10件）。**管理者ツールの画面で、本番のデータを見て状況を保存するところは未確認**。
+
 ## 残した提案
 - 残した提案：館長パスが消耗型（審査メモで説明するか、非更新サブスクリプションで出し直すかはユーザーの判断）。ボタン全体の高さ 38px→44px は見た目が大きく変わるので保留。
 

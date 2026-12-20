@@ -1,7 +1,7 @@
 // Instagram（統合ログイン＝Unified Login の API。graph.facebook.com とシステムユーザーの鍵）と Threads API の呼び出し。仕様は Meta の公式ページ（docs/sns/auto-post.md に一覧）。
 // 投稿は「コンテナを作る → 処理が終わるのを待つ → 公開する」の3段階。カルーセルは子のコンテナが先。
 
-const IG = `https://graph.facebook.com/${Deno.env.get('IG_API_VERSION') ?? 'v27.0'}`;
+export const IG = `https://graph.facebook.com/${Deno.env.get('IG_API_VERSION') ?? 'v27.0'}`;
 const TH = `https://graph.threads.net/${Deno.env.get('THREADS_API_VERSION') ?? 'v1.0'}`;
 const TH_HOST = 'https://graph.threads.net';
 
@@ -20,7 +20,7 @@ export type Status = { status: string; message?: string };
 
 const base = (p: Platform) => (p === 'instagram' ? IG : TH);
 
-async function call(method: 'GET' | 'POST', url: string, token: string, params: Record<string, unknown> = {}) {
+export async function call(method: 'GET' | 'POST', url: string, token: string, params: Record<string, unknown> = {}) {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') q.set(k, String(v));
   q.set('access_token', token);
