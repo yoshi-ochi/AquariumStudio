@@ -32,9 +32,6 @@ import { PHOTO_ANATOMY_32 } from './creatureAnatomyPhoto32.js';
 import { PHOTO_ANATOMY_33 } from './creatureAnatomyPhoto33.js';
 import { PHOTO_ANATOMY_34 } from './creatureAnatomyPhoto34.js';
 
-/** メコンオオナマズは保留（形の見直し待ち。戻すときは PHOTO_ANATOMY_34 をそのまま使う） */
-const { megaloncatfish: _held, ...RELEASED_34 } = PHOTO_ANATOMY_34;
-
 /**
  * 実物の真横写真からトレースした、種ごとの頂点データ（写真上のピクセル座標）。
  * stations: 頭から尾へ並ぶ縦の列。各列は [背, 上, 中, 下, 腹] の5頂点で、帯の境目は列に一致させる。
@@ -353,5 +350,5 @@ export const ANATOMY = {
   ...PHOTO_ANATOMY_31,
   ...PHOTO_ANATOMY_32,
   ...PHOTO_ANATOMY_33,
-  ...RELEASED_34,
+  ...PHOTO_ANATOMY_34,
 };

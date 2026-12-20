@@ -90,7 +90,7 @@ export const WADER = {
     sink: 0.36, // 深い所では背中と頭を水面に出して泳ぐ
     feedMin: 0,
     walk: 0.24,
-    step: 0.3,
+    step: 0.24,
     share: { feed: 0.25, stroll: 0.45, rest: 0.3 }, // feed は首を下げてにおいをかぎながら歩く
     feed: [8, 20],
     stroll: [12, 30],

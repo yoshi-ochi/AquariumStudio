@@ -22,7 +22,7 @@
 | サケのふるさと 千歳水族館 | シロザケ | 館名のとおりサケの館。千歳川に上る魚 | イトウ | 北海道の大型淡水魚の水槽の主役 | [1F](https://chitose-aq.jp/floor/1f.html) | 高 |  |
 | 北の大地の水族館（山の水族館） | ピラルク | 温泉水で育てる熱帯の大型魚 | イトウ | 1m級の群れの大水槽が看板 | [公式](https://onneyu-aq.com/about/)・[イトウ](https://onneyu-aq.com/maximum) | 高 |  |
 | 青森県営浅虫水族館 | バンドウイルカ | 通年の屋内イルカショーの主役 | カマイルカ | 同じショーに出る | [ショー](https://asamushi-aqua.com/event-program/345)・[まっぷる](https://www.mapple.net/article/33784/) | 中 | 公式はイルカの種名を書いていない。種名は2024年の旅行誌の記事による |
-| 男鹿水族館GAO | ハタハタ | 秋田の県魚。通年展示 | ホッキョクグマ（準備中） | 豪太・モモ・モモ太の3頭。館の顔 | [ハタハタ](https://www.gao-aqua.jp/news/53470.html)・[ホッキョクグマ](https://www.gao-aqua.jp/blog/53501.html) | 高 |  |
+| 男鹿水族館GAO | ハタハタ | 秋田の県魚。通年展示 | ホッキョクグマ | 豪太・モモ・モモ太の3頭。館の顔 | [ハタハタ](https://www.gao-aqua.jp/news/53470.html)・[ホッキョクグマ](https://www.gao-aqua.jp/blog/53501.html) | 高 |  |
 | 鶴岡市立加茂水族館 | ミズクラゲ | 直径5mの水槽に約1万匹 | オワンクラゲ | 地元の海に出る光るクラゲ。ノーベル賞の研究で館の名を広めた種 | [クラネタリウム](https://kamo-kurage.jp/floormap/floor01/)・[クラゲ図鑑](https://kamo-kurage.jp/shonaikurage/owankurage/) | 1種目 高／2種目 中 | 2種目は、館の図鑑で解説されているが、いま展示中かは確認できず |
 | 仙台うみの杜水族館 | マイワシ | 約2万5千尾の大水槽 | イロワケイルカ | 館内ガイドに種名で載る、白と黒の小さなイルカ | [大水槽](https://www.uminomori.jp/umino/event/sol.html)・[館内](https://www.uminomori.jp/umino/guide/) | 高 |  |
 | アクアマリンふくしま | サンマ | 通年展示と世界初の水槽内繁殖 | シーラカンス | 生態調査と標本の展示 | [サンマ](https://www.aquamarine.or.jp/events/exhibition_sanma2026/)・[シーラカンス](https://www.aquamarine.or.jp/animals/coelacanth/) | 高 | シーラカンスは標本と映像（生きた展示ではない） |
@@ -37,7 +37,7 @@
 | 魚津水族館 | ホタルイカ | 富山湾の名物。発光の展示 | マツカサウオ | 世界で初めて発光を発見した館 | [館の歴史](https://www.uozu-aquarium.jp/about/)・[研究](https://www.uozu-aquarium.jp/research/) | 高 | ホタルイカの生きた展示は春だけ |
 | のとじま水族館 | ジンベエザメ | 専用館の主役。2026年9月に展示を再開 | カマイルカ | 一番人気のイルカ・アシカショーに出る | [再開](https://www.notoaqua.jp/news/1150)・[ショー](https://www.notoaqua.jp/event/) | 高 |  |
 | 沼津港深海水族館 | メンダコ | 一番人気 | シーラカンス | 館名にもある冷凍・剥製の標本 | [展示](https://www.numazu-deepsea.com/exhibition/)・[シーラカンス](https://www.numazu-deepsea.com/concept/coelacanth/) | 高 | メンダコは漁の時期に捕れたときだけ。シーラカンスは標本 |
-| 世界淡水魚園水族館 アクア・トト ぎふ | アユ | 長良川の上流の再現水槽の主役 | メコンオオナマズ（準備中） | 2階の看板。館の長期飼育の論文が2026年の学会の論文賞 | [3F](https://aquatotto.com/freshwater/3f)・[2F](https://aquatotto.com/freshwater/2f)・[お知らせ](https://aquatotto.com/) | 高 |  |
+| 世界淡水魚園水族館 アクア・トト ぎふ | アユ | 長良川の上流の再現水槽の主役 | メコンオオナマズ | 2階の看板。館の長期飼育の論文が2026年の学会の論文賞 | [3F](https://aquatotto.com/freshwater/3f)・[2F](https://aquatotto.com/freshwater/2f)・[お知らせ](https://aquatotto.com/) | 高 |  |
 | 名古屋港水族館 | シロイルカ | 繁殖研究と公開トレーニング | シャチ | 北館のメインプール。国内で3館だけ | [館内](https://nagoyaaqua.jp/floormap/)・[シロイルカ](https://nagoyaaqua.jp/friends/north/1215/)・[シャチ](https://nagoyaaqua.jp/friends/north/1223/)・[国内3館](https://kids.rurubu.jp/article/59461/) | 高 |  |
 | 蒲郡市竹島水族館 | タカアシガニ | 深海大水槽の主役 | オオグソクムシ | さわれるプールの定番 | [館内](https://www.takesuideepsea.com/%E9%A4%A8%E5%86%85map)・[大水槽](https://www.takesuideepsea.com/%E8%A4%87%E8%A3%BD-%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9-1)・[紹介](https://www.walkerplus.com/spot/ar0623s06433/) | 高 |  |
 | 鳥羽水族館 | ラッコ | 飼育40年を超える館の人気者（いまはメイ1頭） | ジュゴン | 国内で飼うのはこの館だけ。2027年に入館40周年 | [ラッコ](https://aquarium.co.jp/seaotter/)・[ジュゴン](https://aquarium.co.jp/event/newyear2027/) | 高 | ラッコのキラは2026-11-05に死亡（[報道](https://zoo-research.net/50-17)） |
@@ -55,6 +55,4 @@
 | いおワールド かごしま水族館 | ジンベエザメ | 黒潮大水槽の主役。放流調査も続ける | サツマハオリムシ | 鹿児島湾の火山ガスのわく海底にすむチューブワーム。公式サイトの題名でジンベエザメと並ぶ | [公式](https://ioworld.jp/)・[調査](https://ioworld.jp/study/study-316)・[黒潮大水槽](https://ioworld.jp/place/area08) | 高 |  |
 | 沖縄美ら海水族館 | ジンベエザメ | 「黒潮の海」大水槽の主役 | ナンヨウマンタ | 同じ大水槽の主役 | [黒潮への旅](https://churaumi.okinawa/area/the-kuroshio/) | 高 |  |
 
-## モデル待ちの2種目（2種・2館）
-- ホッキョクグマ：男鹿水族館GAO
-- メコンオオナマズ：世界淡水魚園水族館 アクア・トト ぎふ
+モデル待ちの2種目は無い（37館とも2種そろった）。
