@@ -1,5 +1,6 @@
 import { t } from '../i18n/i18n.js';
 import { LAND_DEFS } from './landData.js';
+import { byCount } from '../decor/decorData.js';
 // オブジェクト定義（データのみ。メッシュ生成は tankBuilder.js）
 // 単位はすべてメートル。size は回転0のときの幅(x)・高さ(y)・奥行(z)。
 
@@ -16,6 +17,11 @@ export const CATEGORY_LABELS = {
 };
 
 const withCategory = (category) => (def) => ({ requiredStage: 1, ...def, category });
+/** 内装ガチャの物の値段：当たった数だけ置けるようになったら（COUNT_FROM）、置くのも撤去も無料 */
+function decorPrice(def) {
+  const { price } = def;
+  return def.unlock === 'gacha' ? Object.defineProperty(def, 'price', { get: () => (byCount() ? 0 : price), enumerable: true }) : def;
+}
 
 // 水槽そのものに集客は無い（水量はいくらでも増やせるので）。館の集客は中の生き物と置き物で決まる
 export const TANK_DEFS = [
@@ -53,7 +59,7 @@ export const STRUCTURE_DEFS = [
   { id: 'stairs', name: t('階段'), shape: 'stairs', size: { w: 1.4, h: 2.6, d: 3.2 }, price: 0, hidden: true, stairs: true },
   // 説明プレート：水槽のそばに立てる解説板（デザインは内装ガチャで増える）
   { id: 'infoPlate', name: t('説明プレート'), shape: 'infoPlate', size: { w: 0.5, h: 1.05, d: 0.3 }, price: 8000, skin: 'plate' },
-  // 内装ガチャで解放する館内オブジェ（unlock: 'gacha'。解放後はコインで何個でも置ける）。src/decor/
+  // 内装ガチャで出る館内オブジェ（unlock: 'gacha'。当たった数だけ置ける。price は「解放」だったころの値段で、切り替え後は 0 になる＝decorPrice）。src/decor/
   { id: 'monstera', name: t('モンステラ（大型観葉植物）'), shape: 'monstera', size: { w: 0.9, h: 1.5, d: 0.9 }, price: 20000, unlock: 'gacha', group: 'decorHall' },
   { id: 'kentia', name: t('ケンチャヤシ（大型観葉植物）'), shape: 'kentia', size: { w: 1.1, h: 2.1, d: 1.1 }, price: 25000, unlock: 'gacha', group: 'decorHall' },
   { id: 'umbellata', name: t('ウンベラータ（大型観葉植物）'), shape: 'umbellata', size: { w: 0.9, h: 1.9, d: 0.9 }, price: 30000, unlock: 'gacha', group: 'decorHall' },
@@ -61,7 +67,7 @@ export const STRUCTURE_DEFS = [
   { id: 'shoji', name: t('障子'), shape: 'shoji', size: { w: 1.8, h: 1.9, d: 0.06 }, price: 15000, unlock: 'gacha', group: 'decorHall' },
   { id: 'takegaki', name: t('竹垣'), shape: 'takegaki', size: { w: 1.8, h: 1.2, d: 0.12 }, price: 15000, unlock: 'gacha', group: 'decorHall' },
   { id: 'toro', name: t('石灯籠'), shape: 'toro', size: { w: 0.6, h: 1.4, d: 0.6 }, price: 40000, unlock: 'gacha', group: 'decorHall' },
-].map(withCategory(CATEGORY.STRUCTURE));
+].map(withCategory(CATEGORY.STRUCTURE)).map(decorPrice);
 
 // ---- 水槽内オブジェ ----------------------------------------------------------
 // group: カタログのタブ。flora: 生き物オブジェ（サンゴ・ソフトコーラル・イソギンチャク・海藻・水草）と玉石。

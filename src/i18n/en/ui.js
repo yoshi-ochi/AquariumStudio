@@ -75,6 +75,7 @@ export default {
   '在庫がありません。取引先から購入できます': 'Out of stock. You can buy more from suppliers',
   '購入 {0}': 'Buy {0}',
   '{0}を解放': 'Unlock {0}',
+  '持っている数をすべて置いています。内装ガチャで当たると増えます': 'All the ones you own are already placed. Win more in the décor gacha.',
   '{0}ダイヤで解放すると、以後はコインで何個でも置けます。': 'Unlock for {0} diamonds, then place as many as you like with coins.',
   '{0}ダイヤで解放': 'Unlock for {0} diamonds',
   '{0}を解放しました': 'Unlocked {0}',

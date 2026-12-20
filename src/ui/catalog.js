@@ -65,7 +65,10 @@ export class Catalog {
       this.groups = groups;
       if (this.activeTab && !this.extraTabs.some((t) => t.id === this.activeTab)) return this.selectTab(groups.includes(this.activeTab) ? this.activeTab : groups[0]);
     }
-    if (this.activeTab && !this.cardsEl.hidden) this._renderCards();
+    if (!this.activeTab || this.cardsEl.hidden) return;
+    const x = this.cardsEl.scrollLeft; // 数が変わっただけなので、見ていた所のまま
+    this._renderCards();
+    this.cardsEl.scrollLeft = x;
   }
 
   setActive(defId) {

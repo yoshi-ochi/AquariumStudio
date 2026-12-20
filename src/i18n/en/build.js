@@ -173,6 +173,8 @@ export default {
   '改修工事': 'Renovation',
   '{0} → {1}\n費用 {2}（{3}工事費 {4}）{5}{6}': '{0} → {1}\nCost {2} ({3}construction fee {4}){5}{6}',
   '差額 {0} ＋ ': 'Difference {0} +',
+  '持っている数をすべて置いています': 'All the ones you own are already placed',
+  '{0} を持ち物に戻しました': 'Returned {0} to your items',
   '\n収まらない水槽内の物 {0} 個は撤去して、代金 {1} を返します': '\n{0} objects that don’t fit will be removed and refunded {1}',
   '\n過密になります': '\nIt will be overcrowded',
   '改修しました：{0}{1}': 'Renovated: {0}{1}',
