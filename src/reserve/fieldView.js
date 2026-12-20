@@ -3,6 +3,8 @@ import { pixelRatio, QUALITY } from '../core/quality.js';
 import { syncLife, updateLife } from '../expedition/tankLife.js';
 import { dropSchools, setSchoolAvoid } from '../expedition/school/schoolLife.js';
 import { setIntruder } from '../expedition/lifeIntruder.js';
+import { threatsOf } from '../expedition/lifeBout.js';
+import { lifeOf } from '../tanks/tankLod.js';
 import { disposeObject } from '../tanks/tankBuilder.js';
 import { setSwayTime } from '../flora/floraMaterial.js';
 import { icon } from '../ui/icons.js';
@@ -99,6 +101,7 @@ export class FieldView {
     this._changed();
     this.clock = new THREE.Clock();
     this.avoidAt = 0;
+    this.faced = false;
     this.renderer.setAnimationLoop(() => this._frame());
   }
 
@@ -171,23 +174,33 @@ export class FieldView {
   _frame() {
     const dt = Math.min(this.clock.getDelta(), 0.1);
     const time = this.clock.elapsedTime;
+    if (!this.faced) this._faceSchool();
     this.dive.update(dt);
     this.stage.update(time, this.camera);
     this.dive.above = this.stage.above;
     setSwayTime(time); // 海藻・ソフトコーラルの揺れ
     updateLife(this.tank, time);
     // 泳いでいる人は捕食者：群れ・魚は、近づく速さに応じて逃げる（位置と速度は 10 回/秒だけ伝える。水の上にいる間は伝えない）。
-    // 人が近くにいないときは、ナブラを起こす見えない大きな魚から逃げる（fieldNabura.js）
+    // 人が近くにいないときは、ナブラを起こす見えない大きな魚から逃げる（fieldNabura.js）。マグロ・カジキなど狩りをする魚からも逃げる（lifeBout.js）
     const { pos: p, vel: v } = this.dive;
     const at = this.stage.above ? null : [p.x, p.y, p.z, v.x, v.y, v.z];
-    const threat = this.nabura.update(dt, time, at);
+    const hunters = threatsOf(lifeOf(this.tank)?.userData.ctx);
+    const threat = this.nabura.update(dt, time, at, hunters);
     if (time - this.avoidAt > 0.1) {
       this.avoidAt = time;
-      setSchoolAvoid(this.tank, threat);
+      setSchoolAvoid(this.tank, threat ? [threat, ...hunters] : hunters);
       setIntruder(this.tank, at);
     }
     this.birds.update(dt, time);
     this.renderer.render(this.stage.scene, this.camera);
+  }
+
+  /** 入ったとき、いちばん数の多い群れの前に出る（広い海で小さな魚が見つからないことがないように）。先に操作したら動かさない */
+  _faceSchool() {
+    const s = lifeOf(this.tank)?.userData.ctx?.schools?.().sort((a, b) => b.n - a.n)[0];
+    if (s && this.dive.idle) this.dive.face(s);
+    // 群れの計算の最初の結果は、重いときは数秒かかる。群れがいる間は届くまで待つ
+    if (s || !this.dive.idle || !this.tank.children.some((o) => o.name === 'lifeSchool')) this.faced = true;
   }
 
   /** 開発用：海鳥の種ができるまで、型だけで飛ばして試す（例：demoBirds({ plunge: 6, gull: 8, shearwater: 10 })。{} で消す） */

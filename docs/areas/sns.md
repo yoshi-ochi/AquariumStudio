@@ -15,16 +15,18 @@
 - コメントの要望の回 ①「海牛類4種」は投稿済み（2026-12-18。`docs/sns/request-01.md`、道具は `request01.js`・`requestEdit.py`・`flagMap.py`・`commentCard.py`）。コメントした人の名前が入るスクショとカードは git に入れない。
 - お知らせ「ウミウシモード」（2026-12-20 作成。`docs/sns/slug-01.md`、道具は `tools/reel/slugMode.js`）：16種を1種ずつアップで映し、最後に本番の55種を並べる30秒。課金であることは出さない（ユーザーの指示）。予約に下書きで入れた（Instagram リールと Threads の画像、12/21 10:00。承認待ち）。
 - 漁法のアニメ ① サンマの棒受け網は投稿済み（2026-12-17。`docs/sns/gear-01.md`、道具は `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・`waveSound.py`）。
-- プレー画面の動画2本（2026-12-07）と「館内を歩く紹介」（X 用の 4:5。Instagram は 2026-12-15 に投稿済み）も出した。
+- プレー画面の動画2本（2026-12-07）と「館内を歩く紹介」（X 用の 4:5。Instagram は 2026-12-15 に投稿済み、X も1本目として投稿済み）も出した。
+- コメントの依頼：投稿に付いたコメントを管理者ツールの「コメントの依頼」に取り込み、状況（未対応・対応中・対応済み・見送り）とメモを付ける（#395。読むだけ）。鍵の権限・SQL・Function は本番に入り、3時間ごとに取り込んでいる（2026-12-20 に確認。仕組みは `docs/sns/auto-post.md` の「コメントの取り込み」）。選んだコメントは Instagram と同じ見た目のカードにして、リールに重ねる画像で保存できる（使い方は `docs/sns/request-01.md` の「コメントのカード」）。
 - 動画・音・写真は git 管理外。本体のフォルダの `docs/sns/` に全部ある（2026-12-18 に各ワークツリーから集めた）。
 
 ## 次にやること
 - ユーザー：「SNS予約」でお知らせ「ウミウシモード」（`slug-01`）の動画と文面を確かめて承認する（時刻もそこで変えられる）。
 - Instagram・Threads：Day 15 から続ける（候補：小さなウミウシ3種〈ホホベニモ・イチゴミルク・パンダツノ〉、ラッコとゴマフアザラシ、駿河湾の深海〈ミツクリザメ・ラブカ・メンダコ〉、アジアアロワナ）。プレー画面の続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）。
 - 漁法のアニメの続き（まき網・定置網・一本釣りなど。漁法 id を替える）。要望の回の続き（`request01.js` を手本に）。コメントした人への返信をするかはユーザーが決める。
-- X：1本目の投稿はユーザーが手動でする（投稿したかは未確認）。表示名・自己紹介・ヘッダーもユーザーが決める。
+- X：2本目の題材を決める。表示名・自己紹介・ヘッダーはユーザーが決める。
 - その他：ユーザーが TikTok のアカウントと YouTube のチャンネルを作る。最初の1本は非公開で上げ、文字の位置と音をスマホで確かめる。
 - 英語の Instagram：ゲームの英語版は本番に出た。ユーザーがアカウントを作り、1本目（`reel-01` の英語の文字・声なし版）を書き出して見せる。
+- コメントの依頼：溜まったコメントを管理者ツールで仕分ける。種類の推定（`src/admin/commentData.js`）が外れるものが多ければ調整する。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
 
 ## 決まりごと
@@ -43,6 +45,7 @@
 ## 関連ファイル
 - 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`reel-14.md`・`gear-01.md`（漁法のアニメ）・`request-01.md`（コメントの要望）・`slug-01.md`（お知らせ：ウミウシモード）、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
+- コメントの依頼：`supabase/sns_comments.sql`、`supabase/functions/sns-publish/comments.ts`、`src/admin/adminComments.js`・`commentData.js`・`commentCard.js`・`commentCardPanel.js`（カード）
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
 - 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel15.js`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`、コメントのカード `commentCard.py`、ウミウシを1種ずつアップで映す `slugMode.js`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
 

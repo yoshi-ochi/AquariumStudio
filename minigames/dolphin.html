@@ -14,7 +14,7 @@
   #hud { position: fixed; inset: 0; pointer-events: none; }
   #hud button { pointer-events: auto; font: inherit; color: inherit; cursor: pointer; border: 0;
     -webkit-tap-highlight-color: transparent; }
-  .panel { position: absolute; top: calc(16px + env(safe-area-inset-top)); width: 190px; padding: 10px 12px; border-radius: 10px;
+  .panel { position: absolute; top: 16px; width: 190px; padding: 10px 12px; border-radius: 10px;
     background: rgba(8, 30, 52, .74); font-size: 12px; }
   #left { left: calc(12px + env(safe-area-inset-left)); } #right { right: calc(12px + env(safe-area-inset-right)); }
   .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
@@ -74,7 +74,7 @@
 
   /* スマホ縦持ち：ボタンを横いっぱいの3列に */
   @media (max-width: 720px) and (orientation: portrait) {
-    .panel { width: 128px; top: calc(12px + env(safe-area-inset-top)); padding: 8px; font-size: 11px; }
+    .panel { width: 128px; top: 12px; padding: 8px; font-size: 11px; }
     #score { font-size: 20px; }
     #cues { left: 8px; right: 8px; transform: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     #cues button { width: auto; padding: 18px 0; font-size: 15px; }

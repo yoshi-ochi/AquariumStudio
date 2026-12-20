@@ -195,4 +195,17 @@ export const RELEASES = {
   africanmanatee: '2026-12-17',
   // 2026-12-18
   asianarowana: '2026-12-18',
+  // 2026-12-19
+  akahara: '2026-12-19',
+  axolotl: '2026-12-19',
+  axolotl_albino: '2026-12-19',
+  axolotl_gold: '2026-12-19',
+  axolotl_black: '2026-12-19',
+  kezume: '2026-12-19',
+  saltwatercroc: '2026-12-19',
+  // 2026-12-20
+  bluegill: '2026-12-20',
+  kamuruchi: '2026-12-20',
+  largemouth: '2026-12-20',
+  snakehead: '2026-12-20',
 };

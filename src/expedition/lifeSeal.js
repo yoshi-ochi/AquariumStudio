@@ -22,7 +22,15 @@ function aim(m, ctx) {
   Object.assign(m, { tx: p.x, tz: p.z, ty: p.y, tt: 0, over: m.r() < m.S.belly });
 }
 
+/** 物や仲間に挟まれて進めない（lifeSkirt.js）：行き先を選び直す */
+function reaim(m, ctx) {
+  if (m.st === 'toLand') m.t = 0;
+  else if (m.st === 'sleep') m.p = 1; // その場で休む
+  else aim(m, ctx);
+}
+
 export function initSeal(m, ctx, sh) {
+  m.reaim = reaim;
   m.S = SEAL[m.c.id] ?? SEAL.gomafuazarashi;
   joinShore(m, ctx);
   m.low = m.fit?.low ?? m.L * 0.12;
@@ -108,7 +116,7 @@ const ST = {
     m.arch0 = ease(m.arch0, 0, 4, dt);
     const f = sprintFactor(m, m.beh, dt, m.r) * kickFactor(m, m.beh, dt, 3.2); // 数回振っては滑る
     m.tt += dt;
-    if (Math.hypot(m.tx - m.x, m.tz - m.z) < m.L * 0.9 || m.tt > 14) aim(m, ctx);
+    if (Math.hypot(m.tx - m.x, m.tz - m.z) < Math.min(m.L * 0.9, Math.max(ctx.box.hx, ctx.box.hz) * 0.35) || m.tt > 14) aim(m, ctx);
     steer(m, ctx, dt, m.tx, m.ty, m.tz, m.cs * f, { turn: Math.max(0.9, (m.v / m.L) * 1.6) });
     m.roll = ease(m.roll, m.over ? Math.PI : 0, 1.6, dt); // 仰向けで泳ぎ、底や周りを見上げるように探る
     m.fit = m.fits.swim;

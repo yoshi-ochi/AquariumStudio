@@ -13,10 +13,11 @@ import { FORMS } from './creatureForms.js';
 import { variantList } from '../breeding/variants.js';
 import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
-import { swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
+import { AFLOAT, swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
+import { insideXZ } from './lifeKit.js';
 import { faceFlow } from './lifeFace.js';
 import { SCHOOL, schoolOn } from './school/schoolOption.js';
-import { schoolable, addSchool, dropSchools, updateSchools } from './school/schoolLife.js';
+import { schoolable, addSchool, dropSchools, updateSchools, preyOf } from './school/schoolLife.js';
 
 /** 水槽内の展示生物：収容枠の計算、モデルの同期、遊泳アニメーション */
 const LIFE = 'life';
@@ -44,6 +45,8 @@ export const crowding = (tank, def) => usedCapacity(tank) / tankCapacity(def);
 
 /** 描画する個体数の上限（それ以上は数だけ持つ）。群れは多めに見せる */
 const MAX_MODELS = SCHOOL.lifeMax || 120;
+/** 保護区のフィールドで、群れの描画に移った捕食者のうち1匹ずつ泳がせて狩りをさせる数 */
+const HUNTERS = 10;
 
 /**
  * 泳げる範囲（水槽ローカル）。哺乳類用は水域のみ。トンネル水槽はここではアーチより上で、横の通路は区画として足す（swimZones.js）。
@@ -113,6 +116,7 @@ export function syncLife(tank) {
   // 水の流れの向き（チンアナゴなどが一斉に向く）は水槽ごとに決まっている
   const ctx = { box, anchors: lifeAnchors(tank), sig: anchorSig(tank), current: mulberry32(tank.userData.uid * 31 + 7)() * Math.PI * 2, checked: 0, last: null };
   group.userData.ctx = ctx;
+  if (tank.userData.field) ctx.schools = () => preyOf(tank); // 保護区のフィールド：狩りの相手になる群れ（lifeBout.js）
   const zctx = zones.map((z) => (zones.length > 1 ? zoneCtx(ctx, z) : ctx));
   let index = 0;
   let entries = Object.entries(tank.userData.creatures ?? {}).filter(([id]) => getCreature(id));
@@ -123,8 +127,10 @@ export function syncLife(tank) {
     const big = entries.filter(([id, n]) => schoolable(getCreature(id), n));
     const sum = big.reduce((s, [, n]) => s + n, 0);
     const cap = field?.schoolMax ?? Infinity;
-    for (const [id, n] of big) addSchool(tank, getCreature(id), sum <= cap ? n : Math.max(SCHOOL.min, Math.round((n / sum) * cap)), box, lifeScale(box, getCreature(id), id), !!field);
-    entries = entries.filter((e) => !big.includes(e));
+    // フィールドで狩りをする種は、先頭の数匹を1匹ずつのモデルで泳がせる（群れの計算は狩りをしないため）
+    const solo = (id) => (field && behaviorOf(getCreature(id)).hunt > 0 ? HUNTERS : 0);
+    for (const [id, n] of big) addSchool(tank, getCreature(id), (sum <= cap ? n : Math.max(SCHOOL.min, Math.round((n / sum) * cap))) - solo(id), box, lifeScale(box, getCreature(id), id), !!field);
+    entries = entries.map((e) => (big.includes(e) ? [e[0], solo(e[0])] : e)).filter(([, n]) => n > 0);
   }
   const total = entries.reduce((s, [, n]) => s + n, 0);
   for (const [id, n] of entries) {
@@ -208,17 +214,48 @@ export function updateLife(tank, time) {
   }
 }
 
-/** 魚が水面を抜けた・落ちたら、しぶきと波紋を出す（跳躍・滑空）。部品は最初に要るときに作る */
-function surfaceSplash(tank, ctx, m, dt) {
-  const { surf } = ctx.box;
-  if (dt <= 0 || !m.visible || ctx.box.shallow || (m.py - surf) * (m.ry - surf) >= 0) return; // 浅い水では跳ねない
+/** しぶきを出す、水面からの高さ（体長の倍数）。これより低ければ、水面で揺れているだけとみなす */
+const DROP_H = 0.08;
+
+const DRIPS = 40; // 跳び上がったペンギンの体から落ちる滴（毎秒）
+
+/** しぶきの部品（最初に要るときに作る） */
+function splashFx(tank, ctx) {
   if (!ctx.fx) {
-    ctx.fx = new LeapFx(surf, Math.min(ctx.box.hx, ctx.box.hz) * 1.1);
+    ctx.fx = new LeapFx(ctx.box.surf, (x, z) => insideXZ(ctx.box.whole ?? ctx.box, x, z, 0));
     ctx.fx.group.name = FX;
     tank.add(ctx.fx.group);
   }
-  const dx = m.rx - m.px;
-  const dz = m.rz - m.pz;
-  const l = Math.hypot(dx, dz) || 1;
-  ctx.fx.splash(m.rx, m.rz, m.L, Math.abs(m.ry - m.py) / dt, m.ry > surf, dx / l, dz / l);
+  return ctx.fx;
+}
+
+/**
+ * 水面より上から水へ落ちたとき（跳躍の着水・飛び込み）に、しぶきを出す。水面を抜けて上がるときは出さない。
+ * ペンギンだけは、陸へ跳び上がるとき（hop）にも水を引き上げ、空中で体から滴を落とす。飛び込み（dive）は前寄りに大きめに立てる。
+ * 水面に浮かんで暮らす種（ラッコ・カツオノエボシなど）には付けない
+ */
+function surfaceSplash(tank, ctx, m, dt) {
+  const { surf, shallow } = ctx.box;
+  if (dt <= 0) return;
+  const vx = (m.rx - m.px) / dt;
+  const vz = (m.rz - m.pz) / dt;
+  const vy = Math.abs(m.ry - m.py) / dt;
+  const sp = Math.hypot(vx, vz) || 1;
+  const dive = m.mode === 'diver' && m.st === 'dive' && !shallow && m.visible;
+  if (dive && !m.dipped && m.p > 0.5 && m.ry - surf < m.L * 0.3) {
+    // 頭が水に触れた所（体の中心より前）
+    m.dipped = true;
+    splashFx(tank, ctx).splash(m.rx + (vx / sp) * m.L * 0.32, m.rz + (vz / sp) * m.L * 0.32, m.L, vy, { fx: (vx / sp) * 0.3, fz: (vz / sp) * 0.3, k: 0.6 });
+  } else if (m.dipped && m.st !== 'dive') m.dipped = false;
+  if (m.ry > surf) {
+    m.peak = Math.max(m.peak ?? 0, m.ry - surf);
+    if (m.mode !== 'diver' || m.st !== 'hop' || shallow || !m.visible) return;
+    if (m.py <= surf) splashFx(tank, ctx).splash(m.rx, m.rz, m.L, vy, { fx: (vx / sp) * 0.5, fz: (vz / sp) * 0.5, k: 0.9, up: 1.1 });
+    else if (Math.random() < DRIPS * dt) splashFx(tank, ctx).drip(m.rx, m.ry, m.rz, m.L, vx, vz);
+    return;
+  }
+  const fell = (m.peak ?? 0) > m.L * DROP_H;
+  m.peak = 0;
+  if (!fell || !m.visible || shallow || m.beh.layer?.[0] >= AFLOAT) return; // 浅い水では跳ねない
+  splashFx(tank, ctx).splash(m.rx, m.rz, m.L, vy, dive ? { fx: (vx / sp) * 0.35, fz: (vz / sp) * 0.35, k: 1.1, up: 1.4 } : undefined);
 }

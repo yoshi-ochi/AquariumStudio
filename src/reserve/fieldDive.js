@@ -81,6 +81,25 @@ export class FieldDive {
     this._apply();
   }
 
+  /** 群れ t（{ rx, ry, rz, r }）が正面に見える所へ移る。フィールドの中心の側から見る（端に寄った群れでも中に収まる） */
+  face(t) {
+    const h = Math.hypot(t.rx, t.rz);
+    const d = t.r * 2.5 + 3;
+    const [ux, uz] = h > 1 ? [-t.rx / h, -t.rz / h] : [0, 1];
+    this.pos = { x: t.rx + ux * d, y: Math.min(this.depth - 1.2, t.ry), z: t.rz + uz * d };
+    this._clamp();
+    const dx = t.rx - this.pos.x;
+    const dz = t.rz - this.pos.z;
+    this.yaw = Math.atan2(dx, -dz);
+    this.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, Math.atan2(t.ry - this.pos.y, Math.hypot(dx, dz))));
+    this._apply();
+  }
+
+  /** まだ何も操作していないか */
+  get idle() {
+    return !this.keys.size && !this.stick.x && !this.stick.y && !this.rise && this.yaw === 0 && Math.hypot(this.vel.x, this.vel.y, this.vel.z) < 0.01;
+  }
+
   setAspect(aspect) {
     this.camera.aspect = aspect;
     this.camera.fov = fovFor(aspect);

@@ -20,7 +20,14 @@ function drift(m, ctx) {
   Object.assign(m, { tx: p.x, tz: p.z });
 }
 
+/** 物や仲間に挟まれて進めない（lifeSkirt.js）：行き先を選び直す。水面ではその場に落ち着く */
+function reaim(m, ctx) {
+  const p = m.st === 'dive' || m.st === 'forage' ? randXZ(ctx, m, { x: m.x, z: m.z }, m.L * 1.5) : m;
+  Object.assign(m, { tx: p.x, tz: p.z });
+}
+
 export function initRaft(m, ctx, sh) {
+  m.reaim = reaim;
   m.S = RAFT[m.c.id] ?? RAFT.rakko;
   m.sh = sh;
   joinShore(m, ctx);

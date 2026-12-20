@@ -1,7 +1,7 @@
 import { AudioCore } from './audioCore.js';
 import { BgmPlayer } from './bgmPlayer.js';
 import { TankSounds } from './tankSounds.js';
-import { BGM, VOLUMES, BGM_DUCK } from './audioData.js';
+import { BGM, QUIET_FILE, VOLUMES, BGM_DUCK } from './audioData.js';
 import { loadAudioPrefs, saveAudioPrefs } from './audioPrefs.js';
 
 /**
@@ -12,7 +12,9 @@ import { loadAudioPrefs, saveAudioPrefs } from './audioPrefs.js';
  */
 export function createSound() {
   const prefs = loadAudioPrefs();
-  const core = new AudioCore();
+  const core = new AudioCore({ quietUrl: `${import.meta.env.BASE_URL}${QUIET_FILE}` });
+  const applySession = () => core.setAudible(prefs.bgm || prefs.tank);
+  applySession();
   const bgm = new BgmPlayer(core, { url: `${import.meta.env.BASE_URL}${BGM.file}`, loop: BGM.loop });
   let fx = null;
   let tank = null;
@@ -65,6 +67,7 @@ export function createSound() {
     setPrefs(p) {
       Object.assign(prefs, p);
       saveAudioPrefs(prefs);
+      applySession();
       core.setVolume(VOLUMES[prefs.vol]);
       if (fx) fx.bus.gain.setTargetAtTime(prefs.tank ? 1 : 0, core.ctx.currentTime, 0.2);
       applyBgm();

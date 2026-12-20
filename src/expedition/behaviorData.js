@@ -1,4 +1,5 @@
 import { t } from '../i18n/i18n.js';
+import { PELAGIC } from './behaviorPelagic.js';
 /**
  * 魚種ごとの行動（泳ぐ速さ・緩急・居場所・特殊な行動）。lifeMotion.js が水槽内の動きに使う。
  *
@@ -103,6 +104,7 @@ const FORM_BEH = {
 
 /** 体形だけでは決まらない種 */
 export const ID_BEH = {
+  ...Object.fromEntries(Object.entries(PELAGIC).map(([id, a]) => [id, B(...a)])), // 小魚の群れを追う魚（behaviorPelagic.js）
   // マグロ・カジキ・外洋の高速遊泳魚（止まらずに泳ぎ続ける）
   kuromaguro: B('cruise', 1.0, { burst: 3.5, every: 25, school: true, layer: [0.3, 0.85], hunt: 50, events: ['leap'], leapH: 0.5 }), // 群れで小魚を追い、水面で跳ねる
   atlbluefin: B('cruise', 1.0, { burst: 3.5, every: 25, school: true, layer: [0.3, 0.85], hunt: 50, events: ['leap'], leapH: 0.5 }),
@@ -235,6 +237,14 @@ export const ID_BEH = {
   humboldt: B('diver', 2.6, { ground: 0, burst: 1.6, every: 18 }),
   shoebill: B('wade', 0.06, { ground: 0 }), // 何時間も動かずに立つ
   flamingo: B('wade', 0.3, { ground: 0 }),
+  // 両生類・爬虫類の第2弾（モデルの原点は足の裏）
+  akahara: B('walk', 0.12, { ground: 0 }), // 水底を歩く
+  saltwatercroc: B('walk', 0.04, { ground: 0, rest: [40, 160] }), // 伏せてじっとして、ときどき歩く
+  kezume: B('walk', 0.03, { ground: 0, rest: [30, 120] }), // 陸をゆっくり歩く
+  axolotl: B('walk', 0.06, { ground: 0, rest: [20, 90] }), // 底でじっとして、ときどき歩く
+  axolotl_albino: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
+  axolotl_gold: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
+  axolotl_black: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
   ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
   sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1], ground: 0.17 }), // サカサクラゲ
   // 第28弾（体形ごとの標準と違う種だけ）
@@ -250,6 +260,12 @@ export const ID_BEH = {
   weedysea: B('wander', 0.12, { home: 0.4, layer: [0.15, 0.6], pause: 0.7 }), // 尾を巻き付けず、海藻のように漂う
   africanmanatee: B('cruise', 0.4, { layer: [0.1, 0.8], events: ['breathe'] }), // 川や入り江の浅い所を、丸い尾をゆっくり上下に振って泳ぐ。数分おきに息つぎ
   amazonmanatee: B('cruise', 0.35, { layer: [0.3, 0.9], events: ['breathe'] }), // 浮き草を食べるので水面寄りにいることが多い。数分おきに息つぎ
+  // 第31弾
+  largemouth: B('wander', 0.5, { kick: 0.5, burst: 4, every: 60, layer: [0.1, 0.5], pause: 0.5, hunt: 60 }), // 物かげでじっと待ち、小魚へ突進して丸のみにする
+  bluegill: B('wander', 0.6, { pause: 0.5, layer: [0.3, 0.8] }), // 胸びれで漕いで中層に浮かび、止まっては向きを変える
+  // 第32弾
+  kamuruchi: B('wander', 0.4, { burst: 4, every: 60, layer: [0.3, 0.9], pause: 0.5, hunt: 60, events: ['breathe'] }), // 水草のかげで浮いて待ち、ときどき水面で空気を吸う
+  snakehead: B('wander', 0.5, { burst: 4, every: 45, layer: [0.3, 0.9], pause: 0.4, hunt: 45, events: ['breathe'] }), // 中層をゆっくり回り、小魚へ突進する。水面で空気を吸う
 };
 
 /** 管理者ツールの表示名 */
