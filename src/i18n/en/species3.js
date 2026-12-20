@@ -270,5 +270,8 @@ export default {
   kobiregondou: ['Short-finned pilot whale', 'A black dolphin relative with a round, bulging forehead. Family groups dive deep to chase squid.'],
   irowakeiruka: ['Commerson\'s dolphin', 'A small dolphin sharply patterned in black and white. It has a rounded dorsal fin and swims fast along the southern coasts of South America.'],
   baikalazarashi: ['Baikal seal', 'A seal found only in Siberia\'s Lake Baikal, where it spends its whole life in fresh water. Its big eyes find fish in the dark.'],
+  minamiottosei: ['South American fur seal', 'A fur seal that lives in groups on the rocky coasts of South America. It rows with long front flippers and spins as it swims.'],
+  kotsumekawauso: ['Asian small-clawed otter', 'The smallest otter, named for its tiny claws. Families chatter to each other and feel for crabs and shellfish with nimble paws.'],
+  longnosegar: ['Longnose gar', 'An ancient North American fish with sharp teeth lining its long, thin snout. It has hard scales and can also gulp air at the surface.'],
   satsumahaorimushi: ['Satsuma tubeworm', 'A tubeworm that clusters around volcanic gas vents in Kagoshima Bay. It has no mouth or gut and lives on food made by bacteria inside its body.'],
 };

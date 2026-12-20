@@ -69,7 +69,7 @@ export const MONTHLY = [
   { name: t('流氷の海'), text: t('オホーツクの流氷の下で暮らす生き物を紹介'), featured: ['clione', 'fuusen', 'kegani', 'hokke', 'ookamiuo', 'taraba'] },
   { name: t('春の磯あそび'), text: t('潮だまりで出会える身近な生き物たち'), featured: ['kasago', 'kawahagi', 'madako', 'hakofugu', 'tatsu'] },
   { name: t('サクラ色の海'), text: t('桜の季節にちなんだ、桜色の生き物を集めよう'), featured: ['madai', 'kingyohana', 'sakuraebi', 'hanamino', 'akahata', 'kouika'] },
-  { name: t('こどもの日 サンゴ礁'), text: t('子どもたちに人気のカラフルな熱帯魚'), featured: ['kakure', 'nanyouhagi', 'hatatate', 'rurisuzume', 'nishikianago'] },
+  { name: t('こどもの日 サンゴ礁'), text: t('子どもたちに人気のカラフルな熱帯魚'), featured: ['kakure', 'nanyouhagi', 'kiirohagi', 'rurisuzume', 'nishikianago'] },
   { name: t('梅雨のクラゲ展'), text: t('ふわふわ漂うクラゲで館内を涼しく'), featured: ['mizukurage', 'akakurage', 'takokurage', 'bluejelly', 'seanettle'] },
   { name: t('夏の回遊魚'), text: t('外洋を泳ぎ回るスピードスターたち'), featured: ['katsuo', 'buri', 'maaji', 'bashou', 'kuromaguro', 'shiira'] },
   { name: t('サメ・エイ特集'), text: t('夏休みの主役、サメとエイが大集合'), featured: ['nekozame', 'akaei', 'tsumaguro', 'hammer', 'itachizame', 'manta'] },

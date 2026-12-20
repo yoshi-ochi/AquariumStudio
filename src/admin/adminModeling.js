@@ -1,6 +1,7 @@
 import { PLANNED, plannedPlaceIds } from '../expedition/speciesRoster.js';
 import { DESTINATIONS, HIDDEN_PLACES } from '../expedition/creatureData.js';
 import { isModeled } from '../expedition/speciesRelease.js';
+import { limitedIds } from '../stamps/aquariums.js';
 import { RELEASES } from '../expedition/speciesReleases.js';
 import { esc, toast } from './adminUi.js';
 import { addFormHtml, bindAddForm } from './modelingAdd.js';
@@ -107,7 +108,8 @@ export class ModelingTab {
   /** 一覧の項目 [{ id, name, places, planned, row, state }] */
   _list() {
     const rows = this.rows ?? {};
-    const out = PLANNED.map((p) => ({ id: p.id, name: p.name, planned: p, places: p.gacha ? [`卵ガチャ（${GACHA_CAT[p.gacha]}）`] : p.visit ? ['水族館スタンプ'] : plannedPlaceIds(p).map(placeName) }));
+    const limited = limitedIds();
+    const out = PLANNED.map((p) => ({ id: p.id, name: p.name, planned: p, places: p.gacha ? [`卵ガチャ（${GACHA_CAT[p.gacha]}）`] : p.visit || limited.has(p.id) ? ['水族館スタンプ'] : plannedPlaceIds(p).map(placeName) }));
     for (const r of Object.values(rows)) {
       if (out.some((x) => x.id === r.id)) continue;
       const hit = out.find((x) => x.name === r.name); // 仮登録を補完して追加予定種になった種は、和名で行とつなぐ

@@ -23,7 +23,7 @@ export class StampView {
 
   html() {
     const b = this.book;
-    const head = `<p class="gs-empty">${t('日本の水族館に実際に行き、館内でスタンプを押すと、その館の代表の生き物がもらえます。代表の生き物は館ごとに2種で、来館のたびに順番にもらえます。1種目は、その館のスタンプでしか手に入らない限定の生き物です。同じ館は1日1回です（ほかの館なら同じ日でも押せます）。')}<br>${t('スタンプ限定の生き物は図鑑の発見数・目標には数えません。')}<br>${t('このゲームは各水族館とは関係がなく、公式のスタンプラリーではありません。')}</p>
+    const head = `<p class="gs-empty">${t('日本の水族館に実際に行き、館内でスタンプを押すと、その館の代表の生き物がもらえます。代表の生き物は館ごとに2種で、来館のたびに順番にもらえます（準備中の生き物は除く）。1種目は、その館のスタンプでしか手に入らない限定の生き物です。同じ館は1日1回です（ほかの館なら同じ日でも押せます）。')}<br>${t('スタンプ限定の生き物は図鑑の発見数・目標には数えません。')}<br>${t('このゲームは各水族館とは関係がなく、公式のスタンプラリーではありません。')}</p>
       <div class="stamp-top"><b>${t('スタンプ {0} / {1}館', [b.stampedCount, AQUARIUMS.length])}</b>
       <button data-act="stamp-check" class="primary" ${this.busy ? 'disabled' : ''}>${this.busy ? t('現在地を確認中…') : t('現在地でスタンプを押す')}</button></div>`;
     return head + `<div class="stamp-list">${AQUARIUMS.map((a) => this._card(a)).join('')}</div>`;

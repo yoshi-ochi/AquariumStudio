@@ -52,7 +52,7 @@
 - 連続ログインボーナス：本番のログインで、翌日に2日目として届くか・回復がほかの端末にも残るか、iPhone 実機で画面が収まるかを確かめる。
 - 配布コード：管理者ツールで無償ダイヤ 5000 のコードを発行 → 公開版でログインして受け取り、無償ダイヤが増えるか・アプリでも反映されるか確かめる。
 - アクセスの記録：本番で `supabase/page_views.sql` を実行し、公開版を開いて「アクセス」タブに本体・来た元が出るか、Web とアプリで1回ずつ入ってログインの集計に出るか確かめる。SNS のプロフィールや投稿のリンクに `?utm_source=instagram` などを付けると来た元が分かる（SNS 領域）。iPhone 版の記録は、App Store Connect の「Appのプライバシー」に「製品の操作（本人にひも付く・分析・追跡なし）」を足してから、そのビルドを出す（iOS 領域）。
-- 水族館スタンプ：iOS で位置情報の利用目的（Info.plist の `NSLocationWhenInUseUsageDescription`）と App Store のプライバシー申告（おおよその位置／正確な位置、追跡なし）を足す（iOS 領域）。位置の偽装対策（Edge Function で位置と回数を記録・確認）は今後。代表種のモデルは全部そろっている。
+- 水族館スタンプ：iOS で位置情報の利用目的（Info.plist の `NSLocationWhenInUseUsageDescription`）と App Store のプライバシー申告（おおよその位置／正確な位置、追跡なし）を足す（iOS 領域）。位置の偽装対策（Edge Function で位置と回数を記録・確認）は今後。限定種のうち5種（キタオットセイ・ミナミアメリカオットセイ・コツメカワウソ・ナンキョクオキアミ・ロングノーズガー）がモデル待ち（モデル作成の領域）。
 - 「おかえりなさい、館長」を本番でログインして確かめる（5分以上閉じてから開く → 受け取り → 再読み込みで二重に出ないこと）。スマホで 2F・別館 3F の表示も確かめる。
 - Google・Apple ログイン：Web で Google の連携を使い捨てのアカウントで試す。アプリ（Apple のシート・Google の Safari からの戻り・連携・削除）は次の TestFlight で。Apple の Secret Key（JWT）の期限は 2027-06-01 ごろ（`npm run apple:secret` で作り直す）。
 - ウミウシ館：アプリ版で売るには、本番の SQL Editor で `supabase/iap.sql` を実行し直し、App Store Connect と RevenueCat に `aquastu.unlock.slugstage`（非消耗型 ¥480）を登録する（ユーザーの作業。手順は `docs/areas/ios.md`）。そのあと TestFlight で購入と「購入を復元」を確かめる。

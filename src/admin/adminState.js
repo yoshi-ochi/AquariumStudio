@@ -136,7 +136,7 @@ export function auditConfig() {
   for (const a of AQUARIUMS) {
     if (!a.species.length) warn(`水族館スタンプ「${a.name}」：もらえる種がありません（コインだけ）`);
     else if (a.species.length !== SPECIES_PER_AQUARIUM) warn(`水族館スタンプ「${a.name}」：代表種が${a.species.length}種です（${SPECIES_PER_AQUARIUM}種で固定）`);
-    else if (!getCreature(a.species[0])) warn(`水族館スタンプ「${a.name}」：1種目（スタンプ限定）がモデル待ちです（モデルのある種を先にする）`);
+    else if (!getCreature(a.species[0])) warn(`水族館スタンプ「${a.name}」：1種目（スタンプ限定）がモデル待ちです（できるまで2種目だけをわたす）`);
     const other = AQUARIUMS.filter((b) => b !== a && b.species.includes(a.species[0]));
     if (a.species[0] && other.length) warn(`水族館スタンプ「${a.name}」：限定の${getCreature(a.species[0])?.name ?? a.species[0]}が、ほかの館（${other.map((b) => b.name).join('・')}）にもあります（限定は館どうしで共有しない）`);
     for (const id of a.species) if (!getCreature(id) && !PLANNED.some((p) => p.id === id)) err(`水族館スタンプ「${a.name}」：不明な種「${id}」`);

@@ -18,4 +18,7 @@ export const VISIT_PLANNED = [
   v('irowakeiruka', 'イロワケイルカ', 'Cephalorhynchus commersonii', 'whale', 1.4, 4, 75, 0x1c1e22, 0xf2f4f2, 0x1c1e22, '白と黒にくっきり染め分けた小さなイルカ。背びれは丸く、南米の南端の海岸近くを速く泳ぐ。'),
   v('baikalazarashi', 'バイカルアザラシ', 'Pusa sibirica', 'whale', 1.3, 4, 70, 0x6c6e70, 0xb0aca2, 0x4c4c4c, 'シベリアのバイカル湖だけにすむ、一生を淡水で過ごすアザラシ。大きな目で暗い水の中の魚を追う。'),
   v('satsumahaorimushi', 'サツマハオリムシ', 'Lamellibrachia satsuma', 'tubeworm', 0.4, 3, 12, 0x9a8a6c, 0xe8e0d0, 0xb4282c, '鹿児島湾の海底で、火山ガスのわく所に群れるチューブワーム。口も胃もなく、体の中の細菌がつくる栄養で暮らす。', { model: true }),
+  v('minamiottosei', 'ミナミアメリカオットセイ', 'Arctocephalus australis', 'whale', 1.6, 3, 60, 0x4a3c30, 0x8a7258, 0x3a2e26, '南米の岩の海岸に群れで暮らすオットセイ。長い前ひれで水をかき、くるりと向きを変えながら泳ぐ。'),
+  v('kotsumekawauso', 'コツメカワウソ', 'Aonyx cinereus', 'whale', 0.9, 4, 80, 0x6a5038, 0xd8c8b0, 0x5a4230, '指先の小さな爪が名前の由来の、いちばん小さなカワウソ。家族で鳴き交わし、器用な前足でカニや貝を探る。'),
+  v('longnosegar', 'ロングノーズガー', 'Lepisosteus osseus', 'needle', 1.2, 3, 20, 0x7a7a52, 0xe4e0cc, 0x6a6a44, '細長い口に鋭い歯が並ぶ北米の古代魚。硬いうろこに覆われ、水面で空気も吸う。', { pat: 'spots', mark: 0x2e2e1c }),
 ];

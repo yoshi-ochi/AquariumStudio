@@ -17,7 +17,7 @@ export class StampsTab {
   }
 
   html() {
-    return `<p class="ad-note">代表種は館ごとに${SPECIES_PER_AQUARIUM}種で固定です。1種目がその館だけのスタンプ限定（モデルのある種。ほかの館には置かない）、2種目はほかでも手に入る種です（理由と出典は docs/stamps-species.md）。n 回目の来館で、モデルのある種のうち n 番目（一巡したら最初から）をわたします。モデル待ちの種は飛ばし、もらえる種が無い館はコインだけです。同じ館は1日1回、ほかの館は同じ日でも押せます。</p>
+    return `<p class="ad-note">代表種は館ごとに${SPECIES_PER_AQUARIUM}種で固定です。1種目がその館だけのスタンプ限定（ほかの館には置かない）、2種目はほかでも手に入る種です（理由と出典は docs/stamps-species.md）。n 回目の来館で、モデルのある種のうち n 番目（一巡したら最初から）をわたします。モデル待ちの種は飛ばし、もらえる種が無い館はコインだけです。同じ館は1日1回、ほかの館は同じ日でも押せます。</p>
       ${this._limited()}${AQUARIUMS.map((a) => this._aquarium(a)).join('')}`;
   }
 
@@ -33,7 +33,7 @@ export class StampsTab {
   _aquarium(a) {
     const chips = a.species.map((id, i) => {
       const c = getCreature(id);
-      const tag = c ? `${RARITY_NAME[c.rarity]}${i ? '' : '・限定'}` : planned(id) ? 'モデル待ち' : '不明';
+      const tag = c ? `${RARITY_NAME[c.rarity]}${i ? '' : '・限定'}` : planned(id) ? `モデル待ち${i ? '' : '・限定'}` : '不明';
       const up = i ? `<button data-up="${a.id}:${i}" aria-label="${esc(nameOf(id))}を前へ" title="前へ">◀</button>` : '';
       return `<span class="ad-chip ${c ? `r${c.rarity}` : ''}">${i + 1}. ${esc(nameOf(id))}<small>${tag}</small>${up}<button data-drop="${a.id}:${i}" aria-label="${esc(nameOf(id))}を外す">×</button></span>`;
     }).join('');
