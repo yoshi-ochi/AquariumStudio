@@ -95,6 +95,7 @@ export default {
   '前に頼んだ外注の水槽です。残り': 'A tank you ordered earlier. Arrives in',
   'で届きます。': '.',
   'レイアウトのカタログから何個でも置けます（置くときはコイン）。': 'Place as many as you like from the layout catalog (placing costs coins).',
+  'レイアウトのカタログから置けます（無料。撤去すると戻ります）。': 'Place it from the layout catalog (free; removing it returns it).',
   '水槽台・説明プレート・天井照明の見た目として選べます。': 'Choose it as the look of tank stands, info plates and ceiling lights.',
   '解放済み。レイアウトのカタログから何個でも置けます（置くときはコイン）。': 'Unlocked. Place as many as you like from the layout catalog (placing costs coins).',
   'まだ持ち物がありません。水槽は「ショップ」のタブで買うか建造できます。': 'No items yet. Buy or build tanks in the “Shop” tab.',

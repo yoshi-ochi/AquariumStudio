@@ -8,6 +8,10 @@ import { BASEMENT, zoneAt } from '../building/blueprint.js';
 import { findPartition, findEmbedWall, findRunByKey, embedRuns, placeEmbedded, alongOf, runTheta, EMBED_RATIO_MAX } from '../room/embed.js';
 import { AlignGuides } from './alignGuides.js';
 import { LOCALE, t } from '../i18n/i18n.js';
+import { byCount } from '../decor/decorData.js';
+
+/** 持っている数で置く物か（内装ガチャの物） */
+const counted = (def) => def.unlock === 'gacha' && byCount();
 
 const CLICK_TOLERANCE = 6; // px
 const SNAP = 0.05; // m（Shift で無効）
@@ -18,10 +22,10 @@ const ROTATE_STEP = Math.PI / 2;
  * 配置できる範囲は床のマス（FloorPlan）。埋め込み水槽は壁に沿ってのみ動く。
  */
 export class HallInteraction {
-  constructor({ sceneMgr, cameraCtl, manager, economy, inventory, customizer, room, toast, onPlacementChange, onChanged, onWallsChanged, onTankRemoved, getUnlocked, onClipboard }) {
+  constructor({ sceneMgr, cameraCtl, manager, economy, inventory, customizer, room, toast, onPlacementChange, onChanged, onWallsChanged, onTankRemoved, getUnlocked, onClipboard, getDecorLeft = () => 0, onDecorUsed }) {
     this.onClipboard = onClipboard;
     this.clipboards = []; // 水槽のコピー（新しい順に5件まで。サイズ・見た目・水槽内レイアウト。展示生物は含めない）
-    Object.assign(this, { sceneMgr, cameraCtl, manager, economy, inventory, customizer, room, toast, onPlacementChange, onChanged, onWallsChanged, onTankRemoved, getUnlocked });
+    Object.assign(this, { sceneMgr, cameraCtl, manager, economy, inventory, customizer, room, toast, onPlacementChange, onChanged, onWallsChanged, onTankRemoved, getUnlocked, getDecorLeft, onDecorUsed });
     this.guides = new AlignGuides(sceneMgr.scene, manager);
     this.dom = sceneMgr.renderer.domElement;
     this.raycaster = new THREE.Raycaster();
@@ -174,7 +178,7 @@ export class HallInteraction {
 
   // ---- 新規配置 -------------------------------------------------------------
 
-  /** 水槽は在庫から、それ以外は資金で設置する。不足時は理由を返す */
+  /** 水槽は在庫から、内装ガチャの物は持っている数まで、それ以外は資金で設置する。不足時は理由を返す */
   _lack(def, copy) {
     // 貼り付け：水槽本体と水槽内レイアウトの代金がそろえば置ける。足りないときだけ内訳を出す
     if (copy) {
@@ -183,6 +187,7 @@ export class HallInteraction {
       const yen = (n) => t('{0}コイン', [n.toLocaleString(LOCALE)]);
       return t('コインが足りません：{0}（{1}水槽内レイアウト {2}）', [yen(tank + layout), tank ? t('水槽 {0} ＋ ', [yen(tank)]) : '', yen(layout)]);
     }
+    if (counted(def)) return this.getDecorLeft(def) > 0 ? '' : t('持っている数をすべて置いています');
     if (this.inventory.count(def.id) > 0) return '';
     if (def.category === CATEGORY.TANK) return t('在庫がありません');
     return this.economy.canAfford(def.price) ? '' : t('コインが足りません');
@@ -256,6 +261,8 @@ export class HallInteraction {
     const p = this.placing;
     if (!p.ghost.visible) return;
     if (!p.valid) return this.toast(p.reason, { error: true });
+    const none = counted(p.def) && this._lack(p.def); // 続けて置いて、持っている数を使い切った
+    if (none) return this.toast(none, { error: true });
     let built = false;
     if (p.copy) {
       const cost = this._pasteCost(p.def, p.copy);
@@ -272,6 +279,7 @@ export class HallInteraction {
       ...(p.copy && { look: p.copy.look ? structuredClone(p.copy.look) : null, waterLevel: p.copy.waterLevel ?? null, contents: structuredClone(p.copy.contents) }),
     });
     if (p.def.wallMount) this.onWallsChanged?.();
+    if (p.def.unlock === 'gacha') this.onDecorUsed?.();
     this.toast(p.copy ? t('{0} を{1}複製しました（展示生物は空です）', [p.def.name, built ? t('作って') : '']) : t('{0} を設置しました', [p.def.name]));
     if (p.copy) {
       // 貼り付けは続けて置ける（資金・在庫が尽きたら終わる）
@@ -336,8 +344,9 @@ export class HallInteraction {
     this.manager.remove(obj);
     if (isTank) this.inventory.add(def.id);
     this.economy.earn(Math.floor(value * REFUND_RATE));
-    this.toast(isTank ? t('{0} を在庫に戻しました', [def.name]) : t('{0} を撤去しました', [def.name]));
+    this.toast(isTank ? t('{0} を在庫に戻しました', [def.name]) : counted(def) ? t('{0} を持ち物に戻しました', [def.name]) : t('{0} を撤去しました', [def.name]));
     if (wasEmbedded) this.onWallsChanged?.();
+    if (def.unlock === 'gacha') this.onDecorUsed?.();
     this.onChanged?.();
   }
 
