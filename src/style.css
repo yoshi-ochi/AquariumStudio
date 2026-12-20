@@ -868,10 +868,19 @@ body.editing #hud .hud-stat.money, body[data-mode=tank] #hud .hud-stat.money { g
 /* 卵ガチャ */
 .gc-egg { display: inline-block; flex: none; width: 22px; height: 28px; vertical-align: middle; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; background: var(--egg); border: 3px solid var(--ring); }
 .gc-machine .st-head b { display: inline-flex; align-items: center; gap: 6px; }
-.gc-odds { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
-.gc-odds th { text-align: left; padding: 4px 2px 2px; border-bottom: 1px solid var(--border, #d5dfe8); }
-.gc-odds td { padding: 2px; }
-.gc-odds td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+/* 出る確率：モデルの絵の箱（oddsGrid.js）。枠の色はレア度 */
+.gc-odds { margin-top: 8px; }
+.gc-odds h5 { display: flex; justify-content: space-between; margin: 8px 0 6px; padding: 0 2px 2px; border-bottom: 1px solid var(--border, #d5dfe8); font-size: 12px; font-variant-numeric: tabular-nums; }
+.gc-odds ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px 6px; margin: 0; padding: 0; list-style: none; }
+.gc-odds li { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
+.gc-odds li small { font-size: 10px; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
+.gc-box { display: grid; justify-items: center; width: 76px; padding: 2px 0 3px; background: #fff; border: 3px solid #d5e2ec; border-radius: 14px; }
+.gc-box.r1 { border-color: #7cc97f; }
+.gc-box.r2 { border-color: #5f9fe6; }
+.gc-box.r3 { border-color: #9a6ae0; }
+.gc-box.r4 { border-color: #e3a92b; }
+.gc-box .rw-pic { height: 52px; }
+.gc-box > b { color: #1d3446; font-size: 12px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 /* 繁殖 */
 .br-steps span.done { color: #5a9a5a; }
 .br-steps span.cur { font-weight: 700; color: #1769aa; }

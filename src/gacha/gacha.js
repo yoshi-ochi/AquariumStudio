@@ -1,5 +1,5 @@
 import { getCreature } from '../expedition/creatureData.js';
-import { RATES, PITY, TEN_MIN_RARITY, HATCH_SECONDS, poolOf } from './gachaData.js';
+import { RATES, PITY, TEN_MIN_RARITY, HATCH_SECONDS, poolOf, sharesOf } from './gachaData.js';
 
 /**
  * 卵ガチャの抽選・天井・卵のふ化。
@@ -40,6 +40,13 @@ export class Gacha extends EventTarget {
     return tiers[tiers.length - 1];
   }
 
+  /** 同じレア度の中から1種（出にくい種の割合は gachaData.js の sharesOf） */
+  _pickSpecies(list, u) {
+    let x = u;
+    const i = sharesOf(list).findIndex((p) => (x -= p) < 0);
+    return list[i < 0 ? list.length - 1 : i];
+  }
+
   /**
    * count 回引く（1 か 10）。rand は 2×count 個の 0〜1 の乱数。卵を加えて結果 [{ id, rarity, seq }] を返す
    */
@@ -58,7 +65,7 @@ export class Gacha extends EventTarget {
       else rarity = this._pickRarity(this._tiers(pool), u1);
       if (rarity >= top) st.pity[cat] = 0;
       const list = pool.filter((c) => c.rarity === rarity);
-      const c = list[Math.min(list.length - 1, Math.floor(u2 * list.length))];
+      const c = this._pickSpecies(list, u2);
       const egg = { seq: ++st.seq, id: c.id, cat, rarity, until: now + HATCH_SECONDS[rarity] * 1000 };
       st.eggs.push(egg);
       out.push(egg);

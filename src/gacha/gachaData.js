@@ -26,20 +26,21 @@ export const MIN_SPECIES = 3;
 
 /**
  * 並ぶ台と入れ替わり。3日ごとに片方ずつ交代する（各台は6日間並ぶ）。
- * 12日で一巡：（魚類・両生類）→（爬虫類・両生類）→（爬虫類・鳥類）→（魚類・鳥類）
- * 区切りは日本時間の 2026-11-30 0時から3日ごと。海獣は入れ替わらず、いつも並ぶ（until: null）。
+ * 1台目は 爬虫類 → 魚類 → 海獣、2台目は 両生類 → 鳥類 の順にくり返す（36日で一巡）。常設の台は無い。
+ * 区切りは日本時間の 2026-11-30 0時から3日ごと。
  */
 const EPOCH = Date.UTC(2026, 10, 29, 15); // 2026-11-30 0:00 JST
 const PERIOD = 3 * 86400000;
+const SLOT0 = ['reptile', 'fish', 'mammal'];
 export function machinesAt(now = Date.now()) {
   const k = Math.floor((now - EPOCH) / PERIOD);
-  const slot0 = Math.floor((k + 1) / 2) % 2 === 0 ? 'fish' : 'reptile';
+  const slot0 = SLOT0[Math.floor((k + 1) / 2) % SLOT0.length];
   const slot1 = Math.floor(k / 2) % 2 === 0 ? 'amphibian' : 'bird';
   const end = EPOCH + (k + 1) * PERIOD;
   // それぞれの台が次に入れ替わる時刻（交互に交代するので片方は3日後、もう片方は6日後）
   const slot0Ends = (k + 1) % 2 === 1 ? end : end + PERIOD;
   const slot1Ends = (k + 1) % 2 === 0 ? end : end + PERIOD;
-  return [{ cat: slot0, until: slot0Ends }, { cat: slot1, until: slot1Ends }, { cat: 'mammal', until: null }];
+  return [{ cat: slot0, until: slot0Ends }, { cat: slot1, until: slot1Ends }];
 }
 
 /** その区分でガチャに出る種（モデルのある種） */
@@ -47,6 +48,17 @@ export const poolOf = (cat) => CREATURES.filter((c) => c.gacha === cat && !c.vis
 /** モデル待ちの種の数 */
 export const waitingOf = (cat) => GACHA_PLANNED.filter((p) => p.gacha === cat && !CREATURES.some((c) => c.id === p.id)).length;
 export const isOpen = (cat) => poolOf(cat).length >= MIN_SPECIES;
+
+/** 同じレア度の中でも出にくい種（ユーザーの決定）と、その1種あたりの割合。残りはほかの種で等分する */
+const LOW = new Set(['shachi', 'gomafuazarashi', 'seiuchi', 'hokkyokuguma', 'rakko']);
+const LOW_SHARE = 0.02;
+/** 同じレア度の種の一覧 → それぞれの割合（合計1）。抽選（gacha.js）と確率の表が同じ値を使う */
+export function sharesOf(list) {
+  const low = list.filter((c) => LOW.has(c.id)).length;
+  if (!low || low === list.length) return list.map(() => 1 / list.length);
+  const rest = (1 - low * LOW_SHARE) / (list.length - low);
+  return list.map((c) => (LOW.has(c.id) ? LOW_SHARE : rest));
+}
 
 /** 出る確率の表（画面に表示する）：[{ rarity, rate, species: [{ id, name, rate }] }] */
 export function oddsOf(cat) {
@@ -56,6 +68,7 @@ export function oddsOf(cat) {
   return tiers.map((r) => {
     const list = pool.filter((c) => c.rarity === r);
     const rate = (RATES[r] / total) * 100;
-    return { rarity: r, rate, species: list.map((c) => ({ id: c.id, name: c.name, rate: rate / list.length })) };
+    const shares = sharesOf(list);
+    return { rarity: r, rate, species: list.map((c, i) => ({ id: c.id, name: c.name, rate: rate * shares[i] })) };
   });
 }

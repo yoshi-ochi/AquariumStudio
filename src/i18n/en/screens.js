@@ -180,8 +180,7 @@ export default {
   'ガチャの演出': 'Gacha animation',
   'タップでスキップ': 'Tap to skip',
   // ui/gachaView.js
-  '卵ガチャでしか手に入らない生き物がいます。海獣はいつでも引けます。ほかは2台が並び、3日ごとに1台が入れ替わります。': 'Some creatures can only be found in the Egg Gacha. Marine mammals are always available. Two other machines are out at a time, and one of them changes every 3 days.',
-  'いつでも': 'Always available',
+  '卵ガチャでしか手に入らない生き物がいます。2台のうち1台が3日ごとに入れ替わります。': 'Some creatures can only be found in the Egg Gacha. One of the two machines changes every 3 days.',
   '出る生き物はすべて{0}です': 'Every creature here is {0}',
   'イルカ・マナティー・ラッコなど海や水辺の哺乳類': 'Dolphins, manatees, sea otters and other mammals of the sea and shore',
   '入れ替わりまで {0}': 'Changes in {0}',
@@ -191,7 +190,7 @@ export default {
   '10連は{0}以上が1つ確定 ・ {1}が出ずに{2}回引くと{3}が確定（あと{4}回）': '×10 guarantees one {0} or higher · {2} pulls without {1} guarantees {3} ({4} to go)',
   '確率を閉じる': 'Close odds',
   '出る確率': 'Odds',
-  '10連の確定枠・天井の回は、その条件の中で同じ割合で選びます。': 'The guaranteed slot in ×10 and the pity pull are chosen at the same rates within that condition.',
+  '10連の確定枠・天井の回は、出るレア度をしぼったうえで、この表の割合で選びます。': 'Guaranteed pulls limit the rarity first, then pick using the proportions in this table.',
   'ふ化させる': 'Hatch',
   '{0}の{1}の卵': '{0} {1} egg',
   'かえりそうです！': 'About to hatch!',
