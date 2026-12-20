@@ -15,4 +15,7 @@ export const VISIT_PLANNED = [
   v('seiuchi', 'セイウチ', 'Odobenus rosmarus', 'whale', 3.0, 4, 95, 0x9a6a50, 0xb8866a, 0x7a5040, '長い牙を氷に引っかけて体を引き上げる。ひげの生えた口先で海底の貝を探して吸い込む。'),
   v('hokkyokuguma', 'ホッキョクグマ', 'Ursus maritimus', 'whale', 2.4, 4, 100, 0xf0ece0, 0xe8e2d4, 0xd8d0c0, '北極の海氷の上でアザラシを狩るクマ。大きな前足で水をかき、何十キロも泳ぎ続けられる。'),
   v('kobiregondou', 'コビレゴンドウ', 'Globicephala macrorhynchus', 'whale', 5.0, 4, 90, 0x2a2c30, 0x4a4c50, 0x222428, '丸く張り出した額をもつ黒いイルカの仲間。家族の群れで深く潜り、イカを追う。'),
+  v('irowakeiruka', 'イロワケイルカ', 'Cephalorhynchus commersonii', 'whale', 1.4, 4, 75, 0x1c1e22, 0xf2f4f2, 0x1c1e22, '白と黒にくっきり染め分けた小さなイルカ。背びれは丸く、南米の南端の海岸近くを速く泳ぐ。'),
+  v('baikalazarashi', 'バイカルアザラシ', 'Pusa sibirica', 'whale', 1.3, 4, 70, 0x6c6e70, 0xb0aca2, 0x4c4c4c, 'シベリアのバイカル湖だけにすむ、一生を淡水で過ごすアザラシ。大きな目で暗い水の中の魚を追う。'),
+  v('satsumahaorimushi', 'サツマハオリムシ', 'Lamellibrachia satsuma', 'tubeworm', 0.5, 3, 12, 0x9a8a6c, 0xe8e0d0, 0xb4282c, '鹿児島湾の海底で、火山ガスのわく所に群れるチューブワーム。口も胃もなく、体の中の細菌がつくる栄養で暮らす。'),
 ];

@@ -138,6 +138,7 @@ export default {
   '両生類': 'Amphibians',
   '水と陸を行き来するイモリやカエル': 'Newts and frogs that live between water and land',
   '爬虫類': 'Reptiles',
+  'その他': 'Other',
   'カメ・ワニ・ウミヘビ': 'Turtles, crocodiles and sea snakes',
   '鳥類': 'Birds',
   'ペンギンや水辺の鳥': 'Penguins and waterbirds',

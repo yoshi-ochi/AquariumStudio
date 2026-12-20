@@ -19,8 +19,8 @@ export const AQUARIUMS = [
   a('yamano', t('北の大地の水族館（山の水族館）'), t('北海道'), 43.7548, 143.5008, ['arapaima', 'itou']),
   a('asamushi', t('青森県営浅虫水族館'), t('青森県'), 40.8976, 140.8628, ['bandou', 'kamairuka']),
   a('gao', t('男鹿水族館GAO'), t('秋田県'), 39.9423, 139.7045, ['hatahata', 'hokkyokuguma']),
-  a('kamo', t('鶴岡市立加茂水族館'), t('山形県'), 38.7617, 139.7247, ['mizukurage', 'hanagasakurage']),
-  a('sendai', t('仙台うみの杜水族館'), t('宮城県'), 38.2711, 140.9805, ['maiwashi', 'bandou']),
+  a('kamo', t('鶴岡市立加茂水族館'), t('山形県'), 38.7617, 139.7247, ['mizukurage', 'owankurage']),
+  a('sendai', t('仙台うみの杜水族館'), t('宮城県'), 38.2711, 140.9805, ['maiwashi', 'irowakeiruka']),
   a('aquamarine', t('アクアマリンふくしま'), t('福島県'), 36.9426, 140.9011, ['sanma', 'seela']),
   // ---- 関東 ----
   a('oarai', t('アクアワールド茨城県大洗水族館'), t('茨城県'), 36.3333, 140.5939, ['shirowani', 'mola']),
@@ -40,7 +40,7 @@ export const AQUARIUMS = [
   a('takeshima', t('蒲郡市竹島水族館'), t('愛知県'), 34.8171, 137.2319, ['takaashi', 'ogusoku']),
   // ---- 近畿 ----
   a('toba', t('鳥羽水族館'), t('三重県'), 34.4820, 136.8453, ['rakko', 'jugon']),
-  a('biwako', t('滋賀県立琵琶湖博物館'), t('滋賀県'), 35.0736, 135.9351, ['biwakoonamazu', 'ayu']),
+  a('biwako', t('滋賀県立琵琶湖博物館'), t('滋賀県'), 35.0736, 135.9351, ['biwakoonamazu', 'baikalazarashi']),
   a('kyoto', t('京都水族館'), t('京都府'), 34.9876, 135.7479, ['gomafuazarashi', 'oosanshouuo']),
   a('kaiyukan', t('海遊館'), t('大阪府'), 34.6552, 135.4294, ['jinbei', 'wamonazarashi']),
   a('suma', t('神戸須磨シーワールド'), t('兵庫県'), 34.6444, 135.1275, ['bandou', 'shachi']),
@@ -53,7 +53,7 @@ export const AQUARIUMS = [
   // ---- 九州・沖縄 ----
   a('umitamago', t('大分マリーンパレス水族館 うみたまご'), t('大分県'), 33.2590, 131.5356, ['bandou', 'seiuchi']),
   a('nagasaki', t('長崎ペンギン水族館'), t('長崎県'), 32.7582, 129.9468, ['humboldt', 'kingpenguin']),
-  a('kagoshima', t('いおワールド かごしま水族館'), t('鹿児島県'), 31.5960, 130.5648, ['jinbei', 'katsuo']),
+  a('kagoshima', t('いおワールド かごしま水族館'), t('鹿児島県'), 31.5960, 130.5648, ['jinbei', 'satsumahaorimushi']),
   a('churaumi', t('沖縄美ら海水族館'), t('沖縄県'), 26.6944, 127.8780, ['jinbei', 'nanyoumanta'], 0.7),
 ];
 
