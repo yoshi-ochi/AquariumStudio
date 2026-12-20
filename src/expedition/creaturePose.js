@@ -10,7 +10,7 @@ import * as THREE from 'three';
  */
 export const LIMB = { WING: 6, LEG: 7, LEG_R: 8 };
 /** uMode（creatureBuilder.js のシェーダー） */
-export const POSE_MODE = { penguin: 6, wader: 7, otter: 8 };
+export const POSE_MODE = { penguin: 6, wader: 7, bear: 7, otter: 8 };
 
 const _p = new THREE.Vector3();
 const smooth = (a, b, x) => {

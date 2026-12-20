@@ -142,7 +142,7 @@ export const mirrorAngles = (half) => [...half, ...half.slice(1, -1).reverse().m
 
 /**
  * 平たい羽根（翼・ひれ足・尾羽・長い飾り羽）。pts: 芯の点列、widths: 各点の半幅、thick: 半分の厚み（数値か各点の配列）、
- * wdir: 幅の向き。hexFn(j, side) → 面の色（side 0 = 表（芯の向き × 幅の向き の側）、1 = 裏）
+ * wdir: 幅の向き。hexFn(j, side, i) → 面の色（side 0 = 表（芯の向き × 幅の向き の側）、1 = 裏。i は 0 表の前半分・1 表の後ろ半分・2 裏の後ろ半分・3 裏の前半分）
  */
 export function blade(pts, widths, thick, wdir, hexFn) {
   const P = pts.map((p) => new THREE.Vector3(...p));
@@ -154,7 +154,7 @@ export function blade(pts, widths, thick, wdir, hexFn) {
     const t = Array.isArray(thick) ? thick[k] : thick;
     return [p.clone().addScaledVector(w, widths[k]), p.clone().addScaledVector(n, t), p.clone().addScaledVector(w, -widths[k]), p.clone().addScaledVector(n, -t)].map((v) => v.toArray());
   });
-  return loft(rings, (j, i) => hexFn(j, i === 0 || i === 1 ? 0 : 1));
+  return loft(rings, (j, i) => hexFn(j, i === 0 || i === 1 ? 0 : 1, i));
 }
 
 /**

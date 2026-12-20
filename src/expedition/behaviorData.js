@@ -269,6 +269,22 @@ export const ID_BEH = {
   // 第32弾
   kamuruchi: B('wander', 0.4, { burst: 4, every: 60, layer: [0.3, 0.9], pause: 0.5, hunt: 60, events: ['breathe'] }), // 水草のかげで浮いて待ち、ときどき水面で空気を吸う
   snakehead: B('wander', 0.5, { burst: 4, every: 45, layer: [0.3, 0.9], pause: 0.4, hunt: 45, events: ['breathe'] }), // 中層をゆっくり回り、小魚へ突進する。水面で空気を吸う
+  // 第34弾（水族館スタンプの2種目）
+  shachi: B('cruise', 0.45, { burst: 3, every: 40, layer: [0.3, 0.9], events: ['breathe', 'leap'], leapH: 0.5, pair: true, hunt: 60 }), // 体が大きいので体長比ではゆっくり。家族で並んで泳ぐ
+  kamairuka: B('cruise', 1.4, { burst: 3, every: 20, layer: [0.3, 0.95], events: ['breathe', 'leap'], leapH: 1.2, pair: true, hunt: 60 }), // 高く跳ねる
+  kobiregondou: B('cruise', 0.5, { burst: 2.5, every: 60, layer: [0.2, 0.9], events: ['breathe'], pair: true }), // ゆっくり泳ぎ、深く潜る。めったに跳ねない
+  wamonazarashi: B('seal', 0.7, { burst: 2, every: 45, kick: 0.5, layer: [0.05, 0.9] }),
+  seiuchi: B('seal', 0.4, { burst: 1.6, every: 70, kick: 0.4, layer: [0.02, 0.8] }), // 底で貝を探し、水面に立って浮いて眠る
+  todo: B('cruise', 0.9, { burst: 2.5, every: 30, layer: [0.15, 0.95], events: ['breathe', 'leap'], leapH: 0.25, hunt: 50 }), // アシカより重く、ゆっくり羽ばたく
+  kingpenguin: B('diver', 2.1, { ground: 0, burst: 1.4, every: 26 }),
+  kogatapenguin: B('diver', 3.6, { ground: 0, burst: 1.5, every: 14 }), // 体が小さいので体長比では速い
+  capepenguin: B('diver', 2.8, { ground: 0, burst: 1.6, every: 18 }),
+  magellanpenguin: B('diver', 2.6, { ground: 0, burst: 1.6, every: 18 }),
+  hokkyokuguma: B('wade', 0.2, { ground: 0 }), // 陸を歩き、深い所では前あしで水をかいて浮く
+  oosanshouuo: B('walk', 0.04, { ground: 0, rest: [40, 180] }), // 底でじっとして、ときどきゆっくり歩く
+  itou: B('wander', 0.5, { kick: 0.4, burst: 4, every: 50, layer: [0.1, 0.55], pause: 0.4, hunt: 60 }), // 川の深みにひそみ、小魚へ突進する
+  katakuchi: B('cruise', 1.6, { burst: 3, every: 18, school: true, tight: true, escape: 10 }),
+  megaloncatfish: B('cruise', 0.3, { burst: 2, every: 90, layer: [0.1, 0.6] }), // 大きな体でゆったり回る
 };
 
 /** 管理者ツールの表示名 */

@@ -542,7 +542,7 @@ export function shapeOf(c, variant = null) {
   const key = variant ? `${c.id}|${variant}` : c.id;
   let s = SHAPES.get(key);
   if (s) return s;
-  const f = FORMS[c.form];
+  const f = c.kind === 'salamander' ? null : FORMS[c.form]; // オオサンショウウオは体形 eel だが、組み立てで作る
   const make = (a) => {
     const { parts, mode = 0, opacity = 1 } = a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
     if (variant) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));

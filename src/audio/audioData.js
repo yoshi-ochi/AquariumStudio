@@ -37,6 +37,7 @@ export const VOICES = {
   sunameri: v('clicks', 1.1, DOLPHIN),
   irowakeiruka: v('clicks', 1.2, DOLPHIN),
   shachi: v('orca', 1, [6, 16]),
+  kobiregondou: v('dolphin', 0.7, DOLPHIN),
   shiroiruka: v('beluga', 1, [4, 11]),
   // アシカ・アザラシ
   galasealion: v('bark', 1.1),
@@ -45,6 +46,8 @@ export const VOICES = {
   gomafuazarashi: v('moan', 1, [12, 28]),
   zenigata: v('moan', 1, [12, 28]),
   baikalazarashi: v('moan', 1.1, [12, 28]),
+  wamonazarashi: v('moan', 1.05, [12, 28]),
+  seiuchi: v('rumble', 1.1, [12, 28]),
   leopardseal: v('moan', 0.8, [12, 28]),
   elephantseal: v('rumble', 1, [12, 28]),
   // ジュゴン・マナティー・ラッコ
