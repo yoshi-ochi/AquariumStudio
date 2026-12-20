@@ -37,8 +37,8 @@ const shortName = (it) => it.name.replace(/^(イベントカード：|加速 |�
  * 有料の商品は purchases.js を通す（iPhone アプリは App内課金、開発中はテスト購入、公開版のブラウザは表示だけ）。
  */
 export class StoreView {
-  constructor({ wallet, items, daily, purchases, builder, toast, onChange }) {
-    Object.assign(this, { wallet, items, daily, purchases, builder, toast, onChange });
+  constructor({ wallet, items, daily, purchases, builder, toast, onChange, onMissions }) {
+    Object.assign(this, { wallet, items, daily, purchases, builder, toast, onChange, onMissions });
   }
 
   /** すべてを1つに並べる（単独のショップの画面） */
@@ -64,9 +64,9 @@ export class StoreView {
       <small>${tr('使うときは無償ダイヤから先に減ります。ダイヤはコインに両替できます（コインはダイヤにできません）。')}</small>
       <div class="gs-btns">${ex(1)}${ex(10)}</div></div>`;
     const d = this.daily;
-    const tasks = d.tasks.map((t) => `<li class="${t.done ? 'done' : ''}">${t.done ? '✓' : tr('・')} ${t.text}（${dia(t.dia)}）</li>`).join('');
+    const { done, total, ready } = d.info;
     const daily = `<h4 class="gs-sub">${tr('毎日のダイヤ')}</h4><div class="st-sum"><small>${tr('連続ログインボーナス 今日 {0}（連続{1}日目 ・ 受け取り済み） ・ 明日 {2}', [dia(loginDia(d.streak)), d.streak, dia(loginDia(d.streak + 1))])}</small>${restoreHtml(d, 'st-streak')}
-      <ul class="st-tasks">${tasks}</ul>
+      <div class="gs-btns"><button data-act="st-mission" class="${ready ? 'primary' : ''}">${tr('デイリーミッション {0}/{1}', [done, total])}</button></div>
       <small>${tr('清掃完了 {0}/回 ・ 今日あと{1}回 ・ 1日の評価 S {2}〜C {3}', [dia(EARN.clean), d.cleanLeft, EARN.daily.S, EARN.daily.C])}</small></div>`;
     const job = this.builder.construction.jobs[0];
     const work = `<h4 class="gs-sub">${tr('工事')}</h4>${job ? `<div class="gs-row"><div class="gs-info"><b>${job.label}</b>${jobHtml(job)}</div>${boostButton(job)}</div>` : `<p class="gs-empty">${tr('進めている工事はありません。増築・昇格・生け簀の工事は同時に1件です。')}</p>`}`;
@@ -102,6 +102,8 @@ export class StoreView {
   act(act, id) {
     if (act === 'st-exchange') {
       if (this.wallet.exchange(+id)) gain([{ kind: 'coin', n: EXCHANGE.coin * id }]);
+    } else if (act === 'st-mission') {
+      this.onMissions?.();
     } else if (act === 'st-streak') {
       confirmRestore(this.daily).then((ok) => ok && this.onChange?.());
     } else if (act === 'st-item') {

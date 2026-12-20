@@ -14,7 +14,6 @@ export const OLD_LOGIN_DIA = 100;
 
 /** 無償ダイヤの入手量 */
 export const EARN = {
-  dailyTask: 50,
   daily: { S: 200, A: 150, B: 100, C: 50 },
   clean: 20,
   cleanPerDay: 25,
@@ -24,13 +23,6 @@ export const EARN = {
   goal: { 1: 30, 2: 60, 3: 100, 4: 150, 5: 200 },
   place: 200,
 };
-
-/** 毎日の依頼（エサやり・清掃・遠征）。flag は daily.js が数える出来事 */
-export const DAILY_TASKS = [
-  { id: 'feed', text: t('生き物にエサをあげる') },
-  { id: 'clean', text: t('水槽を掃除する') },
-  { id: 'trip', text: t('調査隊の成果を受け取る') },
-];
 
 /**
  * アイテム（ダイヤで買う。所持数は無期限）
