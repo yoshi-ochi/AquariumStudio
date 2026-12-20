@@ -1,5 +1,5 @@
 import { getDef, INTERIOR_DEFS } from '../tanks/tankData.js';
-import { objKey } from '../decor/decorData.js';
+import { objKey, byCount } from '../decor/decorData.js';
 import { parseCustomId, registerCustomIds } from '../tanks/customTanks.js';
 import { ITEMS } from '../management/walletData.js';
 import { DECOR_POOL } from '../decor/decor.js';
@@ -43,7 +43,7 @@ export class StockView {
     this.sel = null; // 詳細を開いているブロックのキー
   }
 
-  /** 並べる物：{ key, img, label, n, tone, title, text, button } */
+  /** 並べる物：{ key, img, label, n, zero, tone, title, text, button }。n は在庫の数で、0 は出さない（zero なら ×0 と出す：全部使っている内装） */
   _cells() {
     const inv = this.inventory;
     const ids = Object.keys(inv.stock ?? {}).filter((id) => inv.count(id) > 0);
@@ -61,8 +61,8 @@ export class StockView {
     }));
     const owned = DECOR_POOL.filter((p) => this.decor?.owns(p.key));
     const objects = [...owned.filter((p) => p.key.startsWith('obj:')), ...owned.filter((p) => !p.key.startsWith('obj:'))].map((p) => ({
-      key: `decor:${p.key}`, img: picture({ kind: 'decor', key: p.key, chip: p.chip }, this.previews), label: p.name.replace(/^.+?：/, '').replace(/（.+?）/, ''), n: this.decor.count(p.key), tone: `decor r${p.rarity}`, title: p.name,
-      text: `${t('所持 {0} ・ 使用中 {1} ・ 残り {2}', [this.decor.count(p.key), this.decor.count(p.key) - this.decor.left(p.key), this.decor.left(p.key)])}<br>${p.key.startsWith('obj:') ? t('レイアウトのカタログから置けます（無料。撤去すると戻ります）。') : t('水槽台・説明プレート・天井照明の見た目として選べます。')}`,
+      key: `decor:${p.key}`, img: picture({ kind: 'decor', key: p.key, chip: p.chip }, this.previews), label: p.name.replace(/^.+?：/, '').replace(/（.+?）/, ''), n: byCount() ? this.decor.left(p.key) : 0, zero: byCount(), tone: `decor r${p.rarity}`, title: p.name,
+      text: p.key.startsWith('obj:') ? (byCount() ? t('レイアウトのカタログから置けます（無料。撤去すると戻ります）。') : t('レイアウトのカタログから何個でも置けます（置くときはコイン）。')) : t('水槽台・説明プレート・天井照明の見た目として選べます。'),
     }));
     // ダイヤや大型流木セットで解放した物（ガチャの景品ではないので DECOR_POOL に無い）
     const unlocked = INTERIOR_DEFS.filter((d) => d.unlock === 'dia' && this.decor?.ownsDef(d)).map((d) => ({
@@ -79,7 +79,7 @@ export class StockView {
     if (at < 0) this.sel = null;
     const rowEnd = at >= 0 ? Math.min(cells.length - 1, Math.floor(at / COLS) * COLS + COLS - 1) : -1;
     const out = cells.map((c, i) => {
-      const cell = `<button class="it-cell${c.key === this.sel ? ' sel' : ''}" data-act="it-pick" data-id="${c.key}" aria-label="${esc(c.title)}${c.n ? ` ×${c.n}` : ''}"><span class="it-frame t-${c.tone}"><span class="it-pic">${c.img}</span><b class="it-label">${esc(c.label)}</b></span>${c.n ? `<i class="it-n">×${c.n}</i>` : ''}</button>`;
+      const cell = `<button class="it-cell${c.key === this.sel ? ' sel' : ''}" data-act="it-pick" data-id="${c.key}" aria-label="${esc(c.title)}${c.n || c.zero ? ` ×${c.n}` : ''}"><span class="it-frame t-${c.tone}"><span class="it-pic">${c.img}</span><b class="it-label">${esc(c.label)}</b></span>${c.n || c.zero ? `<i class="it-n">×${c.n}</i>` : ''}</button>`;
       if (i !== rowEnd) return cell;
       const s = cells[at];
       return `${cell}<div class="cg-pop" style="--tip:${(((at % COLS) + 0.5) / COLS) * 100}%"><div class="cg-head"><b>${esc(s.title)}</b><small>${s.text}</small></div>${s.button ? `<div class="cg-acts">${s.button}</div>` : ''}</div>`;

@@ -8,6 +8,10 @@ import { BASEMENT, zoneAt } from '../building/blueprint.js';
 import { findPartition, findEmbedWall, findRunByKey, embedRuns, placeEmbedded, alongOf, runTheta, EMBED_RATIO_MAX } from '../room/embed.js';
 import { AlignGuides } from './alignGuides.js';
 import { LOCALE, t } from '../i18n/i18n.js';
+import { byCount } from '../decor/decorData.js';
+
+/** 持っている数で置く物か（内装ガチャの物） */
+const counted = (def) => def.unlock === 'gacha' && byCount();
 
 const CLICK_TOLERANCE = 6; // px
 const SNAP = 0.05; // m（Shift で無効）
@@ -183,7 +187,7 @@ export class HallInteraction {
       const yen = (n) => t('{0}コイン', [n.toLocaleString(LOCALE)]);
       return t('コインが足りません：{0}（{1}水槽内レイアウト {2}）', [yen(tank + layout), tank ? t('水槽 {0} ＋ ', [yen(tank)]) : '', yen(layout)]);
     }
-    if (def.unlock === 'gacha') return this.getDecorLeft(def) > 0 ? '' : t('持っている数をすべて置いています');
+    if (counted(def)) return this.getDecorLeft(def) > 0 ? '' : t('持っている数をすべて置いています');
     if (this.inventory.count(def.id) > 0) return '';
     if (def.category === CATEGORY.TANK) return t('在庫がありません');
     return this.economy.canAfford(def.price) ? '' : t('コインが足りません');
@@ -257,7 +261,7 @@ export class HallInteraction {
     const p = this.placing;
     if (!p.ghost.visible) return;
     if (!p.valid) return this.toast(p.reason, { error: true });
-    const none = p.def.unlock === 'gacha' && this._lack(p.def); // 続けて置いて、持っている数を使い切った
+    const none = counted(p.def) && this._lack(p.def); // 続けて置いて、持っている数を使い切った
     if (none) return this.toast(none, { error: true });
     let built = false;
     if (p.copy) {
@@ -340,7 +344,7 @@ export class HallInteraction {
     this.manager.remove(obj);
     if (isTank) this.inventory.add(def.id);
     this.economy.earn(Math.floor(value * REFUND_RATE));
-    this.toast(isTank ? t('{0} を在庫に戻しました', [def.name]) : def.unlock === 'gacha' ? t('{0} を持ち物に戻しました', [def.name]) : t('{0} を撤去しました', [def.name]));
+    this.toast(isTank ? t('{0} を在庫に戻しました', [def.name]) : counted(def) ? t('{0} を持ち物に戻しました', [def.name]) : t('{0} を撤去しました', [def.name]));
     if (wasEmbedded) this.onWallsChanged?.();
     if (def.unlock === 'gacha') this.onDecorUsed?.();
     this.onChanged?.();

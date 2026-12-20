@@ -138,6 +138,7 @@ import { StoreView } from './ui/storeView.js';
 import { Gacha } from './gacha/gacha.js';
 import { Decor } from './decor/decor.js';
 import { countDecorUse } from './decor/decorUse.js';
+import { COUNT_FROM, byCount } from './decor/decorData.js';
 import { Reserve } from './reserve/reserve.js';
 import { ReserveView } from './reserve/reserveView.js';
 import { FieldView } from './reserve/fieldView.js';
@@ -197,7 +198,7 @@ async function boot() {
   const construction = new Construction();
   const gacha = new Gacha({ expeditions });
   const stamps = new StampBook({ expeditions }); // 現実の水族館のスタンプ帳（src/stamps）
-  const decor = new Decor({ wallet, getUse: () => countDecorUse(manager.objects.values(), roomSettings.lights) }); // 内装ガチャのデザイン・館内オブジェと大型流木
+  const decor = new Decor({ economy, wallet, getUse: () => countDecorUse(manager.objects.values(), roomSettings.lights) }); // 内装ガチャのデザイン・館内オブジェと大型流木
   const reserve = new Reserve({ economy, wallet }); // Lv6 の環境保護区
   expeditions.getBonusTeams = () => wallet.extraTeams();
   wallet.addEventListener('granted', (e) => gain([{ kind: 'dia', n: e.detail.n, note: e.detail.reason }]));
@@ -604,8 +605,8 @@ async function boot() {
       if (getDef(id).unlock === 'gacha' && decor.leftDef(getDef(id)) <= 0) return toast(tr('持っている数をすべて置いています。内装ガチャで当たると増えます'));
       active.startPlacement(id);
     },
-    // 内装ガチャの物：残りの数。水槽：持っていれば所持数、無ければ値段（押すと取引先が開く）
-    priceLabel: (def) => (def.unlock === 'gacha' ? tr('残り{0}', [decor.leftDef(def)]) : def.category !== CATEGORY.TANK ? null : inventory.count(def.id) > 0 ? tr('所持 {0}', [inventory.count(def.id)]) : `<b class="card-buy">${tr('購入 {0}', [coin(def.price)])}</b>`),
+    // 内装ガチャの物：在庫の数（×数字）。水槽：持っていれば所持数、無ければ値段（押すと取引先が開く）
+    priceLabel: (def) => (def.unlock === 'gacha' && byCount() ? `×${decor.leftDef(def)}` : def.category !== CATEGORY.TANK ? null : inventory.count(def.id) > 0 ? tr('所持 {0}', [inventory.count(def.id)]) : `<b class="card-buy">${tr('購入 {0}', [coin(def.price)])}</b>`),
     // 内装ガチャの物は出るまで並べない。大型流木はダイヤで解放してから置ける
     isOwned: (def) => decor.ownsDef(def),
     onUnlock: async (def) => {
@@ -1742,6 +1743,14 @@ async function boot() {
   });
   inventory.addEventListener('change', () => catalog.refresh());
   decor.addEventListener('change', () => catalog.refresh());
+  // 遊んでいる間に、内装ガチャの物が「当たった数だけ」に替わったとき（訪問中は、戻って自分の館を読むときに数える）
+  if (!byCount()) {
+    setTimeout(() => {
+      if (!visiting) decor.coverUse();
+      customizer.renderPanel();
+      if (gameSheet.view) gameSheet.render();
+    }, COUNT_FROM - Date.now() + 50);
+  }
   let lastDirty = -1;
   let lastHungry = -1;
   // 外注の完成チェック（閉じている間に完成した分も受け取る）

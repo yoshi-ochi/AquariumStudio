@@ -13,6 +13,7 @@ import { levelLabel, snapLevel } from './waterLevel.js';
 import { waterSection, setWaterLevel, refreshWaterNote } from './waterControl.js';
 import { coin as yen } from '../ui/currency.js';
 import { t as tr } from '../i18n/i18n.js';
+import { byCount } from '../decor/decorData.js';
 
 const cm = (v) => Math.round(v * 100);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -134,9 +135,9 @@ export class TankCustomizer {
     const list = this.getSkins(def.skin);
     const btns = list.map((s) => {
       const on = (cur ?? list[0].id) === s.id;
-      return `<button data-action="skin-${s.id}" class="${on ? 'active' : ''}" ${!on && s.left === 0 ? 'disabled' : ''}><i class="chip" style="background:${s.chip}"></i>${esc(s.name)}${s.left == null ? '' : ` ${tr('残り{0}', [s.left])}`}</button>`;
+      return `<button data-action="skin-${s.id}" class="${on ? 'active' : ''}" ${!on && s.left === 0 ? 'disabled' : ''}><i class="chip" style="background:${s.chip}"></i>${esc(s.name)}${s.left == null ? '' : ` ×${s.left}`}</button>`;
     }).join('');
-    return `<div class="section"><h4>${tr('デザイン')}</h4><div class="seg wrap">${btns}</div><small class="note">${tr('内装ガチャで当たった数だけ使えます。別のデザインに変えると戻ります')}</small></div>`;
+    return `<div class="section"><h4>${tr('デザイン')}</h4><div class="seg wrap">${btns}</div><small class="note">${byCount() ? tr('内装ガチャで当たった数だけ使えます。別のデザインに変えると戻ります') : tr('内装ガチャでデザインが増えます')}</small></div>`;
   }
 
   /** 階段：上下の階へ移動するボタン */
@@ -162,7 +163,7 @@ export class TankCustomizer {
       <dl>
         <dt>${tr('サイズ')}</dt><dd>${cm(w)}×${cm(d)}×${cm(obj.userData.landH ?? h)}cm</dd>
         <dt>${tr('回転')}</dt><dd>${deg}°</dd>
-        ${def.unlock === 'gacha' ? `<dt>${tr('残り')}</dt><dd>${this.getDecorLeft(def)}</dd>` : `<dt>${tr('価格')}</dt><dd>${yen(def.price)}</dd>`}
+        ${def.unlock === 'gacha' && byCount() ? `<dt>${tr('在庫')}</dt><dd>×${this.getDecorLeft(def)}</dd>` : `<dt>${tr('価格')}</dt><dd>${yen(def.price)}</dd>`}
         ${isTank && this.getAppeal ? `<dt>${tr('集客')}</dt><dd>${Math.round(this.getAppeal(obj) * 10) / 10}</dd>` : ''}
       </dl>
       <div class="actions">

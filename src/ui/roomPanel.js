@@ -151,7 +151,7 @@ export class RoomPanel {
     const list = this.getSkins?.('light') ?? [];
     if (list.length < 2) return '';
     const cur = l.fixture ?? list[0].id;
-    return `<div class="row wrap"><span class="label">${tr('器具')}</span>${list.map((f) => `<button data-act="light-fixture" data-v="${f.id}" class="${cur === f.id ? 'active' : ''}" ${cur !== f.id && f.left === 0 ? 'disabled' : ''}>${f.name}${f.left == null ? '' : ` ${tr('残り{0}', [f.left])}`}</button>`).join('')}</div>`;
+    return `<div class="row wrap"><span class="label">${tr('器具')}</span>${list.map((f) => `<button data-act="light-fixture" data-v="${f.id}" class="${cur === f.id ? 'active' : ''}" ${cur !== f.id && f.left === 0 ? 'disabled' : ''}>${f.name}${f.left == null ? '' : ` ×${f.left}`}</button>`).join('')}</div>`;
   }
 
   _act(act, v) {

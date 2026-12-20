@@ -2,6 +2,14 @@ import { t } from '../i18n/i18n.js';
 // 内装ガチャと大型流木の定義（データのみ）。全体の設計は docs/monetization.md
 
 /**
+ * 内装ガチャの景品が「解放」から「当たった数だけ」に替わる時刻（日本時間）。
+ * アプリへの配信は端末ごとに届く時間が違うので、コードは先に配り、この時刻に全員が一緒に切り替わる。
+ * それまでは以前のまま（コインで何個でも置ける・重なったらコインに替わる）
+ */
+export const COUNT_FROM = Date.parse('2026-12-21T00:00:00+09:00');
+export const byCount = () => Date.now() >= COUNT_FROM;
+
+/**
  * デザイン（見た目の差し替え）。free は最初から使える標準のデザイン、rarity はガチャのレア度（1〜4）。
  * stand＝水槽台、plate＝説明プレート、light＝天井照明
  */
@@ -50,3 +58,6 @@ export const objKey = (id) => `obj:${id}`;
 /** 大型流木（水槽内オブジェ。ダイヤで1形ずつ解放、または課金のセットで全部） */
 export const BIGWOOD_DIA = 300;
 export const BIGWOOD_SET = { id: 'bigwoodSet', yen: 480 };
+
+/** 重なったときにもらえるコイン（COUNT_FROM まで） */
+export const DUP_COINS = { 1: 5000, 2: 15000, 3: 50000, 4: 150000 };
