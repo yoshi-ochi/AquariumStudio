@@ -26,7 +26,7 @@ export function pair(id, { host = true } = {}) {
     const { unit, seat } = buildHostUnit(spec);
     const geo = unit.build();
     tris = geo.index.count / 3;
-    group.add(new THREE.Mesh(geo, floraMaterial({ sway: geo.userData.sway, flat: !['tuft', 'hydroid', 'stalk', 'polyps'].includes(spec.kind) })));
+    group.add(new THREE.Mesh(geo, floraMaterial({ sway: geo.userData.sway, flat: !['sponge', 'web', 'hydroid', 'stalk'].includes(spec.kind) })));
     slug.position.y += seat.y;
     if (seat.tilt) group.rotation.z = seat.tilt;
   }

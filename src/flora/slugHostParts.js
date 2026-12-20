@@ -7,7 +7,7 @@ export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return 
 /** ウミウシの下からの離れ具合：0 足の下 〜 1 離れた所 */
 export const foot = (x, z) => smooth(0.8, 1.35, Math.hypot(x / 0.62, z / 0.3));
 export const lump = (x, z, k) => Math.sin(x * 4.1 + k) * Math.cos(z * 3.7 - k * 1.3) * 0.6 + Math.sin(x * 9.3 - z * 7.1 + k * 2.1) * 0.4;
-const ROCK = [0x6d665c, 0x7d7264, 0x8c6f74]; // 岩と、うすく付いた石灰藻
+const ROCK = [0x5f5a50, 0x746b5c, 0x66633f]; // 岩と、短い藻の付いた所。石灰藻は入れない（着底する相手ではないことが多い。ユーザーの指示）
 
 /** 足の下を避けて散らした点（半径 r0〜r1） */
 export function scatter(r, n, r0, r1, gap) {
