@@ -61,9 +61,9 @@ export function pruneConfig(cfg) {
     }
     for (const k of Object.keys(o)) {
       const v = o[k];
-      const base = k === 'methods' ? baseMethods(id) : k === 'note' ? baseNote(id) : k === 'removed' ? false : k === 'visit' ? !!b.visit : b[k];
+      const base = k === 'methods' ? baseMethods(id) : k === 'note' ? baseNote(id) : k === 'removed' ? false : b[k];
       const empty = (k === 'swim' || k === 'beh') && (typeof v !== 'object' || !Object.keys(v).length);
-      if (empty || k === 'xp' || k === 'stars' || v === '' || v == null || same(v, base) || (k === 'seasons' && !v.length && !base) || (k === 'zone' && !v)) delete o[k];
+      if (empty || k === 'visit' || k === 'xp' || k === 'stars' || v === '' || v == null || same(v, base) || (k === 'seasons' && !v.length && !base) || (k === 'zone' && !v)) delete o[k];
     }
     if (!Object.keys(o).length) delete out.species[id];
   }
@@ -136,7 +136,9 @@ export function auditConfig() {
   for (const a of AQUARIUMS) {
     if (!a.species.length) warn(`水族館スタンプ「${a.name}」：もらえる種がありません（コインだけ）`);
     else if (a.species.length !== SPECIES_PER_AQUARIUM) warn(`水族館スタンプ「${a.name}」：代表種が${a.species.length}種です（${SPECIES_PER_AQUARIUM}種で固定）`);
-    else if (!getCreature(a.species[0])) warn(`水族館スタンプ「${a.name}」：1種目がモデル待ちです（モデルのある種を先にする）`);
+    else if (!getCreature(a.species[0])) warn(`水族館スタンプ「${a.name}」：1種目（スタンプ限定）がモデル待ちです（モデルのある種を先にする）`);
+    const other = AQUARIUMS.filter((b) => b !== a && b.species.includes(a.species[0]));
+    if (a.species[0] && other.length) warn(`水族館スタンプ「${a.name}」：限定の${getCreature(a.species[0])?.name ?? a.species[0]}が、ほかの館（${other.map((b) => b.name).join('・')}）にもあります（限定は館どうしで共有しない）`);
     for (const id of a.species) if (!getCreature(id) && !PLANNED.some((p) => p.id === id)) err(`水族館スタンプ「${a.name}」：不明な種「${id}」`);
   }
   for (const c of CREATURES) if (c.visit && !c.retired && !AQUARIUMS.some((a) => a.species.includes(c.id))) warn(`${c.name}：スタンプ限定ですが、どの水族館でももらえません`);

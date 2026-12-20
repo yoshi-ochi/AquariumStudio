@@ -51,7 +51,7 @@ export class CreatureView {
     }
     const has = new Set(owned);
     const joint = [...new Set(JOINT_PROJECTS.flatMap((p) => p.pool))];
-    const gacha = CREATURES.filter((c) => c.gacha).map((c) => c.id);
+    const gacha = CREATURES.filter((c) => c.gacha && !c.visit).map((c) => c.id);
     const visit = CREATURES.filter((c) => c.visit).map((c) => c.id);
     const promo = CREATURES.filter((c) => c.promo).map((c) => c.id);
     const groups = [...DESTINATIONS.map((d) => ({ id: d.id, name: d.name, ids: d.pool })), { id: 'joint', name: tr('合同調査'), ids: joint }, { id: 'gacha', name: tr('卵ガチャ'), ids: gacha }, { id: 'visit', name: tr('水族館スタンプ'), ids: visit }, { id: 'promo', name: tr('プレゼント'), ids: promo }];

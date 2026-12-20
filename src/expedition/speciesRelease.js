@@ -3,6 +3,7 @@ import { SPECIES_METHODS } from './fishingData.js';
 import { NOTES } from './creatureNotes.js';
 import { PLANNED, NEW_PLACES, MIN_POOL, plannedPlaceIds } from './speciesRoster.js';
 import { RELEASES } from './speciesReleases.js';
+import { limitedIds } from '../stamps/aquariums.js';
 
 /**
  * モデルが出来た予定種を本番の魚種に加え、新しい採取地を捕れる種がそろったものだけ公開する。
@@ -18,7 +19,11 @@ export function releaseModeled({ creatures, places, hidden }) {
     if (methods?.length && !SPECIES_METHODS[p.id]) SPECIES_METHODS[p.id] = [...methods];
     if (note && !NOTES[p.id]) NOTES[p.id] = note;
   }
-  for (const c of creatures) if (RELEASES[c.id]) c.released = RELEASES[c.id];
+  const limited = limitedIds();
+  for (const c of creatures) {
+    if (RELEASES[c.id]) c.released = RELEASES[c.id];
+    if (limited.has(c.id)) c.visit = true;
+  }
 
   for (const d of NEW_PLACES) if (!places.some((x) => x.id === d.id)) places.push(structuredClone(d));
   // 後から足した予定種は、項目の at に書いた採取地に加わる
