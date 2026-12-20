@@ -17,6 +17,7 @@ import { t } from '../i18n/i18n.js';
  *   clown クマノミ型 … 丸く縦横比の小さい胸びれを前後に漕いで（抗力型）ゆっくり進む。尾は飛び出すときだけ使う
  *     （胸びれの縦横比が小さい魚ほど漕ぎ型で遅い：Fulton ら 2005・Wainwright ら 2002）
  *   clio クリオネ … 左右の翼足を同時に背側・腹側へ羽ばたかせる（ゆっくり泳ぐとき約1〜2回/秒）
+ *   lion アシカ科 … 体はほぼ曲げず、翼のような前あしを左右そろえて羽ばたかせて進む。後ろあしはかじ
  *   poly ポリプテルス … 細長いがウナギのようには波打たない。ゆっくり進むときは胸びれを漕ぎ、速いときだけ体の後ろをくねらせる
  *     （ポリプテルスとアミアは低速では主に胸びれで進む：SICB 抄録「Bichirs, Bowfins, and Gars」）
  *
@@ -42,6 +43,7 @@ const STYLES = {
   mola: { f: 0.45, ref: 1.8, start: -0.5, body: 0, waves: 0.5, caudal: 0.02, median: 0.18, mMode: 1, mWaves: 1, pect: 0.04, pMode: 0, pMul: 1 },
   coel: { f: 0.5, ref: 1.8, start: -0.2, body: 0.01, waves: 0.6, caudal: 0.02, median: 0.07, mMode: 1, mWaves: 1, pect: 0.08, pMode: 2, pMul: 1, pelv: 1 },
   clio: { f: 1.6, ref: 0.03, start: -0.5, body: 0, waves: 0.5, caudal: 0, median: 0.16, mMode: 1, mWaves: 1, pect: 0, pMode: 0, pMul: 1 },
+  lion: { f: 0.5, ref: 2.5, start: -0.15, body: 0.02, waves: 0.6, caudal: 0, median: 0, mMode: 0, mWaves: 1, pect: 0.11, pMode: 1, pMul: 1, idle: 0.5 },
   poly: { f: 1.6, ref: 0.3, start: 0.1, body: 0.015, waves: 0.9, caudal: 0.025, median: 0.015, mMode: 0, mWaves: 2, pect: 0.12, pMode: 0, pMul: 1.5, gait: 1.0, idle: 0.5 },
 };
 
@@ -49,7 +51,7 @@ const STYLES = {
 export const STYLE_NAMES = {
   sub: t('亜鯵型（タイ・ハタ）'), car: t('鯵型（アジ・イワシ）'), thu: t('マグロ型（カツオ・カジキ）'), ang: t('ウナギ型'), shark: t('サメ'),
   lab: t('ベラ型（胸びれで漕ぐ）'), bal: t('モンガラ型（背・尻びれの波）'), ost: t('ハコフグ型'), amii: t('アミア型（長い背びれの波）'),
-  mola: t('マンボウ'), coel: t('シーラカンス'), clown: t('クマノミ型（丸い胸びれで漕ぐ）'), clio: t('クリオネ（翼足で羽ばたく）'), poly: t('ポリプテルス（胸びれで漕ぎ、速いときだけくねる）'),
+  lion: t('アシカ科（前あしで羽ばたく）'), mola: t('マンボウ'), coel: t('シーラカンス'), clown: t('クマノミ型（丸い胸びれで漕ぐ）'), clio: t('クリオネ（翼足で羽ばたく）'), poly: t('ポリプテルス（胸びれで漕ぎ、速いときだけくねる）'),
 };
 /** 管理者が魚種ごとに上書きできる値（c.swim）。hz は実際の振動数（回/秒）で、空なら体長から求める */
 export const SWIM_KEYS = ['hz', 'start', 'body', 'waves', 'caudal', 'median', 'mMode', 'mWaves', 'pect', 'pMode', 'pMul', 'pelv', 'gait', 'idle'];
@@ -77,6 +79,7 @@ const ID_STYLE = {
   ookamiuo: 'ang', utsubo: 'ang', hanahige: 'ang',
   clione: 'clio',
   polypterus: 'poly',
+  todo: 'lion',
   // ライギョの仲間は胸びれで漕いで浮かび、速いときだけ体をくねらせる
   kamuruchi: 'poly', snakehead: 'poly',
   // クマノミ類（スズメダイ科でも、デバスズメダイなど縦横比の大きい胸びれで羽ばたく種は lab のまま）
