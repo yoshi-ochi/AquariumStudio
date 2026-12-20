@@ -5,11 +5,14 @@ import '@fontsource/zen-kaku-gothic-new/700.css';
 import '@fontsource/zen-kaku-gothic-new/900.css';
 import * as MG from '../bridge.js';
 import { LOCALE, t as tr } from '../../i18n/i18n.js';
+import { SongClock, pickNote } from './rhythm.js';
 
 {
 const $=s=>document.querySelector(s);
-if(!THREE){$('#err').hidden=false;$('#title').hidden=true}else{
-const T=THREE;
+const T=THREE,cv=$('#c');
+// 3D を始められない端末（メモリ不足など）では、押せない画面のままにせず知らせる
+let R=null;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){console.warn(e)}
+if(!R){$('#err').hidden=false;$('#title').hidden=true}else{
 // ---------- constants ----------
 const HIT_X=3.3,HIT_Y=1.38,RAMP=3.2,SPACING=4.4,VIEW=52,NET_Y=.1;
 const SP={crab:{n:tr('ワタリガニ'),b:0,v:800,ts:.4,sc:.72},ise:{n:tr('伊勢海老'),b:1,v:4500,ts:.3,sc:.62},asahi:{n:tr('アサヒガニ'),b:2,v:2500,ts:.42,sc:.72},
@@ -37,10 +40,10 @@ function chart(d){const r=rng(d.seed),n=[],spb=60/d.bpm;let lastRare=-9;
   return n}
 
 // ---------- audio ----------
-let AC,master,nb,bassF,leadF,lat=0;
+let AC=null,master,nb,bassF,leadF;
 const NOTE=m=>440*Math.pow(2,(m-69)/12);
 const PROG=[[45,[57,60,64]],[41,[57,60,65]],[48,[60,64,67]],[43,[59,62,67]]];
-function initAudio(){AC=new(window.AudioContext||window.webkitAudioContext)();
+function initAudio(){const C=window.AudioContext||window.webkitAudioContext;AC=new C();
   const comp=AC.createDynamicsCompressor();master=AC.createGain();master.gain.value=.8;master.connect(comp);comp.connect(AC.destination);
   nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const dd=nb.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1;
   bassF=AC.createBiquadFilter();bassF.type='lowpass';bassF.frequency.value=650;bassF.connect(master);
@@ -62,15 +65,17 @@ function playSlot(i,t,bars){const bar=Math.floor(i/8),e=i%8,pr=PROG[bar%4],spb8=
   if(bar>=1&&(e==2||e==6))nz(t,'bandpass',1800,.9,.28,.13);
   if(bar>=1){const bn={0:0,3:0,4:7,6:12}[e];if(bn!=null)tone(t,NOTE(pr[0]+bn-12+12),'sawtooth',.22,spb8*1.6,bassF)}
   if(bar>=2){if(e==0)pr[1].forEach(m=>tone(t,NOTE(m),'triangle',.035,spb8*7,leadF));const m=phrase[(bar%4)*8+e];if(m)tone(t,NOTE(m),'square',.075,spb8*1.3,leadF)}}
-function sfx(k,sp){if(!AC)return;const t=AC.currentTime;
+// 音は無くても遊べる（作れない・止まっているときは鳴らさないで進める）
+const wake=()=>{if(AC&&AC.state!=='running')return AC.resume().catch(()=>{})};
+const latency=()=>Math.min(.4,Math.max(0,AC?.outputLatency||AC?.baseLatency||0));
+function sfx(k,sp){if(AC?.state!=='running')return;const t=AC.currentTime;
   if(k=='miss'){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(70,t+.25);env(g,t,.005,.3,.28);o.connect(g);g.connect(master);o.start(t);o.stop(t+.35);nz(t+.05,'lowpass',900,.5,.25,.3)}
   else if(k=='junk')tone(t,92,'square',.14,.25);
   else if(k=='whiff')nz(t,'highpass',3000,.5,.05,.04);
   else if(k=='splash')nz(t,'bandpass',1200,.6,.12,.25);}
 
 // ---------- three ----------
-const cv=$('#c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+let pr=Math.min(devicePixelRatio||1,2);R.setPixelRatio(pr);
 const S=new T.Scene();S.background=new T.Color(0x7fb3bd);
 const cam=new T.PerspectiveCamera(36,1,.5,300),camT=new T.Vector3(6.4,0,1.5);
 S.add(new T.HemisphereLight(0xfff1d6,0x245a6e,.95));
@@ -157,31 +162,36 @@ function splash(x,y,z,k,up=4){for(let i=0;i<k;i++){const d=DR[di=(di+1)%DN];d.on
 const BR=[...Array(6)].map(()=>{const m=new T.Mesh(new T.RingGeometry(.8,1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({transparent:true,depthWrite:false}));m.visible=false;m.position.copy(target.position);S.add(m);return{m,t:9}});let bi=0;
 function burst(c){const b=BR[bi=(bi+1)%6];b.t=0;b.m.material.color.setHex(c);b.m.visible=true}
 
-function resize(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;
+function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;
   const pt=cam.aspect<.75,f=pt?1.35:cam.aspect<1.1?1.22:1,c=pt?V(8.1,0,-.4):camT;cam.position.set(c.x-(pt?17:13)*f,21*f,c.z+(pt?6:13)*f);cam.lookAt(c);cam.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
+new ResizeObserver(resize).observe(cv);resize();
 
 // ---------- game state ----------
-let state='title',bpm=100,U=SPACING*100/60,notes=[],act=[],ni=0,cur=0,idleT=0,dist=0,songStart=0,slot=0,bars=0,endT=0,base=0,endAt=0;
+let state='title',bpm=100,U=SPACING*100/60,notes=[],act=[],ni=0,cur=0,idleT=0,dist=0,slot=0,bars=0,endT=0,endAt=0,starting=false;
+const song=new SongClock();
 let yen=0,combo=0,maxC=0,maxYen=1,tally={},st={j:[0,0,0],miss:0,junk:0};
 const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function clock(){const a=AC.currentTime,p=performance.now()/1000,tg=p-a;if(Math.abs(tg-base)>.05)base=tg;else base+=(tg-base)*.03;return p-base-songStart-lat-offMs/1000}
-function sched(){if(state!=='play')return;const spb8=30/bpm;while(songStart+slot*spb8<AC.currentTime+.15){playSlot(slot,songStart+slot*spb8,bars);slot++}}
+const clock=()=>song.pos-offMs/1000;
+// 音が止まっていた間の拍は鳴らさずに飛ばす（戻ったときに一度に鳴らさない）
+function sched(){if(state!=='play'||!song.sync(AC))return;const spb8=30/bpm,a=AC.currentTime;
+  if(song.pos<spb8*8)song.lat+=(latency()-song.lat)*.1;
+  for(let at;(at=song.audioTime(slot*spb8))<a+.15;slot++)if(at>=a)playSlot(slot,at,bars)}
 setInterval(sched,25);
 function clearCatch(){for(const n of act){if(n.m)S.remove(n.m);if(n.r)S.remove(n.r)}act=[];tubs.forEach(t=>{t.forEach(g=>boat.remove(g));t.length=0})}
-function start(){if(!MG.begin())return;if(!AC)initAudio();AC.resume();const d=DIFF[diff];store.set('amiage-diff',diff);
+async function start(){if(starting||!MG.begin())return;starting=true;
+  if(!AC)try{initAudio()}catch(e){AC=null}
+  await Promise.race([wake(),new Promise(r=>setTimeout(r,500))]);starting=false;const d=DIFF[diff];store.set('amiage-diff',diff);
   bpm=d.bpm;U=SPACING*bpm/60;bars=d.bars;notes=chart(d);makePhrase(d.seed+3);clearCatch();ni=0;
   yen=0;combo=0;maxC=0;st={j:[0,0,0],miss:0,junk:0};tally={};CRUST.forEach(k=>tally[k]={c:0,m:0,y:0});
   let k=0;maxYen=0;notes.forEach(n=>{if(n.b>=0){k++;maxYen+=Math.round(SP[n.sp].v*(1+Math.min(k,50)/100)/10)*10}});
-  lat=AC.outputLatency||AC.baseLatency||0;songStart=AC.currentTime+.35;base=performance.now()/1000-AC.currentTime;slot=0;cur=-.4;
-  endT=(bars+1)*4*60/bpm;endAt=0;state='play';show();hud();}
+  song.start(.35,latency());slot=0;cur=-.4;
+  endT=(bars+1)*4*60/bpm;endAt=0;state='play';show();hud();if(document.hidden)pause()}
 function show(){$('#title').hidden=state!=='title';$('#result').hidden=state!=='result';$('#pause').hidden=state!=='pause';
   $('#hud').hidden=$('#pads').hidden=!(state==='play'||state==='pause')}
 function hud(){$('#yen').textContent=fmt(yen);$('#combo').firstChild.textContent=combo}
 function anim(n,s){n.st=s;n.a0=performance.now()/1000;n.p0=n.m.position.clone();n.ry=n.m.rotation.y;if(n.r){S.remove(n.r);n.r=null}}
 function miss(n,label){anim(n,2);combo=0;st.miss++;tally[n.sp].m++;pop(label,SP[n.sp].n,'x');sfx('miss');hud()}
-function press(b){flash(b);if(state!=='play')return;const s=clock();let n=null;
-  for(const x of act)if(x.st===0&&Math.abs(x.t-s)<=WIN[2]){n=x;break}
+function press(b){flash(b);if(state!=='play')return;wake();const s=clock(),n=pickNote(act,b,s,WIN[2]);
   if(!n){sfx('whiff');return}
   if(n.sp==='star'){combo=0;yen+=SP.star.v;st.junk++;anim(n,3);pop(tr('ゴミ!'),'−¥300','x');sfx('junk');hud();return}
   if(n.b!==b){miss(n,tr('外した'));return}
@@ -193,9 +203,9 @@ function pop(a,b,c){const d=document.createElement('div');d.className='pop '+c;c
   pops.append(d);d.addEventListener('animationend',()=>d.remove());while(pops.children.length>4)pops.firstChild.remove()}
 const padEls=[...document.querySelectorAll('.pad')];
 function flash(b){const p=padEls[b];if(!p)return;p.classList.add('on');clearTimeout(p._t);p._t=setTimeout(()=>p.classList.remove('on'),90)}
-function pause(){if(state!=='play')return;state='pause';AC.suspend();show()}
-function resume(){if(state!=='pause')return;AC.resume().then(()=>{base=performance.now()/1000-AC.currentTime});state='play';show()}
-function toTitle(){state='title';clearCatch();if(AC)AC.resume();renderTitle();show()}
+function pause(){if(state!=='play')return;state='pause';song.pause();AC?.suspend().catch(()=>{});show()}
+function resume(){if(state!=='pause')return;wake();song.resume();state='play';show()}
+function toTitle(){state='title';clearCatch();wake();renderTitle();show()}
 function finish(){state='result';const d=DIFF[diff],r=yen/maxYen,rk=r>=.9?['S',tr('大漁')]:r>=.72?['A',tr('上々')]:r>=.5?['B',tr('まずまず')]:['C',tr('坊主寸前')];
   const nb=yen>(best[d.n]||0);if(nb){best[d.n]=yen;store.set('amiage-best',best)}
   $('#rdiff').textContent=d.n+'　BPM '+d.bpm;$('#rnew').textContent=nb?tr('自己ベスト更新'):tr('自己ベスト ')+fmt(best[d.n]||0);
@@ -218,11 +228,16 @@ addEventListener('keydown',e=>{if(e.code in KM&&state==='play'){e.preventDefault
   if(e.code==='Escape'||e.code==='KeyP'){state==='play'?pause():state==='pause'&&resume()}
   else if(e.code==='Enter'&&(state==='title'||state==='result')&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+// 端末が描画の場所を取り上げたときは止めて待つ（戻ったら three が作り直し、「再開」で続けられる）
+cv.addEventListener('webglcontextlost',pause);
 
 // ---------- frame ----------
-const tmp=V(0,0,0),hp=V(0,0,0);let last=performance.now(),wall=0;
+const tmp=V(0,0,0),hp=V(0,0,0);let last=performance.now(),wall=0,slowT=0,slowN=0;const lamps=[...document.querySelectorAll('#lamp b')];
+// 遊んでいる間の描画が遅い端末（1秒に25コマ未満）では、細かさを下げて追いつかせる
+function ease(ms){if(state!=='play'||ms>500){slowT=slowN=0;return}slowT+=ms;if(++slowN<45)return;
+  if(slowT/slowN>40&&pr>.75){pr=Math.max(.75,pr-.5);R.setPixelRatio(pr)}slowT=slowN=0}
 function path(dx,v,z){if(dx>=RAMP)v.set(HIT_X+dx,NET_Y,z);else if(dx>=0){const k=dx/RAMP;v.set(HIT_X+dx,HIT_Y+(NET_Y-HIT_Y)*k,z*k)}else v.set(HIT_X+dx*.6,HIT_Y+dx*.15,0);return v}
-function frame(){requestAnimationFrame(frame);const p=performance.now(),dt=Math.min(.05,(p-last)/1000);last=p;wall+=dt;const now=p/1000;
+function frame(){requestAnimationFrame(frame);const p=performance.now(),dt=Math.min(.05,(p-last)/1000);ease(p-last);last=p;wall+=dt;const now=p/1000;
   const playing=state==='play'||state==='pause';
   if(state==='play')cur=clock();else if(!playing)idleT+=dt;
   const vT=playing?cur:idleT,vB=playing?bpm:100,spb=60/vB,vU=state==='pause'?0:SPACING/spb;
@@ -237,7 +252,7 @@ function frame(){requestAnimationFrame(frame);const p=performance.now(),dt=Math.
   floats.count=i;floats.instanceMatrix.needsUpdate=true;if(floats.instanceColor)floats.instanceColor.needsUpdate=true;
   const off=vT*SPACING/spb;ntx.offset.x=off%1;rtx.offset.x=(off*RL/RAMP)%1;
   const fr=((vT/spb)%1+1)%1;target.scale.setScalar(1+.2*Math.pow(1-fr,4));target.material.opacity=.45+.45*Math.pow(1-fr,3);
-  const bt=Math.floor(vT/spb);document.querySelectorAll('#lamp b').forEach((b,j)=>b.classList.toggle('on',playing&&((bt%4)+4)%4===j));
+  const bt=Math.floor(vT/spb);lamps.forEach((b,j)=>b.classList.toggle('on',playing&&((bt%4)+4)%4===j));
   // notes
   if(playing){const Up=SPACING*bpm/60;
     while(ni<notes.length&&(notes[ni].t-cur)*Up<VIEW){const n=notes[ni++],g=TPL[n.sp].clone();g.scale.setScalar(SP[n.sp].sc);
