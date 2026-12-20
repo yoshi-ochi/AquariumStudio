@@ -181,6 +181,7 @@ export default {
   benishibori: ['Lined bubble snail', 'A sea snail with red lines on a white shell. Its body, larger than the shell, has a glowing blue edge; it eats worms on sand.'],
   nabeka: ['Omobranchus elegans', 'Dark bars on the front half and yellow with black dots on the rear. It lives in rock holes and oyster shells, where the male guards the eggs.'],
   tairikubaratanago: ['Rosy bitterling', 'A bitterling from the mainland that spread across Japan. Breeding males turn rose-colored; it lays eggs in mussels.'],
+  kamuruchi: ['Northern snakehead', 'Known in Japan as "raigyo". Two rows of dark diamond-shaped blotches run along its sides. It can breathe air with an organ above its gills.'],
   tatejimakinchaku: ['Emperor angelfish', 'A large angelfish with beautiful blue and yellow stripes. Juveniles have swirling patterns and look like another species.'],
   sazanamiyakko: ['Semicircle angelfish', 'Blue dots on a greenish body. Juveniles have pale blue arcs.'],
   flameangel: ['Flame angelfish', 'A small angelfish with a fiery red body and black bars.'],

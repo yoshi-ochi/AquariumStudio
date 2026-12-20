@@ -263,6 +263,9 @@ export const ID_BEH = {
   // 第31弾
   largemouth: B('wander', 0.5, { kick: 0.5, burst: 4, every: 60, layer: [0.1, 0.5], pause: 0.5, hunt: 60 }), // 物かげでじっと待ち、小魚へ突進して丸のみにする
   bluegill: B('wander', 0.6, { pause: 0.5, layer: [0.3, 0.8] }), // 胸びれで漕いで中層に浮かび、止まっては向きを変える
+  // 第32弾
+  kamuruchi: B('wander', 0.4, { burst: 4, every: 60, layer: [0.3, 0.9], pause: 0.5, hunt: 60, events: ['breathe'] }), // 水草のかげで浮いて待ち、ときどき水面で空気を吸う
+  snakehead: B('wander', 0.5, { burst: 4, every: 45, layer: [0.3, 0.9], pause: 0.4, hunt: 45, events: ['breathe'] }), // 中層をゆっくり回り、小魚へ突進する。水面で空気を吸う
 };
 
 /** 管理者ツールの表示名 */
