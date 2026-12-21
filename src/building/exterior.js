@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { slugHallShell } from './slugExterior.js';
+import { openBox, slugHallShell } from './slugExterior.js';
 import { annexRects, groundRuns, rectWorld, ringSplit } from './siteYard.js';
 import { yardBand } from './yardBand.js';
 import { CELL_SIZE, FLOOR_COUNT, GRID_X, GRID_Z, GRID_Z0, LAYOUT, STORY_H, ZONES, ZONE_TYPE, ATRIUM_TANK_POS, WING_GRID_CENTER, WING_RECT, getZone, zoneHas } from './blueprint.js';
@@ -15,7 +15,8 @@ const MAT = {
   glass: new THREE.MeshStandardMaterial({ color: 0xa8dcea, metalness: 0.25, roughness: 0.08, transparent: true, opacity: 0.88 }),
   frame: new THREE.MeshStandardMaterial({ color: 0x2e3f4b, metalness: 0.5, roughness: 0.4 }),
   white: new THREE.MeshStandardMaterial({ color: 0xf4f6f6, roughness: 0.45, side: THREE.DoubleSide }),
-  paving: new THREE.MeshStandardMaterial({ color: 0xd8d6cd, roughness: 0.95 }),
+  // 水盤・プールの底（数cm上）に、遠くから見ても必ず負けるように奥へずらす
+  paving: new THREE.MeshStandardMaterial({ color: 0xd8d6cd, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 }),
   water: new THREE.MeshStandardMaterial({ color: 0x39a7c9, metalness: 0.2, roughness: 0.12 }),
   green: new THREE.MeshStandardMaterial({ color: 0x5d9c58, roughness: 0.95 }),
   trunk: new THREE.MeshStandardMaterial({ color: 0x77604a, roughness: 0.9 }),
@@ -23,6 +24,8 @@ const MAT = {
 Object.values(MAT).forEach((m) => (m.userData.shared = true));
 
 const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+/** 今の階の床と同じ高さになる天面を、床の下へ下げる量(m)。床は奥へずらして描く（room.js）ので、数cmでは遠くから見ると負ける */
+const UNDER = 0.15;
 
 /** fn(u, v) → [x, y, z] の曲面 */
 function surface(nu, nv, fn) {
@@ -73,14 +76,15 @@ function curtainWall(group, TOP_ = TOP, parapet = true) {
     if (!solid(i + 1, j)) edges.push([wx(i + 1), wz(j) + CELL_SIZE / 2, Math.PI / 2]);
     if (!solid(i - 1, j)) edges.push([wx(i), wz(j) + CELL_SIZE / 2, Math.PI / 2]);
   }
-  const panels = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL_SIZE, TOP, 0.05), MAT.glass, edges.length);
-  const fins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, TOP, 0.14), MAT.white, edges.length);
+  const h = parapet ? TOP : TOP - UNDER; // 笠木が無いとき、天面は今の階の床と同じ高さになるので下げる
+  const panels = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL_SIZE, h, 0.05), MAT.glass, edges.length);
+  const fins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, h, 0.14), MAT.white, edges.length);
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
   edges.forEach(([x, z, r], k) => {
     q.setFromAxisAngle(up, r);
-    m.compose(new THREE.Vector3(x, TOP / 2, z), q, new THREE.Vector3(1, 1, 1));
+    m.compose(new THREE.Vector3(x, h / 2, z), q, new THREE.Vector3(1, 1, 1));
     panels.setMatrixAt(k, m);
     fins.setMatrixAt(k, m);
   });
@@ -296,8 +300,11 @@ const ROOFS = { spiral: spiralRoof, descent: waveRoof, radial: domeRoof, pavilio
 /** 別館の中心（ワールド座標。間取りの格子上の区画の中心） */
 export const wingCenter = () => ({ x: WING_GRID_CENTER.x, z: WING_GRID_CENTER.z });
 
-/** 別館。周りのバックヤードの帯まで含めた範囲に建てる。paving：足元の舗装（外観では地面全体を舗装するので付けない） */
-function wing(group, floors, top = true, paving = true) {
+/**
+ * 別館。周りのバックヤードの帯まで含めた範囲に建てる。paving：足元の舗装（外観では地面全体を舗装するので付けない）。
+ * open：今の階に別館の部屋があるとき。天面が今の階の床と重なってちらつくので、天面を作らず方立ても下げる
+ */
+function wing(group, floors, top = true, paving = true, open = false) {
   const { w: W, d: D, x, z } = rectWorld(annexRects().wing ?? WING_RECT);
   const H = floors * STORY_H;
   if (paving) {
@@ -306,7 +313,8 @@ function wing(group, floors, top = true, paving = true) {
     group.add(floor);
   }
   // ガラスの外壁（四面）と、角と各面の方立て
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(W, H, D).translate(x, H / 2, z), MAT.glass);
+  const glass = new THREE.Mesh((open ? openBox : box)(W, H, D, x, H / 2, z), MAT.glass);
+  const finH = open ? H - UNDER : H;
   const parts = [];
   // top = false：上の階を見ているときの下の階（屋上の床・機械室は今の階の床と重なるので出さない）
   for (let k = 0; k <= (top ? floors : floors - 1); k++) parts.push(box(W + 0.8, 0.36, D + 0.8, x, k * STORY_H, z));
@@ -314,8 +322,8 @@ function wing(group, floors, top = true, paving = true) {
   for (let k = 0; k <= n; k++) {
     const tx = -W / 2 + (W * k) / n;
     const tz = -D / 2 + (D * k) / n;
-    parts.push(box(0.08, H, 0.16, x + tx, H / 2, z - D / 2), box(0.08, H, 0.16, x + tx, H / 2, z + D / 2));
-    parts.push(box(0.16, H, 0.08, x - W / 2, H / 2, z + tz), box(0.16, H, 0.08, x + W / 2, H / 2, z + tz));
+    parts.push(box(0.08, finH, 0.16, x + tx, finH / 2, z - D / 2), box(0.08, finH, 0.16, x + tx, finH / 2, z + D / 2));
+    parts.push(box(0.16, finH, 0.08, x - W / 2, finH / 2, z + tz), box(0.16, finH, 0.08, x + W / 2, finH / 2, z + tz));
   }
   // 屋上の機械室と、南（プール側）の入口のひさし
   if (top) parts.push(box(W * 0.3, 2.4, D * 0.2, x + W * 0.2, H + 1.2, z - D * 0.15));
@@ -352,7 +360,7 @@ function sidePavilions(group, roofY = STORY_H) {
     const d = (z1 - z0 + 1) * CELL_SIZE;
     const cx = wx(x0) + w / 2;
     const cz = wz(z0) + d / 2;
-    group.add(new THREE.Mesh(new THREE.BoxGeometry(w, STORY_H, d).translate(cx, STORY_H / 2, cz), MAT.glass));
+    group.add(new THREE.Mesh(box(w, roofY, d, cx, roofY / 2, cz), MAT.glass)); // 天面は屋根の板の厚みの中に隠す（同じ高さにするとちらつく）
     parts.push(box(w + 0.6, 0.34, d + 0.6, cx, roofY, cz));
   }
   if (parts.length) group.add(new THREE.Mesh(mergeGeometries(parts), MAT.white));
@@ -360,24 +368,25 @@ function sidePavilions(group, roofY = STORY_H) {
 
 /**
  * 上の階を見ているときの、その下の階（levels 階分）の外壁。今の間取りで作る（読み込みや間取りの変更のたびに作り直す）。
- * いちばん上（＝今の階の床の高さ）より上には何も出さない：笠木を付けず、平屋の売店・食堂の屋根は天井の高さに下げる。
+ * いちばん上（＝今の階の床の高さ）と、そこから上には何も出さない：笠木を付けず、平屋の売店・食堂の屋根は床より下げる。
  * roof：本館より上の階（別館・ウミウシ館の3F〜）を見ているときは、本館の屋根も出す
  */
 export function buildLowerShell(levels = 1, roof = false) {
   const g = new THREE.Group();
   g.name = 'lower-shell';
   curtainWall(g, levels * STORY_H, false);
-  sidePavilions(g, STORY_H - 0.17); // 左の売店・食堂（平屋）
+  sidePavilions(g, STORY_H - 0.17 - UNDER); // 左の売店・食堂（平屋）
   if (roof) slabs(g);
   return g;
 }
 
-/** 各階の表示で、本館の裏に建つ別館の外観だけを出す。roof = false のときは今の階に別館の部屋があるので屋上を出さない */
-export function buildWingShell(floors, slugFloors = 0, roof = true) {
+/** 各階の表示で、本館の裏に建つ別館の外観だけを出す。roof = false のときは上にまだ階があるので屋上を出さない。
+ * wingOpen・slugOpen：今の階に別館・ウミウシ館の部屋がある（天面が床と重なるので作らない） */
+export function buildWingShell(floors, slugFloors = 0, roof = true, { wingOpen = false, slugOpen = false } = {}) {
   const g = new THREE.Group();
   g.name = 'wing-shell';
-  if (floors) wing(g, floors, roof);
-  slugHallShell(g, slugFloors, false, annexRects().slug);
+  if (floors) wing(g, floors, roof, true, wingOpen);
+  slugHallShell(g, slugFloors, false, annexRects().slug, slugOpen);
   return g;
 }
 
