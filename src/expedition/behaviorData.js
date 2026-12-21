@@ -250,6 +250,16 @@ export const ID_BEH = {
   axolotl_albino: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
   axolotl_gold: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
   axolotl_black: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
+  // 第40弾の両生類・爬虫類
+  pleurodeles: B('walk', 0.1, { ground: 0 }), // 水底を歩く
+  shiriken: B('walk', 0.12, { ground: 0 }),
+  firesalamander: B('walk', 0.07, { ground: 0, rest: [20, 90] }),
+  bellhorn: B('walk', 0.03, { ground: 0, rest: [60, 200] }), // じっと待ち伏せて、まれに動く
+  dartfrog: B('walk', 0.5, { ground: 0, rest: [3, 15] }), // 小刻みに歩き回る
+  yamori: B('walk', 0.45, { ground: 0, rest: [10, 60] }),
+  leopa: B('walk', 0.15, { ground: 0, rest: [20, 90] }),
+  futoago: B('walk', 0.14, { ground: 0, rest: [30, 120] }), // 日なたでじっとして、ときどき歩く
+  marineiguana: B('wander', 0.45, { layer: [0.03, 0.4], pause: 0.45, events: ['peck'] }), // 海底の海藻をかじりながら泳ぐ
   ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
   sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1], ground: 0.17 }), // サカサクラゲ
   // 第28弾（体形ごとの標準と違う種だけ）

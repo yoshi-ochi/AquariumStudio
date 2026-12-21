@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { rod, spine, body, wound } from './creatureKit.js';
+import { rod, spine, body, wound, lump, at as place } from './creatureKit.js';
 
 /**
  * 両生類・爬虫類（参照なし型）で共有する部品。写真をなぞらず、記載の数値から決めた「体の表」を面に張る。
@@ -110,9 +110,9 @@ export function hull(P, xs, half, colorAt, { shape = null } = {}) {
 /**
  * 脚：付け根 → ひじ・ひざ → 手首・足首の管と、足首から扇に広がる指。
  * pts 通る点、radii 太さ、hexFn(j, i) 管の色。指：n 本、len 長さ、spread 開き（度）、dir 向き [x, z]、r 太さ、hex 色、
- * claw 爪の色（無ければ付けない）、web 水かきの色（無ければ付けない）、seg 管の輪の点数
+ * claw 爪の色（無ければ付けない）、web 水かきの色（無ければ付けない）、seg 管の輪の点数、pad 指先の吸盤の半径（0 は付けない）
  */
-export function leg(solid, pts, radii, hexFn, { n, len, spread, dir, r, hex, claw = null, clawed = () => true, web = null, seg = 6, steps = 6, toeSeg = 4 }) {
+export function leg(solid, pts, radii, hexFn, { n, len, spread, dir, r, hex, claw = null, clawed = () => true, web = null, seg = 6, steps = 6, toeSeg = 4, pad = 0 }) {
   const parts = [body(spine(pts, radii, steps), hexFn, seg)];
   const foot = V(...pts[pts.length - 1]);
   const d0 = V(dir[0], 0, dir[1]).normalize();
@@ -123,6 +123,7 @@ export function leg(solid, pts, radii, hexFn, { n, len, spread, dir, r, hex, cla
     const tip = foot.clone().addScaledVector(d, len * (1 - Math.abs(f) * 0.5)).setY(r * 0.8);
     tips.push(tip);
     parts.push(rod(solid, r, r * 0.55, foot.toArray(), tip.toArray(), hex, toeSeg));
+    if (pad) parts.push(lump(solid, pad, hex, place(tip.x, Math.max(tip.y, pad * 0.55), tip.z, 0, 0, 0, 1, 0.55, 1)));
     if (claw && clawed(i)) parts.push(rod(solid, r * 0.6, r * 0.1, tip.toArray(), tip.clone().addScaledVector(d, len * 0.32).setY(0.001).toArray(), claw, 3));
   }
   if (web) { // 水かき：となり合う指のあいだの薄い膜（上の面と下の面）

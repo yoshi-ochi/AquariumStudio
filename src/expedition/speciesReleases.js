@@ -248,4 +248,15 @@ export const RELEASES = {
   fusaginpo: '2026-12-21',
   // 2026-12-21
   megamouth: '2026-12-21',
+  // 2026-12-21
+  marineiguana: '2026-12-21',
+  pleurodeles: '2026-12-21',
+  bellhorn: '2026-12-21',
+  firesalamander: '2026-12-21',
+  shiriken: '2026-12-21',
+  dartfrog: '2026-12-21',
+  yamori: '2026-12-21',
+  leopa: '2026-12-21',
+  futoago: '2026-12-21',
+  // 2026-12-21
 };

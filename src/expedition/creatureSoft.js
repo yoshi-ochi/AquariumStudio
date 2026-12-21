@@ -24,6 +24,10 @@ import { tortoiseKind } from './creatureSoftTortoise.js';
 import { tubeworm } from './creatureSoftTubeworm.js';
 import { bearKind } from './creatureSoftBear.js';
 import { salamanderKind } from './creatureSoftSalamander.js';
+import { urodeleKind } from './creatureSoftUrodele.js';
+import { frogKind } from './creatureSoftFrog.js';
+import { lizardKind } from './creatureSoftLizard.js';
+import { iguanaKind } from './creatureSoftIguana.js';
 import { catfishKind } from './creatureSoftCatfish.js';
 import { lumpKind } from './creatureSoftLump.js';
 import { editedKind } from './creatureEdited.js';
@@ -242,7 +246,7 @@ const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, 
 export function extraSoftParts(c, helpers) {
   const swimmer = editedKind(c) ?? dolphinKind(c, helpers) ?? pinnipedKind(c, helpers) ?? otariidKind(c, helpers) ?? mantaKind(c, helpers) ?? catfishKind(c, helpers) ?? lumpKind(c, helpers); // 泳ぐ海獣・マンタ（泳ぎ方 mode も種ごとに返す）
   if (swimmer) return swimmer;
-  const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? bearKind(c, helpers) ?? salamanderKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
+  const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? bearKind(c, helpers) ?? salamanderKind(c, helpers) ?? urodeleKind(c, helpers) ?? frogKind(c, helpers) ?? lizardKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
   if (animal) return { parts: animal, mode: POSE_MODE[c.kind] ?? 3 };
   if (c.id === 'vampire') return { parts: vampire(c), mode: POSE_MODE.dumbo };
   if (c.id === 'daiou') return { parts: daiou(c, helpers), mode: 0 };
@@ -250,6 +254,7 @@ export function extraSoftParts(c, helpers) {
   if (c.kind === 'chaunax') return chaunax(c, helpers);
   if (c.kind === 'akagutsu') return akagutsu(c);
   if (c.kind === 'megamouth') return megamouth();
+  if (c.kind === 'iguana') return iguanaKind(c, helpers);
   if (c.form === 'dumbo') return { parts: mendako(c, helpers), mode: POSE_MODE.dumbo };
   if (c.id === 'takaashi') return { parts: takaashi(c, helpers), mode: POSE_MODE.stilt };
   const build = BUILDERS[c.form];
