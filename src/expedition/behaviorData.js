@@ -294,6 +294,11 @@ export const ID_BEH = {
   sakuradangouo: B('rest', 0.3, { ground: 0.25, rest: [40, 120], burst: 2, curl: true }), // 腹の吸盤で付き、尾を右へ丸め込んで休む。ときどき泳ぐ
   rockhopper: B('diver', 3.0, { ground: 0, burst: 1.6, every: 16 }),
   megaloncatfish: B('cruise', 0.3, { burst: 2, every: 90, layer: [0.1, 0.6] }), // 大きな体でゆったり回る
+  // 第38弾
+  ginzame: B('cruise', 0.25, { layer: [0.05, 0.35] }), // 大きな胸びれを羽ばたかせ、底の近くをゆっくり泳ぐ
+  vampire: B('pulse', 0.12, { layer: [0.2, 0.7], web: true }), // 傘を開いて中層を漂い、ひれで外套の側へゆっくり進む
+  mizuhikiika: B('vertical', 0.1, { layer: [0.3, 0.9], pitch: 1.5 }), // 体を立てて浮かび、「ひじ」から先を糸のように垂らす
+  midorifusaankou: B('rest', 0.12, { ground: 0.099, rest: [40, 150] }), // 胸びれと腹びれで体を支えて海底に座る
 };
 
 /** 管理者ツールの表示名 */

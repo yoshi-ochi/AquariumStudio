@@ -133,6 +133,9 @@ export default {
   'クマノミ型（丸い胸びれで漕ぐ）': 'Clownfish-like (rows with round pectoral fins)',
   'クリオネ（翼足で羽ばたく）': 'Clione (flaps its wing-like feet)',
   'ポリプテルス（胸びれで漕ぎ、速いときだけくねる）': 'Bichir (rows with pectoral fins, wiggles only when fast)',
+  'ギンザメ（胸びれで羽ばたく）': 'Chimaera (flaps pectoral fins)',
+  'ダイオウイカ（ひれを波打たせる）': 'Giant squid (ripples its fins)',
+  'ミズヒキイカ（大きなひれで浮く）': 'Bigfin squid (hovers with large fins)',
   // gacha/gachaData.js
   '魚類・古代魚': 'Fish & ancient fish',
   '太古の姿を残す古代魚たち': 'Ancient fish that keep their primeval form',

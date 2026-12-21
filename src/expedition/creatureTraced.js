@@ -266,8 +266,15 @@ export function tracedParts(c, a) {
     }
   }
   const face = new Mesh();
+  const body = face;
   // シュモクザメの頭のように、体の左右へ張り出す板
+  // flap の付いた板（1 付け根の列・2 その先）は胸びれ：左右ごとに1枚にまとめ、付け根からの距離を記録して羽ばたかせる
+  const wings = [new Mesh(), new Mesh()];
+  const roots = [[], []];
   for (const p of a.plates ?? []) {
+    const side = p.a[0][2] < 0 ? 0 : 1;
+    if (p.flap === 1) roots[side].push(...p.a.map(([x, y, z]) => P([x, y], z)));
+    const face = p.flap ? wings[side] : body;
     for (let i = 0; i < p.a.length - 1; i++) {
       const at = ([x, y, z]) => P([x, y], z);
       face.quad(at(p.a[i]), at(p.a[i + 1]), at(p.b[i]), at(p.b[i + 1]), p.hex, i % 2);
@@ -309,6 +316,7 @@ export function tracedParts(c, a) {
     }
   }
   parts.push(face.build());
+  roots.forEach((r, i) => r.length && parts.push(tagFin(wings[i].build(), FIN.PAIRED, r)));
   // 発光器（ホタルイカなど）：体表の点を別の形にする。加算合成で光らせ、明るさは水槽の明るさで変える（tankLife.js）
   if (a.glow) {
     const glow = new Mesh();

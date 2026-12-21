@@ -277,4 +277,5 @@ export default {
   sakuradangouo: ['Eumicrotremus uenoi', 'A small, round fish of the Sea of Japan that clings to rocks and seaweed with its belly sucker. It was named as a new species in 2017.'],
   ooguchiboya: ['Predatory tunicate', 'A sea squirt that stands on deep-sea rocks as if its mouth were wide open. When tiny animals drift in, it snaps shut.'],
   satsumahaorimushi: ['Satsuma tubeworm', 'A tubeworm that clusters around volcanic gas vents in Kagoshima Bay. It has no mouth or gut and lives on food made by bacteria inside its body.'],
+  mizuhikiika: ['Bigfin squid', 'A deep-sea squid with huge fins and ten arms that bend at an “elbow” and trail down like long threads.'],
 };

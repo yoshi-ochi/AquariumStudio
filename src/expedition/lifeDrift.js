@@ -10,7 +10,8 @@ export function initPulse(m, ctx) {
   m.dirY = m.r() < 0.5 ? 1 : -1;
   const p = randXZ(ctx, m);
   Object.assign(m, { tx: p.x, tz: p.z, st: m.beh.sit ? 'sit' : 'drift', t: span(m.r, [5, 40]) });
-  if (m.beh.sit) (m.y = ctx.box.y0 + m.ground), (m.pose = { a: 0, b: 0, amp: 0, ph: 0 });
+  if (m.beh.sit) m.y = ctx.box.y0 + m.ground;
+  if (m.beh.sit || m.beh.web) m.pose = { a: 0, b: 0, amp: 0, ph: 0 };
 }
 
 const WEB_DROP = 0.2; // 傘を鐘の形にすぼめたとき、ふちが体の底より下がる長さ（体長の倍数。creatureSoftMendako.js）
@@ -23,6 +24,14 @@ function foldWeb(m, q, dt, floor) {
   const drop = WEB_DROP * m.L;
   if (m.st === 'rise') m.y = Math.max(m.y, floor + drop * m.pose.a);
   else m.pose.a = Math.min(m.pose.a, Math.max(0, m.y - floor) / drop);
+}
+
+/** コウモリダコの傘：ふだんは開いたまま漂い、ときどきゆっくりすぼめて戻す。体の後ろ（+X）を進む向きへ向ける */
+function hoverWeb(m, dt) {
+  const w = (m.pp * 0.07 + m.ph) % 1;
+  m.pose.a = ease(m.pose.a, w < 0.12 ? 0.7 : 0.06 + 0.06 * Math.sin(m.pp * 1.1), 0.9, dt);
+  const d = Math.atan2(-(m.tz - m.z), m.tx - m.x) - m.yaw;
+  m.yaw += clamp(Math.atan2(Math.sin(d), Math.cos(d)), -1, 1) * 0.25 * dt;
 }
 
 export function pulse(m, ctx, dt) {
@@ -59,7 +68,7 @@ export function pulse(m, ctx, dt) {
     const hi = box.y0 + (box.y1 - box.y0) * m.beh.layer[1];
     if (m.y > hi) m.dirY = -1;
     if (m.y < lo) m.dirY = 1;
-    m.y += (q < 0.3 ? 0.5 * L * (m.dirY > 0 ? 1 : 0.45) : -0.12 * L) * dt;
+    m.y += (q < 0.3 ? 0.5 * L * (m.dirY > 0 ? 1 : 0.45) : -0.12 * L) * (m.beh.web ? 0.15 : 1) * dt;
     const h = Math.hypot(m.tx - m.x, m.tz - m.z);
     if (h < L * 0.3) {
       const p = randXZ(ctx, m);
@@ -71,7 +80,8 @@ export function pulse(m, ctx, dt) {
     }
   }
   if (m.beh.sit) foldWeb(m, q, dt, box.y0 + m.ground);
-  if (m.st !== 'sit') m.yaw += 0.05 * dt;
+  if (m.beh.web) hoverWeb(m, dt);
+  else if (m.st !== 'sit') m.yaw += 0.05 * dt;
   m.pitch = 0;
   m.roll = 0;
   keepInside(m, ctx);

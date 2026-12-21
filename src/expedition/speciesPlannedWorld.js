@@ -21,7 +21,7 @@ export const PLANNED_WORLD = [
   q('cabezon', 'キャベゾン', 'Scorpaenichthys marmoratus', 'grouper', 0.8, 2, 5, 0x7a5a3a, 0xc8a888, 0x6a4a2a, 'diving', 'monterey', 'ケルプの森にすむ大型のカジカ。体はまだら模様。', { pat: 'mottle', mark: 0x3a2a18 }),
   q('kelpbass', 'ケルプバス', 'Paralabrax clathratus', 'perch', 0.6, 2, 4, 0x6a6a50, 0xd8d8c0, 0x5a5a40, 'diving', 'monterey', 'ケルプの森の中層で小魚を待ち伏せるスズキの仲間。'),
   q('sheephead', 'カリフォルニアシープヘッド', 'Semicossyphus pulcher', 'hump', 0.8, 3, 8, 0x2a2a28, 0xe8e0d8, 0x2a2a28, 'diving', 'monterey', 'コブダイの仲間。オスは頭と尾が黒く、胴が赤い。'),
-  q('vampire', 'コウモリダコ', 'Vampyroteuthis infernalis', 'octopus', 0.3, 4, 30, 0x4a1a2a, 0x6a2a3a, 0x3a101a, 'trawl', 'monterey deep', '酸素の少ない深海にすむ「生きた化石」。腕の間の膜でマントのように身を包む。'),
+  q('vampire', 'コウモリダコ', 'Vampyroteuthis infernalis', 'dumbo', 0.3, 4, 30, 0x7a2826, 0x9a5a4c, 0x381418, 'trawl', 'monterey deep', '酸素の少ない深海にすむ「生きた化石」。腕の間の膜でマントのように身を包む。', { mark: 0xe6c4b4, model: true }),
   q('humboldtsquid', 'アメリカオオアカイカ', 'Dosidicus gigas', 'squid', 1.5, 3, 15, 0xc84a3a, 0xf0a090, 0xb83a2a, 'squid', 'monterey galapagos', '群れで狩りをする大型のイカ。体色を赤と白に点滅させる。', { school: true }),
   q('purplestriped', 'パープルストライプドジェリー', 'Chrysaora colorata', 'jelly', 0.5, 3, 6, 0xe8d8e8, 0xf4ecf4, 0x8a4ab8, 'diving', 'monterey', '傘に紫色の放射状のしまが入る大型のクラゲ。', { model: true, jelly: { height: 0.56, streaks: { n: 16, hex: 0xa04a8a }, rim: { n: 32, hex: 0x7a4a5a }, oral: { n: 4, len: 1.7, width: 0.17, hex: 0xf0e2f0 }, tents: { n: 8, len: 2.3, hex: 0xb86a98 }, opacity: 0.8 } }),
   q('zenigata', 'ゼニガタアザラシ', 'Phoca vitulina', 'whale', 1.6, 4, 70, 0x8a8478, 0xb8b0a0, 0x6a6458, 'diving', 'monterey okhotsk', '銭のような輪の模様が体じゅうにあるアザラシ。', { pat: 'spots', mark: 0x2a2620 }),
@@ -105,4 +105,5 @@ export const PLANNED_WORLD = [
   q('kaluga', 'ダウリアチョウザメ', 'Huso dauricus', 'needle', 4.0, 4, 45, 0x7a8078, 0xd8dcd4, 0x6a7068, 'longline', 'okhotsk', 'アムール川にすむ最大級のチョウザメ。'),
   // ---- 和名だけの仮登録から追加（npm run species:add） ----
   q('africanmanatee', 'アフリカマナティー', 'Trichechus senegalensis', 'whale', 3, 4, 115, 0x7c7a70, 0xa09c92, 0x6c6a60, 'diving', 'guinea africa', '西アフリカの川や入り江にすむマナティー。アメリカマナティーによく似て、前あしに爪がある。'),
+  q('mizuhikiika', 'ミズヒキイカ', 'Magnapinna pacifica', 'squid', 1.8, 4, 45, 0xb06a4a, 0xdcae98, 0xe4bcaa, 'trawl', 'monterey', 'とても大きなひれと、「ひじ」で曲がって糸のように長く垂れる10本の腕を持つ、深海のイカ。', { mark: 0xe0a08c, model: true }),
 ];
