@@ -188,7 +188,6 @@ export default {
   '期間限定': 'Limited time',
   'ガチャでしか手に入らない生き物がいます。': 'Some creatures can only be found in the gacha.',
   '10連は{0}が1つ確定します。': '×10 guarantees one {0}.',
-  'いつでも引けます': 'Always available',
   '近日登場': 'Coming soon',
   '‹ ガチャ一覧': '‹ All gacha',
   '1連': '×1',
