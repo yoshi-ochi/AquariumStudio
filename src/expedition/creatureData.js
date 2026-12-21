@@ -102,7 +102,7 @@ export const CREATURES = [
   // 合同調査の限定種
   c('seela', 'シーラカンス', 'coelacanth', 1.8, 4, 28, 70, 0x2b4a6e, 0x6f8ba8, 0x223c5a, { pat: 'spots', mark: 0xd8e2ea }),
   c('demenigisu', 'デメニギス', 'barreleye', 0.15, 4, 3, 40, 0x2c2c33, 0x4a4a55, 0x1e1e24, { bigEye: true, iris: 0x7cf0a8 }),
-  c('daiou', 'ダイオウイカ', 'squid', 10, 4, 40, 110, 0xa23d33, 0xd98a78, 0x852f28),
+  c('daiou', 'ダイオウイカ', 'squid', 10, 4, 40, 110, 0xa23d33, 0xd98a78, 0x852f28, { mark: 0xe6b9a4 }),
   c('greenland', 'ニシオンデンザメ', 'shark', 4, 4, 50, 150, 0x4a4f50, 0x77807f, 0x3a3f40),
   c('harisenbon', 'ハリセンボン', 'box', 0.25, 2, 2, 5, 0xc9a878, 0xe0e4e8, 0xe8d878, { pat: 'spots', mark: 0x3a3428 }),
   c('bashou', 'バショウカジキ', 'tuna', 2.7, 4, 40, 90, 0x1d3568, 0xe4e8ec, 0x16254a),

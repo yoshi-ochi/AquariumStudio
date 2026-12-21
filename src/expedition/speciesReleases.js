@@ -237,4 +237,8 @@ export const RELEASES = {
   otaria: '2026-12-20',
   sakuradangouo: '2026-12-20',
   ooguchiboya: '2026-12-20',
+  // 2026-12-21
+  ginzame: '2026-12-21',
+  vampire: '2026-12-21',
+  mizuhikiika: '2026-12-21',
 };

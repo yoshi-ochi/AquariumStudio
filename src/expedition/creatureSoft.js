@@ -34,6 +34,10 @@ import { otariidKind } from './creatureSoftOtariid.js';
 import { tunicate } from './creatureSoftTunicate.js';
 import { mendako } from './creatureSoftMendako.js';
 import { takaashi } from './creatureSoftTakaashi.js';
+import { daiou } from './creatureSoftDaiou.js';
+import { mizuhiki } from './creatureSoftMizuhiki.js';
+import { vampire } from './creatureSoftVampire.js';
+import { chaunax } from './creatureSoftChaunax.js';
 import { POSE_MODE } from './creaturePose.js';
 
 /** 魚以外の体形（カニ・エビ・タコ・ヒラメ・タツノオトシゴ・チンアナゴ）。全長1に正規化 */
@@ -238,6 +242,10 @@ export function extraSoftParts(c, helpers) {
   if (swimmer) return swimmer;
   const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? bearKind(c, helpers) ?? salamanderKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
   if (animal) return { parts: animal, mode: POSE_MODE[c.kind] ?? 3 };
+  if (c.id === 'vampire') return { parts: vampire(c), mode: POSE_MODE.dumbo };
+  if (c.id === 'daiou') return { parts: daiou(c, helpers), mode: 0 };
+  if (c.id === 'mizuhikiika') return { parts: mizuhiki(c), mode: 0 };
+  if (c.kind === 'chaunax') return chaunax(c, helpers);
   if (c.form === 'dumbo') return { parts: mendako(c, helpers), mode: POSE_MODE.dumbo };
   if (c.id === 'takaashi') return { parts: takaashi(c, helpers), mode: POSE_MODE.stilt };
   const build = BUILDERS[c.form];

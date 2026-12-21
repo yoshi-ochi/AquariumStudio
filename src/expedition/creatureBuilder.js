@@ -466,8 +466,11 @@ if (uMode < 0.5) {
     // 腹びれ（aFin 5）は姿勢を保つ小さな動きだけ（胸びれの uSwimC.w 倍。シーラカンスは胸びれと同じく大きく漕ぐ）
     float side = position.z < 0.0 ? -1.0 : 1.0;
     float amp = aFin > 4.5 ? uSwimC.x * uSwimC.w : uSwimC.x;
-    float pp = ph * uSwimC.z + (uSwimC.y > 1.5 && side > 0.0 ? 3.1416 : 0.0) + (aFin > 4.5 ? 1.6 : 0.0);
-    if (uSwimC.y > 0.5 && uSwimC.y < 1.5) {
+    float pp = ph * uSwimC.z + (uSwimC.y > 1.5 && uSwimC.y < 2.5 && side > 0.0 ? 3.1416 : 0.0) + (aFin > 4.5 ? 1.6 : 0.0);
+    if (uSwimC.y > 2.5) {
+      // ギンザメ・イカ：上下の羽ばたきが、ひれの前の縁から後ろの縁へ波になって流れる
+      transformed.y += sin(pp + x * uSwimB.w * 6.2832) * amp * aFinT;
+    } else if (uSwimC.y > 0.5 && uSwimC.y < 1.5) {
       transformed.y += sin(pp) * amp * aFinT;
       transformed.z += cos(pp) * amp * 0.35 * aFinT * side;
     } else {
@@ -538,7 +541,7 @@ export function shapeOf(c, variant = null) {
   const key = variant ? `${c.id}|${variant}` : c.id;
   let s = SHAPES.get(key);
   if (s) return s;
-  const f = c.kind === 'salamander' || c.kind === 'catfish' || c.kind === 'dango' ? null : FORMS[c.form]; // オオサンショウウオ（体形 eel）・メコンオオナマズ（cod）・サクラダンゴウオ（lump）は、組み立てで作る
+  const f = c.kind === 'salamander' || c.kind === 'catfish' || c.kind === 'dango' || c.kind === 'chaunax' ? null : FORMS[c.form]; // オオサンショウウオ（体形 eel）・メコンオオナマズ（cod）・サクラダンゴウオ（lump）は、組み立てで作る
   const make = (a) => {
     const { parts, mode = 0, opacity = 1, rest = 0 } = a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
     if (variant) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
