@@ -4,7 +4,7 @@ Claude が素材と文面を「下書き」として入れ、ユーザーが管�
 
 ## 流れ
 1. Claude：台本と素材を作り、`docs/sns/posts/<名前>.json` に投稿を書く → `npm run sns:add -- docs/sns/posts/<名前>.json`（点検 → 素材を非公開ストレージ `sns-media` に上げる → 下書き）。
-2. ユーザー：管理者ツール（本番 `/admin/` か `npm run admin`）の「SNS予約」で、動画・画像・文面・時刻を見て「この内容で承認」。
+2. ユーザー：管理者ツール（本番 `/admin/` か `npm run admin`）の「SNS予約」で、動画・画像・文面・時刻を見て「この内容で承認」。素材はここからダウンロードできる（投稿が済むとサーバーから消える）。
 3. 仕組み：毎分の `sns_tick`（pg_cron）が、承認済みで時刻が来た予約があるときだけ Edge Function `sns-publish` を呼ぶ → 投稿 → 素材を削除。結果は同じタブと `npm run sns:add -- --list` で見られる。
 
 ## 守り

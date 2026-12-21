@@ -86,6 +86,12 @@ export class SnsTab {
       <button id="ad-skeys" ${this.busy ? 'disabled' : ''}>確かめる</button>`;
   }
 
+  /** 素材の保存リンク。期限つき URL に download を足すと、開かずに指定の名前で保存される */
+  _dlHtml(path, label, name) {
+    const u = this.urls.get(path);
+    return u ? `<a class="ad-dl" href="${esc(u)}&download=${encodeURIComponent(name)}" rel="noopener">${label}</a>` : '';
+  }
+
   _detailHtml(x) {
     const edit = x.status === 'draft' || x.status === 'approved' || x.status === 'failed';
     const media = x.media.map((m) => {
@@ -94,11 +100,16 @@ export class SnsTab {
       const poster = x.cover_path && this.urls.get(x.cover_path);
       return m.type === 'video' ? `<video src="${esc(u)}" controls preload="none" playsinline ${poster ? `poster="${esc(poster)}"` : ''}></video>` : `<img src="${esc(u)}" alt="">`;
     }).join('');
+    const file = (path) => path.split('/').pop();
+    const stem = x.media[0] ? file(x.media[0].path).replace(/\.[^.]+$/, '') : '';
+    const downloads = x.media.map((m) => this._dlHtml(m.path, `${m.type === 'video' ? '動画' : '画像'}をダウンロード`, file(m.path))).join('')
+      + (x.cover_path ? this._dlHtml(x.cover_path, '表紙をダウンロード', `${stem}-cover.jpg`) : '');
     const len = [...x.caption].length;
     const past = new Date(x.scheduled_at) <= new Date();
     return `<h3>${PLAT[x.platform]}・${KIND[x.kind] ?? x.kind} <i class="ad-mst ${STATES[x.status][1]}">${STATES[x.status][0]}</i></h3>
       ${x.note ? `<p class="ad-note">${esc(x.note)}</p>` : ''}
       <div class="ad-sns-media">${media || '<p class="ad-note">素材なし（文章だけ）</p>'}</div>
+      ${downloads ? `<div class="ad-acts">${downloads}</div>` : ''}
       ${x.cover_path ? '<p class="ad-note">表紙あり（動画の再生前に表示）</p>' : ''}
       <label class="ad-field wide"><span>予定の時刻</span><input id="ad-swhen" type="datetime-local" value="${localInput(x.scheduled_at)}" ${edit ? '' : 'disabled'}></label>
       <label class="ad-field wide"><span>文面（${len}/${LIMIT[x.platform]}文字）</span><textarea id="ad-stext" rows="10" ${edit ? '' : 'disabled'}>${esc(x.caption)}</textarea></label>
@@ -107,7 +118,7 @@ export class SnsTab {
       ${x.permalink ? `<p><a href="${esc(x.permalink)}" target="_blank" rel="noopener">投稿を開く</a></p>` : ''}
       ${x.approved_at ? `<p class="ad-note">承認：${esc(when(x.approved_at))}</p>` : ''}
       ${past && (x.status === 'draft' || x.status === 'failed') ? '<p class="ad-warn">予定の時刻を過ぎています。承認するとすぐに投稿されます。</p>' : ''}
-      <div class="ad-acts">
+      <div class="ad-acts ad-ops">
         ${x.status === 'draft' || x.status === 'failed' ? '<button class="primary" data-act="approve">この内容で承認</button>' : ''}
         ${x.status === 'approved' ? '<button data-act="unapprove">承認を取り消す</button>' : ''}
         ${edit ? '<button data-act="save">文面と時刻を保存</button>' : ''}
@@ -131,7 +142,7 @@ export class SnsTab {
       this.rerender();
       if (innerWidth <= 900) root.querySelector('.ad-edit')?.scrollIntoView({ behavior: 'smooth' });
     });
-    root.querySelector('.ad-edit .ad-acts')?.addEventListener('click', (e) => {
+    root.querySelector('.ad-edit .ad-ops')?.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (b && !this.busy) this._act(b.dataset.act, root);
     });
