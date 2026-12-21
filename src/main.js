@@ -399,10 +399,13 @@ async function boot() {
     const wingAll = wingCount(unlocked);
     const wings = Math.max(0, Math.min(level, wingAll));
     const slugs = Math.max(0, Math.min(level, slugCount(unlocked))); // ウミウシ館も同じ
-    const key = `${LAYOUT.id}:${wings}:${slugs}:${wings < wingAll}`;
+    // 今の階に別館・ウミウシ館の部屋があれば、下の階の天面は床と重なるので作らない
+    const here = (prefix) => ZONES.some((z) => z.floor === economy.floor && z.id.startsWith(prefix) && unlocked.has(z.id));
+    const open = { wingOpen: here('wing'), slugOpen: here('slug') };
+    const key = `${LAYOUT.id}:${wings}:${slugs}:${wings < wingAll}:${open.wingOpen}:${open.slugOpen}`;
     if (wingShell?.userData.key !== key) {
       if (wingShell) disposeShell(wingShell);
-      wingShell = buildWingShell(wings, slugs, wings >= wingAll);
+      wingShell = buildWingShell(wings, slugs, wings >= wingAll, open);
       wingShell.userData.key = key;
       sceneMgr.scene.add(wingShell);
     }
@@ -1953,6 +1956,7 @@ async function boot() {
     interiorCam.update(dt);
     updateWater(clock.elapsedTime);
     cameraCtl.update();
+    sceneMgr.fitNear(sceneMgr.camera.position.distanceTo(cameraCtl.controls.target));
     visitWalk.update(dt, mode !== 'home' || interiorCam.busy || views.mode !== 'floor' || !!roomView || mapPage.isOpen);
     manager.updateClips();
     const editTank = mode === 'interior-edit' ? interior.tank : null;

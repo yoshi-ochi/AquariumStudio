@@ -15,7 +15,12 @@ const mat = (color, roughness = 0.85) => {
   if (!MATS.has(k)) MATS.set(k, Object.assign(new THREE.MeshStandardMaterial({ color, roughness }), { userData: { shared: true } }));
   return MATS.get(k);
 };
+/**
+ * 屋外エリアの地面。館内の表示では、8mm 上に部屋の床（room.js の outdoorMat・yardFloorMat）も敷かれる。
+ * その床は奥へずらして描く（polygonOffset 1/4）ので、地面はそれより大きくずらして、どの距離でも床の下に回す
+ */
 const GROUND = { marine: 0xcfd6d6 };
+const groundMat = (color) => Object.assign(new THREE.MeshStandardMaterial({ color, roughness: 0.95 }), { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 12 });
 const GOODS = [0xe8554e, 0xf2b84b, 0x4fa3e0, 0x63c08a, 0xb57be0, 0xf08cb0];
 
 function mesh(group, geo, material, x, y, z) {
@@ -115,7 +120,7 @@ export class OutdoorScenery {
     this.facilities = [];
     for (const zone of open) {
       const r = rectInfo(zone.rects[0]);
-      const ground = mesh(this.group, new THREE.PlaneGeometry(r.w, r.d).rotateX(-Math.PI / 2), mat(GROUND[zone.id] ?? 0xd3cbb9, 0.95), r.x, -0.008, r.z);
+      const ground = mesh(this.group, new THREE.PlaneGeometry(r.w, r.d).rotateX(-Math.PI / 2), groundMat(GROUND[zone.id] ?? 0xd3cbb9), r.x, -0.008, r.z);
       ground.raycast = () => {};
     }
     for (const zone of rooms) {

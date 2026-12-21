@@ -70,6 +70,20 @@ export class SceneManager {
     this.camera.updateProjectionMatrix();
   }
 
+  /**
+   * 描き始める距離（near）を、注視点までの距離の 1% に合わせる（0.05〜4m）。
+   * 引いて見ているときも 0.05 のままだと奥行きの分解能が粗く（80m 先で約 8mm、300m 先で約 10cm）、
+   * 数cm差で重なる床・地面・プールの底がちらつく
+   */
+  fitNear(dist) {
+    const near = Math.min(4, Math.max(0.05, dist * 0.01));
+    const cam = this.camera;
+    if (Math.abs(near - cam.near) < cam.near * 0.1 && near !== 0.05) return; // 少しの変化では作り直さない
+    if (near === cam.near) return;
+    cam.near = near;
+    cam.updateProjectionMatrix();
+  }
+
   /** 画質の設定（core/quality.js）を変えたあと、画面の細かさを反映する */
   applyQuality() {
     this.renderer.setPixelRatio(pixelRatio());

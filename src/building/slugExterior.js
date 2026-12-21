@@ -11,6 +11,13 @@ const MAT = {
 };
 Object.values(MAT).forEach((m) => (m.userData.shared = true));
 const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+/** 天面のない箱（上の階の床と同じ高さで重ならないように） */
+export function openBox(w, h, d, x, y, z) {
+  const g = box(w, h, d, x, y, z);
+  g.setIndex([...g.index.array].filter((_, i) => i < 12 || i >= 18)); // BoxGeometry の面の順：+X, -X, +Y（天面）, …
+  g.clearGroups();
+  return g;
+}
 
 let signMap = null;
 function sign() {
@@ -31,8 +38,8 @@ function sign() {
   return signMap;
 }
 
-/** group にウミウシ館（floors 階ぶん）を足す。floors が 0 なら何もしない。roof：屋根（上の階を見ているときの下の階の外壁には付けない） */
-export function slugHallShell(group, floors, roof = true, rect = SLUG_RECT) {
+/** group にウミウシ館（floors 階ぶん）を足す。floors が 0 なら何もしない。roof：屋根（上の階を見ているときの下の階の外壁には付けない）。open：今の階にも部屋があるので天面を作らない */
+export function slugHallShell(group, floors, roof = true, rect = SLUG_RECT, open = false) {
   if (!floors || !rect) return;
   const [x0, z0, x1, z1] = rect; // 周りのバックヤードまで含めた範囲（exterior.js が渡す）
   const w = (x1 - x0 + 1) * CELL_SIZE;
@@ -42,10 +49,11 @@ export function slugHallShell(group, floors, roof = true, rect = SLUG_RECT) {
   const H = floors * STORY_H;
   const g = new THREE.Group();
   g.name = 'slug-hall';
-  g.add(new THREE.Mesh(box(w, H, d, x, H / 2, z), MAT.glass));
+  g.add(new THREE.Mesh((open ? openBox : box)(w, H, d, x, H / 2, z), MAT.glass));
+  const postH = open ? H - 0.15 : H;
   const parts = [];
   for (let k = 1; k < floors; k++) parts.push(box(w + 0.4, 0.3, d + 0.4, x, k * STORY_H, z));
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) parts.push(box(0.3, H, 0.3, x + (sx * w) / 2, H / 2, z + (sz * d) / 2));
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) parts.push(box(0.3, postH, 0.3, x + (sx * w) / 2, postH / 2, z + (sz * d) / 2));
   if (parts.length) g.add(new THREE.Mesh(mergeGeometries(parts), MAT.frame));
   // 丸みのある屋根（ウミウシの背のように低く盛り上げる）
   if (roof) {
