@@ -327,5 +327,5 @@ export function behaviorOf(c) {
 }
 
 /** 体の中心から腹（接地面）までの高さ（全長比）。モデルの原点が底にある体形は 0 */
-export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, tubeworm: 0, tunicate: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, tritonia: 0, bubble: 0, dumbo: 0.02, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
+export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, tubeworm: 0, tunicate: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, tritonia: 0, bubble: 0, dumbo: 0, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
 export const groundOf = (c, beh) => beh.ground ?? GROUND[c.form] ?? 0.09;

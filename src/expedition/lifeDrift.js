@@ -10,7 +10,19 @@ export function initPulse(m, ctx) {
   m.dirY = m.r() < 0.5 ? 1 : -1;
   const p = randXZ(ctx, m);
   Object.assign(m, { tx: p.x, tz: p.z, st: m.beh.sit ? 'sit' : 'drift', t: span(m.r, [5, 40]) });
-  if (m.beh.sit) m.y = ctx.box.y0 + m.ground;
+  if (m.beh.sit) (m.y = ctx.box.y0 + m.ground), (m.pose = { a: 0, b: 0, amp: 0, ph: 0 });
+}
+
+const WEB_DROP = 0.2; // 傘を鐘の形にすぼめたとき、ふちが体の底より下がる長さ（体長の倍数。creatureSoftMendako.js）
+
+/** メンダコの傘：上がるときは拍動に合わせてすぼめ、沈むときは少しだけ下げて広げ、海底では平たく伏せる（m.pose.a：0 平たい〜1 鐘の形） */
+function foldWeb(m, q, dt, floor) {
+  const to = m.st === 'rise' ? (q < 0.35 ? 1 : 0.35) : m.st === 'sink' ? 0.25 : 0;
+  m.pose.a = ease(m.pose.a, to, m.st === 'rise' ? 5 : 1.5, dt);
+  // ふちが海底にもぐらないように、上がるときは体を持ち上げ、着くときは傘を広げる
+  const drop = WEB_DROP * m.L;
+  if (m.st === 'rise') m.y = Math.max(m.y, floor + drop * m.pose.a);
+  else m.pose.a = Math.min(m.pose.a, Math.max(0, m.y - floor) / drop);
 }
 
 export function pulse(m, ctx, dt) {
@@ -38,7 +50,7 @@ export function pulse(m, ctx, dt) {
       if (m.t <= 0) m.st = 'sink';
     } else {
       m.y -= L * 0.08 * dt; // 傘を開いてパラシュートのようにゆっくり沈む
-      m.tail = 0.1;
+      m.tail = 0.5; // ひれは沈む間も向きを保つために振る
       if (m.y <= box.y0 + m.ground) (m.st = 'sit'), (m.t = span(m.r, [20, 60]));
     }
   } else {
@@ -58,7 +70,8 @@ export function pulse(m, ctx, dt) {
       m.z += ((m.tz - m.z) / h) * s;
     }
   }
-  m.yaw += 0.05 * dt;
+  if (m.beh.sit) foldWeb(m, q, dt, box.y0 + m.ground);
+  if (m.st !== 'sit') m.yaw += 0.05 * dt;
   m.pitch = 0;
   m.roll = 0;
   keepInside(m, ctx);
