@@ -445,13 +445,18 @@ export function softParts(c) {
   return { parts, mode: 1 };
 }
 
-export const VERT_DECL = 'uniform float uTime;\nuniform float uMode;\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nuniform vec4 uPose;\nattribute float aFin;\nattribute float aFinT;\nattribute vec3 aPoseA;\nattribute vec3 aPoseB;\n#include <common>';
+export const VERT_DECL = 'uniform float uTime;\n#ifdef SWIM_FISH\nconst float uMode = 0.0;\n#else\nuniform float uMode;\n#endif\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nuniform vec4 uPose;\nattribute float aFin;\nattribute float aFinT;\n#ifdef HAS_POSE_A\nattribute vec3 aPoseA;\n#else\nconst vec3 aPoseA = vec3(0.0);\n#endif\n#ifdef HAS_POSE_B\nattribute vec3 aPoseB;\n#else\nconst vec3 aPoseB = vec3(0.0);\n#endif\n#include <common>';
+/**
+ * 形に合わせたシェーダーの切り替え（材質の defines）。形に無い頂点属性を宣言したまま描くと、Android の一部の端末で
+ * 不定の値が読まれ、頂点が遠くへ飛んで帯になる。持っている属性だけを宣言し、魚（mode 0）では使わない分岐も取り除く
+ */
+export const swimDefines = (g, mode) => ({ ...(mode < 0.5 && { SWIM_FISH: 1 }), ...(g.attributes.aPoseA && { HAS_POSE_A: 1 }), ...(g.attributes.aPoseB && { HAS_POSE_B: 1 }) });
 export const VERT_BODY = `#include <begin_vertex>
 if (uMode < 0.5) {
   // 魚：泳法ごとに、体の波（頭→尾へ進む）・尾びれ・背びれと尻びれ・胸びれを別々に動かす（swimStyles.js）
   float ph = uTime * 6.2832 * uSwimA.x;
   float x = position.x;
-  float amp = uSwimA.z * uKick * (1.0 - smoothstep(-0.5, uSwimA.y, x));
+  float amp = uSwimA.z * uKick * (1.0 - smoothstep(-0.5, max(uSwimA.y, -0.499), x)); // 両端が同じ smoothstep は値が決まらない
   transformed.z += sin(ph - (0.5 - x) * 6.2832 * uSwimA.w) * amp;
   // 旋回：頭の後ろから尾へ、体を旋回の内側へ C 字に曲げる（lifeTurn.js）
   float sb = max(0.0, 0.25 - x);
@@ -467,17 +472,17 @@ if (uMode < 0.5) {
     // 胸びれ・腹びれ：前後に漕ぐ／上下に羽ばたく（ベラ型）／左右交互に漕ぐ（シーラカンス）
     // 腹びれ（aFin 5）は姿勢を保つ小さな動きだけ（胸びれの uSwimC.w 倍。シーラカンスは胸びれと同じく大きく漕ぐ）
     float side = position.z < 0.0 ? -1.0 : 1.0;
-    float amp = aFin > 4.5 ? uSwimC.x * uSwimC.w : uSwimC.x;
+    float pa = aFin > 4.5 ? uSwimC.x * uSwimC.w : uSwimC.x;
     float pp = ph * uSwimC.z + (uSwimC.y > 1.5 && uSwimC.y < 2.5 && side > 0.0 ? 3.1416 : 0.0) + (aFin > 4.5 ? 1.6 : 0.0);
     if (uSwimC.y > 2.5) {
       // ギンザメ・イカ：上下の羽ばたきが、ひれの前の縁から後ろの縁へ波になって流れる
-      transformed.y += sin(pp + x * uSwimB.w * 6.2832) * amp * aFinT;
+      transformed.y += sin(pp + x * uSwimB.w * 6.2832) * pa * aFinT;
     } else if (uSwimC.y > 0.5 && uSwimC.y < 1.5) {
-      transformed.y += sin(pp) * amp * aFinT;
-      transformed.z += cos(pp) * amp * 0.35 * aFinT * side;
+      transformed.y += sin(pp) * pa * aFinT;
+      transformed.z += cos(pp) * pa * 0.35 * aFinT * side;
     } else {
-      transformed.x += sin(pp) * amp * aFinT;
-      transformed.z += cos(pp) * amp * 0.5 * aFinT * side;
+      transformed.x += sin(pp) * pa * aFinT;
+      transformed.z += cos(pp) * pa * 0.5 * aFinT * side;
     }
   }
   // 着底の姿勢（尾を丸め込む魚だけ。creatureSoftLumpRest.js）：途中の形 A を通って B へ
@@ -495,7 +500,7 @@ if (uMode < 0.5) {
   transformed.y += sin(uTime * 1.8 - 1.2) * 0.012;
 } else if (uMode > 4.5 && uMode < 5.5) {
   // イルカ・クジラ：体を上下にうねらせ、尾びれで水をかく
-  float amp = smoothstep(0.15, -0.5, position.x);
+  float amp = (1.0 - smoothstep(-0.5, 0.15, position.x));
   transformed.y += sin(position.x * 4.0 + uTime * 6.0) * 0.06 * uKick * amp; // 尾びれは約1回/秒（イルカの巡航 0.5〜2.9回/秒）
 } else if (uMode > 8.5) {
   // メンダコ（creatureSoftMendako.js）：uPose.x で傘を鐘の形にすぼめ（lifeDrift.js）、耳のようなひれを付け根から上下に振る
@@ -523,7 +528,7 @@ if (uMode < 0.5) {
     transformed.z -= side * aFinT * (1.0 - cos(fa));
   } else if (uMode > 7.5) {
     // ラッコ：後ろ足と尾を上下に振って泳ぐ
-    transformed.y += sin(position.x * 5.0 + uPose.w) * uPose.z * smoothstep(0.15, -0.5, position.x);
+    transformed.y += sin(position.x * 5.0 + uPose.w) * uPose.z * (1.0 - smoothstep(-0.5, 0.15, position.x));
   }
 }
 if (uArch != 0.0 && (uMode < 1.5 || (uMode > 4.5 && uMode < 5.5))) {
@@ -599,6 +604,7 @@ export function buildCreature(c, variant = null) {
   // 色は焼き込み済みなので、館内の照明に左右されない
   const addMesh = (g, alpha, parent = root) => {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1 });
+    mat.defines = swimDefines(g, mode);
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uni);
       shader.vertexShader = shader.vertexShader.replace('#include <common>', VERT_DECL).replace('#include <begin_vertex>', VERT_BODY);
@@ -631,6 +637,7 @@ export function buildCreature(c, variant = null) {
   if (glowGeo) {
     // 発光器：体と一緒に泳ぎ（同じ頂点シェーダー）、色を足して光らせる。uGlow（0〜1）で明るさを変える
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    mat.defines = swimDefines(glowGeo, mode);
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uni);
       shader.vertexShader = shader.vertexShader.replace('#include <common>', VERT_DECL).replace('#include <begin_vertex>', VERT_BODY);
