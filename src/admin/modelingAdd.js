@@ -15,8 +15,7 @@ export function checkName(raw, list) {
   if (!validName(name)) return { name, kind: 'invalid', text: '和名は30文字以内で、記号（\\ / : * ? " < > | .）は使えません。' };
   const hit = list.find((x) => normalizeName(x.name) === name);
   if (hit) {
-    const made = hit.state === 'released' || hit.state === 'modeled';
-    const text = made ? `「${hit.name}」はモデルが完成している種です（追加できません）。` : hit.planned ? `「${hit.name}」は追加予定のリストにあります。新しく追加せず、その種を開いて画像を登録してください。` : `「${hit.name}」はすでに仮登録されています。`;
+    const text = hit.planned ? `「${hit.name}」は追加予定のリストにあります。新しく追加せず、その種を開いて画像を登録してください。` : `「${hit.name}」はすでに仮登録されています。`;
     return { name, kind: hit.planned ? 'planned' : 'custom', id: hit.id, text };
   }
   if (CREATURES.some((c) => normalizeName(c.name) === name)) return { name, kind: 'game', text: `「${name}」はすでにゲームにいる種です（追加できません）。` };
