@@ -1,9 +1,10 @@
 import { getCreature } from '../expedition/creatureData.js';
-import { RATES, PITY, TEN_MIN_RARITY, HATCH_SECONDS, poolOf, sharesOf } from './gachaData.js';
+import { RATES, PITY, TEN_MIN_RARITY, poolOf, sharesOf } from './gachaData.js';
 
 /**
- * 卵ガチャの抽選・天井・卵のふ化。
- * state = { seq, pity: { 区分: ★4が出ずに引いた回数 }, pulls: { 区分: 累計回数 }, eggs: [{ seq, id, cat, rarity, until }] }
+ * 生き物ガチャの抽選と天井。引いた生き物はその場で在庫と図鑑に入る。
+ * state = { pity: { 区分: ★4が出ずに引いた回数 }, pulls: { 区分: 累計回数 }, eggs: [{ id, … }] }
+ * eggs は、ふ化待ちがあったころ（2026-12 まで）の卵。セーブに残っていれば releaseEggs で渡す（新しくは増えない）。
  * 抽選の乱数は外から渡す（有償ダイヤを使う回はサーバーの乱数。purchases.js）。1回につき2つ使う。
  */
 export class Gacha extends EventTarget {
@@ -14,11 +15,7 @@ export class Gacha extends EventTarget {
   }
 
   static emptyState() {
-    return { seq: 0, pity: {}, pulls: {}, eggs: [] };
-  }
-
-  get eggs() {
-    return this.state.eggs;
+    return { pity: {}, pulls: {}, eggs: [] };
   }
 
   pityLeft(cat) {
@@ -48,9 +45,9 @@ export class Gacha extends EventTarget {
   }
 
   /**
-   * count 回引く（1 か 10）。rand は 2×count 個の 0〜1 の乱数。卵を加えて結果 [{ id, rarity, seq }] を返す
+   * count 回引く（1 か 10）。rand は 2×count 個の 0〜1 の乱数。在庫と図鑑に加えて、結果 [{ id, rarity }] を引いた順に返す
    */
-  pull(cat, count, rand, now = Date.now()) {
+  pull(cat, count, rand) {
     const pool = this.getPool(cat);
     if (!pool.length || rand.length < count * 2) return [];
     const st = this.state;
@@ -66,44 +63,38 @@ export class Gacha extends EventTarget {
       if (rarity >= top) st.pity[cat] = 0;
       const list = pool.filter((c) => c.rarity === rarity);
       const c = this._pickSpecies(list, u2);
-      const egg = { seq: ++st.seq, id: c.id, cat, rarity, until: now + HATCH_SECONDS[rarity] * 1000 };
-      st.eggs.push(egg);
-      out.push(egg);
+      out.push({ id: c.id, rarity });
     }
     st.pulls[cat] = (st.pulls[cat] ?? 0) + count;
+    this._give(out.map((o) => o.id));
     this._emit();
     return out;
   }
 
-  ready(now = Date.now()) {
-    return this.eggs.filter((e) => e.until <= now);
+  /** 在庫と図鑑へ入れる */
+  _give(ids) {
+    const n = {};
+    for (const id of ids) n[id] = (n[id] ?? 0) + 1;
+    this.expeditions.discoverMany(n);
   }
 
-  /** 加速：卵がかえるまでの時間を sec 縮める */
-  boost(seq, sec) {
-    const e = this.eggs.find((x) => x.seq === +seq);
-    if (!e) return;
-    e.until -= sec * 1000;
+  /** ふ化待ちだったころの卵を全部渡し、生き物の id を返す（まだ端末に無い種の卵は、次に読み込むまで残す） */
+  releaseEggs() {
+    const ids = this.state.eggs.filter((e) => getCreature(e.id)).map((e) => e.id);
+    if (!ids.length) return [];
+    this.state.eggs = this.state.eggs.filter((e) => !getCreature(e.id));
+    this._give(ids);
     this._emit();
-  }
-
-  /** かえった卵を受け取る（在庫と図鑑へ）。受け取った生き物の id を返す */
-  hatch(seq, now = Date.now()) {
-    const i = this.eggs.findIndex((x) => x.seq === +seq && x.until <= now);
-    if (i < 0) return null;
-    const [e] = this.eggs.splice(i, 1);
-    if (getCreature(e.id)) this.expeditions.discover(e.id);
-    this._emit();
-    return e.id;
+    return ids;
   }
 
   toJSON() {
-    return { ...this.state, eggs: this.eggs.map((e) => ({ ...e })) };
+    return { ...this.state, eggs: [...this.state.eggs] };
   }
 
   fromJSON(data) {
     const s = { ...Gacha.emptyState(), ...(data ?? {}) };
-    s.eggs = Array.isArray(s.eggs) ? s.eggs.filter((e) => e && getCreature(e.id) && Number.isFinite(e.until)) : [];
+    s.eggs = Array.isArray(s.eggs) ? s.eggs.filter((e) => e?.id) : [];
     this.state = s;
     this._emit();
   }

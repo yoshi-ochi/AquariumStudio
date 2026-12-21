@@ -1,53 +1,38 @@
-// 卵ガチャの定義（データと計算だけ）。全体の設計は docs/monetization.md
+// 生き物ガチャの定義（データと計算だけ）。全体の設計は docs/monetization.md
 import { CREATURES } from '../expedition/creatureData.js';
 import { GACHA_PLANNED } from './gachaSpecies.js';
+import { limitedOf } from './gachaMachines.js';
 import { t } from '../i18n/i18n.js';
 
-/** 区分 */
+/** 区分。景色・登場のしかた・卵の色は src/ui/gachaScenes.js */
 export const CATS = {
-  fish: { name: t('魚類・古代魚'), egg: '#e8c070', text: t('太古の姿を残す古代魚たち') },
-  amphibian: { name: t('両生類'), egg: '#9ad08a', text: t('水と陸を行き来するイモリやカエル') },
-  reptile: { name: t('爬虫類'), egg: '#d8c8a0', text: t('カメ・ワニ・ウミヘビ') },
-  bird: { name: t('鳥類'), egg: '#c8dcf0', text: t('ペンギンや水辺の鳥') },
-  mammal: { name: t('海獣'), egg: '#8fb4d8', text: t('イルカ・マナティー・ラッコなど海や水辺の哺乳類') }, // 種は exclusive.js が決める
+  fish: { name: t('魚類・古代魚'), text: t('太古の姿を残す古代魚たち') },
+  amphibian: { name: t('両生類'), text: t('水と陸を行き来するイモリやカエル') },
+  reptile: { name: t('爬虫類'), text: t('カメ・ワニ・ウミヘビ') },
+  bird: { name: t('鳥類'), text: t('ペンギンや水辺の鳥') },
+  mammal: { name: t('海獣'), text: t('イルカ・マナティー・ラッコなど海や水辺の哺乳類') }, // 種は exclusive.js が決める
 };
 export const CAT_IDS = Object.keys(CATS);
 
 /** レア度ごとの出る確率（%）。出る種がないレア度は除いて割り直す */
 export const RATES = { 1: 60, 2: 28, 3: 10, 4: 2 };
 export const PRICE = { one: 100, ten: 900 };
-/** 10連は★3以上が1つ確定。100回で★4確定（★4が出たら数え直し） */
+/** 10連は★3以上が1つ確定。100回でいちばん上のレア度（★4）が確定（出たら数え直し）。無いレア度は、出る中でいちばん上に読み替える */
 export const TEN_MIN_RARITY = 3;
 export const PITY = 100;
-/** 卵がかえるまでの時間（秒） */
-export const HATCH_SECONDS = { 1: 600, 2: 3600, 3: 6 * 3600, 4: 24 * 3600 };
-/** 区分に、モデルのある種がこの数そろったらガチャに並ぶ */
+/** 区分に、モデルのある種がこの数そろったら引ける（それまでは「近日登場」） */
 export const MIN_SPECIES = 3;
 
-/**
- * 並ぶ台と入れ替わり。3日ごとに片方ずつ交代する（各台は6日間並ぶ）。
- * 1台目は 爬虫類 → 魚類 → 海獣、2台目は 両生類 → 鳥類 の順にくり返す（36日で一巡）。常設の台は無い。
- * 区切りは日本時間の 2026-11-30 0時から3日ごと。
- */
-const EPOCH = Date.UTC(2026, 10, 29, 15); // 2026-11-30 0:00 JST
-const PERIOD = 3 * 86400000;
-const SLOT0 = ['reptile', 'fish', 'mammal'];
-export function machinesAt(now = Date.now()) {
-  const k = Math.floor((now - EPOCH) / PERIOD);
-  const slot0 = SLOT0[Math.floor((k + 1) / 2) % SLOT0.length];
-  const slot1 = Math.floor(k / 2) % 2 === 0 ? 'amphibian' : 'bird';
-  const end = EPOCH + (k + 1) * PERIOD;
-  // それぞれの台が次に入れ替わる時刻（交互に交代するので片方は3日後、もう片方は6日後）
-  const slot0Ends = (k + 1) % 2 === 1 ? end : end + PERIOD;
-  const slot1Ends = (k + 1) % 2 === 0 ? end : end + PERIOD;
-  return [{ cat: slot0, until: slot0Ends }, { cat: slot1, until: slot1Ends }];
+/** ガチャに出せる種か（スタンプ限定・プレゼント限定・削除した種は、どのガチャにも出さない） */
+export const canPull = (c) => !c.visit && !c.promo && !c.retired;
+/** そのガチャに出る種（モデルのある種）。期間限定のガチャは管理者が選んだ種 */
+export function poolOf(id) {
+  const m = limitedOf(id);
+  return CREATURES.filter((c) => canPull(c) && (m ? m.species.includes(c.id) : c.gacha === id));
 }
-
-/** その区分でガチャに出る種（モデルのある種） */
-export const poolOf = (cat) => CREATURES.filter((c) => c.gacha === cat && !c.visit && !c.promo); // 水族館スタンプ限定種はガチャに出さない
 /** モデル待ちの種の数 */
 export const waitingOf = (cat) => GACHA_PLANNED.filter((p) => p.gacha === cat && !CREATURES.some((c) => c.id === p.id)).length;
-export const isOpen = (cat) => poolOf(cat).length >= MIN_SPECIES;
+export const isOpen = (id) => poolOf(id).length >= (limitedOf(id) ? 1 : MIN_SPECIES);
 
 /** 同じレア度の中でも出にくい種（ユーザーの決定）と、その1種あたりの割合。残りはほかの種で等分する */
 const LOW = new Set(['shachi', 'gomafuazarashi', 'seiuchi', 'hokkyokuguma', 'rakko']);

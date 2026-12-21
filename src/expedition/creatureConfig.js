@@ -4,6 +4,7 @@ import { NOTES } from './creatureNotes.js';
 import { PIECE_FISH, BASE_PIECE_FISH, rebuildGrowth } from './growth.js';
 import { AQUARIUMS } from '../stamps/aquariums.js';
 import { isWild, markExclusive } from './exclusive.js';
+import { setGachaConfig } from '../gacha/gachaMachines.js';
 import { localizeData } from '../i18n/dataLocale.js';
 
 /**
@@ -20,6 +21,7 @@ import { localizeData } from '../i18n/dataLocale.js';
  *   aquariums: { [id]: { species, r } }（水族館スタンプでもらえる種と判定の半径 km。置いた種がスタンプ限定になる。src/stamps/aquariums.js）
  *   rarity:  { weight: { 1〜4 }, reward: { 1〜4 } }（レア度ごとの採取の重みと、新種発見の報酬）
  *   growth:  { pieceFish: [6] }（8角星形ごとの1ピースの匹数）
+ *   gacha:   { machines, added }（ガチャの非表示・期間と、期間限定のガチャ。src/gacha/gachaMachines.js）
  * }
  */
 export const CONFIG_KEY = 'creatures';
@@ -126,6 +128,8 @@ export function applyConfig(cfg = {}) {
   // 8角星形ごとの1ピースの匹数
   const fish = cfg.growth?.pieceFish ?? [];
   BASE_PIECE_FISH.forEach((n, i) => (PIECE_FISH[i] = Number.isFinite(+fish[i]) && +fish[i] >= 1 ? Math.round(+fish[i]) : n));
+
+  setGachaConfig(cfg.gacha);
 
   recomputeDerived();
   rebuildGrowth();

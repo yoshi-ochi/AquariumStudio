@@ -1193,6 +1193,14 @@ async function boot() {
     if (!visiting) {
       const shown = new Set(manager.exhibits.flatMap((t) => Object.entries(t.userData.creatures ?? {}).filter(([, n]) => n > 0).map(([id]) => id)));
       if (life.repairDiscoveries(shown)) saveAfterLoad = true;
+      // ふ化待ちがあったころのガチャの卵は、生き物にして渡す（発見の報酬とメールがあるので life を読んだあと）
+      const seen = { ...expeditions.seen };
+      const hatched = gacha.releaseEggs();
+      if (hatched.length) {
+        saveAfterLoad = true;
+        gain(creatureGains(hatched, false, seen));
+        life.mail.add({ key: 'gacha-eggs-retired', kind: 'room', title: tr('ふ化中の卵がすべてかえりました'), body: tr('ガチャで引いた生き物は、ふ化を待たずにすぐ手に入るようになりました。ふ化中だった卵の生き物{0}匹を、在庫に入れました。', [hatched.length]) });
+      }
     }
     // 別館の階が未建設なら本館へ戻す
     if (isExtraFloor(economy.floor) && !floorOrder(unlocked).includes(economy.floor)) {
@@ -1646,6 +1654,7 @@ async function boot() {
     gameSheet.openPanel('reserve');
   };
   if (import.meta.env.DEV) window.__field = fieldView;
+  const gachaView = new GachaView({ gacha, decor, wallet, purchases, previews, toast, onChange: () => gameSheet.view === 'gacha' && gameSheet.render() });
   const gameSheet = new GameSheet({
     el: $('game-sheet'), economy, inventory, expeditions, ops, previews, toast,
     panels: {
@@ -1660,7 +1669,7 @@ async function boot() {
       ...life.panels,
       mission: { title: tr('ミッション'), live: true, view: missionView },
       stamps: { title: tr('水族館スタンプ'), view: new StampView({ book: stamps, expeditions, previews, toast, save: () => autoSave.flush().catch((err) => console.warn(err.message)), canStamp: () => !visiting }) },
-      gacha: { title: tr('卵ガチャ'), live: true, view: new GachaView({ gacha, decor, wallet, items, purchases, previews, toast, onChange: () => gameSheet.view === 'gacha' && gameSheet.render() }) },
+      gacha: { get title() { return gachaView.title; }, view: gachaView },
       store: { title: tr('ショップ'), live: true, view: new StoreView({ wallet, items, daily, purchases, builder, toast, onMissions: () => openMissions(), onChange: () => gameSheet.view && gameSheet.render() }) },
       mail: { title: tr('メール'), live: true, view: mailView },
       pool: { title: tr('イルカプール'), view: new PoolView({ pool, expeditions, previews, toast }) },
@@ -1746,6 +1755,7 @@ async function boot() {
   // 開き直したときは前回の受け取り結果を消す（下の開閉処理より先に動かす）
   // 開き直したときは未読のあるタブを開き、前回の受け取り結果を消す（下の開閉処理より先に動かす）
   $('side-mail').addEventListener('click', () => mailView.reset(), true);
+  $('side-gacha').addEventListener('click', () => gachaView.reset(), true); // 一覧から始める
   for (const [btn, id, ic] of [['side-mail', 'mail', 'mail'], ['side-clean', 'clean', 'clean'], ['side-care', 'care', 'care'], ['side-gacha', 'gacha', 'egg'], ['side-zukan', 'zukan', 'zukan'], ['side-staff', 'staff', 'staff']]) {
     $(btn).querySelector('.sa-ico').innerHTML = icon(ic, 24);
     $(btn).addEventListener('click', () => {
@@ -1808,9 +1818,6 @@ async function boot() {
     const shownBy = {};
     for (const t of manager.exhibits) for (const [id, n] of Object.entries(t.userData.creatures ?? {})) shownBy[id] = (shownBy[id] ?? 0) + n;
     const growable = CREATURES.filter((c) => expeditions.canLevelUp(c.id, shownBy[c.id] ?? 0)).length;
-    const eggs = gacha.ready().length; // かえった卵
-    $('gacha-badge').hidden = !eggs;
-    $('gacha-badge').textContent = eggs;
     $('zukan-badge').hidden = !growable;
     $('zukan-badge').textContent = growable;
   }, 1000);

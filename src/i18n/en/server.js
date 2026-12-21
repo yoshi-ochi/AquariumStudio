@@ -16,6 +16,7 @@ export default {
   'ミニゲームが正しくありません': 'Invalid minigame',
   '今日の本番は3回までです': 'You can play up to 3 official runs a day',
   'ガチャが見つかりません': 'Gacha not found',
+  'このガチャは終了しました': 'This gacha has ended',
   'コードが見つかりません': 'Code not found',
   'このコードは使用済みです': 'This code has already been used',
   'このコードの期限は終わりました': 'This code has expired',

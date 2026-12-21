@@ -1,0 +1,54 @@
+/* ガチャの画面（gachaView.js）と、景色・卵の絵（gachaScenes.js）。影は使わない */
+
+/* ---- 景色：入れ物いっぱいに敷く。下の4割が地面 ---- */
+.gs-scene { position: absolute; inset: 0; overflow: hidden; }
+.gs-far, .gs-ground { position: absolute; left: 0; width: 100%; }
+.gs-far { bottom: 39.5%; height: 34%; overflow: visible; } /* 低い帯でも雲の上が切れないように */
+.gs-ground { bottom: 0; height: 40%; }
+
+/* ---- 卵（上下2枚の殻）と足もとの絵 ---- */
+.gs-egg { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; }
+.gs-shell { position: absolute; inset: 0; }
+.gs-shell svg { display: block; width: 100%; height: 100%; }
+.gs-egg:not(.box) .gs-shell.top { clip-path: polygon(0 0, 100% 0, 100% 53%, 86% 47%, 74% 56%, 62% 46%, 50% 57%, 38% 47%, 26% 56%, 14% 46%, 0 52%); }
+.gs-egg:not(.box) .gs-shell.bottom { clip-path: polygon(0 51%, 14% 45%, 26% 55%, 38% 46%, 50% 56%, 62% 45%, 74% 55%, 86% 46%, 100% 52%, 100% 100%, 0 100%); }
+.gs-crack { position: absolute; left: 4%; top: 45%; width: 92%; height: 12%; fill: none; stroke: #3b2a12; stroke-width: 4; stroke-linejoin: round; stroke-dasharray: 140; stroke-dashoffset: 140; }
+.gs-base { position: absolute; left: 50%; bottom: -14%; width: 150%; transform: translateX(-50%); overflow: visible; }
+
+/* 帯と個別ページの仮の絵：卵を3つ並べる */
+.gs-eggs { position: absolute; right: 5%; bottom: 14%; display: flex; align-items: flex-end; gap: 12px; }
+.gs-nest { position: relative; width: 46px; }
+.gs-nest:nth-child(2) { width: 58px; margin-bottom: -10px; }
+.gc-bar .gs-nest:first-child { display: none; } /* 帯は名前に掛からないよう2つ */
+
+/* ---- 一覧：ガチャごとの帯 ---- */
+.gc-bars { display: flex; flex-direction: column; gap: 10px; }
+#game-sheet .gc-bar { position: relative; display: block; width: 100%; height: 132px; padding: 0; overflow: hidden; color: #fff; border: 3px solid #fff; border-bottom-width: 5px; border-radius: 18px; text-align: left; isolation: isolate; }
+#game-sheet .gc-bar:active { border-bottom-width: 3px; }
+.gc-bar-text, .gc-hero-text { position: absolute; left: 14px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 62%; }
+/* 景色の上の文字は、濃い縁取りで読ませる */
+.gc-bar-text > b, .gc-hero-text > b { font-size: 21px; font-weight: 800; line-height: 1.2; color: #fff; -webkit-text-stroke: 5px #123a52; paint-order: stroke fill; }
+.gc-until, .gc-bar-text > em { padding: 2px 10px; color: #fff; background: rgba(18, 58, 82, .86); border-radius: 10px; font-size: 11px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gc-bar-text > em { color: #4f3500; background: #ffd36b; }
+.gc-bar-text > em.lim { color: #fff; background: #d8433f; }
+
+/* ---- 個別ページ ---- */
+#game-sheet .gc-back { align-self: flex-start; padding: 4px 12px; font-size: 13px; }
+.gc-hero { position: relative; flex: none; height: clamp(200px, 36dvh, 320px); overflow: hidden; border-radius: 20px; isolation: isolate; }
+.gc-hero-text > b { font-size: 28px; -webkit-text-stroke-width: 6px; }
+.gc-hero .gs-eggs { right: 0; left: 0; bottom: 34%; justify-content: center; gap: 18px; }
+.gc-hero .gs-nest { width: 58px; }
+.gc-hero .gs-nest:nth-child(2) { width: 76px; margin-bottom: -16px; }
+.gc-lead { margin: 2px 4px; font-size: 13px; line-height: 1.6; }
+.gc-soon { margin: 4px; padding: 12px; text-align: center; font-weight: 700; color: #4f3500; background: #ffe9b0; border-radius: 14px; }
+#game-sheet .gc-info { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; }
+.gc-pity { display: flex; flex-direction: column; gap: 5px; padding: 8px 12px; background: var(--tile); border-radius: 14px; font-size: 12px; }
+.gc-pity span { display: flex; justify-content: space-between; }
+.gc-pity b { font-variant-numeric: tabular-nums; }
+.gc-pity i { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #ffc53a var(--p), var(--track) 0); }
+.gc-pulls { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
+#game-sheet button.gc-pull { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; border-radius: 18px; border-bottom-width: 5px; font-size: 14px; }
+#game-sheet button.gc-pull > b { font-size: 20px; line-height: 1.2; }
+
+/* ---- 詳細 ---- */
+.gc-rules { margin: 0; padding-left: 1.3em; font-size: 12.5px; line-height: 1.7; }

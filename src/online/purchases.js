@@ -178,7 +178,7 @@ export class Purchases {
   }
 
   /**
-   * 卵ガチャの乱数（1回に2つ）。有償ダイヤを使う回はサーバーで抽選の乱数を作り、有償ダイヤもサーバーで減らす（gacha.sql）。
+   * 生き物ガチャの乱数（1回に2つ）。有償ダイヤを使う回はサーバーで抽選の乱数を作り、有償ダイヤもサーバーで減らす（gacha.sql）。
    * { rand, serverPaid } を返す。serverPaid なら wallet.spend は remote: false で呼ぶ
    */
   async gachaRandom(cat, count, paidPart) {

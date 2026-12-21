@@ -9,7 +9,7 @@ const nameOf = (id) => getCreature(id)?.name ?? planned(id)?.name ?? id;
 
 /**
  * 水族館スタンプタブ：水族館ごとの代表種（スタンプ限定になる）と判定の半径。
- * 置いた種は採取地・合同調査・卵ガチャに入らず、図鑑・目標の発見数に数えない。種の名前やレア度は「魚種」タブで直す。
+ * 置いた種は採取地・合同調査・生き物ガチャに入らず、図鑑・目標の発見数に数えない。種の名前やレア度は「魚種」タブで直す。
  */
 export class StampsTab {
   constructor(state, changed) {
@@ -26,7 +26,7 @@ export class StampsTab {
     const on = CREATURES.filter((c) => c.visit && !c.retired);
     const chips = on.map((c) => `<span class="ad-chip r${c.rarity}">${esc(c.name)}<small>${RARITY_NAME[c.rarity]}</small></span>`).join('');
     return `<section class="ad-card"><h3>スタンプ限定種 ${on.length}種</h3>
-      <p class="ad-note">各館に置いた種が自動で限定になり、採取地・合同調査・卵ガチャから外れ、図鑑・目標の発見数と達成報酬に数えません。館から外した種は、採取地の「魚種」に足すと捕れるようになります（哺乳類は海獣ガチャに入ります）。</p>
+      <p class="ad-note">各館に置いた種が自動で限定になり、採取地・合同調査・生き物ガチャから外れ、図鑑・目標の発見数と達成報酬に数えません。館から外した種は、採取地の「魚種」に足すと捕れるようになります（哺乳類は海獣ガチャに入ります）。</p>
       <div class="ad-chips">${chips || '<span class="ad-note">いません</span>'}</div></section>`;
   }
 

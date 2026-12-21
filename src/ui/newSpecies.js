@@ -44,7 +44,7 @@ export function newArrivals(uid, now = Date.now()) {
 
 // ウミウシはウミウシ館のウミウシモードでだけ捕れる
 // 水族館スタンプ限定種は採取地が無いので、もらえる場所を書く
-const placeOf = ({ id, visit, gacha }) => (visit ? tr('水族館スタンプ') : gacha ? tr('卵ガチャ') : `${DESTINATIONS.find((d) => d.pool.includes(id))?.name ?? ''}${isSlugId(id) ? tr('（ウミウシ館）') : ''}`);
+const placeOf = ({ id, visit, gacha }) => (visit ? tr('水族館スタンプ') : gacha ? tr('生き物ガチャ') : `${DESTINATIONS.find((d) => d.pool.includes(id))?.name ?? ''}${isSlugId(id) ? tr('（ウミウシ館）') : ''}`);
 const day = (date) => (date ? `${+date.slice(5, 7)}/${+date.slice(8, 10)}` : 'NEW');
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 

@@ -1,6 +1,7 @@
--- 卵ガチャの抽選（有償ダイヤを使う回）。wallet.sql の実行後に SQL Editor で Run。何度実行しても安全。
+-- ガチャの抽選（有償ダイヤを使う回）。wallet.sql と admin_config.sql の実行後に SQL Editor で Run。何度実行しても安全。
 -- 有償ダイヤを減らし、抽選の乱数（1回に2つ）をサーバーで作って返す。記録は wallet_log と gacha_log に残す。
 -- 無償ダイヤだけで引く回は端末で抽選する（purchases.js の gachaRandom）。
+-- 非表示・期間・期間限定のガチャ（id は lim_…）は、管理者ツールの設定（game_config の creatures → gacha。src/gacha/gachaMachines.js）を見る。
 
 create table if not exists public.gacha_log (
   id bigserial primary key,
@@ -20,9 +21,22 @@ revoke insert, update, delete on public.gacha_log from anon, authenticated;
 create or replace function public.gacha_draw(p_machine text, p_count integer, p_paid integer) returns double precision[]
 language plpgsql security definer set search_path = public as $$
 declare v_uid uuid := auth.uid(); v_left integer; v_rand double precision[];
+  v_cfg jsonb; v_m jsonb; v_now numeric := extract(epoch from now()) * 1000;
 begin
   if v_uid is null then raise exception 'ログインが必要です'; end if;
-  if p_machine not in ('fish', 'amphibian', 'reptile', 'bird', 'mammal', 'decor') then raise exception 'ガチャが見つかりません'; end if;
+  select data -> 'gacha' into v_cfg from public.game_config where key = 'creatures';
+  if p_machine in ('fish', 'amphibian', 'reptile', 'bird', 'mammal', 'decor') then
+    v_m := v_cfg -> 'machines' -> p_machine; -- 設定が無ければ常設
+  else
+    if jsonb_typeof(v_cfg -> 'added') = 'array' then
+      select e into v_m from jsonb_array_elements(v_cfg -> 'added') e where e ->> 'id' = p_machine limit 1;
+    end if;
+    if v_m is null then raise exception 'ガチャが見つかりません'; end if;
+  end if;
+  -- 終わりは、画面とのずれを見て1分待つ
+  if coalesce((v_m ->> 'hidden')::boolean, false)
+    or coalesce((v_m ->> 'from')::numeric > v_now, false)
+    or coalesce((v_m ->> 'until')::numeric + 60000 <= v_now, false) then raise exception 'このガチャは終了しました'; end if;
   if p_count not in (1, 10) then raise exception '回数が正しくありません'; end if;
   -- 1回100・10連900ダイヤのうち、有償で払う分（無償の残りは端末で減らす）
   if p_paid is null or p_paid <= 0 or p_paid > (case when p_count = 10 then 900 else 100 end) then raise exception '数が正しくありません'; end if;

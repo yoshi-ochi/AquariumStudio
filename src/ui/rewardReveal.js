@@ -116,7 +116,8 @@ function targetPoint(kind) {
   return kind === 'box' ? { x: innerWidth / 2, y: innerHeight - 30 } : { x: innerWidth - 50, y: 28 };
 }
 
-function fly(blocks, list) {
+/** ブロックを資産・アイテムへ飛ばす（blocks の data-i が list の番号。ガチャの結果でも使う） */
+export function fly(blocks, list) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // 位置を先に全部測ってから、ブロックそのものを一覧の外へ出して飛ばす（複製すると画像が一瞬消える）
   const flyers = blocks.filter((b) => list[+b.dataset.i] && !list[+b.dataset.i].gone).slice(0, FLY_MAX);

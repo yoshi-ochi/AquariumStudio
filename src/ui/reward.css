@@ -22,7 +22,6 @@
 .rw-pic .cthumb { border-radius: 10px; }
 .rw-img { width: 60px; height: 60px; object-fit: contain; }
 .rw-chip { display: block; width: 40px; height: 40px; border: 2px solid rgba(30, 60, 90, .25); border-radius: 10px; }
-.rw-eggpic { display: block; width: 36px; height: 46px; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; background: var(--egg); border: 3px solid rgba(30, 60, 90, .18); }
 .rw-n { position: absolute; right: 3px; bottom: 2px; padding: 0 5px; border-radius: 8px; color: #fff; background: rgba(15, 53, 80, .88); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.5; }
 .rw-cap, .rw-tag { position: absolute; top: 2px; left: 3px; padding: 0 5px; border-radius: 7px; font-size: 10px; font-style: normal; font-weight: 700; line-height: 1.6; }
 .rw-cap { color: #1d3446; background: rgba(255, 255, 255, .92); border: 1px solid var(--border); }

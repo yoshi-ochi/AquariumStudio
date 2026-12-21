@@ -865,9 +865,7 @@ body.visiting #hud .hud-stat.money, body.visiting #hud .hud-stat.gem, body.visit
 body.visiting #hud-avatar { border-color: var(--gold); }
 body.editing #hud .hud-stat.money, body[data-mode=tank] #hud .hud-stat.money { grid-row: 1; }
 .bd-job { color: #e0a000; }
-/* 卵ガチャ */
-.gc-egg { display: inline-block; flex: none; width: 22px; height: 28px; vertical-align: middle; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; background: var(--egg); border: 3px solid var(--ring); }
-.gc-machine .st-head b { display: inline-flex; align-items: center; gap: 6px; }
+/* 生き物ガチャ */
 /* 出る確率：モデルの絵の箱（oddsGrid.js）。枠の色はレア度 */
 .gc-odds { margin-top: 8px; }
 .gc-odds h5 { display: flex; justify-content: space-between; margin: 8px 0 6px; padding: 0 2px 2px; border-bottom: 1px solid var(--border, #d5dfe8); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -932,7 +930,6 @@ button.lack { opacity: 0.55; }
 .st-pack .gs-info b small { margin-left: 3px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .st-bonus { align-self: flex-start; padding: 1px 8px; color: #8a5a00; background: #fff1c9; border-radius: 9px; font-size: 11px; font-style: normal; font-weight: 700; }
 .st-pack button { flex: none; width: 128px; }
-.gc-soon-note { align-self: flex-start; padding: 2px 10px; color: var(--muted); background: #eef4f8; border-radius: 10px; font-size: 12px; font-style: normal; font-weight: 700; }
 
 /* ---------- 操作性：右側のボタン列を小さく（館内を隠しすぎない） ---------- */
 #side-actions, #map-actions { gap: 5px; }

@@ -1,5 +1,5 @@
 /**
- * 卵ガチャでしか手に入らない生き物（データのみ。モデル待ち）。
+ * 生き物ガチャでしか手に入らない生き物（データのみ。モデル待ち）。
  * speciesRoster.js の PLANNED に加わり、管理者ツールの「モデル待ち」から参考画像を登録できる。
  * モデル（ANATOMY[id] または model: true）が出来た種だけがガチャに並ぶ（speciesRelease.js）。
  * gacha は区分（gachaData.js の CATS）、habitat は暮らす場所（water 水中 / shore 水辺と陸 / land 陸）。

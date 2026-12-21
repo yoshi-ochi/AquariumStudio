@@ -23,6 +23,10 @@ export function readFields(root) {
 }
 export const readChecks = (root, group) => [...root.querySelectorAll(`[data-multi="${group}"]:checked`)].map((el) => el.value);
 
+/** datetime-local の値（日本時間）⇔ ISO */
+export const toLocal = (s) => (s ? new Date(Date.parse(s) + 9 * 3600000).toISOString().slice(0, 16) : '');
+export const fromLocal = (v) => (v ? `${v}:00+09:00` : null);
+
 /** 画面下に短く出す知らせ（kind: ok / info / error）。画面を描き直しても消えない */
 export function toast(text, kind = 'ok') {
   document.querySelector('.ad-toast')?.remove();

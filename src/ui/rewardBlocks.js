@@ -1,5 +1,4 @@
 import { getCreature, RARITY_NAME } from '../expedition/creatureData.js';
-import { CATS } from '../gacha/gachaData.js';
 import { getItem } from '../management/walletData.js';
 import { creatureThumb } from './creatureThumb.js';
 import { icon } from './icons.js';
@@ -11,7 +10,6 @@ import { t, LOCALE } from '../i18n/i18n.js';
  * 受け取る物の書き方（entry）：
  *   { kind: 'coin', n } / { kind: 'dia', n, note }
  *   { kind: 'creature', id, n, gone }   gone：満杯で放流した分（灰色・飛ばさない）
- *   { kind: 'egg', cat, rarity, n }
  *   { kind: 'item', id, n }             ショップのアイテム（walletData.js の ITEMS）
  *   { kind: 'decor', key, name, rarity, chip }  内装ガチャの景品
  *   { kind: 'badge', name }
@@ -41,8 +39,7 @@ const itemCap = (it) => (it.kind === 'boost' || it.kind === 'nurse' ? it.name.re
 
 /** 同じ物をまとめるためのキー */
 export function keyOf(e) {
-  const id = e.kind === 'egg' ? `${e.cat}:${e.rarity}` : e.id ?? e.key ?? e.name ?? '';
-  return `${e.kind}:${id}:${e.gone ? 1 : 0}`;
+  return `${e.kind}:${e.id ?? e.key ?? e.name ?? ''}:${e.gone ? 1 : 0}`;
 }
 
 /** 閉じたあとに入っていく先：コイン・ダイヤは上部の資産、それ以外はメニューの「アイテム」 */
@@ -53,7 +50,6 @@ export function picture(e, previews) {
   if (e.kind === 'coin') return icon('coin', 44);
   if (e.kind === 'dia') return icon('gem', 44);
   if (e.kind === 'creature') return creatureThumb(previews, e.id);
-  if (e.kind === 'egg') return `<i class="rw-eggpic" style="--egg:${CATS[e.cat]?.egg ?? '#eee'}"></i>`;
   if (e.kind === 'item') {
     const it = getItem(e.id);
     return it ? ITEM_ICON[it.kind]?.(it) ?? BOX : BOX;
@@ -94,7 +90,6 @@ export function nameOf(e) {
   if (e.kind === 'coin') return t('コイン');
   if (e.kind === 'dia') return t('ダイヤ');
   if (e.kind === 'creature') return getCreature(e.id)?.name ?? e.id;
-  if (e.kind === 'egg') return t('{0}の卵', [CATS[e.cat]?.name ?? '']);
   if (e.kind === 'item') return getItem(e.id)?.name ?? e.id;
   if (e.kind === 'badge') return t('記念バッジ「{0}」', [e.name]);
   return e.name ?? '';
@@ -106,7 +101,6 @@ export function detailHtml(e) {
   let sub = '';
   if (e.kind === 'dia') sub = (e.notes ?? []).join(t(' ・ '));
   else if (e.kind === 'creature') sub = t('レア度 {0}{1}', [RARITY_NAME[r], e.gone ? t(' ・ 保持枠がいっぱいのため放流') : '']);
-  else if (e.kind === 'egg') sub = t('レア度 {0} ・ 中身はかえるまでのお楽しみ', [RARITY_NAME[r]]);
   else if (e.kind === 'item') sub = getItem(e.id)?.text ?? '';
   else if (e.kind === 'decor') sub = t('レア度 {0}', [RARITY_NAME[r] ?? '']);
   else if (e.kind === 'coin') sub = (e.notes ?? []).join(t(' ・ '));
