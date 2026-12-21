@@ -147,6 +147,30 @@ export function line(S, pts, w, { hex, side = 1, lift = 0.0016, eps } = {}) {
 }
 
 /**
+ * 左右をつないだ口の線。pts は [x, 角度]（先頭が吻の先）。点のあいだを4つに分けて面に沿わせ（粗いと弦が面の下に潜って点線になる）、
+ * 吻の先は面の手前で左右をつなぐ
+ */
+export function lips(S, pts, w, { hex, lift = 0.0016, eps = 0.003 } = {}) {
+  const dense = pts.slice(1).flatMap((q, i) => [1, 2, 3, 4].map((k) => pts[i].map((v, j) => v + (q[j] - v) * (k / 4))));
+  const [L, R] = [-1, 1].map((s) => [pts[0], ...dense].map(([x, d]) => onSurf(S, x, d, s, lift, eps)));
+  const front = Math.max(L[0].p.x, 0.5 + lift);
+  const tip = [0.2, 0.5, 0.8].map((t) => ({ p: L[0].p.clone().lerp(R[0].p, t).setX(front), n: V(1, 0, 0) }));
+  const P = [...L.reverse(), ...tip, ...R];
+  const edge = P.map(({ p, n }, i) => {
+    const t = P[Math.min(P.length - 1, i + 1)].p.clone().sub(P[Math.max(0, i - 1)].p).normalize();
+    const b = t.cross(n).normalize().multiplyScalar(w / 2);
+    return [p.clone().add(b), p.clone().sub(b), n];
+  });
+  const f = new Faces();
+  for (let i = 0; i < edge.length - 1; i++) {
+    const [[a, b, n], [c, d]] = [edge[i], edge[i + 1]];
+    f.tri(a, c, b, hex, n);
+    f.tri(b, c, d, hex, n);
+  }
+  return f.build(true);
+}
+
+/**
  * 厚みのあるひれ（背びれ・胸びれ・尾びれ）。secs：付け根から先へ { a 前の縁, b 後ろの縁, t 厚み }。断面は前が丸く後ろが薄い翼形。
  * hex(j, i)：i は断面の面の番号（0〜3 が片面の前→後ろ、4〜7 が反対の面の後ろ→前）
  */

@@ -46,7 +46,7 @@ export const PLANNED_WORLD = [
   // ---- ガラパゴス ----
   q('galapenguin', 'ガラパゴスペンギン', 'Spheniscus mendiculus', 'whale', 0.5, 4, 80, 0x2a2a30, 0xf0f0f0, 0x2a2a30, 'diving', 'galapagos', '赤道直下にすむ唯一のペンギン。冷たい海流のおかげで暮らせる。'),
   q('galasealion', 'ガラパゴスアシカ', 'Zalophus wollebaeki', 'whale', 2.0, 4, 80, 0x8a7458, 0xb8a080, 0x7a6448, 'diving', 'galapagos', '人を恐れない好奇心旺盛なアシカ。浜辺で群れて昼寝をする。'),
-  q('marineiguana', 'ウミイグアナ', 'Amblyrhynchus cristatus', 'turtle', 1.0, 4, 70, 0x2a2a28, 0x4a4a48, 0x2a2a28, 'diving', 'galapagos', '海に潜って海藻を食べる世界で唯一のトカゲ。'),
+  q('marineiguana', 'ウミイグアナ', 'Amblyrhynchus cristatus', 'turtle', 1.0, 4, 70, 0x2a2a28, 0x4a4a48, 0x2a2a28, 'diving', 'galapagos', '海に潜って海藻を食べる世界で唯一のトカゲ。', { kind: 'iguana' }),
   q('batfish', 'レッドリップバットフィッシュ', 'Ogcocephalus darwini', 'lump', 0.25, 4, 15, 0xa89a88, 0xd8ccc0, 0x988a78, 'trawl', 'galapagos', '口紅を塗ったような真っ赤な唇を持つ。ひれを脚のように使って海底を歩く。'),
   // ---- オーストラリア東岸 ----
   q('weedysea', 'ウィーディーシードラゴン', 'Phyllopteryx taeniolatus', 'seahorse', 0.4, 4, 25, 0xd8702a, 0xf0b060, 0x8a4ab8, 'diving', 'eastaus', '海藻のような付属肢を持つタツノオトシゴの仲間。オスが尾に卵をつけて守る。'),
