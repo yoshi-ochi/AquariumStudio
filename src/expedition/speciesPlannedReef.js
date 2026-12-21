@@ -149,7 +149,7 @@ export const PLANNED_REEF = [
   q('shiroshumoku', 'シロシュモクザメ', 'Sphyrna zygaena', 'hammer', 3.0, 3, 25, 0x7a8088, 0xe8eaec, 0x6a7078, 'longline', 'iso ocean', '頭の前縁が丸く、くぼみのないシュモクザメ。夏に大群をつくる。'),
   q('hirashumoku', 'ヒラシュモクザメ', 'Sphyrna mokarran', 'hammer', 5.0, 4, 50, 0x7a8088, 0xe8eaec, 0x6a7078, 'longline', 'caribbean ocean', 'シュモクザメの最大種。高い鎌形の背びれを持つ。'),
   q('ubazame', 'ウバザメ', 'Cetorhinus maximus', 'shark', 8.0, 4, 70, 0x5a5a58, 0x8a8a88, 0x4a4a48, 'setnet', 'sanriku mediterranean', '大きな口を開けたまま泳いでプランクトンをこし取る。ジンベエザメに次ぐ大きさ。'),
-  q('megamouth', 'メガマウスザメ', 'Megachasma pelagios', 'shark', 5.0, 4, 80, 0x4a4a50, 0xd8d8d8, 0x3a3a40, 'setnet', 'deep ocean', '巨大な口を持つ幻のサメ。発見されたのは1976年で、記録は世界で数百例ほど。'),
+  q('megamouth', 'メガマウスザメ', 'Megachasma pelagios', 'shark', 5.0, 4, 80, 0x4a4a50, 0xd8d8d8, 0x3a3a40, 'setnet', 'deep ocean', '巨大な口を持つ幻のサメ。発見されたのは1976年で、記録は世界で数百例ほど。', { kind: 'megamouth', model: true }),
   q('onikamasu', 'オニカマス', 'Sphyraena barracuda', 'needle', 1.5, 2, 8, 0x8a9aa0, 0xe8eef0, 0x6a7a80, 'troll', 'reef caribbean', '「バラクーダ」とも呼ばれる。鋭い歯を持ち、獲物にすばやく突進する。', { pat: 'spots', mark: 0x2a2a28 }),
   q('akakamasu', 'アカカマス', 'Sphyraena pinguis', 'needle', 0.35, 1, 2, 0xb8a090, 0xeee4dc, 0xd8c060, 'setnet', 'iso', '赤みのあるカマス。群れで沿岸を泳ぐ。', { school: true }),
   q('osagame', 'オサガメ', 'Dermochelys coriacea', 'turtle', 2.0, 4, 80, 0x2a2a30, 0x8a8a90, 0x2a2a30, 'diving', 'ocean', '甲羅が硬くなく、革のような皮におおわれた最大のカメ。クラゲを主に食べる。', { pat: 'spots', mark: 0xe8e8e8 }),

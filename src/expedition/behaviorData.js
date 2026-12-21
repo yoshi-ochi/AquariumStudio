@@ -300,6 +300,7 @@ export const ID_BEH = {
   mizuhikiika: B('vertical', 0.1, { layer: [0.3, 0.9], pitch: 1.5 }), // 体を立てて浮かび、「ひじ」から先を糸のように垂らす
   midorifusaankou: B('rest', 0.12, { ground: 0.099, rest: [40, 150] }), // 胸びれと腹びれで体を支えて海底に座る
   akagutsu: B('rest', 0.1, { ground: 0.086, rest: [40, 160] }), // 胸びれと腹びれで体を支えて海底に座り、ときどき歩くように少し動く
+  megamouth: B('cruise', 0.12, { layer: [0.35, 0.85] }), // 口を開けたまま、ごくゆっくり泳いでオキアミなどをこし取る
   yoroizame: B('cruise', 0.25, { layer: [0.05, 0.4] }), // 底の近くをゆっくり泳ぐ（油の多い肝臓で浮く）
 };
 
