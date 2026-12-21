@@ -12,10 +12,10 @@
 **参考画像のある作り方（画像登録型）と無い作り方（参照なし型）の2つがあり、依頼の文から決める：`docs/model/modes.md`**（判定の表・情報の補完・確認・本番への流れ・報告の形。3つの Skill に共通）。弾ごとの工夫とユーザーの指示は `docs/model/fish.md`・`slug.md`・`creature.md`（作る分類のものだけ読む）。
 
 ## いまの状態
-- 生き物は313種（うちウミウシ55種）。追加予定でモデル待ちは498種（うちウミウシ146種）。
+- 本番の生き物は313種（うちウミウシ55種）。追加予定でモデル待ちは498種（うちウミウシ146種）。
 - 採取地は26か所が地図に出ている（メコン川は第32弾のジャイアントスネークヘッドで3種になって出た。アジアアロワナも手に入る）。種が3種そろうまで出ないのは、アフリカの川と湖（2種）・南極海（1種）・有明海（0種）。
 - 最新は第39弾（下）。次は第40弾（第27弾は未採用のダンゴウオが使ったので欠番）。生成スクリプトは本体のフォルダの `reference/fish/_gen/genNN.py`（第33・34・36〜39弾だけはワークツリーの同じ場所）。
-- **メガマウスザメの作り直し（2026-12-21、ブランチ `fish/megamouth-redo`、参照なし型）は形の確認待ち（マージするまで本番には出ない）**：輪郭から組み立てに変え、上下のあごを別の立体にして口の中を空洞にした（`creatureSoftMegamouth.js`、2,598 枚）。作り方は `docs/model/creature.md`。
+- **メガマウスザメの作り直し（2026-12-21、ブランチ `fish/megamouth-redo`、参照なし型）は、ユーザーが形を承認し、2026-12-21 に公開した（#432）**：輪郭から組み立てに変え、上下のあごを別の立体にして口の中を空洞にした（`creatureSoftMegamouth.js`、2,598 枚）。作り方は `docs/model/creature.md`。
 - **第39弾（深海と北の海の4種。2026-12-21、ブランチ `fish/deepsea-batch39`、すべて参照なし型）は、ユーザーが形を承認し、2026-12-21 に公開した（#431）**：ヨロイザメ・アブラボウズ・フサギンポ（新しく登録）は `gen39.py` → `creatureAnatomyPhoto39.js`（1,836〜2,564 枚）、アカグツは組み立ての `creatureSoftAkagutsu.js`（2,590 枚）。確認の画像は `reference/fish/compare_batch39_<id>.png`、作り方は `docs/model/fish.md`・`docs/model/creature.md`。
 - **第38弾（深海と淡水の8種。2026-12-21、ブランチ `fish/deepsea-batch38`、すべて参照なし型。ミドリフサアンコウの真上からの形だけ参考画像で測った）は、ユーザーが形を承認し、2026-12-21 に公開した（#430）**：新しい種はギンザメ・コウモリダコ・ミズヒキイカ、作り直しはアリゲーターガー・ジャイアントスネークヘッド・ミドリフサアンコウ・ダイオウイカ・ラブカ（写真のトレースなどの古い項目は削除）。輪郭で作った4種は `gen38.py` → `creatureAnatomyPhoto38.js`（1,734〜2,350 枚）、組み立ての4種は `creatureSoftDaiou.js`・`creatureSoftMizuhiki.js`・`creatureSoftVampire.js`・`creatureSoftChaunax.js`（2,382〜2,568 枚）。指摘を受けて、ミドリフサアンコウは真上からの参考画像の比で丸く平たくし、ギンザメは顔（低く丸い鼻先、裏側の鼻孔・くちびる・口）を作り直した。確認の画像は `reference/fish/compare_batch38_<id>.png`、作り方は `docs/model/fish.md`・`docs/model/creature.md`。
 - **第37弾（ミツクリザメ・タカアシガニの作り直し。2026-12-21、ブランチ `fish/goblin-spidercrab-redo`、どちらも参照なし型）は、ユーザーが形を承認し、2026-12-21 に公開した（#429）**：ミツクリザメは `gen37.py` → `creatureAnatomyPhoto37.js`（2,020 枚。写真のトレースだった第25弾の項目は削除）、タカアシガニは `creatureSoftTakaashi.js`（3,102 枚。脚を交互に踏み出して前へ歩く）。確認の画像は `reference/fish/compare_batch37_mitsukurizame.png`・`compare_batch37_takaashi.png`、作り方は `docs/model/fish.md`・`docs/model/creature.md`。
