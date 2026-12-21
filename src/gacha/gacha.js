@@ -1,5 +1,6 @@
 import { getCreature } from '../expedition/creatureData.js';
-import { RATES, PITY, TEN_MIN_RARITY, poolOf, sharesOf } from './gachaData.js';
+import { PITY, TEN_MIN_RARITY, poolOf, sharesOf } from './gachaData.js';
+import { pickRarity, tiersOf } from './gachaRates.js';
 
 /**
  * 生き物ガチャの抽選と天井。引いた生き物はその場で在庫と図鑑に入る。
@@ -22,21 +23,6 @@ export class Gacha extends EventTarget {
     return PITY - (this.state.pity[cat] ?? 0);
   }
 
-  /** レア度の段（出る種のあるレア度だけ）と、その確率の重み */
-  _tiers(pool, min = 1) {
-    return Object.keys(RATES).map(Number).filter((r) => r >= min && pool.some((c) => c.rarity === r));
-  }
-
-  _pickRarity(tiers, u) {
-    const total = tiers.reduce((s, r) => s + RATES[r], 0);
-    let x = u * total;
-    for (const r of tiers) {
-      x -= RATES[r];
-      if (x < 0) return r;
-    }
-    return tiers[tiers.length - 1];
-  }
-
   /** 同じレア度の中から1種（出にくい種の割合は gachaData.js の sharesOf） */
   _pickSpecies(list, u) {
     let x = u;
@@ -52,14 +38,15 @@ export class Gacha extends EventTarget {
     if (!pool.length || rand.length < count * 2) return [];
     const st = this.state;
     const out = [];
+    const tiers = tiersOf(cat, pool.map((c) => c.rarity));
+    const top = tiers.at(-1).rarity;
     for (let i = 0; i < count; i++) {
       const [u1, u2] = [rand[i * 2], rand[i * 2 + 1]];
       st.pity[cat] = (st.pity[cat] ?? 0) + 1;
       let rarity;
-      const top = Math.max(...this._tiers(pool));
       if (st.pity[cat] >= PITY) rarity = top; // 天井
-      else if (count === 10 && i === count - 1 && !out.some((o) => o.rarity >= TEN_MIN_RARITY)) rarity = this._pickRarity(this._tiers(pool, Math.min(TEN_MIN_RARITY, top)), u1); // 10連の確定枠
-      else rarity = this._pickRarity(this._tiers(pool), u1);
+      else if (count === 10 && i === count - 1 && !out.some((o) => o.rarity >= TEN_MIN_RARITY)) rarity = pickRarity(tiers.filter((t) => t.rarity >= Math.min(TEN_MIN_RARITY, top)), u1); // 10連の確定枠
+      else rarity = pickRarity(tiers, u1);
       if (rarity >= top) st.pity[cat] = 0;
       const list = pool.filter((c) => c.rarity === rarity);
       const c = this._pickSpecies(list, u2);

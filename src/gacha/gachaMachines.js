@@ -4,8 +4,9 @@ import { lang } from '../i18n/i18n.js';
  * 並べるガチャと期間。区分ごとのガチャと内装ガチャは常設で、管理者ツールの「ガチャ」タブで非表示・期間を決め、期間限定のガチャを足せる。
  * 設定は game_config（key = 'creatures'）の gacha に入り、起動時に creatureConfig.js の applyConfig が反映する：
  * {
- *   machines: { [区分か 'decor']: { hidden, from, until } },
- *   added: [{ id: 'lim_…', name, nameEn, text, textEn, scene, species: [id…], hidden, from, until }],
+ *   rates: { 1, 2, 3, 4 }（レア度ごとの確率%。全ガチャ共通。gachaRates.js）,
+ *   machines: { [区分か 'decor']: { hidden, from, until, rates } },
+ *   added: [{ id: 'lim_…', name, nameEn, text, textEn, scene, species: [id…], hidden, from, until, rates }],
  * }
  * from・until は時刻（ミリ秒）。無ければ、始まり・終わりを決めない。有償ダイヤの回はサーバー（supabase/gacha.sql）も同じ設定を見る。
  */
@@ -14,12 +15,19 @@ export const BASE_MACHINES = ['bird', 'reptile', 'amphibian', 'mammal', 'fish', 
 
 let base = [];
 let limited = [];
+let common = null;
 
-const period = (o) => ({ hidden: !!o?.hidden, from: +o?.from || null, until: +o?.until || null });
+const period = (o) => ({ hidden: !!o?.hidden, from: +o?.from || null, until: +o?.until || null, rates: cleanRates(o?.rates) });
+/** 確率の設定を数にそろえる（0より大きい値が1つも無ければ null＝決めていない） */
+function cleanRates(o) {
+  const out = Object.fromEntries([1, 2, 3, 4].map((r) => [r, Math.max(0, +o?.[r] || 0)]));
+  return Object.values(out).some((v) => v > 0) ? out : null;
+}
 const inLang = (ja, en) => String((lang !== 'ja' && en) || ja || '');
 
 /** 管理者の設定を反映する（空なら全部常設・期間限定なし） */
 export function setGachaConfig(cfg) {
+  common = cleanRates(cfg?.rates);
   base = BASE_MACHINES.map((id) => ({ id, scene: id, ...period(cfg?.machines?.[id]) }));
   const added = Array.isArray(cfg?.added) ? cfg.added : [];
   limited = added
@@ -39,5 +47,9 @@ export function stateOf(m, now = Date.now()) {
 export const allMachines = () => [...limited, ...base];
 /** いま並んでいるガチャ */
 export const machinesAt = (now = Date.now()) => allMachines().filter((m) => stateOf(m, now) === 'on');
+/** 1つのガチャ（非表示・期間外も含む） */
+export const machineOf = (id) => limited.find((m) => m.id === id) ?? base.find((m) => m.id === id);
+/** 全ガチャ共通の確率（決めていなければ null） */
+export const commonRates = () => common;
 /** 期間限定のガチャ（区分のガチャなら undefined） */
 export const limitedOf = (id) => limited.find((m) => m.id === id);

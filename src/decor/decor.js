@@ -1,5 +1,7 @@
 import { getDef } from '../tanks/tankData.js';
-import { RATES, PITY, TEN_MIN_RARITY } from '../gacha/gachaData.js';
+import { PITY, TEN_MIN_RARITY } from '../gacha/gachaData.js';
+import { DECOR } from '../gacha/gachaMachines.js';
+import { pickRarity, tiersOf } from '../gacha/gachaRates.js';
 import { SKINS, SKIN_KINDS, GACHA_OBJECTS, DUP_COINS, BIGWOOD_DIA, byCount, skinKey, objKey } from './decorData.js';
 import { t } from '../i18n/i18n.js';
 
@@ -100,28 +102,18 @@ export class Decor extends EventTarget {
     return PITY - this.state.pity;
   }
 
-  _pick(tiers, u) {
-    const total = tiers.reduce((s, r) => s + RATES[r], 0);
-    let x = u * total;
-    for (const r of tiers) {
-      x -= RATES[r];
-      if (x < 0) return r;
-    }
-    return tiers[tiers.length - 1];
-  }
-
   /** count 回引く（rand は 2×count 個）。結果 [{ key, rarity, name, chip, isNew, coins }]（同じ物が出たら数が増える。COUNT_FROM まではコインに替わり、coins に入る） */
   pull(count, rand) {
-    const tiers = [...new Set(DECOR_POOL.map((p) => p.rarity))].sort();
-    const top = Math.max(...tiers);
+    const tiers = decorTiers();
+    const top = tiers.at(-1).rarity;
     const out = [];
     for (let i = 0; i < count; i++) {
       const [u1, u2] = [rand[i * 2], rand[i * 2 + 1]];
       this.state.pity++;
       let rarity;
       if (this.state.pity >= PITY) rarity = top;
-      else if (count === 10 && i === count - 1 && !out.some((o) => o.rarity >= TEN_MIN_RARITY)) rarity = this._pick(tiers.filter((r) => r >= TEN_MIN_RARITY), u1);
-      else rarity = this._pick(tiers, u1);
+      else if (count === 10 && i === count - 1 && !out.some((o) => o.rarity >= TEN_MIN_RARITY)) rarity = pickRarity(tiers.filter((t) => t.rarity >= Math.min(TEN_MIN_RARITY, top)), u1);
+      else rarity = pickRarity(tiers, u1);
       if (rarity >= top) this.state.pity = 0;
       const list = DECOR_POOL.filter((p) => p.rarity === rarity);
       const prize = list[Math.min(list.length - 1, Math.floor(u2 * list.length))];
@@ -155,13 +147,11 @@ export class Decor extends EventTarget {
   }
 }
 
+const decorTiers = () => tiersOf(DECOR, DECOR_POOL.map((p) => p.rarity));
 /** 出る確率の表 [{ rarity, rate, items: [{ key, chip, name, rate }] }] */
 export function decorOdds() {
-  const tiers = [...new Set(DECOR_POOL.map((p) => p.rarity))].sort();
-  const total = tiers.reduce((s, r) => s + RATES[r], 0);
-  return tiers.map((r) => {
+  return decorTiers().map(({ rarity: r, rate }) => {
     const list = DECOR_POOL.filter((p) => p.rarity === r);
-    const rate = (RATES[r] / total) * 100;
     return { rarity: r, rate, items: list.map((p) => ({ key: p.key, chip: p.chip, name: p.name, rate: rate / list.length })) };
   });
 }

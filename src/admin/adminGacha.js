@@ -2,6 +2,7 @@ import { CREATURES, RARITY_NAME, getCreature } from '../expedition/creatureData.
 import { CATS, MIN_SPECIES, canPull, isOpen, oddsOf, poolOf } from '../gacha/gachaData.js';
 import { DECOR, allMachines, stateOf } from '../gacha/gachaMachines.js';
 import { addLimited, machineEntry, removeLimited } from './gachaState.js';
+import { bindRates, ratesHtml } from './adminGachaRates.js';
 import { esc, toLocal, fromLocal } from './adminUi.js';
 
 const STATE = { on: '公開中', hidden: '非表示', before: '開始前', after: '終了' };
@@ -12,11 +13,12 @@ const local = (ms) => (ms ? toLocal(new Date(ms).toISOString()) : '');
 
 /**
  * ガチャタブ：常設のガチャの非表示・期間と、期間限定のガチャ（名前・説明・景色・出る種・期間）。
- * レア度ごとの確率・値段・天井はどのガチャも同じ（src/gacha/gachaData.js）。
+ * 排出率の表は adminGachaRates.js。値段・天井はどのガチャも同じ（src/gacha/gachaData.js）。
  */
 export class GachaTab {
   constructor(state, changed) {
     Object.assign(this, { state, changed });
+    this.opened = new Set(); // 「実際の確率」を開いているガチャ
   }
 
   html() {
@@ -26,8 +28,9 @@ export class GachaTab {
     return `<section class="ad-card"><h3>常設のガチャ</h3>
       <p class="ad-note">いつでも引けます。非表示にするか、期間を決めるとその間だけ並びます（日本時間。空欄なら始まり・終わりなし）。変更は、保存したあとにゲームを起動した人から反映されます。</p>
       <div class="ad-scroll"><table class="ad-table"><thead><tr><th>ガチャ</th><th>状態</th><th>出る種</th><th>非表示</th><th>始まり</th><th>終わり</th></tr></thead><tbody>${base.map((m) => this._row(m)).join('')}</tbody></table></div></section>
+      ${ratesHtml(this.state.cfg, list, nameOf, this.opened)}
       <section class="ad-card"><h3>期間限定のガチャ ${limited.length}件</h3>
-      <p class="ad-note">期間の間だけ、一覧のいちばん上に「期間限定」と残り時間つきで並びます。値段・レア度ごとの確率・天井は常設と同じで、天井はガチャごとに数えます。</p>
+      <p class="ad-note">期間の間だけ、一覧のいちばん上に「期間限定」と残り時間つきで並びます。値段・天井は常設と同じで、天井はガチャごとに数えます。排出率は上の表で決めます。</p>
       <div class="ad-acts"><button data-new class="primary">期間限定のガチャを追加</button></div></section>
       ${limited.map((m) => this._limited(m)).join('')}
       <datalist id="gc-names">${CREATURES.filter(canPull).map((c) => `<option value="${esc(c.name)}">${RARITY_NAME[c.rarity]}</option>`).join('')}</datalist>`;
@@ -78,6 +81,7 @@ export class GachaTab {
   }
 
   bind(root) {
+    bindRates(root, this.state.cfg, this.opened, this.changed);
     root.onclick = (ev) => {
       const b = ev.target.closest('button');
       if (!b) return;

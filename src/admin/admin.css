@@ -65,6 +65,7 @@ i { font-style: normal; font-size: 11px; padding: 0 4px; border-radius: 4px; bac
 .ad-table td { white-space: nowrap; }
 .ad-at { max-width: 220px; font-size: 12px; white-space: normal !important; }
 .ad-rules input { width: 90px; }
+.ad-rates input { width: 80px; }
 
 .ad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .ad-field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }

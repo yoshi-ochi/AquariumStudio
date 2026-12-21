@@ -58,7 +58,7 @@ export class GachaView {
   }
 
   _until({ until }) {
-    return `<span class="gc-until">${until ? `${tr('終了まで')} <span data-until="${until}">${fmtLeft((until - Date.now()) / 1000)}</span>` : tr('いつでも引けます')}</span>`;
+    return until ? `<span class="gc-until">${tr('終了まで')} <span data-until="${until}">${fmtLeft((until - Date.now()) / 1000)}</span></span>` : '';
   }
 
   html() {

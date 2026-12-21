@@ -2,6 +2,7 @@
 import { CREATURES } from '../expedition/creatureData.js';
 import { GACHA_PLANNED } from './gachaSpecies.js';
 import { limitedOf } from './gachaMachines.js';
+import { tiersOf } from './gachaRates.js';
 import { t } from '../i18n/i18n.js';
 
 /** 区分。景色・登場のしかた・卵の色は src/ui/gachaScenes.js */
@@ -14,8 +15,6 @@ export const CATS = {
 };
 export const CAT_IDS = Object.keys(CATS);
 
-/** レア度ごとの出る確率（%）。出る種がないレア度は除いて割り直す */
-export const RATES = { 1: 60, 2: 28, 3: 10, 4: 2 };
 export const PRICE = { one: 100, ten: 900 };
 /** 10連は★3以上が1つ確定。100回でいちばん上のレア度（★4）が確定（出たら数え直し）。無いレア度は、出る中でいちばん上に読み替える */
 export const TEN_MIN_RARITY = 3;
@@ -48,11 +47,8 @@ export function sharesOf(list) {
 /** 出る確率の表（画面に表示する）：[{ rarity, rate, species: [{ id, name, rate }] }] */
 export function oddsOf(cat) {
   const pool = poolOf(cat);
-  const tiers = Object.keys(RATES).map(Number).filter((r) => pool.some((c) => c.rarity === r));
-  const total = tiers.reduce((s, r) => s + RATES[r], 0);
-  return tiers.map((r) => {
+  return tiersOf(cat, pool.map((c) => c.rarity)).map(({ rarity: r, rate }) => {
     const list = pool.filter((c) => c.rarity === r);
-    const rate = (RATES[r] / total) * 100;
     const shares = sharesOf(list);
     return { rarity: r, rate, species: list.map((c, i) => ({ id: c.id, name: c.name, rate: rate * shares[i] })) };
   });
