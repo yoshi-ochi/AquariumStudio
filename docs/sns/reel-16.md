@@ -6,7 +6,7 @@
 ## 道具
 - 共通の組み立て：`tools/reel/reelTrio.js`。回ごと：`reel16.js`（Day 15）・`reel17.js`（Day 16）・`reel18.js`（Day 17）。
 - 声：`docs/sns/voice/reel-16.json`〜`reel-18.json`。投稿文：`docs/sns/posts/reel-16.json`〜`reel-18.json`（12/22・23・24 の 10:00）。
-- 表紙：`createReel({ cover: true }).still(16.0, …)` → `tools/reel/cover.py`。
+- 表紙：`createReel({ cover: true }).still(16.0, …)` → `tools/reel/cover.py`。3本とも青い水槽（Day 17 も表紙だけは黒にしない）。
 
 ## 構成（字幕＝声）
 | 回 | 水槽 | 題 | 1種目 | 2種目 | 3種目 |
