@@ -215,7 +215,8 @@ export const ID_BEH = {
   hotaruika: B('wander', 0.6, { burst: 3, every: 40, back: true, school: true, layer: [0.3, 0.8] }),
   otohime: B('crevice', 0.2),
   iseebi: B('crevice', 0.25, { walk: true }),
-  takaashi: B('walk', 0.05, { side: false }), // 深海の巨大ガニ。脚を高く上げてゆっくり歩く
+  takaashi: B('walk', 0.05, { side: false, gait: 0.09 }), // 深海の巨大ガニ。長い脚を交互に踏み出してゆっくり歩く
+  mitsukurizame: B('cruise', 0.3, { layer: [0.05, 0.4] }), // 底の近くをゆっくり泳ぐ（体が柔らかく、活発でない）
   ogusoku: B('walk', 0.15),
   kabutogani: B('walk', 0.15, { bury: 0.3 }),
   bandou: B('cruise', 1.2, { burst: 3, every: 30, layer: [0.3, 0.9], events: ['breathe', 'leap'], leapH: 1, pair: true, hunt: 60 }), // 2頭で並んで泳ぎ、そろって呼吸・跳躍する
