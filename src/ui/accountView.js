@@ -51,7 +51,7 @@ export async function accountAction(act, online, el, id) {
   const raw = (k) => el.querySelector(`#fp-${k}`)?.value ?? '';
   if (act === 'email') {
     await online.changeEmail(raw('email-new').trim());
-    return t('確認メールを送りました');
+    return t('確認メールを送りました。届かないときは、迷惑メールも確認してください');
   }
   if (act === 'password') {
     await online.changePassword(raw('pass-cur'), raw('pass-new'));

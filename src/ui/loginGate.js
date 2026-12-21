@@ -91,7 +91,7 @@ async function askLogin(online, host, initialError) {
       const act = btn.dataset.act;
       if (act === 'reset') {
         await online.resetPassword(val('email'));
-        msg.textContent = t('再設定用のメールを送りました');
+        msg.textContent = t('再設定用のメールを送りました。届かないときは、迷惑メールも確認してください');
         return;
       }
       if (act === 'guest') await online.guest();
@@ -99,7 +99,7 @@ async function askLogin(online, host, initialError) {
         if (!(await online.oauth(btn.dataset.provider))) return; // Web は画面遷移する
       } else if (act === 'signin') await online.signIn(val('email'), host.querySelector('#lg-pass').value);
       else if (!(await online.signUp(val('email'), host.querySelector('#lg-pass').value))) {
-        msg.textContent = t('確認メールを送りました。メールのリンクを開くとログインできます');
+        msg.textContent = t('確認メールを送りました。メールのリンクを開くとログインできます。届かないときは、迷惑メールも確認してください');
         return;
       }
       host.innerHTML = '';

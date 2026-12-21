@@ -32,7 +32,7 @@
 - **水族館スタンプ**（#186・#409、`src/stamps/`）：日本の38館。代表種は館ごとに1種で、置いた種がスタンプ限定になる（同じ種を複数の館に置ける。`docs/stamps-species.md`）。限定でない哺乳類は海獣ガチャに入る（印は `src/expedition/exclusive.js`）。
 - **配布コード**（`src/promo/`、`supabase/promo_codes.sql`）：色違いか無償ダイヤ。Web版だけ。管理者ツールの「お知らせ」には無償ダイヤを添付できる。
 - **配信コンテンツ**（`docs/remote-content.md`、`src/content/`）：審査なしで新種をアプリへ届ける。
-- **ログインと購入**：Google・Apple（#163、`docs/social-login.md`）、アプリのゲスト、Web版の購入の案内、App Store へのリンク（`src/online/appLinks.js`）。iOS 側は `docs/areas/ios.md`。認証メールは Resend（`noreply@miiol.com`）から送る（文面は `supabase/email_templates.md`）。
+- **ログインと購入**：Google・Apple（#163、`docs/social-login.md`）、アプリのゲスト、Web版の購入の案内、App Store へのリンク（`src/online/appLinks.js`）。iOS 側は `docs/areas/ios.md`。認証メールは Resend（`noreply@miiol.com`）から送る（文面は `supabase/email_templates.md`）。送信後の表示で迷惑メールの確認を案内する。
 - **管理者ツール**：「モデル待ち」（和名だけで仮登録。モデルが出来てゲームに加わった種は、参考画像の有無を問わず一覧に出さない）、「アクセス」（ページとログインの回数）、「コメントの依頼」（#395。仕組みは `docs/sns/auto-post.md`。リール用のカードの保存）、分類のタブ（`src/expedition/speciesCategories.js`）。「SNS予約」は素材（動画・画像・表紙）をダウンロードできる（投稿後は素材が消える）。
 - 残した提案：ボタン全体の高さ 38px→44px（見た目が大きく変わるので保留）。 自前サーバー化は調査だけ済み（結論：Supabase を Docker で自前運用するのが現実的。着手はしていない）。
 
