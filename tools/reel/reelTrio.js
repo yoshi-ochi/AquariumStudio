@@ -23,9 +23,9 @@ const TIMES = [[0.3, 2.4], [2.6, 4.2], [4.4, 6.8], [7.4, 8.9], [9.1, 11.4], [12.
  * @param {{ target: [number, number, number], dist: number }} [o.cover] 表紙の構図
  * @param {number} [o.dim] 全体の明るさの倍率（深海は下げる）
  */
-export function createTrio({ layout = null, lines, subjects, cover = null, coverMode = false, dim = 1 }) {
+export function createTrio({ layout = null, lines, subjects, cover = null, coverMode = false, dim = 1, black = false }) {
   const captions = [...lines, 'ほしい生き物、コメントで募集中'].map((s, i) => [...TIMES[i], s]);
-  const stage = createStage({ tank: 'round', layout, duration: DURATION, captions, tagline: [16.8, 19.6] });
+  const stage = createStage({ tank: 'round', layout, black, duration: DURATION, captions, tagline: [16.8, 19.6] });
   const { F } = stage;
   const at = (u, v, y) => new THREE.Vector3(u * C + v * S, F + y, -u * S + v * C);
 

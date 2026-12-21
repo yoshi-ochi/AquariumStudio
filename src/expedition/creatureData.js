@@ -140,7 +140,7 @@ export const CREATURES = [
   c('rabuka', 'ラブカ', 'shark', 1.5, 3, 8, 30, 0x8a8478, 0xb0a898, 0x8a8478),
   c('kouika', 'コウイカ', 'cuttle', 0.25, 1, 2, 2.5, 0x7a5a3a, 0xe8e4dc, 0xd8ccb8, { mark: 0x5a3a22 }),
   c('akakurage', 'アカクラゲ', 'jelly', 0.2, 2, 2, 2.5, 0xf0c8c0, 0xf4d8d0, 0xe8c8d0, { jelly: { height: 0.62, stripes: { n: 16, hex: 0xa82818 }, oral: { n: 4, len: 1.1, width: 0.09, hex: 0xf0dcd8 }, tents: { n: 24, len: 1.4, hex: 0xe8c8d0 } } }),
-  c('takokurage', 'タコクラゲ', 'jelly', 0.15, 2, 2, 2.5, 0xe8c8a8, 0xf0dcc4, 0xd8c8a8, { jelly: { height: 0.5, spots: 0xfaf6ee, oral: { n: 8, len: 0.36, width: 0.06, hex: 0xf0e8dc, club: true }, filaments: { n: 8, len: 0.9, hex: 0xd8c8a8 }, opacity: 0.88 } }),
+  c('takokurage', 'タコクラゲ', 'jelly', 0.15, 2, 2, 2.5, 0xe8c8a8, 0xf0dcc4, 0xd8c8a8, { jelly: { height: 0.5, spots: 0xfaf6ee, oral: { n: 8, frill: true, body: 0xf0e6d4, hex: 0xdcdccc, light: 0xfbfaf4, rod: 0xbcbcae, tip: 0xf6f2ea }, opacity: 0.88 } }),
   c('seanettle', 'パシフィックシーネットル', 'jelly', 0.3, 2, 3, 3, 0xe0a840, 0xe8c070, 0xa04020, { jelly: { height: 0.36, stripes: { n: 16, hex: 0xc88a30 }, oral: { n: 4, len: 1.0, width: 0.12, hex: 0xf4e8cc }, tents: { n: 24, len: 1.6, hex: 0xa04020 } } }),
   c('bluejelly', 'ブルージェリー', 'jelly', 0.25, 2, 2, 2.5, 0x8ab8e8, 0xa8c8f0, 0xd8d8e0, { jelly: { height: 0.5, oral: { n: 8, len: 0.48, width: 0.07, hex: 0xd8d8e0, club: true }, opacity: 0.85 } }),
   c('kabutogani', 'カブトガニ', 'horseshoe', 0.5, 3, 3, 6, 0x6e6044, 0xa89870, 0x5a4030, { mark: 0x8e7e58 }),
