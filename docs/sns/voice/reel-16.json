@@ -1,0 +1,43 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-16/reel-16.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-16/reel-16-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "深海の、ふしぎな仲間。",
+      "speed": 1.38
+    },
+    {
+      "at": 2.8,
+      "text": "メンダコ。"
+    },
+    {
+      "at": 4.5,
+      "text": "耳のようなひれで泳ぐタコ。"
+    },
+    {
+      "at": 7.5,
+      "text": "コウモリダコ。"
+    },
+    {
+      "at": 9.2,
+      "text": "腕の膜で、身を包む。"
+    },
+    {
+      "at": 12.1,
+      "text": "ミズヒキイカ。"
+    },
+    {
+      "at": 13.7,
+      "text": "糸のような長い腕。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}

@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-24T10:00+09:00",
+      "media": [
+        "docs/sns/reel-18/reel-18-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-18/cover.jpg",
+      "caption": "Day 17｜クリスマスイブは、ゆらゆらクラゲ🎄\n\nハナガサクラゲは、色とりどりの触手がきれいなクラゲ。\nアマクサクラゲは、傘のふちに16本の長い触手があります。\nタコクラゲは、体の中にすむ藻（褐虫藻）が光合成で作った栄養ももらって暮らしています。\n\n会える場所（調査隊を出して探す）\n・ハナガサクラゲ、アマクサクラゲ：相模湾\n・タコクラゲ：慶良間諸島、パラオ\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #クラゲ #タコクラゲ #クリスマスイブ #水族館",
+      "note": "reel-18（Day 17 ハナガサクラゲ・アマクサクラゲ・タコクラゲ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-24T10:00+09:00",
+      "media": [
+        "docs/sns/reel-18/threads.jpg"
+      ],
+      "caption": "メリークリスマスイブ🎄\n今夜はクラゲを眺めませんか。ハナガサクラゲ、アマクサクラゲ、タコクラゲが、ゲーム「アクスタ」にいます。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-18（Day 17 ハナガサクラゲ・アマクサクラゲ・タコクラゲ）（Threads）"
+    }
+  ]
+}
