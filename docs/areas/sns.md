@@ -11,7 +11,7 @@
 | 英語の Instagram | まだない（準備だけ） | それまでは手動（予約の仕組みは1アカウント分） | `docs/sns/instagram-en.md` |
 
 - 表示名「アクスタ｜水族館づくりゲーム」。アイコンは `docs/sns/headers/profile_icon_1024.png`。文面は `docs/sns/profiles.md`。
-- 生き物の話のシリーズ（Instagram リール＋Threads の画像）：Day 1〜12 は投稿済み（〜2026-12-18）。Day 13（モンハナシャコ・ハナイカ・ニシキテグリ、12/19 10:00）と Day 14（リーフィー・ウィーディー・タツノオトシゴ、12/20 10:00）はユーザーの承認済みで、自動で投稿される。台本と裏取りは `docs/sns/reel-NN.md`、道具は `tools/reel/reelNN.js`。Day 15〜17（深海の3種・大河の3魚・クラゲ3種。`docs/sns/reel-16.md`、道具は `reel16.js`〜`reel18.js`・`reelTrio.js`）は予約に下書きで入れた（12/22〜24 10:00。承認待ち）。
+- 生き物の話のシリーズ（Instagram リール＋Threads の画像）：Day 1〜12 は投稿済み（〜2026-12-18）。Day 13（モンハナシャコ・ハナイカ・ニシキテグリ、12/19 10:00）と Day 14（リーフィー・ウィーディー・タツノオトシゴ、12/20 10:00）はユーザーの承認済みで、自動で投稿される。台本と裏取りは `docs/sns/reel-NN.md`、道具は `tools/reel/reelNN.js`。Day 15〜17（深海の3種・大河の3魚・黒い水槽のクラゲ3種。`docs/sns/reel-16.md`、道具は `reel16.js`〜`reel18.js`・`reelTrio.js`）は予約に下書きで入れた（12/22〜24 10:00。承認待ち）。
 - コメントの要望の回 ①「海牛類4種」は投稿済み（2026-12-18。`docs/sns/request-01.md`、道具は `request01.js`・`requestEdit.py`・`flagMap.py`・`commentCard.py`）。コメントした人の名前が入るスクショとカードは git に入れない。
 - お知らせ「ウミウシモード」（2026-12-20 作成。`docs/sns/slug-01.md`、道具は `tools/reel/slugMode.js`）：16種を1種ずつアップで映し、最後に本番の55種を並べる30秒。課金であることは出さない（ユーザーの指示）。予約に下書きで入れた（Instagram リールと Threads の画像、12/21 10:00。承認待ち）。
 - 漁法のアニメ ① サンマの棒受け網は投稿済み（2026-12-17。`docs/sns/gear-01.md`、道具は `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・`waveSound.py`）。

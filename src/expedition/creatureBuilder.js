@@ -11,6 +11,7 @@ import { FIN, tagFin, ensureFinAttrs } from './finTag.js';
 import { swimOf } from './swimStyles.js';
 import { ensurePose } from './creaturePose.js';
 import { recolorPart } from '../breeding/morphColor.js';
+import { frillArms } from './creatureJellyArms.js';
 
 /**
  * 展示生物のポリゴンアートモデル。+X が頭、原点が体の中心。三角形ごとに塗り分けて質感を統一する。
@@ -284,7 +285,7 @@ function fishParts(c, f) {
 /**
  * クラゲ。c.jelly で種ごとに変える（無ければミズクラゲ）
  *   height: かさの高さ / stripes: { n, hex } 放射状の縞 / spots: 水玉の色
- *   oral: { n, len, width, hex, club } 口腕（club = 太いこぶ状、無ければひらひらの帯）
+ *   oral: { n, len, width, hex, club } 口腕（club = 太いこぶ状、無ければひらひらの帯）。frill: true はタコクラゲ型（creatureJellyArms.js）
  *   tents: { n, len, hex } かさの縁の触手 / filaments: { n, len, hex } 口腕から伸びる透明な付属器
  *   streaks: { n, hex } かさの表面に貼る細い放射の筋 / rim: { n, hex } かさの縁の斑（縁弁ごとに1つ）
  *   tufts: { n, len, hex, tip, rim, rimHex } かさの表面（n本）と縁（rim本）に生える短い触手。先は tip の色
@@ -346,7 +347,8 @@ function jellyParts(c) {
     }
   }
   const oral = J.oral;
-  if (oral) {
+  if (oral?.frill) parts.push(...frillArms(oral, grid));
+  else if (oral) {
     for (let i = 0; i < oral.n; i++) {
       const a = (i / oral.n) * Math.PI * 2 + 0.3;
       const r0 = oral.club ? 0.12 : 0.06;

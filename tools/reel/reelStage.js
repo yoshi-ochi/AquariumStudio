@@ -42,8 +42,9 @@ export const back = (k) => 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2;
  * @param {[number, number]} o.tagline 最後の「水族館をつくるゲーム『アクスタ』」を出す秒・消す秒
  * @param {number} [o.captionY] 字幕の高さ（上にカードを置く回は下げる）
  * @param {number} [o.near] カメラが描きはじめる距離（小さな生き物にガラスの外から寄る回は小さくする）
+ * @param {boolean} [o.black] 黒い水槽（水・砂・背景を黒くして水紋を消す。クラゲのように透ける生き物の回）
  */
-export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip = [], k = 1, duration, captions, tagline, captionY = 300, near = null }) {
+export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip = [], k = 1, duration, captions, tagline, captionY = 300, near = null, black = false }) {
   const gl = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -72,6 +73,7 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
   clip.uCauOn.value = 1;
   tank.userData.clip = clip;
   updateClipUniforms(tank);
+  if (black) darken(tank, clip);
 
   // 岩を先に置き、サンゴたちは真上から落として conformFlora で面に沿わせる（1本目と同じ置き方）
   const placed = [];
@@ -146,12 +148,12 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
       renderer.render(scene, cam);
 
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#0c2852');
-      g.addColorStop(1, '#030c22');
+      g.addColorStop(0, black ? '#000' : '#0c2852');
+      g.addColorStop(1, black ? '#000' : '#030c22');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
       const rg = ctx.createRadialGradient(W / 2, 1080, 60, W / 2, 1080, 820);
-      rg.addColorStop(0, `rgba(80,170,255,${0.42 * lit})`);
+      rg.addColorStop(0, `rgba(80,170,255,${(black ? 0 : 0.42) * lit})`);
       rg.addColorStop(1, 'rgba(80,170,255,0)');
       ctx.fillStyle = rg;
       ctx.fillRect(0, 0, W, H);
@@ -224,6 +226,25 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
   }
 
   return { scene, tank, interior, F, HOME, addCreature, run };
+}
+
+/** 水槽を黒くする：砂と水は黒、ガラスは薄く残して円い形がわかるようにする */
+function darken(tank, clip) {
+  clip.uCauOn.value = 0;
+  tank.traverse((m) => {
+    if (!m.isMesh) return;
+    if (m.name === 'waterSurface') {
+      for (const k of ['uShallow', 'uDeep', 'uSkyTop']) m.material.uniforms[k]?.value.set?.(0x05070a);
+      m.visible = false;
+      return;
+    }
+    m.material = m.material.clone();
+    if (m.name === 'sand') m.material.color.set(0x07080a);
+    else if (m.material.transparent) {
+      m.material.color.set(0x0a1018);
+      m.material.opacity *= 0.5;
+    }
+  });
 }
 
 /** カメラの位置：target のまわりを向き th・仰角 el・距離 dist で見る */
