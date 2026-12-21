@@ -201,6 +201,7 @@ export function pickWalk(m, ctx) {
 export function initWalk(m, ctx) {
   const p = randXZ(ctx, m);
   Object.assign(m, { x: p.x, z: p.z, y: bottomY(ctx, m) });
+  if (m.beh.gait) m.pose = { a: 0, b: 0, amp: 0, ph: m.r() * TAU }; // 脚を交互に踏み出す種（タカアシガニ）
   pickWalk(m, ctx);
 }
 
@@ -214,6 +215,11 @@ export function walk(m, ctx, dt) {
   } else if (steer(m, ctx, dt, m.tx, y, m.tz, m.cs, { side: !!m.beh.side, flat: true, turn: 1.5 })) {
     if (m.r() < 0.6) (m.st = 'pause'), (m.t = span(m.r, [2, 8]));
     else pickWalk(m, ctx);
+  }
+  if (m.pose) {
+    // 歩幅 gait（体長の倍数）。足が底で滑らないよう、進んだ距離のぶんだけ脚を回す
+    m.pose.amp = ease(m.pose.amp, m.st === 'go' ? m.beh.gait : 0, 2, dt);
+    m.pose.ph = (m.pose.ph + (Math.PI * m.v * dt) / (m.beh.gait * m.L)) % TAU;
   }
   m.y = y;
   m.pitch = 0;
