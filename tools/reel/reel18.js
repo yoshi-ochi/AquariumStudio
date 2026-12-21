@@ -10,8 +10,8 @@ export { DURATION };
 export function createReel({ cover = false } = {}) {
   return createTrio({
     coverMode: cover,
-    black: !cover, // 表紙はほかの回と同じ青い水槽（2026-12-21 ユーザーの指示）
-    dim: cover ? 1 : 1.35,
+    black: true,
+    dim: 1.35,
     lines: ['クラゲが追加されたよ', 'ハナガサクラゲ', '触手の先端が光る', 'アマクサクラゲ', '他のクラゲを食べる', 'タコクラゲ', '体に住まわせた微生物から\n栄養をもらう'],
     subjects: [
       { id: 'hanagasakurage', sc: 1.7, at: [-0.24, 0.24, 0.3], bob: 0.02, zoom: 3.5 },
