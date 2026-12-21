@@ -93,7 +93,7 @@ export const PLANNED_JAPAN = [
   q('nanyoukinme', 'ナンヨウキンメ', 'Beryx decadactylus', 'perch', 0.5, 2, 5, 0xe8483a, 0xf8b0a0, 0xe04030, 'longline', 'deep ocean', 'キンメダイより体高が高い赤い深海魚。目が金色に光る。', { bigEye: true }),
   q('onikinme', 'オニキンメ', 'Anoplogaster cornuta', 'grouper', 0.15, 3, 8, 0x3a2a28, 0x5a4a48, 0x2a1a18, 'trawl', 'deep', '体のわりにとても長い牙を持つ深海魚。'),
   q('akagutsu', 'アカグツ', 'Halieutaea stellata', 'lump', 0.25, 3, 6, 0xe86a4a, 0xf8c8b0, 0xd85a3a, 'trawl', 'deep', '平たい円盤形のアンコウの仲間。胸びれを足のように使って海底を歩く。'),
-  q('midorifusaankou', 'ミドリフサアンコウ', 'Chaunax abei', 'lump', 0.3, 3, 6, 0xd88a6a, 0xf0d0c0, 0xc87a5a, 'trawl', 'deep', '緑色の点が散る赤い深海のアンコウ。水を吸い込んで体をふくらませる。', { pat: 'spots', mark: 0x7a9a48, kind: 'chaunax', model: true }),
+  q('midorifusaankou', 'ミドリフサアンコウ', 'Chaunax abei', 'lump', 0.3, 3, 6, 0xd4706a, 0xf0ccc0, 0xe09a74, 'trawl', 'deep', '緑色の点が散る赤い深海のアンコウ。水を吸い込んで体をふくらませる。', { pat: 'spots', mark: 0x7a8a40, kind: 'chaunax', model: true }),
   q('zarabikunin', 'ザラビクニン', 'Careproctus trachysoma', 'lump', 0.3, 3, 6, 0xe8c8c0, 0xf8e8e4, 0xd8b0a8, 'trawl', 'deep toyama', '深い冷たい海にすむ、ぷよぷよした淡いピンクの魚。'),
   q('kusauo', 'クサウオ', 'Liparis tanakae', 'lump', 0.5, 2, 4, 0x8a7a68, 0xd8ccc0, 0x7a6a58, 'trawl', 'toyama sanriku', '体が柔らかく、腹に吸盤を持つ。冬に浅場へ来て産卵する。'),
   q('dangouo', 'ダンゴウオ', 'Lethotremus awae', 'lump', 0.03, 3, 6, 0xd84a4a, 0xf0a0a0, 0xc83a3a, 'diving', 'sanriku iso', '1〜2cmの丸い小魚。腹の吸盤で海藻にくっつく。色は赤・緑などさまざま。'),
