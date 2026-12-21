@@ -36,7 +36,7 @@ export const CREATURES = [
   // 駿河湾
   c('kinmedai', 'キンメダイ', 'perch', 0.3, 1, 3, 3, 0xd83a2e, 0xf0a08a, 0xb32a22, { bigEye: true, iris: 0xf0c23c }),
   c('mizuuo', 'ミズウオ', 'lancet', 0.7, 1, 6, 4, 0x6c7b86, 0xb9c4cb, 0x3f4a53),
-  c('mendako', 'メンダコ', 'dumbo', 0.15, 2, 2, 8, 0xd9674a, 0xeb9a7e, 0xc55238),
+  c('mendako', 'メンダコ', 'dumbo', 0.15, 2, 2, 8, 0xd9674a, 0xeb9a7e, 0xc55238, { mark: 0xf6bfb4 }),
   c('ryugu', 'リュウグウノツカイ', 'ribbon', 3, 4, 30, 45, 0xdfe5ea, 0xf4f6f8, 0xd8323f, { pat: 'spots', mark: 0x8b98a5 }),
   // 三陸沖
   c('ainame', 'アイナメ', 'perch', 0.25, 1, 2, 1, 0x7b5a35, 0xc9b48c, 0x5a4227, { pat: 'mottle', mark: 0x4c3620 }),

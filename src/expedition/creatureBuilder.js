@@ -385,7 +385,7 @@ function jellyParts(c) {
   return { parts, mode: 2, opacity: J.opacity ?? 0.82 };
 }
 
-/** クラゲ・クリオネ・メンダコ・イカ・エイ */
+/** クラゲ・クリオネ・イカ・エイ（ほかは creatureSoft.js） */
 export function softParts(c) {
   const extra = extraSoftParts(c, { grid, fin, solid, tint });
   if (extra) return extra;
@@ -402,20 +402,6 @@ export function softParts(c) {
       parts.push(fin((u) => [s * 0.14, 0.2 - u * 0.12, 0], (u) => [s * 0.5, 0.26 - u * 0.2, Math.sin(u * 3) * 0.05], finC, 5));
     }
     return { parts, mode: 1, opacity: 0.86 };
-  }
-  if (c.form === 'dumbo') {
-    parts.push(grid(14, 9, (u, v) => {
-      const a = u * Math.PI * 2;
-      const skirt = smooth(0.62, 1, v);
-      const r = 0.3 * Math.sin(Math.min(1, v * 1.4) * Math.PI * 0.5) + skirt * 0.28 * (1 + Math.cos(a * 8) * 0.14);
-      return [Math.cos(a) * r, 0.3 - v * 0.46 - skirt * 0.04, Math.sin(a) * r, skirt > 0.3 ? belly : body];
-    }));
-    for (const s of [-1, 1]) {
-      parts.push(fin((u) => [s * 0.17, 0.3 - u * 0.1, (u - 0.5) * 0.14], (u) => [s * (0.44 - Math.abs(u - 0.5) * 0.2), 0.38 - u * 0.14, (u - 0.5) * 0.3], finC, 5));
-      const at = new THREE.Matrix4().makeTranslation(0.14, 0.04, s * 0.24);
-      parts.push(solid(new THREE.SphereGeometry(0.045, 7, 5), 0x12100f, at));
-    }
-    return { parts, mode: 2 };
   }
   if (c.form === 'squid') {
     // 外套膜は尾側(+X)を前に泳ぐ
@@ -506,6 +492,14 @@ if (uMode < 0.5) {
   // イルカ・クジラ：体を上下にうねらせ、尾びれで水をかく
   float amp = smoothstep(0.15, -0.5, position.x);
   transformed.y += sin(position.x * 4.0 + uTime * 6.0) * 0.06 * uKick * amp; // 尾びれは約1回/秒（イルカの巡航 0.5〜2.9回/秒）
+} else if (uMode > 8.5) {
+  // メンダコ（creatureSoftMendako.js）：uPose.x で傘を鐘の形にすぼめ（lifeDrift.js）、耳のようなひれを付け根から上下に振る
+  transformed += aPoseA * uPose.x;
+  if (aFin > 5.5) {
+    float fa = sin(uTime * 12.0 - aFinT * 6.0) * 0.55;
+    transformed.y += aFinT * sin(fa);
+    transformed.z -= (position.z < 0.0 ? -1.0 : 1.0) * aFinT * (1.0 - cos(fa));
+  }
 } else if (uMode > 5.5) {
   // 半陸生（ペンギン 6・水鳥 7・ラッコ 8）：姿勢を混ぜ、翼・脚・後ろ足を動かす（creaturePose.js。動きは lifeDiver.js・lifeWade.js・lifeRaft.js）
   transformed += aPoseA * uPose.x + aPoseB * uPose.y;
