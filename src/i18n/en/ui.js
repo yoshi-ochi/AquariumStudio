@@ -128,7 +128,7 @@ export default {
   '水槽の掃除': 'Tank cleaning',
   'スタッフ': 'Staff',
   '水族館スタンプ': 'Aquarium Stamps',
-  '卵ガチャ': 'Egg Gacha',
+  '生き物ガチャ': 'Creature Gacha',
   'メール': 'Mail',
   'イルカプール': 'Dolphin Pool',
   '食堂': 'Restaurant',

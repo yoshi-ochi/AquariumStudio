@@ -59,7 +59,7 @@ export const AQUARIUMS = [
   a('churaumi', t('沖縄美ら海水族館'), t('沖縄県'), 26.6944, 127.8780, ['nanyoumanta'], 0.7),
 ];
 
-/** スタンプ限定種の id（各館の代表種）。採取地・合同調査・卵ガチャに出さない（src/expedition/exclusive.js） */
+/** スタンプ限定種の id（各館の代表種）。採取地・合同調査・生き物ガチャに出さない（src/expedition/exclusive.js） */
 export const limitedIds = () => new Set(AQUARIUMS.flatMap((a) => a.species));
 
 export const getAquarium = (id) => AQUARIUMS.find((x) => x.id === id);

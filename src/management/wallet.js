@@ -30,7 +30,7 @@ export class Wallet extends EventTarget {
 
   /**
    * 使う。無償から先に減らし、足りない分を有償から（サーバーへは後で送り、失敗したら戻す）。
-   * remote: false は、サーバー側ですでに有償ダイヤを減らした場合（卵ガチャの抽選 gacha_draw）
+   * remote: false は、サーバー側ですでに有償ダイヤを減らした場合（生き物ガチャの抽選 gacha_draw）
    */
   spend(n, reason = '', { remote = true } = {}) {
     if (!(n > 0) || !this.canAfford(n)) return false;

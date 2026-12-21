@@ -131,8 +131,8 @@ IN-APP PURCHASES
 - Purchases are granted by our server a few seconds after the payment completes.
 
 RANDOM ITEMS (GACHA)
-- Tap the egg button ("卵ガチャ") in the side buttons of the main screen.
-- Tap "出る確率" on each machine to see the odds of every item before purchasing.
+- Tap the egg button ("ガチャ") in the side buttons of the main screen, then tap one of the machines in the list.
+- Tap "詳細（出る確率）" on each machine's page to see the odds of every item before purchasing.
 
 LOCATION (AQUARIUM STAMPS)
 - Map > "スタンプ": players who actually visit one of 37 real aquariums in Japan can press "現在地でスタンプを押す" to get a stamp.
@@ -147,7 +147,7 @@ ACCOUNT DELETION
 
 ### 出す前の点検（2026-12-04 にコードで確かめた結果）
 - アプリの中からアカウントを消せる：あり（`src/ui/accountView.js` の「アカウント削除」）
-- ガチャの提供割合を買う前に見られる：あり（`src/ui/gachaView.js` の「出る確率」。卵ガチャ・内装ガチャ）
+- ガチャの提供割合を買う前に見られる：あり（`src/ui/gachaView.js` の「詳細（出る確率）」。どのガチャにもある）
 - Google を出すなら Sign in with Apple も出す：両方出る（`src/ui/loginGate.js`。Supabase で両方を有効にしておく）
 - 削除で Sign in with Apple の連携を取り消す：あり（`src/online/socialAuth.js` の `revokeApple`）
 - 「購入を復元」：あり（`src/ui/storeView.js`）

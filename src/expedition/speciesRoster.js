@@ -61,7 +61,7 @@ const PLANNED_FIRST = [
   p('denkiunagi', 'デンキウナギ', 'eel', 2.0, 4, 40, 0x4a4a3a, 0xd88a3a, 0x3a3a2e, { methods: ['gill'], note: '最大860ボルトの電気を出す。口から空気を吸う呼吸が必要で、数分ごとに水面へ上がる。長い尻びれを波打たせて前後に泳ぐ。' }),
 ];
 
-/** 追加予定種の全部（最初の33種＋日本・サンゴ礁と外洋・世界・ウミウシの各ファイル＋卵ガチャ限定種＋水族館スタンプ限定種）。後半の種は at に採取地の id を持つ。ガチャ限定種は gacha、スタンプ限定種は visit を持ち、採取地には入らない */
+/** 追加予定種の全部（最初の33種＋日本・サンゴ礁と外洋・世界・ウミウシの各ファイル＋生き物ガチャ限定種＋水族館スタンプ限定種）。後半の種は at に採取地の id を持つ。ガチャ限定種は gacha、スタンプ限定種は visit を持ち、採取地には入らない */
 for (const p of PLANNED_FIRST) p.sci ??= SCI[p.id];
 export const PLANNED = [...PLANNED_FIRST, ...PLANNED_JAPAN, ...PLANNED_REEF, ...PLANNED_WORLD, ...PLANNED_SLUG, ...GACHA_PLANNED, ...VISIT_PLANNED];
 

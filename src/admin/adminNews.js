@@ -1,4 +1,4 @@
-import { esc, toast } from './adminUi.js';
+import { esc, toast, toLocal, fromLocal } from './adminUi.js';
 
 /**
  * お知らせタブ（supabase/announcements.sql）：運営からのお知らせを書き、ゲームのメールの「システム」タブに届ける。
@@ -6,9 +6,6 @@ import { esc, toast } from './adminUi.js';
  */
 const JST = { timeZone: 'Asia/Tokyo' };
 const when = (s) => (s ? new Date(s).toLocaleString('ja-JP', { ...JST, year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
-/** datetime-local の値（日本時間）⇔ ISO */
-const toLocal = (s) => (s ? new Date(Date.parse(s) + 9 * 3600000).toISOString().slice(0, 16) : '');
-const fromLocal = (v) => (v ? `${v}:00+09:00` : null);
 
 export class NewsTab {
   constructor(sb, rerender) {

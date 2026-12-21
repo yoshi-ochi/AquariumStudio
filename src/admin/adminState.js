@@ -3,6 +3,7 @@ import { SPECIES_METHODS, getMethod } from '../expedition/fishingData.js';
 import { baseCreature, basePlace, baseAquarium, baseMethods, baseNote, baseRules } from '../expedition/creatureConfig.js';
 import { PLANNED } from '../expedition/speciesRoster.js';
 import { AQUARIUMS, SPECIES_PER_AQUARIUM } from '../stamps/aquariums.js';
+import { pruneGacha, auditGacha } from './gachaState.js';
 
 /**
  * 下書きの設定（cfg）を書き換える関数と、保存前の整理・点検。
@@ -98,6 +99,8 @@ export function pruneConfig(cfg) {
     if (!Object.keys(out.rarity).length) delete out.rarity;
   }
   delete out.stars; // 旧版の設定
+  out.gacha = pruneGacha(out.gacha);
+  if (!out.gacha) delete out.gacha;
   if (out.growth && (!out.growth.pieceFish || same(out.growth.pieceFish.map(Number), baseRules().pieceFish))) delete out.growth;
   return out;
 }
@@ -140,5 +143,6 @@ export function auditConfig() {
     for (const id of a.species) if (!getCreature(id) && !PLANNED.some((p) => p.id === id)) err(`水族館スタンプ「${a.name}」：不明な種「${id}」`);
   }
   for (const c of CREATURES) if (c.visit && !c.retired && !AQUARIUMS.some((a) => a.species.includes(c.id))) warn(`${c.name}：スタンプ限定ですが、どの水族館でももらえません`);
+  auditGacha(err, warn);
   return out;
 }

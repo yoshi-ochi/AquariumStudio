@@ -90,7 +90,7 @@ function ribbed(c, helpers) {
 }
 
 /**
- * ファイアサラマンダー Salamandra salamandra（卵ガチャの id は firesalamander。別名マダラサラマンダー）
+ * ファイアサラマンダー Salamandra salamandra（生き物ガチャの id は firesalamander。別名マダラサラマンダー）
  *
  * | 項目 | 値 | 出典 |
  * |---|---|---|

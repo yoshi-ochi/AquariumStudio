@@ -88,12 +88,12 @@ export class ZukanView {
 
   get groups() {
     const joint = [...new Set(JOINT_PROJECTS.flatMap((p) => p.pool))];
-    // 卵ガチャ限定種は見るだけ（達成報酬なし：コンプガチャ規制のため）
+    // 生き物ガチャ限定種は見るだけ（達成報酬なし：コンプガチャ規制のため）
     const gacha = CREATURES.filter((c) => c.gacha && !c.visit).map((c) => c.id);
     const visit = CREATURES.filter((c) => c.visit).map((c) => c.id); // 水族館スタンプ限定種も同じ（現地に行けない人がいるため）
     const promo = CREATURES.filter((c) => c.promo).map((c) => c.id); // 配布コードの限定種も同じ（受け取れなかった人がいるため）
     // 採取地の達成はウミウシを数えない（ウミウシ館の課金で捕れるようになるため。need が達成に要る種）
-    return [...DESTINATIONS.map((d) => ({ id: d.id, name: d.name, ids: d.pool, need: rewardPool(d.pool), reward: d.cost * 5 })), { id: 'joint', name: tr('合同調査'), ids: joint, reward: 3000000 }, ...(gacha.length ? [{ id: 'gacha', name: tr('卵ガチャ'), ids: gacha, reward: 0 }] : []), ...(visit.length ? [{ id: 'visit', name: tr('水族館スタンプ'), ids: visit, reward: 0 }] : []), ...(promo.length ? [{ id: 'promo', name: tr('プレゼント'), ids: promo, reward: 0 }] : [])];
+    return [...DESTINATIONS.map((d) => ({ id: d.id, name: d.name, ids: d.pool, need: rewardPool(d.pool), reward: d.cost * 5 })), { id: 'joint', name: tr('合同調査'), ids: joint, reward: 3000000 }, ...(gacha.length ? [{ id: 'gacha', name: tr('生き物ガチャ'), ids: gacha, reward: 0 }] : []), ...(visit.length ? [{ id: 'visit', name: tr('水族館スタンプ'), ids: visit, reward: 0 }] : []), ...(promo.length ? [{ id: 'promo', name: tr('プレゼント'), ids: promo, reward: 0 }] : [])];
   }
 
   /** 育成：在庫があるか展示している魚種を、ピースの多い順に */
