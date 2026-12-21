@@ -202,13 +202,19 @@ export class MailView {
     if (!open) return `<div class="ml-mail"><div class="ml-line">${top}${this._quick(m)}</div></div>`;
     const result = m.result ? `<p class="ml-result">${esc(m.result)}</p>` : '';
     const actions = m.done ? '' : this._actions(m);
-    return `<div class="ml-mail open">${top}<div class="ml-body"><p>${esc(m.body)}</p>${mailDetail(m, this)}${result}<div class="gs-btns">${actions}${m.kind === 'allyall' && !m.done ? '' : `<button data-act="mail-del" data-id="${m.id}">${tr('削除')}</button>`}</div></div></div>`;
+    return `<div class="ml-mail open">${top}<div class="ml-body"><p>${esc(m.body)}</p>${this._gift(m)}${mailDetail(m, this)}${result}<div class="gs-btns">${actions}${m.kind === 'allyall' && !m.done ? '' : `<button data-act="mail-del" data-id="${m.id}">${tr('削除')}</button>`}</div></div></div>`;
+  }
+
+  /** 運営のお知らせの添付ダイヤ：本文のすぐ下のボタンを押したときだけ受け取る */
+  _gift(m) {
+    if (m.kind !== 'news' || !m.actionable || m.done) return '';
+    return `<div class="gs-btns"><button data-act="mail-news" data-id="${m.id}" class="primary">${tr('{0}ダイヤを受け取る', [m.data.gems])}</button></div>`;
   }
 
   /** 一覧の行から開かずに受け取るボタン（受け取れるメールだけ） */
   _quick(m) {
     if (!m.actionable || m.done) return '';
-    const act = { trip: 'mail-claim', offline: 'mail-take', allyall: 'mail-ally-all', news: 'mail-news' }[m.kind];
+    const act = { trip: 'mail-claim', offline: 'mail-take', allyall: 'mail-ally-all' }[m.kind];
     return act ? `<button class="ml-quick primary" data-act="${act}" data-id="${m.id}" ${m.kind === 'allyall' && this.allianceView.claims.busy ? 'disabled' : ''}>${tr('受け取る')}</button>` : '';
   }
 
@@ -218,7 +224,7 @@ export class MailView {
     if (m.kind === 'trip') return btn('mail-claim', tr('受け取る'));
     if (m.kind === 'offline') return btn('mail-take', tr('受け取る {0}', [yen(m.data.net)]));
     if (m.kind === 'allyall') return btn('mail-ally-all', tr('成果をまとめて受け取る'), !this.allianceView.claims.busy);
-    if (m.kind === 'news') return btn('mail-news', tr('{0}ダイヤを受け取る', [m.data.gems]));
+    if (m.kind === 'news') return ''; // 受け取りボタンは本文のすぐ下（_gift）
     const t = this.manager.objects.get(m.data.uid);
     if (!t) return '';
     if (m.kind === 'breed') return btn('mail-breed', tr('世話をする'));
