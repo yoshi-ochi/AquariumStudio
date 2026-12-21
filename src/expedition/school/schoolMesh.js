@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { VERT_DECL, VERT_BODY, shapeOf } from '../creatureBuilder.js';
+import { VERT_DECL, VERT_BODY, shapeOf, swimDefines } from '../creatureBuilder.js';
 import { swimOf } from '../swimStyles.js';
 import { addCaustics, causticUniforms } from '../../tanks/caustics.js';
 import { STRIDE, BEAT } from './schoolPack.js';
@@ -86,6 +86,7 @@ export function buildSchoolMesh(c, n, L, cruise, pack) {
   const group = new THREE.Group();
   const add = (src, alpha) => {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1 });
+    mat.defines = swimDefines(src, shape.mode);
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uni);
       shader.vertexShader = shader.vertexShader.replace('#include <common>', INST_DECL).replace('#include <begin_vertex>', INST_BODY);
