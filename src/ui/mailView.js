@@ -208,7 +208,7 @@ export class MailView {
   /** 一覧の行から開かずに受け取るボタン（受け取れるメールだけ） */
   _quick(m) {
     if (!m.actionable || m.done) return '';
-    const act = { trip: 'mail-claim', offline: 'mail-take', allyall: 'mail-ally-all' }[m.kind];
+    const act = { trip: 'mail-claim', offline: 'mail-take', allyall: 'mail-ally-all', news: 'mail-news' }[m.kind];
     return act ? `<button class="ml-quick primary" data-act="${act}" data-id="${m.id}" ${m.kind === 'allyall' && this.allianceView.claims.busy ? 'disabled' : ''}>${tr('受け取る')}</button>` : '';
   }
 
@@ -218,6 +218,7 @@ export class MailView {
     if (m.kind === 'trip') return btn('mail-claim', tr('受け取る'));
     if (m.kind === 'offline') return btn('mail-take', tr('受け取る {0}', [yen(m.data.net)]));
     if (m.kind === 'allyall') return btn('mail-ally-all', tr('成果をまとめて受け取る'), !this.allianceView.claims.busy);
+    if (m.kind === 'news') return btn('mail-news', tr('{0}ダイヤを受け取る', [m.data.gems]));
     const t = this.manager.objects.get(m.data.uid);
     if (!t) return '';
     if (m.kind === 'breed') return btn('mail-breed', tr('世話をする'));
@@ -267,6 +268,8 @@ export class MailView {
       if (!m.done) this.takeOffline([m]);
     } else if (act === 'mail-claim') {
       if (!this.claimTrips([m.data.seed]).trips) mb.finish(m.id, tr('受け取り済みです'));
+    } else if (act === 'mail-news') {
+      this.news?.claim(m).catch((err) => this.toast(err.message, { error: true })).finally(() => rerender?.());
     } else if (act === 'mail-breed') {
       if (this.breeding?.care(m.data.uid)) mb.finish(m.id, tr('世話をしました'));
       else mb.finish(m.id, tr('期限が過ぎたか、済んでいます'));
