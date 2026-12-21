@@ -21,4 +21,5 @@ export default {
   'このコードの期限は終わりました': 'This code has expired',
   'このコードは配布の上限に達しました': 'This code has reached its redemption limit',
   'お知らせが見つかりません': 'Announcement not found',
+  'このプレゼントの受け取り期限は終わりました': 'The period to claim this gift has ended',
 };

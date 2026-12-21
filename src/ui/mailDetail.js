@@ -60,6 +60,6 @@ export function mailDetail(m, { ops }) {
   }
   if (m.kind === 'feed') return dl([[tr('飼育員'), tr('{0}/{1}人', [ops.staff.keeper, ops.required.keeper])]]);
   if (m.kind === 'cleanAll') return dl([[tr('掃除が必要な水槽'), tr('{0}基', [d.n])]]);
-  if (m.kind === 'news') return dl([[tr('差出人'), esc(d.from ?? tr('アクスタ運営'))], [tr('日付'), stamp(d.at ?? m.at)]]);
+  if (m.kind === 'news') return dl([[tr('差出人'), esc(d.from ?? tr('アクスタ運営'))], [tr('日付'), stamp(d.at ?? m.at)], d.gems ? [tr('プレゼント'), tr('{0}ダイヤ', [d.gems])] : null, d.gems && d.until ? [tr('受け取り期限'), stamp(d.until)] : null]);
   return '';
 }
