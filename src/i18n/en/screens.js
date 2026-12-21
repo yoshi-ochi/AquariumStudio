@@ -56,6 +56,7 @@ export default {
   '{0} / {1} ・ {2}時間': '{0} / {1} · {2} h',
   '上限（{0}回）まで調査中': 'Surveying at the limit ({0}×)',
   '同盟の名前は2文字以上にしてください': 'Alliance names need at least 2 characters',
+  'この名前の同盟はすでにあります': 'An Alliance with this name already exists',
   '同盟「{0}」を設立しました': 'Founded alliance “{0}”',
   '盟主として同盟を設立しました。仲間を誘って合同調査に挑みましょう。': 'You founded an alliance as its leader. Invite others and take on joint expeditions.',
   '同盟に加入しました': 'Joined the alliance',

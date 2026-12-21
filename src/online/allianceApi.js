@@ -85,7 +85,9 @@ export class AllianceApi {
   }
 
   async create(name) {
-    this._check(await this.sb.rpc('create_alliance', { p_name: name }));
+    const res = await this.sb.rpc('create_alliance', { p_name: name });
+    if (res.error?.code === '23505' && /alliances_name_key/.test(res.error.message)) throw new Error(t('この名前の同盟はすでにあります'));
+    this._check(res);
     return this.refresh();
   }
 

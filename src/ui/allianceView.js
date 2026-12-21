@@ -27,6 +27,7 @@ export class AllianceView {
     this.list = null;
     this.error = '';
     this.loading = false;
+    this.draft = ''; // 入力中の同盟の名前（描き直しで入力欄が作り直されても残す）
     this.friends = new AllianceFriends({ online, toast, onVisit }); // メンバーの行からのフレンド申請と、フレンドの一覧
     this.tab = 'ally'; // 'ally'（同盟）| 'friend'（フレンド申請・一覧）
   }
@@ -66,7 +67,7 @@ export class AllianceView {
   _browse() {
     const rows = (this.list ?? []).map((a) => `<div class="gs-row"><div class="gs-info"><b>${esc(a.name)}</b><small>${t('Lv{0} ・ {1}/{2}人', [allianceLevel(a.xp), a.count, ALLIANCE_MEMBERS])}</small></div><button data-act="ally-join" data-id="${a.id}" class="primary"${a.count >= ALLIANCE_MEMBERS ? ' disabled' : ''}>${a.count >= ALLIANCE_MEMBERS ? t('満員') : t('加入')}</button></div>`);
     return `<p class="gs-empty">${t('同盟に入ると来館者が増え、仲間の水族館を訪問したり、合同調査に出資できます。')}</p>
-      <div class="al-new"><input id="al-name" maxlength="16" placeholder="${t('新しい同盟の名前')}" aria-label="${t('新しい同盟の名前')}"><button data-act="ally-create" class="primary">${t('設立')}</button></div>
+      <div class="al-new"><input id="al-name" maxlength="16" value="${esc(this.draft)}" placeholder="${t('新しい同盟の名前')}" aria-label="${t('新しい同盟の名前')}"><button data-act="ally-create" class="primary">${t('設立')}</button></div>
       <h4 class="gs-sub">${t('同盟を探す')}</h4>${rows.join('') || `<p class="gs-empty">${t('まだ同盟がありません。')}</p>`}`;
   }
 
@@ -145,6 +146,11 @@ export class AllianceView {
     return f ? `<div class="st-bar al-funding"><i style="width:${w}%;--from:${Math.min(w, (f.from / p.cost) * 100)}%"></i></div>` : `<div class="st-bar"><i style="width:${w}%"></i></div>`;
   }
 
+  /** 入力欄の文字（gameSheet.js から届く） */
+  input(el) {
+    if (el.id === 'al-name') this.draft = el.value;
+  }
+
   act(act, id, btn, rerender) {
     if (!act.startsWith('ally-')) return false;
     this.rerender = rerender;
@@ -158,9 +164,10 @@ export class AllianceView {
     const api = this.api;
     if (await this.friends.act(act, id, btn)) return;
     if (act === 'ally-create') {
-      const name = document.getElementById('al-name')?.value.trim();
-      if (!name || name.length < 2) throw new Error(t('同盟の名前は2文字以上にしてください'));
+      const name = this.draft.trim(); // 入力欄は押した直後の描き直しで作り直されるので、そこからは読まない
+      if ([...name].length < 2) throw new Error(t('同盟の名前は2文字以上にしてください'));
       await api.create(name);
+      this.draft = '';
       this.toast(t('同盟「{0}」を設立しました', [name]));
       this._log(t('同盟「{0}」を設立しました', [name]), t('盟主として同盟を設立しました。仲間を誘って合同調査に挑みましょう。'));
     } else if (act === 'ally-join') {
