@@ -18,6 +18,6 @@ export function createReel({ cover = false } = {}) {
       { id: 'amakusakurage', sc: 1.6, at: [0.28, 0.02, 0.66], vel: [0.004, 0, -0.004], bob: 0.02, zoom: 3.2 },
       { id: 'takokurage', sc: 1.6, at: [0.0, -0.08, 0.66], vel: [0.01, 0, 0.006], bob: 0.02, zoom: 3.5 },
     ],
-    cover: { target: [-0.02, 0.2, 0.74], dist: 4.6 },
+    cover: { target: [0.02, 0.1, 0.8], dist: 4.0 },
   });
 }

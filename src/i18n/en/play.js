@@ -126,6 +126,9 @@ export default {
   '同盟機能のデータベース設定がまだ完了していません': 'The alliance database isn’t set up yet',
   '同盟機能にはログインが必要です': 'Alliances require login',
   // online/news.js
+  '運営からのプレゼント': 'Gift from the team',
+  '受け取り期限': 'Claim by',
+  '{0}ダイヤを受け取る': 'Claim {0} diamonds',
   'アクスタ運営': 'Aquarium Studio team',
   // share/shareTank.js
   '共有できる水槽は3つまでです。どれかの共有をやめてください': 'You can share up to 3 tanks. Stop sharing one of them first',
