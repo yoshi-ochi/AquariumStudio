@@ -92,7 +92,7 @@ export const PLANNED_JAPAN = [
   q('houraieso', 'ホウライエソ', 'Chauliodus sloani', 'eel', 0.3, 3, 10, 0x2a3a40, 0x4a5a60, 0x1a2a30, 'trawl', 'deep', '口に収まりきらない長い牙を持つ深海魚。発光器で獲物を誘う。'),
   q('nanyoukinme', 'ナンヨウキンメ', 'Beryx decadactylus', 'perch', 0.5, 2, 5, 0xe8483a, 0xf8b0a0, 0xe04030, 'longline', 'deep ocean', 'キンメダイより体高が高い赤い深海魚。目が金色に光る。', { bigEye: true }),
   q('onikinme', 'オニキンメ', 'Anoplogaster cornuta', 'grouper', 0.15, 3, 8, 0x3a2a28, 0x5a4a48, 0x2a1a18, 'trawl', 'deep', '体のわりにとても長い牙を持つ深海魚。'),
-  q('akagutsu', 'アカグツ', 'Halieutaea stellata', 'lump', 0.25, 3, 6, 0xe86a4a, 0xf8c8b0, 0xd85a3a, 'trawl', 'deep', '平たい円盤形のアンコウの仲間。胸びれを足のように使って海底を歩く。'),
+  q('akagutsu', 'アカグツ', 'Halieutaea stellata', 'lump', 0.25, 3, 6, 0xe86a4a, 0xf8c8b0, 0xd85a3a, 'trawl', 'deep', '平たい円盤形のアンコウの仲間。胸びれを足のように使って海底を歩く。', { kind: 'akagutsu', model: true }),
   q('midorifusaankou', 'ミドリフサアンコウ', 'Chaunax abei', 'lump', 0.3, 3, 6, 0xd4706a, 0xf0ccc0, 0xe09a74, 'trawl', 'deep', '緑色の点が散る赤い深海のアンコウ。水を吸い込んで体をふくらませる。', { pat: 'spots', mark: 0x7a8a40, kind: 'chaunax', model: true }),
   q('zarabikunin', 'ザラビクニン', 'Careproctus trachysoma', 'lump', 0.3, 3, 6, 0xe8c8c0, 0xf8e8e4, 0xd8b0a8, 'trawl', 'deep toyama', '深い冷たい海にすむ、ぷよぷよした淡いピンクの魚。'),
   q('kusauo', 'クサウオ', 'Liparis tanakae', 'lump', 0.5, 2, 4, 0x8a7a68, 0xd8ccc0, 0x7a6a58, 'trawl', 'toyama sanriku', '体が柔らかく、腹に吸盤を持つ。冬に浅場へ来て産卵する。'),
@@ -175,4 +175,5 @@ export const PLANNED_JAPAN = [
   q('tairikubaratanago', 'タイリクバラタナゴ', 'Rhodeus ocellatus', 'perch', 0.06, 1, 1.5, 0x9ab8c8, 0xf0d8d8, 0xd8a0a0, 'gill', 'biwa', '大陸から来て全国に広がったタナゴ。産卵期のオスはバラ色に染まり、二枚貝の中に卵を産む。'),
   q('kamuruchi', 'カムルチー', 'Channa argus', 'eel', 0.7, 2, 4, 0x8c8050, 0xdad8c6, 0x5e5836, 'gill pots', 'biwa', '「ライギョ」と呼ばれる。体側にひし形の暗い斑が2列に並ぶ。えらの上の器官で空気を吸える。', { pat: 'spots', mark: 0x383322 }),
   q('owankurage', 'オワンクラゲ', 'Aequorea coerulescens', 'jelly', 0.15, 3, 4, 0xdce8f0, 0xeef4f8, 0xb8ccd8, 'diving setnet', 'iso oga toyama', 'お椀形の透きとおったクラゲ。刺激を受けると傘の縁が緑色に光り、光るたんぱく質の研究で知られる。', { seasons: [0, 1], model: true, jelly: { kind: 'aequorea' } }),
+  q('fusaginpo', 'フサギンポ', 'Chirolophis japonicus', 'eel', 0.4, 2, 5, 0x8a6248, 0xd8c2a4, 0x7a543c, 'pots gill diving', 'sanriku oga', '頭やあごに枝分かれした房のような皮弁が並ぶ、大型のギンポ。北の海の岩の間にひそむ。', { pat: 'mottle', mark: 0x5a3a28 }),
 ];

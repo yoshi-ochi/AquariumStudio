@@ -241,4 +241,9 @@ export const RELEASES = {
   ginzame: '2026-12-21',
   vampire: '2026-12-21',
   mizuhikiika: '2026-12-21',
+  // 2026-12-21
+  yoroizame: '2026-12-21',
+  akagutsu: '2026-12-21',
+  aburabouzu: '2026-12-21',
+  fusaginpo: '2026-12-21',
 };

@@ -299,6 +299,8 @@ export const ID_BEH = {
   vampire: B('pulse', 0.12, { layer: [0.2, 0.7], web: true }), // 傘を開いて中層を漂い、ひれで外套の側へゆっくり進む
   mizuhikiika: B('vertical', 0.1, { layer: [0.3, 0.9], pitch: 1.5 }), // 体を立てて浮かび、「ひじ」から先を糸のように垂らす
   midorifusaankou: B('rest', 0.12, { ground: 0.099, rest: [40, 150] }), // 胸びれと腹びれで体を支えて海底に座る
+  akagutsu: B('rest', 0.1, { ground: 0.086, rest: [40, 160] }), // 胸びれと腹びれで体を支えて海底に座り、ときどき歩くように少し動く
+  yoroizame: B('cruise', 0.25, { layer: [0.05, 0.4] }), // 底の近くをゆっくり泳ぐ（油の多い肝臓で浮く）
 };
 
 /** 管理者ツールの表示名 */
