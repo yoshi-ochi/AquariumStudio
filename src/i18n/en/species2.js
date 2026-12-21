@@ -264,5 +264,6 @@ export default {
   gosikiebi: ['Painted spiny lobster', 'A spiny lobster shining in five colors, with white lines and black bands on a blue body.'],
   kinchakugani: ['Mosaic boxer crab', 'It holds small anemones in its claws and waves them like pom-poms for defense.'],
   kumadorikaeruankou: ['Warty frogfish', 'Red-brown lines radiating from its eyes resemble kabuki makeup. It walks on the seabed with its pectoral fins.'],
+  fusaginpo: ['Fringed blenny', 'A large prickleback with branching, tuft-like flaps on its head and chin. It hides among rocks in northern seas.'],
   dusky: ['Dusky grouper', 'A large grouper that rules Mediterranean reefs, with pale mottling on its body.'],
 };

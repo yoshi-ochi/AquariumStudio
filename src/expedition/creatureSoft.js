@@ -38,6 +38,7 @@ import { daiou } from './creatureSoftDaiou.js';
 import { mizuhiki } from './creatureSoftMizuhiki.js';
 import { vampire } from './creatureSoftVampire.js';
 import { chaunax } from './creatureSoftChaunax.js';
+import { akagutsu } from './creatureSoftAkagutsu.js';
 import { POSE_MODE } from './creaturePose.js';
 
 /** 魚以外の体形（カニ・エビ・タコ・ヒラメ・タツノオトシゴ・チンアナゴ）。全長1に正規化 */
@@ -246,6 +247,7 @@ export function extraSoftParts(c, helpers) {
   if (c.id === 'daiou') return { parts: daiou(c, helpers), mode: 0 };
   if (c.id === 'mizuhikiika') return { parts: mizuhiki(c), mode: 0 };
   if (c.kind === 'chaunax') return chaunax(c, helpers);
+  if (c.kind === 'akagutsu') return akagutsu(c);
   if (c.form === 'dumbo') return { parts: mendako(c, helpers), mode: POSE_MODE.dumbo };
   if (c.id === 'takaashi') return { parts: takaashi(c, helpers), mode: POSE_MODE.stilt };
   const build = BUILDERS[c.form];
