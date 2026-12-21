@@ -19,6 +19,7 @@ import { FIN, tagFin } from './finTag.js';
  * | 胸びれの前縁・尾柄の高さ | 18.8／19.2・5.3／5.4 | 19・5.3 | 同上 |
  * | 口 | 巨大で端に開き、口角は眼の後ろ。上あごは前へ突き出せる。小さな鉤状の歯が多数 | 同じ | FAO Species Catalogue vol. 2 |
  * | 色 | 背は灰〜灰黒、腹は白。口の中は黒ずむ。下あごに暗い斑。上あごに白い帯。胸びれの縁は明るい | 同じ | 同上 |
+ * | 腹の明るさ | 白くせず、背より少し明るい灰色 | — | ユーザーの指示（2026-12-21） |
  *
  * 推定：口の開き具合、上下のくちびるの厚み、口の中の奥行き、頭の輪郭の途中の値、歯の数（実物より少ない）。
  */
@@ -49,7 +50,7 @@ export function megamouth() {
   const parts = [];
   const fins = [];
   const GREY = 0x474b50;
-  const WHITE = 0xd6d7d4;
+  const BELLY = 0x686d72; // 腹は白くせず、背より少し明るいくらい（ユーザーの指示）
   // ---- 体：上の殻と下の殻 ----
   const US = [...FRONT, 0.135, 0.165, 0.198, 0.235, 0.275, 0.32, 0.37, 0.42, 0.47, 0.52, 0.57, 0.62, 0.665, 0.705, 0.75, 0.8, 0.85, 0.9, 0.94, TAIL];
   const UP = [0, 20, 40, 58, 75, 90];
@@ -57,8 +58,8 @@ export function megamouth() {
   const f = new Faces();
   const skin = (s, deg, h) => {
     const edge = 96 - 18 * smooth(0.135, 0.09, s) * (deg > 90 ? 1 : 0) + 5 * Math.sin(s * 32) + 3 * Math.sin(s * 77 + 1);
-    let k = mix(mix(0x34373b, 0x565b60, smooth(15, 90, deg)), WHITE, smooth(edge - 6, edge + 14, deg));
-    if (s < CORNER + 0.02 && deg > 92 && h > 0.72) k = mix(k, 0x6a6e72, 0.5); // 下あごの暗い斑
+    let k = mix(mix(0x34373b, 0x565b60, smooth(15, 90, deg)), BELLY, smooth(edge - 6, edge + 14, deg));
+    if (s < CORNER + 0.02 && deg > 92 && h > 0.72) k = mix(k, 0x484c51, 0.5); // 下あごの暗い斑
     k = mix(k, 0x3c3f44, 0.8 * smooth(0.69, 0.78, s));
     return mix(k, h > 0.5 ? 0xffffff : 0x000000, 0.06 * Math.abs(h - 0.5) * 2);
   };
@@ -114,7 +115,7 @@ export function megamouth() {
     [0x55595e, 0x2e3134, 0xb6bbbc, v(0x85868a, 0x787a7e), 0x5c5658, 0x4a4245], [[-1, -0.6], [0, -1], [-1, 0], [-1, 0], [-1, -0.7], [0, -1]]);
   // 下あご：厚く丸いくちびるが、ふちから少し盛り上がる
   const inL = lathe(90.0001, [[0, 0], [-0.0012, 0.0055], [0.0028, 0.0095], [0.0085, 0.0085], [0.0135, 0.0035]],
-    [v(0xb4b7b7, 0xa2a5a6), v(0x94979a, 0x85888b), 0x6a6668, 0x4e464a], [[-1, 0], [-1, 0.5], [0.2, 1], [1, 0.6]]);
+    [v(0x767b80, 0x6e7378), v(0x686c70, 0x5f6367), 0x6a6668, 0x4e464a], [[-1, 0], [-1, 0.5], [0.2, 1], [1, 0.6]]);
   // 口の中：ふちから奥（のど）へすぼまる、天井と床
   const throat = (up) => stations.map((_, i) => { const a = (i / (stations.length - 1)) * Math.PI; return V(X(0.17), -0.026 + (up ? 1 : -1) * 0.012 * Math.sin(a), Math.cos(a) * 0.03); });
   const cave = (from, up) => {
@@ -185,7 +186,7 @@ export function megamouth() {
   sheet(CX.map((s) => [X(s), BOT(s) + 0.002, 0]), px([[688, 56], [726, 98], [768, 128], [780, 106], [792, 80], [812, 53], [850, 20], [888, -13], [926, -46], [962, -78], [984, -88], [1000, -118]]), 11, tone, Z, FIN.ANAL);
   sheet([0.664, 0.7, 0.745, 0.795, 0.845, 0.895, 0.94, TAIL].map((s) => [X(s), TOP(s) - 0.002, 0]), px([[672, -34], [712, -36], [760, -50], [812, -66], [864, -82], [916, -97], [962, -111], [1000, -118]]), 7, tone, Z, FIN.DORSAL);
   for (const side of [-1, 1]) for (const face of [1, -1]) { // 対のひれ：上の面は暗く、下の面は淡い
-    const hex = (i, r) => (face > 0 ? (r ? 0xb8bcbe : i % 2 ? GREY : 0x3a3e43) : r ? 0xc4c7c8 : i % 2 ? 0x9a9ea1 : 0x8c9093);
+    const hex = (i, r) => (face > 0 ? (r ? 0xb8bcbe : i % 2 ? GREY : 0x3a3e43) : r ? 0x8c9195 : i % 2 ? 0x666b70 : 0x5d6267);
     const pair = (a, b, deg, tips, n, kind, dy) => {
       const base = [0, 0.33, 0.67, 1].map((k) => S(X(a + (b - a) * k), deg, side).multiply(V(1, 1, 0.93)).add(V(0, face * 0.0016, 0)).toArray());
       const y0 = base[0][1] - face * 0.0016;
