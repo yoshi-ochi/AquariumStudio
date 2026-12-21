@@ -92,7 +92,7 @@ export function bodyHeight(tank, id) {
 /** 水深が体高より浅い種（id の一覧）。浅い水に立つ鳥（wade）は除く */
 export function shallowSpecies(tank) {
   const depth = waterDepth(tank);
-  return Object.entries(tank.userData.creatures ?? {}).filter(([id, n]) => n > 0 && getCreature(id) && behaviorOf(getCreature(id)).mode !== 'wade' && bodyHeight(tank, id) > depth).map(([id]) => id);
+  return Object.entries(tank.userData.creatures ?? {}).filter(([id, n]) => n > 0 && getCreature(id) && !['wade', 'iguana'].includes(behaviorOf(getCreature(id)).mode) && bodyHeight(tank, id) > depth).map(([id]) => id);
 }
 
 /** tank.userData.creatures に合わせてモデルを作り直す。動きは種ごとの行動（lifeMotion.js）で決める */

@@ -13,6 +13,7 @@ import { swimParams } from './swimStyles.js';
 import { zoneKeep } from './swimZones.js';
 import { initDiver, diver, resetDiver } from './lifeDiver.js';
 import { initSeal, seal, resetSeal } from './lifeSeal.js';
+import { initIguana, iguana, resetIguana } from './lifeIguana.js';
 import { initRaft, raft } from './lifeRaft.js';
 import { initWade, wade } from './lifeWade.js';
 import { applyPose, curlTail } from './lifePose.js';
@@ -42,11 +43,12 @@ const MODES = {
   station: [initStation, station],
   diver: [initDiver, diver],
   seal: [initSeal, seal],
+  iguana: [initIguana, iguana],
   raft: [initRaft, raft],
   wade: [initWade, wade],
 };
 /** 体のつくり（姿勢）が要る動き方。違う体の種に指定されたら（管理者の上書き）うろつく動きにする */
-const NEEDS = { diver: 'penguin', raft: 'otter', wade: ['wader', 'bear'] };
+const NEEDS = { diver: 'penguin', raft: 'otter', iguana: 'iguana', wade: ['wader', 'bear'] };
 
 /**
  * 1匹の動きを作る。L は水槽内での体長（m）、sh は同じ水槽の同じ種で共有する状態（群れ・コロニー）、
@@ -154,6 +156,8 @@ export function reanchor(m, ctx) {
     resetDiver(m, ctx);
   } else if (m.mode === 'seal') {
     resetSeal(m, ctx);
+  } else if (m.mode === 'iguana') {
+    resetIguana(m, ctx);
   } else if (m.mode === 'cling') {
     m.H2 = holdPoint(m, ctx);
     m.st = 'swim';

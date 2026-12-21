@@ -255,4 +255,6 @@ export const RELEASES = {
   yamori: '2026-12-21',
   leopa: '2026-12-21',
   // 2026-12-21
+  marineiguana: '2026-12-21',
+  futoago: '2026-12-21',
 };
