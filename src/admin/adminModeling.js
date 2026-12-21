@@ -1,8 +1,6 @@
 import { PLANNED, plannedPlaceIds } from '../expedition/speciesRoster.js';
-import { DESTINATIONS, HIDDEN_PLACES } from '../expedition/creatureData.js';
-import { isModeled } from '../expedition/speciesRelease.js';
+import { CREATURES, DESTINATIONS, HIDDEN_PLACES } from '../expedition/creatureData.js';
 import { limitedIds } from '../stamps/aquariums.js';
-import { RELEASES } from '../expedition/speciesReleases.js';
 import { esc, toast } from './adminUi.js';
 import { addFormHtml, bindAddForm } from './modelingAdd.js';
 import { isMammal } from '../expedition/exclusive.js';
@@ -12,7 +10,7 @@ import { categoryTabsHtml, inCategory, bindCategoryTabs } from './categoryTabs.j
 const GACHA_CAT = { fish: '魚類・古代魚', amphibian: '両生類', reptile: '爬虫類', bird: '鳥類', mammal: '海獣' };
 
 /**
- * モデル待ちタブ：追加予定種（speciesRoster.js）と、和名だけで仮登録した種の一覧。参考画像（横・上・正面・その他）とメモを登録し、
+ * モデル待ちタブ：まだモデルの無い追加予定種（speciesRoster.js）と、和名だけで仮登録した種の一覧（モデルが出来た種は出さない）。参考画像（横・上・正面・その他）とメモを登録し、
  * 「モデル制作へ」で制作を依頼する。画像は Supabase の非公開ストレージ species-ref、状況は species_intake 表（supabase/species_intake.sql）。
  * PC 側は npm run species:pull で reference/fish/<和名>/ に取り込み、状況を「制作中」にする。
  * 仮登録の種（id が c_ で始まる行）は、モデルを作るときに情報を調べて npm run species:add で追加予定種に加える。加えたあとは和名で行とつなぐ。
@@ -25,19 +23,17 @@ const KINDS = [
   ['ref', 'その他', 'ひれ・模様のアップ、雌雄・幼魚など（何枚でも）', true],
 ];
 const STATES = {
-  released: ['公開済み', 'done'],
-  modeled: ['モデル完成', 'done'],
   modeling: ['制作中', 'work'],
   requested: ['制作依頼済み', 'req'],
   hold: ['保留', 'hold'],
   ready: ['画像あり', 'ready'],
   wait: ['画像待ち', 'wait'],
 };
-const FILTERS = [['todo', '未完成'], ['wait', '画像待ち'], ['ready', '画像あり'], ['req', '依頼・制作中'], ['hold', '保留'], ['done', '完成・公開'], ['all', 'すべて']];
-/** 絞り込みに合うか。「未完成」は完成した種と保留の種を除く */
+const FILTERS = [['todo', '未完成'], ['wait', '画像待ち'], ['ready', '画像あり'], ['req', '依頼・制作中'], ['hold', '保留'], ['all', 'すべて']];
+/** 絞り込みに合うか。「未完成」は保留の種を除く */
 const inFilter = (x, f) => {
   const c = STATES[x.state][1];
-  return f === 'all' || (f === 'todo' ? c !== 'done' && c !== 'hold' : f === 'req' ? c === 'req' || c === 'work' : c === f);
+  return f === 'all' || (f === 'todo' ? c !== 'hold' : f === 'req' ? c === 'req' || c === 'work' : c === f);
 };
 const MAX_SIDE = 2000;
 const placeName = (id) => [...DESTINATIONS, ...HIDDEN_PLACES].find((d) => d.id === id)?.name ?? id;
@@ -82,7 +78,7 @@ export class ModelingTab {
   _onPaste(e) {
     if (!document.querySelector('.ad-edit [data-slot]') || this.busy) return;
     const x = this._list().find((i) => i.id === this.sel);
-    if (!x || x.state === 'released' || x.state === 'modeled') return;
+    if (!x) return;
     const files = [...(e.clipboardData?.items ?? [])].filter((i) => i.kind === 'file' && i.type.startsWith('image/')).map((i) => i.getAsFile());
     if (!files.length) return;
     e.preventDefault();
@@ -121,9 +117,11 @@ export class ModelingTab {
       x.row ??= rows[x.id];
       const side = x.row?.images.some((i) => i.kind === 'side');
       x.cat = x.planned ? categoryOf(x.planned) : null; // 和名だけの仮登録は体形が未定なので「すべて」にだけ出る
-      x.state = x.planned && RELEASES[x.id] ? 'released' : x.planned && isModeled(x.planned) ? 'modeled' : x.row?.status === 'hold' ? 'hold' : x.row?.status === 'modeling' ? 'modeling' : x.row?.status === 'requested' ? 'requested' : side ? 'ready' : 'wait';
+      x.state = x.row?.status === 'hold' ? 'hold' : x.row?.status === 'modeling' ? 'modeling' : x.row?.status === 'requested' ? 'requested' : side ? 'ready' : 'wait';
     }
-    return out;
+    // ゲームに加わった種（モデルが出来た種）は、参考画像の有無を問わずモデル待ちから消す
+    const made = new Set(CREATURES.flatMap((c) => [c.id, c.name]));
+    return out.filter((x) => !made.has(x.id) && !made.has(x.name));
   }
 
   html() {
@@ -148,7 +146,7 @@ export class ModelingTab {
     }).join('');
     const cur = all.find((x) => x.id === this.sel);
     return `<div class="ad-split"><section class="ad-card"><h3>モデル待ちの魚種</h3>
-      <p class="ad-note">参考画像を登録して「モデル制作へ」を押すと、制作の対象になります。モデルが出来た種は、次の公開で自動的にゲームへ加わります。</p>
+      <p class="ad-note">参考画像を登録して「モデル制作へ」を押すと、制作の対象になります。モデルが出来た種は、この一覧から消えます。</p>
       ${addFormHtml(this)}
       <div class="ad-bar"><input id="ad-mq" placeholder="和名・学名で検索" value="${esc(this.q)}"><span>${shown.length}種</span></div>${cats}<div class="ad-chips" id="ad-mfilters">${chips}</div><ul class="ad-mlist">${items || '<p class="ad-note">該当する種はありません。</p>'}</ul></section>
       <section class="ad-card ad-edit">${cur ? this._editor(cur) : '<p class="ad-note">一覧の種を選ぶと、画像を登録できます。</p>'}</section></div>`;
@@ -156,7 +154,6 @@ export class ModelingTab {
 
   _editor(x) {
     const imgs = x.row?.images ?? [];
-    const locked = x.state === 'released' || x.state === 'modeled';
     const target = this._pasteKind(x);
     const slots = KINDS.map(([kind, label, hint, multi]) => {
       const list = imgs.filter((i) => i.kind === kind);
@@ -168,9 +165,7 @@ export class ModelingTab {
     const p = x.planned;
     const info = p ? `${p.sci ? `<p><em>${esc(p.sci)}</em></p>` : ''}<p class="ad-note">id ${esc(p.id)} ・ 全長 ${p.len}m ・ ${esc(x.places.join('・') || '採取地なし')}</p>${p.note ? `<p class="ad-note">${esc(p.note)}</p>` : ''}` : '<p class="ad-note">和名だけの仮登録です。ID・学名・体形・全長・レア度・採取地・解説は、モデルを作るときに調べて補います（補った値は報告されます。全長・レア度・採取地・解説などは、公開後に「魚種」タブで直せます）。</p>';
     const status = x.row?.status ?? 'draft';
-    const act = locked
-      ? `<p class="ad-note">モデルは完成しています（${STATES[x.state][0]}）。</p>`
-      : status === 'hold'
+    const act = status === 'hold'
         ? `<span class="ad-note">保留中です。「未完成」の一覧と制作の取り込みから外れています。</span><button id="ad-munhold" ${this.busy ? 'disabled' : ''}>保留を解く</button>`
       : status === 'draft'
         ? `<button id="ad-mreq" class="primary" ${imgs.some((i) => i.kind === 'side') && !this.busy ? '' : 'disabled'}>モデル制作へ</button>${imgs.some((i) => i.kind === 'side') ? '' : '<span class="ad-note">横からの画像を登録すると依頼できます</span>'}`
@@ -179,7 +174,7 @@ export class ModelingTab {
       <p class="ad-note">コピーした画像は Ctrl+V（Mac は ⌘V）で、枠の付いた欄に貼り付けられます。欄をクリックすると貼り付け先が変わります。</p>
       ${slots}
       <label class="ad-field wide"><span>制作メモ（体色・模様・雌雄など、伝えたいこと）</span><textarea id="ad-mmemo" rows="3">${esc(x.row?.memo ?? '')}</textarea></label>
-      <div class="ad-acts"><button id="ad-mmemo-save" ${this.busy ? 'disabled' : ''}>メモを保存</button>${act}${!locked && status !== 'hold' ? `<button id="ad-mhold" ${this.busy ? 'disabled' : ''}>保留にする</button>` : ''}${!p && !imgs.length ? '<button id="ad-mdrop" class="danger">この種を一覧から消す</button>' : ''}</div>
+      <div class="ad-acts"><button id="ad-mmemo-save" ${this.busy ? 'disabled' : ''}>メモを保存</button>${act}${status !== 'hold' ? `<button id="ad-mhold" ${this.busy ? 'disabled' : ''}>保留にする</button>` : ''}${!p && !imgs.length ? '<button id="ad-mdrop" class="danger">この種を一覧から消す</button>' : ''}</div>
       ${this.busy ? '<p class="ad-note">送信中…</p>' : ''}`;
   }
 
