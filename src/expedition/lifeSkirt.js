@@ -9,7 +9,7 @@ import { shapePush } from './solidShape.js';
  *          速さとしてなめらかに加える。両側から挟まれれば釣り合って止まる。頭と尾で押しが違えば、すき間に沿う向きへ体が回る
  *   抜け … 進もうとしているのに進めないときは、ゆっくり後ろへ下がり、行き先を選び直す（m.reaim。各動きが決める）。続けて詰まるほど長く下がる
  */
-export const SOFT = new Set(['diver', 'seal', 'raft']);
+export const SOFT = new Set(['diver', 'seal', 'raft', 'iguana']);
 
 const SKIN = 0.1; // 体のまわりの余裕（体長の倍数）。ここへ入ると、ゆっくり押され始める
 const PUSH = 6; // めり込みを戻す速さ（毎秒）。速く泳いでいるほど強くする（岩へ食い込まないように）

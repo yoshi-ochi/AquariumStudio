@@ -100,6 +100,7 @@ export default {
   '泳いでは水面・水底・岩の上で休む（アザラシ）': 'Swim, then rest at the surface, on the bottom or on rocks (seals)',
   '仰向けで浮き、潜って餌をとる（ラッコ）': 'Float on its back and dive for food (sea otters)',
   '浅い水に立って歩く（水鳥）': 'Wade in shallow water (wading birds)',
+  '陸や水底に立ち、ときどき泳ぐ（ウミイグアナ）': 'Stand on land or the bottom and swim now and then (marine iguana)',
   '住みかの周りで暮らす（クマノミ）': 'Stay around its home (clownfish)',
   '流れに向かって定位（渓流魚）': 'Hold position against the current (stream fish)',
   // expedition/fishingScene.js

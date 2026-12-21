@@ -28,6 +28,7 @@ import { PELAGIC } from './behaviorPelagic.js';
  *   raft    仰向けで浮き、底へ潜って餌をとり、水面で食べる（ラッコ。lifeRaft.js）
  *   wade    浅い水に立って歩く。足が着かない深さでは体を水面に保つ（フラミンゴ・ハシビロコウ。lifeWade.js）
  *           この4つの時間・割合・歩く速さと出典は semiData.js
+ *   iguana  地面や岩の上で4本あしで立って休み、ときどき歩く・あしをたたんで泳ぐ（ウミイグアナ。lifeIguana.js）
  *   host    宿主（イソギンチャク代わりの柔らかいサンゴ）の上で定位し、飛び出しては戻る（クマノミ）。range は宿主から離れる
  *           最大距離（体長の倍数）、nestle は触手に潜り込む割合
  *   station 流れに頭を向けて定位し、流れてくる餌へ飛び出して戻る（渓流魚。lifeStation.js・数値の出典は stationData.js）。
@@ -259,7 +260,7 @@ export const ID_BEH = {
   yamori: B('walk', 0.45, { ground: 0, rest: [10, 60] }),
   leopa: B('walk', 0.15, { ground: 0, rest: [20, 90] }),
   futoago: B('walk', 0.14, { ground: 0, rest: [30, 120] }), // 日なたでじっとして、ときどき歩く
-  marineiguana: B('wander', 0.45, { layer: [0.03, 0.4], pause: 0.45, events: ['peck'] }), // 海底の海藻をかじりながら泳ぐ
+  marineiguana: B('iguana', 0.45, { layer: [0.05, 0.5], ground: 0 }), // ふだんは立って休み、ときどき泳ぐ
   ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
   sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1], ground: 0.17 }), // サカサクラゲ
   // 第28弾（体形ごとの標準と違う種だけ）
@@ -319,7 +320,7 @@ export const MODE_NAMES = {
   cruise: t('周回（外洋性）'), wander: t('泳いでは止まる'), rest: t('底で待ち伏せ・休む'), crevice: t('岩穴から顔を出す'), burrow: t('砂の巣穴から出入り'),
   cling: t('海藻に尾を巻き付ける'), pulse: t('拍動で漂う'), vertical: t('縦の姿勢で静止'), walk: t('海底を歩く'), host: t('住みかの周りで暮らす（クマノミ）'),
   station: t('流れに向かって定位（渓流魚）'),
-  diver: t('翼で泳ぎ、陸へ上がる（ペンギン）'), seal: t('泳いでは水面・水底・岩の上で休む（アザラシ）'), raft: t('仰向けで浮き、潜って餌をとる（ラッコ）'), wade: t('浅い水に立って歩く（水鳥）'),
+  diver: t('翼で泳ぎ、陸へ上がる（ペンギン）'), seal: t('泳いでは水面・水底・岩の上で休む（アザラシ）'), raft: t('仰向けで浮き、潜って餌をとる（ラッコ）'), wade: t('浅い水に立って歩く（水鳥）'), iguana: t('陸や水底に立ち、ときどき泳ぐ（ウミイグアナ）'),
 };
 /** 管理者が魚種ごとに上書きできる値（c.beh）。layer は [下, 上]（水底0〜水面1） */
 export const BEH_KEYS = ['mode', 'cruise', 'burst', 'every', 'kick', 'pause', 'range', 'nestle', 'hunt', 'escape', 'gap', 'leapH', 'pair', 'layer'];
