@@ -246,5 +246,4 @@ export const RELEASES = {
   akagutsu: '2026-12-21',
   aburabouzu: '2026-12-21',
   fusaginpo: '2026-12-21',
-  megamouth: '2026-12-21',
 };
