@@ -133,8 +133,9 @@ function tracedBody(a, c, P) {
 /**
  * 2本の点列の間に面を張る。dots: ひれの斑点 [[点, 半径, 色], ...]。データ側の半径は写真の px（同じ形に入れて、ひれと一緒に揺らす）
  * edges: ひれの縁取り [[幅, 色, 始めの条, 終わりの条], ...]。面のすぐ外に重ねる（段を分けないので、揺れても離れない）
+ * threads: ひれの縁から伸びる糸 [[点, 点, 根元の幅, 色], ...]。先はとがる
  */
-function band(from, to, hex, dots = [], edges = []) {
+function band(from, to, hex, dots = [], edges = [], threads = []) {
   const mesh = new Mesh();
   for (let i = 0; i < from.length - 1; i++) mesh.quad(from[i], from[i + 1], to[i], to[i + 1], Array.isArray(hex) ? hex[i] : hex, i % 2);
   for (const [[x, y], r, h] of dots) for (const s of [-1, 1]) disc(mesh, [x, y, s * 0.003], r, 6, h, s);
@@ -143,6 +144,7 @@ function band(from, to, hex, dots = [], edges = []) {
     const inner = (i) => lift(mix(to[i], from[i], Math.min(1, w / Math.max(1e-6, Math.hypot(to[i][0] - from[i][0], to[i][1] - from[i][1])))));
     for (let i = i0; i < i1; i++) mesh.quad(inner(i), inner(i + 1), lift(to[i]), lift(to[i + 1]), h, i % 2);
   }
+  for (const [p, q, w, h] of threads) mesh.tri([p[0], p[1] + w / 2, p[2]], [p[0], p[1] - w / 2, p[2]], q, h);
   return mesh.build();
 }
 
@@ -170,7 +172,7 @@ function tracedFin(a, f, hex, P, side) {
   if (f.rim) {
     const inner = base.map((p, i) => mix(p, outer[i], 1 - f.rim));
     parts.push(band(base, inner, hex), band(inner, outer, f.rimHex ?? RIM));
-  } else parts.push(band(base, outer, hex, f.dots?.map(([x, y, r, h]) => [P([x, y], tipZ), r / a.photo.length, h]), f.edges?.map(([w, ...e]) => [w / a.photo.length, ...e])));
+  } else parts.push(band(base, outer, hex, f.dots?.map(([x, y, r, h]) => [P([x, y], tipZ), r / a.photo.length, h]), f.edges?.map(([w, ...e]) => [w / a.photo.length, ...e]), f.threads?.map(([x0, y0, x1, y1, w, h]) => [P([x0, y0], tipZ), P([x1, y1], tipZ), w / a.photo.length, h])));
   if (f.clear) {
     const g = band(outer, f.clear.map((p) => P(p, tipZ)), new THREE.Color(hex).lerp(new THREE.Color(0xffffff), 0.45).getHex());
     g.userData.clear = true;

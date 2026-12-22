@@ -75,7 +75,7 @@ export const CREATURES = [
   c('ankou', 'アンコウ', 'lump', 0.6, 3, 8, 15, 0x5c5340, 0xbdb39a, 0x463f30, { pat: 'mottle', mark: 0x38322a }),
   c('mizudako', 'ミズダコ', 'octopus', 3, 2, 8, 10, 0xa84f3c, 0xdfa48e, 0x8c4031),
   // 慶良間諸島
-  c('chinanago', 'チンアナゴ', 'garden', 0.35, 1, 1, 2.5, 0xe8e2cc, 0xf6f2e4, 0x2a2a2a),
+  c('chinanago', 'チンアナゴ', 'garden', 0.35, 1, 1, 2.5, 0xece6d2, 0xf6f2e4, 0x2a2a2a),
   c('deba', 'デバスズメダイ', 'clown', 0.07, 1, 1, 0.7, 0x5fd0c4, 0x9be6dc, 0x46b0a6),
   c('hanamino', 'ハナミノカサゴ', 'moorish', 0.28, 2, 2, 5, 0xc4583e, 0xf0dcc8, 0xa84630, { pat: 'bands', bands: 7, mark: 0xf4ece0 }),
   c('otohime', 'オトヒメエビ', 'lobster', 0.07, 2, 1, 3, 0xf0ece0, 0xffffff, 0xc23a3a),
@@ -123,7 +123,7 @@ export const CREATURES = [
   c('houbou', 'ホウボウ', 'perch', 0.35, 2, 3, 3, 0xc86450, 0xe8d0c8, 0xe8a090),
   c('gonzui', 'ゴンズイ', 'perch', 0.2, 1, 1, 1.5, 0x3a3226, 0xd8d0c0, 0x5a4c3c, { pat: 'stripes', mark: 0xf0e0a0 }),
   c('oniokoze', 'オニオコゼ', 'grouper', 0.2, 2, 2, 3, 0x5a4c3e, 0x8a7a68, 0x4a3e32, { pat: 'mottle', mark: 0x3a3028 }),
-  c('nishikianago', 'ニシキアナゴ', 'garden', 0.35, 2, 1, 3, 0xe89a30, 0xeaa040, 0xf4f0ea, { ringBands: true }),
+  c('nishikianago', 'ニシキアナゴ', 'garden', 0.35, 2, 1, 3, 0xe89a30, 0xeaa040, 0xf4f0ea),
   c('rurisuzume', 'ルリスズメダイ', 'clown', 0.07, 1, 1, 1, 0x5ac8e8, 0x9adcf0, 0x3a8ac8),
   c('kingyohana', 'キンギョハナダイ', 'perch', 0.12, 1, 1, 1.5, 0xe8904a, 0xe8d0d8, 0xe8b8a8),
   c('gomamongara', 'ゴマモンガラ', 'perch', 0.7, 2, 5, 4, 0x6a6050, 0xb8b4ac, 0xe0dcb0),
