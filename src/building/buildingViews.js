@@ -1,6 +1,7 @@
 import { PLAN_FLOORS, WING_FLOORS, SLUG_FLOORS, isExtraFloor, ZONES, ZONE_TYPE, MAX_ZONE_NAME, defaultZoneName, floorLabel, getZone } from './blueprint.js';
 import { jobHtml, boostButton, timeNote } from './builder.js';
 import { zoneSeconds } from '../management/buildTimes.js';
+import { FLOOR_TYPES, WALL_TYPES } from '../room/roomData.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 import { EXPAND_COST, EXPAND_SLOTS } from './backyardData.js';
@@ -12,8 +13,8 @@ import { t } from '../i18n/i18n.js';
 
 /** 館内エリアの解放と、解放済みエリアの名前・床と壁の色 */
 export class ZoneView {
-  constructor({ economy, getUnlocked, onUnlock, getLook, onLook, onRename, builder }) {
-    Object.assign(this, { economy, getUnlocked, onUnlock, getLook, onLook, onRename, builder });
+  constructor({ economy, getUnlocked, onUnlock, getLook, onLook, getDefault, onDefault, onRename, builder }) {
+    Object.assign(this, { economy, getUnlocked, onUnlock, getLook, onLook, getDefault, onDefault, onRename, builder });
     this.editing = null;
   }
 
@@ -27,6 +28,19 @@ export class ZoneView {
       <div class="gs-btns">${indoor ? `<button data-act="zone-color-reset" data-id="${z.id}">${t('床・壁・天井を全館の設定に戻す')}</button>` : ''}<button data-act="zone-edit-done">${t('閉じる')}</button></div></div>`;
   }
 
+  /** 全館の標準の床・壁・天井。エリアごとに決めた所と、壁1枚ごとに決めた所は変わらず、決めていない所だけがこれに従う */
+  _defaults() {
+    const d = this.getDefault();
+    const types = (kind, list) => `<div class="seg">${list.map((x) => `<button data-act="zone-default-type" data-id="${kind}:${x.id}" class="${d[kind].type === x.id ? 'active' : ''}">${x.label}</button>`).join('')}</div>`;
+    const color = (kind) => `<input type="color" data-field="zone-default-${kind}" value="${d[kind].color}" aria-label="${t('色')}">`;
+    const row = (label, body) => `<div class="zn-def-row"><b>${label}</b>${body}</div>`;
+    return `<div class="st-sum zn-defaults"><div class="st-head"><b>${t('全館の標準')}</b></div>
+      <small>${t('床・壁・天井の標準の色と質感です。エリアや壁を個別に変えた所はそのままで、変えていない所だけがここに従います。')}</small>
+      ${row(t('床'), types('floor', FLOOR_TYPES) + color('floor'))}
+      ${row(t('壁'), types('wall', WALL_TYPES) + color('wall'))}
+      ${row(t('天井'), color('ceiling'))}</div>`;
+  }
+
   html() {
     const unlocked = this.getUnlocked();
     const level = this.economy.stage.level;
@@ -38,7 +52,7 @@ export class ZoneView {
         if (unlocked.has(z.id)) {
           // 解放済み：床・壁の色見本つき。タップで名前と色の編集を下に開く
           const look = this.getLook(z.id);
-          const swatch = outdoor ? '<i class="zn-sw out"></i>' : `<i class="zn-sw" style="--f:${look.floor};--w:${look.wall}"></i>`;
+          const swatch = outdoor ? '<i class="zn-sw out"></i>' : `<i class="zn-sw" data-zone="${z.id}" style="--f:${look.floor};--w:${look.wall}"></i>`;
           const tile = `<button class="zn-tile ${this.editing === z.id ? 'active' : ''}" data-act="zone-edit" data-id="${z.id}">${swatch}<b>${esc(z.name)}</b><small>${z.text}</small><span class="zn-tag">${t('✎ 編集')}</span></button>`;
           return this.editing === z.id ? tile + this._editor(z) : tile;
         }
@@ -52,12 +66,22 @@ export class ZoneView {
       return `<h4 class="gs-sub">${floorLabel(floor)}</h4><div class="zn-grid">${items.join('')}</div>`;
     });
     const pen = this.seaPen;
-    return rows.join('') + `<p class="gs-empty">${t('地下展示室・別館・屋外生け簀の増築は、レイアウト編集の「増築」タブから行えます。')}</p>`;
+    return this._defaults() + rows.join('') + `<p class="gs-empty">${t('地下展示室・別館・屋外生け簀の増築は、レイアウト編集の「増築」タブから行えます。')}</p>`;
   }
 
   /** 色の選択はその場で建物に反映する */
   input(el) {
     const f = el.dataset.field;
+    if (f?.startsWith('zone-default-')) {
+      this.onDefault(f.slice(13), 'color', el.value);
+      // エリアの色見本も、標準に従っている所はその場で合わせる（描き直すと色の選択が閉じる）
+      for (const sw of el.ownerDocument.querySelectorAll('.zn-sw[data-zone]')) {
+        const look = this.getLook(sw.dataset.zone);
+        sw.style.setProperty('--f', look.floor);
+        sw.style.setProperty('--w', look.wall);
+      }
+      return;
+    }
     if (f === 'zone-floor' || f === 'zone-wall' || f === 'zone-ceiling') this.onLook(el.dataset.id, f.slice(5), el.value);
   }
 
@@ -66,6 +90,10 @@ export class ZoneView {
     else if (act === 'zone-edit-done') this.editing = null;
     else if (act === 'zone-rename') this.onRename(id, b?.closest('.gs-list')?.querySelector('#zn-name')?.value ?? '');
     else if (act === 'zone-color-reset') this.onLook(id, null);
+    else if (act === 'zone-default-type') {
+      const [kind, type] = id.split(':');
+      this.onDefault(kind, 'type', type);
+    }
     if (act.startsWith('zone-') && act !== 'zone-open') return true;
     if (act === 'build-boost') {
       const [kind, jid] = id.split('|');
