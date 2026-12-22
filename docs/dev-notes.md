@@ -128,6 +128,8 @@
 - `src/decor/furniture/data.js` に1行（id・名前・寸法・レア度・くぐれるか）足し、同じ id の形の関数をエリアごとのファイルに書くと、カタログ・ガチャ・確率表に入る。寸法は実物に合わせる（置ける場所の判定に使う）。
 - 形は `kit.js` の部品（頂点色つき）を質感ごとに1メッシュへまとめる。形は定義ごとに1回だけ作って使い回すので、`userData.shared` の形・材質は捨てない。
 - テーマのある物は `src/decor/decorThemes.js` のその台の `keys` に足す（足さなければ「テーマなし」の台に出る）。台の景色は `src/ui/gachaDecorScenes.js`。
+- コインで買う物（壁・擬岩）は `data.js` の `WALLS` に値段つきで足す（`unlock` を付けない物はガチャに入らない）。擬岩の形は `walls.js` の `rocky`（横方向に繰り返す岩肌）。
+- 水槽台・説明プレート・天井照明のデザインの見本は `src/decor/skinSample.js`。サムネイルは `s_<種類>_<id>.webp`。見本の形を変えたら `rev` を上げて撮り直す。照明の器具の形は `src/room/lightFixture.js`（部屋と共用）。
 - 足したら英訳（`src/i18n/en/furniture.js`）と配信サムネイル（`bakeThumbs`）も足す。
 
 ## ウミウシ館

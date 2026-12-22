@@ -230,8 +230,6 @@ a.ad-dl { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; 
 .am-cell.r3 { background: linear-gradient(160deg, #efe4ff, #9a6ae0); }
 .am-cell.r4 { background: linear-gradient(160deg, #fff6d2, #e3a92b); }
 .am-cell img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
-.am-icon { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; }
-.am-icon svg { width: 70%; height: 80%; }
 .am-cell small { color: #16303f; font-weight: 600; width: 100%; overflow: hidden; font-size: 11px; line-height: 1.25; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .am-cell.sel { border-color: var(--accent); }
 .am-cell.picked { border-color: var(--accent); outline: 2px solid var(--accent); }

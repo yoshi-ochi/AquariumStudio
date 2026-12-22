@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { buildObject, disposeObject } from '../tanks/tankBuilder.js';
+import { disposeObject } from '../tanks/tankBuilder.js';
 
 /** 管理者ツールの内装の試し見。ゲームと同じ形をゆっくり回す（ドラッグで向き、ホイール・ピンチで寄る）。canvas は1つを付け直して使う */
 export class DecorPreview {
@@ -24,15 +24,15 @@ export class DecorPreview {
     new ResizeObserver(() => this._resize()).observe(this.canvas);
   }
 
-  show(def, skin) {
-    const key = `${def.id}|${skin ?? ''}`;
+  /** build：形を作る関数。key が同じなら作り直さない */
+  show(key, build) {
     if (key === this.key) return;
     this.key = key;
     if (this.obj) {
       this.scene.remove(this.obj);
       disposeObject(this.obj);
     }
-    this.obj = buildObject(def, { skin });
+    this.obj = build();
     this.scene.add(this.obj);
     const ball = new THREE.Box3().setFromObject(this.obj).getBoundingSphere(new THREE.Sphere());
     this.controls.target.copy(ball.center);

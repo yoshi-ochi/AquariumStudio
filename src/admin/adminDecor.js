@@ -2,7 +2,8 @@ import { RARITY_NAME } from '../expedition/creatureData.js';
 import { DECOR_POOL, decorOdds } from '../decor/decor.js';
 import { DECOR_IDS, themeOf } from '../decor/decorThemes.js';
 import { getDef } from '../tanks/tankData.js';
-import { picture } from '../ui/rewardBlocks.js';
+import { buildObject } from '../tanks/tankBuilder.js';
+import { sampleOf, buildSkinSample } from '../decor/skinSample.js';
 import { DecorPreview } from './decorPreview.js';
 import { esc } from './adminUi.js';
 
@@ -14,13 +15,10 @@ const LOCAL = '../../public/thumbs/';
 const THUMB = import.meta.env.DEV ? new URL(LOCAL, import.meta.url).href : /github\.io$/.test(location.hostname) ? '../thumbs/' : 'https://yoshi-ochi.github.io/AquariumStudio/thumbs/';
 const RARITIES = [[0, 'すべて'], ...[1, 2, 3, 4].map((r) => [r, RARITY_NAME[r]])];
 const nameOf = (id) => themeOf(id)?.name ?? 'テーマなしガチャ';
-/** 景品の形：館内オブジェはその物、水槽台・説明プレートのデザインは代表の1つに塗る。天井照明は形が部屋の側にあるので無い */
-const SKIN_DEF = { stand: 'stand60', plate: 'infoPlate' };
-function shapeOf(key) {
-  const [type, a, b] = key.split(':');
-  if (type === 'obj') return { def: getDef(a) };
-  return SKIN_DEF[a] ? { def: getDef(SKIN_DEF[a]), skin: b } : null;
-}
+const objOf = (key) => (key.startsWith('obj:') ? getDef(key.slice(4)) : null);
+/** 配信サムネイルのファイル名（デザインは見本モデル） */
+const thumbOf = (key) => (objOf(key) ? `d_${key.slice(4)}` : `s_${sampleOf(key).id}`);
+const buildPrize = (key) => (objOf(key) ? buildObject(objOf(key)) : buildSkinSample(sampleOf(key)));
 
 export class DecorTab {
   constructor(rerender) {
@@ -33,7 +31,7 @@ export class DecorTab {
   }
 
   _cell(p) {
-    const img = p.key.startsWith('obj:') ? `<img src="${THUMB}d_${esc(p.key.slice(4))}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="am-icon">${picture({ kind: 'decor', key: p.key, chip: p.chip }, new Map())}</span>`;
+    const img = `<img src="${THUMB}${esc(thumbOf(p.key))}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
     return `<button class="am-cell r${p.rarity} ${this.focus === p.key ? 'sel' : ''}" data-key="${esc(p.key)}" title="${esc(p.name)}（${RARITY_NAME[p.rarity]}）">${img}<small>${esc(p.name)}</small></button>`;
   }
 
@@ -59,11 +57,11 @@ export class DecorTab {
     const p = DECOR_POOL.find((x) => x.key === this.focus);
     if (!p) return '<h3>試し見</h3><p class="ad-note">ブロックを押すと、ここに出ます。</p>';
     const rate = decorOdds(p.machine).flatMap((t) => t.items).find((x) => x.key === p.key)?.rate;
-    const shape = shapeOf(p.key);
-    const s = p.key.startsWith('obj:') && shape.def.size;
-    const facts = [nameOf(p.machine), rate == null ? '出ません（排出率0%）' : `出る確率 ${+rate.toFixed(2)}%`, s && `幅${s.w}×奥行${s.d}×高さ${s.h}m`, s && shape.def.walk && 'くぐれる', p.key].filter(Boolean);
+    const def = objOf(p.key);
+    const s = def?.size;
+    const facts = [nameOf(p.machine), rate == null ? '出ません（排出率0%）' : `出る確率 ${+rate.toFixed(2)}%`, s && `幅${s.w}×奥行${s.d}×高さ${s.h}m`, def?.walk && 'くぐれる', p.key].filter(Boolean);
     return `<h3>${esc(p.name)} <i>${RARITY_NAME[p.rarity]}</i></h3>
-      ${shape ? '<div class="ad-swim-view" id="dc-view"></div>' : '<p class="ad-note">天井照明の形は、ゲームの部屋の編集で確かめてください。</p>'}
+      <div class="ad-swim-view" id="dc-view"></div>
       <p class="ad-note">${facts.map(esc).join('・')}</p>`;
   }
 
@@ -91,9 +89,8 @@ export class DecorTab {
     qi.addEventListener('compositionend', () => qi.oninput({}));
     const view = root.querySelector('#dc-view');
     if (!view) return;
-    const { def, skin } = shapeOf(this.focus);
     this.preview ??= new DecorPreview();
-    this.preview.show(def, skin);
+    this.preview.show(this.focus, () => buildPrize(this.focus));
     this.preview.mount(view);
   }
 }

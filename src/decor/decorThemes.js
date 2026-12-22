@@ -2,7 +2,7 @@ import { t } from '../i18n/i18n.js';
 
 /**
  * 内装ガチャの台（データのみ）。テーマごとに1台ずつで、どのテーマにも入れない景品は「内装ガチャ」（DECOR）から出る。
- * 景品は必ずどれか1台だけに入る。なるべく1つの台に全部のレア度（1〜4）をそろえる（欠けると、残りのレア度の確率が上がる。観葉植物はまだ青と紫だけ）。
+ * 景品は必ずどれか1台だけに入る。なるべく1つの台に全部のレア度（1〜4）をそろえる（欠けると、残りのレア度の確率が上がる）。
  * keys は decorData.js の objKey（obj:id）・skinKey（skin:種類:id）
  */
 export const DECOR = 'decor';
@@ -15,7 +15,7 @@ export const DECOR_THEMES = [
   { id: 'decor_jungle', name: t('熱帯雨林ガチャ'), text: t('苔むした倒木・巨大なシダ・霧の出る岩など、ジャングルの飾りが出ます。'), keys: obj('mossLog', 'logSteps', 'fernPlanter', 'vinePlanter', 'campSet', 'mistRock') },
   { id: 'decor_port', name: t('漁港ガチャ'), text: t('大漁旗・浮き球・トロ箱・舵輪など、日本の漁港の飾りが出ます。'), keys: obj('ukidama', 'torobako', 'tairyobata', 'tetraBench', 'helmWheel', 'anchor') },
   { id: 'decor_museum', name: t('博物・標本ガチャ'), text: t('クジラやイルカの骨格標本・液浸標本・解説パネル・看板など、博物館の展示が出ます。'), keys: obj('whaleBones', 'dolphinBones', 'jarRack', 'shellShelf', 'microscopeDesk', 'glowPanel', 'glowPanelBig', 'keeperBoard', 'noFlash', 'noKnock') },
-  { id: 'decor_plant', name: t('観葉植物ガチャ'), text: t('モンステラ・ケンチャヤシ・ウンベラータなど、館内を飾る大型の観葉植物が出ます。'), keys: obj('monstera', 'kentia', 'umbellata') },
+  { id: 'decor_plant', name: t('観葉植物ガチャ'), text: t('ポトスやサボテンの小さな鉢植えから、ガジュマルやカポックの大木まで、大小15種の植物が出ます。'), keys: obj('monstera', 'kentia', 'umbellata', 'pothos', 'sansevieria', 'cactusMix', 'adiantum', 'bromeliad', 'rubberTree', 'dracaena', 'alocasia', 'strelitzia', 'treeFern', 'gajumaru', 'kapok') },
 ];
 export const DECOR_IDS = [DECOR, ...DECOR_THEMES.map((m) => m.id)];
 export const isDecor = (id) => DECOR_IDS.includes(id);

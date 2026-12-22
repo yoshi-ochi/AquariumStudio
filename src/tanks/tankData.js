@@ -61,9 +61,9 @@ export const STRUCTURE_DEFS = [
   // 説明プレート：水槽のそばに立てる解説板（デザインは内装ガチャで増える）
   { id: 'infoPlate', name: t('説明プレート'), shape: 'infoPlate', size: { w: 0.5, h: 1.05, d: 0.3 }, price: 8000, skin: 'plate' },
   // 内装ガチャで出る館内オブジェ（unlock: 'gacha'。当たった数だけ置ける。price は「解放」だったころの値段で、切り替え後は 0 になる＝decorPrice）。src/decor/
-  { id: 'monstera', name: t('モンステラ（大型観葉植物）'), shape: 'monstera', size: { w: 0.9, h: 1.5, d: 0.9 }, price: 20000, unlock: 'gacha', group: 'decorHall' },
-  { id: 'kentia', name: t('ケンチャヤシ（大型観葉植物）'), shape: 'kentia', size: { w: 1.1, h: 2.1, d: 1.1 }, price: 25000, unlock: 'gacha', group: 'decorHall' },
-  { id: 'umbellata', name: t('ウンベラータ（大型観葉植物）'), shape: 'umbellata', size: { w: 0.9, h: 1.9, d: 0.9 }, price: 30000, unlock: 'gacha', group: 'decorHall' },
+  { id: 'monstera', name: t('モンステラ（大型観葉植物）'), shape: 'monstera', size: { w: 0.9, h: 1.5, d: 0.9 }, price: 20000, unlock: 'gacha', group: 'decorPlant' },
+  { id: 'kentia', name: t('ケンチャヤシ（大型観葉植物）'), shape: 'kentia', size: { w: 1.1, h: 2.1, d: 1.1 }, price: 25000, unlock: 'gacha', group: 'decorPlant' },
+  { id: 'umbellata', name: t('ウンベラータ（大型観葉植物）'), shape: 'umbellata', size: { w: 0.9, h: 1.9, d: 0.9 }, price: 30000, unlock: 'gacha', group: 'decorPlant' },
   { id: 'tatami', name: t('畳'), shape: 'tatami', size: { w: 1.82, h: 0.06, d: 0.91 }, price: 10000, unlock: 'gacha', group: 'decorHall' },
   { id: 'shoji', name: t('障子'), shape: 'shoji', size: { w: 1.8, h: 1.9, d: 0.06 }, price: 15000, unlock: 'gacha', group: 'decorHall' },
   { id: 'takegaki', name: t('竹垣'), shape: 'takegaki', size: { w: 1.8, h: 1.2, d: 0.12 }, price: 15000, unlock: 'gacha', group: 'decorHall' },

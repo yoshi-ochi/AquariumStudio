@@ -1,7 +1,7 @@
 import { t } from '../../i18n/i18n.js';
 
 /**
- * 内装ガチャの家具・置き物（データのみ。機能は無い飾り）。形は同じフォルダの各ファイル（index.js の FURNITURE）。
+ * 内装ガチャの家具・置き物と、コインで買える壁（データのみ。機能は無い飾り）。形は同じフォルダの各ファイル（index.js の FURNITURE）。
  * [id, 名前, 幅, 高さ, 奥行, レア度, くぐれるか]。くぐれる物（walk）は来館者と歩く視点が通り抜ける。
  * 天井から吊る物は高さ 3.55m（天井は 3.6m）
  */
@@ -121,11 +121,40 @@ const GROUPS = {
     ['helmWheel', t('舵輪'), 1, 1.5, 0.5, 3],
     ['anchor', t('錨'), 1.2, 1.7, 0.6, 2],
   ],
+  decorPlant: [
+    ['pothos', t('ポトス'), 0.5, 0.95, 0.5, 1],
+    ['sansevieria', t('サンスベリア'), 0.4, 0.78, 0.4, 1],
+    ['cactusMix', t('サボテンの寄せ植え'), 0.54, 0.5, 0.54, 1],
+    ['adiantum', t('アジアンタム'), 0.6, 0.55, 0.6, 1],
+    ['bromeliad', t('ブロメリア'), 0.7, 0.62, 0.7, 2],
+    ['rubberTree', t('カシワバゴムノキ'), 0.8, 1.7, 0.7, 2],
+    ['dracaena', t('幸福の木'), 1, 1.75, 1, 2],
+    ['alocasia', t('クワズイモ'), 1.4, 1.6, 1.3, 3],
+    ['strelitzia', t('オーガスタ'), 1.7, 2.4, 1.4, 3],
+    ['treeFern', t('木生シダ（ヘゴ）'), 2.2, 2.5, 2.2, 3],
+    ['gajumaru', t('ガジュマルの大木'), 2.7, 3.3, 2.4, 4],
+    ['kapok', t('カポックの大木（板根）'), 2.9, 3.58, 2.6, 4],
+  ],
 };
+/** コインで買える壁・擬岩パネル（ガチャには入れない）[id, 名前, 幅, 高さ, 奥行, 値段, くぐれるか] */
+const WALLS = [
+  ['rockPanel', t('擬岩パネル（灰色）'), 2, 2.6, 0.6, 25000],
+  ['rockPanelBrown', t('擬岩パネル（茶色）'), 2, 2.6, 0.6, 25000],
+  ['rockPanelMoss', t('擬岩パネル（苔とシダ）'), 2, 2.6, 0.75, 30000],
+  ['rockPanelLow', t('擬岩パネル（低い・灰色）'), 2, 1.1, 0.6, 15000],
+  ['rockPillar', t('擬岩の柱'), 1.1, 3.5, 1.1, 30000],
+  ['rockArch', t('擬岩のアーチ'), 3, 2.9, 0.8, 60000, true],
+  ['greenWall', t('壁面緑化パネル'), 2.1, 2.4, 0.6, 45000],
+  ['woodWall', t('木の壁'), 2, 2.4, 0.12, 15000],
+  ['brickWall', t('レンガの壁'), 2, 2.4, 0.2, 18000],
+];
 const ROWS = Object.entries(GROUPS).flatMap(([group, list]) => list.map((r) => [group, ...r]));
 
 /** 館内オブジェの定義（tankData.js の STRUCTURE_DEFS に入る） */
-export const FURNITURE_DEFS = ROWS.map(([group, id, name, w, h, d, , walk]) => ({ id, name, shape: 'furniture', size: { w, h, d }, price: 0, unlock: 'gacha', group, ...(walk && { walk: true }) }));
+export const FURNITURE_DEFS = [
+  ...ROWS.map(([group, id, name, w, h, d, , walk]) => ({ id, name, shape: 'furniture', size: { w, h, d }, price: 0, unlock: 'gacha', group, ...(walk && { walk: true }) })),
+  ...WALLS.map(([id, name, w, h, d, price, walk]) => ({ id, name, shape: 'furniture', size: { w, h, d }, price, group: 'decorWall', ...(walk && { walk: true }) })),
+];
 /** 内装ガチャの景品（decorData.js の GACHA_OBJECTS に入る） */
 export const FURNITURE_PRIZES = ROWS.map((r) => ({ id: r[1], rarity: r[6] }));
 /** カタログのタブ */
@@ -135,4 +164,6 @@ export const FURNITURE_GROUPS = {
   decorFun: t('お土産・写真'),
   decorBack: t('裏方'),
   decorArea: t('エリアの飾り'),
+  decorPlant: t('観葉植物'),
+  decorWall: t('壁・擬岩'),
 };

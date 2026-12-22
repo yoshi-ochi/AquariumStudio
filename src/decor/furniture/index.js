@@ -11,9 +11,11 @@ import { WAFU } from './wafu.js';
 import { POLAR } from './polar.js';
 import { JUNGLE } from './jungle.js';
 import { PORT } from './port.js';
+import { PLANTS } from './plants.js';
+import { WALLS } from './walls.js';
 
 /** 家具・置き物の形 { 定義の id: (kit, size) => void }。定義は data.js */
-export const FURNITURE = { ...ENTRANCE, ...REST, ...FUN, ...SPECIMEN, ...BACKYARD, ...DEEP, ...TROPIC, ...WAFU, ...POLAR, ...JUNGLE, ...PORT };
+export const FURNITURE = { ...ENTRANCE, ...REST, ...FUN, ...SPECIMEN, ...BACKYARD, ...DEEP, ...TROPIC, ...WAFU, ...POLAR, ...JUNGLE, ...PORT, ...PLANTS, ...WALLS };
 
 const made = new Map(); // id → まとめた部品（形は1回だけ作り、置いた数だけ使い回す）
 export function buildFurniture(g, def) {
