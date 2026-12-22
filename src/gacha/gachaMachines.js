@@ -1,17 +1,17 @@
 import { lang } from '../i18n/i18n.js';
+import { DECOR_IDS } from '../decor/decorThemes.js';
 
 /**
- * 並べるガチャと期間。区分ごとのガチャと内装ガチャは常設で、管理者ツールの「ガチャ」タブで非表示・期間を決め、期間限定のガチャを足せる。
+ * 並べるガチャと期間。区分ごとのガチャと内装ガチャ（テーマごと。src/decor/decorThemes.js）は常設で、管理者ツールの「ガチャ」タブで非表示・期間を決め、期間限定のガチャを足せる。
  * 設定は game_config（key = 'creatures'）の gacha に入り、起動時に creatureConfig.js の applyConfig が反映する：
  * {
  *   rates: { 1, 2, 3, 4 }（レア度ごとの確率%。全ガチャ共通。gachaRates.js）,
- *   machines: { [区分か 'decor']: { hidden, from, until, rates } },
+ *   machines: { [区分か内装の台]: { hidden, from, until, rates } },
  *   added: [{ id: 'lim_…', name, nameEn, text, textEn, scene, species: [id…], hidden, from, until, rates }],
  * }
  * from・until は時刻（ミリ秒）。無ければ、始まり・終わりを決めない。有償ダイヤの回はサーバー（supabase/gacha.sql）も同じ設定を見る。
  */
-export const DECOR = 'decor';
-export const BASE_MACHINES = ['bird', 'reptile', 'amphibian', 'mammal', 'fish', DECOR];
+export const BASE_MACHINES = ['bird', 'reptile', 'amphibian', 'mammal', 'fish', ...DECOR_IDS];
 
 let base = [];
 let limited = [];

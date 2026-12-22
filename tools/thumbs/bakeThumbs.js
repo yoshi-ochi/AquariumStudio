@@ -12,6 +12,7 @@ import { thumbKey, thumbFile, loadThumbManifest } from '/src/core/thumbCache.js'
 import { ALL_DEFS } from '/src/tanks/tankData.js';
 import { CREATURES } from '/src/expedition/creatureData.js';
 import { buildObject, disposeObject } from '/src/tanks/tankBuilder.js';
+import { SKIN_SAMPLES, buildSkinSample } from '/src/decor/skinSample.js';
 import { buildCreature } from '/src/expedition/creatureBuilder.js';
 
 const RECV = 'http://localhost:5199/';
@@ -19,9 +20,9 @@ const send = (name, b64) => fetch(`${RECV}?name=${encodeURIComponent(name)}`, { 
 
 export async function bakeThumbs({ onProgress = () => {}, onlyMissing = false } = {}) {
   const old = onlyMissing ? await loadThumbManifest() : null;
-  const manifest = { d: {}, c: {} };
+  const manifest = { d: {}, c: {}, s: {} };
   const baked = [];
-  const jobs = [['d', ALL_DEFS, buildObject], ['c', CREATURES, buildCreature]];
+  const jobs = [['d', ALL_DEFS, buildObject], ['c', CREATURES, buildCreature], ['s', SKIN_SAMPLES, buildSkinSample]];
   for (const [kind, defs, build] of jobs) {
     for (const def of defs) manifest[kind][def.id] = thumbKey(kind, def);
     const todo = defs.filter((def) => old?.[kind]?.[def.id] !== manifest[kind][def.id]);

@@ -1,6 +1,7 @@
 import { getCreature } from '../expedition/creatureData.js';
 import { CATS, canPull, oddsOf, poolOf } from '../gacha/gachaData.js';
-import { BASE_MACHINES, DECOR, allMachines, commonRates, stateOf } from '../gacha/gachaMachines.js';
+import { isDecor, themeOf } from '../decor/decorThemes.js';
+import { BASE_MACHINES, allMachines, commonRates, stateOf } from '../gacha/gachaMachines.js';
 import { RARITIES } from '../gacha/gachaRates.js';
 
 /** ガチャの設定（cfg.gacha。形は src/gacha/gachaMachines.js）の書き換え・保存前の整理・点検 */
@@ -61,11 +62,11 @@ export function auditGacha(err, warn) {
   };
   sumOk(commonRates(), 'ガチャの共通');
   for (const m of list) {
-    const name = `ガチャ「${m.name ?? CATS[m.id]?.name ?? '内装'}」`;
+    const name = `ガチャ「${m.name ?? CATS[m.id]?.name ?? themeOf(m.id)?.name ?? 'テーマなしの内装'}」`;
     if (m.from && m.until && m.from >= m.until) err(`${name}：終わりが始まりより前です`);
     sumOk(m.rates, name);
-    const drawn = m.id === DECOR ? [] : oddsOf(m.id).map((t) => t.rarity);
-    const never = m.id === DECOR ? [] : poolOf(m.id).filter((c) => !drawn.includes(c.rarity));
+    const drawn = isDecor(m.id) ? [] : oddsOf(m.id).map((t) => t.rarity);
+    const never = isDecor(m.id) ? [] : poolOf(m.id).filter((c) => !drawn.includes(c.rarity));
     if (never.length) warn(`${name}：排出率が0%で出ない生き物がいます（${never.map((c) => c.name).join('・')}）`);
     if (!m.limited) continue;
     if (!m.name.trim()) err(`${name}：名前がありません`);

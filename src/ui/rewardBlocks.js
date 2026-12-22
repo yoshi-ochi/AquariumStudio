@@ -56,7 +56,7 @@ export function picture(e, previews) {
   }
   if (e.kind === 'badge') return BADGE;
   if (e.kind === 'decor') {
-    const url = e.key?.startsWith('obj:') ? previews.get(e.key.slice(4)) : null;
+    const url = previews.get(e.key?.startsWith('obj:') ? e.key.slice(4) : e.key); // デザインは見本モデルの絵（decor/skinSample.js）
     if (url) return `<img class="rw-img" src="${url}" alt="">`;
     const skin = SKIN_ICON[skinKind(e.key)];
     return skin ? skin(e.chip ?? '#ccc') : BOX;

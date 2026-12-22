@@ -1,29 +1,30 @@
 import { getDef } from '../tanks/tankData.js';
 import { PITY, TEN_MIN_RARITY } from '../gacha/gachaData.js';
-import { DECOR } from '../gacha/gachaMachines.js';
+import { DECOR, machineOfPrize } from './decorThemes.js';
 import { pickRarity, tiersOf } from '../gacha/gachaRates.js';
 import { SKINS, SKIN_KINDS, GACHA_OBJECTS, DUP_COINS, BIGWOOD_DIA, byCount, skinKey, objKey } from './decorData.js';
 import { t } from '../i18n/i18n.js';
 
-/** 内装ガチャに入っている景品 [{ key, rarity, name }] */
-export const DECOR_POOL = [
+const PRIZES = [
   ...Object.entries(SKINS).flatMap(([kind, list]) => list.filter((s) => !s.free).map((s) => ({ key: skinKey(kind, s.id), rarity: s.rarity, name: t('{0}：{1}', [SKIN_KINDS[kind], s.name]), chip: s.chip }))),
   ...GACHA_OBJECTS.map((o) => ({ key: objKey(o.id), rarity: o.rarity, name: getDef(o.id).name })),
 ];
+/** 内装ガチャに入っている景品 [{ key, rarity, name, machine }]（machine：出る台。decorThemes.js） */
+export const DECOR_POOL = PRIZES.map((p) => ({ ...p, machine: machineOfPrize(p.key) }));
 
 /**
  * 内装の持ち物：ガチャで出たデザイン・館内オブジェと、ダイヤで解放した大型流木。
  * ガチャの景品は当たった数だけ持ち、持っている数まで使える（置くのは無料、撤去・付け替えで戻る）。
  * （decorData.js の COUNT_FROM までは、以前の「解放」のまま）
  * 使っている数は保存せず、館内の物から数える（getUse）。大型流木は解放で、何個でも使える（置くときはコイン）。
- * state = { counts: { key: 持っている数 }, pity, pulls }
+ * state = { counts: { key: 持っている数 }, pity, themePity: { 台: 回数 }, pulls }（天井は台ごとに数える。pity はテーマなしの台）
  */
 export class Decor extends EventTarget {
   /** getUse：館内で使っている数 { key: 数 } を返す（decorUse.js） */
   constructor({ economy, wallet, getUse = () => ({}) }) {
     super();
     Object.assign(this, { economy, wallet, getUse });
-    this.state = { counts: {}, pity: 0, pulls: 0 };
+    this.state = { counts: {}, pity: 0, themePity: {}, pulls: 0 };
   }
 
   /** 持っている数（使っている分も含む） */
@@ -98,24 +99,35 @@ export class Decor extends EventTarget {
     this._emit();
   }
 
-  get pityLeft() {
-    return PITY - this.state.pity;
+  _pity(id) {
+    return id === DECOR ? this.state.pity : this.state.themePity[id] ?? 0;
   }
 
-  /** count 回引く（rand は 2×count 個）。結果 [{ key, rarity, name, chip, isNew, coins }]（同じ物が出たら数が増える。COUNT_FROM まではコインに替わり、coins に入る） */
-  pull(count, rand) {
-    const tiers = decorTiers();
+  _setPity(id, n) {
+    if (id === DECOR) this.state.pity = n;
+    else this.state.themePity[id] = n;
+  }
+
+  /** その台の天井までの残り */
+  pityLeft(id) {
+    return PITY - this._pity(id);
+  }
+
+  /** その台（id）を count 回引く（rand は 2×count 個）。結果 [{ key, rarity, name, chip, isNew, coins }]（同じ物が出たら数が増える。COUNT_FROM まではコインに替わり、coins に入る） */
+  pull(id, count, rand) {
+    const pool = poolIn(id);
+    const tiers = decorTiers(id);
     const top = tiers.at(-1).rarity;
     const out = [];
     for (let i = 0; i < count; i++) {
       const [u1, u2] = [rand[i * 2], rand[i * 2 + 1]];
-      this.state.pity++;
+      this._setPity(id, this._pity(id) + 1);
       let rarity;
-      if (this.state.pity >= PITY) rarity = top;
+      if (this._pity(id) >= PITY) rarity = top;
       else if (count === 10 && i === count - 1 && !out.some((o) => o.rarity >= TEN_MIN_RARITY)) rarity = pickRarity(tiers.filter((t) => t.rarity >= Math.min(TEN_MIN_RARITY, top)), u1);
       else rarity = pickRarity(tiers, u1);
-      if (rarity >= top) this.state.pity = 0;
-      const list = DECOR_POOL.filter((p) => p.rarity === rarity);
+      if (rarity >= top) this._setPity(id, 0);
+      const list = pool.filter((p) => p.rarity === rarity);
       const prize = list[Math.min(list.length - 1, Math.floor(u2 * list.length))];
       const isNew = !this.owns(prize.key);
       const coins = isNew || byCount() ? 0 : DUP_COINS[rarity];
@@ -130,7 +142,7 @@ export class Decor extends EventTarget {
 
   toJSON() {
     // owned は、まだ更新していないアプリが読むために残す
-    return { ...this.state, counts: { ...this.state.counts }, owned: Object.keys(this.state.counts) };
+    return { ...this.state, counts: { ...this.state.counts }, themePity: { ...this.state.themePity }, owned: Object.keys(this.state.counts) };
   }
 
   fromJSON(data) {
@@ -138,7 +150,7 @@ export class Decor extends EventTarget {
     for (const [key, n] of Object.entries(data?.counts ?? {})) if (n > 0) counts[key] = Math.floor(n);
     // 以前の保存（解放した物の一覧だけ）は1個ずつ持っていることにする
     for (const key of Array.isArray(data?.owned) ? data.owned : []) counts[key] ??= 1;
-    this.state = { counts, pity: data?.pity ?? 0, pulls: data?.pulls ?? 0 };
+    this.state = { counts, pity: data?.pity ?? 0, themePity: { ...data?.themePity }, pulls: data?.pulls ?? 0 };
     this._emit();
   }
 
@@ -147,11 +159,12 @@ export class Decor extends EventTarget {
   }
 }
 
-const decorTiers = () => tiersOf(DECOR, DECOR_POOL.map((p) => p.rarity));
+const poolIn = (id) => DECOR_POOL.filter((p) => p.machine === id);
+const decorTiers = (id) => tiersOf(id, poolIn(id).map((p) => p.rarity));
 /** 出る確率の表 [{ rarity, rate, items: [{ key, chip, name, rate }] }] */
-export function decorOdds() {
-  return decorTiers().map(({ rarity: r, rate }) => {
-    const list = DECOR_POOL.filter((p) => p.rarity === r);
+export function decorOdds(id) {
+  return decorTiers(id).map(({ rarity: r, rate }) => {
+    const list = poolIn(id).filter((p) => p.rarity === r);
     return { rarity: r, rate, items: list.map((p) => ({ key: p.key, chip: p.chip, name: p.name, rate: rate / list.length })) };
   });
 }
