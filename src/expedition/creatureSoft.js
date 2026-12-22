@@ -34,6 +34,7 @@ import { editedKind } from './creatureEdited.js';
 import { mantaKind } from './creatureSoftManta.js';
 import { football } from './creatureSoftFootball.js';
 import { balloon } from './creatureSoftBalloon.js';
+import { gardenEel } from './creatureSoftGarden.js';
 import { dolphinKind } from './creatureSoftDolphin.js';
 import { pinnipedKind } from './creatureSoftPinniped.js';
 import { otariidKind } from './creatureSoftOtariid.js';
@@ -140,22 +141,6 @@ function seahorse(c, { grid, fin: finSheet, solid }) {
   return parts;
 }
 
-/** チンアナゴ：砂から体を出して揺れる */
-function garden(c, { grid, solid }) {
-  const { body, belly, fin } = c.colors;
-  const parts = [grid(8, c.ringBands ? 45 : 20, (u, v) => {
-    const a = u * Math.PI * 2;
-    const r = 0.035;
-    const lean = Math.sin(v * 2.4) * 0.14;
-    // ringBands：ニシキアナゴのように体を一周する帯。それ以外はチンアナゴの片側の斑
-    const spot = c.ringBands ? Math.floor(v * 33) % 3 === 0 && v < 0.93 : Math.floor(v * 14) % 3 === 0 && Math.cos(a) > 0;
-    return [lean + Math.cos(a) * r, v * 0.8, Math.sin(a) * r, spot ? fin : !c.ringBands && Math.cos(a) < -0.2 ? belly : body];
-  })];
-  parts.push(solid(new THREE.SphereGeometry(0.045, 8, 6).scale(1.3, 1, 1), body, at(Math.sin(2.4) * 0.14 + 0.02, 0.82, 0)));
-  parts.push(...eyes(solid, Math.sin(2.4) * 0.14 + 0.06, 0.84, 0.03, 0.013));
-  return parts;
-}
-
 /**
  * コウイカ：楕円の外套膜とそれを縁どるひれ、背中の細かな縞、8本の腕と2本の長い触腕。
  * 参考画像（上から見た標本）の比率：外套長に対して幅0.73、腕は外套長の半分ほど
@@ -242,7 +227,7 @@ const lobsterKind = (c, h) => crustaceanKind(c, h) ?? lobster(c, h);
 /** ミノウミウシ類：ミノが透きとおる種（フジエラミノウミウシ）は作り方が違うので、種で分ける */
 const aeolidian = (c) => (c.id === 'fujieramino' ? tenellia(c) : aeolid(c));
 
-const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, cuttle: cuttleKind, horseshoe, leafslug: sacoglossan, aeolid: aeolidian, doris: dorid, polycera, batwing, tritonia, bubble, glaucus, tubeworm, tunicate };
+const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden: gardenEel, cuttle: cuttleKind, horseshoe, leafslug: sacoglossan, aeolid: aeolidian, doris: dorid, polycera, batwing, tritonia, bubble, glaucus, tubeworm, tunicate };
 
 /** 骨板・こぶを立体で起こす種（creatureReliefKit.js） */
 export const RELIEF = { chochin: football, fuusen: balloon };
