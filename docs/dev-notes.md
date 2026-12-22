@@ -153,6 +153,7 @@
 - 管理者ツール「モデル待ち」タブ：リストに無い種を和名だけで仮登録できる（入力のたびに、既存の種・追加予定種・仮登録との重複を知らせる。#115 でマージ済み）。SQL の変更は無い。情報の補完は `docs/species-add.md`（`npm run species:add`）。
 - 管理者ツールの「魚種」「モデル待ち」タブは、分類のタブ（魚類・ウミウシ・クラゲ…）で絞り込める。分類の定義はモデル確認ビューアーと共有（`src/expedition/speciesCategories.js`、タブの部品は `src/admin/categoryTabs.js`）。和名だけの仮登録は体形が未定なので「すべて」にだけ出る。
 - 管理者ツール「モデル一覧」タブ（`src/admin/adminModels.js`・`modelRedoStore.js`）：`CREATURES` の全種を分類（`categoryOf`）ごとのブロックで並べる。レア度の色は `style.css` の `.cthumb.r1〜r4` と同じ。画像は配信サムネイル（`public/thumbs/c_<id>.webp`。管理者ツールは別サイトなので、開発中は本番の URL を見る）。試し見は `swimPreview.js` を共用し、動作ボタンは `c.beh` を重ねた複製を渡す（種が使えない動作は `lifeMotion.js` の `createMotion` が「泳いでは止まる」にする）。再生成待ちは `model_redo` 表（RLS は `is_admin()`。表が無いときはブラウザの localStorage に退避して警告）。PC 側は `tools/model-redo.mjs`（`npm run model:redo`、`-- --done <id>` で外す。`.env.local` の service_role キーが要る）。
+- 管理者ツール「内装一覧」タブ（`src/admin/adminDecor.js`・`decorPreview.js`）：内装ガチャの景品を台ごとのブロックで並べ、押すと形を回して見られる（見るだけ）。画像は配信サムネイルで、開発中は手元の `public/thumbs/`。
 - 学名の形のチェック（`src/admin/intakeNames.js` の `validSci`）は、和名のある未記載種を番号つきの形（`Costasiella sp. 5` など）で通す。番号なしの sp. は総称として通さない。
 - 管理者ツールに「アクセス」タブ（決まりは `docs/spec.md` の「アクセスの記録」）。上半分はWeb版のページを開いた回数（`src/admin/adminVisits.js`、送るのは `src/online/pageView.js`、SQL は `supabase/page_views.sql`）。下半分はゲームに入った回数（`adminLogins.js`・`loginChart.js`、SQL は `supabase/login_log.sql`。#206 で本番に入り、SQL も本番に適用済み）。**`page_views.sql` は本番の SQL Editor で実行が要る（ユーザー）**。実行前は上半分に「読み込めませんでした」と出て、ページ側は失敗を無視する。どちらも表示は見本のデータで確かめただけで、本番のデータでは未確認。「SNS予約」タブ（`src/admin/adminSns.js`）の中身は SNS 領域（`docs/areas/sns.md`）。
 
