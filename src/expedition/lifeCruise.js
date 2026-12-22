@@ -7,6 +7,7 @@ import { FLOCK } from './flockData.js';
 import { turnTable, pathSlow } from './lifeTurn.js';
 import { hillLift } from './swimZones.js';
 import { lidAhead } from './lifeShore.js';
+import { laneCost, lanePos, pickLane } from './lanePath.js';
 
 // ---- 周回（外洋性・群れ） ------------------------------------------------
 
@@ -39,6 +40,7 @@ function newPath(m, ctx, shrink = 1) {
 }
 
 function pathPos(P, phi, cx, out) {
+  if (P.lane) return lanePos(P, phi, out);
   out.x = (P.cx ?? cx) + Math.cos(phi + P.p1) * P.ax;
   out.z = (P.cz ?? 0) + Math.sin(phi + P.p1 + Math.sin(phi * 0.5 + P.p2) * 0.4) * P.az;
   out.y = P.cy + Math.sin(phi * 1.7 + P.p3) * P.ay;
@@ -95,6 +97,8 @@ const picky = (m, ctx) => !!FORMS[m.c.form] || ctx.anchors?.land?.length > 0;
  * 魚以外（ウミガメ・クジラなど）は、陸・流氷の置き物がある水槽だけ（岩だけなら今までどおり）
  */
 function clearPath(m, ctx, spread) {
+  const lane = pickLane(m, ctx); // 体のわりに狭い水槽の、単独で周回する大きな種（lanePath.js）
+  if (lane) return Object.assign(lane, { hill: undefined, phi: 0, last: -1, v: 0, sprintT: m.beh.every * m.r() });
   const solids = ctx.anchors?.solids;
   let best = newPath(m, ctx);
   if (!solids?.length || !picky(m, ctx)) return best;
@@ -121,7 +125,10 @@ export function repath(m, ctx) {
     P.sig = ctx.sig;
     const solids = ctx.anchors?.solids;
     const spread = spreadOf(m, m.sh);
-    if (!solids?.length || !picky(m, ctx) || !pathCost(P, ctx, solids, m, spread * (P.sq ?? 1))) return;
+    if (P.lane) {
+      P.clear = !solids?.length || laneCost(P, m, solids) === 0;
+      if (P.clear) return;
+    } else if (!solids?.length || !picky(m, ctx) || !pathCost(P, ctx, solids, m, spread * (P.sq ?? 1))) return;
     const { phi, last, v } = P;
     Object.assign(P, { sq: 1 }, clearPath(m, ctx, spread), { phi, last, v, sig: ctx.sig, moved: ctx.sig });
   }

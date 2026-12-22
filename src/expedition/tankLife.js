@@ -16,6 +16,7 @@ import { touchAppeal } from '../tanks/appealVersion.js';
 import { AFLOAT, swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
 import { insideXZ } from './lifeKit.js';
 import { faceFlow } from './lifeFace.js';
+import { contact } from './lifeContact.js';
 import { SCHOOL, schoolOn } from './school/schoolOption.js';
 import { schoolable, addSchool, dropSchools, updateSchools, preyOf } from './school/schoolLife.js';
 
@@ -202,8 +203,9 @@ export function updateLife(tank, time) {
     }
     stepMotion(fish, fish.userData.motion, fish.userData.ctx ?? ctx, dt, time);
     if (flow) faceFlow(fish, fish.userData.motion, flow, dt);
-    surfaceSplash(tank, ctx, fish.userData.motion, dt);
   }
+  contact(group.children, ctx, dt); // 生き物どうしは触れ合っても食い込まない
+  for (const fish of group.children) if (fish.userData.motion.L >= minL) surfaceSplash(tank, ctx, fish.userData.motion, dt);
   ctx.fx?.update(dt);
   // 発光する生き物：水槽のライトが消えている・暗いほど強く光る（光量は 0.2〜4.0）
   const light = tank.userData.look?.light;

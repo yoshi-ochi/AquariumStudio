@@ -110,6 +110,7 @@ export function zoneFit(zone, bb, L, I, c) {
   const k = L * 0.9; // ひれの先はやわらかいので、外接箱の9割を体とみなす
   const keel = -bb.min.y * k;
   const F = { fore: bb.max.x * k, aft: -bb.min.x * k, wide: ((bb.max.z - bb.min.z) / 2) * L * 0.8, low: -bb.min.y * L };
+  (F.tall = (bb.max.y - bb.min.y) * L), (F.mid = ((bb.max.y + bb.min.y) / 2) * L); // 体の高さと、その真ん中（ほかの生き物との接触。lifeContact.js）
   const beh = behaviorOf(c);
   if (!(beh.layer?.[0] >= AFLOAT) && !GROUNDED.has(beh.mode)) F.roof = bb.max.y * k;
   const g = Math.min(GLASS, Math.min(I.halfW, I.halfD) * 0.05);

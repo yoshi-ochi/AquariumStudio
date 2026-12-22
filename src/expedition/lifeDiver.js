@@ -96,9 +96,12 @@ function waddle(m, dt, gx, gz) {
   const want = Math.atan2(-dz, dx);
   if (!there) m.yaw = turnTo(m.yaw, want, 2.2 * dt);
   const off = there ? 0 : Math.abs(wrap(want - m.yaw));
-  m.v = ease(m.v, there ? 0 : S.walk * m.L * (off > 0.8 ? 0.25 : 1), 5, dt);
+  // 体の向いている方へだけ歩く。大きくずれている間は、その場で足踏みして向き直る
+  m.v = ease(m.v, there ? 0 : S.walk * m.L * Math.max(0, Math.cos(Math.min(off * 1.4, Math.PI / 2))), 5, dt);
   const s = Math.min(m.v * dt, d);
-  if (d > 1e-5) (m.x += (dx / d) * s), (m.z += (dz / d) * s);
+  m.x += Math.cos(m.yaw) * s;
+  m.z -= Math.sin(m.yaw) * s;
+  if (m.bump > 1) (m.bump = 0), (m.gx = m.x), (m.gz = m.z); // 仲間に行く手をふさがれた：ここで立ち止まる
   const move = clamp(m.v / (S.walk * m.L), 0, 1);
   m.step += (Math.PI * Math.max(m.v, off > 0.1 ? S.walk * m.L * 0.5 : 0) * dt) / (S.step * m.L);
   m.roll = ease(m.roll, Math.sin(m.step) * S.rock * Math.max(move, off > 0.1 ? 0.5 : 0), 12, dt);

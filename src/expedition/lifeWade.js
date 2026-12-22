@@ -1,6 +1,7 @@
 import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, turnTo, wrap } from './lifeKit.js';
 import { claim, groundY, joinShore, spread } from './lifeShore.js';
 import { WADER } from './semiData.js';
+import { stepFeet } from './lifeStep.js';
 
 // ---- 長い脚で立つ鳥：フラミンゴ・ハシビロコウ ------------------------------------------------
 
@@ -29,6 +30,19 @@ function walkable(m, ctx, x, z) {
   return true;
 }
 
+/** 行き先 p までの道を、ほかの生き物の体がふさいでいるか */
+function blocked(m, p) {
+  const dx = p.x - m.x;
+  const dz = p.z - m.z;
+  const l2 = Math.max(1e-9, dx * dx + dz * dz);
+  return m.shore.some((o) => {
+    if (o === m) return false;
+    const t = clamp(((o.x - m.x) * dx + (o.z - m.z) * dz) / l2, 0, 1);
+    const near = Math.hypot(m.x + dx * t - o.x, m.z + dz * t - o.z);
+    return near < (m.L + o.L) * 0.32 && near < Math.hypot(m.x - o.x, m.z - o.z) * 0.95; // 離れていく向きなら通れる
+  });
+}
+
 /** 行き先：仲間の近くで、重ならず、できれば足の着く所 */
 function aim(m, ctx, radius) {
   const mates = m.sh.members;
@@ -39,7 +53,7 @@ function aim(m, ctx, radius) {
     const gap = Math.min(...mates.map((o) => (o === m ? 9 : Math.hypot((o.gx ?? o.x) - p.x, (o.gz ?? o.z) - p.z) / m.L)));
     const deep = footY(m, ctx, p.x, p.z) > groundY(ctx, p.x, p.z) + m.L * 0.02;
     const taken = m.shore.some((o) => o.sh !== m.sh && o.spot && Math.hypot(o.spot.x - p.x, o.spot.z - p.z) < (m.L + o.L) * 0.32); // 寝そべるアザラシなどの上へ行かない
-    const cost = (gap < 0.75 ? 2 : 0) + (taken ? 3 : 0) + (deep ? 1 : 0) + Math.min(gap, 3) * 0.1 + m.r() * 0.3;
+    const cost = (gap < 0.75 ? 2 : 0) + (taken ? 3 : 0) + (blocked(m, p) ? 2 : 0) + (deep ? 1 : 0) + Math.min(gap, 3) * 0.1 + m.r() * 0.3;
     if (!best || cost < best.cost) best = { ...p, cost };
   }
   (m.gx = best?.x ?? m.x), (m.gz = best?.z ?? m.z);
@@ -67,20 +81,34 @@ export function initWade(m, ctx, sh) {
   else choose(m, ctx), (m.t *= m.r());
 }
 
+/** 向きを err だけ直す。回る中心は、体の中心より少し後ろ（四つ足は腰を軸に、前足を横へ運んで回る） */
+function face(m, err, max, dt) {
+  m.yw = ease(m.yw ?? 0, clamp(err * 2.2, -max, max), 5, dt);
+  const p = (m.S.pivot ?? 0) * m.L;
+  const yaw = m.yaw + m.yw * dt;
+  m.x += (Math.cos(yaw) - Math.cos(m.yaw)) * p;
+  m.z -= (Math.sin(yaw) - Math.sin(m.yaw)) * p;
+  m.yaw = yaw;
+}
+
 /** 歩く・漕ぐ。着いたら true */
 function walkTo(m, dt, k = 1) {
   const { S } = m;
   const dx = m.gx - m.x;
   const dz = m.gz - m.z;
   const d = Math.hypot(dx, dz);
-  const there = d < m.L * 0.05;
+  const there = d < m.L * (0.05 + (S.pivot ?? 0)); // 腰を軸に回ると体の中心も動くので、そのぶん手前で着いたとみなす（行き先の間近で向きが震えない）
   const want = Math.atan2(-dz, dx);
-  if (!there) m.yaw = turnTo(m.yaw, want, 1.3 * dt);
-  const off = there ? 0 : Math.abs(wrap(want - m.yaw));
+  // 向きは角速度をなめらかに変え、体の向いている方へだけ進む（大きくずれている間は、その場で足を踏み替えて向き直る）
+  const err = there ? 0 : wrap(want - m.yaw);
+  const off = Math.abs(err);
+  face(m, err, S.turn ?? 1.3, dt);
   const v = S.walk * m.L * k;
-  m.v = ease(m.v, there ? 0 : v * (off > 0.7 ? 0.2 : 1), 4, dt);
+  m.v = ease(m.v, there ? 0 : v * Math.max(0, Math.cos(Math.min(off * 1.4, Math.PI / 2))), 4, dt);
   const s = Math.min(m.v * dt, d);
-  if (d > 1e-5) (m.x += (dx / d) * s), (m.z += (dz / d) * s);
+  m.x += Math.cos(m.yaw) * s;
+  m.z -= Math.sin(m.yaw) * s;
+  if (m.bump > 1) return (m.bump = 0), true; // 仲間に行く手をふさがれた：行き先を選び直す
   const on = clamp(m.v / Math.max(v, 1e-5), off > 0.1 ? 0.5 : 0, 1);
   const step = S.step * Math.min(1, 0.55 + 0.45 * k);
   m.step += (Math.PI * Math.max(m.v, off > 0.1 ? v * 0.5 : 0) * dt) / (step * m.L);
@@ -138,6 +166,7 @@ const FLAMINGO = {
     // 片脚を腹の下へたたんで眠る。足が着かない深さでは、両脚で静かに浮く
     m.pose.a = ease(m.pose.a, 0, 2, dt);
     m.v = ease(m.v, 0, 3, dt);
+    if (m.yw) face(m, 0, 1, dt);
     m.pose.amp = ease(m.pose.amp, 0, 4, dt);
     m.pose.b = ease(m.pose.b, m.sunk ? 1 : m.t > 1 ? 0 : 1, 1.6, dt);
     m.roll = ease(m.roll, Math.sin(time * 0.5 + m.ph) * 0.012, 2, dt);
@@ -204,10 +233,35 @@ const SHOEBILL = {
   },
 };
 
+/** 行動の位置を、前のコマに描いた体の位置（ガラスで止められた所）へそろえる。ガラスに向かって歩き続けるなら行き先を選び直す */
+function onBody(m, ctx, dt) {
+  const dx = m.rx - m.ox - m.x;
+  const dz = m.rz - m.oz - m.z;
+  const d = Math.hypot(dx, dz);
+  if (!m.legged) return void (m.legged = true); // 最初のコマは、まだ描いていない
+  if (d < 1e-6 || Math.abs(footY(m, ctx, m.x + dx, m.z + dz) - footY(m, ctx, m.x, m.z)) > m.L * 0.1) return;
+  (m.x += dx), (m.z += dz);
+  if (d > m.v * dt * 0.5) m.edge = (m.edge ?? 0) + dt * 2;
+  if (m.edge > 0.5) (m.edge = 0), aim(m, ctx, 3);
+}
+
+/** 曲がりながら歩くと行き先への線から外れるので、段差を踏み外す手前で止まる。続くようなら行き先を選び直す */
+function stayOn(m, ctx, at, dt) {
+  if (m.x === at.x && m.z === at.z) return;
+  if (Math.abs(footY(m, ctx, m.x, m.z) - footY(m, ctx, at.x, at.z)) <= m.L * 0.1) return void (m.edge = Math.max(0, (m.edge ?? 0) - dt));
+  (m.x = at.x), (m.z = at.z), (m.v = 0);
+  if ((m.edge = (m.edge ?? 0) + dt) < 0.5) return;
+  m.edge = 0;
+  aim(m, ctx, 3);
+}
+
 export function wade(m, ctx, dt, time) {
   if (dt <= 0) return;
   if (m.bird === 'flamingo') marchClock(m, ctx, time);
+  onBody(m, ctx, dt);
+  const at = { x: m.x, z: m.z };
   (m.bird === 'shoebill' ? SHOEBILL : FLAMINGO)[m.st](m, ctx, dt, time);
+  stayOn(m, ctx, at, dt);
   if (m.st !== 'rest') m.roll = ease(m.roll, 0, 3, dt);
   const { x, z } = m;
   spread(m, m.sh.members, 0.5, dt);
@@ -222,5 +276,9 @@ export function wade(m, ctx, dt, time) {
     m.step += TAU * 0.5 * dt;
     m.pose.ph = m.step;
     m.pose.amp = Math.max(m.pose.amp, 0.1);
+  }
+  if (m.S.feet) {
+    stepFeet(m, dt, m.sunk);
+    m.bend = ease(m.bend ?? 0, clamp(-m.gw * 0.55, -0.32, 0.32), 4, dt); // 首が先に曲がる側を向く
   }
 }
