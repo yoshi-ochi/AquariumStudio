@@ -221,3 +221,27 @@ a.ad-dl { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; 
 /* お知らせタブ（adminNews.js） */
 .ad-form { display: grid; gap: 8px; }
 .ad-form .ad-acts input[type="datetime-local"] { width: auto; }
+
+/* モデル一覧タブ：レア度の色はゲームの生き物カード（.cthumb）と同じ */
+.am-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.am-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 4px 4px 5px; border: 2px solid transparent; border-radius: 10px; color: #16303f; cursor: pointer; }
+.am-cell.r1 { background: linear-gradient(160deg, #e2f6dc, #7cc97f); }
+.am-cell.r2 { background: linear-gradient(160deg, #e0efff, #5f9fe6); }
+.am-cell.r3 { background: linear-gradient(160deg, #efe4ff, #9a6ae0); }
+.am-cell.r4 { background: linear-gradient(160deg, #fff6d2, #e3a92b); }
+.am-cell img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.am-cell small { color: #16303f; font-weight: 600; width: 100%; overflow: hidden; font-size: 11px; line-height: 1.25; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.am-cell.sel { border-color: var(--accent); }
+.am-cell.picked { border-color: var(--accent); outline: 2px solid var(--accent); }
+.am-check { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: rgba(0, 0, 0, .25); color: #fff; font-size: 13px; line-height: 16px; text-align: center; }
+.am-check.on { background: var(--accent); }
+.am-wait { position: absolute; top: 4px; right: 4px; background: #c8412f; color: #fff; }
+.am-selbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px; margin-bottom: 8px; border-radius: 8px; background: var(--sel); }
+.am-side { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; }
+.am-qh { margin-top: 16px; }
+.am-warn { color: var(--danger); }
+.am-queue { list-style: none; margin: 0 0 8px; padding: 0; }
+.am-queue li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.am-queue li > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.am-queue button { padding: 0 8px; }
+@media (max-width: 900px) { .am-side { position: static; max-height: none; } }
