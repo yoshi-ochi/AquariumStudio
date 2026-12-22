@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { body, mix, rod, smooth, spine } from './creatureKit.js';
-import { curve, finish, hash3 } from './creatureHerpKit.js';
+import { curve, finish, gaitLeg, hash3 } from './creatureHerpKit.js';
 import { Faces, V } from './creatureZone.js';
 import { eyeRings } from './creatureCephKit.js';
 
@@ -274,7 +274,7 @@ function limb(solid, q, pts, R, toes, tr) {
     parts.push(rod(solid, tr, tr * 0.7, knuckle.toArray(), tip.toArray(), mix(TAN, PALE, 0.35), 4));
     parts.push(rod(solid, tr * 0.6, tr * 0.08, tip.toArray(), tip.clone().addScaledVector(d, tr * 3).setY(0.0008).toArray(), 0x4e3c28, 3));
   }
-  return parts;
+  return gaitLeg(parts, P[0], P[n - 1]);
 }
 
 export function pogona({ solid }) {

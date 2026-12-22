@@ -3,14 +3,14 @@ import { choose, initUrge, urge } from './lifeMind.js';
 import { WILL } from './willData.js';
 
 /**
- * 周回する海獣（イルカ・クジラ・海牛・アシカの仲間）の行動の選び方（lifeCruise.js から）。
+ * 周回する海獣（イルカ・クジラ・海牛・アシカの仲間）とウミガメの行動の選び方（lifeCruise.js から）。
  *   1段目 息が足りなければ、ほかをやめて息つぎに上がる（流氷の下では、開いた水面へ出るまで待つ）
  *   2段目 疲れ・遊びたさ・好奇心の強さで気分を選ぶ：travel 泳ぎ回る・rest 休む・play 遊ぶ・explore 底の近くを見て回る
  * 気分が変わると、泳ぐ速さと高さ、周回の道を替える（同じ輪を回り続けない）。つがいの後ろの個体は、前の個体に付いて行く。
  */
 export function initWill(m) {
-  if (m.c.form !== 'whale' || m.beh.school) return;
-  const W = WILL[m.c.id] ?? WILL[m.c.base] ?? WILL.whale;
+  if ((m.c.form !== 'whale' && m.c.form !== 'turtle') || m.beh.school) return;
+  const W = WILL[m.c.id] ?? WILL[m.c.base] ?? WILL[m.c.form];
   initUrge(m, W.need);
   m.will = { W, mood: 'travel', t: span(m.r, W.mood.travel.t) * m.r(), k: 1, gap: span(m.r, [4, 12]), posed: false };
 }
@@ -37,6 +37,7 @@ export function stepWill(m, dt, reroute) {
   ]);
   w.mood = next.st;
   w.posed = false;
+  w.gap = Math.max(w.gap, 7); // 道を替えて向きが落ち着いてから、休む姿勢に入る（その場で回らない）
   const { t, layer } = w.W.mood[w.mood];
   w.t = span(m.r, t);
   const [a, b] = m.beh.layer;

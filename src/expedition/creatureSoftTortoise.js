@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mix, smooth, lump, spine, onSpine, body, blade } from './creatureKit.js';
-import { profile, hull, spikes, finish, hash3 } from './creatureHerpKit.js';
+import { profile, hull, spikes, finish, gaitLeg, hash3 } from './creatureHerpKit.js';
 
 /**
  * ケヅメリクガメ Centrochelys sulcata（c.kind = 'tortoise'）。参照なし型：写真をなぞらず、記載の数値と文から作る。
@@ -140,14 +140,14 @@ function tortoise(c, { solid }) {
     return deg > 100 ? plastron : mix(shell, plastron, 0.4); // 腹甲と橋
   });
   const parts = [carapace(c), sk.geo];
-  const list = []; // うろこ・爪・蹴爪
   for (const s of [-1, 1]) {
     // 喉甲板：腹甲の前の端が1対で前へ突き出し、二またになる
     parts.push(blade([[0.25, 0.062, s * 0.04], [0.32, 0.066, s * 0.046], [0.375, 0.074, s * 0.056]], [0.042, 0.034, 0.016], [0.013, 0.011, 0.007], [0, 0, 1], () => mix(plastron, shell, 0.4)));
     parts.push(lump(solid, 0.009, 0x14100c, new THREE.Matrix4().setPosition(sk.at(0.468, 55, s, -0.001).p)));
     // 前足：ひじを外へ張り、前腕は前後に平たい。前面に大きなうろこが重なる（縦4列）。爪5本
     const fore = spine([[0.25, 0.15, s * 0.15], [0.315, 0.13, s * 0.27], [0.328, 0.06, s * 0.278], [0.33, 0.0, s * 0.275]], [[0.055, 0.055], [0.05, 0.058], [0.042, 0.06], [0.042, 0.056]], 7);
-    parts.push(body(fore, (j, i) => (hash3(j, i, s) < 0.3 ? wrinkle : hide), 7));
+    let list = []; // うろこ・爪・蹴爪
+    const front = body(fore, (j, i) => (hash3(j, i, s) < 0.3 ? wrinkle : hide), 7);
     for (let k = 2; k <= 5; k++) for (const a of [-60, -20, 20, 60]) {
       const q = onSpine(fore, k, (a + (k % 2) * 20) * D, -0.004);
       list.push({ p: q.p, n: q.n, long: V(0, 1, 0), len: 0.021, w: 0.018, h: 0.0075, lean: -0.6, hex: (k + a / 20) % 2 ? mix(hide, 0xf0e0b8, 0.16) : mix(hide, 0x8a6a40, 0.22) });
@@ -156,16 +156,18 @@ function tortoise(c, { solid }) {
       const a = (k - 2) * 28 * D;
       list.push({ p: V(0.33 + Math.cos(a) * 0.04, 0.012, s * 0.275 + Math.sin(a) * 0.052), n: V(Math.cos(a), -0.35, Math.sin(a)), long: V(0, 1, 0), len: 0.01, w: 0.01, h: 0.032, hex: 0x5a4a34 });
     }
+    parts.push(...gaitLeg([front, spikes(list)], [0.25, 0.15, s * 0.15], [0.33, 0.0, s * 0.275]));
+    list = [];
     // 後ろ足：柱のようにまっすぐ下りる。爪4本。腿の後ろに蹴爪（3個）
     const hind = spine([[-0.27, 0.15, s * 0.14], [-0.315, 0.11, s * 0.215], [-0.325, 0.05, s * 0.222], [-0.325, 0.0, s * 0.222]], [0.06, 0.058, 0.052, 0.052], 6);
-    parts.push(body(hind, (j, i) => (hash3(j + 5, i, s) < 0.3 ? wrinkle : hide), 7));
+    const rear = body(hind, (j, i) => (hash3(j + 5, i, s) < 0.3 ? wrinkle : hide), 7);
     for (let k = 0; k < 4; k++) {
       const a = (k - 1.5) * 30 * D;
       list.push({ p: V(-0.325 + Math.cos(a) * 0.045, 0.012, s * 0.222 + Math.sin(a) * 0.045), n: V(Math.cos(a), -0.35, Math.sin(a)), long: V(0, 1, 0), len: 0.01, w: 0.01, h: 0.028, hex: 0x5a4a34 });
     }
     for (const [x, y, z, h] of [[-0.372, 0.115, 0.19, 0.048], [-0.368, 0.085, 0.205, 0.04], [-0.38, 0.13, 0.145, 0.034]]) list.push({ p: V(x, y, s * z), n: V(-1, -0.15, s * 0.2), long: V(0, 1, 0), len: 0.015, w: 0.015, h, hex: mix(hide, 0xf0e0b8, 0.25) });
+    parts.push(...gaitLeg([rear, spikes(list)], [-0.27, 0.15, s * 0.14], [-0.325, 0.0, s * 0.222]));
   }
-  parts.push(spikes(list));
   return finish(parts);
 }
 

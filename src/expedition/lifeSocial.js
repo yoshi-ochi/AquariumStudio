@@ -220,7 +220,7 @@ export function social(m, ctx, dt, time) {
   // 水槽の外へ出ない（陸へ上がっているあいだは、陸まで含めた範囲 m.onLand）
   const box = m.onLand ?? ctx.box;
   const q = { x: m.x + m.ox, z: m.z + m.oz };
-  clampXZ(box, q, m.margin);
+  if (!m.wallAt) clampXZ(box, q, m.margin); // ガラスを登るヤモリは、範囲の端より外（ガラスの面）にいる
   if (q.x !== m.x + m.ox) (m.ox = q.x - m.x), (m.ovx *= 0.3);
   if (q.z !== m.z + m.oz) (m.oz = q.z - m.z), (m.ovz *= 0.3);
   // ずれで水面より上へは出ない（跳躍・滑空は行動の位置 m.y が水面より上になる）

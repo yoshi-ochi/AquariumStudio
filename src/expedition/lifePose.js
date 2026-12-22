@@ -8,6 +8,7 @@ import { ease } from './lifeKit.js';
  */
 const MID = 0.46; // 体の中心の高さ（体長の倍数）
 const _z = new THREE.Vector3(0, 0, 1);
+const _y = new THREE.Vector3(0, 1, 0);
 const _q = new THREE.Quaternion();
 const _v = new THREE.Vector3();
 
@@ -17,6 +18,7 @@ export function applyPose(fish, m) {
   if (m.feet && u.uFeet) u.uFeet.value.forEach((v, i) => v.fromArray(m.feet, i * 3)); // 四つ足の足のずれ（lifeStep.js）
   if (m.sag) fish.position.y -= m.sag * m.L; // 四つ足が腹ばいになる（足は床に残す。lifeBear.js）
   if (m.arch0 !== undefined) (u.uArch.value = m.arch0), (u.uKick.value = m.still ? 0.12 : 1);
+  if (m.spin) fish.quaternion.multiply(_q.setFromAxisAngle(_y, m.spin)); // ガラスの面の中での向き（lifeHerpWall.js）
   if (m.stand === undefined || m.stand >= 1) return;
   const lie = 1 - m.stand;
   _q.setFromAxisAngle(_z, (-Math.PI / 2) * lie);

@@ -99,6 +99,7 @@ export default {
   '翼で泳ぎ、陸へ上がる（ペンギン）': 'Swim with flippers and climb ashore (penguins)',
   '泳いでは水面・水底・岩の上で休む（アザラシ）': 'Swim, then rest at the surface, on the bottom or on rocks (seals)',
   '仰向けで浮き、潜って餌をとる（ラッコ）': 'Float on its back and dive for food (sea otters)',
+  '歩く・隠れる・温まるなどを選ぶ（両生類・爬虫類）': 'Choose to walk, hide, bask and more (amphibians and reptiles)',
   '浅い水に立って歩く（水鳥）': 'Wade in shallow water (wading birds)',
   '住みかの周りで暮らす（クマノミ）': 'Stay around its home (clownfish)',
   '流れに向かって定位（渓流魚）': 'Hold position against the current (stream fish)',
