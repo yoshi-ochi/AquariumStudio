@@ -8,11 +8,12 @@ import * as THREE from 'three';
  *   aFin 6 翼（フリッパー）・7 左脚・8 右脚（足先は中心線をまたぐので、左右は位置でなく印で分ける）。aFinT は翼では肩からの距離、脚では付け根 0 → 足先 1。uPose.z が振れ幅、uPose.w が位相
  * メンダコ（uMode 9）は aPoseA が傘をすぼめた鐘の形で、ひれの羽ばたきは uTime で動く（creatureSoftMendako.js）。
  * サクラダンゴウオ（uMode 0）だけは、uPose.x の 0〜1 で A を通って B へ動く（creatureSoftLumpRest.js）。
+ * ホッキョクグマ（uMode 10）の脚は、足ごとのずれ uFeet で動かす（lifeStep.js。左右・前後は頂点の位置で分ける）。
  * 使わない種は属性を持たない（WebGL の既定値 0 になり、形は変わらない）。
  */
 export const LIMB = { WING: 6, LEG: 7, LEG_R: 8 };
 /** uMode（creatureBuilder.js のシェーダー） */
-export const POSE_MODE = { penguin: 6, wader: 7, bear: 7, stilt: 7, otter: 8, dumbo: 9 };
+export const POSE_MODE = { penguin: 6, wader: 7, bear: 10, stilt: 7, otter: 8, dumbo: 9 };
 
 const _p = new THREE.Vector3();
 const smooth = (a, b, x) => {

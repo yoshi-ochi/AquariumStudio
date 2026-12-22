@@ -1,10 +1,12 @@
-import { clamp, span, turnTo, wrap, clampXZ, ease, solidTop, solidPush, settle, push } from './lifeKit.js';
+import { clamp, smooth, span, turnTo, wrap, clampXZ, ease, solidTop, solidPush, settle, push } from './lifeKit.js';
 import { pickWalk, pickWander, restSpot } from './lifeRoam.js';
 import { evade, threatOf } from './lifeEvade.js';
 import { PANIC } from './flockData.js';
 import { avoidFish, avoidPath, shiftAside } from './lifeAvoid.js';
 import { SOFT, skirt } from './lifeSkirt.js';
 import { turnBody, swimBody } from './lifeTurn.js';
+import { keel, keeled } from './lifeKeel.js';
+import { yieldY } from './lifeContact.js';
 import { boutHunt } from './lifeBout.js';
 
 /**
@@ -117,19 +119,21 @@ const CLIMB = new Set(['rest', 'walk']);
 function avoidSolids(m, ctx, y, dt) {
   const solids = ctx.anchors?.solids;
   const off = m.mode === 'cruise' || !!m.partner;
-  if (!solids?.length || !m.visible || m.air || m.pass || PASS.has(m.mode)) {
+  // 岩を通らない道を選べた大きな生き物（lifeCruise.js の lanePath）は、道から離れていなければよけなくてよい
+  const lane = m.path?.clear && !m.partner && Math.hypot(m.ox, m.oz) < m.L * 0.3 && Math.abs(m.cy ?? 0) < m.L * 0.2;
+  if (!solids?.length || lane || !m.visible || m.air || m.pass || PASS.has(m.mode)) {
     if (off) (m.ax = ease(m.ax ?? 0, 0, 4, dt)), (m.az = ease(m.az ?? 0, 0, 4, dt)), m.ay && (m.ay = ease(m.ay, 0, 2, dt));
     return;
   }
   // 魚（体形を持つ生き物）は体全体の当たり判定と、早めに舵を切るよけ方（lifeAvoid.js）
   if (m.body) return off ? avoidPath(m, ctx, solids, y, dt) : avoidFish(m, ctx, solids, y, dt, repick);
-  const pad = m.L * 0.25;
+  const pad = m.path?.lane ? Math.min(m.L * 0.25, (m.fit?.wide ?? m.L) * 0.9) : m.L * 0.25;
   if (off) {
     // 周回する魚・並走する魚は、決まった道筋の上を泳ぐ（位置は毎フレーム道筋から決まる）。
     // 道筋が硬い物を通るあいだだけ、よける向きのずれ（ax, az）を重ねて岩の外側を回り込む。早めに曲がり始めるよう少し広めに判定する
     const bx = m.x + m.ox;
     const bz = m.z + m.oz;
-    const hit = solidPush(solids, bx, y, bz, pad + m.L * 0.5);
+    const hit = solidPush(solids, bx, y, bz, pad + (m.path?.lane ? m.L * 0.1 : m.L * 0.5));
     shiftAside(m, ease(m.ax ?? 0, hit ? hit.tx - bx : 0, 6, dt), ease(m.az ?? 0, hit ? hit.tz - bz : 0, 6, dt), ctx.anchors.land?.length ? m.L * 2 * dt : Infinity);
     return;
   }
@@ -222,10 +226,12 @@ export function social(m, ctx, dt, time) {
   // ずれで水面より上へは出ない（跳躍・滑空は行動の位置 m.y が水面より上になる）
   let y = clamp(m.y + m.oy, Math.min(m.y, box.y0 + m.L * 0.2), Math.max(m.y, box.y1));
   if (y !== m.y + m.oy) (m.oy = y - m.y), (m.ovy *= 0.3);
+  if (!m.reaim && !CLIMB.has(m.mode)) y = yieldY(m, box, y, dt); // ほかの生き物と上下にすれ違う（lifeContact.js）。岩をよける前に決める
   if (CLIMB.has(m.mode)) wallOff(m, ctx, dt);
   if (CLIMB.has(m.mode)) y += bodyLift(m, ctx, m.x + m.ox, m.z + m.oz, y, dt);
   else if (SOFT.has(m.mode)) skirt(m, ctx, y, dt); // ペンギン・アザラシ・ラッコ
   else avoidSolids(m, ctx, y, dt);
+  if (!m.reaim && CLIMB.has(m.mode)) y = yieldY(m, box, y, dt);
   if (m.ay) y = Math.min(box.y1, y + m.ay); // 岩とガラスのすき間に入れない周回の魚は、岩の上を越える（lifeAvoid.js）
   m.px = m.rx;
   m.py = m.ry;
@@ -233,18 +239,23 @@ export function social(m, ctx, dt, time) {
   // よけるずれ（周回・並走の魚）も水槽の中に収める
   const r = { x: m.x + m.ox + (m.ax ?? 0), z: m.z + m.oz + (m.az ?? 0) };
   if (m.ax || m.az) clampXZ(box, r, m.margin);
-  m.rx = r.x;
   m.ry = y;
-  m.rz = r.z;
+  const swim = keeled(m) && m.hunt?.yaw === undefined; // 横滑りさせない（位置は keel が決める）
+  if (!swim) (m.rx = r.x), (m.rz = r.z), (m.keel = null);
   if (m.hunt?.yaw !== undefined) return swimBody(m, m.hunt, dt); // 保護区の狩り：泳ぐ向きそのまま（lifeBout.js）
   // ずれが速いあいだは、その向きへ体を向ける（尾びれも速く振る）
   const ov = Math.hypot(m.ovx, m.ovz);
   const w = clamp(ov / Math.max(m.cs, 1e-4) / 1.5, 0, 1);
+  if (swim) keel(m, r, m.yaw, dt);
   const vx = (m.rx - m.px) / dt;
   const vz = (m.rz - m.pz) / dt;
-  const want = w > 0.05 && Math.hypot(vx, vz) > 1e-5 ? m.yaw + wrap(Math.atan2(-vz, vx) - m.yaw) * w : m.yaw;
+  // ペンギン・アザラシ・ラッコ：泳ぎながら押されて横へ動くぶん、体もその向きへ少し向ける
+  const drift = m.reaim && !m.onLand && !m.partner ? clamp(wrap(Math.atan2(-vz, vx) - m.yaw), -0.9, 0.9) * smooth((Math.hypot(vx, vz) / Math.max(m.cs, 1e-4) - 0.15) / 0.35) : 0;
+  if (m.reaim) m.veer = ease(m.veer ?? 0, Math.cos(wrap(Math.atan2(-vz, vx) - m.yaw)) > 0 ? drift : 0, 6, dt);
+  const want = m.reaim ? m.yaw + m.veer : w > 0.05 && Math.hypot(vx, vz) > 1e-5 ? m.yaw + wrap(Math.atan2(-vz, vx) - m.yaw) * w : m.yaw;
   // 体形を持つ魚は、角速度をなめらかにし、体を曲げて旋回する（lifeTurn.js）
-  if (m.body) turnBody(m, want, Math.hypot(vx, vz), dt);
+  if (swim);
+  else if (m.body) turnBody(m, want, Math.hypot(vx, vz), dt);
   else m.ryaw = turnTo(m.ryaw, want, 9 * (1 + PANIC.turn * m.panic) * dt);
   m.rpitch = m.pitch + clamp(m.ovy / Math.max(ov + Math.abs(m.ovy), 1e-4), -1, 1) * 0.5 * w;
   if (w > 0.05) m.tail = Math.max(m.tail, clamp((ov / Math.max(m.cs, 1e-4)) ** 0.8, 0, 4));

@@ -224,7 +224,7 @@ export function avoidPath(m, ctx, solids, y, dt) {
   const B = m.body;
   const bx = m.x + m.ox;
   const bz = m.z + m.oz;
-  const pad = B.r + m.L * 0.5;
+  const pad = B.r + m.L * (m.path?.lane ? 0.1 : 0.5); // 大きな生き物は道に沿って向くので、体の太さぶんだけ離せばよい（lanePath.js）
   const fx = Math.cos(m.yaw) * m.L * 0.8;
   const fz = -Math.sin(m.yaw) * m.L * 0.8;
   let tx = 0;

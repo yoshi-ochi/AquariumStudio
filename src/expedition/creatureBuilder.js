@@ -445,12 +445,12 @@ export function softParts(c) {
   return { parts, mode: 1 };
 }
 
-export const VERT_DECL = 'uniform float uTime;\n#ifdef SWIM_FISH\nconst float uMode = 0.0;\n#else\nuniform float uMode;\n#endif\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nuniform vec4 uPose;\nattribute float aFin;\nattribute float aFinT;\n#ifdef HAS_POSE_A\nattribute vec3 aPoseA;\n#else\nconst vec3 aPoseA = vec3(0.0);\n#endif\n#ifdef HAS_POSE_B\nattribute vec3 aPoseB;\n#else\nconst vec3 aPoseB = vec3(0.0);\n#endif\n#include <common>';
+export const VERT_DECL = 'uniform float uTime;\n#ifdef SWIM_FISH\nconst float uMode = 0.0;\n#else\nuniform float uMode;\n#endif\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nuniform vec4 uPose;\n#ifdef HAS_FEET\nuniform vec3 uFeet[4];\n#endif\nattribute float aFin;\nattribute float aFinT;\n#ifdef HAS_POSE_A\nattribute vec3 aPoseA;\n#else\nconst vec3 aPoseA = vec3(0.0);\n#endif\n#ifdef HAS_POSE_B\nattribute vec3 aPoseB;\n#else\nconst vec3 aPoseB = vec3(0.0);\n#endif\n#include <common>';
 /**
  * 形に合わせたシェーダーの切り替え（材質の defines）。形に無い頂点属性を宣言したまま描くと、Android の一部の端末で
  * 不定の値が読まれ、頂点が遠くへ飛んで帯になる。持っている属性だけを宣言し、魚（mode 0）では使わない分岐も取り除く
  */
-export const swimDefines = (g, mode) => ({ ...(mode < 0.5 && { SWIM_FISH: 1 }), ...(g.attributes.aPoseA && { HAS_POSE_A: 1 }), ...(g.attributes.aPoseB && { HAS_POSE_B: 1 }) });
+export const swimDefines = (g, mode) => ({ ...(mode < 0.5 && { SWIM_FISH: 1 }), ...(g.attributes.aPoseA && { HAS_POSE_A: 1 }), ...(g.attributes.aPoseB && { HAS_POSE_B: 1 }), ...(mode > 9.5 && { HAS_FEET: 1 }) });
 export const VERT_BODY = `#include <begin_vertex>
 if (uMode < 0.5) {
   // 魚：泳法ごとに、体の波（頭→尾へ進む）・尾びれ・背びれと尻びれ・胸びれを別々に動かす（swimStyles.js）
@@ -502,6 +502,22 @@ if (uMode < 0.5) {
   // イルカ・クジラ：体を上下にうねらせ、尾びれで水をかく
   float amp = (1.0 - smoothstep(-0.5, 0.15, position.x));
   transformed.y += sin(position.x * 4.0 + uTime * 6.0) * 0.06 * uKick * amp; // 尾びれは約1回/秒（イルカの巡航 0.5〜2.9回/秒）
+#ifdef HAS_FEET
+} else if (uMode > 9.5) {
+  // 四つ足（ホッキョクグマ）：足を床の1点に置いたまま体を動かす（lifeStep.js）。uFeet は 左前・右前・左後ろ・右後ろの足のずれ
+  transformed += aPoseA * uPose.x;
+  // 曲がるときは、首と頭が先に内側を向き、腰がついてくる
+  float hb = max(0.0, position.x);
+  float tb = max(0.0, -0.1 - position.x);
+  transformed.z += (uBend * hb * hb + uBend * 0.5 * tb * tb) * smoothstep(0.1, 0.3, position.y);
+  if (aFin > 6.5) {
+    int leg = (position.x > -0.1 ? 0 : 2) + (position.z < 0.0 ? 0 : 1);
+    vec3 ft = uFeet[leg];
+    transformed.xz += ft.xz * aFinT;
+    transformed.x += ft.y * 2.2 * aFinT * (1.0 - aFinT); // 上げる間は、ひじ・ひざを曲げて前へ出す
+    transformed.y += ft.y * aFinT * aFinT;
+  }
+#endif
 } else if (uMode > 8.5) {
   // メンダコ（creatureSoftMendako.js）：uPose.x で傘を鐘の形にすぼめ（lifeDrift.js）、耳のようなひれを付け根から上下に振る
   transformed += aPoseA * uPose.x;
@@ -600,7 +616,7 @@ export function buildCreature(c, variant = null) {
   const { geo, clearGeo, glowGeo, mode, opacity } = shape;
   const sw = swimOf(c);
   // 水紋の uniform（uCauOn など）：水槽に入れたら、その水槽のものに差し替える（tankLife.js）
-  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uPose: { value: new THREE.Vector4(shape.rest) }, uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
+  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uPose: { value: new THREE.Vector4(shape.rest) }, ...(mode > 9.5 && { uFeet: { value: Array.from({ length: 4 }, () => new THREE.Vector3()) } }), uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
   // 色は焼き込み済みなので、館内の照明に左右されない
   const addMesh = (g, alpha, parent = root) => {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1 });
