@@ -1,4 +1,5 @@
 import { t } from '../i18n/i18n.js';
+import { FURNITURE_PRIZES } from './furniture/data.js';
 // 内装ガチャと大型流木の定義（データのみ）。全体の設計は docs/monetization.md
 
 /**
@@ -52,8 +53,12 @@ export const GACHA_OBJECTS = [
   { id: 'takegaki', rarity: 2 },
   { id: 'umbellata', rarity: 3 },
   { id: 'toro', rarity: 3 },
+  ...FURNITURE_PRIZES, // 家具・置き物
 ];
 export const objKey = (id) => `obj:${id}`;
+
+/** 内装ガチャの値段（コイン） */
+export const DECOR_PRICE = { one: 30000, ten: 270000 };
 
 /** 大型流木（水槽内オブジェ。ダイヤで1形ずつ解放、または課金のセットで全部） */
 export const BIGWOOD_DIA = 300;

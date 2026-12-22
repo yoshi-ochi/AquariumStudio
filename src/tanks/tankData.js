@@ -1,6 +1,7 @@
 import { t } from '../i18n/i18n.js';
 import { LAND_DEFS } from './landData.js';
 import { byCount } from '../decor/decorData.js';
+import { FURNITURE_DEFS, FURNITURE_GROUPS } from '../decor/furniture/data.js';
 // オブジェクト定義（データのみ。メッシュ生成は tankBuilder.js）
 // 単位はすべてメートル。size は回転0のときの幅(x)・高さ(y)・奥行(z)。
 
@@ -67,6 +68,7 @@ export const STRUCTURE_DEFS = [
   { id: 'shoji', name: t('障子'), shape: 'shoji', size: { w: 1.8, h: 1.9, d: 0.06 }, price: 15000, unlock: 'gacha', group: 'decorHall' },
   { id: 'takegaki', name: t('竹垣'), shape: 'takegaki', size: { w: 1.8, h: 1.2, d: 0.12 }, price: 15000, unlock: 'gacha', group: 'decorHall' },
   { id: 'toro', name: t('石灯籠'), shape: 'toro', size: { w: 0.6, h: 1.4, d: 0.6 }, price: 40000, unlock: 'gacha', group: 'decorHall' },
+  ...FURNITURE_DEFS, // 家具・置き物（src/decor/furniture/）。walk：来館者が通り抜けられる
 ].map(withCategory(CATEGORY.STRUCTURE)).map(decorPrice);
 
 // ---- 水槽内オブジェ ----------------------------------------------------------
@@ -196,6 +198,7 @@ export const GROUP_LABELS = {
   decor: t('流木・水草'),
   land: t('陸・流氷'),
   decorHall: t('内装'),
+  ...FURNITURE_GROUPS,
 };
 export const groupOf = (def) => def.group ?? def.category;
 

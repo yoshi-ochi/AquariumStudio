@@ -14,7 +14,7 @@ export class WalkNav {
   /** plan: FloorPlan、objects: その階の物（Object3D） */
   constructor(plan, objects, manager) {
     this.plan = plan;
-    this.boxes = objects.filter((o) => !o.userData.embed).map((o) => {
+    this.boxes = objects.filter((o) => !o.userData.embed && !manager.defOf(o).walk).map((o) => {
       const { hx, hz } = TankManager.footprintHalf(manager.defOf(o), o.rotation.y);
       return { x: o.position.x, z: o.position.z, hx, hz, obj: o, def: manager.defOf(o) };
     });

@@ -3,9 +3,9 @@ import { CATS, PRICE, PITY, TEN_MIN_RARITY, isOpen, oddsOf } from '../gacha/gach
 import { DECOR, machinesAt } from '../gacha/gachaMachines.js';
 import { RARITY_NAME, getCreature } from '../expedition/creatureData.js';
 import { fmtLeft } from '../management/buildTimes.js';
-import { dia, diaBtn } from './currency.js';
+import { coin, dia, diaBtn } from './currency.js';
 import { decorOdds } from '../decor/decor.js';
-import { byCount } from '../decor/decorData.js';
+import { DECOR_PRICE, byCount } from '../decor/decorData.js';
 import { icon } from './icons.js';
 import { oddsGrid } from './oddsGrid.js';
 import { bannerHtml } from './gachaScenes.js';
@@ -50,7 +50,7 @@ export class GachaView {
   _text({ id, limited, text }) {
     if (limited) return esc(text);
     if (id !== DECOR) return CATS[id].text;
-    return byCount() ? tr('水槽台・説明プレート・天井照明のデザインと、観葉植物・和風の館内オブジェが出ます。当たった数だけ置けます・使えます（無料。撤去や付け替えで戻ります）。') : tr('水槽台・説明プレート・天井照明のデザインと、観葉植物・和風の館内オブジェが出ます。出た物は何個でも使えます（置くときはコイン）。持っている物が出たらコインに替わります。');
+    return byCount() ? tr('水槽台・説明プレート・天井照明のデザインと、家具・観葉植物・標本・お土産などの館内オブジェが出ます。当たった数だけ置けます・使えます（無料。撤去や付け替えで戻ります）。') : tr('水槽台・説明プレート・天井照明のデザインと、観葉植物・和風の館内オブジェが出ます。出た物は何個でも使えます（置くときはコイン）。持っている物が出たらコインに替わります。');
   }
 
   _open(id) {
@@ -86,10 +86,22 @@ export class GachaView {
     const lead = this._text(m) ? `<p class="gc-lead">${this._text(m)}</p>` : '';
     const back = this._back('', tr('‹ ガチャ一覧'));
     if (!open) return `${back}${hero}${lead}<p class="gc-soon">${tr('近日登場 ・ 準備ができしだい引けるようになります')}</p>`;
-    const btn = (count, price) => `<button ${diaBtn(this.wallet, price, 'gc-pull', `${id}:${count}`, { busy: this.busy, cls: 'primary gc-pull' })}><b>${count === 10 ? tr('10連') : tr('1連')}</b>${dia(price)}</button>`;
+    const attrs = (count, price) => id === DECOR
+      ? `data-act="gc-pull" data-id="${id}:${count}" class="primary gc-pull${this.decor.economy.canAfford(price) ? '' : ' lack'}"${this.busy ? ' disabled' : ''}`
+      : diaBtn(this.wallet, price, 'gc-pull', `${id}:${count}`, { busy: this.busy, cls: 'primary gc-pull' });
+    const btn = (count) => {
+      const price = this._price(id, count);
+      return `<button ${attrs(count, price)}><b>${count === 10 ? tr('10連') : tr('1連')}</b>${id === DECOR ? coin(price) : dia(price)}</button>`;
+    };
     return `${back}${hero}${lead}
       <button data-act="gc-tab" data-id="${id}:info" class="gc-info">${icon('zukan', 18)}${tr('詳細（出る確率）')}</button>
-      ${this._pity(id)}<div class="gc-pulls">${btn(1, PRICE.one)}${btn(10, PRICE.ten)}</div>`;
+      ${this._pity(id)}<div class="gc-pulls">${btn(1)}${btn(10)}</div>`;
+  }
+
+  /** 値段：内装ガチャはコイン、生き物ガチャはダイヤ */
+  _price(id, count) {
+    const p = id === DECOR ? DECOR_PRICE : PRICE;
+    return count === 10 ? p.ten : p.one;
   }
 
   _tiers(id) {
@@ -131,15 +143,18 @@ export class GachaView {
   async _pull(id, count) {
     const machine = this._list().find((m) => m.id === id);
     if (this.busy || !machine || !this._open(id)) return;
-    const price = count === 10 ? PRICE.ten : PRICE.one;
-    if (!this.wallet.canAfford(price)) return this.toast(tr('ダイヤが足りません'), { error: true });
+    const price = this._price(id, count);
+    const byCoin = id === DECOR;
+    const { economy } = this.decor;
+    const lack = byCoin ? tr('コインが足りません') : tr('ダイヤが足りません');
+    if (!(byCoin ? economy : this.wallet).canAfford(price)) return this.toast(lack, { error: true });
     this.busy = true;
     let entries = [];
     let coins = null;
     try {
-      const paidPart = Math.max(0, price - this.wallet.free);
+      const paidPart = byCoin ? 0 : Math.max(0, price - this.wallet.free); // コインの台は端末で乱数を作る
       const { rand, serverPaid } = await this.purchases.gachaRandom(id, count, paidPart);
-      if (!this.wallet.spend(price, `gacha:${id}`, { remote: !serverPaid })) throw new Error(tr('ダイヤが足りません'));
+      if (!(byCoin ? economy.spend(price) : this.wallet.spend(price, `gacha:${id}`, { remote: !serverPaid }))) throw new Error(lack);
       if (id === DECOR) {
         const got = this.decor.pull(count, rand);
         entries = got.map((p) => ({ kind: 'decor', key: p.key, name: p.name, rarity: p.rarity, chip: p.chip, isNew: p.isNew, n: 1 }));
