@@ -55,6 +55,7 @@ export default {
   '床をタップして設置 ・ もう一度カードを押すとキャンセル': 'Tap the floor to place · Tap the card again to cancel',
   'ドラッグで移動（岩の上にも積める）・ はみ出した部分はガラス面でカット': 'Drag to move (you can stack on rocks) · Parts outside the tank are cut at the glass',
   'パネルの説明どおりに本体をドラッグ ・ 2本指で視点操作': 'Drag the object as the panel explains · Use two fingers to move the view',
+  'データを読み込み中… {0}%': 'Loading data… {0}%',
   '生き物のデータを読み込み中…': 'Loading creature data…',
   '{0} を撮影中… ({1}/{2})': 'Photographing {0}… ({1}/{2})',
   '水面の動きを読み込み中…': 'Loading water surface…',

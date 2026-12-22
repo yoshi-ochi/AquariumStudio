@@ -3,7 +3,10 @@
  * 開き方：npx vite build --mode app → node tools/ota/pack.mjs --out dist-app/ota-test → app-preview で
  *   /?ota-mock&ota-seq=0           … 同梱の版を古いことにして、更新の確認→取得→SHA-256→次の版の設定まで通す
  *   読み込み直す                    … 「次の起動」として、次の版に切り替わる（右上の版に ID が付く）
+ *                                    （起動の画面で取れたときは、自分で読み込み直して切り替わる）
  *   &ota-native=1.1.0              … 古いアプリ（minNativeVersion 未満）として、配られないことを確かめる
+ *   &ota-slow=60                   … 取るのに 60 秒かかる遅い電波（待たずに今の版で始まる）
+ *   &ota-stuck                     … 切り替えを頼んでも切り替わらない端末（5秒で今の版のまま始まる）
  * 版の中身は切り替わらない（同じページのまま、どの版で動いている扱いかだけを localStorage に持つ）。
  */
 const KEY = 'aquastu.ota.mock';
@@ -20,7 +23,11 @@ export function createLiveUpdateMock({ build, nativeVersion }) {
   write(s);
   if (q.has('ota-seq') && build) build.seq = Number(q.get('ota-seq'));
 
+  const listeners = [];
   return {
+    async addListener(name, fn) {
+      if (name === 'downloadBundleProgress') listeners.push(fn);
+    },
     async ready() {
       const st = read();
       return { currentBundleId: st.current, previousBundleId: st.previous, rollback: false };
@@ -42,6 +49,11 @@ export function createLiveUpdateMock({ build, nativeVersion }) {
       if (!res.ok) throw new Error(`取得できません：${res.status}`);
       const sum = hex(await crypto.subtle.digest('SHA-256', await res.arrayBuffer()));
       if (sum !== checksum) throw new Error(`SHA-256 が違います：${sum}`);
+      const slow = Number(q.get('ota-slow') ?? 2);
+      for (let i = 1; i <= 20; i++) {
+        await new Promise((r) => setTimeout(r, slow * 50));
+        for (const fn of listeners) fn({ bundleId, progress: i / 20 });
+      }
       const st = read();
       if (!st.bundles.includes(bundleId)) st.bundles.push(bundleId);
       write(st);
@@ -55,7 +67,7 @@ export function createLiveUpdateMock({ build, nativeVersion }) {
       write({ ...read(), next: null });
     },
     async reload() {
-      location.reload();
+      if (!q.has('ota-stuck')) location.reload();
     },
   };
 }
