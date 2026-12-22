@@ -116,6 +116,7 @@ export default {
   '地下に設置してください': 'Place it in the basement',
   'バックヤードに設置してください': 'Place it in the Backyard',
   '解放済みの床の上に置いてください': 'Place it on an unlocked floor',
+  '見上げ型は、真下の階に解放済みの部屋がある所にだけ置けます（1階と地下には置けません）': 'Look-up tanks can only be placed above an unlocked room on the floor below (not on 1F or the basement)',
   'バックヤードとの仕切り壁の近くに置いてください': 'Place it near the wall between the hall and the Backyard',
   '{0} を{1}複製しました（展示生物は空です）': '{1}duplicated {0} (no creatures on display)',
   '作って': 'Built and',

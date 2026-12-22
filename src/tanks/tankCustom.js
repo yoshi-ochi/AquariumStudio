@@ -8,6 +8,7 @@ import { LIGHT_TYPES } from './tankLightData.js';
 import { flowSection } from './tankFlowUi.js';
 import { landSection, poolLandSection } from './landUi.js';
 import { floorLabel } from '../building/blueprint.js';
+import { canRenovate } from './renovate.js';
 import { specOf, pointCount, LEVELS } from '../flora/floraBuilder.js';
 import { levelLabel, snapLevel } from './waterLevel.js';
 import { waterSection, setWaterLevel, refreshWaterNote } from './waterControl.js';
@@ -173,13 +174,13 @@ export class TankCustomizer {
         ${isTank ? `<button data-action="tank-edit" class="primary">${tr('🐟 水槽を編集')}</button><button data-action="interior">${tr('✎ 水槽内')}</button>` : ''}
         ${isTank ? `<button data-action="share" title="${tr('URL で水槽を見せる（LINE・インスタなど）')}">${tr('🔗 共有')}</button>` : ''}
         ${isTank && !def.atrium && this.allowEmbed ? `<button data-action="copy" title="${tr('サイズ・見た目・水槽内レイアウトを複製（展示生物は除く）')}">${tr('📋 コピー')}</button>` : ''}
-        ${this.allowEmbed && isTank && def.custom && !obj.userData.embed ? `<button data-action="renovate" title="${tr('建造した水槽の寸法（幅・奥行・高さ）を変える')}">${tr('🛠 改修工事')}</button>` : ''}
+        ${this.allowEmbed && isTank && canRenovate(def) && !obj.userData.embed ? `<button data-action="renovate" title="${tr('水槽の寸法（幅・奥行・高さ・通路の半径など）を変える')}">${tr('🛠 改修工事')}</button>` : ''}
         ${this.allowEmbed && !obj.userData.interiorItem && !def.stairs && !def.atrium ? `<button data-action="group-move" title="${tr('複数の物を、位置関係を保ったまま別の場所・別の階へ移す')}">${tr('🚚 まとめて移築')}</button>` : ''}
         ${def.stairs ? '' : `<button data-action="delete" class="danger">${tr('🗑 撤去')}</button>`}
       </div>
       ${def.stairs ? this._stairsSection(obj) : ''}
       ${def.skin && this.getSkins ? this._skinSection(obj, def) : ''}
-      ${isTank && this.allowEmbed && !def.atrium ? this._embedSection(obj) : ''}
+      ${isTank && this.allowEmbed && !def.atrium && !def.lookUp && def.shape !== 'cross' ? this._embedSection(obj) : ''}
       ${isTank ? waterSection(obj, slider) : ''}
       ${obj.userData.interiorItem && obj.userData.locked ? `<p class="note">${tr('ロック中です。「ロック解除」で移動・回転・編集ができます（解除できるのは1つだけ。ほかの物は自動でロックされます）')}</p>` : `
       ${def.shape === 'liveRock' && obj.userData.interiorItem && !obj.userData.locked ? this._rockShapeSection(obj) : ''}
@@ -212,7 +213,7 @@ export class TankCustomizer {
   _lookSection(obj, def) {
     const look = normalizeLook(obj.userData.look);
     const hasBottom = def.shape === 'box' || def.shape === 'cylinder' || def.shape === 'poly';
-    const sides = [...(def.shape === 'cylinder' || def.shape === 'tunnel' ? [['back', tr('背面')]] : [['back', tr('背面')], ['left', tr('左側面')], ['right', tr('右側面')]]), ...(hasBottom ? [['bottom', tr('底面')]] : [])];
+    const sides = [...(['cylinder', 'tunnel', 'cross', 'disc'].includes(def.shape) ? [['back', tr('背面')]] : [['back', tr('背面')], ['left', tr('左側面')], ['right', tr('右側面')]]), ...(hasBottom ? [['bottom', tr('底面')]] : [])];
     if (!sides.some(([k]) => k === this.lookSide)) this.lookSide = 'back';
     const cur = look[this.lookSide];
     const tab = ([k, label]) => {

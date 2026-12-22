@@ -2,6 +2,23 @@
 export default {
   // tanks/customTanks.js
   '自由に描く': 'Draw freely',
+  // tanks/shapeSpecs.js
+  '十字トンネル': 'Cross tunnel',
+  '円窓': 'Round window',
+  '見上げ型': 'Look-up',
+  '特注トンネル {0}×{1}×{2}cm・通路の半径{3}cm': 'Custom tunnel {0}×{1}×{2} cm, passage radius {3} cm',
+  '特注十字トンネル {0}×{1}×{2}cm・通路の半径{3}cm・ドーム{4}cm': 'Custom cross tunnel {0}×{1}×{2} cm, passage radius {3} cm, dome {4} cm',
+  '特注十字トンネル {0}×{1}×{2}cm・通路の半径{3}cm': 'Custom cross tunnel {0}×{1}×{2} cm, passage radius {3} cm',
+  '特注円窓 半径{0}×奥行{1}cm': 'Custom round window, radius {0} × depth {1} cm',
+  '特注見上げ型 {0}×{1}×{2}cm': 'Custom look-up tank {0}×{1}×{2} cm',
+  'トンネル {0}×{1}×{2}': 'Tunnel {0}×{1}×{2}',
+  '十字トンネル {0}×{1}×{2}': 'Cross tunnel {0}×{1}×{2}',
+  '円窓 半径{0}×{1}': 'Round window R{0}×{1}',
+  '見上げ型 {0}×{1}×{2}': 'Look-up {0}×{1}×{2}',
+  '半径': 'Radius',
+  '長さ（奥行）': 'Length',
+  '通路の半径': 'Passage radius',
+  'ドームの半径': 'Dome radius',
   '特注 自由形 {0}角・高さ{1}cm': 'Custom freeform {0}-sided · height {1} cm',
   '特注円形 Φ{0}×高さ{1}cm': 'Custom round Φ{0} × height {1} cm',
   '特注 {0}×{1}×{2}cm': 'Custom {0}×{1}×{2} cm',
@@ -20,7 +37,7 @@ export default {
   '張り出し': 'Overhang',
   '角ばった岩': 'Angular rock',
   // tanks/renovate.js
-  '改修できるのは建造した水槽だけです': 'Only tanks you built can be renovated',
+  '改修できるのは建造した水槽とトンネル水槽だけです': 'Only tanks you built and tunnel tanks can be renovated',
   '壁に埋め込んだ水槽は、壁から外してから改修してください': 'Remove the tank from the wall before renovating',
   // tanks/sandLook.js
   '細かい砂': 'Fine sand',
@@ -52,7 +69,7 @@ export default {
   '🔗 共有': '🔗 Share',
   'サイズ・見た目・水槽内レイアウトを複製（展示生物は除く）': 'Duplicate size, look and tank layout (without creatures)',
   '📋 コピー': '📋 Copy',
-  '建造した水槽の寸法（幅・奥行・高さ）を変える': 'Change the size (width, depth, height) of a tank you built',
+  '水槽の寸法（幅・奥行・高さ・通路の半径など）を変える': 'Change the tank size (width, depth, height, passage radius and more)',
   '複数の物を、位置関係を保ったまま別の場所・別の階へ移す': 'Move several items to another spot or floor, keeping their positions',
   '🗑 撤去': '🗑 Remove',
   'ロック中です。「ロック解除」で移動・回転・編集ができます（解除できるのは1つだけ。ほかの物は自動でロックされます）': 'Locked. Use “Unlock” to move, rotate or edit (only one item can be unlocked; others lock automatically)',

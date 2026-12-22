@@ -86,9 +86,9 @@ function buildCare(tank) {
   // 濁り（トンネル・哺乳類用は形が複雑なので対象外）
   if (!I.tunnel && !I.swim) {
     const h = Math.max(0.02, I.waterTop - I.floorY);
-    const geo = Array.isArray(I.poly) ? murkPoly(I.poly, h) : I.shape === 'cylinder' ? new THREE.CylinderGeometry(I.radius * 0.98, I.radius * 0.98, h, 24) : new THREE.BoxGeometry(I.halfW * 1.97, h, I.halfD * 1.97);
+    const geo = I.disc ? new THREE.CylinderGeometry(I.disc.r * 0.985, I.disc.r * 0.985, I.halfD * 1.97, 48).rotateX(Math.PI / 2) : Array.isArray(I.poly) ? murkPoly(I.poly, h) : I.shape === 'cylinder' ? new THREE.CylinderGeometry(I.radius * 0.98, I.radius * 0.98, h, 24) : new THREE.BoxGeometry(I.halfW * 1.97, h, I.halfD * 1.97);
     const murk = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x70903c, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
-    murk.position.y = I.floorY + h / 2;
+    murk.position.y = I.disc?.cy ?? I.floorY + h / 2;
     murk.renderOrder = 3;
     murk.raycast = noRaycast;
     murk.visible = false;

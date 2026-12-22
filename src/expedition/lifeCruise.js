@@ -45,7 +45,7 @@ function pathPos(P, phi, cx, out) {
   out.x = (P.cx ?? cx) + Math.cos(phi + P.p1) * P.ax;
   out.z = (P.cz ?? 0) + Math.sin(phi + P.p1 + Math.sin(phi * 0.5 + P.p2) * 0.4) * P.az;
   out.y = P.cy + Math.sin(phi * 1.7 + P.p3) * P.ay;
-  if (P.hill) out.y = hillLift(P.hill, out.x, out.y);
+  if (P.hill) out.y = hillLift(P.hill, out.x, out.y, out.z);
   return out;
 }
 

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { boreTop } from './tunnelShape.js';
 
 /**
  * 改修工事（寸法の変更）での水槽内レイアウトの収め方。座標は水槽のローカル（水槽内の物は水槽の子のまま）。
@@ -6,7 +7,8 @@ import * as THREE from 'three';
  *   2. まとまりごとに、壁際（壁から3cm以内・壁に埋めた物）は壁からの距離を保ち、それ以外は寸法の比で位置を広げる・縮める
  *   3. 新しい内側に収まるよう寄せる（もともと壁に埋めていた分のはみ出しはそのまま許す）。寄せても入らないまとまりは外す
  *   4. 新しい高さから上へはみ出す物（もともとはみ出していた分は許す）は、その物と上に載っている物を外す
- * 外した物は呼び出し側で代金を全額返す（物を失わせない）。高さは底（砂の上面）の高さの変化だけ上下させる。
+ *   5. 通路のある水槽：アーチの上の物は新しいアーチの上へ、通路の外の物は通路の外に残るようずらす（boreShift）
+ * 外した物は呼び出し側で代金を全額返す（物を失わせない）。高さは床（砂の上面・アーチの上）の高さの変化だけ上下させる。
  */
 
 const NEAR = 0.03; // 壁際とみなす距離（m）
@@ -48,7 +50,7 @@ export function localBoxes(items, contents) {
 function supports(pos, boxes, floorAt) {
   const parent = pos.map(() => -1);
   pos.forEach((p, i) => {
-    if (p.y <= floorAt(p.x) + REST) return;
+    if (p.y <= floorAt(p.x, p.z) + REST) return;
     let best = -1;
     let gap = Infinity;
     boxes.forEach((b, j) => {
@@ -108,10 +110,39 @@ function radialShift(box, r0, r1) {
 }
 
 /**
+ * 通路のある水槽：壁で決めたずれ s を、通路の大きさの変化に合わせて直す。入らなければ null
+ * a・b は今と新しい通路（interior.tunnel）
+ */
+function boreShift(box, s, a, b, to) {
+  const c = [(box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2];
+  const half = [(box.max.x - box.min.x) / 2, (box.max.z - box.min.z) / 2];
+  const lim = [to.halfW, to.halfD];
+  const n = [c[0] + s[0], c[1] + s[1]];
+  const axes = a.cross ? [0, 1] : [0];
+  const rho = Math.hypot(c[0], c[1]);
+  const inDome = a.dome && b.dome && rho < a.dome;
+  if (boreTop(a, c[0], c[1]) > 0) {
+    // アーチ・ドームの上：通路に対する位置を保つ
+    if (inDome) for (const k of [0, 1]) n[k] = (c[k] * b.dome) / a.dome;
+    else for (const k of axes) if (Math.abs(c[k]) < a.r) n[k] = (c[k] * b.r) / a.r;
+    if (boreTop(b, n[0], n[1]) > 0) return [n[0] - c[0], n[1] - c[1]];
+  }
+  // 通路の横：壁からの離れ方（体の半分まで）を保って、通路の外へ
+  for (const k of axes) {
+    const gap = Math.min(half[k], Math.max(0.02, Math.abs(c[k]) - a.r));
+    const max = Math.max(lim[k] - half[k], Math.abs(n[k]));
+    n[k] = (Math.sign(n[k]) || 1) * Math.min(Math.max(b.r + gap, Math.abs(n[k])), max);
+  }
+  const p = Math.hypot(n[0], n[1]);
+  if (b.dome && p < b.dome + 0.02) for (const k of [0, 1]) n[k] = Math.min((Math.abs(n[k]) * (b.dome + 0.02)) / p, lim[k]) * Math.sign(n[k]);
+  return boreTop(b, n[0], n[1]) > 0 ? null : [n[0] - c[0], n[1] - c[1]];
+}
+
+/**
  * 収め方を決める。
  *   pos：物の位置（dumpInterior の x,y,z）／ boxes：localBoxes の結果
- *   from・to：{ shape, halfW, halfD, radius, height }（to には dy＝底の高さの変化 も）
- * 返り値：{ shift: [[sx, sz], …]（物ごと）, dropped: Set（外す物の番号） }
+ *   from・to：{ shape, halfW, halfD, radius, height, tunnel }（to には floorAt＝新しい床の高さ も）
+ * 返り値：{ shift: [[sx, sz], …]（物ごと）, dy: 上下のずれ（物ごと）, dropped: Set（外す物の番号） }
  */
 export function planLayout({ pos, boxes, from, to, floorAt }) {
   const { parent, root } = supports(pos, boxes, floorAt);
@@ -129,15 +160,22 @@ export function planLayout({ pos, boxes, from, to, floorAt }) {
       const sx = axisShift(u.min.x, u.max.x, from.halfW, to.halfW);
       const sz = axisShift(u.min.z, u.max.z, from.halfD, to.halfD);
       s = sx === null || sz === null ? null : [sx, sz];
+      if (s && from.tunnel && to.tunnel) s = boreShift(u, s, from.tunnel, to.tunnel, to);
     }
     for (const i of members) {
       if (s) shift[i] = s;
       else dropped.add(i);
     }
   }
+  // 上下のずれは、まとまりのいちばん下の物の足もとの床の変化にそろえる（載っている物が離れない）
+  const dy = pos.map((_, i) => {
+    const p = pos[root[i]];
+    const [sx, sz] = shift[root[i]];
+    return to.floorAt(p.x + sx, p.z + sz) - floorAt(p.x, p.z);
+  });
   // 上へはみ出す物（もともとはみ出していた分は許す）
   boxes.forEach((b, i) => {
-    if (b.max.y + to.dy > to.height + Math.max(0, b.max.y - from.height) + 1e-3) dropped.add(i);
+    if (b.max.y + dy[i] > to.height + Math.max(0, b.max.y - from.height) + 1e-3) dropped.add(i);
   });
   // 外した物の上に載っている物も外す
   for (let changed = true; changed; ) {
@@ -149,5 +187,5 @@ export function planLayout({ pos, boxes, from, to, floorAt }) {
       }
     });
   }
-  return { shift, dropped };
+  return { shift, dy, dropped };
 }

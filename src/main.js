@@ -29,6 +29,7 @@ import { CELL, FloorPlan } from './room/floorPlan.js';
 import { setRoomWalls } from './room/wallLook.js';
 import { defaultRoomSettings, defaultLight, normalizeLight, zoneLookOf, setZoneLook } from './room/roomData.js';
 import { findRunByKey, placeEmbedded, holesFor } from './room/embed.js';
+import { SkyTanks } from './room/skyTanks.js';
 import { normalizeLook } from './tanks/tankLook.js';
 import { flowPatch } from './tanks/tankFlowUi.js';
 import { poolLandPatch } from './tanks/landUi.js';
@@ -681,6 +682,7 @@ async function boot() {
       ...scenery.facilities.map(([obj, kind]) => [obj, () => gameSheet.openPanel(kind === 'store' ? 'shop' : 'diner')]),
     ],
   });
+  new SkyTanks({ room, manager, getUnlocked: () => unlocked });
   const hall = new HallInteraction({
     sceneMgr, cameraCtl, manager, economy, inventory, customizer, room, toast,
     getUnlocked: () => unlocked,
@@ -1926,7 +1928,7 @@ async function boot() {
       tanks: tanks.length,
       creatures: tanks.reduce((s, t) => s + Object.values(t.userData.creatures ?? {}).reduce((a, n) => a + n, 0), 0),
       level: economy.stage.level,
-      showTanks: tanks.filter((t) => t.userData.defId === 'mammal').length * 2 + tanks.filter((t) => t.userData.defId === 'tunnel').length + (unlocked.has('pool') ? 4 : 0),
+      showTanks: tanks.filter((t) => t.userData.defId === 'mammal').length * 2 + tanks.filter((t) => ['tunnel', 'cross'].includes(manager.defOf(t).shape)).length + (unlocked.has('pool') ? 4 : 0),
       labs: life.backyard.labCount,
       dirtyRatio: tanks.length ? tanks.filter((t) => needsCleaning(t)).length / tanks.length : 0,
     };
@@ -2000,6 +2002,7 @@ async function boot() {
     economy.update(dt, visitorPower());
     views.update(dt);
     room.updateCeiling(sceneMgr.camera.position.y);
+    if (views.mode === 'floor') manager.showSky(room.ceilingOn); // 天井の下から見ているときだけ、上の階の見上げ型の水槽を出す（room/skyTanks.js）
     const camDist = sceneMgr.camera.position.distanceTo(cameraCtl.controls.target);
     sceneMgr.farView = camDist > FAR_VIEW;
     room.updateCut(camDist, dt);

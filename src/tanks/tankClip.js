@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { addCaustics, causticUniforms } from './caustics.js';
 import { attachCapPass, capPassMaterials } from './clipCapPass.js';
+import { boreTop } from './tunnelShape.js';
 
 /**
  * 水槽内オブジェの側面クリッピング。
  * フラグメントのワールド座標を水槽のローカル座標に戻し、
- * 円形水槽なら半径の外、箱型なら XZ の範囲外、自由形（polyTank.js）なら輪郭の外を discard する。Y（上方向）は制限しない。
+ * 円形水槽なら半径の外、箱型なら XZ の範囲外、自由形（polyTank.js）なら輪郭の外、円窓（discTank.js）なら寝かせた円筒の外を discard する。
+ * Y（上方向）は制限しない（円窓を除く）。
  * 水槽の水紋（caustics.js）も、ここで一緒に組み込む（水槽ごとの uCauOn で ON/OFF）。
  * 切り口は、裏面を「ガラス面の位置にある平らな面」として素材の色で塗って埋める。
  * 壁をまたぐ岩などは、さらに補助の描画（clipCapPass.js）で穴の残らない切り口にする。
@@ -19,12 +21,14 @@ export function createClipUniforms(interior) {
   const poly = Array.isArray(interior.poly) ? interior.poly.slice(0, CLIP_POLY_MAX) : null;
   return {
     uClipInv: { value: new THREE.Matrix4() },
-    uClipShape: { value: poly ? 2 : interior.shape === 'cylinder' ? 1 : 0 },
+    uClipShape: { value: poly ? 2 : interior.disc ? 3 : interior.shape === 'cylinder' ? 1 : 0 },
     // 自由形の輪郭（水槽ローカルの x, z）。L字などの凹んだ形も、囲む箱ではなく輪郭で切る
     uClipPoly: { value: Array.from({ length: CLIP_POLY_MAX }, (_, i) => new THREE.Vector2(...(poly?.[i] ?? [0, 0]))) },
     uClipN: { value: poly?.length ?? 0 },
-    uClipHalf: { value: new THREE.Vector3(interior.halfW, interior.halfD, interior.radius ?? 0) },
-    uTunnel: { value: new THREE.Vector2(interior.tunnel?.r ?? 0, interior.tunnel?.straightH ?? 0) },
+    uClipHalf: { value: new THREE.Vector3(interior.halfW, interior.halfD, interior.disc?.r ?? interior.radius ?? 0) },
+    uDiscY: { value: interior.disc?.cy ?? 0 }, // 円窓（discTank.js）の円の中心の高さ
+    // 通路：半径・まっすぐな壁の高さ・十字か・交わる所のドームの半径（tunnelShape.js の boreTop）
+    uTunnel: { value: new THREE.Vector4(interior.tunnel?.r ?? 0, interior.tunnel?.straightH ?? 0, interior.tunnel?.cross ? 1 : 0, interior.tunnel?.dome ?? 0) },
     ...causticUniforms(1), // 水紋（uCauOn：水槽の見た目の「底のゆらめく光」の ON/OFF、uCauTex：この水槽の真上をくり抜いた水紋）
     uClipFloor: { value: -1e3 }, // 床（砂の上面。砂が無ければ底のガラス）の高さ。底面へ埋め込んだ物の、これより下を消す（sandLook.js が入れる）
     uWaterTop: { value: interior.waterTop ?? 1e3 }, // 水面の高さ（水槽ローカル）。これより上には水紋を映さない
@@ -32,11 +36,11 @@ export function createClipUniforms(interior) {
   };
 }
 
-/** 水槽ローカル x における設置面の高さ（トンネル水槽ならアーチの上面） */
-export function floorAt(interior, x) {
-  const t = interior.tunnel;
-  if (!t || Math.abs(x) >= t.r) return interior.floorY;
-  return t.straightH + Math.sqrt(t.r * t.r - x * x);
+/** 水槽ローカル (x, z) における設置面の高さ（通路の上ならアーチ・ドームの上面、円窓なら円筒の内面） */
+export function floorAt(interior, x, z = 0) {
+  const { tunnel, disc, floorY } = interior;
+  if (disc) return Math.max(floorY, disc.cy - Math.sqrt(Math.max(0, disc.r * disc.r - x * x)));
+  return tunnel ? Math.max(floorY, boreTop(tunnel, x, z)) : floorY;
 }
 
 /** 水槽のワールド行列が変わったら呼ぶ（毎フレームで可） */
@@ -56,7 +60,8 @@ uniform vec3 uClipHalf;
 #define CLIP_POLY_MAX ${CLIP_POLY_MAX}
 uniform vec2 uClipPoly[CLIP_POLY_MAX];
 uniform int uClipN;
-uniform vec2 uTunnel;
+uniform vec4 uTunnel;
+uniform float uDiscY;
 uniform float uWaterTop;
 uniform vec3 uCapColor;
 uniform float uCapOrder;
@@ -100,6 +105,68 @@ float clipPolyCross(vec2 p, vec2 r, float tMin, out vec2 e) {
   }
   return t;
 }
+// 通路の1本（u：通路を横切る向きの座標）の中か
+bool clipInArch(float u, float y, float r) {
+  return abs(u) < r && (y < uTunnel.y || length(vec2(u, y - uTunnel.y)) < r);
+}
+// 通路（十字ならもう1本と、交わる所のドーム）の中か
+bool clipInBore(vec3 p) {
+  if (clipInArch(p.x, p.y, uTunnel.x)) return true;
+  if (uTunnel.z < 0.5) return false;
+  return clipInArch(p.z, p.y, uTunnel.x) || clipInArch(length(p.xz), p.y, uTunnel.w);
+}
+#ifndef CLIP_PASS
+// 視線が通路の1本へ入る点：通路の壁（まっすぐな部分）とアーチ。ax は通路を横切る向き
+void clipArchHit(vec3 lp, vec3 d, vec3 ax, inout float t, inout vec3 n) {
+  float lu = dot(lp, ax);
+  float du = dot(d, ax);
+  float s = sign(lu);
+  float tw = abs(du) > 1e-9 ? (lu - s * uTunnel.x) / du : -1.0;
+  if (tw > 0.0 && tw < t && lp.y - d.y * tw < uTunnel.y) {
+    t = tw;
+    n = -s * ax;
+  }
+  vec2 o = vec2(lu, lp.y - uTunnel.y);
+  vec2 e = vec2(du, d.y);
+  float a = dot(e, e);
+  float b = dot(o, e);
+  float h = b * b - a * (dot(o, o) - uTunnel.x * uTunnel.x);
+  if (a > 1e-12 && h >= 0.0) {
+    float ta = (b - sqrt(h)) / a;
+    vec2 q = o - e * ta;
+    if (ta > 0.0 && ta < t && q.y >= 0.0) {
+      t = ta;
+      n = -q.x * ax - vec3(0.0, q.y, 0.0);
+    }
+  }
+}
+// 視線がドーム（半球と、その下の円筒）へ入る点
+void clipDomeHit(vec3 lp, vec3 d, inout float t, inout vec3 n) {
+  float R2 = uTunnel.w * uTunnel.w;
+  float a = dot(d.xz, d.xz);
+  float b = dot(lp.xz, d.xz);
+  float h = b * b - a * (dot(lp.xz, lp.xz) - R2);
+  if (a > 1e-12 && h >= 0.0) {
+    float tc = (b - sqrt(h)) / a;
+    if (tc > 0.0 && tc < t && lp.y - d.y * tc < uTunnel.y) {
+      t = tc;
+      n = vec3(-(lp.xz - d.xz * tc), 0.0).xzy;
+    }
+  }
+  vec3 o = lp - vec3(0.0, uTunnel.y, 0.0);
+  a = dot(d, d);
+  b = dot(o, d);
+  h = b * b - a * (dot(o, o) - R2);
+  if (h >= 0.0) {
+    float ts = (b - sqrt(h)) / a;
+    vec3 q = o - d * ts;
+    if (ts > 0.0 && ts < t && q.y >= 0.0) {
+      t = ts;
+      n = -q;
+    }
+  }
+}
+#endif
 float clipCapHit(vec3 lp, vec3 d, float shrink, out vec3 n) {
   float t = 1e9;
   n = vec3(0.0);
@@ -124,6 +191,24 @@ float clipCapHit(vec3 lp, vec3 d, float shrink, out vec3 n) {
       vec3 q = lp - d * t;
       n = vec3(q.x, 0.0, q.z);
     }
+  } else if (uClipShape == 3) {
+    // 円窓：寝かせた円筒と、正面・背面の円。両方の中にいる区間のカメラ側の端
+    float R = uClipHalf.z - shrink;
+    float hz = uClipHalf.y - shrink;
+    vec2 o = lp.xy - vec2(0.0, uDiscY);
+    float a = dot(d.xy, d.xy);
+    float b = dot(o, d.xy);
+    float h = b * b - a * (dot(o, o) - R * R);
+    float tz = abs(d.z) > 1e-9 ? (lp.z + sign(d.z) * hz) / d.z : 1e9;
+    float lz = abs(d.z) > 1e-9 ? (lp.z - sign(d.z) * hz) / d.z : abs(lp.z) > hz ? 1e9 : -1e9;
+    if (h >= 0.0) {
+      float tr = a > 1e-12 ? (b + sqrt(h)) / a : 1e9;
+      float lr = a > 1e-12 ? (b - sqrt(h)) / a : -1e9;
+      if (min(tr, tz) > max(lr, lz)) {
+        t = min(tr, tz);
+        n = tr < tz ? vec3(o - d.xy * tr, 0.0) : vec3(0.0, 0.0, -sign(d.z));
+      }
+    }
   } else {
     vec2 hf = uClipHalf.xy - shrink;
     // 軸ごとに、壁のあいだにいる区間 [lo, hi]。両方が重なる区間のカメラ側の端が、入る点
@@ -138,24 +223,10 @@ float clipCapHit(vec3 lp, vec3 d, float shrink, out vec3 n) {
   }
 #ifndef CLIP_PASS
   if (uTunnel.x > 0.0) {
-    // トンネル水槽：通路の壁（まっすぐな部分）とアーチ
-    float sx = sign(lp.x);
-    float tw = abs(d.x) > 1e-9 ? (lp.x - sx * uTunnel.x) / d.x : -1.0;
-    if (tw > 0.0 && tw < t && lp.y - d.y * tw < uTunnel.y) {
-      t = tw;
-      n = vec3(-sx, 0.0, 0.0);
-    }
-    vec2 o = lp.xy - vec2(0.0, uTunnel.y);
-    float a = dot(d.xy, d.xy);
-    float b = dot(o, d.xy);
-    float h = b * b - a * (dot(o, o) - uTunnel.x * uTunnel.x);
-    if (a > 1e-12 && h >= 0.0) {
-      float ta = (b - sqrt(h)) / a;
-      vec2 q = o - d.xy * ta;
-      if (ta > 0.0 && ta < t && q.y >= 0.0) {
-        t = ta;
-        n = vec3(-q, 0.0);
-      }
+    clipArchHit(lp, d, vec3(1.0, 0.0, 0.0), t, n);
+    if (uTunnel.z > 0.5) {
+      clipArchHit(lp, d, vec3(0.0, 0.0, 1.0), t, n);
+      if (uTunnel.w > 0.0) clipDomeHit(lp, d, t, n);
     }
   }
 #endif
@@ -198,13 +269,13 @@ const FRAG_BODY = `#include <clipping_planes_fragment>
     if (!clipInPoly(lp.xz)) discard;
   } else if (uClipShape == 1) {
     if (length(lp.xz) > uClipHalf.z) discard;
+  } else if (uClipShape == 3) {
+    if (length(vec2(lp.x, lp.y - uDiscY)) > uClipHalf.z || abs(lp.z) > uClipHalf.y) discard;
   } else if (abs(lp.x) > uClipHalf.x || abs(lp.z) > uClipHalf.y) {
     discard;
   }
-  // トンネル水槽：通路（アーチの内側）に入り込んだ部分を消す
-  if (uTunnel.x > 0.0 && abs(lp.x) < uTunnel.x && (lp.y < uTunnel.y || length(vec2(lp.x, lp.y - uTunnel.y)) < uTunnel.x)) {
-    discard;
-  }
+  // 通路のある水槽：通路（アーチ・ドームの内側）に入り込んだ部分を消す
+  if (uTunnel.x > 0.0 && clipInBore(lp)) discard;
   if (!gl_FrontFacing) {
     float t = clipCapHit(lp, mat3(uClipInv) * dw, 0.0, nl);
     // カメラが水槽の内側にあるとき（手前に切り口の面が無い）は、ふつうの裏面のまま

@@ -52,6 +52,7 @@ function straddles(mesh, geometry, uniforms) {
   const r = s.radius * mesh.matrixWorld.getMaxScaleOnAxis() * inv.getMaxScaleOnAxis();
   const half = uniforms.uClipHalf.value;
   if (uniforms.uClipShape.value === 1) return Math.hypot(_c.x, _c.z) + r > half.z;
+  if (uniforms.uClipShape.value === 3) return Math.hypot(_c.x, _c.y - uniforms.uDiscY.value) + r > half.z || Math.abs(_c.z) + r > half.y;
   if (uniforms.uClipShape.value === 2) return !inPolyMargin(polyOf(uniforms), _c.x, _c.z, r);
   return Math.abs(_c.x) + r > half.x || Math.abs(_c.z) + r > half.y;
 }

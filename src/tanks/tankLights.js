@@ -39,6 +39,9 @@ function outline(def) {
   return [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
 }
 
+/** 円窓は上が丸いので、照明は頂の近くに載る幅にする */
+const lampDef = (def) => (def.shape === 'disc' ? { ...def, size: { ...def.size, w: def.size.w * 0.36 } } : def);
+
 /** 端から端まで1本の蛍光灯（以前からのライト。足2本で縁に載せる） */
 function tube(g, def, look) {
   const { w, h, d } = def.size;
@@ -161,6 +164,6 @@ const BUILD = { tube, rim, pendant, spots };
 export function buildTankLight(def, light) {
   const g = new THREE.Group();
   g.name = 'look-light';
-  BUILD[lightTypeOf(light.type)](g, def, light);
+  BUILD[lightTypeOf(light.type)](g, lampDef(def), light);
   return g;
 }
