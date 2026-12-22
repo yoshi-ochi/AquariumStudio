@@ -53,9 +53,9 @@ function iguana({ solid }) {
     const limb = (j, i) => ((j + i) % 5 === 0 ? grey : (j * 2 + i) % 7 === 0 ? olive : black);
     const toes = { n: 5, spread: 50, dir: [-1, s * 0.12], r: 0.0052, hex: black, claw: 0x8a867a, seg: 8, steps: 7 };
     const sh = sk.at(0.29, 110, s, -0.02).p;
-    parts.push(...leg(solid, [sh.toArray(), [0.232, 0.032, s * 0.098], [0.15, 0.014, s * 0.09]], [0.027, 0.018, 0.012], limb, { ...toes, len: 0.05 }));
+    parts.push(...leg(solid, [sh.toArray(), [0.232, 0.032, s * 0.098], [0.15, 0.014, s * 0.09]], [0.027, 0.018, 0.012], limb, { ...toes, len: 0.05, gait: false }));
     const hip = sk.at(0.085, 110, s, -0.02).p;
-    parts.push(...leg(solid, [hip.toArray(), [0.045, 0.028, s * 0.082], [-0.055, 0.015, s * 0.064]], [0.03, 0.02, 0.012], limb, { ...toes, len: 0.068 }));
+    parts.push(...leg(solid, [hip.toArray(), [0.045, 0.028, s * 0.082], [-0.055, 0.015, s * 0.064]], [0.03, 0.02, 0.012], limb, { ...toes, len: 0.068, gait: false }));
   }
   parts.push(lips(S, [[0.499, 100], [0.482, 106], [0.455, 108], [0.425, 108], [0.4, 104]], 0.0034, { hex: 0x0e0c0a }));
   // 背のたてがみ（うなじが高く、尾へ低くなる）と、頭の上の円すい状の鱗

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { rod, spine, body, wound, lump, at as place } from './creatureKit.js';
+import { LIMB, tagLimb } from './creaturePose.js';
 
 /**
  * 両生類・爬虫類（参照なし型）で共有する部品。写真をなぞらず、記載の数値から決めた「体の表」を面に張る。
@@ -110,9 +111,10 @@ export function hull(P, xs, half, colorAt, { shape = null } = {}) {
 /**
  * 脚：付け根 → ひじ・ひざ → 手首・足首の管と、足首から扇に広がる指。
  * pts 通る点、radii 太さ、hexFn(j, i) 管の色。指：n 本、len 長さ、spread 開き（度）、dir 向き [x, z]、r 太さ、hex 色、
- * claw 爪の色（無ければ付けない）、web 水かきの色（無ければ付けない）、seg 管の輪の点数、pad 指先の吸盤の半径（0 は付けない）
+ * claw 爪の色（無ければ付けない）、web 水かきの色（無ければ付けない）、seg 管の輪の点数、pad 指先の吸盤の半径（0 は付けない）、
+ * gait 歩くときに動かす脚の印を付けるか
  */
-export function leg(solid, pts, radii, hexFn, { n, len, spread, dir, r, hex, claw = null, clawed = () => true, web = null, seg = 6, steps = 6, toeSeg = 4, pad = 0 }) {
+export function leg(solid, pts, radii, hexFn, { n, len, spread, dir, r, hex, claw = null, clawed = () => true, web = null, seg = 6, steps = 6, toeSeg = 4, pad = 0, gait = true }) {
   const parts = [body(spine(pts, radii, steps), hexFn, seg)];
   const foot = V(...pts[pts.length - 1]);
   const d0 = V(dir[0], 0, dir[1]).normalize();
@@ -141,6 +143,18 @@ export function leg(solid, pts, radii, hexFn, { n, len, spread, dir, r, hex, cla
     g.userData.wound = true;
     parts.push(g);
   }
+  return gait ? gaitLeg(parts, pts[0], pts[pts.length - 1]) : parts;
+}
+
+/**
+ * 歩くときに動かす脚の印を付ける（動きは lifeHerp.js、形の変え方は creatureBuilder.js）。root 付け根、foot 足首。
+ * 左前と右後ろ、右前と左後ろを同じ組にする（四つ足の両生類・爬虫類の歩き方）
+ */
+export function gaitLeg(parts, root, foot) {
+  const [r, f] = [V(...root), V(...foot)];
+  const kind = root[0] > 0.1 === foot[2] > 0 ? LIMB.LEG : LIMB.LEG_R;
+  finish(parts);
+  for (const g of parts) tagLimb(g, kind, (p) => Math.min(1, p.distanceTo(r) / r.distanceTo(f)));
   return parts;
 }
 

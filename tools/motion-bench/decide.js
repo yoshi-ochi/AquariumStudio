@@ -39,7 +39,35 @@ export const SCENES = {
   manatee: { defId: 'cx_box_1000_400_800', ...two('manatee', 2), contents: [] },
   sealion: { defId: 'cx_box_1000_400_800', ...two('todo', 3), contents: [] },
   orca: { defId: 'cx_box_3000_800_2000', ...two('shachi', 2), contents: [] },
+  turtle: { defId: 'cx_box_1000_400_800', ...two('aoumigame', 2), contents: [] },
+  croc: { ...NARROW, ...two('saltwatercroc', 1), contents: NARROW.contents.slice(0, 1) },
 };
+
+/** 両生類・爬虫類の水槽（幅 w cm）。level 水位・land 陸・rock 岩（隠れる所）を置くか */
+export const herpScene = (id, n, { level = 0.5, land = true, rock = true, w = 150 } = {}) => ({
+  defId: `cx_box_${w}_60_60`,
+  waterLevel: level,
+  ...two(id, n),
+  contents: [
+    ...(land ? [{ defId: 'land_rock60', seed: 7, x: w / 200 - 0.32, y: 0.06, z: 0, rotY: 0 }] : []),
+    ...(rock ? [{ defId: 'rock30', seed: 11, x: -w / 200 + 0.25, y: 0.06, z: -0.1, rotY: 0.4 }] : []),
+  ],
+});
+
+/** 1匹の動きを、間をあけて書き出す（止まったまま動かないときの調べ用） */
+export async function traceOne(item, id, sec, every, f, i = 0) {
+  const { tank } = await decideBench(item, { sec: 0.1, only: id, keep: true });
+  const { updateLife } = await import('/src/expedition/tankLife.js');
+  const m = tank.children.find((c) => c.name === 'life').children.map((c) => c.userData.motion).filter((q) => q.c.id === id)[i];
+  tank.userData.lodPpm = Infinity;
+  const out = [];
+  for (let k = 0, T = 5000; k < sec * 60; k++) {
+    updateLife(tank, (T += 1 / 60));
+    if (k % Math.round(every * 60) === 0) out.push(f(m, k / 60));
+  }
+  window.__app.manager.remove(tank);
+  return out;
+}
 
 export async function decideBench(item, { sec = 600, fps = 60, only = 'hokkyokuguma', keep = false, trace = 0 } = {}) {
   const { updateLife } = await import('/src/expedition/tankLife.js');

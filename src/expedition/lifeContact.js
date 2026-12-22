@@ -21,7 +21,7 @@ export const CONTACT = {
   back: 0.12, // すれ違ったあと、もとの高さへ戻る速さ（1/秒）
 };
 const SKIP = new Set(['crevice', 'burrow', 'cling', 'host']);
-const FLOOR = new Set(['walk', 'rest', 'wade']);
+const FLOOR = new Set(['walk', 'rest', 'wade', 'herp']);
 const SWIM = new Set(['swim', 'toLand', 'leap']);
 const FLY = new Set(['hop', 'dive', 'mount', 'slip']); // 跳び上がり・飛び込みの途中
 
@@ -110,7 +110,7 @@ function slide(a, ctx, dx, dz) {
   return clamp((mx * dx + mz * dz) / Math.max(1e-12, dx * dx + dz * dz), 0, 1);
 }
 /** 足場の高さを確かめて動く生き物か（底を歩く魚・カニは岩にも乗る） */
-const onStep = (a) => a.floor && !a.m.sunk && (a.m.mode === 'wade' || a.m.mode === 'diver' || a.m.mode === 'seal');
+const onStep = (a) => a.floor && !a.m.sunk && (a.m.mode === 'wade' || a.m.mode === 'herp' || a.m.mode === 'diver' || a.m.mode === 'seal');
 
 /** 1組の食い込みを戻す */
 function part(a, b, ctx, dt) {
@@ -217,7 +217,7 @@ export function contact(fishes, ctx, dt) {
   list.length = 0;
   for (const f of fishes) {
     const m = f.userData.motion;
-    if (!m || !f.visible || !m.visible || SKIP.has(m.mode) || (m.air && m.mode === 'cruise')) continue;
+    if (!m || !f.visible || !m.visible || SKIP.has(m.mode) || m.wallAt || (m.air && m.mode === 'cruise')) continue;
     const b = shape(m);
     b.f = f;
     b.c = f.userData.ctx ?? ctx;
