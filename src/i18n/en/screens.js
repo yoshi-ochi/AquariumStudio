@@ -210,7 +210,6 @@ export default {
   '10連の確定枠・天井の回は、出るレア度をしぼったうえで、この表の割合で選びます。': 'Guaranteed pulls limit the rarity first, then pick using the proportions in this table.',
   '水槽台・説明プレート・天井照明のデザインと、観葉植物・和風の館内オブジェが出ます。出た物は何個でも使えます（置くときはコイン）。持っている物が出たらコインに替わります。': 'Gives designs for tank stands, info plates and ceiling lights, plus houseplants and Japanese-style objects. Use what you get as many times as you like (placing costs coins). Duplicates turn into coins.',
   '持っていた{0}個をコインに': '{0} duplicates turned into coins',
-  '水槽台・説明プレート・天井照明のデザインと、観葉植物・和風の館内オブジェが出ます。当たった数だけ置けます・使えます（無料。撤去や付け替えで戻ります）。': 'Gives designs for tank stands, info plates and ceiling lights, plus houseplants and Japanese-style objects. Place or use as many as you win (free; removing or switching returns them).',
   // ui/growPanel.js
   '{0}つ目の星の次のピースまで あと{1}匹（{2}/{3}）': '{1} more to the next piece of star {0} ({2}/{3})',
   'すべてのピースが埋まりました': 'All pieces are filled',

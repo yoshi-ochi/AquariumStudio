@@ -1,5 +1,5 @@
 import { RARITY_NAME } from '../expedition/creatureData.js';
-import { DECOR } from '../gacha/gachaMachines.js';
+import { isDecor } from '../decor/decorThemes.js';
 import { DEFAULT_RATES, RARITIES, ratesOf } from '../gacha/gachaRates.js';
 import { oddsOf } from '../gacha/gachaData.js';
 import { decorOdds } from '../decor/decor.js';
@@ -27,7 +27,7 @@ export function ratesHtml(cfg, machines, nameOf, opened) {
 }
 
 function actual(m, nameOf, opened) {
-  const tiers = m.id === DECOR ? decorOdds() : oddsOf(m.id);
+  const tiers = isDecor(m.id) ? decorOdds(m.id) : oddsOf(m.id);
   const head = tiers.map((t) => `${RARITY_NAME[t.rarity]} ${pct(t.rate)}`).join(' ・ ') || '出る生き物がいません';
   const chips = tiers.flatMap((t) => (t.species ?? t.items).map((x) => `<span class="ad-chip r${t.rarity}">${esc(x.name)}<small>${pct(x.rate)}</small></span>`));
   return `<details data-odds="${m.id}" ${opened.has(m.id) ? 'open' : ''}><summary>${esc(nameOf(m))}：${head}</summary><div class="ad-chips">${chips.join('')}</div></details>`;

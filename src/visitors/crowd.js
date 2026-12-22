@@ -118,6 +118,7 @@ export class Crowd {
     const blocked = new Set();
     for (const o of objects) {
       const def = this.manager.defOf(o);
+      if (def.walk) continue; // のれん・アーチ・吊り物はくぐれる
       const { hx, hz } = TankManager.footprintHalf(def, o.rotation.y);
       for (let j = 0; j < plan.GZ; j++) for (let i = 0; i < plan.GX; i++) {
         if (!plan.rectOverlapsCell(o.position.x, o.position.z, hx, hz, i, j)) continue;

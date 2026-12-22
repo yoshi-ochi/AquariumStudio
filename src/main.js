@@ -7,6 +7,7 @@ import { SceneManager } from './core/scene.js';
 import { QUALITY } from './core/quality.js';
 import { CameraController } from './core/controls.js';
 import { generatePreviews } from './core/previewRenderer.js';
+import { SKIN_SAMPLES, sampleKey, buildSkinSample } from './decor/skinSample.js';
 import { loadThumbManifest, splitThumbs, takeCachedShots, keepShots, putShot } from './core/thumbCache.js';
 import { Economy } from './management/economy.js';
 import { Inventory } from './management/inventory.js';
@@ -217,6 +218,7 @@ async function boot() {
   const manifest = await loadThumbManifest();
   const objThumbs = splitThumbs('d', ALL_DEFS, manifest);
   const fishThumbs = splitThumbs('c', CREATURES, manifest);
+  const skinThumbs = splitThumbs('s', SKIN_SAMPLES, manifest);
   const previews = objThumbs.urls;
   for (const [id, url] of fishThumbs.urls) previews.set(`creature:${id}`, url);
   setRewardPreviews(previews);
@@ -225,13 +227,21 @@ async function boot() {
   const fishLocal = await takeCachedShots('c', fishThumbs.missing);
   for (const [id, url] of objLocal.cached) putShot(previews, id, url);
   for (const [id, url] of fishLocal.cached) putShot(previews, `creature:${id}`, url);
-  const shoot = objLocal.rest.length + fishLocal.rest.length;
+  const skinLocal = await takeCachedShots('s', skinThumbs.missing);
+  const putSkin = (d, url) => url && putShot(previews, sampleKey(d), url);
+  for (const d of SKIN_SAMPLES) putSkin(d, skinThumbs.urls.get(d.id) ?? skinLocal.cached.get(d.id));
+  const shoot = objLocal.rest.length + fishLocal.rest.length + skinLocal.rest.length;
   splash.step('shots', 0);
   const progress = (off) => (i, n, def) => splash.step('shots', (off + i) / shoot, tr('{0} を撮影中… ({1}/{2})', [def.name, off + i, shoot]));
   const objShots = await generatePreviews(objLocal.rest, buildObject, { dispose: disposeObject, onProgress: progress(0) });
   for (const [id, url] of objShots) putShot(previews, id, url);
   const creatureShots = await generatePreviews(fishLocal.rest, buildCreature, { dispose: disposeObject, transparent: true, onProgress: progress(objLocal.rest.length) });
   for (const [id, url] of creatureShots) putShot(previews, `creature:${id}`, url);
+  if (skinLocal.rest.length) {
+    const shots = await generatePreviews(skinLocal.rest, buildSkinSample, { dispose: disposeObject, onProgress: progress(objLocal.rest.length + fishLocal.rest.length) });
+    for (const d of skinLocal.rest) putSkin(d, shots.get(d.id));
+    keepShots('s', skinLocal.rest, shots);
+  }
   keepShots('d', objLocal.rest, objShots);
   keepShots('c', fishLocal.rest, creatureShots);
   const waveKey = waveCacheKey();
