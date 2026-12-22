@@ -3,21 +3,48 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 /** トンネル水槽の断面と、水位に合わせた水・水面の形 */
 
-/** トンネル水槽のアーチの半径 r と、アーチの下の直線部の高さ straightH（size は def.size） */
-export function tunnelDims({ w, h }) {
+/** トンネル水槽のアーチの半径 r と、アーチの下の直線部の高さ straightH。特注（shapeSpecs.js）は def.bore の半径、既製は大きさから決まる */
+export function tunnelDims({ size: { w, h }, bore }) {
+  if (bore) return { r: bore.r, straightH: Math.min(0.9, h - bore.r - 0.5) };
   const r = Math.min(w * 0.28, h * 0.38);
   return { r, straightH: Math.min(0.9, h - r - 0.5) };
 }
 
 /**
  * 床に置いたトンネル水槽 o（def はその定義）の通路の中か。通路は水槽のローカル z 方向に抜けていて、
- * 中心線から横へ |x| < r - margin なら通れる（通路の向きの長さは問わない：入口の手前・つないだ隣のトンネルへ続く）
+ * 中心線から横へ |x| < r - margin なら通れる（通路の向きの長さは問わない：入口の手前・つないだ隣のトンネルへ続く）。
+ * 十字トンネルは、幅の方向の通路と、交わる所のドームの下も通れる
  */
 export function inTunnelPass(def, o, x, z, margin = 0) {
-  if (def?.shape !== 'tunnel' || o.position.y > 0.05) return false;
-  const { r } = tunnelDims(def.size);
-  const a = o.rotation.y;
-  return Math.abs((x - o.position.x) * Math.cos(a) - (z - o.position.z) * Math.sin(a)) < r - margin;
+  if ((def?.shape !== 'tunnel' && def?.shape !== 'cross') || o.position.y > 0.05) return false;
+  const { r } = tunnelDims(def);
+  const c = Math.cos(o.rotation.y);
+  const s = Math.sin(o.rotation.y);
+  const dx = x - o.position.x;
+  const dz = z - o.position.z;
+  const lx = dx * c - dz * s;
+  if (Math.abs(lx) < r - margin) return true;
+  if (def.shape !== 'cross') return false;
+  const lz = dx * s + dz * c;
+  return Math.abs(lz) < r - margin || Math.hypot(lx, lz) < def.bore.R - margin;
+}
+
+/**
+ * 通路の天井の高さ（水槽ローカル x, z の真下が通路でなければ -Infinity）。
+ * T は interior.tunnel：{ r, straightH, cross（十字）, dome（ドームの半径。無ければ 0） }
+ */
+export function boreTop(T, x, z = 0) {
+  const over = (u, r) => (Math.abs(u) < r ? T.straightH + Math.sqrt(r * r - u * u) : -Infinity);
+  const top = over(x, T.r);
+  return T.cross ? Math.max(top, over(z, T.r), T.dome ? over(Math.hypot(x, z), T.dome) : -Infinity) : top;
+}
+
+/** 通路のいちばん高い所 */
+export const boreCrown = (T) => T.straightH + Math.max(T.r, T.dome ?? 0);
+
+/** (x, y, z) が通路の中か（pad だけ太らせる） */
+export function inBore(T, x, y, z, pad = 0) {
+  return y < boreTop(pad ? { ...T, r: T.r + pad, dome: T.dome ? T.dome + pad : 0 } : T, x, z);
 }
 
 /** 断面（幅 w・高さ topH）にアーチ状の穴をあけた Shape */
@@ -52,7 +79,12 @@ function archEdge(r, straightH, top) {
 export function tunnelWater(w, d, r, straightH, top) {
   const opts = { depth: d, bevelEnabled: false, curveSegments: 24 };
   if (top > straightH + r + 0.02) return new THREE.ExtrudeGeometry(tunnelShape(w, top, r, straightH), opts).translate(0, 0, -d / 2);
-  const shapes = [-1, 1].map((sx) => {
+  return new THREE.ExtrudeGeometry(tunnelSides(w, r, straightH, top), opts).translate(0, 0, -d / 2);
+}
+
+/** アーチの頂より低い水位の断面：通路の左右の2つ */
+export function tunnelSides(w, r, straightH, top) {
+  return [-1, 1].map((sx) => {
     const pts = [[w / 2, 0], [r, 0], [r, Math.min(top, straightH)]];
     if (top > straightH) {
       const end = Math.asin(Math.min(1, (top - straightH) / r));
@@ -64,7 +96,6 @@ export function tunnelWater(w, d, r, straightH, top) {
     pts.push([w / 2, top]);
     return new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(sx * x, y)));
   });
-  return new THREE.ExtrudeGeometry(shapes, opts).translate(0, 0, -d / 2);
 }
 
 /** トンネル水槽の水面（アーチの頂より低ければ通路の左右だけ）。XZ 平面に寝かせたもの */

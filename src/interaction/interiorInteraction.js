@@ -4,6 +4,7 @@ import { conformFlora } from '../flora/floraSurface.js';
 import { InteriorHistory } from './interiorHistory.js';
 import { specOf, fitToDepth, encodeNormal } from '../flora/floraBuilder.js';
 import { floorAt } from '../tanks/tankClip.js';
+import { boreTop } from '../tanks/tunnelShape.js';
 import { getDef } from '../tanks/tankData.js';
 import { REFUND_RATE } from '../management/stageData.js';
 import { createBrushCursor } from '../interior/brushCursor.js';
@@ -188,10 +189,10 @@ export class InteriorInteraction {
     // 置いた面（底砂を敷いていれば砂の上面・他の岩などの表面）から、「埋め込み」の割合だけ沈める。
     // 指定が無ければ、床にはそのまま置き、他の物の上に積むときだけ少し沈めてかみ合わせる。生き物は面の上に付く
     if (isLand(def)) return this._placeLand(obj, def, { x, y: local.y, z, n: local.n });
-    const floor = floorAt(I, x);
+    const floor = floorAt(I, x, z);
     const stacked = local.y > floor + 0.002;
     const base = stacked ? local.y : Math.max(local.y, floor);
-    const arch = I.tunnel && Math.abs(x) < I.tunnel.r; // トンネルのアーチの上は、通路へ突き出るので沈めない
+    const arch = I.tunnel && boreTop(I.tunnel, x, z) > 0; // トンネルのアーチの上は、通路へ突き出るので沈めない
     const sink = def.flora ? 0 : (obj.userData.sink ?? (stacked ? EMBED : 0));
     const y = Math.max(arch || obj.userData.sink === undefined ? floor : -Infinity, base - def.size.h * sink);
     obj.position.set(x, y, z);
@@ -203,7 +204,7 @@ export class InteriorInteraction {
   _placeLand(obj, def, { x, y, z, n }) {
     const I = this.tank.userData.interior;
     const side = n && Math.abs(n.y) < 0.5;
-    const floor = floorAt(I, x);
+    const floor = floorAt(I, x, z);
     const items = this._items(obj);
     obj.position.set(x, side ? floor : Math.max(y, floor), z);
     seatLand(obj, n, I, items, obj.position.y > floor + 0.01);

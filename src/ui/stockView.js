@@ -1,6 +1,7 @@
 import { getDef, INTERIOR_DEFS } from '../tanks/tankData.js';
 import { objKey, byCount } from '../decor/decorData.js';
 import { parseCustomId, registerCustomIds } from '../tanks/customTanks.js';
+import { SHAPE_SPECS, shapeShortName } from '../tanks/shapeSpecs.js';
 import { ITEMS } from '../management/walletData.js';
 import { DECOR_POOL } from '../decor/decor.js';
 import { picture } from './rewardBlocks.js';
@@ -21,6 +22,7 @@ export function tankShortName(def) {
   const spec = def.id.startsWith('cx_') ? parseCustomId(def.id) : null;
   if (spec?.shape === 'box') return t('特注 {0}×{1}×{2}', [spec.w, spec.d, spec.h]);
   if (spec?.shape === 'cylinder') return t('特注 円形 {0}×{1}', [spec.w, spec.h]);
+  if (SHAPE_SPECS[spec?.shape]) return shapeShortName(spec);
   if (spec) return t('特注 自由形 高さ{0}', [spec.h]);
   return SHORT[def.id] ?? def.name;
 }

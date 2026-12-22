@@ -3,6 +3,7 @@ import { FloorPlan, CELL } from './floorPlan.js';
 import { getTexture } from './textures.js';
 import { runTheta } from './embed.js';
 import { WallBatch } from './wallBatch.js';
+import { ceilingPieces, holeTrim } from './skyTanks.js';
 import { tubeParts, tubeSize, tintTube } from './tubeLight.js';
 import { ATRIUM_VOID, STORY_H, ZONES, getZone, zoneHas, zoneAt } from '../building/blueprint.js';
 
@@ -518,18 +519,25 @@ export class Room {
     const H = this.ceilingHeight;
     const voidRect = plan.floor === 0 && ATRIUM_VOID ? ATRIUM_VOID.rect : null;
     this._c ??= new THREE.Color();
+    const holes = this.skyHoles?.(plan) ?? []; // 上の階の見上げ型の水槽の足もと（skyTanks.js）
     for (let j = 0; j < plan.GZ; j++) for (let i = 0; i < plan.GX; i++) {
       const t = plan.at(i, j);
       if (t !== CELL.FLOOR && t !== CELL.YARD) continue;
       if (voidRect && i >= voidRect[0] && i <= voidRect[2] && j >= voidRect[1] && j <= voidRect[3]) continue;
       const [x, z] = plan.cellMin(i, j);
       const k = this._floorColor(i, j, plan.floor, 'ceiling');
-      // 下向きの面になる頂点の順
-      for (const [qx, qz] of [[x, z], [x + c, z], [x, z + c], [x + c, z], [x + c, z + c], [x, z + c]]) {
-        pos.push(qx, H, qz);
-        col.push(k.r, k.g, k.b);
+      for (const [x0, z0, x1, z1] of ceilingPieces([x, z, x + c, z + c], holes)) {
+        // 下向きの面になる頂点の順
+        for (const [qx, qz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z0], [x1, z1], [x0, z1]]) {
+          pos.push(qx, H, qz);
+          col.push(k.r, k.g, k.b);
+        }
       }
     }
+    for (const h of holes) holeTrim(H, h, (q, color) => {
+      const k = this._c.set(color);
+      for (const i of [0, 1, 2, 0, 2, 3]) pos.push(...q[i]), col.push(k.r, k.g, k.b);
+    });
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));

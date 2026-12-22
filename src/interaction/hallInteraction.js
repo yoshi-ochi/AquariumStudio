@@ -166,6 +166,7 @@ export class HallInteraction {
     if (zoneAt(plan.floor, x, z)?.facility) return false;
     // 地下は設備専用。予備水槽などは地下にだけ置ける
     if (!def.stairs && (plan.floor === BASEMENT ? !def.yardOnly : def.basement)) return false;
+    if (def.lookUp && !this.manager.sky?.fits(def, rotY, x, z, plan.floor)) return false; // 見上げ型は真下に部屋が要る（room/skyTanks.js）
     // 大水槽は2階分の高さがあるので1階にだけ置ける
     if (def.atrium && plan.floor !== 0) return false;
     // 大水槽には重ねて置けない
@@ -236,7 +237,7 @@ export class HallInteraction {
     p.ghost.visible = true;
     const lack = this._lack(p.def, p.copy);
     p.valid = fits && !lack;
-    p.reason = !fits ? (p.def.basement ? t('地下に設置してください') : p.def.yardOnly ? t('バックヤードに設置してください') : t('解放済みの床の上に置いてください')) : lack;
+    p.reason = !fits ? (p.def.basement ? t('地下に設置してください') : p.def.yardOnly ? t('バックヤードに設置してください') : p.def.lookUp ? t('見上げ型は、真下の階に解放済みの部屋がある所にだけ置けます（1階と地下には置けません）') : t('解放済みの床の上に置いてください')) : lack;
     p.helper.box.setFromObject(p.ghost);
     p.helper.material.color.set(p.valid ? 0x4cd18a : 0xff6b6b);
     p.helper.visible = true;

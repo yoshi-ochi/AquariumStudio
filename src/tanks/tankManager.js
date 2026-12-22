@@ -13,10 +13,11 @@ import { syncLife, updateLife, lifeAppeal } from '../expedition/tankLife.js';
 import { getCreature } from '../expedition/creatureData.js';
 import { cleanAppealFactor, updateCareVisual } from './tankCleaning.js';
 import { tankHealth } from '../expedition/husbandry.js';
-import { FLOOR_COUNT, STORY_H } from '../building/blueprint.js';
+import { FLOOR_COUNT, STORY_H, floorLevel } from '../building/blueprint.js';
 import { applyWater, snapLevel } from './waterLevel.js';
 import { updateTankLod } from './tankLod.js';
 import { updateFlow } from './tankFlow.js';
+import { syncDiscPlate } from './discTank.js';
 import { touchAppeal, appealVersion } from './appealVersion.js';
 
 /**
@@ -34,6 +35,8 @@ export class TankManager {
     this.extraAppeal = 0; // 屋外プールなど建物の魅力
     this.extraExhibitAppeal = () => 0; // 屋外生け簀などの展示の魅力
     this.extraExhibits = () => []; // 水槽以外の展示（{ userData: { creatures } }。ランキング・成長の判定用）
+    this.sky = null; // 見上げ型の水槽の見え方（room/skyTanks.js の SkyTanks。館内だけ）
+    this.skyOn = false; // 天井の下から見ていて、上の階の見上げ型の水槽が見えるか
     this.themeBonus = () => 1; // エリアのテーマに合った展示のボーナス
   }
 
@@ -67,7 +70,7 @@ export class TankManager {
     }
     // 以前は床に置くとき高さの12%ほど沈めていた。床（砂の上面）より下にある物は床まで上げる
     for (const item of contents.length ? this.interiorItems(obj) : []) {
-      const floor = floorAt(obj.userData.interior, item.position.x);
+      const floor = floorAt(obj.userData.interior, item.position.x, item.position.z);
       if (item.userData.sink === undefined && item.position.y < floor - 1e-4) item.position.y = floor; // 「埋め込み」で沈めた物はそのまま
     }
     // 以前の形式の生き物オブジェは、岩などがそろってから地形に沿わせ直す
@@ -100,7 +103,7 @@ export class TankManager {
 
   /** 水槽内オブジェを生成してクリップを適用する（座標は水槽ローカル） */
   createInterior(tank, defId, { x = 0, y, z = 0, rotY = 0, seed, shape, growth, bubbles, locked, sink, land } = {}) {
-    y ??= floorAt(tank.userData.interior, x); // 高さの指定が無ければ床（底砂を敷いていれば砂の上面）
+    y ??= floorAt(tank.userData.interior, x, z); // 高さの指定が無ければ床（底砂を敷いていれば砂の上面）
     const def = getDef(defId);
     // 新しく置く岩は形の種類をくじで選ぶ。保存から読む岩で形の指定が無いもの（以前の版）は丸い岩
     // （岩肌のスカルプトは廃止。以前の保存の sculpt は読まない）
@@ -234,7 +237,19 @@ export class TankManager {
   /** 吹き抜けの大水槽は、吹き抜けの下に置いてあれば2階からも見える（他の場所では2階の床に隠れる） */
   _visibleOn(o, floor) {
     if (o.userData.floor === floor) return true;
-    return this._pierces(o, floor);
+    return this._pierces(o, floor) || this._overhead(o, floor);
+  }
+
+  /** 上の階の見上げ型の水槽が、この階の天井から見えているか */
+  _overhead(o, floor) {
+    return this.skyOn && !!this.sky?.shows(o, floor);
+  }
+
+  /** 天井が出た・消えたとき（毎フレーム呼んでよい） */
+  showSky(on) {
+    if (on === this.skyOn) return;
+    this.skyOn = on;
+    if ([...this.objects.values()].some((o) => this.defOf(o).lookUp)) this.setFloor(this.currentFloor);
   }
 
   /** 下の階の背の高い水槽（大水槽など）が、この階まで突き抜けているか（地上の本館の階どうし） */
@@ -306,7 +321,7 @@ export class TankManager {
 
   /** レイキャスト対象（現在の階のオブジェクト） */
   getPickables() {
-    return [...this.objects.values()].filter((o) => this._visibleOn(o, this.currentFloor));
+    return [...this.objects.values()].filter((o) => this._visibleOn(o, this.currentFloor) && !this._overhead(o, this.currentFloor)); // 天井の上の水槽は選べない
   }
 
   /** メッシュから配置オブジェクトのルートを辿る */
@@ -365,9 +380,10 @@ export class TankManager {
       o.userData.drop = 0;
       o.visible = this._visibleOn(o, floor);
       if (o.visible && o.userData.floor !== floor) {
-        o.userData.drop = (floor - o.userData.floor) * STORY_H;
+        o.userData.drop = (floorLevel(floor) - floorLevel(o.userData.floor)) * STORY_H; // 上の階の見上げ型は負（上げる）
         o.position.y -= o.userData.drop;
       }
+      if (this.defOf(o).lookUp) o.getObjectByName('up-floor').visible = o.userData.floor === floor;
     }
   }
 
@@ -405,7 +421,7 @@ export class TankManager {
   /** 水槽を (x,z) に置いたときの床からの高さ */
   elevationAt(def, x, z, floor) {
     if (def.atrium) return floor * 0;
-    if (def.category !== CATEGORY.TANK) return 0;
+    if (def.category !== CATEGORY.TANK || def.lookUp) return 0; // 見上げ型は床の開口に据える（台には載せない）
     // 水槽台は床の上（埋め込み水槽は対象外）
     let y = 0;
     for (const o of this.objects.values()) {
@@ -419,8 +435,10 @@ export class TankManager {
   refreshElevations(floor = this.currentFloor) {
     touchAppeal(); // 物を置いた・動かした・撤去したあとに呼ばれる（エリアのテーマのボーナスは置き場所で決まる）
     for (const o of this.objects.values()) {
-      if (o.userData.floor !== floor || o.userData.embed || this.defOf(o).atrium) continue;
-      o.position.y = this.elevationAt(this.defOf(o), o.position.x, o.position.z, floor);
+      if (o.userData.floor !== floor) continue;
+      syncDiscPlate(o, this.defOf(o));
+      if (o.userData.embed || this.defOf(o).atrium) continue;
+      o.position.y = this.elevationAt(this.defOf(o), o.position.x, o.position.z, floor) - (o.userData.drop ?? 0);
     }
   }
 

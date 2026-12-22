@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MATERIALS } from './materials.js';
+import { tunnelDims, tunnelShape } from './tunnelShape.js';
 import { applySand } from './sandLook.js';
 import { buildTankLight } from './tankLights.js';
 import { DEFAULT_LIGHT_TYPE, lightTypeOf } from './tankLightData.js';
@@ -147,6 +148,12 @@ export function applyTankLook(tank, def, lookIn) {
   if (def.shape === 'cylinder') {
     const r = w / 2 + OFFSET;
     screen(look.back, new THREE.CylinderGeometry(r, r, h * 0.94, 48, 1, true, Math.PI / 2, Math.PI), new THREE.Vector3(0, h * 0.53, 0), 0);
+  } else if (def.shape === 'disc') {
+    screen(look.back, new THREE.CircleGeometry(w / 2, 72), new THREE.Vector3(0, h / 2, -d / 2 - OFFSET), 0);
+  } else if (def.shape === 'cross') {
+    // 背面にも通路の口があるので、口を避けて貼る
+    const { r, straightH } = tunnelDims(def);
+    screen(look.back, new THREE.ShapeGeometry(tunnelShape(w, h, r, straightH), 24), new THREE.Vector3(0, 0, -d / 2 - OFFSET), 0);
   } else {
     screen(look.back, new THREE.PlaneGeometry(w, h), new THREE.Vector3(0, h / 2, -d / 2 - OFFSET), 0);
     if (def.shape !== 'tunnel') {

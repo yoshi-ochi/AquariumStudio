@@ -25,7 +25,7 @@ export function landHeight(def, land, I, y) {
 }
 
 /** 流氷の底の高さ */
-const floatY = (def, I, x) => Math.max(floorAt(I, x), I.waterTop - def.size.h * (1 - FLOE_FREE));
+const floatY = (def, I, x, z) => Math.max(floorAt(I, x, z), I.waterTop - def.size.h * (1 - FLOE_FREE));
 
 /** 高さのスライダーの上限 */
 export const maxLandHeight = (I, y) => Math.max(0.3, Math.ceil((I.waterTop - y + 0.6) * 20) / 20);
@@ -35,7 +35,7 @@ export function fitLand(item, tank, force = false) {
   const def = getDef(item.userData.defId);
   const I = tank.userData.interior;
   const land = (item.userData.land ??= {});
-  if (def.land === 'floe') item.position.y = floatY(def, I, item.position.x);
+  if (def.land === 'floe') item.position.y = floatY(def, I, item.position.x, item.position.z);
   const h = landHeight(def, land, I, item.position.y);
   const water = I.dry ? null : I.waterTop - item.position.y;
   const same = Math.abs(h - (item.userData.landH ?? -1)) < 5e-4 && (fixed(def) || def.finish === 'ice' || Math.abs((water ?? -9) - (item.userData.landW ?? -9)) < 0.01);

@@ -1,5 +1,7 @@
 import { behaviorOf } from './behaviorData.js';
-import { inPolyMargin, clampPoly } from '../tanks/polyInside.js';
+import { inPoly, inPolyMargin, clampPoly } from '../tanks/polyInside.js';
+import { boreCrown } from '../tanks/tunnelShape.js';
+import { cornerPoly, QUADS } from '../tanks/crossTank.js';
 
 /**
  * 泳げる範囲の区画（水槽ローカル）。ふつうの水槽は1つ（tankLife.js の swimBox そのまま）。
@@ -9,6 +11,8 @@ import { inPolyMargin, clampPoly } from '../tanks/polyInside.js';
  *   top    アーチの上（水槽の幅いっぱい。浅い層）
  *   side   通路の左・右（アーチの壁と外のガラスのあいだ。底から水面まで）
  * 水面がアーチの頂より低いときは、around と top は無い（左右の通路だけ）。
+ * 十字トンネル（crossTank.js）は side が四隅の4つになる（輪郭 poly の中だけ）。丘は2本のアーチと中央のドームのいちばん高いもの。
+ * 円窓（discTank.js）は区画1つで、体を正面から見た円の内に収める（F.disc）。
  * 生き物は自分の区画の中だけを泳ぐ（区画どうしの行き来はしない。狩り・逃避・群れの相手も同じ区画の中だけ）。区画ごとに、範囲と置き物の一覧を差し替えた
  * ctx（zoneCtx）を渡すので、泳ぎの計算（lifeMotion.js 以下）は区画を知らなくてよい。
  * どの区画に入れるか（zoneShares）
@@ -41,12 +45,23 @@ export function swimZones(I, box) {
   if (!T || box.poly) return [box];
   const k = box.hx / (I.swim?.halfW ?? I.halfW); // ガラスから離す割合（swimBox と同じ）
   const zones = [];
-  const yTop = T.straightH + T.r + 0.08;
+  const yTop = boreCrown(T) + 0.08;
   const depth = Math.max(0, box.surf - I.floorY);
   const y0 = Math.min(I.floorY + 0.03, Math.max(I.floorY + Math.min(0.03, depth * 0.25), box.surf - 0.06));
   if (box.y1 - yTop > 0.08) {
     zones.push({ ...box, y0, kind: 'around', room: box.y1 - yTop, hill: T });
     zones.push({ ...box, y0: yTop, kind: 'top' });
+  }
+  if (T.cross) {
+    // 四隅。範囲の箱は z の中心が 0 のままなので奥行は全体、置き場所は輪郭で決まる
+    const hx = (I.halfW - T.r) / 2;
+    const gap = Math.min(I.halfW, I.halfD) - T.r;
+    const pad = Math.min(0.12, gap * 0.1);
+    for (const [sx, sz] of QUADS) {
+      const poly = cornerPoly(I.halfW, I.halfD, T.r, T.dome).map(([x, z]) => [sx * x, sz * z]);
+      zones.push({ ...box, cx: sx * (T.r + hx), hx: hx * k, y0, kind: 'side', width: gap, poly, pad, area: hx * k * (I.halfD - T.r) * 0.5 * k });
+    }
+    return zones;
   }
   const half = (I.halfW - T.r) / 2;
   for (const s of [-1, 1]) zones.push({ ...box, cx: s * (T.r + half), hx: half * k, y0, kind: 'side', width: half * 2 });
@@ -54,7 +69,7 @@ export function swimZones(I, box) {
 }
 
 /** 区画の水量の目安（振り分けの重み） */
-const volume = (z) => z.hx * z.hz * (z.y1 - z.y0);
+const volume = (z) => (z.area ?? z.hx * z.hz) * (z.y1 - z.y0);
 
 /** n 匹を区画に振り分ける（区画ごとの数）。L は水槽での体長、r は乱数 */
 export function zoneShares(zones, c, L, n, r) {
@@ -91,15 +106,29 @@ export function zoneScale(zone, bb, len, scale) {
 }
 
 /** 丘（アーチを体の幅と腹の深さのぶん太らせ、斜面を SLOPE までにしたもの）の高さ。体の中心はこれより下へ行かない */
-export function hillY(h, x) {
+function ridge(h, x) {
   const a = Math.abs(x);
   return a <= h.xt ? h.y + h.B * Math.sqrt(1 - (a / h.A) ** 2) : h.yt - SLOPE * (a - h.xt);
 }
+export function hillY(h, x, z) {
+  const y = ridge(h, x);
+  if (!h.cross) return y;
+  return Math.max(y, ridge(h, z), h.dome ? ridge(h.dome, Math.hypot(x, z)) : -Infinity);
+}
 
 /** 道の高さ y を丘の上へ持ち上げる（角を丸めた max。いつも丘より上になる） */
-export function hillLift(h, x, y) {
-  const b = hillY(h, x);
+export function hillLift(h, x, y, z) {
+  const b = hillY(h, x, z);
   return 0.5 * (y + b + Math.sqrt((y - b) ** 2 + BLEND * BLEND));
+}
+
+/** 半径 r・まっすぐな壁の高さ y の通路の丘。wide・keel は体の幅と腹の深さ */
+function ridgeOf(r, y, wide, keel) {
+  const A = r + wide + 0.04;
+  const B = r + keel + 0.04;
+  const q = (SLOPE * A) / B;
+  const u = q / Math.sqrt(1 + q * q);
+  return { A, B, y, xt: A * u, yt: y + B * Math.sqrt(1 - u * u) };
 }
 
 /**
@@ -118,15 +147,14 @@ export function zoneFit(zone, bb, L, I, c) {
   if (rim) (F.poly = rim), (F.g = g);
   else {
     if (zone.round) F.gr = (I.radius ?? I.halfW) - g;
+    else if (I.disc) (F.disc = { r: I.disc.r - g, cy: I.disc.cy }), (F.cx = 0), (F.gx = I.halfW - g), (F.gz = I.halfD - g);
     else (F.g = g), (F.cx = I.swim?.cx ?? 0), (F.gx = (I.swim?.halfW ?? I.halfW) - g), (F.gz = I.halfD - g);
   }
   if (zone.kind === 'top') F.keel = keel;
   if (zone.kind !== 'around') return F;
-  const A = zone.hill.r + F.wide + 0.04;
-  const B = zone.hill.r + keel + 0.04;
-  const q = (SLOPE * A) / B;
-  const u = q / Math.sqrt(1 + q * q);
-  F.hill = { A, B, y: zone.hill.straightH, xt: A * u, yt: zone.hill.straightH + B * Math.sqrt(1 - u * u) };
+  const T = zone.hill;
+  F.hill = ridgeOf(T.r, T.straightH, F.wide, keel);
+  if (T.cross) (F.hill.cross = true), (F.hill.dome = T.dome ? ridgeOf(T.dome, T.straightH, F.wide, keel) : null);
   // 道の上では体はガラスとほぼ平行：体の幅と、曲がりで頭と尾が外へ出るぶんだけ離せばよい（範囲はもともとガラスの内側にある）
   F.margin = Math.min(L / 2, Math.max(0.06, F.wide + (L * L) / (8 * TURN_R) + 0.05 - (F.gx - zone.hx)));
   return F;
@@ -143,6 +171,28 @@ function inRound(m, gr, ox, oz, s) {
   if (pp * s * s + 2 * po * s + oo <= 0) return s;
   const disc = po * po - pp * oo;
   return disc > 0 ? Math.max(0, Math.min(s, (-po + Math.sqrt(disc)) / pp)) : 0;
+}
+
+/**
+ * 円窓：体の頭・尾（幅と、背・腹の高さを含む四角）が正面から見た円の内に入るよう、中心を円の中心へ寄せる。
+ * 水面に近い所では、水面の決まり（zoneKeep の top）が先に効いている
+ */
+function inDisc(m, F, a0, a1, ux) {
+  const { r, cy } = F.disc;
+  const wx = F.wide * Math.sqrt(Math.max(0, 1 - ux * ux));
+  const lo = Math.min(a0 * ux, a1 * ux) - wx;
+  const hi = Math.max(a0 * ux, a1 * ux) + wx;
+  const half = F.tall * 0.45;
+  for (let k = 0; k < 2; k++) {
+    for (const ox of [lo, hi]) for (const oy of [F.mid - half, F.mid + half]) {
+      const x = m.rx + ox;
+      const y = m.ry + oy - cy;
+      const l = Math.hypot(x, y);
+      if (l <= r) continue;
+      m.rx -= x * (1 - r / l);
+      m.ry -= y * (1 - r / l);
+    }
+  }
 }
 
 const Q = { x: 0, z: 0 };
@@ -195,7 +245,7 @@ export function zoneKeep(m, box) {
   // 跳躍・滑空・呼吸などのあいだは水面から出てよい（つがいの後ろの個体は、前の個体に合わせる）
   const lead = m.partner ?? m;
   const swim = !m.air && !lead.air && !lead.ev;
-  const low = F.hill ? hillY(F.hill, m.rx) : F.keel !== undefined ? box.y0 + F.keel : -Infinity;
+  const low = F.hill ? hillY(F.hill, m.rx, m.rz) : F.keel !== undefined ? box.y0 + F.keel : -Infinity;
   let sp = Math.abs(Math.sin(m.rpitch));
   let up = F.roof === undefined ? -Infinity : F.roof * cp + (m.rpitch > 0 ? F.fore : F.aft) * sp;
   if (swim && low > -Infinity && low + up > box.surf - SURF) {
@@ -209,16 +259,17 @@ export function zoneKeep(m, box) {
   if (m.ry < low) {
     // 丘に押し上げられているあいだは、体を斜面に沿わせる（狩り・逃避で道を外れて丘を越えるとき）
     if (F.hill) {
-      const along = ((hillY(F.hill, m.rx + 0.02) - hillY(F.hill, m.rx - 0.02)) / 0.04) * Math.cos(m.ryaw);
+      const along = (hillY(F.hill, m.rx + 0.02 * ux, m.rz + 0.02 * uz) - hillY(F.hill, m.rx - 0.02 * ux, m.rz - 0.02 * uz)) / 0.04; // 進む向きの傾き
       m.rpitch += (Math.atan(along) * 0.8 - m.rpitch) * Math.min(1, (low - m.ry) / 0.12);
     }
     m.ry = swim ? Math.min(low, Math.max(top, m.ry)) : low;
   } else if (swim && m.ry > top) m.ry = Math.max(top, Math.min(m.ry, low > -Infinity ? low : box.y0 + m.ground)); // 水が浅くて収まらないときは底まで
+  if (F.disc && swim) inDisc(m, F, a0, a1, ux);
 }
 
 /** 区画にかかる置き物だけ（当たり判定の solids はそのまま全部） */
 function zoneAnchors(A, box) {
-  const near = (a) => Math.abs(a.x - box.cx) < box.hx + (a.r ?? 0) + 0.1 && a.y0 < box.y1 && a.y0 + a.h > box.y0 - 0.05;
+  const near = (a) => (box.poly ? inPoly(box.poly, a.x, a.z) : Math.abs(a.x - box.cx) < box.hx + (a.r ?? 0) + 0.1) && a.y0 < box.y1 && a.y0 + a.h > box.y0 - 0.05;
   return { ...A, rocks: A.rocks.filter(near), holds: A.holds.filter(near), coral: A.coral.filter(near) };
 }
 
