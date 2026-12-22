@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { createClient } from '@supabase/supabase-js';
 import { SaveConflict } from './autoSave.js';
+import { writeRow } from './saveRow.js';
 import { encodeRow, encodeRowAsync, decodeRow } from './saveCodec.js';
 import { socialSignIn, socialLink, afterRedirect, revokeApple } from './socialAuth.js';
 import { t } from '../i18n/i18n.js';
@@ -46,6 +47,7 @@ export class Online {
     this.providerList = null; // Supabase で有効な外部ログイン（providers() で読む）
     this.user = null;
     this.profile = null;
+    this.sent = new Set(); // 返事を受け取れていないかもしれない保存の時刻（saveRow.js）
   }
 
   _check(res) {
@@ -225,11 +227,7 @@ export class Online {
     // urgent（画面を閉じる・裏へ回す瞬間）はその場で圧縮して、すぐ送る。ふだんは小分けに圧縮して画面を止めない
     const body = this.noZ ? { data } : urgent ? encodeRow(data) : await encodeRowAsync(data);
     const row = { user_id: this.user.id, ...body, updated_at: new Date().toISOString() };
-    const table = this.sb.from('saves');
-    let res;
-    if (force) res = await table.upsert(row).select('updated_at');
-    else if (this.rev) res = await table.update(row).eq('user_id', this.user.id).eq('updated_at', this.rev).select('updated_at');
-    else res = await table.insert(row).select('updated_at');
+    const res = await writeRow(this, row, force);
     if (!this.noZ && missingColumn(res.error)) {
       this.noZ = true;
       return this.save(data, force, urgent);
@@ -248,7 +246,10 @@ export class Online {
       return this.load(id);
     }
     const rows = this._check(res);
-    if (id === this.user.id) this.rev = rows[0]?.updated_at ?? null;
+    if (id === this.user.id) {
+      this.rev = rows[0]?.updated_at ?? null;
+      this.sent.clear();
+    }
     return decodeRow(rows[0]);
   }
 
