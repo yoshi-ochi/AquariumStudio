@@ -8,6 +8,7 @@ import { StampsTab } from './adminStamps.js';
 import { GachaTab } from './adminGacha.js';
 import { GrowthTab } from './adminGrowth.js';
 import { ModelingTab } from './adminModeling.js';
+import { ModelsTab } from './adminModels.js';
 import { SnsTab } from './adminSns.js';
 import { CommentsTab } from './adminComments.js';
 import { LoginsTab } from './adminLogins.js';
@@ -46,6 +47,7 @@ const tabs = {
   gacha: ['ガチャ', new GachaTab(state, changed)],
   growth: ['レア度・成長', new GrowthTab(state, changed)],
   modeling: ['モデル待ち', new ModelingTab(sb, () => render())],
+  models: ['モデル一覧', new ModelsTab(sb, () => render())],
   sns: ['SNS予約', new SnsTab(sb, () => render())],
   comments: ['コメントの依頼', new CommentsTab(sb, () => render())],
   logins: ['アクセス', new LoginsTab(sb, () => render())],

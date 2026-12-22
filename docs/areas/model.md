@@ -56,6 +56,7 @@
 ## 関連ファイル
 - 種のデータ：`src/expedition/speciesRoster.js`（予定種）、`speciesPlannedJapan.js`・`speciesPlannedReef.js`・`speciesPlannedWorld.js`・`speciesPlannedSlug.js`（ウミウシ）・`speciesPlannedVisit.js`（水族館スタンプ限定）、`speciesReleases.js`（公開日）
 - 組み立ての入口：`src/expedition/creatureBuilder.js`、行動は `behaviorData.js`（渓流魚を足すときは `ID_BEH` に `station`＝流れに向かう定位を付ける。値の意味は `stationData.js`）
+- 再生成待ち：管理者ツール「モデル一覧」（`src/admin/adminModels.js`）→ `npm run model:redo`（`tools/model-redo.mjs`）。流れは `docs/model/modes.md`
 - 取り込み：`tools/species-pull.mjs`、`tools/fish-intake/README.md`、管理者ツールの「モデル待ち」タブ（`src/admin/adminModeling.js`・`src/admin/modelingAdd.js`）
 - 和名だけの種の補完：`docs/species-add.md`、`tools/species-add.mjs`（検証と追記）、`tools/species-lib.mjs`、`src/admin/intakeNames.js`
 - 手直し：モデルエディター `tools/model-editor/`（`npm run editor`、起動名 `model-editor`）。使い方と、種の足し方は `docs/model/creature.md` の「モデルエディター」
