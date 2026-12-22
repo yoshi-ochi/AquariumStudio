@@ -493,6 +493,20 @@ if (uMode < 0.5) {
   float pulse = 1.0 + sin(uTime * 5.0) * 0.13 * smoothstep(-0.2, 0.3, position.y);
   transformed.xz *= pulse;
   transformed.y *= 2.0 - pulse;
+} else if (uMode < 3.5) {
+  // 両生類・爬虫類（lifeHerp.js）：体の波（頭→尾）・尾の先を振る・首と尾の曲がり・脚の踏み出し。ほかの底の生き物は値が 0 なので動かない
+  float bx = position.x;
+  transformed.z += sin(bx * 6.2832 + uPose.w) * uPose.x * (1.15 - smoothstep(-0.5, 0.4, bx));
+  transformed.z += sin(uTime * 7.0 + bx * 9.0) * uPose.y * (1.0 - smoothstep(-0.45, -0.1, bx));
+  float hb = max(0.0, bx - 0.28);
+  float tb = max(0.0, -0.05 - bx);
+  transformed.z += uBend * (hb * hb + 0.4 * tb * tb);
+  if (aFin > 6.5) {
+    // 地面にある間は後ろへ、戻す間は持ち上げて前へ
+    float gp = uPose.w + (aFin > 7.5 ? 3.1416 : 0.0);
+    transformed.x += sin(gp) * 0.5 * aFinT * uPose.z;
+    transformed.y += max(0.0, cos(gp)) * 0.3 * aFinT * uPose.z;
+  }
 } else if (uMode > 3.5 && uMode < 4.5) {
   // ウミガメ：甲羅より外側に張り出した前びれだけを羽ばたかせる
   float wing = max(0.0, abs(position.z) - 0.3) * smoothstep(-0.05, 0.12, position.x);

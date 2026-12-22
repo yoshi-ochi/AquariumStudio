@@ -23,7 +23,7 @@
 - アカハライモリ（`akahara`、`kind: 'newt'`、1,544 枚）とウーパールーパー4系統（`kind: 'axolotl'`、2,232〜2,272 枚）は `creatureSoftHerp.js`。ウーパールーパーの系統は種のデータの `morph`（`leucistic`・`albino`・`golden`・`melanoid`）で色・目の輪・指先の色を切り替える。形は4系統で同じ。ひれの膜は半透明（`clear`）。
 - イリエワニ（`saltwatercroc`、`kind: 'croc'`、2,452 枚）は `creatureSoftCroc.js`。頭長／全長 0.143、尾 0.53、背の鱗板は横16列・縦6列、尾の峰は2列20＋1列20。歯は片側で上10・下8に減らした（記載は 64〜68 本）。口の合わせ目は面の色（97〜109° の帯）で描く。
 - ケヅメリクガメ（`kezume`、`kind: 'tortoise'`、2,071 枚）は `creatureSoftTortoise.js`。背甲は甲板（椎5・肋4対・縁11対・臀1）ごとに「継ぎ目 → 成長輪 → 中央」の面を張ったドーム、体と腹甲は `hull`。
-- 動きは歩き（`behaviorData.js` の `walk`）。形そのものは動かさない（`mode` 3）。水槽の中での見え方と動きは未確認。
+- 動きは `herp`（種ごとの行動は `herpData.js`。#470）。歩くときに脚を振るには、脚の部品に `gaitLeg`（付け根・足首の位置を渡す。`leg` は自動）で印を付ける。泳ぐ姿の種（mode 0）は `leg` に `gait: false` を渡す（印がひれとして動くため）。
 
 ## 第40弾の両生類・爬虫類9種（参照なし型。2026-12-21）
 - 体は `creatureHerpKit.js` の断面の表（`profile` → `hull`）で頭から尾まで1枚の面にする。有尾類・トカゲはファイルごとに共通の組み立て（`urodele`・`lizard`）へ種の値を渡す。

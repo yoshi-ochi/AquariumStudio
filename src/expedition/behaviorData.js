@@ -243,22 +243,23 @@ export const ID_BEH = {
   shoebill: B('wade', 0.06, { ground: 0 }), // 何時間も動かずに立つ
   flamingo: B('wade', 0.3, { ground: 0 }),
   // 両生類・爬虫類の第2弾（モデルの原点は足の裏）
-  akahara: B('walk', 0.12, { ground: 0 }), // 水底を歩く
-  saltwatercroc: B('walk', 0.04, { ground: 0, rest: [40, 160] }), // 伏せてじっとして、ときどき歩く
-  kezume: B('walk', 0.03, { ground: 0, rest: [30, 120] }), // 陸をゆっくり歩く
-  axolotl: B('walk', 0.06, { ground: 0, rest: [20, 90] }), // 底でじっとして、ときどき歩く
-  axolotl_albino: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
-  axolotl_gold: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
-  axolotl_black: B('walk', 0.06, { ground: 0, rest: [20, 90] }),
+  // 両生類・爬虫類：行動の選び方は herpData.js（ここの数は歩く速さ）
+  akahara: B('herp', 0.25, { ground: 0 }),
+  saltwatercroc: B('herp', 0.1, { ground: 0 }),
+  kezume: B('herp', 0.1, { ground: 0 }),
+  axolotl: B('herp', 0.13, { ground: 0 }),
+  axolotl_albino: B('herp', 0.13, { ground: 0 }),
+  axolotl_gold: B('herp', 0.13, { ground: 0 }),
+  axolotl_black: B('herp', 0.13, { ground: 0 }),
   // 第40弾の両生類・爬虫類
   pleurodeles: B('walk', 0.1, { ground: 0 }), // 水底を歩く
-  shiriken: B('walk', 0.12, { ground: 0 }),
-  firesalamander: B('walk', 0.07, { ground: 0, rest: [20, 90] }),
+  shiriken: B('herp', 0.25, { ground: 0 }),
+  firesalamander: B('herp', 0.2, { ground: 0 }),
   bellhorn: B('walk', 0.03, { ground: 0, rest: [60, 200] }), // じっと待ち伏せて、まれに動く
-  dartfrog: B('walk', 0.5, { ground: 0, rest: [3, 15] }), // 小刻みに歩き回る
-  yamori: B('walk', 0.45, { ground: 0, rest: [10, 60] }),
-  leopa: B('walk', 0.15, { ground: 0, rest: [20, 90] }),
-  futoago: B('walk', 0.14, { ground: 0, rest: [30, 120] }), // 日なたでじっとして、ときどき歩く
+  dartfrog: B('herp', 0.5, { ground: 0 }),
+  yamori: B('herp', 0.45, { ground: 0 }),
+  leopa: B('herp', 0.3, { ground: 0 }),
+  futoago: B('herp', 0.3, { ground: 0 }),
   marineiguana: B('wander', 0.45, { layer: [0.03, 0.4], pause: 0.45, events: ['peck'] }), // 海底の海藻をかじりながら泳ぐ
   ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
   sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1], ground: 0.17 }), // サカサクラゲ
@@ -293,7 +294,7 @@ export const ID_BEH = {
   capepenguin: B('diver', 2.8, { ground: 0, burst: 1.6, every: 18 }),
   magellanpenguin: B('diver', 2.6, { ground: 0, burst: 1.6, every: 18 }),
   hokkyokuguma: B('wade', 0.2, { ground: 0 }), // 陸を歩き、深い所では前あしで水をかいて浮く
-  oosanshouuo: B('walk', 0.04, { ground: 0, rest: [40, 180] }), // 底でじっとして、ときどきゆっくり歩く
+  oosanshouuo: B('herp', 0.12, { ground: 0 }),
   itou: B('wander', 0.5, { kick: 0.4, burst: 4, every: 50, layer: [0.1, 0.55], pause: 0.4, hunt: 60 }), // 川の深みにひそみ、小魚へ突進する
   katakuchi: B('cruise', 1.6, { burst: 3, every: 18, school: true, tight: true, escape: 10 }),
   // 第36弾（水族館スタンプの限定種）
@@ -320,6 +321,7 @@ export const MODE_NAMES = {
   cling: t('海藻に尾を巻き付ける'), pulse: t('拍動で漂う'), vertical: t('縦の姿勢で静止'), walk: t('海底を歩く'), host: t('住みかの周りで暮らす（クマノミ）'),
   station: t('流れに向かって定位（渓流魚）'),
   diver: t('翼で泳ぎ、陸へ上がる（ペンギン）'), seal: t('泳いでは水面・水底・岩の上で休む（アザラシ）'), raft: t('仰向けで浮き、潜って餌をとる（ラッコ）'), wade: t('浅い水に立って歩く（水鳥）'),
+  herp: t('歩く・隠れる・温まるなどを選ぶ（両生類・爬虫類）'),
 };
 /** 管理者が魚種ごとに上書きできる値（c.beh）。layer は [下, 上]（水底0〜水面1） */
 export const BEH_KEYS = ['mode', 'cruise', 'burst', 'every', 'kick', 'pause', 'range', 'nestle', 'hunt', 'escape', 'gap', 'leapH', 'pair', 'layer'];
