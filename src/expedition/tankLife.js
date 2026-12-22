@@ -52,9 +52,10 @@ const HUNTERS = 10;
 /**
  * 泳げる範囲（水槽ローカル）。哺乳類用は水域のみ。トンネル水槽はここではアーチより上で、横の通路は区画として足す（swimZones.js）。
  * 水位を下げた水槽では、体の中心が水面より下に収まるように範囲を縮める（浅いと跳ばない）
+ * イルカプール（I.rim：楕円の縁の輪郭）は、縁の近くまで使う。sink は跳んだあと沈みきる時間の下限（lifeLeap.js）
  */
 function swimBox(I) {
-  const k = I.shape === 'cylinder' ? 0.68 : 0.86;
+  const k = I.rim ? 0.94 : I.shape === 'cylinder' ? 0.68 : 0.86;
   const top = I.waterTop;
   const depth = Math.max(0, top - I.floorY);
   const base = I.tunnel ? I.tunnel.straightH + I.tunnel.r + 0.08 : I.floorY + 0.03;
@@ -66,7 +67,7 @@ function swimBox(I) {
   // 陸のある水槽（海獣水槽）：whole は水と陸を合わせた範囲（陸へ上がった生き物が使う）
   const land = I.land && top < I.land.y ? I.land : null;
   const whole = land ? { cx: 0, hx: I.halfW * 0.97, hz: I.halfD * 0.97, y0, y1, surf: top, floor: I.floorY, land } : null;
-  return { land, whole, cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, floor: I.floorY, round: I.shape === 'cylinder', shallow: depth < SHALLOW, poly, pad };
+  return { land, whole, cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, floor: I.floorY, round: I.shape === 'cylinder', shallow: depth < SHALLOW, poly, pad, sink: I.sink };
 }
 /** これより浅い水（m）では跳躍しない */
 const SHALLOW = 0.12;

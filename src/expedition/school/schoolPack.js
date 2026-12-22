@@ -29,15 +29,20 @@ export function packSchool(s, out) {
 }
 
 /**
- * 群れのまとめ（海鳥・ナブラ用）：[中心 x, y, z, 上側の高さ（上から 1 割の深さ）, 驚きの平均, 広がり（中心からの平均の距離）]。
- * 全部は見ず、最大 256 匹を間引いて見る
+ * 群れのまとめ（海鳥・ナブラ用）：[中心 x, y, z, 上側の高さ（上から 1 割の深さ）, 驚きの平均, 広がり（中心からの平均の距離）, 小群の一覧]。
+ * 全部は見ず、最大 256 匹を間引いて見る。広い海の群れ（schoolShoal.js）が割れているときは、いちばん大きい小群の値にし（平均の位置には何もいないことがある）、
+ * 小群の一覧 [番号, x, y, z, 横の広がり, 上下の広がりの半分] を付ける
  */
 export function summarize(s) {
-  const { n, p, al } = s;
-  const step = Math.max(1, Math.floor(n / 256));
+  const { n, p, al, gid } = s;
+  const many = s.groups?.length > 1;
+  const step = Math.max(1, Math.floor((many ? s.main.n : n) / 256));
+  const pick = [];
+  if (many) for (let i = 0, k = 0; i < n; i++) gid[i] === s.main.id && k++ % step === 0 && pick.push(i);
+  else for (let i = 0; i < n; i += step) pick.push(i);
   let [x, y, z, a, k] = [0, 0, 0, 0, 0];
   const ys = [];
-  for (let i = 0; i < n; i += step) {
+  for (const i of pick) {
     const i3 = i * 3;
     x += p[i3];
     y += p[i3 + 1];
@@ -48,7 +53,7 @@ export function summarize(s) {
   }
   [x, y, z, a] = [x / k, y / k, z / k, a / k];
   let r = 0;
-  for (let i = 0; i < n; i += step) r += Math.hypot(p[i * 3] - x, p[i * 3 + 2] - z);
+  for (const i of pick) r += Math.hypot(p[i * 3] - x, p[i * 3 + 2] - z);
   ys.sort((u, v) => v - u);
-  return [x, y, z, ys[Math.floor(ys.length * 0.1)] ?? y, a, r / k];
+  return [x, y, z, ys[Math.floor(ys.length * 0.1)] ?? y, a, r / k, many ? s.groups.map((g) => [g.id, g.x, g.y, g.z, g.R * 0.6, g.R * 0.5]) : []];
 }

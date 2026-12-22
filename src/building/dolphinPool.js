@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildCreature } from '../expedition/creatureBuilder.js';
 import { getCreature } from '../expedition/creatureData.js';
-import { sizeOf, speciesAppeal, speciesPieces } from '../expedition/growth.js';
+import { speciesAppeal, speciesPieces } from '../expedition/growth.js';
 import { disposeObject } from '../tanks/tankBuilder.js';
 import { buildStadium, buildBackdrop, STAGE_GRAY } from './stadium.js';
 import { buildPoolSides, ROOM_H } from './poolRoom.js';
+import { PoolLife } from './poolLife.js';
 import { CELL_SIZE, GRID_X, GRID_Z0, LAYOUT, POOL_SEAT, SERVICE_WIDTH, STORY_H, getZone } from './blueprint.js';
 
 /**
@@ -16,8 +16,6 @@ const TIERS = POOL_SEAT.tiers;
 const SEAT_TOP = STORY_H * 2;
 /** 収容枠（水面 約18m×9.6m の楕円 ≒ 135m²） */
 export const POOL_SLOTS = 130;
-const MAX_PER_SPECIES = 4;
-const JUMPERS = new Set(['whale', 'dolphin']);
 
 export class DolphinPool extends EventTarget {
   constructor(scene) {
@@ -29,9 +27,7 @@ export class DolphinPool extends EventTarget {
     this._buildPool();
     this._buildSeats();
     this.creatures = {};
-    this.life = new THREE.Group();
-    this.group.add(this.life);
-    this.swimmers = [];
+    this.life = new PoolLife(this.group);
   }
 
   // ---- 展示（水槽と同じ形：在庫との出し入れ） ----------------------------------
@@ -90,25 +86,9 @@ export class DolphinPool extends EventTarget {
     this.dispatchEvent(new Event('change'));
   }
 
-  /** 展示中の生き物のモデルを作り直す（種ごとに最大4匹。大きい種はプールに収まるよう縮める） */
+  /** 展示中の生き物のモデルを作り直す（poolLife.js） */
   rebuild() {
-    disposeObject(this.life);
-    this.group.remove(this.life);
-    this.life = new THREE.Group();
-    this.group.add(this.life);
-    this.swimmers = [];
-    let k = 0;
-    const total = Object.values(this.creatures).reduce((s, n) => s + Math.min(n, MAX_PER_SPECIES), 0) || 1;
-    for (const [id, n] of Object.entries(this.creatures)) {
-      const c = getCreature(id);
-      if (!c) continue;
-      for (let i = 0; i < Math.min(n, MAX_PER_SPECIES); i++) {
-        const obj = buildCreature(c);
-        obj.scale.setScalar(Math.min(1, 7 / c.len) * sizeOf(speciesPieces(id)));
-        this.life.add(obj);
-        this.swimmers.push({ obj, phase: (k++ / total) * Math.PI * 2, jump: JUMPERS.has(c.form), lane: 0.7 + (k % 3) * 0.12 });
-      }
-    }
+    this.life.sync(this.creatures);
     this._key = this._growthKey();
   }
 
@@ -247,21 +227,13 @@ export class DolphinPool extends EventTarget {
     this.group.visible = v;
   }
 
-  /** プールの中を周回する。イルカ・クジラの仲間は順番にジャンプする */
+  /** 生き物を泳がせる（水槽と同じ泳ぎ。poolLife.js） */
   update(time) {
     if (!this.group.visible) return;
     if (time - (this._checked ?? 0) > 2) {
       this._checked = time;
       if (this._growthKey() !== this._key) this.rebuild(); // 成長で大きさが変わった
     }
-    for (const d of this.swimmers) {
-      const a = time * 0.45 + d.phase;
-      const jump = d.jump ? Math.max(0, Math.sin(a * 2.5)) : 0;
-      const y = 0.6 + Math.pow(jump, 3) * 3;
-      d.obj.position.set(Math.cos(a) * 6.8 * d.lane, y, Math.sin(a) * 3.1 * d.lane);
-      d.obj.rotation.y = -a - Math.PI / 2 + Math.PI;
-      d.obj.rotation.z = Math.cos(a * 2.5) * jump * 0.8;
-      d.obj.userData.uni.uTime.value = time * 1.4;
-    }
+    this.life.update(time);
   }
 }

@@ -113,8 +113,9 @@ export function planLeap(m, ctx, y, v0, ahead) {
     const dive = Math.min(Math.max(m.L * 0.7, H * 0.6), (top - box.y0) * 0.5);
     const Ta = (2 * vy) / g;
     const T3 = (3 * dive) / vy;
-    if (T3 < SINK) {
-      H *= (T3 / SINK) ** 2 * 0.98;
+    const sink = box.sink ?? SINK;
+    if (T3 < sink) {
+      H *= (T3 / sink) ** 2 * 0.98;
       continue;
     }
     const o = ahead(T1 * (v0 + (vh - v0) / 3));
