@@ -1727,6 +1727,12 @@ async function boot() {
             room.applyLook(roomSettings);
             if (!kind) gameSheet.render();
           },
+          getDefault: () => roomSettings,
+          // 全館の標準：個別に決めた所（部屋・壁1枚）は変わらず、決めていない所だけがこれに従う
+          onDefault: (kind, prop, value) => {
+            roomSettings[kind] = { ...roomSettings[kind], [prop]: value };
+            room.applyLook(roomSettings);
+          },
           onRename: (id, name) => {
             roomSettings.zoneNames = setZoneNames({ ...roomSettings.zoneNames, [id]: name });
             zoneLabels.update(economy.floor, unlocked);

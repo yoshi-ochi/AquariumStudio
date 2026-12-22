@@ -986,6 +986,10 @@ button.lack { opacity: 0.55; }
 .zn-tile > small { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 11px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .zn-tile button { margin-top: auto; min-height: 32px; padding: 4px 6px; font-size: 12px; }
 .zn-tile.locked, .zn-tile.building { background: #f6f9fb; }
+.zn-defaults { flex-direction: column; align-items: stretch; gap: 8px; }
+.zn-def-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zn-def-row > b { width: 2em; font-size: 13px; }
+.zn-def-row input[type=color] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: none; }
 .zn-sw { display: block; height: 22px; margin: 0 -8px 4px; background: linear-gradient(var(--w) 0 45%, var(--f) 45% 100%); }
 .zn-sw.out { background: linear-gradient(#bfe6ff 0 45%, #8fbf6a 45% 100%); }
 .zn-sw.lock { background: repeating-linear-gradient(135deg, #dde5eb 0 6px, #eef3f6 6px 12px); }

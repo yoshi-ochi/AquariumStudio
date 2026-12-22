@@ -28,6 +28,8 @@ export default {
   '全館の設定です。部屋をタップして選ぶと、その部屋だけを変えられます（部屋ごとに変えた所は、全館の設定では変わりません）。': 'Aquarium-wide settings. Tap a room to change only that room (rooms you changed individually keep their own look).',
   '全館の設定に戻す': 'Use aquarium-wide settings',
   '全館の設定です。部屋をタップして選ぶと、壁を1枚ずつ変えられます（1枚ずつ変えた所は、全館の設定では変わりません）。': 'Aquarium-wide settings. Tap a room to change its walls one by one (walls you changed one by one keep their own look).',
+  '全館の標準': 'Aquarium-wide defaults',
+  '床・壁・天井の標準の色と質感です。エリアや壁を個別に変えた所はそのままで、変えていない所だけがここに従います。': 'Default colors and materials for floors, walls and ceilings. Areas and walls you changed individually stay as they are; only the ones you haven\'t changed follow these.',
   '変える壁をタップしてください。壁は折れ目ごとに1枚で、青い線の区切りが1枚分です。': 'Tap the wall you want to change. Walls are split at corners; each blue line marks one wall.',
   '選んだ壁（オレンジの線）だけを変えます。': 'Changes only the selected wall (orange line).',
   'この部屋の壁すべてに使う': 'Use on all walls in this room',
