@@ -1,10 +1,19 @@
 import { BUILD_SHAPES, DRAW_GRID, normalizeSpec, customDef, registerCustom, volumeOf, validPoly } from '../tanks/customTanks.js';
 import { tankCapacity } from '../expedition/tankLife.js';
 import { coin as yen, coinText } from './currency.js';
+import { SHAPE_SPECS } from '../tanks/shapeSpecs.js';
 import { bindBuildGrid } from './buildGrid.js';
+import { specSliders, fieldValue, syncSpecSliders } from './specSliders.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
-const LABEL = { w: t('幅'), d: t('奥行'), h: t('高さ') };
+const fieldKey = (k) => `build-${k}`;
+/** 形ごとの説明 */
+const NOTE = {
+  tunnel: t('奥行の方向に通路が抜け、来館者がくぐれます。通路の半径と長さは、置いたあとも「改修工事」で変えられます。'),
+  cross: t('2本の通路が中央で交わり、来館者が4方向へ通り抜けられます。交わる所をドーム状にくり抜けます。'),
+  disc: t('正面から見ると円形に見える水槽です。底が丸いので砂は敷けません。'),
+  up: t('底がガラスで、下の階の天井から見上げられます。真下に部屋のある 2F 以上に設置できます。'),
+};
 
 /** 水槽建造：形と寸法を決めて水槽を作り、在庫に加える */
 export class BuildView {
@@ -32,24 +41,20 @@ export class BuildView {
 
   html() {
     const s = this.spec;
-    const L = BUILD_SHAPES[s.shape].limits;
     const shapes = Object.entries(BUILD_SHAPES).map(([k, v]) => `<button data-act="build-shape" data-id="${k}" class="${s.shape === k ? 'active' : ''}">${v.label}</button>`).join('');
-    const keys = s.shape === 'cylinder' ? ['w', 'h'] : s.shape === 'poly' ? [] : ['w', 'd', 'h'];
+    const note = NOTE[s.shape] ? `<p class="gs-empty">${NOTE[s.shape]}</p>` : '';
     const draw = s.shape === 'poly' ? `<p class="gs-empty">${t('上から見た形です。細い線が10cm、太い線が50cm（最大 {0}×{1}m）。押すと角を置き、ドラッグで動かせます。角は50cmの交点に吸い付き、同じ所で1.2秒押したままにすると自由に動かせます。最後の角と最初の角は自動で閉じます。', [DRAW_GRID.w / 10, DRAW_GRID.d / 10])}</p>
       <canvas data-grid class="bd-canvas" width="${DRAW_GRID.w * 8}" height="${DRAW_GRID.d * 8}" aria-label="${t('水槽の形を描く格子')}"></canvas>
       <div class="gs-btns"><button data-act="build-undo" ${this.pts.length ? '' : 'disabled'}>${t('1つ戻す')}</button><button data-act="build-clear" ${this.pts.length ? '' : 'disabled'}>${t('クリア')}</button></div>
       <label class="bd-slider"><span>${t('高さ')}</span><input type="range" data-field="build-height" min="${BUILD_SHAPES.poly.limits.h[0]}" max="${BUILD_SHAPES.poly.limits.h[1]}" step="5" value="${this.height}"><output>${this.height}cm</output></label>` : '';
-    const sliders = keys.map((k) => {
-      const label = s.shape === 'cylinder' && k === 'w' ? t('直径') : LABEL[k];
-      return `<label class="bd-slider"><span>${label}</span><input type="range" data-field="build-${k}" min="${L[k][0]}" max="${L[k][1]}" step="5" value="${s[k]}"><output>${s[k]}cm</output></label>`;
-    }).join('');
+    const sliders = s.shape === 'poly' ? '' : specSliders(s, 'bd-slider', (k) => `data-field="${fieldKey(k)}"`);
     const spec = this._spec;
     const price = spec ? customDef(spec).price : 0;
     const done = this.built ? `<div class="gs-row"><div class="gs-info"><b>${t('{0} を建造しました', [this.built.name])}</b><small>${t('所持数 {0}', [this.inventory.count(this.built.id)])}</small></div><button data-act="place" data-id="${this.built.id}" class="primary">${t('設置')}</button></div>` : '';
     return `<button data-act="build-back">${t('← アイテムへ')}</button>
       <p class="gs-empty">${t('形と寸法を自由に決めて、水槽を特注で建造します。完成した水槽は所持品に入ります。')}</p>
       <div class="sp-seg">${shapes}</div>
-      ${draw}${sliders}
+      ${note}${draw}${sliders}
       <div class="st-sum bd-sum">${this._summary()}</div>
       <button data-act="build-make" class="primary tv-wide" ${spec && this.economy.canAfford(price) ? '' : 'disabled'}>${t('建造する {0}', [spec ? yen(price) : ''])}</button>
       ${done}`;
@@ -61,9 +66,10 @@ export class BuildView {
     if (k === 'height') {
       this.height = Number(el.value);
       el.parentElement.querySelector('output').textContent = `${this.height}cm`;
-    } else if (['w', 'd', 'h'].includes(k)) {
-      this.spec = normalizeSpec({ ...this.spec, [k]: el.value });
-      el.parentElement.querySelector('output').textContent = `${this.spec[k]}cm`;
+    } else if (['w', 'd', 'h', 'r', 'R', 'rad'].includes(k)) {
+      this.spec = normalizeSpec({ ...this.spec, [k]: fieldValue(this.spec, k, el.value) });
+      // ほかの寸法で範囲が変わる。並びが変わるとき（ドームが入る・入らない）は画面ごと作り直す
+      if (!syncSpecSliders(el.closest('.gs-list'), this.spec, 'data-field', fieldKey)) return this.onChange?.();
     } else return;
     this._refresh(el.closest('.gs-list'));
   }
@@ -85,7 +91,7 @@ export class BuildView {
 
   act(act, id) {
     if (act === 'build-shape') {
-      this.spec = id === 'poly' ? { shape: 'poly' } : normalizeSpec({ ...this.spec, w: this.spec.w ?? 90, h: this.spec.h ?? 45, d: this.spec.d ?? 45, shape: id });
+      this.spec = id === 'poly' ? { shape: 'poly' } : SHAPE_SPECS[id] ? normalizeSpec({ shape: id, ...SHAPE_SPECS[id].first }) : normalizeSpec({ ...this.spec, w: this.spec.w ?? 90, h: this.spec.h ?? 45, d: this.spec.d ?? 45, shape: id });
       return true;
     }
     if (act === 'build-undo') return this.pts.pop(), true;

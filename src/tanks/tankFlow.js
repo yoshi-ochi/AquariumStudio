@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { flowSurfaceMaterial, waterSurfaceMaterial, FLOW_WRAP } from '../water/waterSurface.js';
 import { inPoly } from './polyInside.js';
+import { inBore } from './tunnelShape.js';
 import { lodMinSize } from './tankLod.js';
 
 /**
@@ -49,10 +50,10 @@ function inside(I, x, y, z) {
     if (!inPoly(I.poly, x, z)) return false;
   } else if (I.shape === 'cylinder') {
     if (Math.hypot(x, z) > (I.radius ?? I.halfW) * 0.97) return false;
+  } else if (I.disc) {
+    if (Math.hypot(x, y - I.disc.cy) > I.disc.r * 0.97 || Math.abs(z) > I.halfD * 0.98) return false;
   } else if (Math.abs(x) > I.halfW * 0.98 || Math.abs(z) > I.halfD * 0.98) return false;
-  const t = I.tunnel;
-  if (t && Math.abs(x) < t.r + 0.02 && (y < t.straightH || Math.hypot(x, y - t.straightH) < t.r + 0.02)) return false;
-  return true;
+  return !(I.tunnel && inBore(I.tunnel, x, y, z, 0.02));
 }
 
 function randomInside(I, rand, out) {

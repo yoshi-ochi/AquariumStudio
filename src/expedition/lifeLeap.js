@@ -94,12 +94,12 @@ function room(box, m, o, need, margin) {
 
 /**
  * 跳躍の計画。y は今の高さ、v0 は今の水平の速さ（m/秒）、ahead(s) は道を s（m）進んだ先（pathAhead）。
- * 跳べない（低い・浅い・まっすぐな余地が無い）ときは null
+ * 跳べない（低い・浅い・まっすぐな余地が無い・円窓で上がふさがっている）ときは null
  */
 export function planLeap(m, ctx, y, v0, ahead) {
   const { box } = ctx;
   const top = surfaceOf(box);
-  if (box.shallow || (y - box.y0) / Math.max(1e-3, top - box.y0) < LEAP_FROM) return null;
+  if (box.shallow || box.disc || (y - box.y0) / Math.max(1e-3, top - box.y0) < LEAP_FROM) return null;
   if (Math.abs(wrap(m.yaw - m.ryaw)) > LAG) return null;
   const H0 = m.L * Math.max(0.2, m.beh.leapH ?? 0.8);
   const D = Math.max(1e-3, top - y);

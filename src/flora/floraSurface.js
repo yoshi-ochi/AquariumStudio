@@ -26,8 +26,19 @@ function boundsHit(I, o, d) {
   const take = (tt, nx, ny, nz) => {
     if (tt > 1e-4 && tt < t) (t = tt), (n = [nx, ny, nz]);
   };
-  if (d.y < -1e-6) take((I.floorY - o.y) / d.y, 0, 1, 0);
-  if (I.shape === 'cylinder') {
+  if (d.y < -1e-6 && !I.disc) take((I.floorY - o.y) / d.y, 0, 1, 0);
+  if (I.disc) {
+    // 円窓（寝かせた円筒）：胴の内面と、正面・背面のガラス
+    const oy = o.y - I.disc.cy;
+    const a = d.x * d.x + d.y * d.y;
+    const b = o.x * d.x + oy * d.y;
+    const disc = b * b - a * (o.x * o.x + oy * oy - I.disc.r ** 2);
+    if (a > 1e-9 && disc > 0) {
+      const tt = (-b + Math.sqrt(disc)) / a;
+      take(tt, -(o.x + d.x * tt) / I.disc.r, -(oy + d.y * tt) / I.disc.r, 0);
+    }
+    if (Math.abs(d.z) > 1e-6) take((Math.sign(d.z) * I.halfD - o.z) / d.z, 0, 0, -Math.sign(d.z));
+  } else if (I.shape === 'cylinder') {
     const a = d.x * d.x + d.z * d.z;
     const b = 2 * (o.x * d.x + o.z * d.z);
     const c = o.x * o.x + o.z * o.z - I.radius * I.radius;

@@ -15,6 +15,7 @@ import { variantList } from '../breeding/variants.js';
 import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
 import { AFLOAT, swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
+import { boreCrown } from '../tanks/tunnelShape.js';
 import { insideXZ } from './lifeKit.js';
 import { getDef, hasDef } from '../tanks/tankData.js';
 import { faceFlow } from './lifeFace.js';
@@ -60,7 +61,7 @@ function swimBox(I) {
   const k = I.rim ? 0.94 : I.shape === 'cylinder' ? 0.68 : 0.86;
   const top = I.waterTop;
   const depth = Math.max(0, top - I.floorY);
-  const base = I.tunnel ? I.tunnel.straightH + I.tunnel.r + 0.08 : I.floorY + 0.03;
+  const base = I.tunnel ? boreCrown(I.tunnel) + 0.08 : I.floorY + 0.03;
   const y0 = Math.min(base, Math.max(I.floorY + Math.min(0.03, depth * 0.25), top - 0.06));
   const y1 = Math.max(y0 + 0.002, top - Math.min(0.03, depth * 0.25));
   // 自由形（L字など）は輪郭の内側だけを泳ぐ。pad はガラスから離す幅（箱の水槽の 0.86 倍に相当）
@@ -69,7 +70,7 @@ function swimBox(I) {
   // 陸のある水槽（海獣水槽）：whole は水と陸を合わせた範囲（陸へ上がった生き物が使う）
   const land = I.land && top < I.land.y ? I.land : null;
   const whole = land ? { cx: 0, hx: I.halfW * 0.97, hz: I.halfD * 0.97, y0, y1, surf: top, floor: I.floorY, land } : null;
-  return { land, whole, cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, floor: I.floorY, round: I.shape === 'cylinder', shallow: depth < SHALLOW, poly, pad, sink: I.sink };
+  return { land, whole, cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, floor: I.floorY, round: I.shape === 'cylinder', shallow: depth < SHALLOW, poly, pad, sink: I.sink, disc: !!I.disc };
 }
 /** これより浅い水（m）では跳躍しない */
 const SHALLOW = 0.12;

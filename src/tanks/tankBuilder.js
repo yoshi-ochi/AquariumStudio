@@ -6,6 +6,8 @@ import { buildFlora, normalizeFlora } from '../flora/floraBuilder.js';
 import { buildSouvenirShop, buildCafe, buildResearchLab, buildBreedingTank, buildWaterPlant, buildCleanCenter, buildFreezer, buildLiveFeed, buildFoodPrep } from './facilityBuilder.js';
 import { buildAirstone } from './aeration.js';
 import { buildPolyTank } from './polyTank.js';
+import { buildCrossTank } from './crossTank.js';
+import { buildDiscTank } from './discTank.js';
 import { normalizeGrowth } from './growth.js';
 import { waterSurfaceMesh } from '../water/waterSurface.js';
 import { markWater, markSurface } from './waterLevel.js';
@@ -151,6 +153,22 @@ function buildBoxTank(g, def) {
   g.userData.interior = { shape: 'box', floorY: t + sandH, halfW: w / 2 - t, halfD: d / 2 - t, waterTop: t + waterH };
 }
 
+/** 見上げ型：底も透明なガラスで、砂は敷かない。下の階の天井から見上げる（room/skyTanks.js） */
+function buildLookUpTank(g, def) {
+  const { w, h, d } = def.size;
+  const t = glassBox(g, w, h, d);
+  const iw = w - 2 * t - 0.002;
+  const id = d - 2 * t - 0.002;
+  const waterH = h * 0.9 - t;
+  markWater(box(g, iw, waterH, id, MATERIALS.water, 0, t + waterH / 2, 0), t, waterH);
+  addSurface(g, new THREE.PlaneGeometry(iw, id), t + waterH + 0.001);
+  waterSpan(g, h - rimHOf(h), t + waterH);
+  // 自分の階では、底のガラス越しに暗い下の階が見えるだけにする（下の階から見上げるときは隠す）
+  const under = box(g, iw, 0.002, id, MATERIALS.walkway, 0, 0.002, 0);
+  under.name = 'up-floor';
+  g.userData.interior = { shape: 'box', floorY: t, halfW: w / 2 - t, halfD: d / 2 - t, waterTop: t + waterH };
+}
+
 function buildCylinderTank(g, def) {
   const { w, h } = def.size;
   const r = w / 2;
@@ -191,7 +209,7 @@ function buildCylinderTank(g, def) {
 
 function buildTunnelTank(g, def) {
   const { w, h, d } = def.size;
-  const { r, straightH } = tunnelDims(def.size);
+  const { r, straightH } = tunnelDims(def);
 
   // 水（アーチ穴付きの押し出し）。水位を変えたら作り直す（waterLevel.js）
   const remake = (top) => tunnelWater(w - 0.04, d - 0.04, r + 0.01, straightH, top);
@@ -407,6 +425,9 @@ const BUILDERS = {
   cylinder: buildCylinderTank,
   poly: buildPolyTank,
   tunnel: buildTunnelTank,
+  cross: buildCrossTank,
+  disc: buildDiscTank,
+  up: buildLookUpTank,
   mammal: buildMammalTank,
   stand: buildStand,
   souvenirShop: buildSouvenirShop,

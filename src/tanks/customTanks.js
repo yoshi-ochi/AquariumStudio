@@ -2,10 +2,12 @@
  * 水槽建造：プレイヤーが形と寸法を決めて作る水槽。
  * 定義の ID に形と寸法（cm）を埋め込むので、セーブには ID だけ残せば復元できる。
  *   例: cx_box_150_60_45（幅150・高さ60・奥行45cm） / cx_cylinder_120_150_120
+ *   通路のある水槽・円窓・見上げ型は shapeSpecs.js
  *   描いた形: cx_poly_<高さcm>_<頂点>（頂点は10cm単位の x.z を36進で '-' 区切り）
  */
 import { addDef, hasDef, getDef } from './tankData.js';
 import { polyArea, isSimplePoly } from './polyTank.js';
+import { SHAPE_SPECS, normalizeShape, parseShapeId, shapeId, shapeName, shapeVolume, shapeExtra, shapeFields, hasBore, boreDiver } from './shapeSpecs.js';
 import { t } from '../i18n/i18n.js';
 
 /** 描いた形の範囲（10cm単位） */
@@ -19,6 +21,7 @@ export const BUILD_SHAPES = {
   box: { label: t('四角'), limits: { w: [20, 4000], h: [20, 1500], d: [20, 3000] } },
   cylinder: { label: t('円形'), limits: { w: [30, 3500], h: [30, 1500] } },
   poly: { label: t('自由に描く'), limits: { h: [20, 1500] } },
+  ...SHAPE_SPECS,
 };
 const ID_RE = /^cx_(box|cylinder)_(\d+)_(\d+)_(\d+)$/;
 const POLY_RE = /^cx_poly_(\d+)_([0-9a-z]+\.[0-9a-z]+(?:-[0-9a-z]+\.[0-9a-z]+){2,39})$/;
@@ -27,7 +30,9 @@ const H = 3600;
 const clamp = (v, [lo, hi]) => Math.min(hi, Math.max(lo, Math.round(Number(v) || lo)));
 
 /** 寸法（cm）を範囲内に丸める。円柱は奥行＝直径 */
-export function normalizeSpec({ shape, w, h, d, pts }) {
+export function normalizeSpec(spec) {
+  if (SHAPE_SPECS[spec.shape]) return normalizeShape(spec);
+  const { shape, w, h, d, pts } = spec;
   if (shape === 'poly') {
     // 頂点を格子に合わせ、左上を原点へ寄せる
     const q = (pts ?? []).map(([x, z]) => [Math.round(x), Math.round(z)]).filter(([x, z], i, a) => i === 0 || x !== a[i - 1][0] || z !== a[i - 1][1]);
@@ -43,7 +48,7 @@ export function normalizeSpec({ shape, w, h, d, pts }) {
 }
 
 export const customId = (spec) =>
-  spec.shape === 'poly' ? `cx_poly_${spec.h}_${spec.pts.map(([x, z]) => `${x.toString(36)}.${z.toString(36)}`).join('-')}` : `cx_${spec.shape}_${spec.w}_${spec.h}_${spec.d}`;
+  SHAPE_SPECS[spec.shape] ? shapeId(spec) : spec.shape === 'poly' ? `cx_poly_${spec.h}_${spec.pts.map(([x, z]) => `${x.toString(36)}.${z.toString(36)}`).join('-')}` : `cx_${spec.shape}_${spec.w}_${spec.h}_${spec.d}`;
 
 /** 描いた形が水槽にできるか（3点以上・辺が交差しない） */
 export const validPoly = (spec) => spec.shape !== 'poly' || (spec.pts.length >= 3 && isSimplePoly(spec.pts));
@@ -62,11 +67,21 @@ export function parseCustomId(id) {
   const p = POLY_RE.exec(id ?? '');
   if (p) return normalizeSpec({ shape: 'poly', h: +p[1], pts: p[2].split('-').map((s) => s.split('.').map((v) => parseInt(v, 36))) });
   const m = ID_RE.exec(id ?? '');
-  return m ? normalizeSpec({ shape: m[1], w: +m[2], h: +m[3], d: +m[4] }) : null;
+  return m ? normalizeSpec({ shape: m[1], w: +m[2], h: +m[3], d: +m[4] }) : parseShapeId(id);
+}
+
+const FIELD_LABEL = { w: t('幅'), d: t('奥行'), h: t('高さ') };
+/** 寸法のスライダー（建造・改修の画面で共通）：[{ k, label, min, max, step, value, off }]。off は「なし」にあたる値 */
+export function specFields(s) {
+  if (SHAPE_SPECS[s.shape]) return shapeFields(s);
+  const L = BUILD_SHAPES[s.shape].limits;
+  const keys = s.shape === 'cylinder' ? ['w', 'h'] : s.shape === 'poly' ? ['h'] : ['w', 'd', 'h'];
+  return keys.map((k) => ({ k, label: s.shape === 'cylinder' && k === 'w' ? t('直径') : FIELD_LABEL[k], min: L[k][0], max: L[k][1], step: 5, value: s[k] }));
 }
 
 /** 水量（m³） */
 export function volumeOf(spec) {
+  if (SHAPE_SPECS[spec.shape]) return shapeVolume(spec);
   if (spec.shape === 'poly') return spec.pts.length >= 3 ? polyArea(polyMeters(spec.pts)) * (spec.h / 100) : 0;
   const [w, h, d] = [spec.w / 100, spec.h / 100, spec.d / 100];
   return spec.shape === 'cylinder' ? Math.PI * (w / 2) ** 2 * h : w * h * d;
@@ -77,6 +92,10 @@ export const buildPrice = (spec) => Math.round((1.2 * (3000 + 140000 * volumeOf(
 
 export function customDef(spec) {
   const s = normalizeSpec(spec);
+  if (SHAPE_SPECS[s.shape]) {
+    // 曲面のガラス・床の開口の手間は、描いた形と同じ1割増し
+    return { id: shapeId(s), name: shapeName(s), shape: s.shape, size: { w: s.w / 100, h: s.h / 100, d: s.d / 100 }, ...shapeExtra(s), price: Math.round((buildPrice(s) * 1.1) / 100) * 100, custom: true };
+  }
   if (s.shape === 'poly') {
     const poly = polyMeters(s.pts);
     const w = Math.max(...poly.map((p) => p[0])) * 2;
@@ -116,6 +135,6 @@ export function customCleanSpec(def) {
   return {
     interval: Math.round((4 + 20 * Math.min(1, Math.sqrt(v / 4))) * H),
     staff: crew ? { crew, cost: Math.round((300 + 2500 * v ** 0.8) / 10) * 10, seconds: Math.round(15 + 80 * v ** 0.6) } : null,
-    diver: v >= 0.2 ? { cost: Math.round((8000 + 12000 * v ** 0.8) / 100) * 100, seconds: Math.round(40 + 60 * Math.sqrt(v)) } : null,
+    diver: hasBore(def.shape) ? boreDiver(v) : v >= 0.2 ? { cost: Math.round((8000 + 12000 * v ** 0.8) / 100) * 100, seconds: Math.round(40 + 60 * Math.sqrt(v)) } : null,
   };
 }

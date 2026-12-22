@@ -1,16 +1,17 @@
 import * as THREE from 'three';
-import { BUILD_SHAPES, normalizeSpec, customDef, volumeOf } from '../tanks/customTanks.js';
+import { normalizeSpec, customDef, volumeOf } from '../tanks/customTanks.js';
 import { TankManager } from '../tanks/tankManager.js';
 import { cannotRenovate, specOf, renovationCost, isChanged, fitSpot, previewLayout, applyRenovation } from '../tanks/renovate.js';
 import { localBoxes } from '../tanks/renovateLayout.js';
 import { tankCapacity, usedCapacity } from '../expedition/tankLife.js';
 import { coin, coinText } from '../ui/currency.js';
 import { askConfirm } from '../ui/dialog.js';
+import { specSliders, fieldValue, syncSpecSliders } from '../ui/specSliders.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
 const OK = 0x4cd18a;
 const NG = 0xff6b6b;
-const LABEL = { w: t('幅'), d: t('奥行'), h: t('高さ') };
+const attr = (k) => `data-rv="${k}"`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
@@ -34,9 +35,9 @@ export class Renovator {
     panelEl.addEventListener('input', (e) => {
       const k = e.target.dataset.rv;
       if (!k || !this.tank) return;
-      this.spec = normalizeSpec({ ...this.spec, [k]: e.target.value });
-      e.target.parentElement.querySelector('output').textContent = `${this.spec[k]}cm`;
-      this._update(false);
+      this.spec = normalizeSpec({ ...this.spec, [k]: fieldValue(this.spec, k, e.target.value) });
+      // 通路の半径などの範囲はほかの寸法で変わる。並びが変わるとき（ドームが入る・入らない）だけ作り直す
+      this._update(!syncSpecSliders(panelEl, this.spec, 'data-rv', (x) => x));
     });
   }
 
@@ -73,7 +74,7 @@ export class Renovator {
     const def = customDef(this.spec);
     const changed = isChanged(this.from, this.spec);
     const spot = fitSpot({ manager: this.manager, tank, def, fits: (d, rot, x, z) => this.hall._fits(d, rot, x, z, tank) });
-    const cost = renovationCost(this.from, this.spec);
+    const cost = renovationCost(this.from, this.spec, tank.userData.defId);
     const layout = previewLayout(this.manager, tank, this.spec, this.boxes);
     const cap = tankCapacity(def);
     const used = usedCapacity(tank);
@@ -97,9 +98,7 @@ export class Renovator {
   render() {
     const tank = this.tank;
     const s = this.spec;
-    const L = BUILD_SHAPES[s.shape].limits;
-    const keys = s.shape === 'cylinder' ? ['w', 'h'] : s.shape === 'poly' ? ['h'] : ['w', 'd', 'h'];
-    const sliders = keys.map((k) => `<label class="slider"><span>${s.shape === 'cylinder' && k === 'w' ? t('直径') : LABEL[k]}</span><input type="range" data-rv="${k}" min="${L[k][0]}" max="${L[k][1]}" step="5" value="${s[k]}"><output>${s[k]}cm</output></label>`).join('');
+    const sliders = specSliders(s, 'slider', attr);
     const name = tank.userData.name ? `${esc(tank.userData.name)}（${this.manager.defOf(tank).name}）` : this.manager.defOf(tank).name;
     this.panelEl.innerHTML = `<h3>${t('🛠 改修工事')}</h3>
       <p class="note">${t('{0}の寸法を変えます。生き物・水槽内の物・見た目の設定はそのまま移し、新しい大きさに合わせて並べ直します。{1}', [name, s.shape === 'poly' ? t('自由形は輪郭を変えられません（高さだけ）。') : ''])}</p>

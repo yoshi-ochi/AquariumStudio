@@ -83,6 +83,10 @@ export default {
   // ui/buildGrid.js
   'フリー': 'Free',
   // ui/buildView.js
+  '奥行の方向に通路が抜け、来館者がくぐれます。通路の半径と長さは、置いたあとも「改修工事」で変えられます。': 'A passage runs through the length of the tank and visitors can walk through it. You can change the passage radius and length later with "Renovate".',
+  '2本の通路が中央で交わり、来館者が4方向へ通り抜けられます。交わる所をドーム状にくり抜けます。': 'Two passages cross in the middle, so visitors can walk through in 4 directions. You can carve a dome where they meet.',
+  '正面から見ると円形に見える水槽です。底が丸いので砂は敷けません。': 'This tank looks round from the front. The bottom is curved, so it has no sand.',
+  '底がガラスで、下の階の天井から見上げられます。真下に部屋のある 2F 以上に設置できます。': 'The glass bottom becomes the ceiling of the floor below, so you can look up into it. Place it on 2F or higher, above a room.',
   '辺が交差しています。1つ戻すかクリアしてください': 'The edges cross. Undo one or clear',
   '格子をタップして、水槽の輪郭の角を3つ以上置いてください': 'Tap the grid to place 3 or more corners of the tank outline',
   '水量 {0}L ・ 収容枠 {1}': 'Volume {0} L · Capacity {1}',
