@@ -26,7 +26,7 @@ import { updateCaustics } from './tanks/sandLook.js';
 import { InteriorCamera } from './interior/interiorCamera.js';
 import { Room } from './room/room.js';
 import { CELL } from './room/floorPlan.js';
-import { defaultRoomSettings, defaultLight, normalizeLight } from './room/roomData.js';
+import { defaultRoomSettings, defaultLight, normalizeLight, zoneLookOf, setZoneLook } from './room/roomData.js';
 import { findRunByKey, placeEmbedded, holesFor } from './room/embed.js';
 import { normalizeLook } from './tanks/tankLook.js';
 import { flowPatch } from './tanks/tankFlowUi.js';
@@ -1704,12 +1704,9 @@ async function boot() {
         title: tr('館内エリア'),
         view: new ZoneView({
           economy, getUnlocked: () => unlocked, onUnlock: (id) => builder.orderZone(id), builder,
-          getLook: (id) => ({ floor: roomSettings.floor.color, wall: roomSettings.wall.color, ceiling: roomSettings.ceiling.color, ...roomSettings.zoneLook?.[id] }),
+          getLook: (id) => zoneLookOf(roomSettings, id),
           onLook: (id, kind, color) => {
-            const all = { ...roomSettings.zoneLook };
-            if (kind) all[id] = { ...all[id], [kind]: color };
-            else delete all[id];
-            roomSettings.zoneLook = all;
+            setZoneLook(roomSettings, id, kind ? { [kind]: color } : null);
             room.applyLook(roomSettings);
             if (!kind) gameSheet.render();
           },

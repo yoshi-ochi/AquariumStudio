@@ -24,7 +24,7 @@ export class ZoneView {
     return `<div class="gs-row wrap zn-edit zn-span"><div class="gs-info"><b>${t('エリアの編集')}</b><small>${t('元の名前：{0}', [esc(defaultZoneName(z.id))])}</small></div>
       <div class="tv-name"><input id="zn-name" value="${esc(z.name)}" maxlength="${MAX_ZONE_NAME}" aria-label="${t('エリア名')}"><button data-act="zone-rename" data-id="${z.id}" class="primary">${t('名前を変更')}</button></div>
       <div class="zn-colors">${indoor ? `${color('floor', t('床の色'))}${color('wall', t('壁の色'))}${color('ceiling', t('天井の色'))}` : `<small>${t('屋外エリアは色を変えられません')}</small>`}</div>
-      <div class="gs-btns">${indoor ? `<button data-act="zone-color-reset" data-id="${z.id}">${t('色を全体設定に戻す')}</button>` : ''}<button data-act="zone-edit-done">${t('閉じる')}</button></div></div>`;
+      <div class="gs-btns">${indoor ? `<button data-act="zone-color-reset" data-id="${z.id}">${t('床・壁・天井を全館の設定に戻す')}</button>` : ''}<button data-act="zone-edit-done">${t('閉じる')}</button></div></div>`;
   }
 
   html() {

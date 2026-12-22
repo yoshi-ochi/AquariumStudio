@@ -35,6 +35,16 @@ export function normalizeLight(l) {
   return { ...defaultLight(l.x, l.z), ...l, tx: l.x + Math.sin(yaw) * reach, tz: l.z + Math.cos(yaw) * reach };
 }
 
+/** 部屋 id の見た目。部屋ごとに決めていない項目は全館の設定 */
+export const zoneLookOf = (s, id) => ({ floor: s.floor.color, floorType: s.floor.type, wall: s.wall.color, wallType: s.wall.type, ceiling: s.ceiling.color, ...s.zoneLook?.[id] });
+
+/** 部屋 id の見た目を変える。patch の null の項目は全館の設定に戻し、patch が null なら全部戻す */
+export function setZoneLook(s, id, patch) {
+  const look = patch && Object.fromEntries(Object.entries({ ...s.zoneLook?.[id], ...patch }).filter(([, v]) => v != null));
+  s.zoneLook = { ...s.zoneLook, [id]: look };
+  if (!look || !Object.keys(look).length) delete s.zoneLook[id];
+}
+
 export function defaultRoomSettings() {
   return {
     floor: { type: 'flooring', color: '#c99d74' },

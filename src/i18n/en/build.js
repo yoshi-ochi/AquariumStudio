@@ -29,7 +29,7 @@ export default {
   '壁の色': 'Wall color',
   '天井の色': 'Ceiling color',
   '屋外エリアは色を変えられません': 'Outdoor zones can’t be recolored',
-  '色を全体設定に戻す': 'Reset colors to global settings',
+  '床・壁・天井を全館の設定に戻す': 'Reset floor, walls and ceiling to the aquarium-wide settings',
   '✎ 編集': '✎ Edit',
   'レベル{0}で建設できます': 'Available at level {0}',
   'ステージ{0}で解放': 'Unlocks at Stage {0}',
