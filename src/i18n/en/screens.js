@@ -126,7 +126,7 @@ export default {
   'カフェを設置すると食堂で提供できます': 'Place a café to serve at the restaurant',
   '{0}を{1}匹、食堂で提供しました（+{2}）': 'Served {1} {0} at the restaurant (+{2})',
   '{0}を{1}匹、海へ放流しました': 'Released {1} {0} into the sea',
-  '{0} は水を抜いてあるので生き物を入れられません。水位を上げてください': '{0} is drained, so no creatures can go in. Raise the water level',
+  '水なし': 'No water',
   '{0} を{1}匹 {2} に展示しました': 'Displayed {1} {0} in {2}',
   '保持枠がいっぱいです': 'Storage is full',
   // ui/dinerView.js

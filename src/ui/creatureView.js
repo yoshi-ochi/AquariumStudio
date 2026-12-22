@@ -5,6 +5,7 @@ import { addTankVariants, takeTankVariants } from '../breeding/variants.js';
 import { CREATURES, DESTINATIONS, JOINT_PROJECTS, RARITY_LIST, RARITY_NAME, getCreature } from '../expedition/creatureData.js';
 import { tankCapacity, usedCapacity, syncLife } from '../expedition/tankLife.js';
 import { slugHallBlock } from '../expedition/slugMode.js';
+import { needsWater } from '../expedition/waterNeed.js';
 import { coinText } from './currency.js';
 import { shownCount, shownCounts } from './growPanel.js';
 import { zukanGenres, genreTabs, genreOf, modeTabs, byRarity } from '../game/zukanGenres.js';
@@ -108,7 +109,8 @@ export class CreatureView {
       const def = this.manager.defOf(t);
       const used = usedCapacity(t);
       const cap = tankCapacity(def);
-      return `<div class="gs-row"><div class="gs-info"><b>${esc(tankLabel(this.manager, t))}</b><small>${tr('収容枠 {0}/{1}{2}', [used, cap, used + c.slots * q > cap ? ` ${tr('・')} <em class="gs-alert">${tr('超過すると幸福度が下がります')}</em>` : ''])}</small></div><button data-act="show" data-id="${t.userData.uid}" class="primary">${tr('ここに展示')}</button></div>`;
+      const dry = isDry(t) && needsWater(c.id);
+      return `<div class="gs-row"><div class="gs-info"><b>${esc(tankLabel(this.manager, t))}</b><small>${tr('収容枠 {0}/{1}{2}', [used, cap, used + c.slots * q > cap ? ` ${tr('・')} <em class="gs-alert">${tr('超過すると幸福度が下がります')}</em>` : ''])}${dry ? ` ${tr('・')} <em class="gs-alert">${tr('水なし')}</em>` : ''}</small></div><button data-act="show" data-id="${t.userData.uid}" class="primary" ${dry ? 'disabled' : ''}>${tr('ここに展示')}</button></div>`;
     });
     return `<button data-act="pick-back">${tr('← 戻る')}</button><p class="gs-empty">${tr('{0}を{1}匹（{2}枠）展示する水槽を選んでください。', [c.name, q, c.slots * q])}</p>${rows.join('') || `<p class="gs-empty">${tr('水槽がありません。')}</p>`}`;
   }
@@ -164,7 +166,7 @@ export class CreatureView {
     const id = this.picking;
     const c = getCreature(id);
     if (!tank) return;
-    if (isDry(tank)) return this.toast(tr('{0} は水を抜いてあるので生き物を入れられません。水位を上げてください', [tankLabel(this.manager, tank)]), { error: true });
+    if (isDry(tank) && needsWater(id)) return this.toast(tr('{0} は水が必要です。水位を上げてください', [c.name]), { error: true });
     if (slugHallBlock(tank, id)) return this.toast(slugHallBlock(tank, id), { error: true });
     const n = Math.min(this.pickQty ?? 1, this.expeditions.count(id));
     if (n <= 0 || !this.expeditions.take(id, n)) return;

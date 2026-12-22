@@ -1,7 +1,8 @@
 import { applyWater, snapLevel, waterLevelOf, isDry, WATER_STEP } from './waterLevel.js';
 import { updateCareVisual } from './tankCleaning.js';
 import { syncLife, shallowSpecies, waterDepth } from '../expedition/tankLife.js';
-import { hasLife } from '../expedition/husbandry.js';
+import { landSpecies, waterSpecies } from '../expedition/waterNeed.js';
+import { groundY } from '../expedition/lifeShore.js';
 import { getCreature } from '../expedition/creatureData.js';
 import { t } from '../i18n/i18n.js';
 
@@ -11,11 +12,13 @@ import { t } from '../i18n/i18n.js';
  */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** 水位を変えて、水・水面・泳ぐ範囲・濁りを作り直す。生き物がいる水槽は水を抜けない（5%まで）。実際の水位を返す */
+const names = (ids) => ids.map((id) => esc(getCreature(id).name)).join(t('・'));
+
+/** 水位を変えて、水・水面・泳ぐ範囲・濁りを作り直す。水が要る生き物のいる水槽は水を抜けない（5%まで）。実際の水位を返す */
 export function setWaterLevel(tank, level) {
   if (!tank?.userData.clip) return null;
   let lv = snapLevel(level);
-  if (lv === 0 && hasLife(tank)) lv = WATER_STEP;
+  if (lv === 0 && waterSpecies(tank).length) lv = WATER_STEP;
   if (lv === tank.userData.waterLevel) return lv;
   tank.userData.waterLevel = lv;
   applyWater(tank);
@@ -24,15 +27,29 @@ export function setWaterLevel(tank, level) {
   return lv;
 }
 
-/** 水位の注意書き（水なし・浅すぎる生き物） */
-export function waterNote(tank, blocked = false) {
-  if (isDry(tank)) return `<p class="note warn">${t('水を抜いています。水の生き物は入れられません（展示するには水位を上げてください）')}</p>`;
-  const parts = [];
-  if (blocked) parts.push(`<p class="note warn">${t('生き物がいる水槽は水を抜けません（先に展示をやめてください）')}</p>`);
-  const low = shallowSpecies(tank).map((id) => esc(getCreature(id).name));
-  if (low.length) {
-    parts.push(`<p class="note warn">${t('⚠ 水深 {0}cm：{1} の体高より浅く、幸福度が下がります', [Math.round(waterDepth(tank) * 100), low.join(t('・'))])}</p>`);
+/** 水面から出ている足場（陸・岩）があるか */
+function hasFooting(tank) {
+  const ctx = tank.getObjectByName('life')?.userData.ctx;
+  if (!ctx) return false;
+  const { hx, hz, cx, surf } = ctx.box.whole ?? ctx.box;
+  for (let i = 0; i < 144; i++) {
+    const x = cx + hx * (((i % 12) + 0.5) / 6 - 1);
+    if (groundY(ctx, x, hz * ((Math.floor(i / 12) + 0.5) / 6 - 1)) >= surf) return true;
   }
+  return false;
+}
+
+/** 水位の注意書き（水なし・浅すぎる生き物・陸の無い水槽の陸の生き物） */
+export function waterNote(tank, blocked = false) {
+  if (isDry(tank)) return `<p class="note warn">${t('水を抜いています。入れられるのは陸の生き物だけです（ほかの生き物は、水位を上げると展示できます）')}</p>`;
+  const parts = [];
+  if (blocked) parts.push(`<p class="note warn">${t('水が必要な生き物（{0}）がいるので、水を抜けません（先に展示をやめてください）', [names(waterSpecies(tank))])}</p>`);
+  const low = shallowSpecies(tank);
+  if (low.length) {
+    parts.push(`<p class="note warn">${t('⚠ 水深 {0}cm：{1} の体高より浅く、幸福度が下がります', [Math.round(waterDepth(tank) * 100), names(low)])}</p>`);
+  }
+  const land = landSpecies(tank);
+  if (land.length && !hasFooting(tank)) parts.push(`<p class="note">${t('{0} は陸の生き物です。水を抜くか、水面から出る陸を置くと、陸で過ごせます', [names(land)])}</p>`);
   return parts.join('');
 }
 
