@@ -25,7 +25,8 @@ import { LightInteraction } from './interaction/lightInteraction.js';
 import { updateCaustics } from './tanks/sandLook.js';
 import { InteriorCamera } from './interior/interiorCamera.js';
 import { Room } from './room/room.js';
-import { CELL } from './room/floorPlan.js';
+import { CELL, FloorPlan } from './room/floorPlan.js';
+import { setRoomWalls } from './room/wallLook.js';
 import { defaultRoomSettings, defaultLight, normalizeLight, zoneLookOf, setZoneLook } from './room/roomData.js';
 import { findRunByKey, placeEmbedded, holesFor } from './room/embed.js';
 import { normalizeLook } from './tanks/tankLook.js';
@@ -35,6 +36,7 @@ import { Splash } from './ui/splash.js';
 import { Catalog } from './ui/catalog.js';
 import { AppShell } from './ui/shell.js';
 import { RoomPanel } from './ui/roomPanel.js';
+import { WallPicker } from './interaction/wallPicker.js';
 import { toast } from './ui/toast.js';
 import { gain, setRewardPreviews, rewardBusy, creatureGains } from './ui/rewardReveal.js';
 import { setupRenderSettings } from './ui/renderSettings.js';
@@ -560,7 +562,11 @@ async function boot() {
       else if (kind === 'wall-mode') {
         wallCtl.setEnabled(value);
         room.setWallEditing(value);
-        hall.setEnabled(!value && mode === 'hall-edit' && !!editRoom);
+        syncHall();
+        if (value) customizer.deselect();
+      } else if (kind === 'wall-pick') {
+        wallPick.show(value?.zone ?? null, value?.wall);
+        syncHall();
         if (value) customizer.deselect();
       }
     },
@@ -647,6 +653,9 @@ async function boot() {
     onChanged: () => roomPanel.render(), // 向き・傾きの表示を合わせる
     onAdd: (x, z) => roomPanel.addLightAt(x, z),
   });
+  const wallPick = new WallPicker({ sceneMgr, room, onPick: (w) => roomPanel.selectWall(w) }); // 見た目を変える壁を選ぶ
+  /** 物の操作は、部屋を選んでいて、壁の操作（間取り・見た目）をしていないときだけ */
+  const syncHall = () => hall.setEnabled(!wallCtl.enabled && !wallPick.enabled && mode === 'hall-edit' && !!editRoom);
   const wallCtl = new WallInteraction({
     sceneMgr, room, manager, toast,
     getBrush: () => roomPanel.brush,
@@ -1049,7 +1058,7 @@ async function boot() {
     c.update();
     room.setFocusZone(zoneId);
     roomPanel.setFocus(zoneId);
-    hall.setEnabled(true);
+    syncHall();
     inPlace.setActive(catalog.activeTab === 'build');
     roomBackBtn.textContent = tr('{0} ・ 部屋を選び直す', [zone.name]);
     roomBackBtn.hidden = false;
@@ -1103,6 +1112,7 @@ async function boot() {
     setWallEdits(null);
     roomSettings.zoneNames = setZoneNames({});
     roomSettings.zoneLook = {};
+    roomSettings.wallLook = [];
     roomSettings.atriumGiven = false;
     unlocked = new Set(START_ZONES);
     if (slugOwned) unlocked.add('slug1');
@@ -1176,6 +1186,7 @@ async function boot() {
     roomSettings.lights = roomSettings.lights.map(normalizeLight).map((l) => (l.zone ? l : { ...l, zone: zoneAt(0, l.x, l.z)?.id ?? 'entrance' }));
     roomSettings.zoneNames = setZoneNames(roomSettings.zoneNames);
     roomSettings.zoneLook = { ...roomSettings.zoneLook };
+    roomSettings.wallLook = !oldGrid && Array.isArray(roomSettings.wallLook) ? roomSettings.wallLook : []; // 格子の番号で持つので、間取りを作り直すときは消す
     manager.deserialize(data.objects);
     if (!visiting) decor.coverUse(); // 以前「解放」で置いた物は、置いた数だけ持っていることにする
     unlocked = new Set([...START_ZONES, ...(data.room?.building ? data.room.unlocked ?? [] : zonesForLegacyStage(economy.stage.level))]);
@@ -1707,6 +1718,8 @@ async function boot() {
           getLook: (id) => zoneLookOf(roomSettings, id),
           onLook: (id, kind, color) => {
             setZoneLook(roomSettings, id, kind ? { [kind]: color } : null);
+            // 壁は1枚ごとの指定を消して、部屋の壁すべてに効かせる
+            if (!kind || kind === 'wall') setRoomWalls(roomSettings, new FloorPlan(getZone(id).floor, unlocked), id, null);
             room.applyLook(roomSettings);
             if (!kind) gameSheet.render();
           },

@@ -51,5 +51,6 @@ export function defaultRoomSettings() {
     wall: { type: 'plaster', color: '#eef0ec' },
     ceiling: { color: '#f2f1ec' },
     lights: [defaultLight(0.45, 14.85, 'entrance')],
+    wallLook: [], // 壁1枚ごとの見た目（wallLook.js）
   };
 }

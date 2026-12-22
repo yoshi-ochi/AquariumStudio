@@ -5,6 +5,7 @@ import { runTheta } from './embed.js';
 import { WallBatch } from './wallBatch.js';
 import { buildFixture } from './lightFixture.js';
 import { tubeSize, tintTube } from './tubeLight.js';
+import { alongCell, wallSpanAt } from './wallLook.js';
 import { ATRIUM_VOID, STORY_H, ZONES, getZone, zoneHas, zoneAt } from '../building/blueprint.js';
 
 const DIRT_MARGIN = 1.6;
@@ -186,15 +187,15 @@ export class Room {
     this.plan = new FloorPlan(floor, unlocked);
   }
 
-  /** zoneLook: 部屋ごとの色と種類 { id: { floor, floorType, wall, wallType, ceiling } }（無い項目は全体の設定。roomData.js） */
-  applyLook({ floor, wall, ceiling, zoneLook }) {
+  /** zoneLook: 部屋ごとの色と種類 { id: { floor, floorType, wall, wallType, ceiling } }（無い項目は全体の設定。roomData.js）。wallLook: 壁1枚ごとの見た目（wallLook.js） */
+  applyLook({ floor, wall, ceiling, zoneLook, wallLook }) {
     // 塗りつぶし：模様なしのマット調。床の色は頂点色で持つ（エリアごとに変えられる）
     this.floorMat.map = floor.type === 'solid' ? null : getTexture(floor.type);
     this.floorMat.roughness = floor.type === 'solid' ? 1 : 0.85;
     this.floorMat.color.set(0xffffff);
     this.floorMat.vertexColors = true;
     this.floorMat.needsUpdate = true;
-    this.look = { floor: floor.color, floorType: floor.type, wall: wall.color, wallType: wall.type, ceiling: ceiling?.color ?? '#f2f1ec', zones: zoneLook ?? {} };
+    this.look = { floor: floor.color, floorType: floor.type, wall: wall.color, wallType: wall.type, ceiling: ceiling?.color ?? '#f2f1ec', zones: zoneLook ?? {}, walls: wallLook ?? [] };
     for (const m of this.zoneWallMats?.values() ?? []) m.dispose();
     this.zoneWallMats = new Map();
     this.wallMat.map = getTexture(wall.type);
@@ -229,7 +230,7 @@ export class Room {
   }
 
   /**
-   * 壁の1面を、見た目の変わる部屋の境で分ける：[{ run, material }]。同じ見た目が続く所は分けない。
+   * 壁の1面を、見た目の変わる所（折れ目・部屋の境）で分ける：[{ run, material }]。同じ見た目が続く所は分けない。
    * 埋め込んだ水槽の穴の途中では分けず、穴の端へずらす
    */
   _wallFaces(run, holes, base, flip) {
@@ -252,15 +253,17 @@ export class Room {
     return faces.map(({ material, from, to }) => ({ material, run: { ...run, from, to, whole: [run.from, run.to] } }));
   }
 
-  /** 部屋の見た目を指定した壁は、その色と壁材の材質にする（面が向いている側の、ラン方向 along の位置の部屋） */
+  /** 壁の見た目の材質（面が向いている側の、ラン方向 along の位置）。その壁だけの指定 → 部屋の指定 → 全館の設定 の順 */
   _wallMatFor(run, base, flip, along) {
-    const zones = this.look?.zones;
-    if (!zones || !Object.keys(zones).length) return base;
-    const s = (flip ? -1 : 1) * (run.normal[0] + run.normal[1]) * 0.45;
+    const { zones, walls } = this.look ?? {};
+    if (!zones || (!Object.keys(zones).length && !walls.length)) return base;
+    const n = (flip ? -1 : 1) * (run.normal[0] + run.normal[1]);
+    const s = n * 0.45;
     const [x, z] = run.axis === 'x' ? [along, run.line + s] : [run.line + s, along];
     const look = zones[zoneAt(this.plan.floor, x, z)?.id];
-    const color = look?.wall ?? this.look.wall;
-    const type = look?.wallType ?? this.look.wallType;
+    const own = walls.length && wallSpanAt(walls, this.plan.floor, { axis: run.axis, line: +run.key.split(':')[1], n }, alongCell(this.plan, run.axis, along));
+    const color = own?.color ?? look?.wall ?? this.look.wall;
+    const type = own?.type ?? look?.wallType ?? this.look.wallType;
     if (color === this.look.wall && type === this.look.wallType) return base;
     const key = `${base.uuid}:${color}:${type}`;
     let m = this.zoneWallMats.get(key);
