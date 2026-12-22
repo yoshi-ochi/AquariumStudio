@@ -2,6 +2,7 @@ import { lump, mix, at as place } from './creatureKit.js';
 import { finish, hash3, hull, leg, profile, spikes } from './creatureHerpKit.js';
 import { lips, surfOf } from './creatureZone.js';
 import { eyeRings } from './creatureCephKit.js';
+import { pogona } from './creatureSoftPogona.js';
 
 /**
  * 陸のトカゲ3種（c.kind = 'lizard'。作り分けは id）：ニホンヤモリ・ヒョウモントカゲモドキ・フトアゴヒゲトカゲ。
@@ -144,64 +145,6 @@ function leopa(c, helpers) {
   });
 }
 
-/**
- * フトアゴヒゲトカゲ Pogona vitticeps
- *
- * | 項目 | 値 | 出典 |
- * |---|---|---|
- * | 頭胴長 | 雄の平均 207 mm・雌 185 mm | PLOS ONE 10.1371/journal.pone.0234736 |
- * | 尾 | 全長は約 60 cm までで、尾がその半分より長い | Wikipedia「Central bearded dragon」 |
- * | とげ | のど（あごひげ）・頭の後ろ・体側にとげ状のうろこ | The Reptile Database（Gemini の調べ。未確認） |
- * | 体 | 平たく幅広い胴、三角の頭、丸い瞳。指は前後とも5本 | 同上 |
- * 推定：頭幅、胴の幅、あしの長さ、とげの数と大きさ、色（黄褐色の個体）。
- */
-const POGONA = [
-  [-0.5, 0.012, 0.002, 0.002, 0.002], [-0.4, 0.017, 0.009, 0.009, 0.009], [-0.26, 0.03, 0.018, 0.017, 0.018], [-0.12, 0.05, 0.027, 0.025, 0.029], [-0.03, 0.064, 0.032, 0.03, 0.042],
-  [0.04, 0.072, 0.038, 0.035, 0.072], [0.12, 0.076, 0.043, 0.038, 0.094], [0.2, 0.078, 0.042, 0.04, 0.086], [0.265, 0.084, 0.037, 0.04, 0.056],
-  [0.33, 0.095, 0.047, 0.052, 0.081, 0.85], [0.39, 0.096, 0.047, 0.047, 0.078, 0.8], [0.455, 0.09, 0.033, 0.033, 0.048, 0.85], [0.5, 0.087, 0.012, 0.014, 0.02],
-];
-
-function pogona(c, helpers) {
-  const tan = 0xc09a62;
-  const brown = 0x7a5a38;
-  const pale = 0xe2cc98;
-  const beard = 0x5a4a38;
-  return lizard(helpers, {
-    rows: POGONA,
-    skin: ({ x, z, deg, h }) => {
-      if (deg > 130 && x > 0.3) return mix(beard, brown, h * 0.6); // あごひげ（のど）
-      if (deg > 112) return mix(pale, 0xd8c8a0, h);
-      // 背の2列の淡い斑と、そのあいだの暗い地
-      const a = Math.abs(deg - 36) / 15;
-      const b = Math.sin((x + 0.01 * noise(x, z)) * 56);
-      if (x < 0.28 && a < 1 && b > 0.25) return mix(pale, tan, h * 0.5);
-      if (x < 0.28 && a < 1.7 && b > -0.25) return mix(brown, tan, h * 0.4);
-      if (x < -0.06 && Math.sin(x * 48) > 0.5) return mix(brown, tan, h * 0.5);
-      return mix(tan, h > 0.5 ? pale : brown, Math.abs(h - 0.5) * 0.9);
-    },
-    mouth: 0x4a3420,
-    mouthLine: [[0.499, 97], [0.475, 102], [0.44, 104], [0.405, 105], [0.37, 104], [0.345, 98]],
-    eye: { x: 0.41, deg: 52, r: 0.0125, lid: 0xa88a58, iris: 0x8a5a24, slit: false },
-    limb: (j, i) => ((j + i) % 5 === 0 ? brown : (j * 2 + i) % 7 === 0 ? pale : tan),
-    legs: [
-      { root: [0.2, 108, 0.022], pts: [[0.165, 0.052, 0.135], [0.245, 0.01, 0.16]], radii: [0.03, 0.02, 0.013], toes: { n: 5, len: 0.046, spread: 150, dir: [1, 0.45], r: 0.0055, hex: tan, claw: beard } },
-      { root: [0.025, 106, 0.022], pts: [[0.08, 0.056, 0.15], [-0.015, 0.01, 0.172]], radii: [0.036, 0.023, 0.014], toes: { n: 5, len: 0.062, spread: 140, dir: [0.55, 0.8], r: 0.006, hex: tan, claw: beard } },
-    ],
-    extra: (parts, sk) => {
-      const list = [];
-      const put = (x, deg, s, len, h, hex, lean = -0.4) => { const { p, n } = sk.at(x, deg, s, -0.0015); list.push({ p, n, len, w: len * 0.8, h, hex, lean }); };
-      for (const s of [1, -1]) {
-        for (let i = 0; i < 16; i++) put(0.255 - i * 0.017, 90, s, 0.0075, 0.016 - i * 0.0002, pale); // 体側のとげの列
-        for (let i = 0; i < 7; i++) put(0.3 + i * 0.022, 116, s, 0.0062, 0.015 - Math.abs(i - 2) * 0.001, mix(brown, pale, 0.6), -0.9); // あごひげのとげ
-        for (let i = 0; i < 4; i++) put(0.388 + i * 0.016, 37, s, 0.0075, 0.008, mix(pale, tan, 0.5)); // 目の上の張り出し
-        for (let i = 0; i < 6; i++) put(0.305 + i * 0.003, 40 + i * 16, s, 0.0075, 0.019, pale); // 後頭部のとげ
-        for (let i = 0; i < 4; i++) put(0.33 + i * 0.022, 98, s, 0.006, 0.012, pale);
-        for (let i = 0; i < 46; i++) { const r = [hash3(i, 3, 1), hash3(i, 7, 5), hash3(i, 2, 9)]; put(-0.1 + r[0] * 0.4, 6 + r[1] * 74, s, 0.005, 0.0055, r[2] > 0.5 ? pale : brown); }
-      }
-      parts.push(spikes(list));
-    },
-  });
-}
-
-const BY_ID = { yamori, leopa, futoago: pogona };
+/** フトアゴヒゲトカゲは creatureSoftPogona.js（背骨の曲線に沿った断面で作る） */
+const BY_ID = { yamori, leopa, futoago: (c, helpers) => pogona(helpers) };
 export const lizardKind = (c, helpers) => (c.kind === 'lizard' ? BY_ID[c.id](c, helpers) : null);
