@@ -15,7 +15,7 @@ import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
 import { AFLOAT, swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
 import { insideXZ } from './lifeKit.js';
-import { getDef } from '../tanks/tankData.js';
+import { getDef, hasDef } from '../tanks/tankData.js';
 import { faceFlow } from './lifeFace.js';
 import { contact } from './lifeContact.js';
 import { SCHOOL, schoolOn } from './school/schoolOption.js';
@@ -114,7 +114,8 @@ export function syncLife(tank) {
   tank.add(group);
   const I = tank.userData.interior;
   const box = swimBox(I);
-  box.lip = getDef(tank.userData.defId)?.size?.h ?? 0; // ガラスの縁の高さ（ヤモリが登る。lifeHerpWall.js）
+  // ガラスの縁の高さ（ヤモリが登る。lifeHerpWall.js）。イルカプール・保護区のフィールドは、水槽の定義を持たない
+  box.lip = hasDef(tank.userData.defId) ? (getDef(tank.userData.defId).size?.h ?? 0) : 0;
   // トンネル水槽は、回り込む範囲・アーチの上・横の通路の区画に分ける（swimZones.js）。ほかの水槽は1つ
   const zones = swimZones(I, box);
   // 水の流れの向き（チンアナゴなどが一斉に向く）は水槽ごとに決まっている
