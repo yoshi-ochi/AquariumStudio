@@ -27,7 +27,7 @@ description: AquariumStudio の Web本体・管理者ツール・サーバー（
 
 ## 4. 確認
 1. `npm run build`（管理者ツールを触ったら `npm run admin:build` も）と `npm run i18n:check`。種・水槽・オブジェの形を変えたら配信サムネイルも撮り直す（`docs/model/modes.md` の「本番へ」）。
-2. 画面に出る変更は `preview_start {name: "dev"}`（ログインなしなら `dev-offline`、管理者ツールは `admin`）で開き、操作して確かめる。コンソールのエラーも見る。
+2. 画面に出る変更は `preview_start {name: "dev"}`（ログインなしなら `dev-offline`、管理者ツールは `admin`）で開き、操作して確かめる。コンソールのエラーも見る。`src/expedition/`・`src/tanks/`・`src/building/` を触ったら、オフラインの画面で `__app.applySnapshot(JSON.parse(JSON.stringify(__app.snapshot())))` を実行し、セーブの読み込みが止まらないことも確かめる（#474）。
 3. 確かめられなかったこと（ログインが要る・実機が要るなど）は、そのまま報告と PR に書く。
 
 ## 5. 仕上げ

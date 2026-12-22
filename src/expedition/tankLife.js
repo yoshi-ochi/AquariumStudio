@@ -5,6 +5,7 @@ import { getCreature } from './creatureData.js';
 import { buildCreature, bodyBox } from './creatureBuilder.js';
 import { fishBody } from './lifeAvoid.js';
 import { behaviorOf } from './behaviorData.js';
+import { needsWater } from './waterNeed.js';
 import { createMotion, stepMotion, reanchor } from './lifeMotion.js';
 import { lifeAnchors, anchorSig } from './lifeAnchors.js';
 import { speciesPieces, sizeOf, speciesAppeal } from './growth.js';
@@ -92,10 +93,10 @@ export function bodyHeight(tank, id) {
   return c.len * lifeScale(swimBox(tank.userData.interior), c, id) * (FORMS[c.form]?.h ?? 0.3);
 }
 
-/** 水深が体高より浅い種（id の一覧）。浅い水に立つ鳥（wade）は除く */
+/** 水深が体高より浅い種（id の一覧）。浅い水に立つ鳥（wade）と、水の要らない陸の種は除く */
 export function shallowSpecies(tank) {
   const depth = waterDepth(tank);
-  return Object.entries(tank.userData.creatures ?? {}).filter(([id, n]) => n > 0 && getCreature(id) && behaviorOf(getCreature(id)).mode !== 'wade' && bodyHeight(tank, id) > depth).map(([id]) => id);
+  return Object.entries(tank.userData.creatures ?? {}).filter(([id, n]) => n > 0 && getCreature(id) && needsWater(id) && behaviorOf(getCreature(id)).mode !== 'wade' && bodyHeight(tank, id) > depth).map(([id]) => id);
 }
 
 /** tank.userData.creatures に合わせてモデルを作り直す。動きは種ごとの行動（lifeMotion.js）で決める */
