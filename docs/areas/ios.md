@@ -1,12 +1,12 @@
 # アプリ化（iOS）
 
-最終更新：2026-12-19
+最終更新：2026-12-22
 
 ## いまの状態
 - **App Store**：1.2.1（ビルド 16。英語対応）まで公開済み（2026-12-19 に確認）。出し方は `docs/iphone-release.md` の手順6。次に審査を通す版は、先に `MARKETING_VERSION` を上げる。OTA の下限 `minNativeVersion` は 1.2.0。
 - **ストアの掲載**：日本語と英語（English (U.S.)。1.2.1 から）。英語のアプリ名は「Aquarium Studio - Akusuta」（「Aquarium Studio」はほかの開発者が使用中）。App内課金12商品の英語の商品名は、商品ごとの版2に入れ、2026-12-19 に審査へ提出した（通るまでは日本語だけが出る）。
 - **作り**：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）。Codemagic の `ios-testflight`（手で動かす。TestFlight まで）と `ios-release`（`v*` のタグで TestFlight → 審査に提出 → 通ったら自動で公開）。main への push では動かない。
-- **ライブアップデート（OTA）**：`@capawesome/capacitor-live-update` を自前の配信で使う。main へのマージで `deploy.yml` が `/AquariumStudio/ota/` に zip と `ota/latest.json` を置き、アプリは裏で取って SHA-256 を確かめ、次の起動で切り替える（`src/app/liveUpdate.js`）。壊れた版は戻す（20秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。実機は未確認。
+- **ライブアップデート（OTA）**：`@capawesome/capacitor-live-update` を自前の配信で使う。main へのマージで `deploy.yml` が `/AquariumStudio/ota/` に zip と `ota/latest.json` を置き、アプリは起動の画面で最新と比べ、古ければ取って SHA-256 を確かめ、その場で切り替える（電波が無い・遅いときは今の版で始め、次の起動で切り替える。`src/app/liveUpdate.js`）。壊れた版は戻す（20秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。実機は未確認。
 - **配信コンテンツ**（`docs/remote-content.md`）：輪郭で作った新種は、マージだけでアプリに届く。実機は未確認。
 - **課金**：ダイヤ・調査隊の解放・「購入を復元」は TestFlight の実機で確かめた（2026-12-02）。館長パスは `aquastu.pass.30days`（非更新サブスクリプションのつもり。RevenueCat ではその種類だが、App Store Connect の API では非消耗型と出る。#386。旧 `aquastu.pass30` は返金用に受け付けるだけ。審査の提出に足さない）。購入・復元の間は全画面の待ち画面（`src/ui/purchaseWait.js`）。
 - **ログイン**：ゲスト（Supabase の匿名アカウント）・メール・Google・Apple（`docs/social-login.md`）。ゲストには「消したら戻せない」注意と、連携の案内を出す。
@@ -25,7 +25,7 @@
 - App Store Connect の「Appのプライバシー」を、上のマニフェストと同じ内容にそろえたか確かめる。
 
 TestFlight か公開版の iPhone で確かめる：
-- OTA（1.2.0 向けの配信は 2026-12-19 に始めた）：マージ後に2回開き直して右上の版に `(sha)` が付くか・機内モードで起動できるか。
+- OTA（1.2.0 向けの配信は 2026-12-19 に始めた）：マージ後に閉じて1回開き直し（この仕組みが入った版から）、右上の版に `(sha)` が付くか・機内モードで起動できるか。
 - 英語（1.2.1）：iPhone の 設定 → アプリ → アクスタ → 言語 を English にして、最初の画面と位置の許可の確認が英語で出るか（出なければ `src/i18n/i18n.js` の判定にネイティブの言語を足す）。
 - ログイン：Apple のシート、Google の Safari からの戻り、連携、アカウント削除。署名のエラーが出たら、App ID の Sign In with Apple を確かめ、古いプロファイルを消してビルドし直す（`docs/social-login.md`）。
 - ゲストで始める → ダイヤを買う → Apple を登録 → ログアウトして Apple で入り直し、同じ水族館に入れるか。館長パス（新しい ID）の購入と期限の表示。

@@ -35,6 +35,17 @@ export function judgeLatest(latest, { nativeVersion, runningSeq, blocked }) {
   return 'ok';
 }
 
+/**
+ * 起動の画面で、新しい版をまだ待つか。電波が悪いときに起動を止めない。
+ * 確かめる間は3秒まで。取る間は20秒までで、5秒たっても20秒で終わりそうにない速さなら待たない
+ * @param {{ ms: number, loading?: boolean, progress?: number }} o ms は確かめ始めて（loading なら取り始めて）からの時間
+ */
+export function launchWait({ ms, loading = false, progress = 0 }) {
+  if (!loading) return ms < 3000;
+  if (ms >= 20000) return false;
+  return ms < 5000 || progress >= ms / 20000;
+}
+
 /** 起動画面の右上の版。OTA の版で動いているときはコミットの短い ID を添える */
 export const versionLabel = (nativeVersion, currentBundleId) => {
   const ota = parseBundleId(currentBundleId);

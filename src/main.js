@@ -64,7 +64,7 @@ import { ExpeditionView } from './ui/expeditionViews.js';
 import { CreatureView } from './ui/creatureView.js';
 import { StockView } from './ui/stockView.js';
 import { showVisitSplash } from './ui/visitSplash.js';
-import { startLiveUpdate, liveUpdateBooted, liveUpdateBootFailed, reloadApp } from './app/liveUpdate.js';
+import { startLiveUpdate, updateOnLaunch, liveUpdateBooted, liveUpdateBootFailed, reloadApp } from './app/liveUpdate.js';
 import { createVisitWalk } from './visit/visitWalk.js';
 import { welcomeBack } from './ui/welcomeBack.js';
 import { Expeditions } from './expedition/expeditions.js';
@@ -175,6 +175,8 @@ async function boot() {
   startLiveUpdate(); // iPhone アプリ：この版で起動できたと知らせる（src/app/liveUpdate.js）
   installHoldRepeat(); // 出資・＋−などのボタンは長押しで連続タップ
   const splash = new Splash({ root: $('splash'), canvas: $('splash-canvas'), bar: $('splash-bar'), label: $('splash-label') });
+  // iPhone アプリ：新しい版があれば、重い準備の前に取って切り替える（切り替えるときはここで読み込み直す。Web版は素通り）
+  await updateOnLaunch((r) => splash.step('latest', r, tr('データを読み込み中… {0}%', [Math.round(r * 100)])));
 
   // ---- コア -----------------------------------------------------------------
   const sceneMgr = new SceneManager($('viewport'));
@@ -1997,7 +1999,7 @@ async function boot() {
 
   // 最低限見せる時間の残りは、バーを館の用意の終わりまで滑らかに進める
   await splash.glide('setup', 1, MIN_SPLASH_MS - (performance.now() - startedAt));
-  liveUpdateBooted(); // 3D の用意まで届いた。裏で新しい版を探す（切り替えは次の起動）
+  liveUpdateBooted(); // 3D の用意まで届いた。遊んでいる間に出た版は裏で取る（切り替えは次の起動）
   splash.step('login', 0, tr('読み込み中…'));
   // 確認用：URL に ?splash を付けるとスプラッシュを閉じない
   if (new URLSearchParams(location.search).has('splash')) return;

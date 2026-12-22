@@ -3,14 +3,16 @@
  * 運用と、何を OTA で出すかは docs/iphone-release.md の「ライブアップデート」。
  *
  *   起動直後 startLiveUpdate()：ready() で「動いた」と知らせる（20 秒以内に来なければ、プラグインが同梱の版へ戻す）
- *   準備が済んだら liveUpdateBooted()：裏で latest.json を見て、新しければ取って SHA-256 を確かめ、次の起動の版にする
+ *   重い準備の前に updateOnLaunch()：latest.json を見て、新しければ取って SHA-256 を確かめ、その場で切り替える（読み込み直す）
+ *     電波が無い・遅いときは待たずに今の版で始め、取り終えたら次の起動の版にする
+ *   準備が済んだら liveUpdateBooted()：遊んでいる間に出た版を裏で取り、次の起動の版にする
  *   起動に MAX_TRIES 回続けて失敗した OTA の版は、同梱の版へ戻して二度と取らない
- * 今の起動中には切り替えない（読み込み直しで遊んでいる途中が消えないように）。Web版では何もしない。
+ * 起動の画面を過ぎたら切り替えない（読み込み直しで遊んでいる途中が消えないように）。Web版では何もしない。
  */
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { LiveUpdate } from '@capawesome/capacitor-live-update';
-import { judgeLatest, parseBundleId, versionLabel } from './liveUpdateRules.js';
+import { judgeLatest, launchWait, parseBundleId, versionLabel } from './liveUpdateRules.js';
 import { createLiveUpdateMock } from './liveUpdateMock.js';
 
 /** アプリの Web の版（vite.config.js）。Web版では null */
@@ -19,12 +21,15 @@ const LATEST_URL = import.meta.env.VITE_OTA_URL || 'https://yoshi-ochi.github.io
 const STORE = 'aquastu.ota';
 const MAX_TRIES = 3;
 const RECHECK_MS = 60 * 60 * 1000; // 裏から戻ったときに見直す間隔
+const LATEST_TIMEOUT_MS = 10000; // latest.json を待つ上限（起動の画面で待つ長さは liveUpdateRules.js の launchWait）
+const SWITCH_MS = 5000; // 切り替えを頼んでから、読み込み直しが始まるのを待つ上限
 
 /** @type {null | { LU: any, nativeVersion: string, current: string|null, runningSeq: number, latestUrl: string, needsReload?: boolean }} */
 let ctx = null;
 let starting = null;
 let checking = null;
 let lastCheck = 0;
+let download = { at: 0, progress: 0 }; // 取っている版の進み具合（0〜1）
 /** 確かめた結果（モックの確認用・不具合の調べ用） */
 export const otaStatus = { phase: 'off', detail: '' };
 
@@ -76,6 +81,7 @@ async function start() {
     const { versionName } = await picked.LU.getVersionName();
     const current = r.currentBundleId ?? null;
     ctx = { ...picked, nativeVersion: versionName, current, runningSeq: parseBundleId(current)?.seq ?? BUILD.seq };
+    ctx.LU.addListener('downloadBundleProgress', (e) => (download.progress = e.progress)).catch(() => {});
     showVersion();
     status('ready', current ?? 'bundled');
     if (!current) return;
@@ -94,6 +100,47 @@ async function start() {
   }
 }
 
+/**
+ * 起動の画面で、重い準備の前に呼ぶ：新しい版があれば取って、その場で切り替える（切り替えるときは戻らない）。
+ * 戻ってきたら、今の版のまま起動を続ける
+ * @param {(ratio: number) => void} onProgress 取っている間の進み具合（0〜1）
+ */
+export async function updateOnLaunch(onProgress) {
+  if (!starting) return;
+  let done = false;
+  const work = starting.then(() => (ctx ? checkForUpdate() : null)).finally(() => (done = true));
+  const id = await Promise.race([work, patience(() => done, onProgress)]);
+  // 同じ版への切り替えは1回だけ（切り替わらない端末で、読み込み直しを繰り返さないように）
+  const s = load();
+  if (!id || s.switched === id) return;
+  s.switched = id;
+  delete s.tries[ctx.current]; // 今の版は壊れていない（準備の途中でやめるだけ）
+  save(s);
+  status('switching', id);
+  try {
+    await ctx.LU.reload();
+    await sleep(SWITCH_MS);
+    await ctx.LU.ready(); // 切り替わらなかった：戻すための見張りを止めて、今の版で続ける
+  } catch (err) {
+    status('error', err?.message ?? String(err));
+  }
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** 起動の画面で待てる間だけ待つ。遅いときは先に進む（取るのは裏で続く） */
+async function patience(isDone, onProgress) {
+  const t0 = performance.now();
+  while (!isDone()) {
+    const now = performance.now();
+    const loading = otaStatus.phase === 'downloading';
+    if (loading) onProgress?.(download.progress);
+    if (!launchWait(loading ? { loading, ms: now - download.at, progress: download.progress } : { ms: now - t0 })) return null;
+    await sleep(100);
+  }
+  return new Promise(() => {}); // work の結果を使う
+}
+
 /** 起動の準備（3D の用意）が済んだら呼ぶ。この版は動くと記録し、裏で新しい版を探す */
 export async function liveUpdateBooted() {
   await starting;
@@ -101,6 +148,7 @@ export async function liveUpdateBooted() {
   if (ctx.current) {
     const s = load();
     delete s.tries[ctx.current];
+    delete s.switched; // 切り替えはうまくいった
     save(s);
   }
   setTimeout(() => checkForUpdate(), 3000);
@@ -122,7 +170,7 @@ export async function liveUpdateBootFailed(err) {
 /** 「読み込み直す」。OTA の版を戻したときは、同梱の版で読み込み直す */
 export const reloadApp = () => (ctx?.needsReload ? ctx.LU.reload() : location.reload());
 
-/** latest.json を見て、新しい版があれば取って次の起動の版にする */
+/** latest.json を見て、新しい版があれば取って次の起動の版にする。次の版にしたら、その名前を返す */
 export function checkForUpdate() {
   if (!ctx) return Promise.resolve();
   checking ??= run().finally(() => (checking = null));
@@ -134,23 +182,36 @@ async function run() {
   const { LU } = ctx;
   try {
     status('checking');
-    const res = await fetch(`${ctx.latestUrl}${ctx.latestUrl.includes('?') ? '&' : '?'}t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) return status('none', `latest.json ${res.status}`); // 配っていない（保留中など）
-    const latest = await res.json();
+    const latest = await fetchLatest();
+    if (typeof latest === 'number') return status('none', `latest.json ${latest}`); // 配っていない（保留中など）
     const native = await LU.getBlockedBundles().catch(() => ({ bundleIds: [] }));
     const blocked = [...load().blocked, ...(native.bundleIds ?? [])];
     const verdict = judgeLatest(latest, { nativeVersion: ctx.nativeVersion, runningSeq: ctx.runningSeq, blocked });
     if (verdict !== 'ok') return status('skip', verdict);
     const { bundleIds } = await LU.getBundles();
     if (!bundleIds.includes(latest.id)) {
+      download = { at: performance.now(), progress: 0 };
       status('downloading', latest.id);
       // checksum：取ったあとプラグインが SHA-256 を確かめ、違えば捨てる
-      await LU.downloadBundle({ url: new URL(latest.url, res.url).href, bundleId: latest.id, checksum: latest.sha256 });
+      await LU.downloadBundle({ url: new URL(latest.url, latest.from).href, bundleId: latest.id, checksum: latest.sha256 });
     }
     const { bundleId: next } = await LU.getNextBundle();
     if (next !== latest.id) await LU.setNextBundle({ bundleId: latest.id });
-    status('next', latest.id); // 次にアプリを開いたときに切り替わる
+    status('next', latest.id); // 起動の画面で待っていればすぐに、そうでなければ次にアプリを開いたときに切り替わる
+    return latest.id;
   } catch (err) {
     status('error', err?.message ?? String(err));
+  }
+}
+
+/** latest.json の中身。無いときは HTTP の状態の番号 */
+async function fetchLatest() {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), LATEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${ctx.latestUrl}${ctx.latestUrl.includes('?') ? '&' : '?'}t=${Date.now()}`, { cache: 'no-store', signal: ctl.signal });
+    return res.ok ? { ...(await res.json()), from: res.url } : res.status; // from：zip の URL はここからの相対
+  } finally {
+    clearTimeout(timer);
   }
 }
