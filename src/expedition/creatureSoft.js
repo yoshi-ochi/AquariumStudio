@@ -32,7 +32,6 @@ import { catfishKind } from './creatureSoftCatfish.js';
 import { lumpKind } from './creatureSoftLump.js';
 import { editedKind } from './creatureEdited.js';
 import { mantaKind } from './creatureSoftManta.js';
-import { pinecone } from './creatureSoftPinecone.js';
 import { football } from './creatureSoftFootball.js';
 import { balloon } from './creatureSoftBalloon.js';
 import { dolphinKind } from './creatureSoftDolphin.js';
@@ -245,8 +244,8 @@ const aeolidian = (c) => (c.id === 'fujieramino' ? tenellia(c) : aeolid(c));
 
 const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, cuttle: cuttleKind, horseshoe, leafslug: sacoglossan, aeolid: aeolidian, doris: dorid, polycera, batwing, tritonia, bubble, glaucus, tubeworm, tunicate };
 
-/** うろこ・骨板・こぶを立体で起こす種（creatureReliefKit.js） */
-export const RELIEF = { matsukasauo: pinecone, chochin: football, fuusen: balloon };
+/** 骨板・こぶを立体で起こす種（creatureReliefKit.js） */
+export const RELIEF = { chochin: football, fuusen: balloon };
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない、6〜8 = 半陸生の姿勢。creaturePose.js） */
 export function extraSoftParts(c, helpers) {

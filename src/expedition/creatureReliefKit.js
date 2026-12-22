@@ -5,8 +5,8 @@ import { Faces, V, onSurf } from './creatureZone.js';
 import { tagFin } from './finTag.js';
 
 /**
- * 皮膚の凹凸を立体で作る部品（第44弾：マツカサウオ・チョウチンアンコウ・フウセンウオ）。
- * うろこ・骨板・こぶ・棘を線や点の模様で描かず、面から起こして陰影で見せる。
+ * 皮膚の凹凸を立体で作る部品（第44弾：チョウチンアンコウ・フウセンウオ）。
+ * 骨板・こぶ・棘を線や点の模様で描かず、面から起こして陰影で見せる。
  * 体は全長1、+X が頭。s は吻の先からの距離（x = 0.5 - s）、deg は背の正中 0°〜腹の正中 180°。
  */
 const D = Math.PI / 180;
@@ -73,22 +73,6 @@ export function boss(f, { p, n }, r, h, hex, { k = 6, lean = 0, seed = 0, neck =
     f.tri(R0[i], R0[j], R1[i], hex(0, i), o);
     f.tri(R1[i], R0[j], R1[j], hex(0, i), o);
     f.tri(R1[i], R1[j], tip, hex(1, i), o);
-  }
-}
-
-/** 面の上を走る骨の隆起：両脇は面、まん中の稜線だけ h 高い */
-export function ridge(f, S, pts, w, h, hex, side) {
-  const P = pts.map(([s, d]) => onSurf(S, X(s), d, side, 0.0006));
-  const E = P.map(({ p, n }, i) => {
-    const t = P[Math.min(P.length - 1, i + 1)].p.clone().sub(P[Math.max(0, i - 1)].p).normalize();
-    const b = t.cross(n).normalize().multiplyScalar(w / 2);
-    const g = Math.min(1, 0.25 + Math.min(i, P.length - 1 - i));
-    return [p.clone().add(b), p.clone().addScaledVector(n, h * g), p.clone().sub(b), n, b];
-  });
-  for (let i = 0; i < E.length - 1; i++) for (const k of [0, 1]) {
-    const o = E[i][3].clone().addScaledVector(E[i][4], k ? -30 : 30);
-    f.tri(E[i][k], E[i + 1][k], E[i][k + 1], hex(k), o);
-    f.tri(E[i + 1][k], E[i + 1][k + 1], E[i][k + 1], hex(k), o);
   }
 }
 
