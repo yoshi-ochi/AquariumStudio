@@ -195,6 +195,10 @@ function holdTurn() {
   for (const b of list) {
     const { m } = b;
     if (m.mode !== 'wade') continue;
+    if (FLY.has(m.st)) {
+      m.held = null; // 水から上がる・水へ入る途中
+      continue;
+    }
     const h = m.held;
     if (h && b.n < CONTACT.hold && b.n < h.n - 1e-5) {
       m.x += h.x - m.rx;

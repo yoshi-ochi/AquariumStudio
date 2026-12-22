@@ -1,7 +1,6 @@
 import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, turnTo, wrap } from './lifeKit.js';
 import { claim, groundY, joinShore, spread } from './lifeShore.js';
 import { WADER } from './semiData.js';
-import { stepFeet } from './lifeStep.js';
 
 // ---- 長い脚で立つ鳥：フラミンゴ・ハシビロコウ ------------------------------------------------
 
@@ -17,7 +16,7 @@ const go = (m, st, t) => Object.assign(m, { st, t, p: 0 });
 const around = (ctx) => (ctx.box.whole ? { box: ctx.box.whole } : ctx);
 
 /** 足の高さ：底に着かない深さなら、体が水面に来る高さ */
-const footY = (m, ctx, x, z) => Math.max(groundY(ctx, x, z), ctx.box.surf - m.S.sink * m.L);
+export const footY = (m, ctx, x, z) => Math.max(groundY(ctx, x, z), ctx.box.surf - m.S.sink * m.L);
 
 /** まっすぐ歩いて行けるか（高い段差を越えない） */
 function walkable(m, ctx, x, z) {
@@ -82,7 +81,7 @@ export function initWade(m, ctx, sh) {
 }
 
 /** 向きを err だけ直す。回る中心は、体の中心より少し後ろ（四つ足は腰を軸に、前足を横へ運んで回る） */
-function face(m, err, max, dt) {
+export function face(m, err, max, dt) {
   m.yw = ease(m.yw ?? 0, clamp(err * 2.2, -max, max), 5, dt);
   const p = (m.S.pivot ?? 0) * m.L;
   const yaw = m.yaw + m.yw * dt;
@@ -92,7 +91,7 @@ function face(m, err, max, dt) {
 }
 
 /** 歩く・漕ぐ。着いたら true */
-function walkTo(m, dt, k = 1) {
+export function walkTo(m, dt, k = 1, turn = m.S.turn ?? 1.3) {
   const { S } = m;
   const dx = m.gx - m.x;
   const dz = m.gz - m.z;
@@ -102,7 +101,7 @@ function walkTo(m, dt, k = 1) {
   // 向きは角速度をなめらかに変え、体の向いている方へだけ進む（大きくずれている間は、その場で足を踏み替えて向き直る）
   const err = there ? 0 : wrap(want - m.yaw);
   const off = Math.abs(err);
-  face(m, err, S.turn ?? 1.3, dt);
+  face(m, err, turn, dt);
   const v = S.walk * m.L * k;
   m.v = ease(m.v, there ? 0 : v * Math.max(0, Math.cos(Math.min(off * 1.4, Math.PI / 2))), 4, dt);
   const s = Math.min(m.v * dt, d);
@@ -276,9 +275,5 @@ export function wade(m, ctx, dt, time) {
     m.step += TAU * 0.5 * dt;
     m.pose.ph = m.step;
     m.pose.amp = Math.max(m.pose.amp, 0.1);
-  }
-  if (m.S.feet) {
-    stepFeet(m, dt, m.sunk);
-    m.bend = ease(m.bend ?? 0, clamp(-m.gw * 0.55, -0.32, 0.32), 4, dt); // 首が先に曲がる側を向く
   }
 }

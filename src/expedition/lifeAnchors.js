@@ -49,6 +49,7 @@ export function lifeAnchors(tank) {
     if (def.shape === 'land') {
       const s = landSolid(item, inv, def.land === 'floe') ?? shapeSolid(item, inv, ...SHAPE_MASS);
       if (s) out.solids.push(s);
+      if (s && def.land === 'chunk') (out.chunks ??= []).push(s); // 上に乗れない飾り（lifeNav.js）
       if (s?.prism) {
         const { y0, y1, x, z } = s.prism;
         const r = s.br;

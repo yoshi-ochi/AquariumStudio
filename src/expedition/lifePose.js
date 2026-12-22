@@ -15,6 +15,7 @@ export function applyPose(fish, m) {
   const u = fish.userData.uni;
   if (m.pose) u.uPose.value.set(m.pose.a, m.pose.b, m.pose.amp, m.pose.ph);
   if (m.feet && u.uFeet) u.uFeet.value.forEach((v, i) => v.fromArray(m.feet, i * 3)); // 四つ足の足のずれ（lifeStep.js）
+  if (m.sag) fish.position.y -= m.sag * m.L; // 四つ足が腹ばいになる（足は床に残す。lifeBear.js）
   if (m.arch0 !== undefined) (u.uArch.value = m.arch0), (u.uKick.value = m.still ? 0.12 : 1);
   if (m.stand === undefined || m.stand >= 1) return;
   const lie = 1 - m.stand;
