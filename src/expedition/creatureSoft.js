@@ -32,6 +32,9 @@ import { catfishKind } from './creatureSoftCatfish.js';
 import { lumpKind } from './creatureSoftLump.js';
 import { editedKind } from './creatureEdited.js';
 import { mantaKind } from './creatureSoftManta.js';
+import { pinecone } from './creatureSoftPinecone.js';
+import { football } from './creatureSoftFootball.js';
+import { balloon } from './creatureSoftBalloon.js';
 import { dolphinKind } from './creatureSoftDolphin.js';
 import { pinnipedKind } from './creatureSoftPinniped.js';
 import { otariidKind } from './creatureSoftOtariid.js';
@@ -242,10 +245,14 @@ const aeolidian = (c) => (c.id === 'fujieramino' ? tenellia(c) : aeolid(c));
 
 const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden, cuttle: cuttleKind, horseshoe, leafslug: sacoglossan, aeolid: aeolidian, doris: dorid, polycera, batwing, tritonia, bubble, glaucus, tubeworm, tunicate };
 
+/** うろこ・骨板・こぶを立体で起こす種（creatureReliefKit.js） */
+export const RELIEF = { matsukasauo: pinecone, chochin: football, fuusen: balloon };
+
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない、6〜8 = 半陸生の姿勢。creaturePose.js） */
 export function extraSoftParts(c, helpers) {
   const swimmer = editedKind(c) ?? dolphinKind(c, helpers) ?? pinnipedKind(c, helpers) ?? otariidKind(c, helpers) ?? mantaKind(c, helpers) ?? catfishKind(c, helpers) ?? lumpKind(c, helpers); // 泳ぐ海獣・マンタ（泳ぎ方 mode も種ごとに返す）
   if (swimmer) return swimmer;
+  if (RELIEF[c.id]) return RELIEF[c.id](c);
   const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? bearKind(c, helpers) ?? salamanderKind(c, helpers) ?? urodeleKind(c, helpers) ?? frogKind(c, helpers) ?? lizardKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
   if (animal) return { parts: animal, mode: POSE_MODE[c.kind] ?? 3 };
   if (c.id === 'vampire') return { parts: vampire(c), mode: POSE_MODE.dumbo };
