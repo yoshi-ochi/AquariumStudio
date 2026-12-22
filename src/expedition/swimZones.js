@@ -113,7 +113,8 @@ export function zoneFit(zone, bb, L, I, c) {
   const beh = behaviorOf(c);
   if (!(beh.layer?.[0] >= AFLOAT) && !GROUNDED.has(beh.mode)) F.roof = bb.max.y * k;
   const g = Math.min(GLASS, Math.min(I.halfW, I.halfD) * 0.05);
-  if (zone.poly) (F.poly = zone.poly), (F.g = g);
+  const rim = zone.poly ?? I.rim; // I.rim：楕円のプールの縁（泳ぐ範囲は楕円、体の収め方は輪郭で見る）
+  if (rim) (F.poly = rim), (F.g = g);
   else {
     if (zone.round) F.gr = (I.radius ?? I.halfW) - g;
     else (F.cx = I.swim?.cx ?? 0), (F.gx = (I.swim?.halfW ?? I.halfW) - g), (F.gz = I.halfD - g);
