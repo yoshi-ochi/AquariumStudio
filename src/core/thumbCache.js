@@ -27,7 +27,7 @@ function hash(str) {
 const anatomyAtLoad = new Map(Object.entries(ANATOMY).map(([id, v]) => [id, JSON.stringify(v)]));
 const defAtLoad = new Map([...ALL_DEFS.map((d) => [`d:${d.id}`, JSON.stringify(d)]), ...CREATURES.map((c) => [`c:${c.id}`, JSON.stringify(c)])]);
 
-/** 定義の中身から作る版。kind: 'd'（水槽・オブジェ）/ 'c'（生き物） */
+/** 定義の中身から作る版。kind: 'd'（水槽・オブジェ）/ 'c'（生き物）/ 's'（デザインの見本） */
 export const thumbKey = (kind, def) => {
   // 配信で後から加わった種は、初めて見たときの内容で版を決める（組み立てで形のデータが変わっても版が変わらないように）
   const k = `${kind}:${def.id}`;

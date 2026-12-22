@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { speciesForForm } from './wood/woodSpecies.js';
 import { woodSpeciesMesh } from './wood/woodMesh.js';
+import { buildFurniture } from './furniture/index.js';
 import { t as tr } from '../i18n/i18n.js';
 
 /**
@@ -290,4 +291,5 @@ export const DECOR_BUILDERS = {
   takegaki: buildTakegaki,
   toro: buildToro,
   bigwood: buildBigwood,
+  furniture: buildFurniture,
 };

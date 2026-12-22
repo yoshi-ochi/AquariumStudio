@@ -7,6 +7,8 @@
  *   base   … 卵の足もとに重ねる絵（120×60）
  *   egg    … 卵の色 [地, 影, 模様]、bits … 飛び散る粒の色
  */
+import { decorScenes } from './gachaDecorScenes.js';
+
 /** 決まった並びの乱数（描くたびに形が変わらないように） */
 const seeded = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 const each = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
@@ -88,6 +90,7 @@ const SCENES = {
     bits: '#ffd36b',
   },
 };
+Object.assign(SCENES, decorScenes({ each, f, rnd, cloud, tuft, wave, bush, canopy })); // テーマごとの内装ガチャ
 export const sceneOf = (cat) => SCENES[cat] ?? SCENES.bird;
 
 /** 景色（背景・地平線の上の物・地面）。高さの4割が地面 */

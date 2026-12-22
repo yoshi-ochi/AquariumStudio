@@ -124,6 +124,14 @@
 - ガチャ（#447）：抽選と結果の受け渡しは `gacha.js` の `pull`（`discoverMany` で在庫と図鑑へ）。前の版のアプリが作った卵は、読み込みのたびに `releaseEggs` が渡す（端末に無い種の卵は残す）。並べるガチャは `gachaMachines.js` が持ち、`applyConfig` が管理者設定を反映する。演出は、並ぶ所（4列の格子）に置いた卵を `transform` で景色の中の出る所へずらしておき、出てきたあとに戻す。地面より下は `clip-path` で隠す。プレビューで、全区分の演出・1連・10連・スキップ・卵の引き渡し・期間切れ・管理者タブの操作を、手元の Postgres（PGlite）で抽選 SQL の非表示・期間の判定を確かめた。本番の有償ダイヤでの抽選と管理者ツールからの保存、iPhone 実機は未確認。
 - 獲得アイテム一覧（#131・#135・#137。決まりは `docs/spec.md`）：調査隊・合同調査の受け取りは、採取の様子の再生のあとに獲得アイテム一覧で見せ、メールの画面には結果を置かない。図鑑のジャンルタブ（灰色のシルエット）は `src/game/zukanGenres.js`、画面外のバッジの「！」（押したときだけ一覧を動かす）は `src/ui/badgeHint.js`。iPhone 実機（オス・メス記号が切れる件）は未確認。
 
+## 内装ガチャの家具
+- `src/decor/furniture/data.js` に1行（id・名前・寸法・レア度・くぐれるか）足し、同じ id の形の関数をエリアごとのファイルに書くと、カタログ・ガチャ・確率表に入る。寸法は実物に合わせる（置ける場所の判定に使う）。
+- 形は `kit.js` の部品（頂点色つき）を質感ごとに1メッシュへまとめる。形は定義ごとに1回だけ作って使い回すので、`userData.shared` の形・材質は捨てない。
+- テーマのある物は `src/decor/decorThemes.js` のその台の `keys` に足す（足さなければ「テーマなし」の台に出る）。台の景色は `src/ui/gachaDecorScenes.js`。
+- コインで買う物（壁・擬岩）は `data.js` の `WALLS` に値段つきで足す（`unlock` を付けない物はガチャに入らない）。擬岩の形は `walls.js` の `rocky`（横方向に繰り返す岩肌）。
+- 水槽台・説明プレート・天井照明のデザインの見本は `src/decor/skinSample.js`。サムネイルは `s_<種類>_<id>.webp`。見本の形を変えたら `rev` を上げて撮り直す。照明の器具の形は `src/room/lightFixture.js`（部屋と共用）。
+- 足したら英訳（`src/i18n/en/furniture.js`）と配信サムネイル（`bakeThumbs`）も足す。
+
 ## ウミウシ館
 - ウミウシ館（#160 で本番に入った。決まりは `docs/spec.md` の「ウミウシ館」）：ウミウシ（クリオネを除く）は通常の調査隊で捕れず、¥480 で解放するウミウシ館（`src/building/slugHall.js`）とウミウシモードの調査隊（`src/expedition/slugMode.js`）でだけ捕れる。プレビュー（オフライン・テスト購入）で、解放・建物の表示・建て増し・水槽の制限・ウミウシモードの採取を確かめた。iPhone 実機での購入と、ログインしたままの権利の読み込みは未確認。
 
@@ -147,6 +155,7 @@
 - 管理者ツール「モデル待ち」タブ：リストに無い種を和名だけで仮登録できる（入力のたびに、既存の種・追加予定種・仮登録との重複を知らせる。#115 でマージ済み）。SQL の変更は無い。情報の補完は `docs/species-add.md`（`npm run species:add`）。
 - 管理者ツールの「魚種」「モデル待ち」タブは、分類のタブ（魚類・ウミウシ・クラゲ…）で絞り込める。分類の定義はモデル確認ビューアーと共有（`src/expedition/speciesCategories.js`、タブの部品は `src/admin/categoryTabs.js`）。和名だけの仮登録は体形が未定なので「すべて」にだけ出る。
 - 管理者ツール「モデル一覧」タブ（`src/admin/adminModels.js`・`modelRedoStore.js`）：`CREATURES` の全種を分類（`categoryOf`）ごとのブロックで並べる。レア度の色は `style.css` の `.cthumb.r1〜r4` と同じ。画像は配信サムネイル（`public/thumbs/c_<id>.webp`。管理者ツールは別サイトなので、開発中は本番の URL を見る）。試し見は `swimPreview.js` を共用し、動作ボタンは `c.beh` を重ねた複製を渡す（種が使えない動作は `lifeMotion.js` の `createMotion` が「泳いでは止まる」にする）。再生成待ちは `model_redo` 表（RLS は `is_admin()`。表が無いときはブラウザの localStorage に退避して警告）。PC 側は `tools/model-redo.mjs`（`npm run model:redo`、`-- --done <id>` で外す。`.env.local` の service_role キーが要る）。
+- 管理者ツール「内装一覧」タブ（`src/admin/adminDecor.js`・`decorPreview.js`）：内装ガチャの景品を台ごとのブロックで並べ、押すと形を回して見られる（見るだけ）。画像は配信サムネイルで、開発中は手元の `public/thumbs/`。
 - 学名の形のチェック（`src/admin/intakeNames.js` の `validSci`）は、和名のある未記載種を番号つきの形（`Costasiella sp. 5` など）で通す。番号なしの sp. は総称として通さない。
 - 管理者ツールに「アクセス」タブ（決まりは `docs/spec.md` の「アクセスの記録」）。上半分はWeb版のページを開いた回数（`src/admin/adminVisits.js`、送るのは `src/online/pageView.js`、SQL は `supabase/page_views.sql`）。下半分はゲームに入った回数（`adminLogins.js`・`loginChart.js`、SQL は `supabase/login_log.sql`。#206 で本番に入り、SQL も本番に適用済み）。**`page_views.sql` は本番の SQL Editor で実行が要る（ユーザー）**。実行前は上半分に「読み込めませんでした」と出て、ページ側は失敗を無視する。どちらも表示は見本のデータで確かめただけで、本番のデータでは未確認。「SNS予約」タブ（`src/admin/adminSns.js`）の中身は SNS 領域（`docs/areas/sns.md`）。
 
