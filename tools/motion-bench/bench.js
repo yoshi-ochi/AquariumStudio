@@ -58,7 +58,7 @@ function outside(m, ctx, insideXZ) {
   return Math.max(Math.abs(m.rx - (f.cx ?? ctx.box.cx)) + half * ux + w * uz - f.gx, Math.abs(m.rz) + half * uz + w * ux - f.gz) > m.L * 0.03;
 }
 
-export async function motionBench(item, { sec = 180, fps = 60, only = null, keep = false, pair = true, log = null } = {}) {
+export async function motionBench(item, { sec = 180, fps = 60, only = null, keep = false, pair = true, log = null, prep = null } = {}) {
   const { updateLife } = await import('/src/expedition/tankLife.js');
   const { registerCustomIds } = await import('/src/tanks/customTanks.js');
   registerCustomIds([item.defId]);
@@ -67,6 +67,7 @@ export async function motionBench(item, { sec = 180, fps = 60, only = null, keep
   const life = t.children.find((c) => c.name === 'life');
   const out = {};
   const ms = life.children.map((f) => f.userData.motion);
+  prep?.(ms); // 測る前に状態を変える（例：m.will を外して、気分の無い周回と比べる）
   const ctxOf = new Map(life.children.map((f) => [f.userData.motion, f.userData.ctx ?? life.userData.ctx]));
   const { insideXZ, solidPush } = await import('/src/expedition/lifeKit.js');
   const { bodyBox } = await import('/src/expedition/creatureBuilder.js');
@@ -97,7 +98,10 @@ export async function motionBench(item, { sec = 180, fps = 60, only = null, keep
       const ctx = ctxOf.get(m);
       if (k % 6 === 0) {
         if (outside(m, ctx, insideXZ)) s.out += 6;
-        if (ctx.anchors?.solids?.length && solidPush(ctx.anchors.solids, m.rx, m.ry, m.rz, 0)) s.rock += 6;
+        if (ctx.anchors?.solids?.length && solidPush(ctx.anchors.solids, m.rx, m.ry, m.rz, 0)) {
+          s.rock += 6;
+          if (log) log[`rock ${m.c.id}:${m.st ?? m.mode}`] = (log[`rock ${m.c.id}:${m.st ?? m.mode}`] ?? 0) + 1;
+        }
       }
       s.jump = Math.max(s.jump, d / fps / m.L);
       const w = wrap(m.ryaw - m._w) * fps;

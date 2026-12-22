@@ -14,6 +14,10 @@
  *     片脚立ちはほとんど筋力を使わない：Chang・Ting 2017 10.1098/rsbl.2016.0948／歩く速さ【未】
  *   ハシビロコウは日中の約85%をじっとして過ごす：Mullers・Amar 2015 10.2989/00306525.2014.977364／立つ水深【未】
  *   ラッコは休む約40%・採食 約36%・毛づくろい 約9%：Yeates ら 2007 10.1242/jeb.02767／仰向けで浮き、速く泳ぐときは潜る：Williams 1989 10.1007/BF00616753
+ *     採食の潜水は続けて行い、少なくとも77%で餌を持ち帰る：Laidre ら 2006 10.1644/05-mamm-a-244r2.1
+ *   アザラシは狭い上陸場を取り合う（込むほど争いが増え、多くは小さいほうがどく）：1999 10.1111/j.1748-7692.1999.tb00816.x
+ *   飼育下のマゼランペンギンが水中にいる割合は平均35.2%、個体で20.4〜70.1%と大きく違う：10.1002/zoo.70072（2026）
+ *   下の …_NEED の秒数は【未】（上の割合に近づくように決めた）
  */
 
 /** ペンギン。体長は立った高さ */
@@ -22,8 +26,6 @@ const PENGUIN = {
   beat: 0.62, // 翼の振れ幅（片側）
   swim: [18, 45], // 続けて泳ぐ時間
   float: [8, 22], // 水面で腹ばいに浮いて休む・羽づくろい
-  land: [25, 80], // 陸にいる時間
-  ashore: 0.55, // 泳ぎ終えたとき、陸へ上がる割合（陸があるとき）
   climb: 0.9, // 跳び上がれる、水面からの高さ（体長の倍数）
   walk: 0.7, // 歩く速さ
   step: 0.2, // 一歩の長さ（体長の倍数）
@@ -34,13 +36,21 @@ export const DIVER = {
   humboldt: PENGUIN,
   adelie: { ...PENGUIN, walk: 0.9 },
   // 大きいぶん翼はゆっくり打ち、歩みも遅い。跳ねながら進むことはまれ
-  emperorpenguin: { ...PENGUIN, flap: 1.5, walk: 0.45, land: [40, 110], float: [12, 30], leaps: false },
+  emperorpenguin: { ...PENGUIN, flap: 1.5, walk: 0.45, float: [12, 30], leaps: false },
   // 第34弾【未】：大きさの近い種から決めた値。キングはコウテイとアデリーの間、コガタは小さいぶん翼も歩みも細かい
-  kingpenguin: { ...PENGUIN, flap: 1.9, walk: 0.5, land: [35, 100], leaps: false },
+  kingpenguin: { ...PENGUIN, flap: 1.9, walk: 0.5, leaps: false },
   kogatapenguin: { ...PENGUIN, flap: 3.4, walk: 0.8, climb: 0.7 },
   capepenguin: PENGUIN,
   magellanpenguin: PENGUIN,
   rockhopper: { ...PENGUIN, flap: 3, climb: 1.1 }, // 第36弾【未】：岩場を両足で跳んで登る。翼はフンボルトより小さいぶん速く打つ
+};
+
+/** ペンギンの欲求（秒の読み方は下の SEAL_NEED と同じ） */
+export const DIVER_NEED = {
+  tired: { land: -50, float: -18, leap: 35, swim: 65 },
+  cold: { land: -45, else: 75 }, // 陸へ上がりたい
+  stay: { land: 80, else: -20 }, // 陸に飽きた
+  play: { leap: -3, land: 90, else: 60 },
 };
 
 /** アザラシ */
@@ -50,25 +60,40 @@ export const SEAL = {
     breathe: [5, 12], // 水面に鼻先を出して息をつぐ
     bottle: [20, 50], // 体を立てて、顔だけ水面に出して眠る（ボトリング）
     sleep: [25, 60], // 水底に横たわって休む
-    land: [40, 110],
     belly: 0.3, // 仰向けになって泳ぐ割合
-    ashore: 0.4,
+    haul: 1, // 陸へ上がりたがる強さ
     climb: 0.35,
     scoot: 0.5, // 陸で腹ばいのまま体を波打たせて進む速さ
   },
   // セイウチ【未】：重いので動きは遅く、寝る・寝そべる時間が長い
-  seiuchi: { swim: [20, 50], breathe: [6, 14], bottle: [30, 70], sleep: [25, 60], land: [60, 150], belly: 0.1, ashore: 0.5, climb: 0.25, scoot: 0.22 },
+  seiuchi: { swim: [20, 50], breathe: [6, 14], bottle: [30, 70], sleep: [25, 60], belly: 0.1, haul: 1.2, slow: 0.75, climb: 0.25, scoot: 0.22 }, // slow は欲求が満ちる速さの倍率
+};
+/** アザラシの欲求。秒は 0→1 に満ちるまで、負は 1→0 に消えるまで（lifeMind.js の urge）。land 陸・rest 立って浮いて眠る・sleep 水底で眠る・up 息つぎ・swim ほか */
+export const SEAL_NEED = {
+  air: { land: -3, rest: -3, up: -4, sleep: 75, swim: 55 },
+  tired: { land: -80, rest: -45, sleep: -45, up: 0, swim: 55 },
+  dry: { land: -30, else: 125 }, // 陸へ上がりたい
+  stay: { land: 95, else: -25 }, // 陸に飽きた
+  curious: { land: 90, else: 60 },
 };
 
 /** ラッコ */
 export const RAFT = {
   rakko: {
-    float: [25, 60], // 仰向けで浮く
+    float: [14, 34], // 仰向けで休む
     forage: [7, 18], // 底で餌を探す
     eat: [12, 25], // 水面へ戻り、胸の上で食べる
-    groom: 0.5, // 浮いているあいだに、体を回して毛づくろいする割合
+    find: 13, // 底で餌が見つかるまでの平均（秒）
+    meal: 0.3, // 1回食べて消える空腹
     dive: 0.8, // 潜る速さ
   },
+};
+
+/** ラッコの欲求（秒の読み方は SEAL_NEED と同じ） */
+export const RAFT_NEED = {
+  hungry: { else: 260 },
+  tired: { float: -55, eat: 0, dive: 60 },
+  fur: { float: 80, eat: 40, dive: 40 }, // 毛づくろいしたい
 };
 
 /** 長い脚で立つ鳥と、ホッキョクグマ。sink は足が届かない深さでも、これより深くは沈まない（体長の倍数） */
