@@ -6,6 +6,7 @@ import { WallBatch } from './wallBatch.js';
 import { ceilingPieces, holeTrim } from './skyTanks.js';
 import { buildFixture } from './lightFixture.js';
 import { tubeSize, tintTube } from './tubeLight.js';
+import { alongCell, wallSpanAt } from './wallLook.js';
 import { ATRIUM_VOID, STORY_H, ZONES, getZone, zoneHas, zoneAt } from '../building/blueprint.js';
 
 const DIRT_MARGIN = 1.6;
@@ -56,6 +57,17 @@ export function mergeAlcoves(holes, gap = 0.01) {
     } else out.push({ ...h, a0, a1 });
   }
   return out.map((g) => ({ ...g, along: (g.a0 + g.a1) / 2, width: g.a1 - g.a0 }));
+}
+
+/** 壁の穴がふさぐ、壁に沿った範囲 [from, to] の一覧（重なる・近いものはまとめる。端に少し余裕を付ける） */
+function mergeSpans(holes, pad = 0.03) {
+  const out = [];
+  for (const [a, b] of holes.map((h) => [h.along - h.width / 2 - pad, h.along + h.width / 2 + pad]).sort((p, q) => p[0] - q[0])) {
+    const g = out.at(-1);
+    if (g && a <= g[1]) g[1] = Math.max(g[1], b);
+    else out.push([a, b]);
+  }
+  return out;
 }
 
 /**
@@ -176,15 +188,15 @@ export class Room {
     this.plan = new FloorPlan(floor, unlocked);
   }
 
-  /** zoneLook: エリアごとの色 { id: { floor, wall } }（無ければ全体の色） */
-  applyLook({ floor, wall, ceiling, zoneLook }) {
+  /** zoneLook: 部屋ごとの色と種類 { id: { floor, floorType, wall, wallType, ceiling } }（無い項目は全体の設定。roomData.js）。wallLook: 壁1枚ごとの見た目（wallLook.js） */
+  applyLook({ floor, wall, ceiling, zoneLook, wallLook }) {
     // 塗りつぶし：模様なしのマット調。床の色は頂点色で持つ（エリアごとに変えられる）
     this.floorMat.map = floor.type === 'solid' ? null : getTexture(floor.type);
     this.floorMat.roughness = floor.type === 'solid' ? 1 : 0.85;
     this.floorMat.color.set(0xffffff);
     this.floorMat.vertexColors = true;
     this.floorMat.needsUpdate = true;
-    this.look = { floor: floor.color, wall: wall.color, ceiling: ceiling?.color ?? '#f2f1ec', zones: zoneLook ?? {} };
+    this.look = { floor: floor.color, floorType: floor.type, wall: wall.color, wallType: wall.type, ceiling: ceiling?.color ?? '#f2f1ec', zones: zoneLook ?? {}, walls: wallLook ?? [] };
     for (const m of this.zoneWallMats?.values() ?? []) m.dispose();
     this.zoneWallMats = new Map();
     this.wallMat.map = getTexture(wall.type);
@@ -202,20 +214,64 @@ export class Room {
     return this._c.set((zone && this.look.zones[zone.id]?.[kind]) || this.look[kind]);
   }
 
-  /** エリアの色を指定した壁は、その色の材質にする（面が向いている側のエリア） */
-  _wallMatFor(run, base, flip) {
-    const zones = this.look?.zones;
-    if (!zones || !Object.keys(zones).length) return base;
-    const s = (flip ? -1 : 1) * (run.n || 1) * 0.45;
-    const mid = (run.from + run.to) / 2;
-    const [x, z] = run.axis === 'x' ? [mid, run.line + s] : [run.line + s, mid];
-    const color = zones[zoneAt(this.plan.floor, x, z)?.id]?.wall;
-    if (!color) return base;
-    const key = `${base.uuid}:${color}`;
+  /** そのマスの床の材質（床材の種類ごと。色は頂点色） */
+  _floorMatFor(i, j, floor) {
+    const zone = ZONES.find((z) => z.floor === floor && zoneHas(z, i, j));
+    const type = (zone && this.look.zones[zone.id]?.floorType) || this.look.floorType;
+    if (type === this.look.floorType) return this.floorMat;
+    this.zoneFloorMats ??= new Map();
+    let m = this.zoneFloorMats.get(type);
+    if (!m) {
+      m = this.floorMat.clone();
+      m.map = type === 'solid' ? null : getTexture(type);
+      m.roughness = type === 'solid' ? 1 : 0.85;
+      this.zoneFloorMats.set(type, m);
+    }
+    return m;
+  }
+
+  /**
+   * 壁の1面を、見た目の変わる所（折れ目・部屋の境）で分ける：[{ run, material }]。同じ見た目が続く所は分けない。
+   * 埋め込んだ水槽の穴の途中では分けず、穴の端へずらす
+   */
+  _wallFaces(run, holes, base, flip) {
+    const c = this.plan.cell;
+    const faces = [];
+    for (let a = run.from; a < run.to - 1e-6; a += c) {
+      const material = this._wallMatFor(run, base, flip, a + c / 2);
+      const last = faces.at(-1);
+      if (last?.material === material) continue;
+      let from = a;
+      if (last) for (const h of mergeSpans(holes)) if (from > h[0] && from < h[1]) from = h[1];
+      if (from >= run.to - 0.05) break;
+      if (last && from <= last.from + 0.05) {
+        last.material = material; // 穴の端へずらした先が、もう次の部屋だった
+        continue;
+      }
+      if (last) last.to = from;
+      faces.push({ material, from, to: run.to });
+    }
+    return faces.map(({ material, from, to }) => ({ material, run: { ...run, from, to, whole: [run.from, run.to] } }));
+  }
+
+  /** 壁の見た目の材質（面が向いている側の、ラン方向 along の位置）。その壁だけの指定 → 部屋の指定 → 全館の設定 の順 */
+  _wallMatFor(run, base, flip, along) {
+    const { zones, walls } = this.look ?? {};
+    if (!zones || (!Object.keys(zones).length && !walls.length)) return base;
+    const n = (flip ? -1 : 1) * (run.normal[0] + run.normal[1]);
+    const s = n * 0.45;
+    const [x, z] = run.axis === 'x' ? [along, run.line + s] : [run.line + s, along];
+    const look = zones[zoneAt(this.plan.floor, x, z)?.id];
+    const own = walls.length && wallSpanAt(walls, this.plan.floor, { axis: run.axis, line: +run.key.split(':')[1], n }, alongCell(this.plan, run.axis, along));
+    const color = own?.color ?? look?.wall ?? this.look.wall;
+    const type = own?.type ?? look?.wallType ?? this.look.wallType;
+    if (color === this.look.wall && type === this.look.wallType) return base;
+    const key = `${base.uuid}:${color}:${type}`;
     let m = this.zoneWallMats.get(key);
     if (!m) {
       m = base.clone();
       m.color.set(color);
+      m.map = getTexture(type);
       m.clippingPlanes = base.clippingPlanes;
       this.zoneWallMats.set(key, m);
     }
@@ -418,13 +474,16 @@ export class Room {
       o.geometry.dispose();
     }
     const plan = this.plan;
-    this.built.add(this._floorMesh(plan, CELL.FLOOR, this.floorMat, 0, plan.floor));
+    this._addFloor(plan, CELL.FLOOR, 0, plan.floor);
     this.built.add(this._floorMesh(plan, CELL.YARD, this.yardFloorMat));
     this.built.add(this._floorMesh(plan, CELL.LOCKED, this.lockedFloorMat));
     this.built.add(this._floorMesh(plan, CELL.LOCKED_OUT, this.lockedFloorMat));
     this.built.add(this._floorMesh(plan, CELL.OUT, this.outdoorMat));
     // 吹き抜けから見下ろす1階の床
-    this.built.add(this._floorMesh(plan, CELL.VOID, this.floorMat, -STORY_H, 0));
+    this._addFloor(plan, CELL.VOID, -STORY_H, 0);
+    const addWall = (run, hs, base, flip) => {
+      for (const f of this._wallFaces(run, hs, base, flip)) this.built.add(this._wallMesh(f.run, hs, f.material, flip));
+    };
     for (const run of plan.runs()) {
       if (run.kind === 'shutter' || run.kind === 'rail') {
         this.built.add(this._wallMesh(run, [], run.kind === 'rail' ? this.railMat : this.shutterMat, false, run.kind === 'rail' ? RAIL_H : SHUTTER_H));
@@ -432,14 +491,15 @@ export class Room {
       }
       const hs = holes.filter((h) => h.key === run.key && h.along >= run.from && h.along <= run.to);
       if (run.kind === 'room') {
-        this.built.add(this._wallMesh(run, hs, this._wallMatFor(run, this.roomWallMat, false), false));
-        this.built.add(this._wallMesh(run, hs, this._wallMatFor(run, this.roomWallMat, true), true));
+        addWall(run, hs, this.roomWallMat, false);
+        addWall(run, hs, this.roomWallMat, true);
       } else if (run.kind === 'partition') {
         // 仕切り壁は両面：館内側は選んだ壁材、バックヤード側はコンクリート
-        this.built.add(this._wallMesh(run, hs, this._wallMatFor(run, this.wallMat, false), false));
+        addWall(run, hs, this.wallMat, false);
         this.built.add(this._wallMesh(run, hs, this.yardWallMat, true));
       } else {
-        this.built.add(this._wallMesh(run, hs, run.side === CELL.YARD ? this.yardWallMat : this._wallMatFor(run, this.wallMat, false), false));
+        if (run.side === CELL.YARD) this.built.add(this._wallMesh(run, hs, this.yardWallMat, false));
+        else addWall(run, hs, this.wallMat, false);
         // 外壁に埋め込んだ水槽の外側を囲う張り出し
         for (const h of mergeAlcoves(hs)) this.built.add(this._alcove(run, h));
       }
@@ -454,15 +514,27 @@ export class Room {
     this.sceneMgr.fitShadow(b.cx, b.cz, Math.max(b.w, b.d) / 2 + DIRT_MARGIN);
   }
 
-  /** colorFloor を渡すと、そのフロアのエリア色を頂点色に入れる */
-  _floorMesh(plan, type, material, y = 0, colorFloor = null) {
+  /** 部屋ごとの床材と色で床を張る（床材の種類ごとに1枚）。floor は部屋を調べる階 */
+  _addFloor(plan, type, y, floor) {
+    const mats = new Map(); // 材質 → そのマス
+    for (let j = 0; j < plan.GZ; j++) for (let i = 0; i < plan.GX; i++) {
+      if (plan.at(i, j) !== type) continue;
+      const m = this._floorMatFor(i, j, floor);
+      if (!mats.has(m)) mats.set(m, new Set());
+      mats.get(m).add(j * plan.GX + i);
+    }
+    for (const [m, cells] of mats) this.built.add(this._floorMesh(plan, type, m, y, floor, cells));
+  }
+
+  /** colorFloor を渡すと、そのフロアのエリア色を頂点色に入れる。cells を渡すと、そのマス（j × GX + i）だけ */
+  _floorMesh(plan, type, material, y = 0, colorFloor = null, cells = null) {
     const pos = [];
     const uv = [];
     const col = [];
     this._c ??= new THREE.Color();
     const c = plan.cell;
     for (let j = 0; j < plan.GZ; j++) for (let i = 0; i < plan.GX; i++) {
-      if (plan.at(i, j) !== type) continue;
+      if (plan.at(i, j) !== type || (cells && !cells.has(j * plan.GX + i))) continue;
       const [x, z] = plan.cellMin(i, j);
       const k = colorFloor === null ? null : this._floorColor(i, j, colorFloor);
       for (const [qx, qz] of [[x, z], [x, z + c], [x + c, z], [x + c, z], [x, z + c], [x + c, z + c]]) {
@@ -557,8 +629,9 @@ export class Room {
     mesh.rotation.y = theta;
     mesh.receiveShadow = true;
     mesh.castShadow = true;
-    // カメラと注視点の間に入ったら低くする（updateOcclusion）
-    if (height > 1) mesh.userData.wall = { axis: run.axis, line: run.line, from: run.from, to: run.to, H, key: run.key, normal: run.normal };
+    // カメラと注視点の間に入ったら低くする（updateOcclusion）。部屋の境で分けた壁も、元の1枚の長さで判定してそろえて下げる
+    const [from, to] = run.whole ?? [run.from, run.to];
+    if (height > 1) mesh.userData.wall = { axis: run.axis, line: run.line, from, to, H, key: run.key, normal: run.normal };
     return mesh;
   }
 

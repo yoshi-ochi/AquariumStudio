@@ -86,6 +86,7 @@ export async function recordAd(app, { onProgress = () => {}, probe = false } = {
   data.room.floor = { type: 'solid', color: DARK.floor };
   data.room.wall = { ...data.room.wall, color: DARK.wall };
   data.room.zoneLook = Object.fromEntries(Object.keys(data.room.zoneLook ?? {}).concat(data.room.unlocked ?? []).map((id) => [id, { floor: DARK.floor, wall: DARK.wall }]));
+  data.room.wallLook = [];
   buildHall(data);
   app.applySnapshot(data);
   await new Promise((r) => setTimeout(r, 1500));

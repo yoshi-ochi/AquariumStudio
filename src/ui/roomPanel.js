@@ -1,13 +1,16 @@
-import { FLOOR_TYPES, WALL_TYPES, defaultLight } from '../room/roomData.js';
-import { getZone, zoneCenter } from '../building/blueprint.js';
+import { FLOOR_TYPES, WALL_TYPES, defaultLight, zoneLookOf, setZoneLook } from '../room/roomData.js';
+import { ZONE_TYPE, getZone, zoneCenter } from '../building/blueprint.js';
+import { roomWallFaces, sameFace, setRoomWalls, setWallLook, wallLookOf } from '../room/wallLook.js';
 import { TUBE, tubeSize } from '../room/tubeLight.js';
 import { t as tr } from '../i18n/i18n.js';
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** 壁を自由に編集できるレベル */
 export const WALL_EDIT_LEVEL = 4;
 
 /**
- * 部屋の編集パネル（床・壁・照明）。
+ * 部屋の編集パネル（床・壁・照明）。床・天井は、部屋を選んでいるときはその部屋だけ、選ぶ前は全館の設定を変える。壁は、部屋を選んでから1枚ずつタップで選んで変える。
  * 設定オブジェクト settings を直接書き換え、onChange(kind) で反映を依頼する。
  * kind: 'look' | 'lights'
  */
@@ -17,7 +20,8 @@ export class RoomPanel {
     this.brush = 'add';
     this.section = 'floor';
     this.lightIndex = 0;
-    this.zone = null; // 照明を編集中の部屋（部屋の中から見ているとき）
+    this.zone = null; // 編集中の部屋（選ぶ前は null）
+    this.wall = null; // 編集中の壁の面（room/wallLook.js）
 
     el.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-act]');
@@ -31,11 +35,12 @@ export class RoomPanel {
 
   render() {
     const s = this.getSettings();
+    const look = this._look();
     const tab = (id, label) => `<button data-act="section" data-v="${id}" class="${this.section === id ? 'active' : ''}">${label}</button>`;
     let body = '';
-    if (this.section === 'floor') body = this._lookSection('floor', FLOOR_TYPES, s.floor);
-    else if (this.section === 'wall') body = this._lookSection('wall', WALL_TYPES, s.wall);
-    else if (this.section === 'ceiling') body = `${this._lookSection('ceiling', [], s.ceiling)}<p class="note">${tr('天井と照明器具は、天井より低い位置から部屋を見たときに表示されます。')}</p>`;
+    if (this.section === 'floor') body = this._lookSection('floor', FLOOR_TYPES, look);
+    else if (this.section === 'wall') body = this._hallZone ? this._oneWallSection() : this._lookSection('wall', WALL_TYPES, look);
+    else if (this.section === 'ceiling') body = `${this._lookSection('ceiling', [], look)}<p class="note">${tr('天井と照明器具は、天井より低い位置から部屋を見たときに表示されます。')}</p>`;
     else if (this.section === 'walls') body = this._wallSection();
     else body = this._lightSection(s.lights);
     this.el.innerHTML = `<div class="seg">${tab('floor', tr('床'))}${tab('wall', tr('壁'))}${tab('ceiling', tr('天井'))}${tab('light', tr('照明'))}${tab('walls', tr('間取り'))}</div>${body}`;
@@ -46,6 +51,48 @@ export class RoomPanel {
     if (visible) this.render();
     this.onChange('light-mode', visible && this.section === 'light');
     this.onChange('wall-mode', visible && this._wallsOn);
+    this._syncPick();
+  }
+
+  /** 編集中の部屋が展示室なら、その部屋（床と壁を変えられるのは展示室だけ） */
+  get _hallZone() {
+    const zone = this.zone ? getZone(this.zone) : null;
+    return zone?.type === ZONE_TYPE.HALL ? zone : null;
+  }
+
+  /** 壁を選ぶ操作を、壁のタブを出している間だけ使えるようにする */
+  _syncPick() {
+    const on = !this.el.hidden && this.section === 'wall' && !!this._hallZone;
+    // 間取りを変えて無くなった壁は、選んだままにしない
+    if (this.wall && !(on && roomWallFaces(this.getPlan(), this.zone).some((w) => sameFace(w, this.wall)))) this.wall = null;
+    this.onChange('wall-pick', on ? { zone: this.zone, wall: this.wall } : null);
+  }
+
+  /** 壁がタップで選ばれたとき */
+  selectWall(w) {
+    this.wall = w;
+    this._syncPick();
+    this.render();
+  }
+
+  /** 選んだ壁1枚の壁材と色 */
+  _oneWallSection() {
+    if (!this.wall) return `<p class="note">${tr('変える壁をタップしてください。壁は折れ目ごとに1枚で、青い線の区切りが1枚分です。')}</p>`;
+    const look = wallLookOf(this.getSettings(), this.getPlan(), this.wall);
+    return `
+      <p class="note">${tr('選んだ壁（オレンジの線）だけを変えます。')}</p>
+      <div class="seg">${WALL_TYPES.map((t) => `<button data-act="wall-type" data-v="${t.id}" class="${look.type === t.id ? 'active' : ''}">${t.label}</button>`).join('')}</div>
+      <div class="row wrap"><span class="label">${tr('色')}</span><input type="color" data-field="wall-color" value="${look.color}">
+        <button data-act="wall-reset" ${look.own ? '' : 'disabled'}>${tr('元に戻す')}</button>
+        <button data-act="wall-all">${tr('この部屋の壁すべてに使う')}</button></div>`;
+  }
+
+  /** 選んだ壁の見た目を、編集中の部屋の壁すべてに使う */
+  _wallToAll() {
+    const s = this.getSettings();
+    const plan = this.getPlan();
+    const look = wallLookOf(s, plan, this.wall);
+    setRoomWalls(s, plan, this.zone, look.own ? look : null); // 元に戻した壁を使うときは、全部を元に戻す
   }
 
   get _wallsOn() {
@@ -73,6 +120,8 @@ export class RoomPanel {
     const own = this._zoneLights();
     if (!own.includes(this.lightIndex)) this.lightIndex = own[0] ?? -1;
     this.onChange('light-select', this.lightIndex);
+    this.wall = null;
+    this._syncPick();
     this.render();
   }
 
@@ -93,10 +142,33 @@ export class RoomPanel {
     return true;
   }
 
-  _lookSection(kind, types, cur) {
+  /** いま変える相手（選んだ部屋か全館）の見た目 */
+  _look() {
+    return zoneLookOf(this.getSettings(), this.zone);
+  }
+
+  /** 見た目を変える。部屋を選んでいるときはその部屋だけ、選ぶ前は全館の設定 */
+  _setLook(kind, prop, value) {
+    const s = this.getSettings();
+    if (kind === 'wall' && this.wall) {
+      const plan = this.getPlan();
+      const { color, type } = wallLookOf(s, plan, this.wall);
+      setWallLook(s, plan.floor, this.wall, { color, type, [prop]: value });
+    } else if (this.zone) setZoneLook(s, this.zone, { [prop === 'type' ? `${kind}Type` : kind]: value });
+    else s[kind][prop] = value;
+  }
+
+  /** look は _look() */
+  _lookSection(kind, types, look) {
+    const zone = this.zone ? getZone(this.zone) : null;
+    // 床と壁を変えられるのは展示室だけ（バックヤードと屋外は決まった見た目）
+    if (zone && zone.type !== ZONE_TYPE.HALL && (kind !== 'ceiling' || zone.type === ZONE_TYPE.OUTDOOR)) return `<p class="note">${tr('「{0}」の見た目は変えられません。', [esc(zone.name)])}</p>`;
+    const own = zone && [kind, `${kind}Type`].some((k) => this.getSettings().zoneLook?.[zone.id]?.[k]);
     return `
-      <div class="seg" ${types.length ? '' : 'hidden'}>${types.map((t) => `<button data-act="${kind}-type" data-v="${t.id}" class="${cur.type === t.id ? 'active' : ''}">${t.label}</button>`).join('')}</div>
-      <div class="row"><span class="label">${tr('色')}</span><input type="color" data-field="${kind}-color" value="${cur.color}"></div>`;
+      <p class="note">${zone ? tr('「{0}」だけを変えます。', [esc(zone.name)]) : kind === 'wall' ? tr('全館の設定です。部屋をタップして選ぶと、壁を1枚ずつ変えられます（1枚ずつ変えた所は、全館の設定では変わりません）。') : tr('全館の設定です。部屋をタップして選ぶと、その部屋だけを変えられます（部屋ごとに変えた所は、全館の設定では変わりません）。')}</p>
+      <div class="seg" ${types.length ? '' : 'hidden'}>${types.map((t) => `<button data-act="${kind}-type" data-v="${t.id}" class="${look[`${kind}Type`] === t.id ? 'active' : ''}">${t.label}</button>`).join('')}</div>
+      <div class="row"><span class="label">${tr('色')}</span><input type="color" data-field="${kind}-color" value="${look[kind]}">
+        ${zone ? `<button data-act="look-reset" data-v="${kind}" ${own ? '' : 'disabled'}>${tr('全館の設定に戻す')}</button>` : ''}</div>`;
   }
 
   /** 照らす向き：真上から見た方角（0°=手前）と、真下からの傾き */
@@ -161,14 +233,17 @@ export class RoomPanel {
       this.render();
       this.onChange('light-mode', v === 'light');
       this.onChange('wall-mode', this._wallsOn);
+      this._syncPick();
       return;
     }
     if (act === 'brush') {
       this.brush = v;
       return this.render();
     }
-    if (act === 'floor-type') s.floor.type = v;
-    else if (act === 'wall-type') s.wall.type = v;
+    if (act === 'floor-type' || act === 'wall-type') this._setLook(act.slice(0, -5), 'type', v);
+    else if (act === 'wall-reset') setWallLook(s, this.getPlan().floor, this.wall, null);
+    else if (act === 'wall-all') this._wallToAll();
+    else if (act === 'look-reset') setZoneLook(s, this.zone, { [v]: null, [`${v}Type`]: null });
     else if (act === 'light-pick') {
       this.lightIndex = Number(v);
       this.onChange('light-select', this.lightIndex);
@@ -199,10 +274,11 @@ export class RoomPanel {
 
   _field(field, value, input) {
     const s = this.getSettings();
-    if (field === 'floor-color') s.floor.color = value;
-    else if (field === 'wall-color') s.wall.color = value;
-    else if (field === 'ceiling-color') s.ceiling.color = value;
-    else if (field === 'light-yaw' || field === 'light-tilt') {
+    if (field.endsWith('-color') && field !== 'light-color') {
+      this._setLook(field.slice(0, -6), 'color', value);
+      const reset = this.el.querySelector('[data-act="look-reset"], [data-act="wall-reset"]'); // 色を選んでいる間は描き直せないので、ボタンだけ使えるようにする
+      if (reset) reset.disabled = false;
+    } else if (field === 'light-yaw' || field === 'light-tilt') {
       const l = s.lights[this.lightIndex];
       const cur = this._aim(l);
       this._setAim(l, field === 'light-yaw' ? value : cur.yaw, field === 'light-tilt' ? value : cur.tilt);
