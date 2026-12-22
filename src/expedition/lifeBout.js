@@ -56,6 +56,9 @@ function aimAt(B, ctx, time) {
   return Object.assign(B.c, { x: x / n, y: y / n, z: z / n, r, h: r * 0.5 });
 }
 
+/** 突っ込む相手：群れが割れていれば、その小群の1つ（H.part）。もう無くなっていれば、いちばん大きい群れ */
+const partOf = (B, H, T) => B.target.parts?.find((p) => p.id === H.part) ?? T;
+
 const active = (B, ctx, time) => B && time < B.end && (B.target.school ? ctx.schools().includes(B.target) : ctx.agents.includes(B.target));
 
 /** 狩りに加わる：同じ種が始めたばかりの狩りがあればそれへ、なければ自分で始める */
@@ -92,7 +95,9 @@ function callStrike(B, ctx, time, school) {
   for (const a of ready.slice(0, school && r() < 0.35 ? 2 : 1)) {
     const q = r() * TAU;
     const k = Math.sqrt(r()) * (T.school ? 0.8 : 0.45);
-    Object.assign(a.hunt, { ph: 'strike', t: 0, ax: Math.cos(q) * T.r * k, az: Math.sin(q) * T.r * k, ay: (r() - 0.5) * T.h * 0.6, v0: Math.max(a.hunt.sp, a.cs), run: undefined, err: Math.PI, near: Infinity });
+    // 割れた群れは、いちばん近い小群を狙う
+    const G = B.target.parts?.length ? B.target.parts.reduce((g, h) => (Math.hypot(h.x - a.rx, h.y - a.ry, h.z - a.rz) < Math.hypot(g.x - a.rx, g.y - a.ry, g.z - a.rz) ? h : g)) : T;
+    Object.assign(a.hunt, { ph: 'strike', t: 0, part: G.id, ax: Math.cos(q) * G.r * k, az: Math.sin(q) * G.r * k, ay: (r() - 0.5) * G.h * 0.6, v0: Math.max(a.hunt.sp, a.cs), run: undefined, err: Math.PI, near: Infinity });
   }
   B.next = time + span(r, BOUT.gap);
 }
@@ -179,9 +184,10 @@ export function boutHunt(m, ctx, dt, time) {
   const T = aimAt(B, ctx, time);
   const { box } = ctx;
   if (H.ph === 'strike') {
-    const dx = T.x + H.ax - m.rx;
-    const dy = T.y + H.ay - m.ry;
-    const dz = T.z + H.az - m.rz;
+    const G = partOf(B, H, T);
+    const dx = G.x + H.ax - m.rx;
+    const dy = G.y + H.ay - m.ry;
+    const dz = G.z + H.az - m.rz;
     const d = Math.hypot(dx, dy, dz);
     H.near = Math.min(H.near, d);
     // まず巡る速さのまま群れへ向き直り、向きが合ってから、なめらかに（S字）加速してまっすぐ突っ込む

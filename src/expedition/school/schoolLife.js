@@ -160,14 +160,14 @@ export function schoolSummary(tank) {
   return out;
 }
 
-/** 狩りの相手になる群れ（lifeBout.js）。同じ群れにはいつも同じ物を返す。rx・ry・rz は中心、r は横の広がり、h は上下の広がりの半分 */
+/** 狩りの相手になる群れ（lifeBout.js）。同じ群れにはいつも同じ物を返す。rx・ry・rz は中心、r は横の広がり、h は上下の広がりの半分。割れているときは parts に小群が入る */
 export function preyOf(tank) {
   const out = [];
   for (const e of live.values()) {
     if (e.tank !== tank || !e.sum) continue;
-    const [x, y, z, top, , r] = e.sum;
+    const [x, y, z, top, , r, parts] = e.sum;
     e.prey ??= { school: true, c: e.c, L: e.L, n: e.n };
-    out.push(Object.assign(e.prey, { rx: x, ry: y, rz: z, r: Math.max(e.L * 2, r), h: Math.max(e.L, top - y) }));
+    out.push(Object.assign(e.prey, { rx: x, ry: y, rz: z, r: Math.max(e.L * 2, r), h: Math.max(e.L, top - y), parts: parts?.map(([id, px, py, pz, pr, h]) => ({ id, x: px, y: py, z: pz, r: pr, h })) }));
   }
   return out;
 }
