@@ -1,19 +1,21 @@
 import { CREATURES, RARITY_NAME, getCreature } from '../expedition/creatureData.js';
 import { CATS, MIN_SPECIES, canPull, isOpen, oddsOf, poolOf } from '../gacha/gachaData.js';
-import { DECOR, allMachines, stateOf } from '../gacha/gachaMachines.js';
+import { allMachines, stateOf } from '../gacha/gachaMachines.js';
+import { DECOR_THEMES, isDecor, themeOf } from '../decor/decorThemes.js';
+import { DECOR_POOL } from '../decor/decor.js';
 import { addLimited, machineEntry, removeLimited } from './gachaState.js';
 import { bindRates, ratesHtml } from './adminGachaRates.js';
 import { esc, toLocal, fromLocal } from './adminUi.js';
 
 const STATE = { on: '公開中', hidden: '非表示', before: '開始前', after: '終了' };
 /** 演出と帯の景色（src/ui/gachaScenes.js） */
-const SCENES = [['bird', '草原（空から落ちる）'], ['reptile', '荒野（土から出る）'], ['mammal', 'ジャングル（茂みから跳び出す）'], ['fish', '海（水面から出る）'], ['amphibian', 'ハスの池（水面から出る）'], ['decor', '部屋（箱が落ちる）']];
-const nameOf = (m) => (m.limited ? m.name : m.id === DECOR ? '内装ガチャ' : `${CATS[m.id].name}ガチャ`);
+const SCENES = [['bird', '草原（空から落ちる）'], ['reptile', '荒野（土から出る）'], ['mammal', 'ジャングル（茂みから跳び出す）'], ['fish', '海（水面から出る）'], ['amphibian', 'ハスの池（水面から出る）'], ['decor', '部屋（箱が落ちる）'], ...DECOR_THEMES.map((m) => [m.id, `${m.name}の景色（箱が落ちる）`])];
+const nameOf = (m) => (m.limited ? m.name : isDecor(m.id) ? themeOf(m.id)?.name ?? 'テーマなしガチャ' : `${CATS[m.id].name}ガチャ`);
 const local = (ms) => (ms ? toLocal(new Date(ms).toISOString()) : '');
 
 /**
  * ガチャタブ：常設のガチャの非表示・期間と、期間限定のガチャ（名前・説明・景色・出る種・期間）。
- * 排出率の表は adminGachaRates.js。値段・天井はどのガチャも同じ（src/gacha/gachaData.js）。
+ * 排出率の表は adminGachaRates.js。天井はどのガチャも同じ。値段は生き物がダイヤ（src/gacha/gachaData.js）、内装がコイン（src/decor/decorData.js）。
  */
 export class GachaTab {
   constructor(state, changed) {
@@ -38,7 +40,7 @@ export class GachaTab {
 
   _state(m) {
     const s = stateOf(m);
-    return s === 'on' && m.id !== DECOR && !isOpen(m.id) ? `近日登場<small>${m.limited ? '出る種がいません' : `モデルのある種が${MIN_SPECIES}種で引けます`}</small>` : STATE[s];
+    return s === 'on' && !isDecor(m.id) && !isOpen(m.id) ? `近日登場<small>${m.limited ? '出る種がいません' : `モデルのある種が${MIN_SPECIES}種で引けます`}</small>` : STATE[s];
   }
 
   _dates(m) {
@@ -52,7 +54,7 @@ export class GachaTab {
 
   _row(m) {
     const [from, until] = this._dates(m);
-    return `<tr><td>${esc(nameOf(m))}</td><td>${this._state(m)}</td><td>${m.id === DECOR ? '—' : `${poolOf(m.id).length}種`}</td><td>${this._hidden(m)}</td><td>${from}</td><td>${until}</td></tr>`;
+    return `<tr><td>${esc(nameOf(m))}</td><td>${this._state(m)}</td><td>${isDecor(m.id) ? `${DECOR_POOL.filter((p) => p.machine === m.id).length}点` : `${poolOf(m.id).length}種`}</td><td>${this._hidden(m)}</td><td>${from}</td><td>${until}</td></tr>`;
   }
 
   _limited(m) {
