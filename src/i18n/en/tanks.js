@@ -123,8 +123,9 @@ export default {
   'スポット': 'Spotlights',
   'レールに並べた小さなスポットライト。光の筋が水中に差し込む': 'Small spotlights on a rail, casting light beams into the water',
   // tanks/waterControl.js
-  '水を抜いています。水の生き物は入れられません（展示するには水位を上げてください）': 'The tank is drained. Aquatic creatures can’t go in (raise the water level to display them)',
-  '生き物がいる水槽は水を抜けません（先に展示をやめてください）': 'Tanks with creatures can’t be drained (take them off display first)',
+  '水を抜いています。入れられるのは陸の生き物だけです（ほかの生き物は、水位を上げると展示できます）': 'The tank is drained. Only land creatures can go in (raise the water level to display others)',
+  '水が必要な生き物（{0}）がいるので、水を抜けません（先に展示をやめてください）': 'Can’t drain: {0} need water (take them off display first)',
+  '{0} は陸の生き物です。水を抜くか、水面から出る陸を置くと、陸で過ごせます': '{0}: land creatures. Drain the tank or add land above the surface so they can stay ashore',
   '⚠ 水深 {0}cm：{1} の体高より浅く、幸福度が下がります': '⚠ Depth {0} cm: shallower than {1}’s body height, lowering happiness',
   '水位': 'Water level',
   // tanks/waterLevel.js

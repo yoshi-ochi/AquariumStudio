@@ -106,7 +106,7 @@ export function updateCareVisual(tank, now = Date.now()) {
   dot.visible = needsCleaning(tank, now);
   if (!murk) return;
   const k = isCleaning(tank) ? 0 : THREE.MathUtils.clamp((dirtLevel(tank, now) - 0.4) / 1.6, 0, 1);
-  murk.visible = k > 0;
+  murk.visible = k > 0 && !tank.userData.interior.dry; // 水が無ければ濁らない
   murk.material.opacity = k * MAX_MURK;
 }
 
