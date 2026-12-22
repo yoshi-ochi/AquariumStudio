@@ -1,11 +1,13 @@
 import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, sprintFactor, steer, turnTo, wrap } from './lifeKit.js';
+import { choose, initUrge, urge } from './lifeMind.js';
 import { arcY, bedY, claim, clearLine, depthOf, farPoint, floorY, glideY, joinShore, landPath, landSpots, pickSpot, spread, startPoint, stepOnto } from './lifeShore.js';
-import { DIVER } from './semiData.js';
+import { DIVER, DIVER_NEED } from './semiData.js';
 
 // ---- ペンギン：翼で「飛ぶ」ように泳ぎ、水面で休み、陸へ跳び上がって歩く --------------------
 
 /**
  * 状態：swim 泳ぐ → float 水面に腹ばいで浮いて休む／leap 水面を跳ねながら進む／toLand 陸へ向かう → hop 跳び上がる → ashore 歩く・立つ → dive 飛び込む
+ * 次の行動は欲求で選ぶ（下の decide）。陸では飽きるまで過ごし、仲間が減ると早く飽きる。冷えて疲れると陸へ、仲間の多い陸を好む。
  * 浅くて泳げない水槽（水深が体長の半分より浅い）では、底をよちよち歩く（walk）。
  * 1羽が飛び込むと、陸の仲間もつられて続く（sh.plunge）。
  */
@@ -39,6 +41,7 @@ export function initDiver(m, ctx, sh) {
   const S = DIVER[m.c.id] ?? DIVER.humboldt;
   const { box } = ctx;
   Object.assign(m, { S, reaim });
+  initUrge(m, DIVER_NEED);
   joinShore(m, ctx);
   (sh.members ??= []).push(m);
   m.pose = { a: 0, b: 0, amp: 0, ph: m.r() * TAU };
@@ -65,11 +68,11 @@ export function initDiver(m, ctx, sh) {
   clampXZ(box, m, m.margin);
   m.stand = 0;
   m.fit = m.fits.swim;
-  const spot = m.r() < S.ashore && pickSpot(m, spots(m, ctx));
+  const spot = m.r() < 0.5 && pickSpot(m, spots(m, ctx));
   if (spot) {
     claim(m, spot);
     Object.assign(m, { x: spot.x, y: spot.y, z: spot.z, stand: 1, air: true, onLand: box.whole, fit: m.fits.land, margin: L * 0.22, gx: spot.x, gz: spot.z, wait: span(m.r, [1, 8]) });
-    go(m, 'ashore', span(m.r, S.land) * m.r());
+    go(m, 'ashore', Infinity);
   } else {
     Object.assign(m, startPoint(m, ctx, () => inLayer(m, ctx, 0.2, 0.9)));
     aim(m, ctx);
@@ -147,21 +150,41 @@ const edges = (m, ctx) => {
 };
 const leapTime = (m, a, b) => 0.55 + (0.22 * Math.hypot(b.x - a.x, b.z - a.z) + 0.2 * Math.abs((b.y ?? a.y) - a.y)) / m.L;
 
+/** 仲間のうち、陸にいる（on が false なら。true なら水にいる）割合 */
+function away(m, on) {
+  const mates = m.sh.members;
+  if (mates.length < 2) return 0;
+  let k = 0;
+  for (const o of mates) if (o !== m && (o.st === 'ashore') !== on) k++;
+  return k / (mates.length - 1);
+}
+
+const DOING = { ashore: 'land', hop: 'land', float: 'float', leap: 'leap' };
+
 /** 次に何をするか */
 function decide(m, ctx) {
-  const { S } = m;
-  const spot = m.r() < S.ashore ? pickSpot(m, edges(m, ctx)) : null;
-  if (spot) {
+  const { S, need: n } = m;
+  const { box } = ctx;
+  const spot = n.cold > 0.2 ? pickSpot(m, edges(m, ctx)) : null;
+  const wide = S.leaps && Math.max(box.hx, box.hz) > m.L * 2.2 && depthOf(ctx) > m.L * 0.8;
+  const next = choose(m, [
+    spot && { st: 'land', score: n.cold * 0.85 + n.tired * 0.3 + away(m, false) * 0.25 },
+    { st: 'float', score: 0.1 + n.tired * 0.75 },
+    wide && { st: 'leap', score: n.play * 0.8 * (1 - 0.6 * n.tired) },
+    { st: 'swim', score: 0.2 + 0.35 * (1 - n.tired) },
+  ]);
+  if (next.st === 'land') {
     claim(m, spot);
     return go(m, 'toLand', 14);
   }
-  const { box } = ctx;
-  if (S.leaps && m.r() < 0.35 && Math.max(box.hx, box.hz) > m.L * 2.2 && depthOf(ctx) > m.L * 0.8) {
+  if (next.st === 'leap') {
     aim(m, ctx);
     const d = Math.hypot(m.tx - m.x, m.tz - m.z);
     if (d > m.L * 3 && clearLine(m, ctx, m.tx, box.surf - m.L * 0.2, m.tz)) return Object.assign(go(m, 'leap', 10), { run: 0, y1: m.y });
   }
-  return go(m, 'float', span(m.r, S.float));
+  if (next.st === 'float') return go(m, 'float', span(m.r, S.float));
+  aim(m, ctx);
+  return go(m, 'swim', span(m.r, S.swim) * 0.7);
 }
 
 const ST = {
@@ -270,7 +293,8 @@ const ST = {
     m.roll = ease(m.roll, 0, 8, dt);
     if (m.p >= 1) {
       Object.assign(m, { stand: 1, v: 0, gx: s.x, gz: s.z, wait: span(m.r, [1.5, 5]) });
-      go(m, 'ashore', span(m.r, m.S.land));
+      m.did = 'land';
+      go(m, 'ashore', Infinity);
     }
   },
   ashore(m, ctx, dt, time) {
@@ -280,6 +304,7 @@ const ST = {
       const near = all.filter((s) => Math.hypot(s.x - m.x, s.z - m.z) < Math.max(m.L * 0.7, all.gap * 1.6) && landPath(m, ctx, s.x, s.z));
       const s = near.length > 1 ? pickSpot(m, near) : null;
       if (s) claim(m, s);
+      else m.need.stay = Math.min(1, m.need.stay + 0.06); // 歩く所が無い狭い陸では、早く飽きる
       return s;
     });
     stepOnto(m, ctx, dt);
@@ -289,12 +314,13 @@ const ST = {
       m.heard = m.sh.plunge;
       if (time - m.sh.plunge < 2 && m.r() < 0.7) m.t = Math.min(m.t, span(m.r, [0.6, 5]));
     }
+    if (m.t === Infinity && (m.need.stay >= 1 || m.bump > 1.5)) m.t = 0;
     if ((m.t -= dt) > 0) return;
     // 奥にいたら水ぎわまで歩き、水の方を向いてから飛び込む
     if (m.spot.d >= reach(all)) {
       const e = edges(m, ctx).filter((s) => landPath(m, ctx, s.x, s.z)).sort((p, q) => Math.hypot(p.x - m.x, p.z - m.z) - Math.hypot(q.x - m.x, q.z - m.z))[0];
       if (e) claim(m, e);
-      else m.t = span(m.r, m.S.land);
+      else (m.t = Infinity), (m.need.stay = 0.4);
       (m.gx = m.spot.x), (m.gz = m.spot.z), (m.wait = 9);
       return;
     }
@@ -335,6 +361,9 @@ const ST = {
 
 export function diver(m, ctx, dt, time) {
   if (dt <= 0) return;
+  const st = DOING[m.st] ?? 'swim';
+  urge(m, DIVER_NEED, st, dt);
+  if (m.st === 'ashore') m.need.stay = Math.min(1, m.need.stay + (dt / DIVER_NEED.stay.land) * away(m, true) * 0.8); // 仲間が水にいると、自分も行きたくなる
   ST[m.st](m, ctx, dt, time);
   m.yaw0 = m.yaw;
   clampXZ(m.onLand ?? ctx.box, m, m.margin);

@@ -1,4 +1,4 @@
-import { TAU, clamp, smooth, bell, env, span, ease, layerY, keepInside, sprintFactor, kickFactor, tailOf, solidPush } from './lifeKit.js';
+import { TAU, clamp, wrap, smooth, bell, env, span, ease, layerY, keepInside, sprintFactor, kickFactor, tailOf, solidPush } from './lifeKit.js';
 import { FORMS } from './creatureForms.js';
 import { leapPlan, leapStep, leapWall } from './lifeLeap.js';
 import { fitRect } from '../tanks/polyInside.js';
@@ -8,6 +8,7 @@ import { turnTable, pathSlow } from './lifeTurn.js';
 import { hillLift } from './swimZones.js';
 import { lidAhead } from './lifeShore.js';
 import { laneCost, lanePos, pickLane } from './lanePath.js';
+import { initWill, stepWill, willDone, willEvent } from './lifeWill.js';
 
 // ---- 周回（外洋性・群れ） ------------------------------------------------
 
@@ -135,6 +136,39 @@ export function repath(m, ctx) {
   if (P.moved === ctx.sig && m.x !== undefined) m.rejoin = { x: m.x, y: m.y, z: m.z };
 }
 
+/**
+ * 気分が変わったとき、泳ぐ高さ layer の別の道へ移る（lifeWill.js）。今の位置と向きから無理なく入れる道だけ。見つからなければ今の道のまま。
+ * 移るあいだは、前の道とのずれを、泳いで追いつける時間をかけて0にする
+ */
+function reroute(m, ctx, layer) {
+  const P = m.path;
+  if (m.rejoin || P.last < 0) return;
+  const solids = ctx.anchors?.solids ?? [];
+  const lane = ctx.lanes?.find((o) => o.m === m);
+  const old = lane?.P;
+  const { margin } = m;
+  m.layer = layer;
+  let best = null;
+  for (let i = 0; i < 3; i++) {
+    const Q = clearPath(m, ctx, 0);
+    if (Q.lane && !Q.clear) continue;
+    for (const dir of [1, -1]) for (let k = 0; k < 40; k++) {
+      const phi = (k / 40) * TAU;
+      pathPos(Q, phi, ctx.box.cx, A);
+      pathPos(Q, phi + 0.02 * dir, ctx.box.cx, N);
+      const d = Math.hypot(A.x - m.x, A.z - m.z) / m.L;
+      const off = Math.abs(wrap(Math.atan2(-(N.z - A.z), N.x - A.x) - m.yaw));
+      const c = d + off * 1.6;
+      if (off < 0.9 && c < 2.6 && !(c >= best?.c) && !solidPush(solids, (A.x + m.x) / 2, (A.y + m.y) / 2, (A.z + m.z) / 2, m.L * 0.3)) best = { Q, phi, dir, c, far: Math.hypot(d * m.L, A.y - m.y) };
+    }
+  }
+  if (lane) lane.P = best?.Q ?? old;
+  if (!best) return void (m.margin = margin);
+  const { last, v, sprintT } = P;
+  Object.assign(P, { sq: 1, lane: undefined, clear: undefined }, best.Q, { phi: best.phi, dir: best.dir, last, v, sprintT, sig: P.sig });
+  m.rejoin = { x: m.x, y: m.y, z: m.z, T: Math.max(3, (best.far / m.cs) * 3) };
+}
+
 export function initCruise(m, ctx, sh) {
   const spread = spreadOf(m, sh);
   m.path = m.beh.school && sh ? (sh.path ??= clearPath(m, ctx, spread)) : clearPath(m, ctx, spread);
@@ -145,6 +179,7 @@ export function initCruise(m, ctx, sh) {
   m.evs = (m.beh.events ?? []).filter((e) => EVENTS[e] && (!m.beh.school || SOLO_OK.has(e)));
   m.evT = span(m.r, [8, 30]);
   m.ev = null;
+  if (!m.will) initWill(m);
 }
 
 /** 特別な行動をすぐに始める（トビウオが捕食者から滑空で逃げる）。始められたら true */
@@ -170,10 +205,10 @@ function glideEvent(m, ctx, p) {
 function cruiseEvent(m, ctx, dt) {
   if (!m.evs.length) return null;
   if (!m.ev) {
-    m.evT -= dt;
-    if (m.evT > 0) return null;
-    const type = m.evWant ?? m.evs[Math.floor(m.r() * m.evs.length)];
-    m.evWant = null;
+    if (!m.will && (m.evT -= dt) > 0) return null;
+    const type = m.will ? willEvent(m, dt) : m.evWant ?? m.evs[Math.floor(m.r() * m.evs.length)];
+    if (!type) return null;
+    if (type === m.evWant || !m.will) m.evWant = null;
     m.ev = { type, t: 0, dur: span(m.r, EVENTS[type][0]) };
   }
   const ev = m.ev;
@@ -183,6 +218,7 @@ function cruiseEvent(m, ctx, dt) {
   if (p >= 1) {
     m.evT = span(m.r, EVENTS[ev.type][1]);
     m.ev = null;
+    if (m.will) willDone(m, ev.type);
     m.air = false;
     return null;
   }
@@ -231,11 +267,12 @@ function stepPath(P, m, dt, time, speedMul, cx) {
 
 export function cruise(m, ctx, dt, time) {
   const P = m.path;
+  if (m.will && dt > 0) stepWill(m, dt, (_, layer) => reroute(m, ctx, layer));
   let ev = cruiseEvent(m, ctx, dt);
   const leap = ev?.type === 'leap' ? ev : null;
   if (leap) ev = null;
   else if (m.wall !== undefined) leapWall(m, 1, dt); // 跳躍のあいだ狭めた、ガラスから離す幅を戻す
-  let speedMul = ev?.speed ?? 1;
+  let speedMul = (ev?.speed ?? 1) * (m.will?.k ?? 1);
   if (m.beh.hover) speedMul *= 0.55 + 0.45 * Math.sin(time * 0.07 + m.ph);
   stepPath(P, m, dt, time, speedMul, ctx.box.cx);
   // 群れの魚：群れの中の位置（前後は道に沿わせ、曲がり角では群れも曲がる）
@@ -313,7 +350,7 @@ export function cruise(m, ctx, dt, time) {
     pitch += clamp(fk.wu / V, -0.3, 0.3);
     v = Math.max(0, v + fk.wa);
   }
-  if (m.rejoin) rejoin(m, dt, y);
+  if (m.rejoin) pitch += rejoin(m, dt, y);
   else m.y = y;
   m.pitch = pitch;
   m.roll = roll;
@@ -323,13 +360,16 @@ export function cruise(m, ctx, dt, time) {
   keepInside(m, ctx);
 }
 
-/** 道を選び直したあと、前の位置からのずれを約1秒で0にする */
+/** 道を選び直したあと、前の位置からのずれを0にする（T 秒。無ければ約1秒）。上下に移る体の傾きを返す */
 function rejoin(m, dt, y) {
   const J = m.rejoin;
   if (J.dx === undefined) Object.assign(J, { dx: J.x - m.x, dy: J.y - y, dz: J.z - m.z, k: 1 });
-  J.k = ease(J.k, 0, 3, dt);
+  const k0 = J.k;
+  if (J.T) J.k = 1 - smooth((J.t = (J.t ?? 0) + dt / J.T));
+  else J.k = ease(J.k, 0, 3, dt);
   m.x += J.dx * J.k;
   m.y = y + J.dy * J.k;
   m.z += J.dz * J.k;
   if (J.k < 0.01) m.rejoin = null;
+  return J.T && dt > 0 ? clamp(Math.atan2((J.dy * (J.k - k0)) / dt, m.cs), -0.4, 0.4) : 0;
 }

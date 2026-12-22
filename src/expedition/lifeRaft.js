@@ -1,6 +1,7 @@
 import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, steer } from './lifeKit.js';
+import { choose, initUrge, urge } from './lifeMind.js';
 import { bedY, depthOf, floorY, joinShore } from './lifeShore.js';
-import { RAFT } from './semiData.js';
+import { RAFT, RAFT_NEED } from './semiData.js';
 
 // ---- ラッコ：仰向けで浮いて暮らし、底へ潜って餌をとり、水面へ戻って胸の上で食べる ----------------
 
@@ -8,6 +9,7 @@ import { RAFT } from './semiData.js';
  * モデルは仰向け（+Y が腹、y=0 が水面）。泳ぐ・潜るときは体を半回転させてうつぶせになり、頭を前へ伸ばす（uPose.x）。
  * 状態：float 浮く（毛づくろいで体を回す）→ dive 潜る → forage 底で探す → rise 浮き上がる → eat 胸の上で食べる → float
  * 浮いているあいだは仲間の近くに集まる（いかだ）。
+ * 次の行動は欲求で選ぶ（下の think）：空腹なら潜る。餌は見つからないこともあり、満ちるまで続けて潜る。食べたあとは毛づくろい、疲れたら休む
  */
 const go = (m, st, t) => Object.assign(m, { st, t, p: 0 });
 
@@ -30,6 +32,7 @@ export function initRaft(m, ctx, sh) {
   m.reaim = reaim;
   m.S = RAFT[m.c.id] ?? RAFT.rakko;
   m.sh = sh;
+  initUrge(m, RAFT_NEED);
   joinShore(m, ctx);
   (sh.members ??= []).push(m);
   m.pose = { a: 0, b: 0, amp: 0.01, ph: m.r() * TAU };
@@ -65,6 +68,37 @@ function afloat(m, ctx, dt, time, v) {
   pose(m, dt, 0, 0.012 + 0.05 * clamp(m.v / (0.25 * m.L), 0, 1), 0.9);
 }
 
+/** 次の行動（浮いているとき） */
+function think(m, ctx) {
+  const n = m.need;
+  const mates = m.sh.members.filter((o) => o !== m && o.st === 'float');
+  const alone = mates.length && Math.min(...mates.map((o) => Math.hypot(o.x - m.x, o.z - m.z))) > m.L * 2;
+  const next = choose(m, [
+    { st: 'rest', score: 0.15 + n.tired * 0.8 },
+    { st: 'groom', score: n.fur * 0.8 },
+    { st: 'gather', score: alone ? 0.4 : 0.05 },
+    !m.shoal && { st: 'dive', score: n.hungry * 1.2 * (1 - 0.7 * n.tired) * (m.did === 'dive' ? 2.2 : 1) }, // 満ちるまで続けて潜る
+  ]);
+  if (next.st === 'dive') {
+    // 見つからなかった所は避け、少し離れて探す
+    const far = m.L * (m.got === false ? 2.6 : 1.2);
+    const p = randXZ(ctx, m, { x: m.x + Math.cos(m.yaw) * m.L, z: m.z - Math.sin(m.yaw) * m.L }, far);
+    Object.assign(m, { tx: p.x, tz: p.z, got: false });
+    return go(m, 'dive', 12);
+  }
+  if (next.st === 'groom') {
+    const k = m.r() < 0.5 ? 1 : 2;
+    m.spin = { t: 0, n: m.r() < 0.5 ? k : -k, dur: 1.8 * k };
+    n.fur = Math.max(0, n.fur - 0.3 * k);
+    m.t = span(m.r, [1.5, 4]);
+  } else if (next.st === 'gather') {
+    drift(m, ctx);
+    m.t = span(m.r, [8, 16]);
+  } else m.t = span(m.r, m.S.float);
+}
+
+const DOING = { float: 'float', eat: 'eat' };
+
 const ST = {
   float(m, ctx, dt, time) {
     afloat(m, ctx, dt, time, 0.18);
@@ -75,19 +109,7 @@ const ST = {
       m.roll = m.spin.n * TAU * smooth(p);
       if (p >= 1) (m.spin = null), (m.roll = 0);
     } else m.roll = Math.sin(time * 0.6 + m.ph) * 0.07;
-    m.next = (m.next ?? span(m.r, [6, 16])) - dt;
-    if (m.next <= 0) {
-      m.next = span(m.r, [8, 22]);
-      if (m.r() < m.S.groom) {
-        const n = m.r() < 0.5 ? 1 : 2;
-        m.spin = { t: 0, n: m.r() < 0.5 ? n : -n, dur: 1.8 * n };
-      } else drift(m, ctx);
-    }
-    if ((m.t -= dt) > 0 || m.spin) return;
-    if (m.shoal) return void (drift(m, ctx), go(m, 'float', span(m.r, m.S.float)));
-    const p = randXZ(ctx, m, { x: m.x + Math.cos(m.yaw) * m.L, z: m.z - Math.sin(m.yaw) * m.L }, m.L * 1.2);
-    Object.assign(m, { tx: p.x, tz: p.z });
-    go(m, 'dive', 12);
+    if ((m.t -= dt) <= 0 && !m.spin) think(m, ctx);
   },
   dive(m, ctx, dt) {
     // うつぶせに返り、頭から潜る
@@ -112,7 +134,9 @@ const ST = {
       Object.assign(m, { tx: p.x, tz: p.z });
     }
     m.pitch = ease(m.pitch, -0.35, 3, dt); // 鼻先を底へ向けて探る
-    if ((m.t -= dt) <= 0) {
+    // 餌を見つけるか、息が切れたら上がる
+    if (m.r() < dt / m.S.find) m.got = true;
+    if ((m.t -= dt) <= 0 || (m.got && (m.p += dt) > 1.5)) {
       drift(m, ctx);
       go(m, 'rise', 10);
     }
@@ -125,7 +149,7 @@ const ST = {
     m.y = Math.min(top, m.y + m.S.dive * m.L * 0.6 * up * dt);
     pose(m, dt, up > 0.2 ? 1 : 0, 0.1, 1.1);
     m.roll = ease(m.roll, up > 0.2 ? Math.PI : 0, 4, dt);
-    if (up < 0.1 && Math.abs(m.roll) < 0.25) go(m, 'eat', span(m.r, m.S.eat));
+    if (up < 0.1 && Math.abs(m.roll) < 0.25) go(m, m.got ? 'eat' : 'float', m.got ? span(m.r, m.S.eat) : span(m.r, [2, 5]));
   },
   eat(m, ctx, dt, time) {
     // 胸の上の餌へ頭を寄せては起こす
@@ -133,12 +157,15 @@ const ST = {
     m.roll = ease(m.roll, 0, 4, dt);
     const bite = Math.max(0, Math.sin(time * 7 + m.ph)) * (Math.sin(time * 0.9 + m.ph) > -0.2 ? 1 : 0);
     m.pose.a = -0.16 * bite;
-    if ((m.t -= dt) <= 0) go(m, 'float', span(m.r, m.S.float));
+    if ((m.t -= dt) > 0) return;
+    m.need.hungry = Math.max(0, m.need.hungry - m.S.meal);
+    go(m, 'float', span(m.r, [2, 5]));
   },
 };
 
 export function raft(m, ctx, dt, time) {
   if (dt <= 0) return;
+  urge(m, RAFT_NEED, DOING[m.st] ?? 'dive', dt);
   ST[m.st](m, ctx, dt, time);
   clampXZ(ctx.box, m, m.margin);
 }

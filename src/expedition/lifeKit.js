@@ -65,7 +65,7 @@ export function randXZ(ctx, m, center, radius) {
 }
 
 /** 泳ぐ高さ（layer は水底0〜水面1） */
-export function layerY(ctx, m, layer = m.beh.layer) {
+export function layerY(ctx, m, layer = m.layer ?? m.beh.layer) {
   const { y0, y1 } = ctx.box;
   const pad = Math.min((y1 - y0) / 2, m.L * 0.15);
   return clamp(y0 + (y1 - y0) * span(m.r, layer), y0 + pad, y1 - pad);
