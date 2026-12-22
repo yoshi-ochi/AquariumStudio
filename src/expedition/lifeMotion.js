@@ -15,6 +15,7 @@ import { initDiver, diver, resetDiver } from './lifeDiver.js';
 import { initSeal, seal, resetSeal } from './lifeSeal.js';
 import { initRaft, raft } from './lifeRaft.js';
 import { initWade, wade } from './lifeWade.js';
+import { initBear, bear, resetBear } from './lifeBear.js';
 import { applyPose, curlTail } from './lifePose.js';
 /**
  * 水槽内の生き物の動きの入口。行動の種類（behaviorData.js の mode）ごとに状態を持って毎フレーム進める。
@@ -23,7 +24,7 @@ import { applyPose, curlTail } from './lifePose.js';
  *   lifeHide.js 岩穴・砂の巣穴・海藻に掴まる          lifeDrift.js 拍動で漂う・縦の姿勢
  *   lifeHost.js 宿主（イソギンチャク代わりのサンゴ）の周りで暮らす（クマノミ）
  *   lifeSocial.js 生き物どうし：つがいの並走・捕食者の狩り・獲物の逃避と再集合
- *   半陸生：lifeDiver.js ペンギン  lifeSeal.js アザラシ  lifeRaft.js ラッコ  lifeWade.js フラミンゴ・ハシビロコウ
+ *   半陸生：lifeDiver.js ペンギン  lifeSeal.js アザラシ  lifeRaft.js ラッコ  lifeWade.js フラミンゴ・ハシビロコウ  lifeBear.js ホッキョクグマ
  *     （陸・水ぎわは lifeShore.js、姿勢は lifePose.js、値は semiData.js）
  *   lifeStation.js 流れに頭を向けて定位する（渓流魚）  lifeFlock.js 群れの中の位置取り（分離・整列・結合、分裂と合流）
  */
@@ -44,9 +45,13 @@ const MODES = {
   seal: [initSeal, seal],
   raft: [initRaft, raft],
   wade: [initWade, wade],
+  bear: [initBear, bear],
 };
 /** 体のつくり（姿勢）が要る動き方。違う体の種に指定されたら（管理者の上書き）うろつく動きにする */
 const NEEDS = { diver: 'penguin', raft: 'otter', wade: ['wader', 'bear'] };
+
+/** ホッキョクグマは、接触の決まり（lifeContact.js）は歩く鳥（wade）と同じで、動きだけ別に持つ */
+const moveOf = (m) => MODES[m.mode === 'wade' && m.c.kind === 'bear' ? 'bear' : m.mode];
 
 /**
  * 1匹の動きを作る。L は水槽内での体長（m）、sh は同じ水槽の同じ種で共有する状態（群れ・コロニー）、
@@ -84,7 +89,7 @@ export function createMotion(c, L, ctx, r, sh, index) {
     sw: swimParams(c),
     gw: -1,
   };
-  MODES[m.mode][0](m, ctx, sh, index);
+  moveOf(m)[0](m, ctx, sh, index);
   if (box.poly) clampXZ(box, m, m.margin); // 自由形は原点が輪郭の外のことがある（最初のフレームの位置）
   m.sh = sh;
   initSocial(m, ctx, sh, index ?? 0);
@@ -94,7 +99,7 @@ export function createMotion(c, L, ctx, r, sh, index) {
 /** 1フレーム進め、モデルに反映する */
 export function stepMotion(fish, m, ctx, dt, time) {
   if (m.partner) followPartner(m, ctx, time);
-  else MODES[m.mode][1](m, ctx, dt, time);
+  else moveOf(m)[1](m, ctx, dt, time);
   social(m, ctx, dt, time);
   if (m.fit) {
     const { rx, rz } = m;
@@ -154,6 +159,8 @@ export function reanchor(m, ctx) {
     resetDiver(m, ctx);
   } else if (m.mode === 'seal') {
     resetSeal(m, ctx);
+  } else if (m.mode === 'wade' && m.c.kind === 'bear') {
+    resetBear(m, ctx);
   } else if (m.mode === 'cling') {
     m.H2 = holdPoint(m, ctx);
     m.st = 'swim';
