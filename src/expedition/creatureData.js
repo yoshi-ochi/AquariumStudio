@@ -45,7 +45,7 @@ export const CREATURES = [
   c('mola', 'マンボウ', 'mola', 1.8, 3, 18, 22, 0x8d9aa3, 0xdfe5e8, 0x76838c),
   // オホーツク海
   c('hokke', 'ホッケ', 'perch', 0.3, 1, 3, 1.5, 0x6d7450, 0xd6d4b8, 0x4f5639, { pat: 'bands', bands: 5, mark: 0x4d5338 }),
-  c('fuusen', 'フウセンウオ', 'lump', 0.06, 2, 1, 4, 0xd9583f, 0xf0a184, 0xc2452f),
+  c('fuusen', 'フウセンウオ', 'lump', 0.06, 2, 1, 4, 0xd97a3d, 0xf0a184, 0xc2452f),
   c('clione', 'ハダカカメガイ', 'clione', 0.03, 2, 1, 6, 0xe8f1f6, 0xf08a7a, 0xf4f9fc),
   c('ookamiuo', 'オオカミウオ', 'eel', 0.9, 3, 12, 16, 0x5c6168, 0xa6aab0, 0x44484e, { pat: 'bands', bands: 9, mark: 0x35383d }),
   // グレートバリアリーフ
