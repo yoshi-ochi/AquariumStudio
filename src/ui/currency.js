@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { t, LOCALE } from '../i18n/i18n.js';
+import { t, LOCALE, family } from '../i18n/i18n.js';
 
 /** 通貨の表示。コイン（ゲーム内のお金）とダイヤ */
 const num = (n) => Math.floor(n).toLocaleString(LOCALE);
@@ -8,7 +8,9 @@ const num = (n) => Math.floor(n).toLocaleString(LOCALE);
  * 大きい金額を K・M・B で短くする（カードやボタンからはみ出さないように）。
  * 1万未満はそのまま。それ以上は有効数字3桁（12.3K・450K・1.23M・91M）。
  */
-const UNITS = [
+/** 万・億で区切る言語の単位（ほかは K・M・B） */
+const MYRIAD = { zh: [[1e8, '億'], [1e4, '萬']] }[family];
+const UNITS = MYRIAD ?? [
   [1e9, 'B'],
   [1e6, 'M'],
   [1e3, 'K'],
@@ -27,6 +29,7 @@ export function shortNum(n) {
 /** ホームの所持コイン：常に K（千）単位で小数1桁（2.1K・2,003.8K）。1,000 未満はそのまま */
 export const moneyK = (n) => {
   const v = Math.floor(n);
+  if (MYRIAD) return shortNum(v); // 万の言語は K を使わない
   if (Math.abs(v) < 1000) return v.toLocaleString(LOCALE);
   return `${(Math.floor(v / 100) / 10).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}K`;
 };

@@ -1,4 +1,4 @@
-import { lang } from '../i18n/i18n.js';
+import { pickText } from '../i18n/i18n.js';
 import { DECOR_IDS } from '../decor/decorThemes.js';
 
 /**
@@ -7,7 +7,7 @@ import { DECOR_IDS } from '../decor/decorThemes.js';
  * {
  *   rates: { 1, 2, 3, 4 }（レア度ごとの確率%。全ガチャ共通。gachaRates.js）,
  *   machines: { [区分か内装の台]: { hidden, from, until, rates } },
- *   added: [{ id: 'lim_…', name, nameEn, text, textEn, scene, species: [id…], hidden, from, until, rates }],
+ *   added: [{ id: 'lim_…', name, nameEn, nameZh, text, textEn, textZh, scene, species: [id…], hidden, from, until, rates }],
  * }
  * from・until は時刻（ミリ秒）。無ければ、始まり・終わりを決めない。有償ダイヤの回はサーバー（supabase/gacha.sql）も同じ設定を見る。
  */
@@ -23,7 +23,7 @@ function cleanRates(o) {
   const out = Object.fromEntries([1, 2, 3, 4].map((r) => [r, Math.max(0, +o?.[r] || 0)]));
   return Object.values(out).some((v) => v > 0) ? out : null;
 }
-const inLang = (ja, en) => String((lang !== 'ja' && en) || ja || '');
+const inLang = (ja, en, zh) => String(pickText(ja, { en, zh }) || '');
 
 /** 管理者の設定を反映する（空なら全部常設・期間限定なし） */
 export function setGachaConfig(cfg) {
@@ -32,7 +32,7 @@ export function setGachaConfig(cfg) {
   const added = Array.isArray(cfg?.added) ? cfg.added : [];
   limited = added
     .filter((a) => a?.id && !BASE_MACHINES.includes(a.id))
-    .map((a) => ({ id: a.id, limited: true, name: inLang(a.name, a.nameEn), text: inLang(a.text, a.textEn), scene: a.scene || 'bird', species: Array.isArray(a.species) ? [...a.species] : [], ...period(a) }));
+    .map((a) => ({ id: a.id, limited: true, name: inLang(a.name, a.nameEn, a.nameZh), text: inLang(a.text, a.textEn, a.textZh), scene: a.scene || 'bird', species: Array.isArray(a.species) ? [...a.species] : [], ...period(a) }));
 }
 setGachaConfig({});
 

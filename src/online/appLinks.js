@@ -1,4 +1,4 @@
-import { lang } from '../i18n/i18n.js';
+import { family } from '../i18n/i18n.js';
 /** App Store のアプリのページ（Apple ID 6840069551）。 */
 export const APP_STORE_URL = 'https://apps.apple.com/jp/app/id6840069551';
 
@@ -14,5 +14,5 @@ export const isIOSWeb = () =>
  * プライバシーポリシーの URL。アプリの中の相対リンク（capacitor://localhost/…）は
  * target="_blank" で Safari に渡されて開けないので、アプリでは公開版の URL を使う。
  */
-const PRIVACY = () => (lang === 'ja' ? 'privacy.html' : 'privacy-en.html'); // 英語などの画面では英語版
+const PRIVACY = () => ({ ja: 'privacy.html', zh: 'privacy-zh.html' })[family] ?? 'privacy-en.html'; // 版の無い言語は英語版
 export const privacyUrl = () => (import.meta.env.MODE === 'app' ? `https://yoshi-ochi.github.io/AquariumStudio/${PRIVACY()}` : `${import.meta.env.BASE_URL}${PRIVACY()}`);

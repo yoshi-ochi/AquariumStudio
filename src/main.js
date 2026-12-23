@@ -151,7 +151,7 @@ import { GachaView } from './ui/gachaView.js';
 import { StampView } from './ui/stampView.js';
 import { StampBook } from './stamps/stampBook.js';
 import { startNews, deliverNews } from './online/news.js';
-import { t as tr, LOCALE, lang, setLang } from './i18n/i18n.js';
+import { t as tr, LOCALE, lang, LANGS, setLang } from './i18n/i18n.js';
 
 countPageView('game'); // Web版を開いた回数（日ごとの合計。supabase/page_views.sql）
 
@@ -1551,8 +1551,9 @@ async function boot() {
   });
   setVisitors(showVisitors ? 0 : 1);
   // 言語（選ぶと読み込み直す。src/i18n/i18n.js）
-  const LANG_IDS = ['ja', 'en'];
-  segToggle(LANG_IDS.map((l) => $(`btn-lang-${l}`)), (i) => setLang(LANG_IDS[i]))(LANG_IDS.indexOf(lang));
+  const selLang = $('sel-lang');
+  selLang.append(...Object.entries(LANGS).map(([id, name]) => Object.assign(new Option(name, id, false, id === lang), { lang: id })));
+  selLang.addEventListener('change', () => setLang(selLang.value));
   // 音（src/audio/）：BGM と、見ている水槽の音（流れ・鳴く生き物）。メニューで BGM・水槽の音・音量
   const sound = createSound();
   setupAudioSettings(sound, $);
