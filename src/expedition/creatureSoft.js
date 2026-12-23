@@ -22,8 +22,12 @@ import { waderKind } from './creatureSoftWader.js';
 import { herpKind } from './creatureSoftHerp.js';
 import { crocKind } from './creatureSoftCroc.js';
 import { tortoiseKind } from './creatureSoftTortoise.js';
+import { pondTurtleKind } from './creatureSoftPondTurtle.js';
+import { seakraitKind } from './creatureSoftSeakrait.js';
+import { leatherbackKind } from './creatureSoftLeatherback.js';
 import { tubeworm } from './creatureSoftTubeworm.js';
 import { bearKind } from './creatureSoftBear.js';
+import { amphiMammalKind } from './creatureSoftAmphiMammal.js';
 import { salamanderKind } from './creatureSoftSalamander.js';
 import { urodeleKind } from './creatureSoftUrodele.js';
 import { frogKind } from './creatureSoftFrog.js';
@@ -39,6 +43,7 @@ import { balloon } from './creatureSoftBalloon.js';
 import { gardenEel } from './creatureSoftGarden.js';
 import { dolphinKind } from './creatureSoftDolphin.js';
 import { pinnipedKind } from './creatureSoftPinniped.js';
+import { botoKind } from './creatureSoftBoto.js';
 import { otariidKind } from './creatureSoftOtariid.js';
 import { tunicate } from './creatureSoftTunicate.js';
 import { mendako } from './creatureSoftMendako.js';
@@ -46,6 +51,12 @@ import { takaashi } from './creatureSoftTakaashi.js';
 import { crabKind } from './creatureSoftCrab.js';
 import { lobsterSpecies } from './creatureSoftLobster.js';
 import { shrimpSpecies } from './creatureSoftShrimp.js';
+import { slipperSpecies } from './creatureSoftSlipper.js';
+import { goshikiSpecies } from './creatureSoftGoshiki.js';
+import { harlequinSpecies } from './creatureSoftHarlequin.js';
+import { fiddler } from './creatureSoftFiddler.js';
+import { boxer } from './creatureSoftBoxer.js';
+import { krill } from './creatureSoftKrill.js';
 import { ogusoku } from './creatureSoftIsopod.js';
 import { octopusSkin } from './creatureSoftOctopus.js';
 import { surume } from './creatureSoftSurume.js';
@@ -248,10 +259,10 @@ export const RELIEF = { chochin: football, fuusen: balloon };
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない、6〜8 = 半陸生の姿勢。creaturePose.js） */
 export function extraSoftParts(c, helpers) {
-  const swimmer = editedKind(c) ?? dolphinKind(c, helpers) ?? pinnipedKind(c, helpers) ?? otariidKind(c, helpers) ?? mantaKind(c, helpers) ?? catfishKind(c, helpers) ?? lumpKind(c, helpers); // 泳ぐ海獣・マンタ（泳ぎ方 mode も種ごとに返す）
+  const swimmer = editedKind(c) ?? dolphinKind(c, helpers) ?? pinnipedKind(c, helpers) ?? botoKind(c, helpers) ?? otariidKind(c, helpers) ?? mantaKind(c, helpers) ?? catfishKind(c, helpers) ?? lumpKind(c, helpers) ?? leatherbackKind(c, helpers); // 泳ぐ海獣・マンタ（泳ぎ方 mode も種ごとに返す）
   if (swimmer) return swimmer;
   if (RELIEF[c.id]) return RELIEF[c.id](c);
-  const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? bearKind(c, helpers) ?? salamanderKind(c, helpers) ?? urodeleKind(c, helpers) ?? frogKind(c, helpers) ?? lizardKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
+  const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? pondTurtleKind(c, helpers) ?? seakraitKind(c, helpers) ?? bearKind(c, helpers) ?? amphiMammalKind(c) ?? salamanderKind(c, helpers) ?? urodeleKind(c, helpers) ?? frogKind(c, helpers) ?? lizardKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
   if (animal) return { parts: animal, mode: POSE_MODE[c.kind] ?? 3 };
   if (c.id === 'vampire') return { parts: vampire(c), mode: POSE_MODE.dumbo };
   if (c.id === 'surume') return { parts: surume(c), mode: 0 };
@@ -265,7 +276,10 @@ export function extraSoftParts(c, helpers) {
   if (c.form === 'dumbo') return { parts: mendako(c, helpers), mode: POSE_MODE.dumbo };
   if (c.id === 'takaashi') return { parts: takaashi(c, helpers), mode: POSE_MODE.stilt };
   if (c.id === 'ogusoku') return { parts: ogusoku(c, helpers), mode: POSE_MODE.stilt };
-  const shrimp = shrimpSpecies(c, helpers);
+  if (c.id === 'shiomaneki') return { parts: fiddler(helpers.solid), mode: POSE_MODE.scuttle };
+  if (c.id === 'kinchakugani') return { parts: boxer(helpers.solid), mode: POSE_MODE.scuttle };
+  if (c.id === 'krill') return { parts: krill(helpers.solid), mode: 0 };
+  const shrimp = shrimpSpecies(c, helpers) ?? slipperSpecies(c, helpers) ?? goshikiSpecies(c, helpers) ?? harlequinSpecies(c, helpers);
   if (shrimp) return shrimp;
   if (c.form === 'crab') { const parts = crabKind(c, helpers); if (parts) return { parts, mode: c.id === 'taraba' ? POSE_MODE.stilt : 3 }; }
   const octo = c.form === 'octopus' && octopusSkin(c);

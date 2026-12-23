@@ -77,7 +77,10 @@ export function height(m, ctx, dt) {
 /** 脚の踏み出しと体のくねりを、姿勢（uPose）へ */
 export function finish(m, dt, S, low, quiet = false) {
   if (quiet) (m.pose.amp = ease(m.pose.amp, 0, 6, dt)), (m.yw = 0);
-  if (!low || S.hop) m.pose.amp = ease(m.pose.amp, 0, 6, dt);
+  // 水に浮いた足は踏み出さない。paddle のある種（水辺の哺乳類）は、進むあいだ脚で水をかき続ける（浮いて待つあいだは小さく）
+  const paddle = low || !S.paddle ? 0 : S.paddle * (m.st === 'move' || m.st === 'rise' ? 1 : 0.35);
+  if (!low && S.paddle) m.step += dt * (m.st === 'move' ? 0 : 3);
+  if (!low || S.hop) m.pose.amp = ease(m.pose.amp, paddle, 6, dt);
   const wave = quiet && low ? 0 : low ? S.wave * clamp(m.pose.amp / S.step, 0, 1) : (S.swimWave ?? S.wave) * (m.st === 'move' || m.st === 'rise' ? 1 : 0.15);
   m.pose.a = ease(m.pose.a, wave, 4, dt);
   m.pose.ph = m.step;

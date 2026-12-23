@@ -20,7 +20,7 @@ export const VISIT_PLANNED = [
   v('baikalazarashi', 'バイカルアザラシ', 'Pusa sibirica', 'whale', 1.3, 4, 70, 0x6c6e70, 0xb0aca2, 0x4c4c4c, 'シベリアのバイカル湖だけにすむ、一生を淡水で過ごすアザラシ。大きな目で暗い水の中の魚を追う。', { zone: 'cold' }),
   v('satsumahaorimushi', 'サツマハオリムシ', 'Lamellibrachia satsuma', 'tubeworm', 0.4, 3, 12, 0x9a8a6c, 0xe8e0d0, 0xb4282c, '鹿児島湾の海底で、火山ガスのわく所に群れるチューブワーム。口も胃もなく、体の中の細菌がつくる栄養で暮らす。', { model: true }),
   v('minamiottosei', 'ミナミアメリカオットセイ', 'Arctocephalus australis', 'whale', 1.6, 3, 60, 0x4a3c30, 0x8a7258, 0x3a2e26, '南米の岩の海岸に群れで暮らすオットセイ。長い前ひれで水をかき、くるりと向きを変えながら泳ぐ。', { model: true }),
-  v('kotsumekawauso', 'コツメカワウソ', 'Aonyx cinereus', 'whale', 0.9, 4, 80, 0x6a5038, 0xd8c8b0, 0x5a4230, '指先の小さな爪が名前の由来の、いちばん小さなカワウソ。家族で鳴き交わし、器用な前足でカニや貝を探る。'),
+  v('kotsumekawauso', 'コツメカワウソ', 'Aonyx cinereus', 'whale', 0.9, 4, 80, 0x6a5038, 0xd8c8b0, 0x5a4230, '指先の小さな爪が名前の由来の、いちばん小さなカワウソ。家族で鳴き交わし、器用な前足でカニや貝を探る。', { model: true, kind: 'smallotter' }),
   v('longnosegar', 'ロングノーズガー', 'Lepisosteus osseus', 'needle', 1.2, 3, 20, 0x7a7a52, 0xe4e0cc, 0x6a6a44, '細長い口に鋭い歯が並ぶ北米の古代魚。硬いうろこに覆われ、水面で空気も吸う。', { pat: 'spots', mark: 0x2e2e1c, model: true }),
   v('otaria', 'オタリア', 'Otaria flavescens', 'whale', 2.2, 3, 55, 0x6a4c34, 0x9a7a58, 0x55402e, '南米の海岸にすむアシカの仲間。オスは首まわりにたてがみのような長い毛をもち、英語ではサウスアメリカン・シーライオンと呼ぶ。', { model: true }),
   v('sakuradangouo', 'サクラダンゴウオ', 'Eumicrotremus uenoi', 'lump', 0.04, 3, 8, 0xe89aa0, 0xf6d0d0, 0xd88a90, '日本海にすむ、丸い体の小さな魚。腹の吸盤で岩や海藻にくっつく。2017年に新種として名前が付いた。', { model: true, kind: 'dango' }),
