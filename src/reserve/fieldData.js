@@ -1,5 +1,7 @@
 // 環境保護区のフィールド（中に入って泳いで見て回る海）の定義。データだけ。景色を作るのは fieldScenery.js
 import { isMobile, QUALITY } from '../core/quality.js';
+import { SEA_FIELDS } from './fieldDataSea.js';
+import { LAND_FIELDS } from './fieldDataLand.js';
 
 /** フィールドは 50m 四方。泳げるのは端から MARGIN 内側まで、底から FLOOR_GAP・水面から TOP_GAP 離れた範囲 */
 export const FIELD = { size: 50, half: 25, margin: 1.2, floorGap: 1.1, topGap: 0.5 };
@@ -72,5 +74,21 @@ export const FIELDS = {
     shore: null,
     decor: [],
   },
+  ...SEA_FIELDS,
+  ...LAND_FIELDS,
 };
 export const getField = (id) => FIELDS[id] ?? null;
+
+/** 生き物に渡す入れ物の形（水槽の interior と同じ）。陸域は、水槽の「陸」（海獣水槽の interior.land）と同じ形で陸を伝える */
+export function fieldInterior(f) {
+  if (!f.land) return { shape: 'box', halfW: FIELD.half, halfD: FIELD.half, floorY: f.bed ? f.hill * 1.5 + 0.25 : 0, waterTop: f.depth };
+  const { r, x0, rise } = f.land;
+  // 泳ぐ範囲は水ぎわ（x0）の手前 0.05m まで。離すと、陸の足場へ水から上がれなくなる（lifeShore.js の landSpots）。
+  // tankLife.js は swim.halfW を 0.86 倍して使うので、そのぶん広く渡す
+  const cx = (x0 - r) / 2;
+  return {
+    shape: 'box', halfW: r, halfD: r, floorY: 0.05, waterTop: f.depth,
+    swim: { cx, halfW: (x0 - 0.05 - cx) / 0.86 },
+    land: { x0, x1: r, hz: r, y: f.depth + rise },
+  };
+}

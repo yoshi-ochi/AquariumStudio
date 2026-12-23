@@ -10,6 +10,7 @@ import { buildSkyDome } from './fieldSky.js';
 import { makeWaves, waveHeight } from './fieldWaves.js';
 import { bakeShore } from './fieldShore.js';
 import { Weather } from './fieldWeather.js';
+import { buildExtras } from './fieldExtras.js';
 
 /**
  * 保護区のフィールドの景色（底と陸・波の立つ水面・空・光の筋・漂う粒・岩やサンゴや海藻）。
@@ -96,6 +97,10 @@ export function buildFieldScene(f, seed = 1) {
     return centers.get(key);
   };
   const spot = (e) => {
+    if (e.at === 'rect') {
+      const [x0, x1, z0, z1] = e.area[Math.floor(rand() * e.area.length)];
+      return [x0 + rand() * (x1 - x0), z0 + rand() * (z1 - z0)];
+    }
     if (e.at === 'patch') {
       const c = patchCenters(e.patches, e.r);
       const [cx, cz] = c[Math.floor(rand() * c.length)];
@@ -149,6 +154,10 @@ export function buildFieldScene(f, seed = 1) {
     }
   }
 
+  const extras = buildExtras(f, seed, { heightAt, uni });
+  scene.add(...extras.objects);
+  solids.push(...extras.solids);
+
   return {
     scene,
     solids,
@@ -169,6 +178,7 @@ export function buildFieldScene(f, seed = 1) {
     },
     update(time, camera) {
       uni.uTime.value = time;
+      extras.update(time, waterAt);
       dome.material.uniforms.uTime.value = time;
       // 風：風の波の高さ・白波・雲
       wind = weather.at(time);
@@ -186,6 +196,7 @@ export function buildFieldScene(f, seed = 1) {
     dispose() {
       // 置き物の形・材質は水槽と共有の物もあるので、まとめた入れ物（InstancedMesh）だけ捨てる
       for (const m of decor.children) m.dispose();
+      extras.dispose();
       shore.tex.dispose();
       for (const p of parts) {
         p.geometry?.dispose();

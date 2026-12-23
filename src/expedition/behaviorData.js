@@ -1,6 +1,7 @@
 import { t } from '../i18n/i18n.js';
 import { PELAGIC } from './behaviorPelagic.js';
 import { BIRD_LIFE } from './birdLife.js';
+import { REEF } from './behaviorReef.js';
 /**
  * 魚種ごとの行動（泳ぐ速さ・緩急・居場所・特殊な行動）。lifeMotion.js が水槽内の動きに使う。
  *
@@ -109,6 +110,7 @@ const FORM_BEH = {
 /** 体形だけでは決まらない種 */
 export const ID_BEH = {
   ...Object.fromEntries(Object.entries(PELAGIC).map(([id, a]) => [id, B(...a)])), // 小魚の群れを追う魚（behaviorPelagic.js）
+  ...Object.fromEntries(Object.entries(REEF).map(([id, a]) => [id, B(...a)])), // ダイビングで人気の種（behaviorReef.js）
   // マグロ・カジキ・外洋の高速遊泳魚（止まらずに泳ぎ続ける）
   kuromaguro: B('cruise', 1.0, { burst: 3.5, every: 25, school: true, layer: [0.3, 0.85], hunt: 50, events: ['leap'], leapH: 0.5 }), // 群れで小魚を追い、水面で跳ねる
   atlbluefin: B('cruise', 1.0, { burst: 3.5, every: 25, school: true, layer: [0.3, 0.85], hunt: 50, events: ['leap'], leapH: 0.5 }),

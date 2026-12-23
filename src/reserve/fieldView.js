@@ -9,7 +9,7 @@ import { disposeObject } from '../tanks/tankBuilder.js';
 import { setSwayTime } from '../flora/floraMaterial.js';
 import { icon } from '../ui/icons.js';
 import { getParcel } from './reserveData.js';
-import { FIELD, getField, fieldSchoolMax } from './fieldData.js';
+import { getField, fieldInterior, fieldSchoolMax } from './fieldData.js';
 import { buildFieldScene } from './fieldScenery.js';
 import { FieldDive } from './fieldDive.js';
 import { Nabura } from './fieldNabura.js';
@@ -87,7 +87,7 @@ export class FieldView {
     tank.userData = {
       uid: seed,
       creatures: {},
-      interior: { shape: 'box', halfW: FIELD.half, halfD: FIELD.half, floorY: f.bed ? f.hill * 1.5 + 0.25 : 0, waterTop: f.depth },
+      interior: fieldInterior(f),
       field: { schoolMax: fieldSchoolMax() },
     };
     this.stage.scene.add(tank);
@@ -95,7 +95,7 @@ export class FieldView {
     this.birds = new Seabirds(this.stage, this.nabura, seed);
     this.dive ??= new FieldDive(this.$('.rf-view'), this.camera);
     this.dive.camera = this.camera;
-    this.dive.start({ depth: f.depth, solids: this.stage.solids, heightAt: this.stage.heightAt });
+    this.dive.start({ depth: f.depth, solids: this.stage.solids, heightAt: this.stage.heightAt, view: f.start, startY: f.startY });
     this._bindStick();
     this._resize();
     this._changed();
@@ -140,7 +140,8 @@ export class FieldView {
       }
       this.tank.userData.creatures = swim;
       syncLife(this.tank);
-      this.birds.set([...fly, ...(this.demo ?? [])]);
+      const scenery = Object.entries(this.f.birds ?? {}).map(([kind, n]) => ({ kind, n })); // 景色の鳥（断崖）
+      this.birds.set([...fly, ...scenery, ...(this.demo ?? [])]);
     }
     const kinds = Object.keys(list).length;
     this.$('.rf-count').textContent = kinds ? tr('{0}種 {1}匹', [kinds, num(this.reserve.count(this.id))]) : tr('生き物はまだいません');
@@ -197,10 +198,27 @@ export class FieldView {
 
   /** 入ったとき、いちばん数の多い群れの前に出る（広い海で小さな魚が見つからないことがないように）。先に操作したら動かさない */
   _faceSchool() {
+    if (this.f.land) return this._faceAnimal();
     const s = lifeOf(this.tank)?.userData.ctx?.schools?.().sort((a, b) => b.n - a.n)[0];
     if (s && this.dive.idle) this.dive.face(s);
     // 群れの計算の最初の結果は、重いときは数秒かかる。群れがいる間は届くまで待つ
     if (s || !this.dive.idle || !this.tank.children.some((o) => o.name === 'lifeSchool')) this.faced = true;
+  }
+
+  /**
+   * 陸域：入ったとき、陸にいる生き物がいれば、いちばん大きいものを水の側の少し上から見る（小さな生き物が見つからないことがないように）。
+   * いなければ、浜と水ぎわが見える最初の視点（f.start）のまま
+   */
+  _faceAnimal() {
+    const group = lifeOf(this.tank);
+    if (group && group.userData.ctx.last === null) return; // 1回動かすまで位置が決まらない
+    this.faced = true;
+    const ashore = (group?.children ?? []).filter((o) => o.position.y > this.f.depth);
+    const fish = ashore.sort((a, b) => b.userData.motion.L - a.userData.motion.L)[0];
+    if (!fish || !this.dive.idle) return;
+    const { x, y, z } = fish.position;
+    const d = fish.userData.motion.L * 1.8 + 2.5;
+    this.dive.look([x - d * 0.85, Math.max(this.f.depth + 0.9, y + d * 0.3), z + d * 0.5], [x, y, z]);
   }
 
   /** 開発用：海鳥の種ができるまで、型だけで飛ばして試す（例：demoBirds({ plunge: 6, gull: 8, shearwater: 10 })。{} で消す） */
