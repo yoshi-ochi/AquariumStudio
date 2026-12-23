@@ -138,7 +138,7 @@ export const HERP_LAND = {
   /** マレーバク：葉を食べ、よく水に入って泳ぐ・浸かる */
   malaybaku: {
     home: 'both',
-    step: 0.12, turn: 0.8, wave: 0, swim: 0.35, beat: 1.1, swimWave: 0, paddle: 0.1, climb: 0.35, low: 0.84,
+    step: 0.12, turn: 0.8, wave: 0, swim: 0.35, beat: 1.1, swimWave: 0, paddle: 0.1, climb: 0.35, low: 0.7,
     acts: [
       act('graze', 'hungry', 1.2, [25, 55], { at: 'land', roam: true, snap: 0.8, pause: [5, 12], leg: [0.6, 2] }),
       act('lie', 'tired', 1, [30, 70], { at: 'land', base: 0.1 }),
@@ -150,7 +150,7 @@ export const HERP_LAND = {
   /** テングザル：座って葉を食べ、休む時間が長い。水に入って渡る */
   tenguzaru: {
     home: 'both',
-    step: 0.13, turn: 1.4, wave: 0, swim: 0.4, beat: 1.3, swimWave: 0, paddle: 0.12, climb: 1.5, low: 0.8, rear: 0.85,
+    step: 0.13, turn: 1.4, wave: 0, swim: 0.4, beat: 1.3, swimWave: 0, paddle: 0.12, climb: 1.5, low: 0.72, rear: 0.85,
     acts: [
       act('lie', 'tired', 1.2, [30, 70], { at: 'land', sign: 'stand', base: 0.1 }),
       act('graze', 'hungry', 1.1, [18, 40], { at: 'land', roam: true, snap: 0.8, pause: [4, 10], leg: [0.6, 2] }),
@@ -163,7 +163,7 @@ export const HERP_LAND = {
   sitatunga: {
     ...GRAZER,
     home: 'both',
-    swim: 0.4, beat: 1.2, swimWave: 0, paddle: 0.12, low: 0.9,
+    swim: 0.4, beat: 1.2, swimWave: 0, paddle: 0.12, low: 0.58, // 高さは角の先まで数えるので、背が水面に来る値
     acts: [
       act('graze', 'hungry', 1.2, [25, 55], { roam: true, snap: 0.85, pause: [5, 12], leg: [0.6, 2] }),
       act('lie', 'tired', 0.9, [30, 60], { at: 'land', base: 0.1 }),
