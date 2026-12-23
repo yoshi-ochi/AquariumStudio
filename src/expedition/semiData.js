@@ -35,6 +35,7 @@ const PENGUIN = {
 export const DIVER = {
   humboldt: PENGUIN,
   adelie: { ...PENGUIN, walk: 0.9 },
+  galapenguin: { ...PENGUIN, flap: 3, climb: 0.8 }, // 第55弾【未】：フンボルトより小さいぶん翼を速く打つ
   // 大きいぶん翼はゆっくり打ち、歩みも遅い。跳ねながら進むことはまれ
   emperorpenguin: { ...PENGUIN, flap: 1.5, walk: 0.45, float: [12, 30], leaps: false },
   // 第34弾【未】：大きさの近い種から決めた値。キングはコウテイとアデリーの間、コガタは小さいぶん翼も歩みも細かい
@@ -134,6 +135,12 @@ export const WADER = {
     // 欲求の増え方。tired は1秒あたりの増減、あとは満ちるまでの秒：stay 陸に飽きる（狭い陸・広い陸）、cool 泳いで飽きが消える、wet 陸へ上がりたくなる
     need: { tired: { rest: -0.022, idle: 0.004, walk: 0.012, swim: 0.012, float: -0.002 }, stay: [70, 220], cool: 25, wet: 38, curious: 45 },
   },
+  // 海鳥（第55弾）：食べる・歩く（足が着かなければ漕ぐ）・休むを選ぶ。長さは全長の倍数。
+  // sink は足の裏から喫水まで。回数・時間・速さは【未】（見た目で決めた）。アホウドリとウミネコは深く潜らず、ペリカンは浮いたまますくう（Gemini の調べ）
+  umiu: { sink: 0.25, feedMin: 0.24, walk: 0.16, step: 0.12, share: { feed: 0.3, stroll: 0.35, rest: 0.35 }, feed: [4, 10], stroll: [8, 20], rest: [18, 45] }, // 浮くときは体を寝かせ、首を水に入れて魚を探す
+  umineko: { sink: 0.19, feedMin: 0.13, walk: 0.34, step: 0.14, share: { feed: 0.3, stroll: 0.42, rest: 0.28 }, feed: [4, 9], stroll: [8, 20], rest: [12, 35] },
+  pelican: { sink: 0.19, feedMin: 0.14, walk: 0.17, step: 0.12, share: { feed: 0.38, stroll: 0.34, rest: 0.28 }, feed: [5, 12], stroll: [10, 24], rest: [18, 45] },
+  albatross: { sink: 0.2, feedMin: 0.18, walk: 0.18, step: 0.13, share: { feed: 0.28, stroll: 0.37, rest: 0.35 }, feed: [4, 10], stroll: [10, 24], rest: [18, 45] },
   shoebill: {
     sink: 0.36, // 泳がない。深い水槽では、浮いた草の上に立つ深さに留める
     walk: 0.06,
