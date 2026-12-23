@@ -9,7 +9,7 @@ import { ridged } from './creatureSlugMantleParts.js';
  *   アケボノ Dirona pellucida　　　　　　　　橙〜赤橙に白い細点。先細りの紡錘形の突起が密で、ふちに白い線、先は白く尖る（突起 片側 11・9・7 は推定）
  */
 /** 平たい葉：両面、中央に稜、ふちに別の色。face は葉の表の向き、bow は反り */
-function blade(out, base, dir, face, len, w, [body, light, edge], { bow = 0.12, seed = 0, spots = null } = {}) {
+export function blade(out, base, dir, face, len, w, [body, light, edge], { bow = 0.12, seed = 0, spots = null } = {}) {
   const d = dir.clone().normalize();
   const f = face.clone().addScaledVector(d, -face.dot(d)).normalize();
   const z = d.clone().cross(f).normalize();

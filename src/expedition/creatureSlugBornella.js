@@ -11,7 +11,7 @@ import { ridged } from './creatureSlugMantleParts.js';
  */
 
 /** 樹枝状の突起：枝先へ細くなり、途中で2〜3本に分かれる */
-function tree(out, p, d, len, r, depth, hexOf, seed = 1) {
+export function tree(out, p, d, len, r, depth, hexOf, seed = 1) {
   const e = p.clone().addScaledVector(d, len);
   ceras(out, p, d, len, r, depth ? [[0, 1, hexOf(depth, 0)], [1, 0.68, hexOf(depth, 1)]] : [[0, 1, hexOf(0, 0)], [0.55, 0.7, hexOf(0, 0)], [1, 0, hexOf(0, 1)]], { sides: depth ? 4 : 3 });
   if (!depth) return;
@@ -35,7 +35,7 @@ const net = (B, hex, nt, nv, w) => {
   }
 };
 /** 小さな羽のえら（三羽状）を3つ */
-const tuft = (out, p, s, hex) => { for (let k = 0; k < 3; k++) for (const [dx, dz] of [[0.5, 0.2], [-0.5, 0.2], [0, 0.6]]) { const o = p.clone().add(V((k - 1) * 0.018, 0.012 * k, 0)); const t = o.clone().add(V(dx * 0.028, 0.034, -s * dz * 0.05)); out.push([o.clone().add(V(0.006, 0, 0)), o.clone().add(V(-0.006, 0, 0)), t, hex]); } };
+export const tuft = (out, p, s, hex) => { for (let k = 0; k < 3; k++) for (const [dx, dz] of [[0.5, 0.2], [-0.5, 0.2], [0, 0.6]]) { const o = p.clone().add(V((k - 1) * 0.018, 0.012 * k, 0)); const t = o.clone().add(V(dx * 0.028, 0.034, -s * dz * 0.05)); out.push([o.clone().add(V(0.006, 0, 0)), o.clone().add(V(-0.006, 0, 0)), t, hex]); } };
 
 const FINGER = (base, ring) => [[0, 0.9, base], [0.55, 0.8, base], [0.72, 0.68, ring], [1, 0, 0xfff8ee]];
 
