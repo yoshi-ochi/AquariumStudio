@@ -23,7 +23,7 @@ export function porites(S, lv, r, pal, lite) {
     for (const l of lobes) f = Math.max(f, (n.dot(l) - 0.74) / 0.26);
     return Math.sqrt(Math.max(0, f));
   };
-  dome(u, R, 0.76, lite ? 6 : 9, (n) => 0.78 + 0.28 * hill(n) + 0.035 * noise3(n.x * 11, n.y * 11, n.z * 11, 5), (n) =>
+  dome(u, R, 0.76, lite ? 4 : 9, (n) => 0.78 + 0.28 * hill(n) + 0.035 * noise3(n.x * 11, n.y * 11, n.z * 11, 5), (n) =>
     mix(c0, c1, clamp(0.12 + hill(n) * 0.8 + noise3(n.x * 6, n.y * 6, n.z * 6, 9) * 0.3)));
   return u;
 }
@@ -36,7 +36,7 @@ export function brain(S, lv, r, pal, lite) {
   const seed = 1 + Math.floor(r() * 500);
   // なめらかなノイズの等高線を畝にすると、曲がりくねった迷路になる
   const wave = (n) => Math.sin((noise3(n.x * 2.5, n.y * 2.5, n.z * 2.5, seed) + 0.45 * noise3(n.x * 5, n.y * 5, n.z * 5, seed + 9)) * 17);
-  dome(u, R, 0.72, lite ? 10 : 17, (n) => 0.96 + 0.075 * smooth(-0.5, 0.5, wave(n)), (n) => mix(groove, ridge, smooth(-0.35, 0.3, wave(n))));
+  dome(u, R, 0.72, lite ? 7 : 17, (n) => 0.96 + 0.075 * smooth(-0.5, 0.5, wave(n)), (n) => mix(groove, ridge, smooth(-0.35, 0.3, wave(n))));
   return u;
 }
 

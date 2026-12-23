@@ -43,12 +43,12 @@ export function kajime(S, lv, r, pal, lite) {
     const m = at([0, sh * 0.98, 0], lean(0.4 + r() * 0.3, (b / 3) * TAU + r() * 0.5));
     const e = edge();
     const droop = 0.7 + r() * 0.25;
-    leaf(u, m, len, S * 0.075 + 0.008, { segs: 7, bend: droop, ruffle: S * 0.008, waves: 4, mid, edge: e, sway: sw, shape: (t) => Math.sin(Math.PI * (0.12 + t * 0.82)) });
-    for (let k = 0; k < (lite ? 4 : 8); k++) {
-      const t = 0.1 + (lite ? 0.19 : 0.095) * k;
+    leaf(u, m, len, S * 0.075 + 0.008, { segs: lite ? 4 : 7, bend: droop, ruffle: S * 0.008, waves: 4, mid, edge: e, sway: sw, shape: (t) => Math.sin(Math.PI * (0.12 + t * 0.82)) });
+    for (let k = 0; k < (lite ? 3 : 8); k++) {
+      const t = 0.12 + (lite ? 0.26 : 0.095) * k;
       const s = k % 2 ? 1 : -1;
       const side = new THREE.Matrix4().makeTranslation(0, len * t, droop * t * t * len).multiply(new THREE.Matrix4().makeRotationX(droop * t * 1.6)).multiply(new THREE.Matrix4().makeRotationZ(-s * (0.75 + r() * 0.25)));
-      leaf(u, m.clone().multiply(side), len * (0.62 - 0.3 * t), S * 0.04 + 0.006, { segs: 4, bend: 0.35, ruffle: S * 0.007, waves: 2, mid: e, edge: edge(), sway: sw, phase: k });
+      leaf(u, m.clone().multiply(side), len * (0.62 - 0.3 * t), S * 0.04 + 0.006, { segs: lite ? 2 : 4, bend: 0.35, ruffle: S * 0.007, waves: 2, mid: e, edge: edge(), sway: sw, phase: k });
     }
   }
   return u;
@@ -103,7 +103,7 @@ export function kelp(S, lv, r, pal, lite) {
       limb(u, [p, neck], bl * 0.018, bl * 0.018, 3, stipe, { cap: 0, sway: sw });
       u.add(bead(), rgb(0xac8c34), at(p.clone().lerp(neck, 0.55), out, [bl * 0.05, bl * 0.11, bl * 0.05]), sw);
       const col = rgb(0x94702a, 0.88 + r() * 0.24);
-      leaf(u, at(neck, lean(0.75 + r() * 0.55, yaw + Math.PI / 2)), bl * (0.85 + r() * 0.35), bl * 0.2, { segs: 4, bend: 0.25 + r() * 0.3, ruffle: bl * 0.022, waves: 3, serrate: 0.14, mid: mix(col, [0, 0, 0], 0.22), edge: col, sway: leafSway, phase: k, shape: (q) => Math.sin(Math.PI * (0.1 + q * 0.88)) ** 0.7 });
+      leaf(u, at(neck, lean(0.75 + r() * 0.55, yaw + Math.PI / 2)), bl * (0.85 + r() * 0.35), bl * 0.2, { segs: lite ? 2 : 4, bend: 0.25 + r() * 0.3, ruffle: bl * 0.022, waves: 3, serrate: 0.14, mid: mix(col, [0, 0, 0], 0.22), edge: col, sway: leafSway, phase: k, shape: (q) => Math.sin(Math.PI * (0.1 + q * 0.88)) ** 0.7 });
     }
     // 先端の若い葉（鎌形）
     leaf(u, at(P(1), lean(0.25, ph)), bl * 0.7, bl * 0.1, { segs: 5, bend: 0.3, mid: rgb(0x8c6c28), edge: rgb(0xb4923c), sway: leafSway });
@@ -111,7 +111,7 @@ export function kelp(S, lv, r, pal, lite) {
   return u;
 }
 
-export function konbu(S, lv, r) {
+export function konbu(S, lv, r, pal, lite) {
   const u = new Unit().shade(S * 0.25, 0.65);
   const sw = swayBy(S, S * 0.18, 1.7);
   const dark = rgb(0x3c2a0c);
@@ -123,7 +123,7 @@ export function konbu(S, lv, r) {
   for (const [k, w] of [[1, 1], [0.55, 0.65]]) {
     const width = clamp(S * 0.12, 0.034, 0.3) * w;
     const yaw = r() * TAU;
-    leaf(u, at([0, sh, 0], lean(0.05 + r() * 0.1 + (1 - k) * 0.4, yaw)), S * 0.95 * k, width, { segs: 16, bend: 0.1 + r() * 0.14, ruffle: width * 0.17, waves: 4.5, twist: 0.5 + r() * 0.5, mid: dark, edge: pale, sway: sw, phase: r() * 6, shape: (t) => Math.min(1, t * 6 + 0.12) * (t > 0.82 ? 1 - (t - 0.82) * 4.4 : 1) });
+    leaf(u, at([0, sh, 0], lean(0.05 + r() * 0.1 + (1 - k) * 0.4, yaw)), S * 0.95 * k, width, { segs: lite ? 7 : 16, bend: 0.1 + r() * 0.14, ruffle: width * 0.17, waves: 4.5, twist: 0.5 + r() * 0.5, mid: dark, edge: pale, sway: sw, phase: r() * 6, shape: (t) => Math.min(1, t * 6 + 0.12) * (t > 0.82 ? 1 - (t - 0.82) * 4.4 : 1) });
   }
   return u;
 }

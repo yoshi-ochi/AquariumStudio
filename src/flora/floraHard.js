@@ -33,14 +33,14 @@ export function acropora(S, lv, r, pal, lite) {
     limb(u, [P(0.45), P(0.85, (r() < 0.5 ? -1 : 1) * 0.28)], 0.003 + R * 0.022, 0.002 + R * 0.01, 3, mid);
   }
   // 卓の面に立つ小枝（ひまわりの種の並び）。外側ほど外へ寝る
-  const n = Math.round((90 + 190 * lv) * (lite ? 0.45 : 1));
+  const n = Math.round((90 + 190 * lv) * (lite ? 0.22 : 1));
   for (let i = 0; i < n; i++) {
     const d = Math.sqrt((i + 0.5) / n) * (0.97 + r() * 0.06);
     const a = i * 2.39996 + (r() - 0.5) * 0.2;
     const p = V(Math.cos(a) * d * R, top(d) - 0.004, Math.sin(a) * d * R);
     const h = (0.009 + R * 0.045) * (0.75 + r() * 0.6);
     const dir = V(Math.cos(a) * d * d * 0.9 + (r() - 0.5) * 0.4, 1, Math.sin(a) * d * d * 0.9 + (r() - 0.5) * 0.4).normalize();
-    const w = 0.0028 + R * 0.006;
+    const w = (0.0028 + R * 0.006) * (lite ? 1.7 : 1); // 軽い版は少なく太く
     limb(u, [p, p.clone().addScaledVector(dir, h)], w, w * 0.72, 3, (t) => mix(mid, tip, t * t), { cap: 1.6 });
   }
   return u;
@@ -132,14 +132,14 @@ export function pocillopora(S, lv, r, pal, lite) {
     const a = i * 2.4;
     const dir = V(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y));
     const end = dir.clone().multiplyScalar(R * (0.52 + r() * 0.14));
-    limb(u, [V(), end], rad * 1.15, rad, 6, c0, { cap: 0 });
+    limb(u, [V(), end], rad * 1.15, rad, lite ? 4 : 6, c0, { cap: 0 });
     verr(V(), end, rad, mix(c0, c1, 0.25));
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < (lite ? 2 : 3); k++) {
       const d2 = dir.clone().add(V(r() - 0.5, r() - 0.3, r() - 0.5).multiplyScalar(0.95)).normalize();
       d2.y = Math.max(d2.y, 0.08); // 下へは伸びない
       const e2 = end.clone().addScaledVector(d2, R * (0.26 + r() * 0.14));
       // 枝先は太いまま丸く平たくつぶれる
-      limb(u, [end, end.clone().lerp(e2, 0.6), e2], rad * 0.8, rad * 0.95, 6, (t) => mix(c0, c1, t * t), { cap: 0.6 });
+      limb(u, [end, end.clone().lerp(e2, 0.6), e2], rad * 0.8, rad * 0.95, lite ? 4 : 6, (t) => mix(c0, c1, t * t), { cap: 0.6 });
       verr(end, e2, rad * 0.88, mix(c0, c1, 0.75));
     }
   }

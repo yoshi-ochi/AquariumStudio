@@ -58,7 +58,7 @@ export function akayagi(S, lv, r, pal, lite) {
   const c = rgb([0xb82820, 0xe0701c, 0xe0c02c][pal]);
   const c2 = mix(c, [1, 1, 1], 0.22);
   const polyp = rgb([0xfce8dc, 0xfcf0c4, 0xfcfce0][pal]);
-  const depth = 3 + Math.round(lv * 2);
+  const depth = 3 + Math.round(lv * 2) - (lite ? 1 : 0);
   const len0 = S / (1.6 - Math.pow(0.8, depth));
   // 1平面（XY）の中で二又に分かれ続ける。枝どうしは重ならないよう外へ開く
   const grow = (p, ang, len, rad, d) => {
@@ -66,7 +66,7 @@ export function akayagi(S, lv, r, pal, lite) {
     const end = p.clone().addScaledVector(dir, len);
     const mid = p.clone().lerp(end, 0.5).addScaledVector(V(dir.y, -dir.x, 0), (r() - 0.5) * len * 0.16);
     const col = d >= depth - 1 ? c2 : c;
-    limb(u, [p, mid, end], rad, rad * 0.8, d < 2 ? 5 : 3, col, { cap: d === depth ? 1.5 : 0 });
+    limb(u, [p, mid, end], rad, rad * 0.8, d < 2 && !lite ? 5 : 3, col, { cap: d === depth ? 1.5 : 0 });
     // ポリプ：枝の左右に交互に並ぶ白い小さな突起
     const side = V(dir.y, -dir.x, 0).normalize();
     for (let k = 0; k < (lite ? 0 : 3); k++) {
@@ -86,7 +86,7 @@ export function akayagi(S, lv, r, pal, lite) {
   return u;
 }
 
-export function junceella(S, lv, r, pal) {
+export function junceella(S, lv, r, pal, lite) {
   const u = new Unit();
   const c0 = rgb([0xc8743c, 0xd4bc94, 0xb8443c][pal]);
   const c1 = rgb([0xf4e0c0, 0xf8f0e0, 0xf0b4a0][pal]);
@@ -100,12 +100,12 @@ export function junceella(S, lv, r, pal) {
     const wave = r() * 6;
     const P = (t) => V(Math.cos(a) * (d + lean * h * t * t) + Math.sin(t * 5 + wave) * h * 0.012, h * t, Math.sin(a) * (d + lean * h * t * t) + Math.cos(t * 4 + wave) * h * 0.012);
     const rad = 0.0028 + S * 0.0065;
-    const pts = [0, 0.2, 0.4, 0.6, 0.8, 1].map(P);
-    const g = tube(pts, (t) => rad * (1 - t * 0.45), 5, 2);
+    const pts = (lite ? [0, 0.35, 0.7, 1] : [0, 0.2, 0.4, 0.6, 0.8, 1]).map(P);
+    const g = tube(pts, (t) => rad * (1 - t * 0.45), lite ? 4 : 5, 2);
     // 縦の溝：片側だけ暗い筋
     u.add(g, (k, p, v) => mix(mix(c0, c1, clamp(v.y / h)), [0, 0, 0], v.x - P(clamp(v.y / h)).x > rad * 0.25 ? 0.22 : 0));
     g.dispose();
-    const m = Math.round(12 + 10 * lv);
+    const m = Math.round((12 + 10 * lv) * (lite ? 0.25 : 1));
     for (let k = 0; k < m; k++) {
       const t = 0.1 + 0.88 * ((k + 0.5) / m);
       const s = k % 2 ? 1 : -1;
@@ -130,7 +130,7 @@ export function sarcophyton(S, lv, r, pal, lite) {
   const fold = (a) => Math.sin(a * 5 + ph) * 0.13 + Math.sin(a * 3 + ph * 2) * 0.07;
   /** 傘の断面：裏の付け根 → 厚い縁 → 上面の中央（rr 半径の割合、y 傘の高さ R の割合） */
   const prof = [[0.36, -0.1], [0.78, -0.08], [0.96, -0.01], [1, 0.07], [0.93, 0.13], [0.7, 0.14], [0.42, 0.13], [0.2, 0.11], [0.01, 0.1]];
-  const NA = 30;
+  const NA = lite ? 18 : 30;
   const pt = (i, j) => {
     const a = (i / NA) * TAU;
     const [rr, y] = prof[j];
@@ -142,7 +142,7 @@ export function sarcophyton(S, lv, r, pal, lite) {
     u.tri(pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1), c, sw);
   }
   // 傘の上面に開いたポリプ（中央の禿げた部分を残す）
-  const n = Math.round((55 + 75 * lv) * (lite ? 0.45 : 1));
+  const n = Math.round((55 + 75 * lv) * (lite ? 0.3 : 1));
   const h = 0.007 + R * 0.09;
   for (let k = 0; k < n; k++) {
     const t = 0.24 + 0.7 * Math.sqrt((k + 0.5) / n);
@@ -152,7 +152,7 @@ export function sarcophyton(S, lv, r, pal, lite) {
     const top = p.clone().addScaledVector(dir, h * (0.7 + r() * 0.5));
     const move = (v) => sw(v) + 0.3 * h * clamp((v.y - p.y) / h);
     limb(u, [p, top], h * 0.09, h * 0.08, 3, stem, { cap: 0, sway: move });
-    star(u, top, dir, h * 0.36, 8, stem, { tip: tipC, lift: 0.35, w: 0.22, sway: move });
+    star(u, top, dir, h * (lite ? 0.55 : 0.36), lite ? 5 : 8, stem, { tip: tipC, lift: 0.35, w: lite ? 0.35 : 0.22, sway: move });
   }
   return u;
 }
