@@ -56,6 +56,14 @@ export function loft(out, S) {
       tri(V(e.x, 0, zc(ts[i])), V(f.x, 0, zc(ts[i + 1])), f, S.sole ?? paint({ t, v: 1, s, k: K - 1, i, last: true, h: 1, r: 0.5 }));
     }
   }
+  // 頭の先：前の輪を、少し前へ出た1点で閉じる
+  if (W(0) > 0.004) {
+    const nose = V(x0 + (S.nose ?? 0.5) * W(0), H(0) * 0.42, zc(0));
+    for (const s of [1, -1]) {
+      for (let k = 0; k < K; k++) tri(node(0, k, s), node(0, k + 1, s), nose, paint({ t: 0, v: (k + 0.5) / K, s, k, i: 0, last: k === K - 1, h: 0, r: rnd(k, s + 8) }));
+      tri(node(0, K, s), V(x0, 0, zc(0)), nose, S.sole ?? paint({ t: 0, v: 1, s, k: K - 1, i: 0, last: true, h: 0, r: 0.5 }));
+    }
+  }
   return { P, N, W, H, X, zc, T: (x) => (x - x0) / (x1 - x0), ...decals(out, P) };
 }
 

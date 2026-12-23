@@ -196,4 +196,6 @@ export const PLANNED_SLUG = [
   q('myojintsubame', 'ミョウジンツバメガイ', 'Mariaglaja tsurugensis', 'bubble', 0.015, 3, 5, 0x241a34, 0x34284a, 0x3a8ae8, 'diving', 'oki toyama iso reef', '光沢のある紫黒色の体。敦賀湾の明神崎で見つかり、その名が付いた。', { mark: 0xf08a2a }),
   // ---- 和名だけの仮登録から追加（npm run species:add） ----
   q('kurosujiuroko', 'クロスジウロコウミウシ', 'Cyerce nigra', 'leafslug', 0.02, 3, 7, 0x1c1612, 0xf4ecd0, 0xe8a020, 'diving', 'reef palau gbr', '黒と白のしま模様の葉を何枚も背負い、ふちは橙黄色。浅い砂地のサボテングサなどの海藻の上で暮らす。', { mark: 0x1c1814, model: true }),
+  q('akaonimino', 'アカオニミノウミウシ', 'Facelinidae sp. 7', 'aeolid', 0.025, 3, 5, 0xf47a24, 0xf4924c, 0xfdf8f2, 'diving', 'iso oki', '橙色の体に、白いミノが不ぞろいに曲がって並ぶ。赤いヤギの仲間の上で見つかる。学名はまだ無い。', { mark: 0xffffff }),
+  q('madarakocho', 'マダラウミコチョウ', 'Sagaminopteron multimaculatum', 'batwing', 0.005, 3, 5, 0x6a7a3a, 0xf0f0e4, 0xf08a24, 'diving', 'reef', '緑がかった褐色の体に、黄色や橙、白の小さな斑をちりばめる。5mmほどの小さな種。', { mark: 0xf4e04a }),
 ];
