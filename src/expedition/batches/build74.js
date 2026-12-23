@@ -1,4 +1,5 @@
 import { akameamagaeru } from './akameamagaeru.js';
+import { horaimori } from './horaimori.js';
 import { komorigaeru } from './komorigaeru.js';
 import { mizuootokage } from './mizuootokage.js';
 import { nihonamagaeru } from './nihonamagaeru.js';
@@ -13,4 +14,5 @@ export default {
   nihonamagaeru,
   akameamagaeru,
   komorigaeru,
+  horaimori,
 };
