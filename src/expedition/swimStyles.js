@@ -1,5 +1,6 @@
 import { t } from '../i18n/i18n.js';
 import { REEF_STYLE } from './behaviorReef.js';
+import { BATCH_STYLE } from './batches/life.js';
 /**
  * 魚種ごとの泳ぎ方（ひれの動かし方・周期・向き）。泳ぎのシェーダー（creatureBuilder.js）に渡す。
  *
@@ -76,6 +77,7 @@ const FORM_STYLE = {
 /** 体形だけでは決まらない種 */
 const ID_STYLE = {
   ...REEF_STYLE,
+  ...BATCH_STYLE, // 第70〜80弾（batches/lifeNN.js）
   // マグロ型（高速の外洋魚）
   katsuo: 'thu', kuromaguro: 'thu', bashou: 'thu', shiira: 'thu',
   atlbluefin: 'thu', rouninaji: 'thu',

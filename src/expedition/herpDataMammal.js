@@ -1,6 +1,7 @@
 /**
  * 水辺の小型の哺乳類の行動の値（herpData.js の表に足す。読み方は herpData.js）。歩く速さは behaviorData.js、体の色は creatureSoftAmphiMammal.js。
- * paddle … 泳いで進むあいだの脚のかき（脚の踏み出しを水の中でも続ける幅）。low … 浮くときに水面の下へ沈める高さ（小さいほど背や頭が出る）
+ * paddle … 泳いで進むあいだの脚のかき（脚の踏み出しを水の中でも続ける幅）。low … 浮くときに水面の下へ沈める高さ（小さいほど背や頭が出る）。
+ * tilt … 浮くときに鼻先を上げる角度（ラジアン。頭が背より低い種だけ。無ければ水平）
  *
  * 出典（Wikipedia 英語版の Capybara・Platypus・Asian small-clawed otter、Animal Diversity Web の Castor canadensis）
  *   カピバラは泳ぎが上手で、水に浸かって過ごす。草を食べる。カモノハシは前足で交互にかいて泳ぎ、後ろ足と尾でかじを取る。

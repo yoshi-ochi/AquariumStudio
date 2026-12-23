@@ -70,6 +70,8 @@ import { chaunax } from './creatureSoftChaunax.js';
 import { akagutsu } from './creatureSoftAkagutsu.js';
 import { megamouth } from './creatureSoftMegamouth.js';
 import { POSE_MODE } from './creaturePose.js';
+import { batchKind } from './batches/build.js';
+import { placeholder } from './creatureSoftPlaceholder.js';
 
 /** 魚以外の体形（カニ・エビ・タコ・ヒラメ・タツノオトシゴ・チンアナゴ）。全長1に正規化 */
 function crab(c, { solid }) {
@@ -261,7 +263,7 @@ export const RELIEF = { chochin: football, fuusen: balloon, kumadorikaeruankou: 
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない、6〜8 = 半陸生の姿勢。creaturePose.js） */
 export function extraSoftParts(c, helpers) {
-  const swimmer = editedKind(c) ?? dolphinKind(c, helpers) ?? pinnipedKind(c, helpers) ?? botoKind(c, helpers) ?? otariidKind(c, helpers) ?? mantaKind(c, helpers) ?? catfishKind(c, helpers) ?? lumpKind(c, helpers) ?? leatherbackKind(c, helpers); // 泳ぐ海獣・マンタ（泳ぎ方 mode も種ごとに返す）
+  const swimmer = editedKind(c) ?? batchKind(c, helpers) ?? dolphinKind(c, helpers) ?? pinnipedKind(c, helpers) ?? botoKind(c, helpers) ?? otariidKind(c, helpers) ?? mantaKind(c, helpers) ?? catfishKind(c, helpers) ?? lumpKind(c, helpers) ?? leatherbackKind(c, helpers); // 泳ぐ海獣・マンタ（泳ぎ方 mode も種ごとに返す）
   if (swimmer) return swimmer;
   if (RELIEF[c.id]) return RELIEF[c.id](c);
   const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? pondTurtleKind(c, helpers) ?? seakraitKind(c, helpers) ?? bearKind(c, helpers) ?? amphiMammalKind(c) ?? salamanderKind(c, helpers) ?? urodeleKind(c, helpers) ?? frogKind(c, helpers) ?? lizardKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
@@ -287,10 +289,10 @@ export function extraSoftParts(c, helpers) {
   const octo = c.form === 'octopus' && octopusSkin(c);
   if (octo) return { parts: octo, mode: 3 };
   const build = BUILDERS[c.form];
-  return build ? { parts: build(c, helpers), mode: 3 } : null;
+  return build ? { parts: build(c, helpers), mode: 3 } : placeholder(c, helpers);
 }
 
 /** 水槽の底付近で暮らす体形 */
-export const BENTHIC_FORMS = new Set(['crab', 'lobster', 'octopus', 'flat', 'garden', 'horseshoe', 'leafslug', 'aeolid', 'doris', 'polycera', 'batwing', 'tritonia', 'bubble', 'tubeworm', 'tunicate']);
+export const BENTHIC_FORMS = new Set(['crab', 'lobster', 'octopus', 'flat', 'garden', 'horseshoe', 'leafslug', 'aeolid', 'doris', 'polycera', 'batwing', 'tritonia', 'bubble', 'tubeworm', 'tunicate', 'sponge', 'starfish', 'urchin', 'seacucumber', 'shell']);
 /** その場からあまり動かない体形 */
-export const STATIONARY_FORMS = new Set(['seahorse', 'garden', 'tubeworm', 'tunicate']);
+export const STATIONARY_FORMS = new Set(['seahorse', 'garden', 'tubeworm', 'tunicate', 'sponge']);

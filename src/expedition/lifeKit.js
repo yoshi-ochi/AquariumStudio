@@ -76,7 +76,7 @@ export function layerY(ctx, m, layer = m.layer ?? m.beh.layer) {
 }
 
 /** 底の高さ。y0 は底から最大3cm 上なので、小さくて浮きが目立つ種（beh.sand）は砂の面 floor に立たせる（トンネルのアーチの上の区画は、底が floor より高いので y0 のまま） */
-const bedY = (ctx, m) => (m.beh.sand && ctx.box.y0 - ctx.box.floor < 0.05 ? ctx.box.floor : ctx.box.y0);
+export const bedY = (ctx, m) => (m.beh.sand && ctx.box.y0 - ctx.box.floor < 0.05 ? ctx.box.floor : ctx.box.y0);
 export const bottomY = (ctx, m) => bedY(ctx, m) + m.ground - (m.beh.bury ?? 0) * m.L * 0.06;
 
 export function keepInside(m, ctx) {

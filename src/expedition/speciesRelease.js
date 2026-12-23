@@ -4,12 +4,13 @@ import { NOTES } from './creatureNotes.js';
 import { PLANNED, NEW_PLACES, MIN_POOL, plannedPlaceIds } from './speciesRoster.js';
 import { RELEASES } from './speciesReleases.js';
 import { isWild, markExclusive } from './exclusive.js';
+import { BATCH_READY } from './batches/life.js';
 
 /**
  * モデルが出来た予定種を本番の魚種に加え、新しい採取地を捕れる種がそろったものだけ公開する。
  * creatureData.js の読み込み時に1回だけ呼ぶ（管理者設定の反映より前）。
  */
-export const isModeled = (p) => !!ANATOMY[p.id] || p.model === true;
+export const isModeled = (p) => !!ANATOMY[p.id] || p.model === true || BATCH_READY.has(p.id);
 
 export function releaseModeled({ creatures, places, hidden }) {
   for (const p of PLANNED) {
