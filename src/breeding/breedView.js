@@ -1,7 +1,7 @@
 import { CREATURES, RARITY_NAME, getCreature } from '../expedition/creatureData.js';
 import { creatureThumb } from '../ui/creatureThumb.js';
 import { part } from '../ui/sheetPatch.js';
-import { zukanGenres, genreTabs, genreOf, byRarity } from '../game/zukanGenres.js';
+import { CreatureBrowser } from '../ui/creatureBrowser.js';
 import { tankLabel } from '../tanks/tankLabel.js';
 import { pickBoost, pickNurse } from '../ui/boostPicker.js';
 import { fmtLeft } from '../management/buildTimes.js';
@@ -22,7 +22,7 @@ export class BreedView {
   constructor({ backyard, manager, expeditions, previews, items, wallet, toast }) {
     Object.assign(this, { backyard, manager, expeditions, previews, items, wallet, toast });
     this.sel = null; // 選んだカプセル（繁殖水槽の uid）
-    this.genre = null;
+    this.list = new CreatureBrowser({ previews, expeditions, act: 'br' }); // 入れる生き物の一覧（開いているタブ）
     this.road = false;
   }
 
@@ -103,23 +103,26 @@ export class BreedView {
       <small>${tr('今の世話なら {0}匹と{1} ・ 全部すると {2}匹と{3}', [babiesOf(job.alive, br.ratio(job)), dia(br.reward(job)), job.alive, dia(br.reward(job, 1))])}</small>${auto}${care}<div class="gs-btns">${btns}</div>${this.road ? roadmapHtml(br, this.expeditions, job.id) : ''}</div>`;
   }
 
-  /** 空のカプセル：入れる生き物を、図鑑と同じジャンルのタブから選ぶ */
+  /** 空のカプセル：入れる生き物を、図鑑と同じ分類の一覧から選ぶ */
   _picker(uid) {
     const br = this.breeding;
     const ex = this.expeditions;
     const deep = br.isDeepTank(uid);
-    const ok = new Set(CREATURES.filter((c) => ex.count(c.id) >= 2 && !br.blocker(uid, c.id)).map((c) => c.id));
-    const genres = zukanGenres((c) => ok.has(c.id));
-    if (!genres.some((g) => g.key === this.genre)) this.genre = genres[0]?.key ?? null;
-    const cells = byRarity([...ok].filter((id) => genreOf(id) === this.genre)).map((id) => {
+    const have = CREATURES.filter((c) => ex.count(c.id) >= 2).map((c) => [c.id, br.blocker(uid, c.id)]);
+    const ok = have.filter(([, why]) => !why).map(([id]) => id);
+    // 1種も入れられないとき、保持枠のせいならそう知らせる
+    const none = have.some(([, why]) => why === tr('保持枠が足りません')) ? tr('保持枠が足りません') : tr('繁殖できる生き物がいません');
+    const { tabs, groups } = this.list.view(ok);
+    const cell = (id) => {
       const c = getCreature(id);
       const n = ex.count(id);
       const sex = sexChangeOf(id) ? `<span class="sex">${tr('{0}匹', [n])}</span>` : sexLabel(id, n);
       return `<button class="br-sp" data-act="br-start" data-id="${uid}:${id}" aria-label="${tr('{0}（{1}）を繁殖させる', [c.name, RARITY_NAME[c.rarity]])}">${creatureThumb(this.previews, id)}<small>${c.name}</small><i class="br-sex">${sex}</i></button>`;
-    }).join('');
+    };
+    const pick = `<div class="br-find">${tabs}${groups.map((g) => `<h4 class="gs-sub">${tr('{0} {1}種', [g.name, g.ids.length])}</h4><div class="br-pick">${g.ids.map(cell).join('')}</div>`).join('')}</div>`;
     const upgrade = deep ? '' : `<div class="gs-btns"><button data-act="br-deep" data-id="${uid}" ${this.wallet.canAfford(DEEP_DEVICE_PRICE) ? '' : 'disabled'}>${tr('深海繁殖装置に改造 {0}', [dia(DEEP_DEVICE_PRICE)])}</button></div>`;
     return `<div class="cap-job"><b>${tr('繁殖させる生き物を選ぶ')}</b><small>${tr('在庫に2匹以上いる種を入れられます。親は減りません。')}${deep ? '' : tr('深海の種には深海繁殖装置が必要です。')}</small>
-      ${ok.size ? `${genreTabs(genres, this.genre, this.previews, new Set(), 'br-genre')}<div class="br-pick">${cells}</div>` : `<small>${tr('繁殖できる生き物がいません')}</small>`}${upgrade}</div>`;
+      ${ok.length ? pick : `<em class="gs-alert">${none}</em>`}${upgrade}</div>`;
   }
 
   /** 開いたときに見せるカプセルを決める（稚魚を移した後など） */
@@ -132,7 +135,7 @@ export class BreedView {
     if (act === 'br-sel') {
       this.sel = this.sel === +id ? null : +id;
       this.road = false;
-    } else if (act === 'br-genre') this.genre = id;
+    } else if (act === 'br-genre' || act === 'br-mode') this.list.act(act, id);
     else if (act === 'br-care-all') {
       const n = br.careAll();
       if (n) this.toast(tr('{0}つのカプセルの世話をしました', [n]));

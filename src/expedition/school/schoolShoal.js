@@ -35,7 +35,7 @@ export function createShoal(o) {
     w: [r() * 6.28, r() * 6.28],
     ox: box.cx + (r() * 2 - 1) * Math.max(0, box.hx - R * 2) * 0.6, // 群れの中心（実際の平均）
     oy: cy + (r() * 2 - 1) * Math.max(0, hy - R * 1.2) * 0.6,
-    oz: (r() * 2 - 1) * Math.max(0, box.hz - R * 2) * 0.6,
+    oz: (box.cz ?? 0) + (r() * 2 - 1) * Math.max(0, box.hz - R * 2) * 0.6,
     avoid: [], avoidAge: 0, time: 0, tick: 0, ms: 0,
     p: new Float32Array(n * 3), v: new Float32Array(n * 3), nv: new Float32Array(n * 3), id: new Float32Array(n),
     al: new Float32Array(n), na: new Float32Array(n), beat: new Float32Array(n), bend: new Float32Array(n),
@@ -138,6 +138,7 @@ function step(s, dt) {
   const wallZ = box.hz - Math.min(box.hz * 0.3, R);
   const wallY = s.hy - Math.min(s.hy * 0.25, L * 4);
   const rim = Math.min(box.hx, box.hz);
+  const cz = box.cz ?? 0;
   for (let i = 0; i < n; i++) {
     const i3 = i * 3;
     const x = p[i3], y = p[i3 + 1], z = p[i3 + 2];
@@ -221,15 +222,15 @@ function step(s, dt) {
     const fear = own + Math.max(0, alarm * pass - own) * catchUp;
     na[i] = fear;
     // 海の端・底・水面の近くでは内へ向ける
-    const bx = x - box.cx, by = y - s.cy;
+    const bx = x - box.cx, by = y - s.cy, bz = z - cz;
     if (box.round) {
-      const h = Math.hypot(bx, z);
+      const h = Math.hypot(bx, bz);
       const k = (Math.max(0, h - rim * 0.85) / (rim * 0.15)) * 2.5;
       tx -= (bx / (h || 1)) * k;
-      tz -= (z / (h || 1)) * k;
+      tz -= (bz / (h || 1)) * k;
     } else {
       if (Math.abs(bx) > wallX) tx -= ((bx - Math.sign(bx) * wallX) / (box.hx - wallX)) * 2.5;
-      if (Math.abs(z) > wallZ) tz -= ((z - Math.sign(z) * wallZ) / (box.hz - wallZ)) * 2.5;
+      if (Math.abs(bz) > wallZ) tz -= ((bz - Math.sign(bz) * wallZ) / (box.hz - wallZ)) * 2.5;
     }
     ty *= 0.8; // ふだんは横へ泳ぐほうが多い
     if (Math.abs(by) > wallY) ty -= ((by - Math.sign(by) * wallY) / (s.hy - wallY)) * 2.5;
@@ -252,7 +253,7 @@ function step(s, dt) {
     v[i3 + 2] = nz;
     p[i3] = clamp(p[i3] + nx * dt, box.cx - box.hx, box.cx + box.hx);
     p[i3 + 1] = clamp(p[i3 + 1] + ny * dt, box.y0, box.y1);
-    p[i3 + 2] = clamp(p[i3 + 2] + nz * dt, -box.hz, box.hz);
+    p[i3 + 2] = clamp(p[i3 + 2] + nz * dt, cz - box.hz, cz + box.hz);
     // 見た目：尾の振りは速さに合わせ（1回で体長の 0.75 倍進む）、曲がるほど体を曲げる
     const sp = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1e-6;
     const rate = s.freq ? sp / (0.75 * L * s.freq) : (sp / cruise) ** 0.8;

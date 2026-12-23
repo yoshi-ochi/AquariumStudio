@@ -1,5 +1,6 @@
 import { creatureThumb } from './creatureThumb.js';
 import { creatureGrid, qtyPanel, updateQty, creatureInfo } from './creatureGrid.js';
+import { CreatureBrowser } from './creatureBrowser.js';
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { MAX_PIECES } from '../expedition/growth.js';
 import { tankCapacity, usedCapacity, syncLife } from '../expedition/tankLife.js';
@@ -8,7 +9,6 @@ import { tankLabel, defaultTankLabel, cleanTankName } from '../tanks/tankLabel.j
 import { isDry } from '../tanks/waterLevel.js';
 import { slugHallBlock } from '../expedition/slugMode.js';
 import { needsWater, waterNeed } from '../expedition/waterNeed.js';
-import { zukanGenres, genreTabs, genreOf } from '../game/zukanGenres.js';
 import { coin as yen } from './currency.js';
 import { tankVariants, addTankVariants, takeTankVariants, takeOneVariant } from '../breeding/variants.js';
 import { VARIANT_NAME } from '../breeding/morphColor.js';
@@ -42,9 +42,9 @@ export class TankView {
     this.tab = 'manage';
     this.tank = null;
     this.adding = false;
-    this.sel = null; // 4列の一覧で選んでいる生き物
+    this.sel = null; // 展示生物の一覧で選んでいる生き物
     this.qty = 1;
-    this.genre = null; // 生物の追加で開いているジャンル
+    this.list = new CreatureBrowser({ previews, expeditions }); // 生物の追加の一覧
   }
 
   get title() {
@@ -135,37 +135,30 @@ export class TankView {
     // 水を抜いた水槽には、水の要らない陸の種だけ（waterNeed.js）
     const have = CREATURES.filter((c) => (this.expeditions.count(c.id) > 0 || shown[c.id] > 0) && !slugHallBlock(t, c.id));
     const can = have.filter((c) => shown[c.id] > 0 || !noWater(t, c.id));
-    // 図鑑と同じジャンルのタブ。開いたときは、展示中の種のジャンルから
-    const ids = new Set(can.map((c) => c.id));
-    const genres = zukanGenres((c) => ids.has(c.id));
-    if (!genres.some((g) => g.key === this.genre)) this.genre = (genres.find((g) => g.ids.some((id) => shown[id] > 0)) ?? genres[0])?.key;
-    const owned = can.filter((c) => genreOf(c.id) === this.genre).sort((a, b) => (shown[b.id] > 0) - (shown[a.id] > 0) || b.rarity - a.rarity);
-    if (this.sel && !owned.some((c) => c.id === this.sel)) this.sel = null;
-    let panel = '';
-    if (this.sel && !this.expeditions.count(this.sel)) {
-      const c = getCreature(this.sel);
-      panel = qtyPanel({ title: c.name, sub: needNote(c.id), info: creatureInfo(c.id, tr('この水槽で {0}匹 展示中 ・ 在庫なし', [shown[c.id]])), max: 0, qty: 0, buttons: [] });
-    } else if (this.sel) {
-      const c = getCreature(this.sel);
-      const have = this.expeditions.count(c.id);
-      const fit = Math.max(0, Math.floor(free / c.slots));
-      panel = qtyPanel({
-        title: c.name, sub: needNote(c.id), info: creatureInfo(c.id, tr('{0}所持 {1}{2} ・ {3}', [shown[c.id] ? tr('展示中 {0} ・ ', [shown[c.id]]) : '', have, variantText(this.expeditions.variantsOf(c.id)), fit > 0 ? tr('空き枠に収まるのは {0}匹まで', [fit]) : tr('空き枠なし（過密になります）')])), max: have, qty: this.qty,
-        buttons: [{ act: 'tank-show', id: `${c.id}:{n}`, label: tr('{n}匹 展示する'), primary: true }, ...variantButtons(this.expeditions.variantsOf(c.id), c.id, 'tank-show-v', tr('を1匹展示する'))],
-      });
-    }
     const none = have.length ? tr('水を抜いた水槽に入れられる、陸の生き物を持っていません。ほかの生き物は「🎨 見た目」タブで水位を上げると入れられます。') : tr('生物を持っていません。採取遠征で捕まえましょう。');
-    const tabs = genres.length ? `<div class="gs-sticky">${genreTabs(genres, this.genre, this.previews, new Set(), 'cg-genre')}</div>` : '';
-    const genre = genres.find((g) => g.key === this.genre);
-    const head = genre ? `<h4 class="gs-sub">${tr('{0} {1}種', [genre.name, genre.ids.length])}</h4>` : '';
     const dryNote = dry && can.length ? `<p class="gs-empty">${tr('水を抜いてあるので、陸の生き物だけを出しています。')}</p>` : '';
-    const grid = owned.length ? creatureGrid(this.previews, owned.map((c) => ({ id: c.id, n: this.expeditions.count(c.id), shown: shown[c.id] ?? 0 })), { sel: this.sel, panel }) : `<p class="gs-empty">${none}</p>`;
-    return `<button data-act="tank-add-back">${tr('← 戻る')}</button><p class="gs-empty">${tr('空き枠 {0}（目安）。アイコンをタップして、展示する数を選んでください。', [free])}</p>${dryNote}${tabs}${head}${grid}`;
+    // 図鑑と同じジャンルのタブと並べ方。開いたときは、展示中の種のジャンルから
+    const grid = this.list.html(can.map((c) => c.id), { count: (id) => this.expeditions.count(id), shown: (id) => shown[id] ?? 0, panel: (id) => this._pickPanel(id, shown[id] ?? 0, free) })
+      || `<p class="gs-empty">${none}</p>`;
+    return `<button data-act="tank-add-back">${tr('← 戻る')}</button><p class="gs-empty">${tr('空き枠 {0}（目安）。アイコンをタップして、展示する数を選んでください。', [free])}</p>${dryNote}${grid}`;
+  }
+
+  /** 追加の一覧でタップした種のカード：数を選んで展示する（shown はこの水槽で展示中の数、free は空き枠） */
+  _pickPanel(id, shown, free) {
+    const c = getCreature(id);
+    const have = this.expeditions.count(id);
+    if (!have) return qtyPanel({ title: c.name, sub: needNote(id), info: creatureInfo(id, tr('この水槽で {0}匹 展示中 ・ 在庫なし', [shown])), max: 0, qty: 0, buttons: [] });
+    const fit = Math.max(0, Math.floor(free / c.slots));
+    return qtyPanel({
+      title: c.name, sub: needNote(id), info: creatureInfo(id, tr('{0}所持 {1}{2} ・ {3}', [shown ? tr('展示中 {0} ・ ', [shown]) : '', have, variantText(this.expeditions.variantsOf(id)), fit > 0 ? tr('空き枠に収まるのは {0}匹まで', [fit]) : tr('空き枠なし（過密になります）')])), max: have, qty: this.list.qty,
+      buttons: [{ act: 'tank-show', id: `${id}:{n}`, label: tr('{n}匹 展示する'), primary: true }, ...variantButtons(this.expeditions.variantsOf(id), id, 'tank-show-v', tr('を1匹展示する'))],
+    });
   }
 
   /** 数のスライダー（再描画しない） */
   input(el) {
-    if (el.dataset.field === 'cg-qty') this.qty = updateQty(el);
+    if (this.adding) this.list.input(el);
+    else if (el.dataset.field === 'cg-qty') this.qty = updateQty(el);
   }
 
   act(act, id, b) {
@@ -177,6 +170,7 @@ export class TankView {
       this.onFry?.(t.userData.uid);
       return false;
     }
+    if (this.adding && this.list.act(act, id)) return true;
     if (act === 'tank-rename') {
       const name = cleanTankName(b?.closest('.gs-list')?.querySelector('#tv-name')?.value);
       if (name) t.userData.name = name;
@@ -189,13 +183,10 @@ export class TankView {
     } else if (act === 'cg-pick') {
       this.sel = this.sel === id ? null : id;
       this.qty = 1;
-    } else if (act === 'cg-genre') {
-      this.genre = id;
-      this.sel = null;
     } else if (act === 'cg-qty') this.qty = +id;
     else if (act === 'tank-add') {
       this.adding = true;
-      this.genre = null;
+      this.list.reset(); // 展示中の種のジャンルから
       this.sel = null;
     } else if (act === 'tank-add-back') {
       this.adding = false;

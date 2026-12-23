@@ -48,7 +48,7 @@ export function bedOn(m, N, P, ctx) {
       for (const t of [-0.4, -0.22, 0.2, 0.36]) {
         const x = p.x + Math.cos(yaw) * t * m.L;
         const z = p.z - Math.sin(yaw) * t * m.L;
-        if (Math.abs(groundY(ctx, x, z) - y) > m.L * 0.1 || (f?.gx !== undefined && (Math.abs(x - f.cx) > f.gx || Math.abs(z) > f.gz))) miss++;
+        if (Math.abs(groundY(ctx, x, z) - y) > m.L * 0.1 || (f?.gx !== undefined && (Math.abs(x - f.cx) > f.gx || Math.abs(z - (f.cz ?? 0)) > f.gz))) miss++;
       }
       const cost = miss + (tight ? 3 : 0) + d * 0.3 + (Math.abs(wrap(yaw - m.yaw)) / Math.PI) * 0.7 + m.r() * 0.15;
       if (!best || cost < best.cost) best = { ...p, yaw, d, cost };

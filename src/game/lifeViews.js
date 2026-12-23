@@ -133,7 +133,7 @@ export class ZukanView {
     const inGenre = (id) => genreOf(id) === this.genre;
     const mode = this.mode;
     // ジャンルと並べ方のタブは一覧の上に固定する（スクロールしても見える）
-    const tabs = `<div class="gs-sticky">${genreTabs(genres, this.genre, this.previews, dots)}${modeTabs(mode, 'zk-mode', true)}</div>`;
+    const tabs = `<div class="gs-sticky">${genreTabs(genres, this.genre, this.previews, dots)}${modeTabs(mode, 'zk-mode', '', true)}</div>`;
     if (mode === 'color') return tabs + colorSection(this, genre);
     const all = mode === 'star' ? this.starGroups : mode === 'grow' ? this.growGroups : this.groups;
     // 選んだジャンルの種だけにする（地域の達成は、その地域の全ジャンルがそろったかで決める）

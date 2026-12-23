@@ -129,7 +129,7 @@ function fence(m, H, box, d) {
   const e = m.margin + m.L;
   d[0] += over(m.rx + H.vx * s, box.cx - box.hx + e, box.cx + box.hx - e);
   d[1] += over(m.ry + H.vy * s, box.y0 + m.L * 0.6, box.y1 - m.L * 0.35);
-  d[2] += over(m.rz + H.vz * s, -box.hz + e, box.hz - e);
+  d[2] += over(m.rz + H.vz * s, (box.cz ?? 0) - box.hz + e, (box.cz ?? 0) + box.hz - e);
   return d;
 }
 

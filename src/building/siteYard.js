@@ -1,5 +1,5 @@
 import { FloorPlan } from '../room/floorPlan.js';
-import { CELL_SIZE, FLOOR_COUNT, GRID_X, GRID_Z, GRID_Z0, LAYOUT, SERVICE_WIDTH, SLUG_RECT, WING_RECT, ZONES, ZONE_TYPE, getZone } from './blueprint.js';
+import { CELL_SIZE, FLOOR_COUNT, GRID_X, GRID_Z, GRID_Z0, LAYOUT, SERVICE_WIDTH, SLUG_RECT, WING_RECT, ZONES, ZONE_TYPE, getZone, onPoolSite } from './blueprint.js';
 
 /**
  * 外観に使う1階の配置（すべて解放した各階の表示と同じ FloorPlan）。
@@ -98,7 +98,7 @@ export function groundRuns(margin = 4) {
   const mark = ([x0, z0, x1, z1]) => {
     for (let j = Math.max(0, z0); j <= Math.min(GRID_Z - 1, z1); j++) for (let i = Math.max(0, x0); i <= Math.min(GRID_X - 1, x1); i++) site[j * GRID_X + i] = 1;
   };
-  for (let j = 0; j < GRID_Z; j++) for (let i = 0; i < GRID_X; i++) if (p.at(i, j)) site[j * GRID_X + i] = 1;
+  for (let j = 0; j < GRID_Z; j++) for (let i = 0; i < GRID_X; i++) if (p.at(i, j) || onPoolSite(i, j)) site[j * GRID_X + i] = 1;
   for (const r of [...(getZone('pool')?.rects ?? []), WING_RECT, SLUG_RECT].filter(Boolean)) mark(r);
   // 余白をとる（margin マス広げる）
   const grown = new Uint8Array(site.length);

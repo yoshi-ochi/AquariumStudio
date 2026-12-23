@@ -1,4 +1,4 @@
-import { TAU, clamp, clampXZ, ease, smooth, solidPush, span, wrap } from './lifeKit.js';
+import { TAU, clamp, clampXZ, ease, smooth, solidPush, span, wrap, landFit } from './lifeKit.js';
 import { claim, glideY, groundY, joinShore, slopeAt } from './lifeShore.js';
 import { WET, navOf } from './lifeNav.js';
 import { face, walkTo } from './lifeWade.js';
@@ -29,7 +29,7 @@ export function initHerp(m, ctx, sh) {
   Object.assign(m, { step: m.r() * TAU, alt: 0, altT: 0, spin: 0, bend: 0, sh, air: true, act: null, way: null });
   initUrge(m, S.need);
   joinShore(m, ctx);
-  if (ctx.box.whole) (m.onLand = ctx.box.whole), (m.fit = { ...m.fit, cx: 0, gx: ctx.box.whole.hx });
+  if (ctx.box.whole) (m.onLand = ctx.box.whole), (m.fit = { ...m.fit, ...landFit(ctx.box.whole) });
   const at = startAt(m, navOf(m, ctx));
   if (at) Object.assign(m, { x: at.x, z: at.z, yaw: at.yaw });
   else clampXZ(ctx.box.whole ?? ctx.box, m, m.margin);

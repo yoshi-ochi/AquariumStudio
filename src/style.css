@@ -187,6 +187,8 @@ input[type=color] { width: 44px; height: 32px; border: none; padding: 0; backgro
 /* 一括移築の間はカタログ・部屋・建造・詳細のパネルを閉じる */
 body.group-moving #catalog-tabs, body.group-moving #catalog-cards, body.group-moving #room-panel,
 body.group-moving #build-panel, body.group-moving #expand-panel, body.group-moving #detail-panel, body.group-moving #gizmo { display: none; }
+/* まとめて選んでいる間・改修工事の間は、部屋のクリアを出さない */
+body.group-moving #btn-room-clear, body.renovating #btn-room-clear { display: none; }
 body.renovating #catalog-tabs, body.renovating #catalog-cards, body.renovating #room-panel,
 body.renovating #build-panel, body.renovating #expand-panel, body.renovating #detail-panel, body.renovating #gizmo { display: none; }
 
@@ -461,6 +463,9 @@ body.map-open #side-actions, body.map-open #hint { display: none; }
 .al-fr-btns { display: flex; flex: none; align-items: center; gap: 4px; }
 /* 繁殖できる種のアイコン（breedView.js） */
 .br-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 5px; width: 100%; margin-top: 4px; }
+/* 繁殖の一覧：図鑑と同じタブとまとまり */
+.br-find { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; }
+.br-find > * { flex: none; }
 .br-sp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 0; padding: 3px 3px 4px; background: #fff; border: 1px solid var(--border); border-radius: 8px; white-space: normal; }
 .br-sp .cthumb, .br-sp .cthumb > img { width: 100%; }
 .br-sp .cthumb > img { aspect-ratio: 4 / 3; object-fit: contain; border-radius: 5px; }
@@ -661,6 +666,7 @@ body:not([data-view=floor]) #side-actions, body:not([data-view=floor]) #goal-car
 .cg-cell small { width: 100%; overflow: hidden; font-size: 11px; line-height: 1.25; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .cg-shown { position: absolute; right: 6px; top: 6px; padding: 0 4px; border-radius: 6px; color: #fff; background: #1f8a6a; font-size: 10px; font-style: normal; font-weight: 700; line-height: 1.5; }
 .cg-shown.low { top: auto; bottom: 25px; }
+.cg-cell:has(.oct-badge) .cg-shown.low { bottom: 41px; } /* 絵の下の育成の星と重ねない */
 .cg-cell.none { opacity: .6; }
 .cg-n { position: absolute; left: 6px; top: 6px; padding: 0 4px; border-radius: 6px; color: #fff; background: rgba(10, 30, 45, .72); font-size: 10px; font-style: normal; font-weight: 700; line-height: 1.5; }
 /* 選んだアイコンの行のすぐ下に差し込む操作カード。吹き出しの先（--tip）が選んだアイコンを指す */
@@ -806,8 +812,13 @@ button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; us
 #stairs-pop button { min-height: 36px; border: 0; border-radius: 8px; color: #0f3550; font-weight: 700; background: var(--aqua); }
 
 /* ホームの部屋のプレビューを終わるボタン・レイアウト編集で部屋を選び直すボタン */
-#preview-exit, #room-back { position: fixed; z-index: 55; left: 50%; top: 104px; transform: translateX(-50%); max-width: calc(100vw - 32px); min-height: 36px; padding: 0 16px; border: 1px solid var(--bar-line); border-radius: 18px; color: #fff; font-weight: 700; background: rgba(15, 53, 80, .92); }
-#preview-exit[hidden], #room-back[hidden] { display: none; }
+#preview-exit, #room-bar { position: fixed; z-index: 55; left: 50%; top: 104px; transform: translateX(-50%); max-width: calc(100vw - 32px); }
+#room-bar { display: flex; gap: 8px; width: max-content; }
+#room-back { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#btn-room-clear { flex: none; }
+#preview-exit, #room-back, #btn-room-clear { min-height: 36px; padding: 0 16px; border: 1px solid var(--bar-line); border-radius: 18px; color: #fff; font-weight: 700; background: rgba(15, 53, 80, .92); }
+#room-bar button { padding: 0 12px; }
+#preview-exit[hidden], #room-back[hidden], #btn-room-clear[hidden] { display: none; }
 
 /* 水槽の編集シートのタブと見た目の設定 */
 .tv-tabs { margin: 2px 0 10px; }
