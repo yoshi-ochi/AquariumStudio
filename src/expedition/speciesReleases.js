@@ -267,7 +267,6 @@ export const RELEASES = {
   osagame: '2026-12-23',
   seakrait: '2026-12-23',
   // 2026-12-23
-  elephantseal: '2026-12-23',
   amazondolphin: '2026-12-23',
   semiebi: '2026-12-23',
   uchiwaebi: '2026-12-23',

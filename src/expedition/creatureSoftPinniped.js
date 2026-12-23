@@ -36,7 +36,7 @@ export function whiskers(S, list, hex, side, r = 0.0013, sweep = [-0.75, -0.35, 
  * アザラシ科・セイウチの後ろあし：前へ曲げられず後ろへ伸ばし、左右の足の裏を向かい合わせて指を上下の扇形に開く（縦の面）。
  * 外側の2本（第1・第5指）が長く、指の間は水かき。s0 足首、s1 指の付け根、spread 扇の半分の高さ、tips 指先の s（上 → 下）
  */
-export function hindFlipper(solid, side, { s0, s1, z, thick, r, spread, tips, hex, web, claw, y = 0 }) {
+function hindFlipper(solid, side, { s0, s1, z, thick, r, spread, tips, hex, web, claw, y = 0 }) {
   const n = tips.length;
   const root = [X(s1), y, side * (z + thick * 0.3)];
   const parts = [body(spine([[X(s0), y, side * z * 0.55], [X((s0 + s1) / 2), y, side * z * 0.95], root], [[r * 1.1, r * 0.9], [r, r * 0.6], [spread * 0.42, thick]], 5), () => hex, 8)];

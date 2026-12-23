@@ -309,7 +309,6 @@ export const ID_BEH = {
   kamairuka: B('cruise', 1.4, { burst: 3, every: 20, layer: [0.3, 0.95], events: ['breathe', 'leap'], leapH: 1.2, pair: true, hunt: 60 }), // 高く跳ねる
   kobiregondou: B('cruise', 0.5, { burst: 2.5, every: 60, layer: [0.2, 0.9], events: ['breathe'], pair: true }), // ゆっくり泳ぎ、深く潜る。めったに跳ねない
   amazondolphin: B('cruise', 0.5, { burst: 3, every: 40, layer: [0.1, 0.85], events: ['breathe'], hunt: 60 }), // 浅い川や水没林を、底の近くまでゆっくり泳ぐ。めったに跳ねない
-  elephantseal: B('seal', 0.4, { burst: 1.6, every: 80, kick: 0.4, layer: [0.02, 0.8] }), // 重い体でゆっくり泳ぎ、深く潜る
   wamonazarashi: B('seal', 0.7, { burst: 2, every: 45, kick: 0.5, layer: [0.05, 0.9] }),
   seiuchi: B('seal', 0.4, { burst: 1.6, every: 70, kick: 0.4, layer: [0.02, 0.8] }), // 底で貝を探し、水面に立って浮いて眠る
   todo: B('cruise', 0.9, { burst: 2.5, every: 30, layer: [0.15, 0.95], events: ['breathe', 'leap'], leapH: 0.25, hunt: 50 }), // アシカより重く、ゆっくり羽ばたく
