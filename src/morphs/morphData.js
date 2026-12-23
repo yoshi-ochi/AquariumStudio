@@ -21,4 +21,15 @@ for (const group of [SHARK_MORPHS, REEF_MORPHS, JAPAN_MORPHS, COAST_MORPHS, RIVE
   for (const [id, list] of Object.entries(group)) (MORPHS[id] ??= []).push(...list);
 }
 
+/** 出典を検索結果で確かめたもの。ここに無いものは Gemini の調べだけで、原典は未確認（ゲームに出す前に確かめる） */
+const CHECKED = {
+  galashark: ['albino'], komorizame: ['orange'], nanyoumanta: ['pink'], galapenguin: ['leucistic'], emperorpenguin: ['black'], adelie: ['isabelline'],
+  aoumigame: ['albino'], akaumigame: ['leucistic'], hanagondou: ['albino'], otaria: ['leucistic'], minamiottosei: ['piebald'],
+  hirame: ['gold', 'albino'], oniokoze: ['gold', 'red'], madako: ['white'], amago: ['albino'], kamuruchi: ['albino'], largemouth: ['gold'],
+  alligatorgar: ['black', 'platinum'], oscar: ['albino', 'red', 'lemon', 'longfin', 'longfin_albino'], polypterus: ['platinum'], arowana: ['albino', 'platinum'],
+  angelfish: ['albino', 'gold', 'black', 'marble', 'longfin', 'longfin_black'], kijihata: ['white'], kasago: ['albino'], zuwai: ['white', 'piebald', 'blue'],
+  taraba: ['blue', 'white'], maaji: ['gold'], ankou: ['yellow'], redtail: ['platinum'], longnosegar: ['black'], bluegill: ['gold'], arapaima: ['platinum'],
+};
+export const isChecked = (id, key) => Boolean(CHECKED[id]?.includes(key));
+
 export const morphOf = (id, variant) => (variant?.startsWith('real:') ? MORPHS[id]?.find((m) => m.key === variant.slice(5)) ?? null : null);

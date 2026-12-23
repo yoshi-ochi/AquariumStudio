@@ -21,7 +21,7 @@ export const SHELL_MORPHS = {
   ],
   taraba: [
     { key: 'blue', type: 'cyanistic', name: '青いタラバガニ', src: 'KNOM・Anchorage Daily News（2014、ノーム沖）', pupils: CRAB, paint: ramp(0x34489c, 0x6c80cc, 0xcad2f0) },
-    { key: 'white', type: 'leucistic', name: '白いタラバガニ', src: 'Anchorage Daily News（2014）・北海道新聞（2012）', pupils: CRAB, paint: when((s) => s.hex === 0x3a1a1c || (s.y > 0.15 && s.x < -0.1), null, SHELL_WHITE), guess: '甲羅に色が残る位置' },
+    { key: 'white', type: 'leucistic', name: '白いタラバガニ', src: 'Anchorage Daily News（2014）・北海道新聞（2012）', pupils: CRAB, paint: when((s) => s.hex === 0x3a1a1c || (s.y > 0.12 && s.x < -0.08 && Math.hypot(s.x, s.z) < 0.19), null, SHELL_WHITE), guess: '甲羅に色が残る位置' },
   ],
   kegani: [{ key: 'pale', type: 'xanthic', name: '薄い黄色のケガニ', src: '北水試だより 73（2006、枝幸沖）', pupils: CRAB, paint: ramp(0xe0b44c, 0xf4dc98, 0xfdf6e0) }],
   akazaebi: [{ key: 'white', type: 'leucistic', name: '白いアカザエビ', src: '静岡県水産技術研究所研究報告 44（2009）', pupils: SCAMPI, paint: SHELL_WHITE }],

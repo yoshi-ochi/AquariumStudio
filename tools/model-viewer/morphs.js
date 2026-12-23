@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { getCreature } from '../../src/expedition/creatureData.js';
 import { buildCreature } from '../../src/expedition/creatureBuilder.js';
-import { MORPHS, TYPE_NAME } from '../../src/morphs/morphData.js';
+import { MORPHS, TYPE_NAME, isChecked } from '../../src/morphs/morphData.js';
 import { CATEGORIES, categoryOf } from '../../src/expedition/speciesCategories.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,8 +17,9 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(24, W / H, 0.0001, 200);
 
 /** 横からの1枚（平たい種は上から） */
-export function shot(id, variant) {
+export function shot(id, variant, time = 0) {
   const obj = buildCreature(getCreature(id), variant);
+  if (obj.userData.uni) obj.userData.uni.uTime.value = time;
   scene.add(obj);
   obj.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(obj);
@@ -97,7 +98,7 @@ async function render() {
     h2.textContent = c.name;
     const row = document.createElement('div');
     row.className = 'row';
-    row.append(card(id, null, '通常', '', `三角形 ${cached(id, null).tri} 枚`), ...hit.map((m) => card(id, `real:${m.key}`, m.name, TYPE_NAME[m.type], `${m.src}${m.guess ? `｜推定：${m.guess}` : ''}`)));
+    row.append(card(id, null, '通常', '', `三角形 ${cached(id, null).tri} 枚`), ...hit.map((m) => card(id, `real:${m.key}`, m.name, TYPE_NAME[m.type], `${m.src}${isChecked(id, m.key) ? '' : '（原典は未確認）'}${m.guess ? `｜推定：${m.guess}` : ''}`)));
     sec.append(h2, row);
     $('mo-list').append(sec);
     n += hit.length;
@@ -112,7 +113,7 @@ for (const id of ['mo-search', 'mo-group', 'mo-type']) $(id).addEventListener('i
 render();
 
 /** 一覧画像（確認用）。items = ['種id', '種id|variant', …]、labels があれば名前を書く。コンソールから使う */
-async function sheet(items, { cols = 6, w = 300, labels } = {}) {
+async function sheet(items, { cols = 6, w = 300, labels, time = 0 } = {}) {
   const [h, lab] = [w * 0.75, 22];
   const cv = Object.assign(document.createElement('canvas'), { width: cols * w, height: Math.ceil(items.length / cols) * (h + lab) });
   const g = cv.getContext('2d');
@@ -123,10 +124,14 @@ async function sheet(items, { cols = 6, w = 300, labels } = {}) {
     if (!item) continue;
     const [id, v] = item.split('|');
     const [x, y] = [(i % cols) * w, Math.floor(i / cols) * (h + lab)];
+    if (!v) {
+      g.fillStyle = '#1b5470'; // 元の種は地の色を変えて見分ける
+      g.fillRect(x + 2, y + 2, w - 4, h + lab - 4);
+    }
     g.fillStyle = '#fff';
     try {
       const im = new Image();
-      im.src = shot(id, v || null).url;
+      im.src = shot(id, v || null, time).url;
       await im.decode();
       g.drawImage(im, x, y, w, h);
       g.fillText(labels?.[i] ?? item, x + 5, y + h + 15, w - 10);
@@ -136,4 +141,4 @@ async function sheet(items, { cols = 6, w = 300, labels } = {}) {
   }
   return new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.88));
 }
-window.__morphs = { shot, sheet, MORPHS, getCreature };
+window.__morphs = { shot, sheet, MORPHS, TYPE_NAME, getCreature };
