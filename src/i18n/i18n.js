@@ -3,15 +3,20 @@
  * 訳が無い文はそのまま日本語で出る。未訳の一覧は `npm run i18n:check`。決まりは docs/spec.md の「言語」。
  * 言語は読み込みのたびに1回だけ決める（切り替えは setLang で読み込み直す）。
  */
-export const LANGS = { ja: '日本語', en: 'English' };
+import { josa } from './josa.js';
+
+export const LANGS = { ja: '日本語', en: 'English', ko: '한국어' };
 const KEY = 'aq-lang';
 /** 言語ごとの訳（日本語の利用者は読み込まない。別のファイルに分けて、必要なときだけ読む） */
-const PACKS = { en: () => import('./en/index.js') };
+const PACKS = { en: () => import('./en/index.js'), ko: () => import('./ko/index.js') };
+/** 数・日時の書式 */
+const LOCALES = { ja: 'ja-JP', en: 'en-US', ko: 'ko-KR' };
 
 const pick = (code) => {
   const c = String(code ?? '').toLowerCase();
   if (c.startsWith('ja')) return 'ja';
   if (c.startsWith('en')) return 'en';
+  if (c.startsWith('ko')) return 'ko';
   return null;
 };
 
@@ -37,18 +42,20 @@ function detect() {
 
 export const lang = detect();
 /** 数・日時の書式（toLocaleString に渡す） */
-export const LOCALE = lang === 'ja' ? 'ja-JP' : 'en-US';
+export const LOCALE = LOCALES[lang];
 const pack = lang === 'ja' ? null : await PACKS[lang]?.();
 const dict = pack?.default ?? null;
 /** 生き物・採取地・合同調査の訳（id で引く。src/i18n/dataLocale.js）。日本語では null */
 export const DATA = pack?.species ? { species: pack.species, places: pack.places, joint: pack.joint } : null;
 if (globalThis.document) document.documentElement.lang = lang;
+// 韓国語は語の途中で折り返さない（ミニゲームや共有ページは theme.css を読まないので、ここで決める）
+if (globalThis.document && lang === 'ko') Object.assign(document.documentElement.style, { wordBreak: 'keep-all', overflowWrap: 'break-word' });
 
 /** 訳。vars は配列（{0}・{1}）か物（{name}） */
 export function t(ja, vars) {
   let s = dict?.[ja] ?? ja;
   if (vars != null) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
-  return s;
+  return lang === 'ko' ? josa(s) : s;
 }
 
 /** 数の区切り（1,234）。言語に合わせる */

@@ -8,7 +8,7 @@ Supabase → Authentication → Email Templates に貼る（件名は Subject、
 件名：
 
 ```
-【アクスタ】メールアドレスの確認 / Confirm your email
+【アクスタ】メールアドレスの確認 / Confirm your email / 이메일 확인
 ```
 
 本文：
@@ -22,6 +22,7 @@ Supabase → Authentication → Email Templates に貼る（件名は Subject、
   </p>
   <p style="font-size:13px;color:#5b6b7a">心当たりがない場合は、このメールを無視してください。</p>
   <p style="font-size:13px;color:#5b6b7a;border-top:1px solid #d5dfe8;padding-top:12px">Welcome to AquariumStudio. Open <a href="{{ .ConfirmationURL }}">this link</a> to confirm your email. If you did not sign up, you can ignore this email.</p>
+  <p style="font-size:13px;color:#5b6b7a">Aquarium Studio에 오신 것을 환영합니다. <a href="{{ .ConfirmationURL }}">이 링크</a>를 열면 이메일 확인이 완료됩니다. 가입한 적이 없다면 이 메일은 무시해 주세요.</p>
 </div>
 ```
 
@@ -30,7 +31,7 @@ Supabase → Authentication → Email Templates に貼る（件名は Subject、
 件名：
 
 ```
-【アクスタ】パスワードの再設定 / Reset your password
+【アクスタ】パスワードの再設定 / Reset your password / 비밀번호 재설정
 ```
 
 本文：
@@ -44,6 +45,7 @@ Supabase → Authentication → Email Templates に貼る（件名は Subject、
   </p>
   <p style="font-size:13px;color:#5b6b7a">心当たりがない場合は、このメールを無視してください。パスワードは変わりません。</p>
   <p style="font-size:13px;color:#5b6b7a;border-top:1px solid #d5dfe8;padding-top:12px">Open <a href="{{ .ConfirmationURL }}">this link</a> to reset your AquariumStudio password. If you did not request it, you can ignore this email.</p>
+  <p style="font-size:13px;color:#5b6b7a"><a href="{{ .ConfirmationURL }}">이 링크</a>를 열어 Aquarium Studio의 비밀번호를 다시 설정해 주세요. 요청한 적이 없다면 이 메일은 무시해 주세요.</p>
 </div>
 ```
 
@@ -54,7 +56,7 @@ Supabase → Authentication → Email Templates に貼る（件名は Subject、
 件名：
 
 ```
-【アクスタ】新しいメールアドレスの確認 / Confirm your new email
+【アクスタ】新しいメールアドレスの確認 / Confirm your new email / 새 이메일 확인
 ```
 
 本文：
@@ -68,5 +70,6 @@ Supabase → Authentication → Email Templates に貼る（件名は Subject、
   </p>
   <p style="font-size:13px;color:#5b6b7a">心当たりがない場合は、このメールを無視してください。</p>
   <p style="font-size:13px;color:#5b6b7a;border-top:1px solid #d5dfe8;padding-top:12px">Open <a href="{{ .ConfirmationURL }}">this link</a> to confirm {{ .NewEmail }} for your AquariumStudio account. If you did not request it, you can ignore this email.</p>
+  <p style="font-size:13px;color:#5b6b7a"><a href="{{ .ConfirmationURL }}">이 링크</a>를 열면 Aquarium Studio 계정의 이메일이 {{ .NewEmail }}(으)로 확인됩니다. 요청한 적이 없다면 이 메일은 무시해 주세요.</p>
 </div>
 ```

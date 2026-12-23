@@ -129,7 +129,7 @@ export class AllianceView {
     const full = running + starting >= MAX_PARALLEL;
     const stop = full || this._left() === 0;
     const species = p.pool.map((id) => getCreature(id).name).join('、');
-    const buttons = FUND_STEPS.map((n) => `<button data-act="ally-fund" data-repeat="300" data-id="${p.id}:${n}" ${!stop && this.economy.canAfford(n) ? '' : 'disabled'}>${t('{0}万出資', [lang === 'ja' ? n / 10000 : shortNum(n)])}</button>`).join('');
+    const buttons = FUND_STEPS.map((n) => `<button data-act="ally-fund" data-repeat="300" data-id="${p.id}:${n}" ${!stop && this.economy.canAfford(n) ? '' : 'disabled'}>${t('{0}万出資', [lang !== 'en' ? n / 10000 : shortNum(n)])}</button>`).join('');
     const status = running ? `<small class="al-runs"><b>${t('調査中 {0}回', [running])}</b> ${t('・ 次の完了まで')} <span data-until="${next}"></span></small>` : '';
     return `<div class="gs-row wrap">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>${t('発見：{0}', [species])}</small>
         ${status}

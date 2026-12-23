@@ -1551,7 +1551,7 @@ async function boot() {
   });
   setVisitors(showVisitors ? 0 : 1);
   // 言語（選ぶと読み込み直す。src/i18n/i18n.js）
-  const LANG_IDS = ['ja', 'en'];
+  const LANG_IDS = ['ja', 'en', 'ko'];
   segToggle(LANG_IDS.map((l) => $(`btn-lang-${l}`)), (i) => setLang(LANG_IDS[i]))(LANG_IDS.indexOf(lang));
   // 音（src/audio/）：BGM と、見ている水槽の音（流れ・鳴く生き物）。メニューで BGM・水槽の音・音量
   const sound = createSound();
