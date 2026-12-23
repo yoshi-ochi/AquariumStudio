@@ -62,7 +62,7 @@ export const TROPIC = {
     tail: { w: 0.95, n: 3, spread: 7, hex: (r) => (r > 0.5 && r < 0.72 ? 0xf4f2ee : 0x1a1819) },
     leg: { t: 2.3, r: 0.17, toe: 2, hind: 0.6, lean: 0.6, sit: 0.96, thigh: 0.75, hex: 0x6a645e, claw: 0x2a2624, plume: snow },
     extra: ({ plume, streaks }) => ({
-      head: both((s) => [0, 1, 2, 3, 4, 5].map((i) => plume(2.84 - 0.11 * i, 5, s, { dir: [-0.12 - 0.27 * i, 1, 0], len: 3.4 + 0.5 * Math.sin((i / 5) * Math.PI) + 0.12 * i, w: 0.8, crest: true, hex: (j) => (j > 1 ? 0x1a1718 : j ? 0xe8b088 : 0xdc9a6a), prof: [0.4, 0.9, 1, 0.45] }))), // 扇のように開く冠羽
+      head: both((s) => [0, 1, 2, 3, 4, 5].map((i) => plume(2.74 - 0.09 * i, 5, s, { dir: [-0.12 - 0.27 * i, 1, 0], len: 3.4 + 0.5 * Math.sin((i / 5) * Math.PI) + 0.12 * i, w: 0.8, crest: true, hex: (j) => (j > 1 ? 0x1a1718 : j ? 0xe8b088 : 0xdc9a6a), prof: [0.4, 0.9, 1, 0.45] }))), // 扇のように開く冠羽
       trunk: both((q) => streaks({ n: 6, u: [0.3, 0.6], deg: [96, 130], len: 0.1, w: 0.16, hex: 0x4a3a32, side: q })),
     }),
   },
@@ -117,7 +117,7 @@ export const TROPIC = {
     wing: { end: 5, tip: 8, prim: 0x4a5058, hex: (x, y, h) => (y > 0.34 && y < 0.84 && x > 0.12 && x < 0.66 ? snow(h) : mix(0x70787f, 0x565d65, h)) },
     tail: { w: 0.8, n: 3, spread: 3.6, round: 0.5, hex: (r, k) => (k ? 0x5a6068 : 0x868d94) },
     leg: { t: 1.5, r: 0.24, toe: 2.2, zygo: true, lean: 0.3, sit: 0.96, thigh: 0.9, hex: 0x5a5658, claw: 0x2a2628 },
-    extra: ({ plume, oval }) => ({ head: both((s) => [oval({ u: 2.44, deg: 96, ru: 0.56, rd: 18, hex: 0xe8703a, side: s, n: 11 }), ...[0, 1, 2].map((i) => plume(2.8 - 0.12 * i, 5 + 4 * i, s, { dir: [-0.85 - 0.16 * i, 1, 0], crest: true, len: 3.8 - 0.7 * i, w: 0.55, curl: 0.7, hex: (j) => (j > 1 ? 0xc8c070 : 0xf2dc50) }))]) }),
+    extra: ({ plume, oval }) => ({ head: both((s) => [oval({ u: 2.44, deg: 96, ru: 0.56, rd: 18, hex: 0xe8703a, side: s, n: 11 }), ...[0, 1, 2].map((i) => plume(2.72 - 0.09 * i, 5 + 4 * i, s, { dir: [-0.85 - 0.16 * i, 1, 0], crest: true, len: 3.8 - 0.7 * i, w: 0.55, curl: 0.7, hex: (j) => (j > 1 ? 0xc8c070 : 0xf2dc50) }))]) }),
   },
   onioohashi: {
     seg: [16, 22, 5, 7.4, 19.6], body: [11.6, 10.8], neck: [8.8, 7.4, 7], head: [7.2, 6],
@@ -144,7 +144,7 @@ export const TROPIC = {
     wing: { end: 8, tip: 12, prim: 0xf2f4f2, hex: (x, y, h) => snow(h * (0.6 + 0.8 * y)) },
     tail: { w: 2.2, n: 3, spread: 6, hex: () => 0xf2f3ee },
     leg: { t: 3, r: 0.62, toe: 4.8, zygo: true, lean: 0.6, sit: 0.96, thigh: 1.9, hex: 0x4a484c, claw: 0x1c1a1c, plume: snow },
-    extra: ({ plume }) => ({ head: both((s) => [0, 1, 2, 3, 4].map((i) => plume(2.84 - 0.12 * i, 5 + 3 * i, s, { dir: [-0.85 - 0.14 * i, 1, 0], crest: true, len: 8.6 - 1.1 * i, w: 1.15, curl: 2, hex: (j) => (j ? 0xf4d62c : 0xf6e67a), prof: [0.5, 0.9, 1, 0.35] }))) }), // 前へ反る黄色い冠羽
+    extra: ({ plume }) => ({ head: both((s) => [0, 1, 2, 3, 4].map((i) => plume(2.74 - 0.09 * i, 5 + 3 * i, s, { dir: [-0.85 - 0.14 * i, 1, 0], crest: true, len: 8.6 - 1.1 * i, w: 1.15, curl: 2, hex: (j) => (j ? 0xf4d62c : 0xf6e67a), prof: [0.5, 0.9, 1, 0.35] }))) }), // 前へ反る黄色い冠羽
   },
   sekiseiinko: {
     seg: [9.6, 5.8, 1.2, 2.2, 1.1], body: [4.2, 3.9], neck: [3.2, 2.75, 2.65], head: [2.65, 2.45], bill: beak(0.55, 0.5, 0.36), pitch: parrot(46, 9),

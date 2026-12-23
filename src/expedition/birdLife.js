@@ -15,7 +15,7 @@ const probe = mk({ feedMin: 0.02, peck: 7, stand: true, dry: true, share: { feed
 /** 跳ねて歩く小鳥 */
 const hop = mk({ feedMin: 0, peck: 9, stand: true, dry: true, hop: 0.07, share: { feed: 0.4, stroll: 0.36, rest: 0.24 }, feed: [3, 8], stroll: [3, 8], rest: [6, 18] });
 /** 止まって見張る鳥（猛禽・フクロウ・カワセミ・サンコウチョウ） */
-const watch = mk({ feedMin: 0, peck: 3, stand: true, dry: true, share: { feed: 0.1, stroll: 0.2, rest: 0.7 }, feed: [3, 7], stroll: [4, 9], rest: [20, 60] });
+const watch = mk({ feedMin: 0, peck: 3, stand: true, dry: true, share: { feed: 0.18, stroll: 0.37, rest: 0.45 }, feed: [3, 7], stroll: [4, 9], rest: [10, 28] });
 /** よちよち歩くインコ・オウム */
 const waddle = mk({ feedMin: 0, peck: 4, stand: true, dry: true, share: { feed: 0.34, stroll: 0.34, rest: 0.32 }, feed: [4, 11], stroll: [5, 12], rest: [10, 28] });
 
