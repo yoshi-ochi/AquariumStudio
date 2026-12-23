@@ -5,17 +5,29 @@
  */
 import { josa } from './josa.js';
 
-export const LANGS = { ja: '日本語', en: 'English', ko: '한국어' };
+/**
+ * 対応する言語の表。言語を足すときは、ここに1行と訳のフォルダ（src/i18n/<言語>/）を1つ足す。
+ * locale：数・日時の書式。gap：「2日 3時間」のように単位の間を空けるか。pack：訳（日本語の利用者は読み込まない）
+ */
+const TABLE = {
+  ja: { name: '日本語', locale: 'ja-JP', gap: '' },
+  en: { name: 'English', locale: 'en-US', gap: ' ', pack: () => import('./en/index.js') },
+  ko: { name: '한국어', locale: 'ko-KR', gap: ' ', pack: () => import('./ko/index.js') },
+  'zh-TW': { name: '繁體中文（台灣）', locale: 'zh-TW', gap: '', pack: () => import('./zh-TW/index.js') },
+  'zh-HK': { name: '繁體中文（香港）', locale: 'zh-HK', gap: '', pack: () => import('./zh-HK/index.js') },
+};
+export const LANGS = Object.fromEntries(Object.entries(TABLE).map(([id, v]) => [id, v.name]));
 const KEY = 'aq-lang';
-/** 言語ごとの訳（日本語の利用者は読み込まない。別のファイルに分けて、必要なときだけ読む） */
-const PACKS = { en: () => import('./en/index.js'), ko: () => import('./ko/index.js') };
-/** 数・日時の書式 */
-const LOCALES = { ja: 'ja-JP', en: 'en-US', ko: 'ko-KR' };
 
+/** 端末や URL の言語コード → 対応する言語。簡体字（zh-CN・zh-Hans）は対応しないので null */
 const pick = (code) => {
   const c = String(code ?? '').toLowerCase();
   if (c.startsWith('ja')) return 'ja';
   if (c.startsWith('en')) return 'en';
+  if (/^zh\b/.test(c) && !c.includes('hans')) {
+    if (/-(hk|mo)\b/.test(c)) return 'zh-HK';
+    if (/-(tw|hant)\b/.test(c)) return 'zh-TW';
+  }
   if (c.startsWith('ko')) return 'ko';
   return null;
 };
@@ -41,9 +53,13 @@ function detect() {
 }
 
 export const lang = detect();
+/** 言語の系統（zh-TW・zh-HK → zh）。管理者が書く文の欄と、数の単位はこれで分ける */
+export const family = lang.split('-')[0];
 /** 数・日時の書式（toLocaleString に渡す） */
-export const LOCALE = LOCALES[lang];
-const pack = lang === 'ja' ? null : await PACKS[lang]?.();
+export const LOCALE = TABLE[lang].locale;
+/** 単位の間の空き（「2天3小時」は空けない・「2d 3h」は空ける） */
+export const GAP = TABLE[lang].gap;
+const pack = (await TABLE[lang].pack?.()) ?? null;
 const dict = pack?.default ?? null;
 /** 生き物・採取地・合同調査の訳（id で引く。src/i18n/dataLocale.js）。日本語では null */
 export const DATA = pack?.species ? { species: pack.species, places: pack.places, joint: pack.joint } : null;
@@ -57,6 +73,9 @@ export function t(ja, vars) {
   if (vars != null) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
   return lang === 'ko' ? josa(s) : s;
 }
+
+/** 管理者が書く文（お知らせ・ガチャの名前）。byLang は { en, zh, … }。画面の言語 → 英語 → 日本語の順 */
+export const pickText = (ja, byLang) => (lang === 'ja' ? ja : byLang?.[family] || byLang?.en || ja);
 
 /** 数の区切り（1,234）。言語に合わせる */
 export const fmt = (n, opts) => Number(n).toLocaleString(LOCALE, opts);
