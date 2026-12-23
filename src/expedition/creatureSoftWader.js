@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { rod, mix, lump, loft, plate, basis, blade, wound } from './creatureKit.js';
 import { skin, skinLoft, fromImage, tubeSections } from './creatureSkin.js';
 import { LIMB, setPose, tagLimb, turnXY, bendHead, reframe, diffPose, rise } from './creaturePose.js';
+import { SEABIRDS } from './creatureSoftSeabird.js';
 
 /**
  * 長い脚で立つ鳥（c.kind = 'wader'）。立った高さをほぼ1、y=0 が足の裏、+X が顔の向き。
@@ -230,7 +231,9 @@ const KINDS = { shoebill, flamingo };
 
 /** 色は写真から決めたので、陰影で色相を動かさない（userData.photo） */
 export function waderKind(c, helpers) {
-  if (c.kind !== 'wader' || !KINDS[c.id]) return null;
+  if (c.kind !== 'wader') return null;
+  if (SEABIRDS[c.id]) return SEABIRDS[c.id](c, helpers); // ウミウ・ウミネコ・ペリカン・アホウドリ
+  if (!KINDS[c.id]) return null;
   const { parts, pose } = KINDS[c.id](c, helpers);
   pose();
   wound(parts);

@@ -24,6 +24,7 @@ export const VOICES = {
   // ペンギンは鳴かせない（合成の声が不自然なため外した。#388）
   // 海鳥・水辺の鳥
   umiu: v('gull', 0.55),
+  umineko: v('gull', 1),
   puffin: v('gull', 0.75),
   albatross: v('gull', 0.7),
   flamingo: v('honk', 1, [6, 16]),

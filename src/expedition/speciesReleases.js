@@ -257,4 +257,11 @@ export const RELEASES = {
   // 2026-12-21
   // 2026-12-22
   futoago: '2026-12-22',
+  // 2026-12-23
+  galapenguin: '2026-12-23',
+  adelie: '2026-12-23',
+  umiu: '2026-12-23',
+  umineko: '2026-12-23',
+  pelican: '2026-12-23',
+  albatross: '2026-12-23',
 };
