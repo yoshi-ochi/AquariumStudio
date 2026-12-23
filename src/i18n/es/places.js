@@ -29,6 +29,7 @@ export const places = {
   mekong: ['Río Mekong', 'Gran río del Sudeste Asiático, hogar de bagres y carpas gigantes'],
   antarctic: ['Océano Austral', 'Mar gélido con icebergs, hogar de pingüinos y peces de hielo'],
   ariake: ['Mar de Ariake', 'Mar de extensas planicies de marea, donde el nivel sube y baja hasta 6 m'],
+  maine: ['Golfo de Maine', 'Un golfo frío en la costa este de Norteamérica. Las langostas se ocultan entre las rocas y pasa el atún rojo del Atlántico'],
 };
 
 export const joint = {

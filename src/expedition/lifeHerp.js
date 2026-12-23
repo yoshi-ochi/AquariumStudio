@@ -262,7 +262,7 @@ export function herp(m, ctx, dt, time) {
   height(m, ctx, dt);
   // 地面では傾きに沿い、泳ぐときは上下の動きに沿って体を傾ける
   const low = m.y - groundY(ctx, m.x, m.z) < L * STILL;
-  const lean = low ? clamp(slopeAt(ctx, m, L * 0.18), -0.7, 0.7) : m.st === 'move' ? clamp((m.vy ?? 0) / Math.max(m.v, L * 0.15), -0.6, 0.6) * 0.8 : 0;
+  const lean = low ? clamp(slopeAt(ctx, m, L * 0.18), -0.7, 0.7) : a?.float && S.tilt ? S.tilt : m.st === 'move' ? clamp((m.vy ?? 0) / Math.max(m.v, L * 0.15), -0.6, 0.6) * 0.8 : 0;
   m.pitch = ease(m.pitch, m.st === 'rise' || m.st === 'gulp' ? pitch : lean + pitch, 5, dt);
   m.roll = 0;
   m.pose.b = ease(m.pose.b, tail, 6, dt);

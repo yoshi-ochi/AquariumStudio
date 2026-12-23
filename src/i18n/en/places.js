@@ -29,6 +29,7 @@ export const places = {
   mekong: ['Mekong River', 'A great river through Southeast Asia, home to giant catfish and carp'],
   antarctic: ['Southern Ocean', 'A frigid sea of icebergs, home to penguins and icefish'],
   ariake: ['Ariake Sea', 'A sea of wide tidal flats, with tides that rise and fall up to 6 m'],
+  maine: ['Gulf of Maine', 'A cold gulf on the east coast of North America. Lobsters hide among the rocks and Atlantic bluefin tuna pass through'],
 };
 export const joint = {
   ship: ['Joint Research Vessel Cruise', 'Operate a research vessel together and survey the ocean depths'],

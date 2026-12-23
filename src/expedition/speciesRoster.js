@@ -3,7 +3,7 @@
  *
  * 魚種はモデルが出来た時点で本番に出る（speciesRelease.js）：
  *   - 写真をトレースした体（creatureAnatomy*.js の ANATOMY[id]）を追加する、または
- *   - 体形の組み立てで作った種は model: true を付ける
+ *   - 体形の組み立てで作った種は model: true を付ける（第70〜80弾は batches/lifeNN.js の ready に id を書く）
  * main へマージすると GitHub Actions が GitHub Pages に公開し、ログイン時に「新しく追加された魚種」として案内される。
  * 公開日は `npm run species:release` で speciesReleases.js に記録する（tools/species-release.mjs）。
  *
@@ -16,6 +16,7 @@ import { PLANNED_JAPAN } from './speciesPlannedJapan.js';
 import { PLANNED_REEF } from './speciesPlannedReef.js';
 import { PLANNED_WORLD } from './speciesPlannedWorld.js';
 import { PLANNED_SLUG } from './speciesPlannedSlug.js';
+import { PLANNED_70 } from './speciesPlanned70.js';
 import { GACHA_PLANNED } from '../gacha/gachaSpecies.js';
 import { VISIT_PLANNED } from './speciesPlannedVisit.js';
 
@@ -63,7 +64,7 @@ const PLANNED_FIRST = [
 
 /** 追加予定種の全部（最初の33種＋日本・サンゴ礁と外洋・世界・ウミウシの各ファイル＋生き物ガチャ限定種＋水族館スタンプ限定種）。後半の種は at に採取地の id を持つ。ガチャ限定種は gacha、スタンプ限定種は visit を持ち、採取地には入らない */
 for (const p of PLANNED_FIRST) p.sci ??= SCI[p.id];
-export const PLANNED = [...PLANNED_FIRST, ...PLANNED_JAPAN, ...PLANNED_REEF, ...PLANNED_WORLD, ...PLANNED_SLUG, ...GACHA_PLANNED, ...VISIT_PLANNED];
+export const PLANNED = [...PLANNED_FIRST, ...PLANNED_JAPAN, ...PLANNED_REEF, ...PLANNED_WORLD, ...PLANNED_SLUG, ...PLANNED_70, ...GACHA_PLANNED, ...VISIT_PLANNED];
 
 /** 新しい採取地（日本海側と世界各地）。pool にはモデルのある種だけが残る。water は水域（'river' 川・'lake' 湖。無ければ海）で、漁の再現が川用に変わる */
 export const NEW_PLACES = [
@@ -88,6 +89,7 @@ export const NEW_PLACES = [
   { id: 'africa', name: 'アフリカの川と湖', text: 'タンガニーカ湖のシクリッドとコンゴ川の古代魚', stage: 3, cost: 320000, seconds: 3000, lat: -6.0, lon: 29.5, opened: '2026-11-26', zone: 'tropical', water: 'river', pool: [] },
   { id: 'guinea', name: 'ギニア湾', text: 'ニジェール川が注ぐ西アフリカの暖かい湾。マングローブの入り江にマナティーが暮らす', stage: 3, cost: 300000, seconds: 3000, lat: 4.0, lon: 6.0, opened: '2026-12-17', zone: 'tropical', pool: ['bandou', 'shiira', 'bashou', 'manta'] },
   { id: 'mississippi', name: 'ミシシッピ川', text: '北アメリカ最大の川。ガーやヘラチョウザメなど古代魚が暮らす', stage: 3, cost: 240000, seconds: 2400, lat: 30.0, lon: -90.1, opened: '2026-11-26', zone: 'temperate', water: 'river', pool: [] },
+  { id: 'maine', name: 'メイン湾', text: '北アメリカ東岸の冷たい湾。ロブスターが岩場に隠れ、タイセイヨウクロマグロが回ってくる', stage: 3, cost: 260000, seconds: 2400, lat: 43.3, lon: -68.6, opened: '2026-12-23', zone: 'cold', pool: ['atlbluefin', 'mola', 'yoshikirizame'] },
 ];
 
 /** 地図に出すのに必要な、捕れる魚種の数 */

@@ -1,4 +1,5 @@
 import { behaviorOf, groundOf } from './behaviorData.js';
+import { BATCH_BEH } from './batches/life.js';
 import { TAU, clamp, clampXZ } from './lifeKit.js';
 import { initCruise, cruise, repath } from './lifeCruise.js';
 import { homeOf, pickWander, initWander, wander, restSpot, initRest, rest, initWalk, walk } from './lifeRoam.js';
@@ -70,7 +71,7 @@ export function createMotion(c, L, ctx, r, sh, index) {
     beh,
     L,
     r,
-    mode: MODES[beh.mode] && [NEEDS[beh.mode] ?? c.kind].flat().includes(c.kind) ? beh.mode : 'wander',
+    mode: MODES[beh.mode] && (BATCH_BEH[c.id]?.[0] === beh.mode || [NEEDS[beh.mode] ?? c.kind].flat().includes(c.kind)) ? beh.mode : 'wander',
     cs: Math.max(0.002, beh.cruise * L),
     x: 0,
     y: 0,

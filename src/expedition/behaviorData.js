@@ -2,6 +2,7 @@ import { t } from '../i18n/i18n.js';
 import { PELAGIC } from './behaviorPelagic.js';
 import { BIRD_LIFE } from './birdLife.js';
 import { REEF } from './behaviorReef.js';
+import { BATCH_BEH } from './batches/life.js';
 /**
  * 魚種ごとの行動（泳ぐ速さ・緩急・居場所・特殊な行動）。lifeMotion.js が水槽内の動きに使う。
  *
@@ -35,7 +36,8 @@ import { REEF } from './behaviorReef.js';
  *   station 流れに頭を向けて定位し、流れてくる餌へ飛び出して戻る（渓流魚。lifeStation.js・数値の出典は stationData.js）。
  *           flow は定位点の流れの速さ（体長/秒）、reach は飛び出す距離（体長の倍数）、feed は飛び出す平均間隔（秒）、
  *           terr はなわばりの間隔（体長の倍数。混んだ水槽では詰める）、graze は石の藻を食む（アユ）、shoal は群れで定位する
- * sand    砂の面に足を着ける（体が小さく、底から3cm 上の y0 では浮いて見える種。walk・rest）
+ * sand    砂の面に足を着ける（体が小さく、底から3cm 上の y0 では浮いて見える種。walk・rest・burrow・crevice）
+ * apart   burrow の群れの間隔（体長の倍数。既定 0.3。土台の幅が広い種だけ広げる）
  * layer は泳ぐ高さの範囲（水底0〜水面1）。events は周回中に起こす特別な行動
  * trail   長い触手の先が底に着かない高さを保つ（pulse。アカクラゲなど）
  * afloat  浮き袋を水面から出して浮く（pulse。カツオノエボシ）。値は体長に対する、体の原点から水面までの高さ
@@ -92,6 +94,12 @@ const FORM_BEH = {
   garden: B('burrow', 0),
   tubeworm: B('burrow', 0, { fixed: true }), // ハオリムシ：棲管の束が底に立ったまま動かない
   tunicate: B('burrow', 0, { fixed: true }), // ホヤ：柄で岩に付いたまま動かない
+  sponge: B('burrow', 0, { fixed: true }), // 海綿：底に立ったまま動かない
+  pyrosome: B('pulse', 0.05, { layer: [0.3, 0.9] }), // ヒカリボヤ：筒の形の群体で漂う
+  starfish: B('walk', 0.01, { sand: true }), // ヒトデ：管足でごくゆっくりはう
+  urchin: B('walk', 0.02, { sand: true }), // ウニ
+  seacucumber: B('walk', 0.01, { sand: true }), // ナマコ
+  shell: B('walk', 0.02, { sand: true }), // 殻を背負ってはう巻貝
   ray: B('rest', 0.5, { bury: 0.3, rest: [20, 60] }),
   squid: B('wander', 0.8, { burst: 4, every: 35, back: true, school: true }),
   cuttle: B('wander', 0.3, { pause: 0.5, layer: [0.05, 0.4], back: true }),
@@ -112,6 +120,7 @@ const FORM_BEH = {
 export const ID_BEH = {
   ...Object.fromEntries(Object.entries(PELAGIC).map(([id, a]) => [id, B(...a)])), // 小魚の群れを追う魚（behaviorPelagic.js）
   ...Object.fromEntries(Object.entries(REEF).map(([id, a]) => [id, B(...a)])), // ダイビングで人気の種（behaviorReef.js）
+  ...Object.fromEntries(Object.entries(BATCH_BEH).map(([id, a]) => [id, B(...a)])), // 第70〜80弾（batches/lifeNN.js）
   // マグロ・カジキ・外洋の高速遊泳魚（止まらずに泳ぎ続ける）
   kuromaguro: B('cruise', 1.0, { burst: 3.5, every: 25, school: true, layer: [0.3, 0.85], hunt: 50, events: ['leap'], leapH: 0.5 }), // 群れで小魚を追い、水面で跳ねる
   atlbluefin: B('cruise', 1.0, { burst: 3.5, every: 25, school: true, layer: [0.3, 0.85], hunt: 50, events: ['leap'], leapH: 0.5 }),
@@ -230,7 +239,7 @@ export const ID_BEH = {
   takaashi: B('walk', 0.05, { side: false, gait: 0.09 }), // 深海の巨大ガニ。長い脚を交互に踏み出してゆっくり歩く
   mitsukurizame: B('cruise', 0.3, { layer: [0.05, 0.4] }), // 底の近くをゆっくり泳ぐ（体が柔らかく、活発でない）
   taraba: B('walk', 0.06, { side: false, gait: 0.08 }), // カニと違い、前へも歩く。脚を交互に踏み出す
-  ogusoku: B('walk', 0.15, { gait: 0.05 }),
+  ogusoku: B('walk', 0.15, { sand: true, gait: 0.05 }),
   kabutogani: B('walk', 0.15, { bury: 0.3 }),
   bandou: B('cruise', 1.2, { burst: 3, every: 30, layer: [0.3, 0.9], events: ['breathe', 'leap'], leapH: 1, pair: true, hunt: 60 }), // 2頭で並んで泳ぎ、そろって呼吸・跳躍する
   hashinagairuka: B('cruise', 1.2, { burst: 3, every: 25, layer: [0.4, 0.95], events: ['breathe', 'spin', 'leap'], leapH: 1, pair: true }),
@@ -375,5 +384,5 @@ export function behaviorOf(c) {
 }
 
 /** 体の中心から腹（接地面）までの高さ（全長比）。モデルの原点が底にある体形は 0 */
-export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, tubeworm: 0, tunicate: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, tritonia: 0, bubble: 0, dumbo: 0, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
+export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, tubeworm: 0, tunicate: 0, sponge: 0, starfish: 0, urchin: 0, seacucumber: 0, shell: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, tritonia: 0, bubble: 0, dumbo: 0, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
 export const groundOf = (c, beh) => beh.ground ?? GROUND[c.form] ?? 0.09;
