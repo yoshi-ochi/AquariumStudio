@@ -3,6 +3,7 @@ import { piecesOf, fishToNext, maxFish, legacyXpToFish } from './growth.js';
 import { getCreature, getDestination, CATCH_WEIGHT, travelPlan, inSeason } from './creatureData.js';
 import { allot } from './catchLimit.js';
 import { catchPool } from './slugMode.js';
+import { isKind, totalOf, tidyKinds, dropKinds } from '../breeding/variantKinds.js';
 
 /**
  * 採取遠征の進行と、捕まえた生物の在庫。
@@ -24,8 +25,8 @@ export class Expeditions extends EventTarget {
     this.released = []; // 満杯で放流した生き物（直前の受け取り分）
     this.refused = []; // 受取拒否で放流した生き物（直前の受け取り分）
     this.refuse = new Set(); // 受取拒否にした種（育成が終わっている間だけ効く）
-    this.variants = {}; // アルビノ・変色個体の数 { 種id: { albino, morph } }（在庫の数の内数）
-    this.lastVariants = null; // 直前の take で一緒に減ったアルビノ・変色個体
+    this.variants = {}; // 色違いの数 { 種id: { 種類: 匹数 } }（在庫の数の内数）
+    this.lastVariants = null; // 直前の take で一緒に減った色違い { 種類: 匹数 }
     this.getBonusTeams = () => 0; // 課金の調査隊（永久解放・館長パス）。main.js が wallet につなぐ
   }
 
@@ -195,55 +196,54 @@ export class Expeditions extends EventTarget {
   take(id, n = 1) {
     if (this.count(id) < n) return false;
     this.creatures[id] -= n;
-    this.lastVariants = this._clampVariants(id); // ふつうの個体から先に使い、足りない分だけアルビノなどが減る
+    this.lastVariants = this._clampVariants(id); // ふつうの個体から先に使い、足りない分だけ色違いが減る
     this._emit();
     return true;
   }
 
-  // ---- アルビノ・変色個体（在庫の数の内数） ----------------------------------------
+  // ---- 色違い（在庫の数の内数。種類は src/breeding/variantKinds.js） ----------------
 
+  /** { 種類: 匹数 }（持っている種類だけ） */
   variantsOf(id) {
-    return { albino: 0, morph: 0, ...this.variants[id] };
+    return { ...this.variants[id] };
   }
 
   variantTotal(id) {
-    const v = this.variantsOf(id);
-    return v.albino + v.morph;
+    return totalOf(this.variants[id]);
   }
 
-  /** アルビノなどを n 匹ぶん記録する（在庫の数はすでに増えていること） */
+  /** 色違いを n 匹ぶん記録する（在庫の数はすでに増えていること） */
   addVariant(id, kind, n = 1) {
-    if (!(n > 0) || !['albino', 'morph'].includes(kind)) return;
+    if (!(n > 0) || !isKind(id, kind)) return;
     const v = this.variantsOf(id);
-    v[kind] += n;
+    v[kind] = (v[kind] ?? 0) + n;
     this.variants[id] = v;
     this._clampVariants(id);
     this._emit();
   }
 
-  /** アルビノなどを n 匹取り出す（水槽へ展示するとき） */
+  /** 色違いをまとめて記録する。moved = { 種類: 匹数 } */
+  addVariants(id, moved) {
+    for (const [k, n] of Object.entries(moved ?? {})) this.addVariant(id, k, n);
+  }
+
+  /** 色違いを n 匹取り出す（水槽へ展示するとき） */
   takeVariant(id, kind, n = 1) {
     const v = this.variantsOf(id);
-    if (v[kind] < n || this.count(id) < n) return false;
+    if (!(v[kind] >= n) || this.count(id) < n) return false;
     v[kind] -= n;
     this.variants[id] = v;
     this.creatures[id] -= n;
+    this._clampVariants(id);
     this._emit();
     return true;
   }
 
-  /** 在庫の数を超えたアルビノなどを減らす（変色→アルビノの順）。減った数を返す */
+  /** 在庫の数を超えた色違いを減らし、0匹の種類を消す。減った分 { 種類: 匹数 } を返す */
   _clampVariants(id) {
-    const v = this.variantsOf(id);
-    const gone = { albino: 0, morph: 0 };
-    let over = v.albino + v.morph - this.count(id);
-    for (const k of ['morph', 'albino']) {
-      const d = Math.min(Math.max(0, over), v[k]);
-      v[k] -= d;
-      gone[k] = d;
-      over -= d;
-    }
-    if (v.albino || v.morph) this.variants[id] = v;
+    const v = tidyKinds(id, this.variants[id]);
+    const gone = dropKinds(v, totalOf(v) - this.count(id));
+    if (Object.keys(v).length) this.variants[id] = v;
     else delete this.variants[id];
     return gone;
   }
@@ -258,7 +258,7 @@ export class Expeditions extends EventTarget {
    * 展示していない魚種は、在庫に最低1匹残す（全部使うと手元からいなくなるため）
    */
   usable(id, shown = 0) {
-    // アルビノ・変色個体は成長に使わない
+    // 色違いは成長に使わない
     return Math.max(0, this.count(id) - this.variantTotal(id) - (shown > 0 ? 0 : 1));
   }
 

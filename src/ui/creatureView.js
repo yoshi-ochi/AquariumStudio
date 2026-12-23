@@ -122,7 +122,7 @@ export class CreatureView {
     this.picking = null; // 展示したら一覧へ戻る
     const list = (tank.userData.creatures ??= {});
     list[id] = (list[id] ?? 0) + n;
-    addTankVariants(tank, id, this.expeditions.lastVariants); // ふつうの個体が足りなければアルビノなども一緒に
+    addTankVariants(tank, id, this.expeditions.lastVariants); // ふつうの個体が足りなければ色違いも一緒に
     syncLife(tank);
     this.toast(tr('{0} を{1}匹 {2} に展示しました', [c.name, n, tankLabel(this.manager, tank)]));
     this.onChanged();
@@ -138,7 +138,7 @@ export class CreatureView {
     if (!tank.userData.creatures[id]) delete tank.userData.creatures[id];
     syncLife(tank);
     this.expeditions.give(id);
-    for (const k of ['albino', 'morph']) if (moved[k]) this.expeditions.addVariant(id, k, moved[k]);
+    this.expeditions.addVariants(id, moved);
     this.onChanged();
   }
 }

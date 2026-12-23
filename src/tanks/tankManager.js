@@ -19,6 +19,7 @@ import { updateTankLod } from './tankLod.js';
 import { updateFlow } from './tankFlow.js';
 import { syncDiscPlate } from './discTank.js';
 import { touchAppeal, appealVersion } from './appealVersion.js';
+import { loadVariants } from '../breeding/variants.js';
 
 /**
  * 館内に配置されたオブジェクトの管理。
@@ -83,8 +84,7 @@ export class TankManager {
     if (creatures && obj.userData.clip) {
       obj.userData.creatures = Object.fromEntries(Object.entries(creatures).filter(([id]) => getCreature(id))); // 削除した魚種は捨てる
       if (care) obj.userData.care = { ...care };
-      // アルビノ・変色個体（展示数の内数）
-      if (variants) obj.userData.variants = Object.fromEntries(Object.entries(variants).filter(([id]) => obj.userData.creatures[id] > 0).map(([id, v]) => [id, { ...v }]));
+      if (variants) obj.userData.variants = loadVariants(variants, obj.userData.creatures); // 色違い（展示数の内数）
       syncLife(obj);
     }
     return obj;
