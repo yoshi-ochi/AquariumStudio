@@ -33,6 +33,7 @@ export default {
   'エビ・カニ': 'Shrimp & crabs',
   '海獣': 'Marine mammals',
   'ヒトデ・貝': 'Starfish & shells',
+  'サンゴ・イソギンチャク': 'Corals & anemones',
   '調査船の共同運航': 'Joint Research Vessel Cruise',
   '調査船は、音波で海の中を探り、観測機器や網をワイヤーで深い海へ下ろして調べる「海の研究所」です。魚群探知機に映る深海散乱層は、昼は深みにひそみ、夜になると浅い方へ上がってくる小さな生き物の集まりです。': 'A research vessel is a “laboratory of the sea” that probes the water with sound and lowers instruments and nets deep on wires. The deep scattering layer seen on the fish finder is a mass of small creatures that hides deep by day and rises toward the surface at night.',
   '網を曳く時間は短くとどめ、採取は必要な数だけにします。測った水温・塩分・深さは、生き物のすむ環境を水槽で再現する手がかりになります。': 'Towing time is kept short and only the needed number are collected. Measured temperature, salinity and depth help recreate the creatures\' habitat in tanks.',

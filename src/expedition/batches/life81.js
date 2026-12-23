@@ -1,0 +1,27 @@
+/** 第81弾（カエル）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
+export default {
+  ready: [],
+  beh: {
+    ichigoyadoku: ['herp', 0.4, { ground: 0 }],
+    kiobiyadoku: ['herp', 0.4, { ground: 0 }],
+    madarayadoku: ['herp', 0.4, { ground: 0 }],
+    moudokufukiya: ['herp', 0.4, { ground: 0 }],
+    miiroyadoku: ['herp', 0.4, { ground: 0 }],
+    seakayadoku: ['herp', 0.4, { ground: 0 }],
+    ieamegaeru: ['herp', 0.4, { ground: 0 }],
+    cranwelltsuno: ['herp', 0.15, { ground: 0 }],
+    amazontsuno: ['herp', 0.15, { ground: 0 }],
+    marumetapioca: ['herp', 0.15, { ground: 0 }],
+    afurikaushigaeru: ['herp', 0.15, { ground: 0 }],
+    sabitomato: ['herp', 0.4, { ground: 0 }],
+    amefukura: ['herp', 0.15, { ground: 0 }],
+    juujimedoku: ['herp', 0.4, { ground: 0 }],
+    fleischmann: ['herp', 0.4, { ground: 0 }],
+    kokegaeru: ['herp', 0.15, { ground: 0 }],
+    mitsuzuno: ['herp', 0.15, { ground: 0 }],
+    wallacetobi: ['herp', 0.4, { ground: 0 }],
+    sauvage: ['herp', 0.15, { ground: 0 }],
+    kiniroadegaeru: ['herp', 0.4, { ground: 0 }],
+  },
+  herp: { ichigoyadoku: 'dartfrog', kiobiyadoku: 'dartfrog', madarayadoku: 'dartfrog', moudokufukiya: 'dartfrog', miiroyadoku: 'dartfrog', seakayadoku: 'dartfrog', ieamegaeru: 'dartfrog', cranwelltsuno: 'dartfrog', amazontsuno: 'dartfrog', marumetapioca: 'axolotl', afurikaushigaeru: 'dartfrog', sabitomato: 'dartfrog', amefukura: 'dartfrog', juujimedoku: 'dartfrog', fleischmann: 'dartfrog', kokegaeru: 'dartfrog', mitsuzuno: 'dartfrog', wallacetobi: 'dartfrog', sauvage: 'dartfrog', kiniroadegaeru: 'dartfrog' },
+};

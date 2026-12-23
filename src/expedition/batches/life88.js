@@ -1,0 +1,26 @@
+/** 第88弾（底生生物）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
+export default {
+  ready: [],
+  beh: {
+    muchiyagi: ['burrow', 0, { fixed: true, sand: true }],
+    muchikaramatsu: ['burrow', 0, { fixed: true, sand: true }],
+    isobana: ['burrow', 0, { fixed: true, sand: true }],
+    ootogetosaka: ['burrow', 0, { fixed: true, sand: true }],
+    umisaboten: ['burrow', 0, { fixed: true, sand: true }],
+    togeumiera: ['burrow', 0, { fixed: true, sand: true }],
+    akasango: ['burrow', 0, { fixed: true, sand: true }],
+    iboyagi: ['burrow', 0, { fixed: true, sand: true }],
+    hatagoisoginchaku: ['burrow', 0, { fixed: true, sand: true }],
+    umeboshiisoginchaku: ['burrow', 0, { fixed: true, sand: true }],
+    murasakihanaginchaku: ['burrow', 0, { fixed: true, sand: true }],
+    umiuchiwa: ['burrow', 0, { fixed: true, sand: true }],
+    umishida: ['burrow', 0, { fixed: true, sand: true }],
+    torinoashi: ['burrow', 0, { fixed: true, sand: true }],
+    tezurumozuru: ['burrow', 0, { fixed: true, sand: true }],
+    mizugamekaimen: ['burrow', 0, { fixed: true, sand: true }],
+    maboya: ['burrow', 0, { fixed: true, sand: true }],
+    keyarimushi: ['burrow', 0, { fixed: true, sand: true }],
+    pipeuni: ['walk', 0.006, { sand: true }],
+    takonomakura: ['walk', 0.004, { sand: true }],
+  },
+};

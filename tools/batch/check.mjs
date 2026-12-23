@@ -11,11 +11,12 @@
  *         全部の部品が wound のときだけ陰影に効く（それ以外は bakeFacets が外向きにそろえる）ので、そのときだけ ✗ にする
  *   動き  5m の水槽で 60 秒動かす。効いた mode と、位置が NaN になったコマ数・体がガラスの外へ出たコマの割合
  */
-import { idsOf, openVite, dropCache } from './ids.mjs';
+import { idsOf, openVite, dropCache, takeTurn } from './ids.mjs';
 
 const args = process.argv.slice(2);
 const move = !args.includes('--no-move');
 const ids = await idsOf(args.filter((a) => !a.startsWith('--')));
+await takeTurn();
 const s = await openVite({ middlewareMode: true });
 const load = (p) => s.ssrLoadModule(p);
 const f3 = (v) => v.toFixed(3);
@@ -105,7 +106,8 @@ try {
         if (strict && (sum('inside') || clash)) ng.push('面の向き');
       }
       if (nan) ng.push('NaN');
-      if (real && (size[0] > 1.6 || size[0] < 0.4)) ng.push('長さ');
+      const long = behaviorOf(def).mode === 'burrow' ? Math.max(...size) : size[0]; // 底に立つ種（サンゴなど）は、いちばん長い辺
+      if (real && (long > 1.6 || long < 0.4)) ng.push('長さ');
       const ready = isModeled(def) || !BATCH_BEH[id];
       if (ready && !real) ng.push('ready なのに形が無い');
       let run = '';

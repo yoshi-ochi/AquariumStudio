@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,7 +7,7 @@ export const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 /** 引数（弾の番号か id。混ぜてよい。空なら全部）を id の一覧にする。弾の id は batches/lifeNN.js の beh の並び */
 export async function idsOf(args) {
-  const nums = Array.from({ length: 11 }, (_, i) => String(70 + i));
+  const nums = Array.from({ length: 25 }, (_, i) => String(70 + i));
   const of = async (n) => Object.keys((await import(new URL(`../../src/expedition/batches/life${n}.js`, import.meta.url))).default.beh);
   const list = [];
   for (const a of args.length ? args : nums) list.push(...(nums.includes(a) ? await of(a) : [a]));
@@ -21,3 +22,25 @@ export async function openVite(server = {}) {
   return createServer({ root: ROOT, configFile: false, envDir: path.join(ROOT, 'tools/batch'), server: { watch: null, hmr: false, ...server }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] }, cacheDir: path.join(ROOT, `node_modules/.vite-batch-${process.pid}`) });
 }
 export const dropCache = () => fs.rmSync(path.join(ROOT, `node_modules/.vite-batch-${process.pid}`), { recursive: true, force: true });
+
+/**
+ * 検査と撮影を1つずつにする（メモリの少ない PC で、並べて動かすと固まる）。前の人が終わるまで待ち、自分が終わると札を外す。
+ * 札は一時フォルダに置き、持ち主のプロセスが無くなっていれば外して続ける。
+ */
+export async function takeTurn() {
+  const lock = path.join(os.tmpdir(), 'aquarium-batch.lock');
+  const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+  for (;;) {
+    try {
+      fs.writeFileSync(lock, String(process.pid), { flag: 'wx' });
+      break;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      let pid = 0;
+      try { pid = Number(fs.readFileSync(lock, 'utf8')); } catch { continue; }
+      if (pid && !alive(pid)) fs.rmSync(lock, { force: true });
+      else await new Promise((ok) => setTimeout(ok, 500 + Math.random() * 500));
+    }
+  }
+  process.on('exit', () => fs.rmSync(lock, { force: true }));
+}

@@ -1,5 +1,5 @@
 /**
- * 第70〜80弾の組み立てをまとめる口。弾の担当者は buildNN.js だけを直し、このファイルには触らない。
+ * 第70〜94弾の組み立てをまとめる口。弾の担当者は buildNN.js だけを直し、このファイルには触らない。
  *
  * buildNN.js は id → (c, helpers) => 部品の配列、または { parts, mode, opacity, rest } を持つ。
  *   helpers = { grid, fin, solid, tint }（creatureBuilder.js）。配列だけ返すと mode 3（体をくねらせない）。
@@ -18,8 +18,22 @@ import b77 from './build77.js';
 import b78 from './build78.js';
 import b79 from './build79.js';
 import b80 from './build80.js';
+import b81 from './build81.js';
+import b82 from './build82.js';
+import b83 from './build83.js';
+import b84 from './build84.js';
+import b85 from './build85.js';
+import b86 from './build86.js';
+import b87 from './build87.js';
+import b88 from './build88.js';
+import b89 from './build89.js';
+import b90 from './build90.js';
+import b91 from './build91.js';
+import b92 from './build92.js';
+import b93 from './build93.js';
+import b94 from './build94.js';
 
-const BUILD = { ...b70, ...b71, ...b72, ...b73, ...b74, ...b75, ...b76, ...b77, ...b78, ...b79, ...b80 };
+const BUILD = { ...b70, ...b71, ...b72, ...b73, ...b74, ...b75, ...b76, ...b77, ...b78, ...b79, ...b80, ...b81, ...b82, ...b83, ...b84, ...b85, ...b86, ...b87, ...b88, ...b89, ...b90, ...b91, ...b92, ...b93, ...b94 };
 
 /** この弾の組み立てがある種か（あれば、体形の魚の形は使わない） */
 export const hasBatch = (c) => !!BUILD[c.id];

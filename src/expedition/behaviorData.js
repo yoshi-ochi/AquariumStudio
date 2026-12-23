@@ -95,6 +95,7 @@ const FORM_BEH = {
   tubeworm: B('burrow', 0, { fixed: true }), // ハオリムシ：棲管の束が底に立ったまま動かない
   tunicate: B('burrow', 0, { fixed: true }), // ホヤ：柄で岩に付いたまま動かない
   sponge: B('burrow', 0, { fixed: true }), // 海綿：底に立ったまま動かない
+  coral: B('burrow', 0, { fixed: true, sand: true }), // サンゴ・ヤギ・イソギンチャク：底に付いたまま動かない
   pyrosome: B('pulse', 0.05, { layer: [0.3, 0.9] }), // ヒカリボヤ：筒の形の群体で漂う
   starfish: B('walk', 0.01, { sand: true }), // ヒトデ：管足でごくゆっくりはう
   urchin: B('walk', 0.02, { sand: true }), // ウニ
@@ -120,7 +121,7 @@ const FORM_BEH = {
 export const ID_BEH = {
   ...Object.fromEntries(Object.entries(PELAGIC).map(([id, a]) => [id, B(...a)])), // 小魚の群れを追う魚（behaviorPelagic.js）
   ...Object.fromEntries(Object.entries(REEF).map(([id, a]) => [id, B(...a)])), // ダイビングで人気の種（behaviorReef.js）
-  ...Object.fromEntries(Object.entries(BATCH_BEH).map(([id, a]) => [id, B(...a)])), // 第70〜80弾（batches/lifeNN.js）
+  ...Object.fromEntries(Object.entries(BATCH_BEH).map(([id, a]) => [id, B(...a)])), // 第70〜94弾（batches/lifeNN.js）
   // マグロ・カジキ・外洋の高速遊泳魚（止まらずに泳ぎ続ける）
   kuromaguro: B('cruise', 1.0, { burst: 3.5, every: 25, school: true, layer: [0.3, 0.85], hunt: 50, events: ['leap'], leapH: 0.5 }), // 群れで小魚を追い、水面で跳ねる
   atlbluefin: B('cruise', 1.0, { burst: 3.5, every: 25, school: true, layer: [0.3, 0.85], hunt: 50, events: ['leap'], leapH: 0.5 }),
@@ -384,5 +385,5 @@ export function behaviorOf(c) {
 }
 
 /** 体の中心から腹（接地面）までの高さ（全長比）。モデルの原点が底にある体形は 0 */
-export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, tubeworm: 0, tunicate: 0, sponge: 0, starfish: 0, urchin: 0, seacucumber: 0, shell: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, tritonia: 0, bubble: 0, dumbo: 0, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
+export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, tubeworm: 0, tunicate: 0, sponge: 0, coral: 0, starfish: 0, urchin: 0, seacucumber: 0, shell: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, tritonia: 0, bubble: 0, dumbo: 0, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
 export const groundOf = (c, beh) => beh.ground ?? GROUND[c.form] ?? 0.09;

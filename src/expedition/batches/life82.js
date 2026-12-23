@@ -1,0 +1,27 @@
+/** 第82弾（ヘビ）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
+export default {
+  ready: [],
+  beh: {
+    ballpython: ['herp', 0.1, { ground: 0 }],
+    ballpython_albino: ['herp', 0.1, { ground: 0 }],
+    ballpython_piebald: ['herp', 0.1, { ground: 0 }],
+    ballpython_banana: ['herp', 0.1, { ground: 0 }],
+    ballpython_bel: ['herp', 0.1, { ground: 0 }],
+    ballpython_clown: ['herp', 0.1, { ground: 0 }],
+    cornsnake: ['herp', 0.1, { ground: 0 }],
+    cornsnake_amel: ['herp', 0.1, { ground: 0 }],
+    cornsnake_snow: ['herp', 0.1, { ground: 0 }],
+    cornsnake_anery: ['herp', 0.1, { ground: 0 }],
+    seibushishibana: ['herp', 0.1, { ground: 0 }],
+    seibushishibana_albino: ['herp', 0.1, { ground: 0 }],
+    seibushishibana_conda: ['herp', 0.1, { ground: 0 }],
+    calking: ['herp', 0.1, { ground: 0 }],
+    milksnake: ['herp', 0.1, { ground: 0 }],
+    greenpython: ['herp', 0.1, { ground: 0 }],
+    nijiboa: ['herp', 0.1, { ground: 0 }],
+    boacon: ['herp', 0.1, { ground: 0 }],
+    carpetpython: ['herp', 0.1, { ground: 0 }],
+    sunbeam: ['herp', 0.1, { ground: 0 }],
+  },
+  herp: { ballpython: 'seakrait', ballpython_albino: 'seakrait', ballpython_piebald: 'seakrait', ballpython_banana: 'seakrait', ballpython_bel: 'seakrait', ballpython_clown: 'seakrait', cornsnake: 'seakrait', cornsnake_amel: 'seakrait', cornsnake_snow: 'seakrait', cornsnake_anery: 'seakrait', seibushishibana: 'seakrait', seibushishibana_albino: 'seakrait', seibushishibana_conda: 'seakrait', calking: 'seakrait', milksnake: 'seakrait', greenpython: 'seakrait', nijiboa: 'seakrait', boacon: 'seakrait', carpetpython: 'seakrait', sunbeam: 'seakrait' },
+};
