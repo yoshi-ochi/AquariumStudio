@@ -1,5 +1,6 @@
 import { t } from '../i18n/i18n.js';
 import { PELAGIC } from './behaviorPelagic.js';
+import { BIRD_LIFE } from './birdLife.js';
 import { REEF } from './behaviorReef.js';
 /**
  * 魚種ごとの行動（泳ぐ速さ・緩急・居場所・特殊な行動）。lifeMotion.js が水槽内の動きに使う。
@@ -259,6 +260,7 @@ export const ID_BEH = {
   umineko: B('wade', 0.34, { ground: 0 }),
   pelican: B('wade', 0.17, { ground: 0 }),
   albatross: B('wade', 0.18, { ground: 0 }),
+  ...Object.fromEntries(Object.entries(BIRD_LIFE).map(([id, S]) => [id, B('wade', S.walk, { ground: 0 })])), // 第56弾の鳥（birdLife.js）
   // 両生類・爬虫類の第2弾（モデルの原点は足の裏）
   // 両生類・爬虫類：行動の選び方は herpData.js（ここの数は歩く速さ）
   akahara: B('herp', 0.25, { ground: 0 }),

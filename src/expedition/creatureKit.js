@@ -176,6 +176,14 @@ export function wound(parts) {
         at.setXYZ(i + 1, at.getX(i + 2), at.getY(i + 2), at.getZ(i + 2));
         at.setXYZ(i + 2, x, y, z);
       }
+      // 脚・翼の振れ具合（tagLimb）も入れ替える。残すと、歩くときに面がばらける
+      const { aFin, aFinT } = g.attributes;
+      for (let i = 0; i < pos.count; i += 3) for (const at of [aFin, aFinT]) {
+        if (!at) continue;
+        const v = at.getX(i + 1);
+        at.setX(i + 1, at.getX(i + 2));
+        at.setX(i + 2, v);
+      }
     }
     g.userData.wound = true;
   }
