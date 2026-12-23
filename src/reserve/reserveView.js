@@ -41,7 +41,7 @@ export class ReserveView {
     };
     const row = (kind) => PARCELS.filter((p) => p.kind === kind).map(cell).join('');
     const map = `<div class="rv-map"><div class="rv-sea">${row('sea')}</div><div class="rv-land">${row('land')}</div></div>`;
-    return `${sum}<p class="gs-empty">${t('上の8区画が海域、下の4区画が陸域です。区画をタップして整備します。入り江・サンゴ礁の海・海藻の森・外洋は、整備が済むとタップで中に入れます（泳いで見て回り、中で生き物を追加します）。')}</p>${map}${this.sel ? this._parcel(getParcel(this.sel)) : ''}`;
+    return `${sum}<p class="gs-empty">${t('上の8区画が海域、下の4区画が陸域です。区画をタップして整備します。整備が済んだ区画はタップで中に入れます（泳いで見て回り、中で生き物を追加します）。')}</p>${map}${this.sel ? this._parcel(getParcel(this.sel)) : ''}`;
   }
 
   /** フィールドの中で出す一覧：その区画の生き物と、在庫から入れられる生き物 */
