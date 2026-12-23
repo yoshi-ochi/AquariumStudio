@@ -218,7 +218,7 @@ export default {
   '{0}匹{1}': '{0}{1}',
   ' ・ 入る': ' · Enter',
   '未整備': 'Not developed',
-  '上の8区画が海域、下の4区画が陸域です。区画をタップして整備します。入り江・サンゴ礁の海・海藻の森・外洋は、整備が済むとタップで中に入れます（泳いで見て回り、中で生き物を追加します）。': 'The top 8 plots are sea and the bottom 4 are land. Tap a plot to develop it. Once developed, you can tap Cove, Coral Reef Sea, Kelp Forest and Open Ocean to go inside (swim around and add creatures there).',
+  '上の8区画が海域、下の4区画が陸域です。区画をタップして整備します。整備が済んだ区画はタップで中に入れます（泳いで見て回り、中で生き物を追加します）。': 'The top 8 plots are sea and the bottom 4 are land. Tap a plot to develop it. Tap a developed plot to go inside (swim around and add creatures there).',
   '海域': 'Sea',
   '陸域': 'Land',
   '{0} ・ 維持費 毎時 {1}': '{0} · Upkeep {1}/hr',
