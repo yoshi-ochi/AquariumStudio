@@ -6,6 +6,7 @@
  */
 import * as THREE from 'three';
 import { pair } from './sheet.js';
+import { SLUG_HOST_PENDING } from '../../src/expedition/slugHostData.js';
 
 const DIRS = { quarter: [0.85, 0.75, 0.95], top: [0, 1, 0.001], side: [0, 0.06, 1], front: [1, 0.22, 0], back: [-0.8, 0.55, -0.6] };
 const LABEL = { quarter: '斜め前', top: '上', side: '横', front: '正面', back: '後ろ', host: '着底生物と' };
@@ -54,7 +55,7 @@ export function views(ids, { size = 360, cols = 1, angles = ['quarter', 'top', '
       const near = slug.userData.lod?.levels[0].object;
       if (near) { n = 0; near.traverse((m) => m.isMesh && (n += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3)); }
       x.fillText(`${def.name}  ${Math.round(n)}枚  ${(def.len * 1000).toFixed(0)}mm`, X + 10, Y + size * 0.075);
-    } else x.fillText(view === 'host' ? (spec?.host ?? '餌調査待ち') : LABEL[view], X + 10, Y + size * 0.075);
+    } else x.fillText(view === 'host' ? (spec?.host ?? (/着底する相手なし/.test(SLUG_HOST_PENDING[id]) ? '着底する相手なし' : '餌調査待ち')) : LABEL[view], X + 10, Y + size * 0.075);
   }));
   r.dispose();
   return out;
