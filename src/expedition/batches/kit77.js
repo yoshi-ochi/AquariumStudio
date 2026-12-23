@@ -38,6 +38,16 @@ export const oralOf = (P, T, out, from = 0.34, k = 0.9) => P.map((p, j) => {
   return V(0, -1, 0).multiplyScalar(1 - w * k).addScaledVector(V(d.z, 0, -d.x), out * w * 1.25);
 });
 
+/** 口側の向きを、付け根の向き o0 からねじらずに先へ送る（丸まる腕でも面が裏返らない） */
+export const carry = (P, o0) => {
+  let o = o0.clone();
+  return P.map((p, j) => {
+    const d = P[Math.min(P.length - 1, j + 1)].clone().sub(P[Math.max(0, j - 1)]).normalize();
+    o = o.clone().addScaledVector(d, -o.dot(d)).normalize();
+    return o;
+  });
+};
+
 /** となり合う腕 A・B の芯のあいだの膜。depth：付け根から張る深さ（t）、notch：ふちのくぼみ、skin(p, j) → 色、mid：外向きを決める中心 */
 export function web(f, A, B, { depth, notch = 0.4, nu = 4, nv = 3, sag = 0.012, floor = -9, skin, mid, up = 0.35 }) {
   const pt = (i, j) => {
