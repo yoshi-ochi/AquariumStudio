@@ -1,4 +1,5 @@
 import './style.css';
+import './breeding/breed.css';
 import '@fontsource/m-plus-rounded-1c/500.css';
 import '@fontsource/m-plus-rounded-1c/700.css';
 import './ui/theme.css';
@@ -152,6 +153,8 @@ import { Reserve } from './reserve/reserve.js';
 import { ReserveView } from './reserve/reserveView.js';
 import { FieldView } from './reserve/fieldView.js';
 import { returnTankToStock } from './breeding/variants.js';
+import { FryButton } from './breeding/fryButton.js';
+import { setVariantShotsReady } from './breeding/variantShots.js';
 import { GachaView } from './ui/gachaView.js';
 import { StampView } from './ui/stampView.js';
 import { StampBook } from './stamps/stampBook.js';
@@ -848,7 +851,8 @@ async function boot() {
     shell.setHint(homeHint());
   }
 
-  function openTank(tank) {
+  /** sheet: false なら水槽の管理シートを開かず、水槽だけを映す */
+  function openTank(tank, { sheet = true } = {}) {
     if (interiorCam.busy) return;
     exitRoomView();
     focusTank = tank;
@@ -858,7 +862,25 @@ async function boot() {
     interiorCam.enter(tank);
     shell.setMode('tank', tankLabel(manager, tank));
     shell.setHint('');
-    openTankSheet(tank);
+    fryButton.update();
+    if (sheet) openTankSheet(tank);
+  }
+
+  /** ほかの画面（メール・繁殖施設）から、別の階の水槽でもその水槽を映す */
+  function showTank(uid) {
+    const tank = manager.objects.get(uid);
+    if (!tank || visiting || interiorCam.busy) return;
+    gameSheet.close();
+    mapPage.close();
+    if (mode !== 'home') goHome();
+    views.goFloor(tank.userData.floor);
+    if (views.tween) {
+      // 外観・全館からの切り替えは、カメラの移動を待たずに終わらせる
+      cameraCtl.camera.position.copy(views.tween.pos);
+      cameraCtl.controls.target.copy(views.tween.target);
+      views.tween = null;
+    }
+    openTank(tank, { sheet: false });
   }
 
   /** 水槽の管理シート（名前・展示生物・エサ・掃除） */
@@ -1666,6 +1688,36 @@ async function boot() {
       return true;
     },
   });
+  // 展示水槽で生まれた稚魚の回収：繁殖施設の空いているカプセルへ移し、その画面を開く
+  const breeding = life.backyard.breeding;
+  function collectFry(uid) {
+    if (visiting || interiorCam.busy) return;
+    const seed = breeding.births.of(uid)?.seed;
+    const capsule = breeding.adopt(uid);
+    if (capsule == null) return;
+    for (const m of life.mail.items) if (m.kind === 'baby' && !m.done && m.data.uid === uid && m.data.seed === seed) life.mail.finish(m.id, tr('稚魚を育成カプセルに移しました'));
+    if (gameSheet.view === 'tank') gameSheet.close();
+    interiorCam.exit();
+    goHome();
+    openBreed(capsule);
+    toast(tr('稚魚を育成カプセルに移しました'));
+  }
+  function openBreed(capsule = null) {
+    if (capsule != null) life.panels.breed.view.focus(capsule);
+    gameSheet.openPanel('breed');
+  }
+  const fryButton = new FryButton({ el: $('fry-btn'), births: breeding.births, getTank: () => (mode === 'tank' && !visiting ? focusTank : null), onCollect: collectFry });
+  life.panels.breed.view.onShowTank = showTank;
+  life.panels.breed.view.onLayout = () => {
+    gameSheet.close();
+    enterHallEdit();
+  };
+  life.panels.backyard.view.onBreed = () => openBreed();
+  breeding.addEventListener('change', () => {
+    fryButton.update();
+    if (gameSheet.view === 'breed') gameSheet.render();
+  });
+
   const cleanView = new CleanView({ manager, economy, ops, toast, getTanks: () => manager.tanks, onChanged: () => shell.update(), thumb: (t) => tankShots.url(t) });
   const tankView = new TankView({
     manager, expeditions, economy, previews, toast, cleanView,
@@ -1684,7 +1736,9 @@ async function boot() {
       if (mode === 'tank' && focusTank) shell.setMode('tank', tankLabel(manager, focusTank));
     },
   });
-  const mailView = new MailView({ mailbox: life.mail, manager, expeditions, economy, ops, cleanView, careView: life.panels.care.view, allianceView, previews, toast, breeding: life.backyard.breeding, onOpenClean: () => gameSheet.openPanel('clean') });
+  const mailView = new MailView({ mailbox: life.mail, manager, expeditions, economy, ops, cleanView, careView: life.panels.care.view, allianceView, previews, toast, breeding: life.backyard.breeding, onOpenClean: () => gameSheet.openPanel('clean'), onOpenBreed: () => openBreed(), onShowTank: showTank });
+  tankView.births = breeding.births;
+  tankView.onFry = collectFry;
   expeditions.addEventListener('claimed', (e) => {
     life.mail.count('trips');
     life.mail.count('caught', e.detail.length);
@@ -1721,6 +1775,7 @@ async function boot() {
     store: new ShopView({ ops, economy, inventory, onPlace: (id) => { gameSheet.close(); mapPage.close(); if (mode !== 'hall-edit') enterHallEdit(); hall.startPlacement(id); } }),
     diner: new DinerView({ expeditions, economy, previews, toast, isOpen: () => unlocked.has('diner') }),
   });
+  setVariantShotsReady(() => gameSheet.view === 'zukan' && gameSheet.render());
   life.panels.zukan.view.onRefuse = () => gameSheet.openPanel('refuse');
   const gameSheet = new GameSheet({
     el: $('game-sheet'), economy, inventory, expeditions, ops, previews, toast,
@@ -1829,7 +1884,7 @@ async function boot() {
   // 開き直したときは未読のあるタブを開き、前回の受け取り結果を消す（下の開閉処理より先に動かす）
   $('side-mail').addEventListener('click', () => mailView.reset(), true);
   $('side-gacha').addEventListener('click', () => gachaView.reset(), true); // 一覧から始める
-  for (const [btn, id, ic] of [['side-mail', 'mail', 'mail'], ['side-clean', 'clean', 'clean'], ['side-care', 'care', 'care'], ['side-gacha', 'gacha', 'egg'], ['side-zukan', 'zukan', 'zukan'], ['side-staff', 'staff', 'staff']]) {
+  for (const [btn, id, ic] of [['side-mail', 'mail', 'mail'], ['side-clean', 'clean', 'clean'], ['side-care', 'care', 'care'], ['side-breed', 'breed', 'capsule'], ['side-gacha', 'gacha', 'egg'], ['side-zukan', 'zukan', 'zukan'], ['side-staff', 'staff', 'staff']]) {
     $(btn).querySelector('.sa-ico').innerHTML = icon(ic, 24);
     $(btn).addEventListener('click', () => {
       if (visiting) return;
@@ -1838,7 +1893,7 @@ async function boot() {
       if (!open) gameSheet.openPanel(id);
     });
   }
-  for (const [btn, id] of [['btn-zones', 'zones'], ['btn-backyard', 'backyard'], ['btn-reserve', 'reserve']]) {
+  for (const [btn, id] of [['btn-zones', 'zones'], ['btn-backyard', 'backyard'], ['btn-breed', 'breed'], ['btn-reserve', 'reserve']]) {
     $(btn).addEventListener('click', () => {
       shell.toggleMenu(false);
       gameSheet.openPanel(id);
@@ -1887,6 +1942,12 @@ async function boot() {
     lastHungry = hungry;
     $('care-badge').hidden = !hungry;
     $('care-badge').textContent = hungry;
+    // 繁殖施設：繁殖水槽を置いたら出す。数は世話のできるカプセルと、水槽で生まれた赤ちゃん
+    const babies = Object.keys(breeding.births.state.tanks).filter((uid) => breeding.births.of(uid).born).length;
+    const breedTodo = breeding.careable().length + babies;
+    $('side-breed').hidden = !life.backyard.breeders.length && !babies;
+    $('breed-badge').hidden = !breedTodo;
+    $('breed-badge').textContent = breedTodo;
     // 在庫で次のレベルに上げられる魚種がある（図鑑で育てられる）
     const shownBy = {};
     for (const t of manager.exhibits) for (const [id, n] of Object.entries(t.userData.creatures ?? {})) shownBy[id] = (shownBy[id] ?? 0) + n;

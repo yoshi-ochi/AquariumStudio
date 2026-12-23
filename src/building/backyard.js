@@ -87,6 +87,7 @@ export class Backyard {
     this.state.breed = { jobs: {}, records: {}, deep: [], ...this.state.breed };
     // 以前の繁殖（breed より前の jobs）は産卵の段階として引き継ぐ
     if (oldJobs && Object.keys(oldJobs).length) this.breeding.migrate(oldJobs);
+    this.breeding.upgradeJobs();
     // 研究の版2（最大Lv100）より前のセーブは、効果が同じくらいになるレベルへ直す
     if (data && (data.rv ?? 1) < 2) {
       this.state.levels = Object.fromEntries(Object.entries(this.state.levels ?? {}).map(([id, lv]) => [id, migrateResearchLevel(id, lv)]));

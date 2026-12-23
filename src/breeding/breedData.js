@@ -45,31 +45,32 @@ export const stageNames = (id) => STAGE_NAMES[modeOf(id)];
 /** タツノオトシゴはオスのお腹の袋で卵を育てる */
 export const stageNote = (id) => (id === 'tatsu' ? t('オスのお腹の袋で卵を育てます') : '');
 
-/** 段階の時間（時間）。0＝産卵（妊娠）だけ研究で短くなる（ふ化・保育は世話の期限を保つため短くしない） */
-const STAGE_HOURS = [{ 1: 2, 2: 6, 3: 24, 4: 48 }, { 1: 4, 2: 6, 3: 8, 4: 12 }, { 1: 12, 2: 24, 3: 36, 4: 48 }];
+/**
+ * 段階の時間（時間）。合計は ★1 1日／★2 2日／★3 3日／★4 5日（最長）。0＝産卵（妊娠）だけ研究で短くなる。
+ * 世話をしなくても時間どおりに終わる（世話の回数で、育つ数と報酬が変わる）
+ */
+const STAGE_HOURS = [{ 1: 6, 2: 12, 3: 24, 4: 48 }, { 1: 6, 2: 12, 3: 12, 4: 24 }, { 1: 12, 2: 24, 3: 36, 4: 48 }];
 export function stageSeconds(stage, rarity, level = 0) {
   const h = STAGE_HOURS[stage][rarity] ?? STAGE_HOURS[stage][1];
   return Math.round(h * H * (stage === 0 ? 1 - researchBonus(level) : 1));
 }
 
-/**
- * 世話の間隔（秒）と内容。世話は間隔ごとに現れ、次の世話が現れるまでが期限。
- * 0＝産卵：段階の半ばに1回（期限は段階の終わり） / 1＝ふ化：段階を3回に分けた間隔（3時間以上） / 2＝保育：6時間ごと
- * 3時間おきに見に来れば保育成功、8時間以上あくと失敗しやすい、くらいの厳しさ
- */
+/** 世話の内容（段階ごと。回ごとに変わる） */
 export const CARE = [
-  { what: [t('ペアの様子と水温を確かめる')], miss: 'pair' },
-  { what: [t('卵に酸素を送り、カビを取る'), t('水流と水温を整える')], miss: 'die', death: 0.4 },
-  { what: [t('稚魚にエサ（ワムシ・アルテミア）をあげる'), t('水換えをする'), t('水温と水質を確かめる')], miss: 'die', death: 0.35, interval: 6 * H },
+  [t('ペアの様子と水温を確かめる')],
+  [t('卵に酸素を送り、カビを取る'), t('水流と水温を整える')],
+  [t('稚魚にエサ（ワムシ・アルテミア）をあげる'), t('水換えをする'), t('水温と水質を確かめる')],
 ];
-/** 世話をしても起こる自然の減り（1回の世話ごと、1匹あたり） */
-export const BASE_DEATH = 0.03;
-/** ふ化の段階の世話の最短の間隔（秒） */
-export const MIN_CARE_INTERVAL = 3 * H;
-/** 産卵の段階：世話をしたときと逃したときに、産卵（妊娠）しない確率 */
-export const SPAWN_FAIL = { done: 0.1, missed: 0.6 };
-/** 保育成功に必要な、期限内に済ませた世話の割合 */
-export const SUCCESS_RATIO = 0.8;
+/** 次の世話ができるまでの時間（秒）。朝と晩の1日2回で全部できる。期限はない */
+export const CARE_GAP = 6 * H;
+/** 満点に必要な世話の回数：かかる時間12時間ごとに1回（1日2回） */
+export const careNeed = (sec) => Math.max(1, Math.round(sec / (12 * H)));
+/** 世話を全然しなくても育つ割合。世話をした分だけ1に近づく */
+const MIN_YIELD = 0.4;
+/** 世話の割合（0〜1）から、育つ数。必ず1匹は育つ */
+export const babiesOf = (brood, ratio) => Math.max(1, Math.round(brood * (MIN_YIELD + (1 - MIN_YIELD) * ratio)));
+/** 保育成功（スタンプ）に必要な世話の割合。1日1回でも届く */
+export const SUCCESS_RATIO = 0.5;
 
 /** 生まれる数（全部うまく育ったとき） */
 const BROOD = { egg: { 1: 6, 2: 4, 3: 3, 4: 2 }, brood: { 1: 6, 2: 4, 3: 3, 4: 2 }, polyp: { 1: 6, 2: 4, 3: 3, 4: 2 }, live: { 1: 4, 2: 3, 3: 2, 4: 1 } };
@@ -112,15 +113,12 @@ export function sexCount(id, n) {
   const r = femaleRatio(id);
   let f = 0;
   for (let k = 0; k < n; k++) if (hash01(id, k) < r) f++;
+  if (n >= 2) f = Math.min(n - 1, Math.max(1, f)); // 2匹いれば必ずオスとメスがそろう
   return { m: n - f, f };
 }
 
-/** ペアを作れるか */
-export function hasPair(id, n) {
-  if (sexChangeOf(id)) return n >= 2;
-  const { m, f } = sexCount(id, n);
-  return m >= 1 && f >= 1;
-}
+/** ペアを作れるか（2匹いればよい） */
+export const hasPair = (id, n) => n >= 2;
 
 /** HTML 用。♂♀は文字の形（︎）で出し、記号と数を1かたまりにする（iPhone で絵文字になって切れないように） */
 export function sexLabel(id, n) {

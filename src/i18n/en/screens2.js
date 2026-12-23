@@ -54,7 +54,6 @@ export default {
   '飼育員が足りないため、{0}のエサやりが止まっています。エサやりを指示するか、スタッフで飼育員を増やしてください。': 'There aren’t enough keepers, so feeding in {0} has stopped. Order a feeding or hire more keepers in Staff.',
   '受け取り済みです': 'Already claimed',
   '対応済みです': 'Already handled',
-  '期限が過ぎたか、済んでいます': 'Expired or already done',
   '水槽{0}基の掃除が滞っていて、見栄えと集客が下がっています。タップすると掃除の画面を開き、まとめて掃除できます。': 'Cleaning of {0} tanks is overdue, lowering their look and appeal. Tap to open the cleaning screen and clean them all at once.',
   '水槽の掃除が滞っています': 'Tank cleaning is overdue',
   '掃除を済ませました': 'Cleaning done',

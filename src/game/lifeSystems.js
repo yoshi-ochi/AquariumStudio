@@ -5,6 +5,9 @@ import { Backyard } from '../building/backyard.js';
 import { researchBonus } from '../building/backyardData.js';
 import { setCleanIntervalBoost } from '../tanks/tankCleaning.js';
 import { BackyardView } from '../building/buildingViews.js';
+import { BreedView } from '../breeding/breedView.js';
+import { CARE_GAP } from '../breeding/breedData.js';
+import { tankLabel } from '../tanks/tankLabel.js';
 import { Crowd } from '../visitors/crowd.js';
 import { CareView, EventView, ZukanView } from './lifeViews.js';
 import { EVENTS, GOALS, OFFLINE_MAX_HOURS, OFFLINE_RATE } from './gameData.js';
@@ -32,9 +35,11 @@ export class LifeSystems {
     this.backyard = new Backyard({ manager, ops, economy, expeditions, toast, isUnlocked, wallet });
     expeditions.getCapacity = () => this.backyard.capacity;
     this.backyard.breeding.addEventListener('finished', (e) => this._breedResult(e.detail));
+    this.backyard.breeding.births.addEventListener('born', (e) => this._babyMail(e.detail));
     expeditions.addEventListener('discovered', (e) => this._rewardDiscovery(e.detail));
     this.panels = {
-      backyard: { title: tr('バックヤード'), live: true, view: new BackyardView({ backyard: this.backyard, expeditions, economy, previews, toast, items, wallet }) },
+      backyard: { title: tr('バックヤード'), live: true, view: new BackyardView({ backyard: this.backyard, expeditions, economy }) },
+      breed: { title: tr('繁殖施設'), live: true, view: new BreedView({ backyard: this.backyard, manager, expeditions, previews, items, wallet, toast }) },
       care: { title: tr('飼育'), live: true, view: new CareView({ manager, economy, toast, onFed: () => {
         this.state.flags.fed = true;
         this.mail.count('feeds');
@@ -122,23 +127,30 @@ export class LifeSystems {
     this._renderGoal(s);
   }
 
-  /** 繁殖の世話の時間になったらメールで知らせる（期限内に「世話をする」） */
+  /** 世話のできるカプセルがあればメールで知らせる。カプセルごとではなく1通だけにし、世話が済んだら閉じる */
   _breedMail(now = Date.now()) {
     const br = this.backyard.breeding;
-    for (const [uid, job] of Object.entries(br.jobs)) {
-      const t = br.pendingTask(job, now);
-      if (!t) continue;
-      const c = getCreature(job.id);
-      const k = job.tasks.indexOf(t);
-      this.mail.add({ key: `breed:${uid}:${job.seed}:${job.stage}:${k}`, kind: 'breed', title: tr('{0}の繁殖：世話の時間です', [c.name]), body: tr('{0}。期限を過ぎると子が死んでしまうことがあります。', [br.careText(job)]), data: { uid: +uid, seed: job.seed, stage: job.stage, k }, actionable: true });
-    }
+    // カプセルに入れた直後の世話は知らせない（その場でできる）
+    const n = br.careable(now).filter((uid) => now - Math.max(br.jobs[uid].last, br.jobs[uid].begin) >= CARE_GAP * 1000).length;
+    const open = this.mail.items.find((m) => m.kind === 'breedCare' && !m.done);
+    if (open && !br.careable(now).length) this.mail.finish(open.id, tr('世話をしました'));
+    if (open || !n) return;
+    for (const m of this.mail.items.filter((x) => x.kind === 'breedCare')) this.mail.remove(m.id);
+    this.mail.add({ key: `breedCare:${now}`, kind: 'breedCare', title: tr('繁殖施設で世話ができます'), body: tr('育成カプセルの赤ちゃんが世話を待っています。タップすると繁殖施設を開きます。'), actionable: true });
+  }
+
+  /** 展示水槽で赤ちゃんが生まれた：メールをタップするとその水槽を映す（mailView.js） */
+  _babyMail({ uid, id, seed }) {
+    const tank = this.manager.objects.get(uid);
+    const name = getCreature(id)?.name ?? '';
+    this.mail.add({ key: `baby:${uid}:${seed}`, kind: 'baby', title: tr('{0}の水槽で赤ちゃんが生まれました', [name]), body: tr('{0}で生まれました。タップして水槽を見に行き、「稚魚を回収」を押すと繁殖施設で育てられます。', [tankLabel(this.manager, tank)]), data: { uid, id, seed }, actionable: true });
+    this.toast(tr('{0}の水槽で赤ちゃんが生まれました', [name]), { duration: 5000 });
   }
 
   /** 繁殖の結果をメールで知らせる */
-  _breedResult({ id, kind, text }) {
-    const c = getCreature(id);
-    this.mail.add({ kind: 'breedResult', title: tr('{0}の繁殖：{1}', [c?.name ?? '', { raised: tr('保育成功'), partial: tr('保育失敗'), died: tr('全滅'), nospawn: tr('産卵せず') }[kind] ?? tr('結果')]), body: text });
-    this.toast(text, { duration: 5000, error: kind === 'died' });
+  _breedResult({ id, text }) {
+    this.mail.add({ kind: 'breedResult', title: tr('{0}の赤ちゃんが育ちました', [getCreature(id)?.name ?? '']), body: text });
+    this.toast(text, { duration: 5000 });
   }
 
   /** 飼育員が足りていれば自動でエサやり */
