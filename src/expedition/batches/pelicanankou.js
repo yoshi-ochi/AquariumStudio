@@ -62,8 +62,8 @@ export function pelicanankou() {
   const f = new Faces();
   for (const [x, h] of [[0.02, 0.022], [-0.016, 0.018]]) for (const s of [1, -1]) f.tri(E.clone().add(V(x + 0.012, 0.012, 0)), E.clone().add(V(x - 0.012, 0.012, 0)), E.clone().add(V(x, 0.02 + h, 0)), 0x8fb4b2, V(0, 0, s));
   const l0 = new Faces();
-  orb(l0, E.clone().add(V(0.005, 0.003, 0)), 0.036, 0x0b2c36);
-  orb(l0, E.clone().add(V(0.008, 0.004, 0)), 0.028, 0x164e58);
+  orb(l0, E.clone().add(V(0.005, 0.003, 0)), 0.034, 0x08222a);
+  orb(l0, E.clone().add(V(0.008, 0.004, 0)), 0.026, 0x103c44);
   const glow = l0.build(true);
   glow.userData.glow = true;
   parts.push(glow);

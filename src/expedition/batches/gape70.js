@@ -145,3 +145,16 @@ export function pack(parts, fins = []) {
 /** 黒い皮膚：暗い色と淡い色のあいだを、位置のゆるい波と小さな乱れで行き来する */
 export const hide = (dark, light, k, h) => mix(dark, light, Math.min(1, Math.max(0, k + (h - 0.5) * 0.28)));
 export { V, D };
+
+/**
+ * 水平に泳ぐ細長い魚の輪切り。rows：[s, 背（腹）の高さ, ふちの高さ, 半幅]（s は吻の先からの距離）。
+ * shift(s) は前後のずれ（＋で後ろ）、yo(s) は体の軸のゆるい上下の曲がり
+ */
+export const slices = (rows, { shift = () => 0, yo = () => 0 } = {}) => rows.map(([s, a, r, w]) => [s, 0.5 - s - shift(s), a + yo(s), 0.5 - s - shift(s), r + yo(s), w]);
+
+/** 正中のひれの付け根と先の点列。keys：[s, 高さ, 後ろへの流れ]、deg は 0 背・180 腹 */
+export const crest = (S, deg, keys, sink = 0.002) => {
+  const up = deg < 90 ? 1 : -1;
+  const at = keys.map(([s]) => S(s, deg, 1));
+  return [at.map((q) => [q.x, q.y - up * sink, 0]), at.map((q, i) => [q.x - keys[i][2], q.y + up * keys[i][1], 0])];
+};
