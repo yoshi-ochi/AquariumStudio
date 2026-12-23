@@ -2,6 +2,8 @@
 import { anboina } from './anboina.js';
 import { honegai } from './honegai.js';
 import { horagai } from './horagai.js';
+import { ibarakanzashi } from './ibarakanzashi.js';
+import { kairoudouketsu } from './kairoudouketsu.js';
 import { scalyfoot } from './scalyfoot.js';
 
 export default {
@@ -9,4 +11,6 @@ export default {
   honegai: (c) => honegai(c),
   anboina: (c) => anboina(c),
   scalyfoot: (c) => scalyfoot(c),
+  kairoudouketsu: (c) => kairoudouketsu(c),
+  ibarakanzashi: (c) => ibarakanzashi(c),
 };

@@ -1,5 +1,5 @@
 import { smooth } from '../creatureKit.js';
-import { V, Faces, hash3, mix, noise, TAU, frame, whorls, shell, ink, sole, stalk, bead, dots, finish } from './kit80.js';
+import { V, Faces, hash3, mix, noise, peg, TAU, frame, whorls, shell, ink, sole, stalk, bead, dots, finish } from './kit80.js';
 
 /**
  * アンボイナ Conus geographus（第80弾。参照なし型。写真をなぞらない）。殻の長さを1（0.12m）、頭が +X、足の裏が y=0。
@@ -56,6 +56,9 @@ export function anboina(c) {
     const band = Math.max(Math.exp(-(((v - 4.6) / 1.1) ** 2)), Math.exp(-(((v - 8.6) / 1.25) ** 2)));
     return noise(Math.cos(a) * 3.1 + 11 + seed, v * 0.75, Math.sin(a) * 3.1 + 4) * 0.62 + 0.34 * band + (v < 2.6 ? -0.3 : 0);
   }
+  // 頂：最後の輪を小さい円錐でふさぐ
+  const A = frame([-0.99, 0.12, -0.02], [0.02, -0.9, 0.43]).A;
+  peg(f, [V(...O).addScaledVector(A, -0.026), V(...O).addScaledVector(A, 0.004)], [0.05, 0], () => mix(pink, chest, 0.2), 10);
   // 網目：斜めに交わる細い線で、三角やうろこ形の目を作る
   const cols = 19;
   const rowsV = [2.7, 3.8, 5, 6.2, 7.4, 8.6, 9.8, 11];
