@@ -282,4 +282,7 @@ export default {
   ooguchiboya: ['Predatory tunicate', 'A sea squirt that stands on deep-sea rocks as if its mouth were wide open. When tiny animals drift in, it snaps shut.'],
   satsumahaorimushi: ['Satsuma tubeworm', 'A tubeworm that clusters around volcanic gas vents in Kagoshima Bay. It has no mouth or gut and lives on food made by bacteria inside its body.'],
   mizuhikiika: ['Bigfin squid', 'A deep-sea squid with huge fins and ten arms that bend at an “elbow” and trail down like long threads.'],
+  kapibara: ['Capybara', 'The largest rodent in the world. It lives in groups by the water and swims with only its eyes, ears and nostrils above the surface.'],
+  amerikabiibaa: ['North American beaver', 'It fells trees with orange front teeth and dams streams to build its lodge. It swims with a flat tail and webbed hind feet.'],
+  kamonohashi: ['Platypus', 'A mammal that lays eggs. With its duck-like bill it senses the weak electricity given off by small creatures on the riverbed.'],
 };

@@ -51,7 +51,7 @@ const MODES = {
   herp: [initHerp, herp],
 };
 /** 体のつくり（姿勢）が要る動き方。違う体の種に指定されたら（管理者の上書き）うろつく動きにする */
-const NEEDS = { diver: 'penguin', raft: 'otter', wade: ['wader', 'bear'], herp: ['newt', 'axolotl', 'urodele', 'salamander', 'frog', 'lizard', 'tortoise', 'croc'] };
+const NEEDS = { diver: 'penguin', raft: 'otter', wade: ['wader', 'bear'], herp: ['newt', 'axolotl', 'urodele', 'salamander', 'frog', 'lizard', 'tortoise', 'croc', 'capybara', 'beaver', 'platypus', 'smallotter'] };
 
 /** ホッキョクグマは、接触の決まり（lifeContact.js）は歩く鳥（wade）と同じで、動きだけ別に持つ */
 const moveOf = (m) => MODES[m.mode === 'wade' && m.c.kind === 'bear' ? 'bear' : m.mode];

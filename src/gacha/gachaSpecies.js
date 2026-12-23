@@ -58,4 +58,8 @@ export const GACHA_PLANNED = [
   { ...g('bird', 'flamingo', 'ベニイロフラミンゴ', 'bird', 1.3, 3, 26, 0xf07a6a, 0xf8b0a0, 0x1a1a1a, 'Phoenicopterus ruber', 'shore', 'tropical', '頭を逆さにして浅瀬の水をこし、小さなエビや藻を食べる。この餌が羽を紅色にする。'), model: true, kind: 'wader' },
   { ...g('bird', 'shoebill', 'ハシビロコウ', 'bird', 1.2, 4, 60, 0x7a8a9a, 0xa8b4c0, 0x6a7a8a, 'Balaeniceps rex', 'shore', 'tropical', '湿地で何時間も動かずに立ち、浮かんできた肺魚を大きなくちばしで捕らえる。'), model: true, kind: 'wader' },
   g('bird', 'albatross', 'ワタリアホウドリ', 'bird', 1.2, 4, 55, 0xf4f4f4, 0xf8f8f8, 0x3a3a3a, 'Diomedea exulans', 'shore', 'cold', '翼を広げると3mを超える。ほとんど羽ばたかずに南の海を何千kmも飛び続ける。'),
+  // ---- 哺乳類（水辺） ----
+  { ...g('mammal', 'kapibara', 'カピバラ', 'whale', 1.2, 3, 70, 0x9a6638, 0xb08a54, 0x5c3d2a, 'Hydrochoerus hydrochaeris', 'shore', 'tropical', '世界でいちばん大きなネズミの仲間。水辺で群れて暮らし、目・耳・鼻だけを水面に出して泳ぐ。'), model: true, kind: 'capybara', herbivore: true },
+  { ...g('mammal', 'amerikabiibaa', 'アメリカビーバー', 'whale', 1.1, 3, 55, 0x6a3e22, 0x93704c, 0x363230, 'Castor canadensis', 'shore', 'cold', '橙色の前歯で木をかじり倒し、川をせき止めて巣を作る。平たい尾と水かきのある後ろ足で泳ぐ。'), model: true, kind: 'beaver', herbivore: true },
+  { ...g('mammal', 'kamonohashi', 'カモノハシ', 'whale', 0.5, 4, 85, 0x50321f, 0xb8a68a, 0x57555e, 'Ornithorhynchus anatinus', 'shore', 'temperate', '卵を産む哺乳類。カモのようなくちばしで、水の底の小さな生き物が出す弱い電気を感じ取る。'), model: true, kind: 'platypus' },
 ];

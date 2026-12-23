@@ -1,3 +1,5 @@
+import { HERP_MAMMAL } from './herpDataMammal.js';
+
 /**
  * 両生類・爬虫類の体の使い方と、行動を選ぶ値（lifeHerp.js・lifeHerpPlan.js）。時間は秒、速さは体長/秒、長さは体長の倍数。
  * 水槽を少し見ているあいだに一通りの行動が出るよう、実際より短くしてある（割合と順番を実物に合わせる）。
@@ -223,4 +225,4 @@ export const HERP = {
 };
 
 /** 種の値（配布の色ちがい axolotl_gold などは、もとの種の値） */
-export const herpOf = (c) => HERP[c.id] ?? HERP[c.base] ?? HERP[c.id.split('_')[0]] ?? LEOPA;
+export const herpOf = (c) => HERP[c.id] ?? HERP_MAMMAL[c.id] ?? HERP[c.base] ?? HERP[c.id.split('_')[0]] ?? LEOPA;

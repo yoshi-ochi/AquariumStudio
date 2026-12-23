@@ -257,4 +257,9 @@ export const RELEASES = {
   // 2026-12-21
   // 2026-12-22
   futoago: '2026-12-22',
+  // 2026-12-23
+  kapibara: '2026-12-23',
+  amerikabiibaa: '2026-12-23',
+  kamonohashi: '2026-12-23',
+  kotsumekawauso: '2026-12-23',
 };
