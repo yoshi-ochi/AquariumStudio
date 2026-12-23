@@ -41,6 +41,10 @@ import { otariidKind } from './creatureSoftOtariid.js';
 import { tunicate } from './creatureSoftTunicate.js';
 import { mendako } from './creatureSoftMendako.js';
 import { takaashi } from './creatureSoftTakaashi.js';
+import { crabKind } from './creatureSoftCrab.js';
+import { lobsterSpecies } from './creatureSoftLobster.js';
+import { shrimpSpecies } from './creatureSoftShrimp.js';
+import { ogusoku } from './creatureSoftIsopod.js';
 import { daiou } from './creatureSoftDaiou.js';
 import { mizuhiki } from './creatureSoftMizuhiki.js';
 import { vampire } from './creatureSoftVampire.js';
@@ -222,7 +226,7 @@ const dorid = (c) => (c.id === 'nishikiumiushi' || c.id === 'futaironishiki' ? n
 
 /** c.kind のある種（オウムガイ・ハナイカ／モンハナシャコ）は、同じ体形でも作り方が別 */
 const cuttleKind = (c, h) => cephalopodKind(c, h) ?? cuttle(c, h);
-const lobsterKind = (c, h) => crustaceanKind(c, h) ?? lobster(c, h);
+const lobsterKind = (c, h) => crustaceanKind(c, h) ?? lobsterSpecies(c, h) ?? lobster(c, h);
 
 /** ミノウミウシ類：ミノが透きとおる種（フジエラミノウミウシ）は作り方が違うので、種で分ける */
 const aeolidian = (c) => (c.id === 'fujieramino' ? tenellia(c) : aeolid(c));
@@ -248,6 +252,10 @@ export function extraSoftParts(c, helpers) {
   if (c.kind === 'iguana') return iguanaKind(c, helpers);
   if (c.form === 'dumbo') return { parts: mendako(c, helpers), mode: POSE_MODE.dumbo };
   if (c.id === 'takaashi') return { parts: takaashi(c, helpers), mode: POSE_MODE.stilt };
+  if (c.id === 'ogusoku') return { parts: ogusoku(c, helpers), mode: POSE_MODE.stilt };
+  const shrimp = shrimpSpecies(c, helpers);
+  if (shrimp) return shrimp;
+  if (c.form === 'crab') { const parts = crabKind(c, helpers); if (parts) return { parts, mode: c.id === 'taraba' ? POSE_MODE.stilt : 3 }; }
   const build = BUILDERS[c.form];
   return build ? { parts: build(c, helpers), mode: 3 } : null;
 }

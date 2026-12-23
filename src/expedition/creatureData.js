@@ -62,7 +62,7 @@ export const CREATURES = [
   c('madai', 'マダイ', 'perch', 0.4, 1, 3, 2.5, 0xd8606a, 0xf2c8c0, 0xc24a55, { pat: 'spots', mark: 0x4fa8d8 }),
   c('hirame', 'ヒラメ', 'flat', 0.5, 2, 4, 4, 0x7a6a4c, 0xf1eee4, 0x5a4c36),
   c('madako', 'マダコ', 'octopus', 0.5, 1, 3, 3, 0x9a5a48, 0xd9a08c, 0x86493a),
-  c('iseebi', 'イセエビ', 'lobster', 0.25, 2, 2, 5, 0xa3392c, 0xd98a5c, 0x7c2a22),
+  c('iseebi', 'イセエビ', 'lobster', 0.25, 2, 2, 5, 0x8a2c22, 0xd9a47c, 0x521713),
   c('utsubo', 'ウツボ', 'eel', 0.7, 1, 5, 3, 0x6e5a32, 0xc9b98a, 0x54462a, { pat: 'mottle', mark: 0x3a2f1c }),
   c('tatsu', 'タツノオトシゴ', 'seahorse', 0.08, 2, 1, 4, 0xc9a24a, 0xe6cf8e, 0xe8d9a8),
   c('nekozame', 'ネコザメ', 'shark', 0.7, 2, 8, 7, 0x8a7a62, 0xe6dfd0, 0x6f614c, { pat: 'bands', bands: 6, mark: 0x4d4234 }),
@@ -70,7 +70,7 @@ export const CREATURES = [
   // 三陸沖
   c('maiwashi', 'マイワシ', 'tuna', 0.18, 1, 1, 0.8, 0x46618f, 0xd6dbe4, 0x7d8894, { pat: 'lateral', mark: 0x1f2f40 }),
   c('katsuo', 'カツオ', 'tuna', 0.5, 1, 6, 4, 0x22304e, 0xcdd3da, 0x2a3040, { pat: 'bands', bands: 5, mark: 0x8fa9bd }),
-  c('zuwai', 'ズワイガニ', 'crab', 0.4, 2, 3, 6, 0xc2603a, 0xeac9a8, 0xa84e2e, { longLegs: true }),
+  c('zuwai', 'ズワイガニ', 'crab', 0.4, 2, 3, 6, 0x9c6038, 0xf2ece2, 0x66391f, { longLegs: true }),
   c('surume', 'スルメイカ', 'squid', 0.3, 1, 2, 3, 0xb56a58, 0xe8c4b4, 0x98523f),
   c('ankou', 'アンコウ', 'lump', 0.6, 3, 8, 15, 0x5c5340, 0xbdb39a, 0x463f30, { pat: 'mottle', mark: 0x38322a }),
   c('mizudako', 'ミズダコ', 'octopus', 3, 2, 8, 10, 0xa84f3c, 0xdfa48e, 0x8c4031),
@@ -78,11 +78,11 @@ export const CREATURES = [
   c('chinanago', 'チンアナゴ', 'garden', 0.35, 1, 1, 2.5, 0xece6d2, 0xf6f2e4, 0x2a2a2a),
   c('deba', 'デバスズメダイ', 'clown', 0.07, 1, 1, 0.7, 0x5fd0c4, 0x9be6dc, 0x46b0a6),
   c('hanamino', 'ハナミノカサゴ', 'moorish', 0.28, 2, 2, 5, 0xc4583e, 0xf0dcc8, 0xa84630, { pat: 'bands', bands: 7, mark: 0xf4ece0 }),
-  c('otohime', 'オトヒメエビ', 'lobster', 0.07, 2, 1, 3, 0xf0ece0, 0xffffff, 0xc23a3a),
+  c('otohime', 'オトヒメエビ', 'lobster', 0.07, 2, 1, 3, 0xf6f1ea, 0xffffff, 0xc4262a),
   c('budai', 'アオブダイ', 'hump', 0.5, 2, 5, 6, 0x2f7fb0, 0x6fb6d0, 0x24648c),
   // オホーツク海
-  c('taraba', 'タラバガニ', 'crab', 1, 2, 6, 9, 0xa8452f, 0xe0b090, 0x8c3724, { longLegs: true }),
-  c('kegani', 'ケガニ', 'crab', 0.2, 1, 2, 3, 0xa8603c, 0xe0bc94, 0x8c4e30),
+  c('taraba', 'タラバガニ', 'crab', 1, 2, 6, 9, 0x8c2f36, 0xeee2cc, 0x561a28, { longLegs: true }),
+  c('kegani', 'ケガニ', 'crab', 0.2, 1, 2, 3, 0xb96a48, 0xf0e4d4, 0x874327),
   c('sake', 'シロザケ', 'tuna', 0.7, 1, 8, 5, 0x6f8494, 0xe6ecef, 0x566878),
   c('nishin', 'ニシン', 'tuna', 0.3, 1, 3, 2, 0x3f6480, 0xe6edf1, 0x34526a),
   // 小笠原諸島
@@ -94,8 +94,8 @@ export const CREATURES = [
   c('hanahige', 'ハナヒゲウツボ', 'eel', 0.9, 2, 6, 7, 0x2747b8, 0xf0dc4a, 0xf0dc4a),
   // 駿河湾の深海
   c('takaashi', 'タカアシガニ', 'crab', 3, 2, 15, 20, 0xc4623e, 0xefd0b0, 0xe0a070, { longLegs: true, mark: 0xf3e6d2 }),
-  c('ogusoku', 'オオグソクムシ', 'lobster', 0.35, 2, 3, 9, 0xb9b3a2, 0xdcd6c6, 0x98927f),
-  c('sakuraebi', 'サクラエビ', 'lobster', 0.05, 1, 1, 1.5, 0xf08a8a, 0xf9c4c4, 0xe06c6c),
+  c('ogusoku', 'オオグソクムシ', 'lobster', 0.35, 2, 3, 9, 0xa79aa0, 0xe6dcd6, 0x756a74),
+  c('sakuraebi', 'サクラエビ', 'lobster', 0.05, 1, 1, 1.5, 0xf0b0a6, 0xf7d9d0, 0xdf6a64),
   c('tachiuo', 'タチウオ', 'ribbon', 1, 1, 8, 5, 0xdfe6ea, 0xf4f7f8, 0xbfd0d8),
   // ガラパゴス諸島
   c('madaraotobi', 'マダラトビエイ', 'ray', 2, 2, 15, 14, 0x2a3442, 0xeef1f3, 0x1e2632),

@@ -25,7 +25,7 @@ const PLANNED_FIRST = [
   // ---- 日本海 ----
   p('hotaruika', 'ホタルイカ', 'squid', 0.07, 2, 4, 0x3b3f7a, 0x8790c0, 0x2c2f5c, { seasons: [0], methods: ['setnet'], note: '昼は水深200m以深にすみ、夜に浅場へ上がる。腕先と腹の発光器で青白く光る。春の富山湾で産卵のため岸に寄る。' }),
   p('shiroebi', 'シロエビ', 'lobster', 0.07, 2, 3, 0xf2d6cc, 0xfbeae4, 0xe8b8ac, { school: true, methods: ['trawl'], note: '富山湾の「あいがめ」と呼ばれる海底谷に群れる半透明のエビ。死ぬと白くなる。' }),
-  p('benizuwai', 'ベニズワイガニ', 'crab', 0.3, 2, 6, 0xc83a24, 0xeeb090, 0xb02e1e, { longLegs: true, methods: ['pots'], note: '水深500〜2700mの日本海の深海にすむ。生きているときから全身が紅色。' }),
+  p('benizuwai', 'ベニズワイガニ', 'crab', 0.3, 2, 6, 0xc83a24, 0xeeb090, 0xb02e1e, { longLegs: true, model: true, methods: ['pots'], note: '水深500〜2700mの日本海の深海にすむ。生きているときから全身が紅色。' }),
   p('norogenge', 'ノロゲンゲ', 'eel', 0.3, 2, 4, 0x5c4f58, 0x8a7c84, 0x4a3f48, { methods: ['trawl', 'pots'], note: '日本海の深海の底でじっとしている。体はぶよぶよのゼラチン質で、動きはとてもゆっくり。' }),
   p('hatahata', 'ハタハタ', 'perch', 0.2, 1, 2, 0xb8a27a, 0xf0eadc, 0x9a8460, { pat: 'mottle', mark: 0x6a5238, seasons: [3], methods: ['setnet', 'trawl'], note: '昼は砂に潜って目だけを出し、夜に餌を探す。冬の雷の頃に産卵のため岸へ押し寄せる。' }),
   p('nodoguro', 'アカムツ', 'perch', 0.35, 3, 8, 0xe0503a, 0xf4c0b0, 0xd04030, { bigEye: true, methods: ['longline', 'trawl'], note: '口の中が黒いことから「ノドグロ」と呼ばれる。水深100〜200mの岩場の近くにすむ。' }),
