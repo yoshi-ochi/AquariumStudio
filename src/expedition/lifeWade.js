@@ -8,9 +8,13 @@ import { WADER } from './semiData.js';
  * 足が底に着く深さでは水の中を歩き、着かない深さでは体を水面に保つ（m.sunk）。フラミンゴは脚で漕いで泳ぐ。
  * フラミンゴ：feed 頭を逆さにして水をこす（ゆっくり歩く／足踏みしながら、くちばしを中心に回る）・stroll 歩く・rest 片脚で立って休む・
  *   march 群れがそろって同じ向きへ歩く。仲間の行動に合わせやすい（sh.mood）
+ * 海鳥（S.march が無い種）：フラミンゴと同じ動きを使う。片脚立ち・足踏み・群れの行進はせず、姿勢 B は浮いているあいだだけ（ウミウは体を寝かせる）
  * ハシビロコウ：still 何分も動かずに足もとを見つめる・strike 倒れ込むように捕る・step 数歩だけ動く
  */
 const go = (m, st, t) => Object.assign(m, { st, t, p: 0 });
+
+/** 姿勢 B の割合：フラミンゴは two（1 で両脚立ち）、海鳥は浮いているあいだだけ 1 */
+const stance = (m, two) => (m.S.march ? two : +!!m.sunk);
 
 /** 歩ける範囲：陸地のある水槽では陸も */
 const around = (ctx) => (ctx.box.whole ? { box: ctx.box.whole } : ctx);
@@ -64,7 +68,7 @@ export function initWade(m, ctx, sh) {
   m.bird = m.S.still ? 'shoebill' : 'flamingo';
   m.sh = sh;
   m.margin = Math.min(m.margin, m.L * 0.32);
-  m.pose = { a: 0, b: m.bird === 'flamingo' ? 1 : 0, amp: 0, ph: m.r() * TAU };
+  m.pose = { a: 0, b: m.S.march ? 1 : 0, amp: 0, ph: m.r() * TAU };
   m.step = m.r() * TAU;
   // 足の着く所から始める
   let p = randXZ(around(ctx), m);
@@ -128,20 +132,20 @@ function choose(m, ctx) {
   if (st === 'feed' && !wet) st = m.r() < 0.7 ? 'stroll' : 'rest'; // 水が無い・浅すぎる所では食べない
   sh.mood = st;
   go(m, st, span(m.r, S[st]));
-  if (st === 'feed') m.turnBill = m.r() < 0.45 ? (m.r() < 0.5 ? -1 : 1) : 0;
+  if (st === 'feed') m.turnBill = S.stamp && m.r() < 0.45 ? (m.r() < 0.5 ? -1 : 1) : 0;
   if (st !== 'rest') aim(m, ctx, st === 'feed' ? 1.5 : 3);
 }
 
 const FLAMINGO = {
   stroll(m, ctx, dt) {
     m.pose.a = ease(m.pose.a, 0, 2, dt);
-    m.pose.b = ease(m.pose.b, 1, 3, dt);
+    m.pose.b = ease(m.pose.b, stance(m, 1), 3, dt);
     const there = walkTo(m, dt);
     if ((m.t -= dt) <= 0) choose(m, ctx);
     else if (there) aim(m, ctx, 3);
   },
   feed(m, ctx, dt) {
-    m.pose.b = ease(m.pose.b, 1, 3, dt);
+    m.pose.b = ease(m.pose.b, stance(m, 1), 3, dt);
     const sweep = 0.06 * Math.sin(m.step * 0.5 + m.ph); // 頭を左右に小さく振る
     m.pose.a = ease(m.pose.a, m.t > 1.2 ? 1 + sweep * 0.3 : 0, 1.8, dt);
     if (m.turnBill && m.pose.a > 0.8) {
@@ -167,14 +171,14 @@ const FLAMINGO = {
     m.v = ease(m.v, 0, 3, dt);
     if (m.yw) face(m, 0, 1, dt);
     m.pose.amp = ease(m.pose.amp, 0, 4, dt);
-    m.pose.b = ease(m.pose.b, m.sunk ? 1 : m.t > 1 ? 0 : 1, 1.6, dt);
+    m.pose.b = ease(m.pose.b, m.sunk ? 1 : stance(m, m.t > 1 ? 0 : 1), 1.6, dt);
     m.roll = ease(m.roll, Math.sin(time * 0.5 + m.ph) * 0.012, 2, dt);
     if ((m.t -= dt) <= 0) choose(m, ctx);
   },
   march(m, ctx, dt) {
     const M = m.sh.march;
     m.pose.a = ease(m.pose.a, -0.12, 2, dt); // 首を少し高く上げる
-    m.pose.b = ease(m.pose.b, 1, 3, dt);
+    m.pose.b = ease(m.pose.b, stance(m, 1), 3, dt);
     const there = walkTo(m, dt, 1.5);
     if ((m.t -= dt) <= 0) choose(m, ctx);
     else if (there && M?.legs !== m.leg) lineUp(m, ctx);
@@ -256,7 +260,7 @@ function stayOn(m, ctx, at, dt) {
 
 export function wade(m, ctx, dt, time) {
   if (dt <= 0) return;
-  if (m.bird === 'flamingo') marchClock(m, ctx, time);
+  if (m.S.march) marchClock(m, ctx, time);
   onBody(m, ctx, dt);
   const at = { x: m.x, z: m.z };
   (m.bird === 'shoebill' ? SHOEBILL : FLAMINGO)[m.st](m, ctx, dt, time);

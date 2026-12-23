@@ -1,6 +1,6 @@
 // 建築にかかる時間（秒）。データと計算だけ
 import { SLUG_HOURS } from '../building/slugHall.js';
-import { t, lang } from '../i18n/i18n.js';
+import { t, GAP } from '../i18n/i18n.js';
 
 const H = 3600;
 
@@ -34,7 +34,7 @@ export function fmtLeft(sec) {
   const d = Math.floor(s / 86400);
   const h = Math.floor((s % 86400) / 3600);
   const m = Math.floor((s % 3600) / 60);
-  const sp = lang === 'ja' ? '' : ' ';
+  const sp = GAP;
   const two = (a, b) => (b ? a + sp + b : a);
   if (d) return two(t('{0}日', [d]), h && t('{0}時間', [h]));
   if (h) return two(t('{0}時間', [h]), m && t('{0}分', [m]));

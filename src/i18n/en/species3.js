@@ -262,6 +262,7 @@ export default {
   saltwatercroc: ['Saltwater crocodile', 'The largest living reptile. It swims from estuaries to the open sea, sometimes crossing between islands.'],
   gharial: ['Gharial', 'A crocodilian that catches fish with its long, thin snout. Males have a pot-like knob on the snout tip.'],
   umiu: ['Japanese cormorant', 'A seabird that dives for fish, famous for traditional cormorant fishing on the Nagara River.'],
+  umineko: ['Black-tailed gull', 'A gull that calls like a cat. Look for the red and black bill tip and the black band on its tail.'],
   rockhopper: ['Southern rockhopper penguin', 'A penguin with yellow crest feathers that hops from rock to rock with its feet together.'],
   puffin: ['Horned puffin', 'A seabird with a big orange bill. It dives by rowing with its wings and carries several small fish to its nest at once.'],
   pelican: ['Great white pelican', 'It scoops up fish with water using its big throat pouch. Groups herd fish into shallows.'],

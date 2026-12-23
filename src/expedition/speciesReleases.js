@@ -312,4 +312,10 @@ export const RELEASES = {
   nishikitsubame: '2026-12-23',
   akaonimino: '2026-12-23',
   madarakocho: '2026-12-23',
+  galapenguin: '2026-12-23',
+  adelie: '2026-12-23',
+  umiu: '2026-12-23',
+  umineko: '2026-12-23',
+  pelican: '2026-12-23',
+  albatross: '2026-12-23',
 };

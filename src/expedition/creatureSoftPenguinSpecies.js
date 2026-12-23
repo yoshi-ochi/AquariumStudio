@@ -1,5 +1,6 @@
 import { mix } from './creatureKit.js';
 import { ROCKHOPPER } from './creatureSoftRockhopper.js';
+import { ADELIE, GALAPAGOS } from './creatureSoftPenguinWild.js';
 import { curve } from './creatureHerpKit.js';
 import { both, eye, oval, zoned } from './creatureZone.js';
 
@@ -58,6 +59,8 @@ const faceEye = (S, solid, pinkAt) => both((s) => [
 ]);
 
 export const ZONED = {
+  adelie: ADELIE, // アデリー・ガラパゴス（creatureSoftPenguinWild.js）
+  galapenguin: GALAPAGOS,
   rockhopper: ROCKHOPPER, // ミナミイワトビ（creatureSoftRockhopper.js）
   /** ケープ：胸の黒い帯は1本（逆さの馬蹄形）。顔の白い帯は太く、目の上に桃色の裸の皮膚 */
   capepenguin: {
