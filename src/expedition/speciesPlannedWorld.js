@@ -62,7 +62,7 @@ export const PLANNED_WORLD = [
   q('adelie', 'アデリーペンギン', 'Pygoscelis adeliae', 'whale', 0.7, 4, 90, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'diving', 'antarctic', '目の周りの白い輪が特徴の小型のペンギン。小石を集めて巣を作る。', { kind: 'penguin', model: true }),
   q('leopardseal', 'ヒョウアザラシ', 'Hydrurga leptonyx', 'whale', 3.2, 4, 100, 0x6a6e78, 0xc8ccd0, 0x5a5e68, 'diving', 'antarctic', 'ペンギンも襲う南極の捕食者。大きな口と鋭い歯を持つ。', { pat: 'spots', mark: 0x2a2e38 }),
   // ---- アマゾン川 ----
-  q('discus', 'ディスカス', 'Symphysodon aequifasciatus', 'disc', 0.2, 3, 8, 0xc8602a, 0xe8905a, 0xb8501a, 'diving', 'amazon', '円盤形の体の熱帯魚。親が体表から出す粘液で稚魚を育てる。', { pat: 'stripes', mark: 0x4a8ad8 }),
+  q('discus', 'ディスカス', 'Symphysodon aequifasciatus', 'disc', 0.17, 3, 8, 0xc8602a, 0xe8905a, 0xb8501a, 'diving', 'amazon', '円盤形の体の熱帯魚。親が体表から出す粘液で稚魚を育てる。', { pat: 'stripes', mark: 0x4a8ad8 }),
   q('angelfish', 'エンゼルフィッシュ', 'Pterophyllum scalare', 'moorish', 0.15, 2, 4, 0xd8d8d0, 0xf0f0ec, 0xd8d8d0, 'diving', 'amazon', '背びれと尻びれが高くのびた三角形の熱帯魚。水草の間をゆったり泳ぐ。', { pat: 'bands', bands: 4, mark: 0x1a1a18 }),
   q('neontetra', 'ネオンテトラ', 'Paracheirodon innesi', 'perch', 0.03, 1, 2, 0x2a8ad8, 0xe8402a, 0xd8d8d0, 'diving', 'amazon', '青く光る線と赤い腹を持つ小さな熱帯魚。大群で泳ぐ。', { school: true }),
   q('cardinaltetra', 'カージナルテトラ', 'Paracheirodon axelrodi', 'perch', 0.04, 1, 2, 0x2a8ad8, 0xe8302a, 0xd8d8d0, 'diving', 'amazon', 'ネオンテトラに似るが、腹全体が赤い。', { school: true }),
