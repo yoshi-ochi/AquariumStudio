@@ -4,5 +4,8 @@ export default {
     lesserpanda meerkat namakemono armadillo waokitsunezaru parmawallaby mara prairiedog yamaarashi hokkyokugitsune
     tonakai sunadorineko malaybaku tenguzaru sitatunga
   `,
-  ready: [],
+  ready: `
+    lesserpanda meerkat namakemono armadillo waokitsunezaru parmawallaby mara prairiedog yamaarashi hokkyokugitsune
+    tonakai sunadorineko malaybaku tenguzaru sitatunga
+  `.trim().split(/\s+/),
 };
