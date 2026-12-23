@@ -15,14 +15,16 @@ export function buildExtras(f, seed, { heightAt, uni }) {
   const solids = [];
   const updates = [];
   const disposers = [];
+  const footing = { solids: [], land: [], chunks: [] }; // 生き物が上がれる物（流氷）
   const add = (part) => {
     objects.push(...part.objects);
     solids.push(...(part.solids ?? []));
+    for (const k of Object.keys(footing)) footing[k].push(...(part.footing?.[k] ?? []));
     if (part.update) updates.push(part.update);
     disposers.push(part.dispose);
   };
   for (const e of f.extras ?? []) {
-    if (e.kind === 'floes') add(buildFloes(f, e, rand));
+    if (e.kind === 'floes') add(buildFloes(f, e, rand, heightAt));
     else if (e.kind === 'krill') add(buildKrill(f, e, rand, uni));
     else add(placeProps(f, e, rand, heightAt));
   }
@@ -30,6 +32,7 @@ export function buildExtras(f, seed, { heightAt, uni }) {
   return {
     objects,
     solids,
+    footing,
     update: (time, waterAt) => updates.forEach((u) => u(time, waterAt)),
     dispose: () => disposers.forEach((d) => d()),
   };

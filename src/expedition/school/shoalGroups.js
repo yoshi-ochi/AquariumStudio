@@ -71,7 +71,7 @@ function waypoint(s) {
   const a = r() * Math.PI * 2;
   const q = Math.sqrt(r());
   const ry = Math.max(0, s.hy - R * 0.9);
-  return [box.cx + Math.cos(a) * q * (box.hx - e), s.cy + (r() * 2 - 1) * ry, Math.sin(a) * q * (box.hz - e)];
+  return [box.cx + Math.cos(a) * q * (box.hx - e), s.cy + (r() * 2 - 1) * ry, (box.cz ?? 0) + Math.sin(a) * q * (box.hz - e)];
 }
 
 /** 捕食者 P が小群 g の真ん中を抜けるとき、道の両側で2つに分ける */
@@ -218,7 +218,7 @@ function steer(s, g, dt) {
   const wall = (p, c, h) => clamp((Math.abs(p - c) - (h - Math.min(m, h * 0.6))) / Math.min(m, h * 0.6), 0, 1) * Math.sign(c - p) * 1.6;
   d[0] += wall(g.x, box.cx, box.hx);
   d[1] += wall(g.y, s.cy, s.hy) * 0.6;
-  d[2] += wall(g.z, 0, box.hz);
+  d[2] += wall(g.z, box.cz ?? 0, box.hz);
   const k = 1 - Math.exp(-dt * GROUP.steer * (g.quiet < 4 ? 5 : 1));
   const [x, y, z] = [g.hx + (d[0] - g.hx) * k, g.hy + (d[1] * 0.8 - g.hy) * k, g.hz + (d[2] - g.hz) * k];
   const q = Math.hypot(x, y, z) || 1;

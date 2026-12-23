@@ -19,7 +19,7 @@ export function laneFor(m, ctx) {
   const lim2 = (gs - w) ** 2 - half * half;
   const maxR = lim2 > 0 ? Math.sqrt(lim2) * LANE.slack : 0;
   if (maxR < m.L * 0.2) return null;
-  return { alongX, gl, gs, w, half, maxR, cx: F.cx ?? ctx.box.cx };
+  return { alongX, gl, gs, w, half, maxR, cx: F.cx ?? ctx.box.cx, cz: F.cz ?? ctx.box.cz ?? 0 };
 }
 
 /** 道の候補を1つ作る。k（0〜1）を小さくすると、曲がりの半径と長さを縮めて、中心を水槽の中でずらす */
@@ -37,7 +37,7 @@ function draw(m, ctx, G, k) {
   return {
     lane: { hs, R, per, alongX: G.alongX },
     cx: G.cx + (G.alongX ? shift : side),
-    cz: G.alongX ? side : shift,
+    cz: G.cz + (G.alongX ? side : shift),
     ax: G.alongX ? hs + R : R,
     az: G.alongX ? R : hs + R,
     R: per / TAU,

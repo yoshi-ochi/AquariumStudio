@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FIELD } from './fieldData.js';
 import { terrainHeight } from './fieldTerrain.js';
+import { bankAt, coastHeight, coastLines } from './fieldCoast.js';
 
 /**
  * 保護区のフィールドの陸（泳げる範囲の外。水の上から見える）。底の高さ（heightAt）を陸の形まで延ばし、1つの面で海底から陸までつなぐ。
@@ -59,15 +60,21 @@ export function shoreHeight(f) {
  * 色：水の中は砂（2色）と水紋、水の上は 濡れた砂 → 乾いた砂 → 草地 → 岩（高さと、でこぼこで混ぜる）
  */
 export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
-  const geo = new THREE.PlaneGeometry(2, 2, seg, seg).rotateX(-Math.PI / 2);
-  const p = geo.attributes.position;
   const half = size / 2;
   const warp = (u) => Math.sign(u) * Math.abs(u) ** 1.6 * half;
+  const lines = Array.from({ length: seg + 1 }, (_, i) => warp((i / seg) * 2 - 1));
+  if (f.coast) lines.push(...coastLines(f)), lines.sort((a, b) => a - b);
+  const N = lines.length;
+  const geo = new THREE.PlaneGeometry(2, 2, N - 1, N - 1).rotateX(-Math.PI / 2);
+  const p = geo.attributes.position;
+  const bank = f.coast ? new Float32Array(p.count) : null;
   for (let i = 0; i < p.count; i++) {
-    const x = warp(p.getX(i));
-    const z = warp(p.getZ(i));
+    const x = lines[i % N];
+    const z = lines[Math.floor(i / N)];
     p.setXYZ(i, x, heightAt(x, z), z);
+    if (bank) bank[i] = bankAt(f, x, z);
   }
+  if (bank) geo.setAttribute('aBank', new THREE.BufferAttribute(bank, 1));
   geo.computeBoundingSphere();
   const land = f.shore ?? { sand: f.sand[0], grass: f.sand[1], rock: f.sand[1] };
   const mat = new THREE.ShaderMaterial({
@@ -77,9 +84,21 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
       uDry: { value: new THREE.Color(land.sand) }, uGrass: { value: new THREE.Color(land.grass) }, uRock: { value: new THREE.Color(land.rock) },
       uPatch: { value: f.patch ?? 0 }, uAbyss: { value: new THREE.Color(f.abyss ?? 0) }, uDeepen: { value: f.abyss === undefined ? 0 : 1 },
     },
-    vertexShader: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    defines: f.coast ? { BANK: 1 } : {},
+    vertexShader: `varying vec3 vW;
+      #ifdef BANK
+      attribute float aBank; varying float vBank;
+      #endif
+      void main() {
+      #ifdef BANK
+      vBank = aBank;
+      #endif
+      vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform vec3 uFog; uniform float uNear; uniform float uFar; varying vec3 vW;
       uniform vec3 uA; uniform vec3 uB; uniform vec3 uDry; uniform vec3 uGrass; uniform vec3 uRock; uniform float uTime; uniform float uLight; uniform float uTop; uniform float uAbove; uniform float uPatch; uniform vec3 uAbyss; uniform float uDeepen;
+      #ifdef BANK
+      varying float vBank;
+      #endif
       ${CAUSTIC_GLSL}
       void main() {
         vec2 p = vW.xz;
@@ -90,6 +109,10 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
         if (h < 0.0) {
           col = mix(uB, uA, clamp(n, 0.0, 1.0)) * (0.8 + 0.1 * ripple) * (0.5 + 0.2 * uLight);
           col += vec3(0.9, 1.0, 0.95) * caustic(p, uTime) * 0.1 * uLight * smoothstep(-uTop - 4.0, -0.5, h);
+          #ifdef BANK
+          // 岸の斜面は岩肌
+          col = mix(col, uRock * (0.42 + 0.1 * sin(vW.y * 2.1 + n * 4.0) + 0.14 * n), vBank * 0.85);
+          #endif
           if (uDeepen > 0.0) {
             // 崖の面は岩肌（横じまの地層）、深いほど暗がりに溶ける
             float wall = smoothstep(0.2, 0.55, 1.0 - abs(normalize(cross(dFdx(vW), dFdy(vW))).y));
@@ -138,11 +161,12 @@ export function groundHeight(f) {
   const own = terrainHeight(f);
   if (own) return own;
   const shore = shoreHeight(f);
+  const coast = f.coast ? coastHeight(f) : null;
   return (x, z) => {
     if (!f.bed) return -1000;
     const d = Math.max(0, Math.hypot(x, z) - FIELD.half);
     // 泳げる範囲の外は遠くへ向けて少し盛り上がる（陸の無い向きは水面の下で止める。陸は shore だけが作る）
     const bottom = f.hill * (Math.sin(x * 0.21 + 1) * Math.cos(z * 0.17) + 0.5 * Math.sin(x * 0.53 + z * 0.41)) + Math.min(d * d * 0.004, f.depth * 0.55);
-    return shore ? Math.max(bottom, shore(x, z)) : bottom;
+    return Math.max(bottom, shore ? shore(x, z) : -Infinity, coast ? coast(x, z) : -Infinity);
   };
 }

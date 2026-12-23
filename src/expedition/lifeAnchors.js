@@ -49,6 +49,13 @@ export function lifeAnchors(tank) {
   // 海獣水槽の陸の岩。スロープ（ramp）は下をくぐれる板で、ほかの魚の道は変えず、半陸生の生き物だけがよける（lifeShore.js）
   const pool = tank.userData.interior?.land;
   for (const b of pool?.bumps ?? []) if (b.ramp || !pool.bare) (b.ramp ? (out.ramp ??= []) : out.solids).push({ t: 'ball', ...b });
+  // 保護区のフィールドの陸と流氷（reserve/fieldCoast.js・fieldFloes.js）
+  const foot = tank.userData.field?.footing;
+  if (foot) {
+    out.solids.push(...foot.solids);
+    out.land.push(...foot.land);
+    out.chunks = [...foot.chunks];
+  }
   const contents = tank.getObjectByName('contents');
   if (!contents) return out;
   tank.updateMatrixWorld(true);

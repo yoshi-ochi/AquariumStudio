@@ -6,7 +6,7 @@ export const STRIDE = 8;
 export const BEAT = 250;
 
 /** 詰める範囲：位置は水槽の箱（中心と半幅）、速度は vs（m/秒）を 1 として Int16 にする（逃げる速さは巡航の約7倍まで） */
-export const packScale = (box, cruise) => ({ center: [box.cx, (box.y0 + box.y1) / 2, 0], half: [box.hx, Math.max(1e-3, (box.y1 - box.y0) / 2), box.hz], vs: cruise * 8 });
+export const packScale = (box, cruise) => ({ center: [box.cx, (box.y0 + box.y1) / 2, box.cz ?? 0], half: [box.hx, Math.max(1e-3, (box.y1 - box.y0) / 2), box.hz], vs: cruise * 8 });
 
 /** 位置・速度などを Int16（STRIDE 個ずつ）に詰める */
 export function packSchool(s, out) {

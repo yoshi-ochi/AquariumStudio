@@ -148,7 +148,7 @@ export function zoneFit(zone, bb, L, I, c) {
   else {
     if (zone.round) F.gr = (I.radius ?? I.halfW) - g;
     else if (I.disc) (F.disc = { r: I.disc.r - g, cy: I.disc.cy }), (F.cx = 0), (F.gx = I.halfW - g), (F.gz = I.halfD - g);
-    else (F.g = g), (F.cx = I.swim?.cx ?? 0), (F.gx = (I.swim?.halfW ?? I.halfW) - g), (F.gz = I.halfD - g);
+    else (F.g = g), (F.cx = I.swim?.cx ?? 0), (F.gx = (I.swim?.halfW ?? I.halfW) - g), (F.cz = I.swim?.cz ?? 0), (F.gz = (I.swim?.halfD ?? I.halfD) - g);
   }
   if (zone.kind === 'top') F.keel = keel;
   if (zone.kind !== 'around') return F;
@@ -224,7 +224,8 @@ export function zoneKeep(m, box) {
     const wx = F.wide * Math.abs(uz);
     const wz = F.wide * Math.abs(ux);
     m.rx = F.cx + inGlass(m.rx - F.cx, Math.min(a0 * ux, a1 * ux) - wx, Math.max(a0 * ux, a1 * ux) + wx, F.gx);
-    m.rz = inGlass(m.rz, Math.min(a0 * uz, a1 * uz) - wz, Math.max(a0 * uz, a1 * uz) + wz, F.gz);
+    const cz = F.cz ?? 0;
+    m.rz = cz + inGlass(m.rz - cz, Math.min(a0 * uz, a1 * uz) - wz, Math.max(a0 * uz, a1 * uz) + wz, F.gz);
   } else if (F.gr !== undefined && m.rx * m.rx + m.rz * m.rz > 1e-8) {
     const vx = -uz * F.wide;
     const vz = ux * F.wide;

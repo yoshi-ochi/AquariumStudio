@@ -52,7 +52,7 @@ function focal(m, ctx, C = null, R = 0) {
     if (solids?.length && solidPush(solids, p.x, y, p.z, pad)) continue;
     if (!box.round && !C) {
       const yaw = flowYaw(ctx, p.x, p.z);
-      s += ((((p.x - box.cx) * Math.cos(yaw) - p.z * Math.sin(yaw)) / Math.max(box.hx, box.hz)) * STATION.upBias) / (1 + m.rank * 0.5);
+      s += ((((p.x - box.cx) * Math.cos(yaw) - (p.z - (box.cz ?? 0)) * Math.sin(yaw)) / Math.max(box.hx, box.hz)) * STATION.upBias) / (1 + m.rank * 0.5);
     }
     for (const o of ctx.stations) {
       if (o === m || !o.F) continue;

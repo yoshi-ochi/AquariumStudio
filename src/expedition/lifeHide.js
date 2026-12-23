@@ -1,4 +1,4 @@
-import { TAU, clamp, ease, turnTo, bell, span, clampXZ, randXZ, keepInside, steer } from './lifeKit.js';
+import { TAU, clamp, ease, turnTo, bell, span, clampXZ, randXZ, keepInside, solidTop, steer } from './lifeKit.js';
 
 // ---- 岩穴から顔を出す ------------------------------------------------------
 
@@ -20,10 +20,15 @@ export function den(m, ctx) {
     clampXZ(box, d, Math.min(m.margin, m.L * 0.1));
     return d;
   }
-  // 岩が無いときは壁ぎわの底でじっとする
-  const side = m.r() < 0.5 ? -1 : 1;
-  const d = { x: box.cx + side * (box.hx - m.L * 0.25), z: (m.r() * 2 - 1) * (box.hz - m.margin), y: box.y0 + m.ground, yaw: m.r() < 0.5 ? Math.PI / 2 : -Math.PI / 2 };
-  clampXZ(box, d, Math.min(m.margin, m.L * 0.25));
+  // 岩が無いときは壁ぎわの底でじっとする（陸の中になる所は選び直す）
+  const wall = () => {
+    const side = m.r() < 0.5 ? -1 : 1;
+    const d = { x: box.cx + side * (box.hx - m.L * 0.25), z: (box.cz ?? 0) + (m.r() * 2 - 1) * (box.hz - m.margin), y: box.y0 + m.ground, yaw: m.r() < 0.5 ? Math.PI / 2 : -Math.PI / 2 };
+    clampXZ(box, d, Math.min(m.margin, m.L * 0.25));
+    return d;
+  };
+  let d = wall();
+  for (let i = 0; i < 20 && solidTop(anchors.solids ?? [], d.x, d.z) > d.y + m.L * 0.2; i++) d = wall();
   return d;
 }
 
