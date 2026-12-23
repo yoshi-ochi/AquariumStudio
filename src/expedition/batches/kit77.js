@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { eyeRings } from '../creatureCephKit.js';
+import { hash3 } from '../creatureHerpKit.js';
 import { V, D, Faces, lerpV } from '../creatureCephArm.js';
 
 /** 第77弾の頭足類で共有する部品（腕の芯・傘膜・袋形の胴・タコの目・網目・面の上の点） */
@@ -54,6 +55,14 @@ export function web(f, A, B, { depth, notch = 0.4, nu = 4, nv = 3, sag = 0.012, 
 
 /** 立った頭：[高さ, 中心 x, 前後の半径, 左右の半径] の表から輪を作る */
 export const column = (rows, n) => rows.map(([y, x, rx, rz]) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return V(x + Math.cos(a) * rx, y, Math.sin(a) * rz); }));
+
+/** column と同じ表の面の点：u は上から下へ 0〜1、deg は前が 0° */
+export const columnAt = (rows) => (u, deg, lift = 0) => {
+  const v = Math.min(rows.length - 1.0001, Math.max(0, u) * (rows.length - 1));
+  const i = Math.floor(v);
+  const [y, x, rx, rz] = rows[i].map((a, k) => a + (rows[i + 1][k] - a) * (v - i));
+  return V(x + Math.cos(deg * D) * (rx + lift), y, Math.sin(deg * D) * (rz + lift));
+};
 
 /** 袋形の胴。rows：[x, 高さの中心, 半幅, 半高]。at(u, deg, lift) は面の点（deg 0 が背）、rings(us, n) は輪の列 */
 export function sack(rows, { flat = 0.88, shape = null } = {}) {
@@ -112,12 +121,31 @@ export function scatter(g, n, rand, keep = () => true) {
   return out;
 }
 
-/** 網目：種の点の集まりから、いちばん近い2点の差が小さい所（境）を線にする field（cutPaint に渡す。正が線） */
-export const net = (seeds, w) => (q) => {
-  let [d1, d2] = [Infinity, Infinity];
-  for (const s of seeds) { const d = q.distanceTo(s); if (d < d1) [d1, d2] = [d, d1]; else if (d < d2) d2 = d; }
-  return w - (d2 - d1);
-};
+/** 面 at(u, deg, lift) に貼る細い筋。a・b は [u, deg]、wa・wb は両端の半幅、mid は途中の点のずれ（度） */
+export function vein(f, at, a, b, wa, wb, hex, { lift = 0.0016, mid = 0, seg = 2 } = {}) {
+  const pt = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + mid * Math.sin(Math.PI * t)];
+  const rows = Array.from({ length: seg + 1 }, (_, k) => {
+    const t = k / seg;
+    const p = at(...pt(t), lift);
+    const n = p.clone().sub(at(...pt(t), lift - 0.01)).normalize();
+    const d = at(...pt(Math.min(1, t + 0.1)), lift).sub(at(...pt(Math.max(0, t - 0.1)), lift)).normalize();
+    const e = d.cross(n).normalize().multiplyScalar(wa + (wb - wa) * t);
+    return [p.clone().add(e), p.clone().sub(e), n];
+  });
+  for (let k = 0; k < seg; k++) { const [[p, q, n], [r, s]] = [rows[k], rows[k + 1]]; f.tri(p, r, q, hex, n); f.tri(q, r, s, hex, n); }
+}
+
+/** 面に張る網目（ふぞろいな六角の目）。us：前後の節の位置、n：一周の目の数、keep(u, deg) が真の所だけ */
+export function mesh(f, at, us, n, w, hex, { seed = 0, keep = () => true, lift, jit = 0.34 } = {}) {
+  const step = 180 / n; // 節の間隔（目の半分）
+  const du = us[1] - us[0];
+  const node = (k, i) => { const m = (i + 2 * n) % (2 * n); return [us[k] + du * (((m + k) % 2 ? 0.17 : -0.17) + jit * (hash3(k + 1, m + 1, seed + 0.5) - 0.5)), (i + jit * 1.6 * (hash3(m + 1, k + 1, seed + 2.5) - 0.5)) * step]; };
+  const put = (a, b, h) => { if (keep((a[0] + b[0]) / 2, (((a[1] + b[1]) / 2) + 360) % 360)) vein(f, at, a, b, w * (0.65 + 0.8 * h), w * (0.5 + 0.7 * (1 - h)), hex, { mid: (h - 0.5) * step * 0.5, lift }); };
+  us.forEach((_, k) => { for (let i = 0; i < 2 * n; i++) {
+    put(node(k, i), node(k, i + 1), hash3(i, k, seed));
+    if (k < us.length - 1 && (i + k) % 2) put(node(k, i), node(k + 1, i), hash3(k, i, seed + 4));
+  } });
+}
 
 /** 全部の部品に、色相を動かさない印を付ける */
 export const photo = (parts) => parts.map((g) => { g.userData.photo = true; return g; });
