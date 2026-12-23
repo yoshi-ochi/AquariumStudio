@@ -35,6 +35,7 @@ import { flowPatch } from './tanks/tankFlowUi.js';
 import { poolLandPatch } from './tanks/landUi.js';
 import { Splash } from './ui/splash.js';
 import { Catalog } from './ui/catalog.js';
+import { hostsFirst } from './ui/hostCards.js';
 import { AppShell } from './ui/shell.js';
 import { RoomPanel } from './ui/roomPanel.js';
 import { WallPicker } from './interaction/wallPicker.js';
@@ -893,7 +894,7 @@ async function boot() {
     interior.attach(tank);
     mode = 'interior-edit';
     if (!visiting) life.state.flags.interior = true;
-    catalog.setDefs(INTERIOR_DEFS);
+    catalog.setDefs(hostsFirst(INTERIOR_DEFS, tank.userData.creatures)); // 着底生物は、この水槽のウミウシが乗る物から並べる
     shell.setMode('interior-edit', tr('{0} の水槽内', [tankLabel(manager, tank)]));
     shell.setHint(HINT.interior);
   }

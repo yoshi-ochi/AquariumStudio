@@ -2,6 +2,7 @@ import * as H from './floraHard.js';
 import * as E from './floraEncrust.js';
 import * as S from './floraSoft.js';
 import * as W from './floraWeed.js';
+import { HOST_SPECS } from './slugHostSpecs.js';
 import { t } from '../i18n/i18n.js';
 
 /**
@@ -75,4 +76,6 @@ export const SPECS = {
   amazonSword: weed(W.amazonSword, [0.15, 0.6], 0.16, { wall: false, init: 1 }),
   vallisneria: weed(W.vallisneria, [0.2, 1.5], 0.035, { wall: false, init: 6, max: 400, link: { r: 0.0018, color: 0x7a9a50, k: 1, range: 1.7 } }), // ランナーで子株がつながる
   cobble: cover(W.cobble, 0.045, { wall: false, init: 6, max: 400, tilt: 0.1, pals: 1 }), // 石どうしが接して川底になる
+  // 着底生物（ウミウシが乗る相手）
+  ...HOST_SPECS,
 };
