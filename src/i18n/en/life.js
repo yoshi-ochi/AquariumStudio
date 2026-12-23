@@ -146,7 +146,7 @@ export default {
   'その他': 'Other',
   'カメ・ワニ・ウミヘビ': 'Turtles, crocodiles and sea snakes',
   '鳥類': 'Birds',
-  'ペンギンや水辺の鳥': 'Penguins and waterbirds',
+  '海鳥や渡り鳥、熱帯の鳥': 'Seabirds, migrants and tropical birds',
   // management/economy.js
   'これ以上拡張できません': 'Can’t expand any further',
   // management/operations.js

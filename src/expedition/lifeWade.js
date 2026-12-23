@@ -9,6 +9,7 @@ import { WADER } from './semiData.js';
  * フラミンゴ：feed 頭を逆さにして水をこす（ゆっくり歩く／足踏みしながら、くちばしを中心に回る）・stroll 歩く・rest 片脚で立って休む・
  *   march 群れがそろって同じ向きへ歩く。仲間の行動に合わせやすい（sh.mood）
  * 海鳥（S.march が無い種）：フラミンゴと同じ動きを使う。片脚立ち・足踏み・群れの行進はせず、姿勢 B は浮いているあいだだけ（ウミウは体を寝かせる）
+ * 第56弾の鳥（birdLife.js）：陸でも食べる（S.dry）・ついばむ（S.peck）・跳ねて進む（S.hop）・泳がない（S.stand）
  * ハシビロコウ：still 何分も動かずに足もとを見つめる・strike 倒れ込むように捕る・step 数歩だけ動く
  */
 const go = (m, st, t) => Object.assign(m, { st, t, p: 0 });
@@ -129,7 +130,7 @@ function choose(m, ctx) {
     const u = m.r();
     st = u < S.share.feed ? 'feed' : u < S.share.feed + S.share.stroll ? 'stroll' : 'rest';
   }
-  if (st === 'feed' && !wet) st = m.r() < 0.7 ? 'stroll' : 'rest'; // 水が無い・浅すぎる所では食べない
+  if (st === 'feed' && !wet && !S.dry) st = m.r() < 0.7 ? 'stroll' : 'rest'; // 水が無い・浅すぎる所では食べない
   sh.mood = st;
   go(m, st, span(m.r, S[st]));
   if (st === 'feed') m.turnBill = S.stamp && m.r() < 0.45 ? (m.r() < 0.5 ? -1 : 1) : 0;
@@ -147,7 +148,10 @@ const FLAMINGO = {
   feed(m, ctx, dt) {
     m.pose.b = ease(m.pose.b, stance(m, 1), 3, dt);
     const sweep = 0.06 * Math.sin(m.step * 0.5 + m.ph); // 頭を左右に小さく振る
-    m.pose.a = ease(m.pose.a, m.t > 1.2 ? 1 + sweep * 0.3 : 0, 1.8, dt);
+    const { peck } = m.S;
+    // ついばむ鳥：下を向いて数回つつき、顔を上げて少し歩く
+    const down = !peck ? 1 + sweep * 0.3 : Math.sin(m.t * 0.9 + m.ph) > -0.35 ? 0.82 + 0.18 * Math.sin(m.t * peck) : 0.1;
+    m.pose.a = ease(m.pose.a, m.t > 1.2 ? down : 0, peck ? 5 : 1.8, dt);
     if (m.turnBill && m.pose.a > 0.8) {
       // くちばしを中心に、足踏みしながら回る（底の泥を巻き上げる）
       const R = m.L * 0.32;
@@ -273,8 +277,9 @@ export function wade(m, ctx, dt, time) {
   const g = groundY(ctx, m.x, m.z);
   const y = Math.max(g, ctx.box.surf - m.S.sink * m.L);
   m.sunk = y > g + m.L * 0.02; // 足が底に着いていない
-  m.y = ease(m.y, y + (m.sunk ? Math.sin(time * 1.4 + m.ph) * m.L * 0.006 : 0), 7, dt);
-  if (m.sunk && m.bird === 'flamingo' && m.st !== 'feed') {
+  const jump = m.S.hop && !m.sunk ? Math.abs(Math.sin(m.step)) * m.S.hop * m.L * clamp(m.v / (m.S.walk * m.L), 0, 1) : 0;
+  m.y = ease(m.y, y + jump + (m.sunk ? Math.sin(time * 1.4 + m.ph) * m.L * 0.006 : 0), jump ? 16 : 7, dt);
+  if (m.sunk && m.bird === 'flamingo' && m.st !== 'feed' && !m.S.stand) {
     // 浮いているあいだは脚で漕ぐ
     m.step += TAU * 0.5 * dt;
     m.pose.ph = m.step;

@@ -1,3 +1,5 @@
+import { GACHA_BIRDS } from './gachaBirds.js';
+
 /**
  * 生き物ガチャでしか手に入らない生き物（データのみ。モデル待ち）。
  * speciesRoster.js の PLANNED に加わり、管理者ツールの「モデル待ち」から参考画像を登録できる。
@@ -53,10 +55,11 @@ export const GACHA_PLANNED = [
   { ...g('bird', 'umineko', 'ウミネコ', 'bird', 0.46, 1, 4, 0x56616b, 0xf4f6f7, 0x1a1c1e, 'Larus crassirostris', 'shore', 'temperate', 'ネコのような声で鳴くカモメの仲間。くちばしの先の赤と黒、尾の黒い帯が目印。'), model: true, kind: 'wader' },
   { ...g('bird', 'humboldt', 'フンボルトペンギン', 'bird', 0.65, 1, 10, 0x2a2a2e, 0xf4f4f4, 0x2a2a2e, 'Spheniscus humboldti', 'shore', 'temperate', '南米の海岸の岩場にすむペンギン。胸に黒い帯が1本ある。'), model: true, kind: 'penguin' },
   { ...g('bird', 'rockhopper', 'ミナミイワトビペンギン', 'bird', 0.55, 2, 14, 0x2a2a2e, 0xf4f4f4, 0x2a2a2e, 'Eudyptes chrysocome', 'shore', 'cold', '黄色い飾り羽をもち、両足をそろえて岩から岩へ跳びはねる。'), model: true, kind: 'penguin' },
-  g('bird', 'puffin', 'ツノメドリ', 'bird', 0.35, 2, 12, 0x1a1a1a, 0xf4f4f4, 0xe8702a, 'Fratercula corniculata', 'shore', 'cold', '大きな橙色のくちばしの海鳥。翼で水をかいて潜り、小魚を何匹もくわえて巣へ運ぶ。'),
+  { ...g('bird', 'puffin', 'ツノメドリ', 'bird', 0.35, 2, 12, 0x1a1a1a, 0xf4f4f4, 0xe8702a, 'Fratercula corniculata', 'shore', 'cold', '大きな橙色のくちばしの海鳥。翼で水をかいて潜り、小魚を何匹もくわえて巣へ運ぶ。'), model: true, kind: 'wader' },
   { ...g('bird', 'pelican', 'モモイロペリカン', 'bird', 1.6, 2, 14, 0xf4e0dc, 0xf8ecea, 0x1a1a1a, 'Pelecanus onocrotalus', 'shore', 'tropical', 'のどの大きな袋で水ごと魚をすくい取る。群れで魚を浅瀬へ追い込む。'), model: true, kind: 'wader' },
   { ...g('bird', 'kingpenguin', 'キングペンギン', 'bird', 0.95, 3, 30, 0x3a4250, 0xf4f4f4, 0xf0a020, 'Aptenodytes patagonicus', 'shore', 'cold', '2番目に大きいペンギン。首の橙色が鮮やか。300m以上の深さまで潜る。'), model: true, kind: 'penguin' },
   { ...g('bird', 'flamingo', 'ベニイロフラミンゴ', 'bird', 1.3, 3, 26, 0xf07a6a, 0xf8b0a0, 0x1a1a1a, 'Phoenicopterus ruber', 'shore', 'tropical', '頭を逆さにして浅瀬の水をこし、小さなエビや藻を食べる。この餌が羽を紅色にする。'), model: true, kind: 'wader' },
   { ...g('bird', 'shoebill', 'ハシビロコウ', 'bird', 1.2, 4, 60, 0x7a8a9a, 0xa8b4c0, 0x6a7a8a, 'Balaeniceps rex', 'shore', 'tropical', '湿地で何時間も動かずに立ち、浮かんできた肺魚を大きなくちばしで捕らえる。'), model: true, kind: 'wader' },
   { ...g('bird', 'albatross', 'ワタリアホウドリ', 'bird', 1.2, 4, 55, 0xf4f4f4, 0xf8f8f8, 0x3a3a3a, 'Diomedea exulans', 'shore', 'cold', '翼を広げると3mを超える。ほとんど羽ばたかずに南の海を何千kmも飛び続ける。'), model: true, kind: 'wader' },
+  ...GACHA_BIRDS, // 第56弾の50種
 ];
