@@ -1,0 +1,2 @@
+/* 位置資訊的使用目的（水族館戳章）。日文：ja.lproj/InfoPlist.strings */
+"NSLocationWhenInUseUsageDescription" = "水族館印章會使用目前位置，確認您是否身處該水族館。位置只在蓋章時取得一次，僅記錄到訪的水族館（水族館與日期）。";

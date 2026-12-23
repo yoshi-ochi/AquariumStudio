@@ -37,6 +37,8 @@
 		7A51C0052F2A000100B1D0E1 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		7A51C0062F2A000100B1D0E1 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		7A51C0082F2A000100B1D0E1 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		7A51C0092F2A000100B1D0E1 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		7A51C00A2F2A000100B1D0E1 /* zh-HK */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-HK"; path = "zh-HK.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -134,6 +136,8 @@
 				en,
 				ja,
 				ko,
+				"zh-Hant",
+				"zh-HK",
 				Base,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
@@ -202,6 +206,8 @@
 				7A51C0052F2A000100B1D0E1 /* en */,
 				7A51C0062F2A000100B1D0E1 /* ja */,
 				7A51C0082F2A000100B1D0E1 /* ko */,
+				7A51C0092F2A000100B1D0E1 /* zh-Hant */,
+				7A51C00A2F2A000100B1D0E1 /* zh-HK */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

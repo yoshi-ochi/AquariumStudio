@@ -11,6 +11,8 @@
 		<string>ja</string>
 		<string>en</string>
 		<string>ko</string>
+		<string>zh-Hant</string>
+		<string>zh-HK</string>
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
