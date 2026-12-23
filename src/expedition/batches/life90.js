@@ -1,6 +1,6 @@
 /** 第90弾（淡水魚B（金魚・グッピー・グラミー・コイの仲間・フグなど））の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: [],
+  ready: ['glasscat'],
   beh: {
     wakin: ['wander', 0.4, { pause: 0.4, layer: [0.1, 0.8], events: ['peck'] }],
     ryukin: ['wander', 0.4, { pause: 0.4, layer: [0.1, 0.8], events: ['peck'] }],
@@ -23,9 +23,9 @@ export default {
     pearlgourami: ['wander', 0.5, { pause: 0.5, layer: [0.4, 0.95], events: ['breathe'] }],
     kissinggourami: ['wander', 0.5, { pause: 0.5, layer: [0.4, 0.95], events: ['breathe'] }],
     clownloach: ['wander', 0.6, { pause: 0.4, layer: [0.02, 0.15], school: true, events: ['peck'] }],
-    kuhli: ['rest', 0.4, { rest: [15, 50] }],
+    kuhli: ['rest', 0.4, { rest: [15, 50], ground: 0.055 }],
     glasscat: ['wander', 0.3, { pause: 0.6, layer: [0.3, 0.7], school: true }],
     abenypuffer: ['wander', 0.4, { pause: 0.5, layer: [0.1, 0.7], events: ['peck'] }],
-    hachinoji: ['wander', 0.4, { pause: 0.5, layer: [0.1, 0.7], events: ['peck'] }],
+    midorifugu: ['wander', 0.4, { pause: 0.5, layer: [0.1, 0.7], events: ['peck'] }],
   },
 };

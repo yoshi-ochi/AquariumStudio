@@ -87,7 +87,7 @@ export const GACHA_81 = [
   fish('perch')('akahire', 'アカヒレ', 'Tanichthys albonubes', 0.035, 1, 2, 0x7a6a4a, 0xf0e4c8, 0xd8301e, 'temperate', '尾びれの赤い中国の小魚。寒さに強く、とても飼いやすい。野生の数はごくわずかしかいない。', { school: true }),
   fish('perch')('neondwarfrainbow', 'ネオンドワーフレインボー', 'Melanotaenia praecox', 0.06, 2, 5, 0x5a9ae0, 0xc8dcf0, 0xe03a24, 'tropical', '青く輝く体に赤いひれをもつ、ニューギニアの小魚。年を取るほど体が高くなる。', { school: true }),
   fish('box')('abenypuffer', 'アベニーパファー', 'Carinotetraodon travancoricus', 0.025, 2, 6, 0xc8b84a, 0xf4f0d4, 0xb8a840, 'tropical', '世界で最も小さなフグの1つ。インドの川にすみ、一生を淡水で過ごす。目がくるくる動く。'),
-  fish('box')('hachinoji', 'ミドリフグ', 'Dichotomyctere nigroviridis', 0.12, 2, 7, 0x9ac83a, 0xf8f8f4, 0xc8d880, 'tropical', '黄緑の背に黒い水玉、おなかは真っ白なフグ。東南アジアの、川と海の境目にすむ。'),
+  fish('box')('midorifugu', 'ミドリフグ', 'Dichotomyctere nigroviridis', 0.12, 2, 7, 0x9ac83a, 0xf8f8f4, 0xc8d880, 'tropical', '黄緑の背に黒い水玉、おなかは真っ白なフグ。東南アジアの、川と海の境目にすむ。'),
   fish('perch')('labido', 'イエローストライプシクリッド', 'Labidochromis caeruleus', 0.09, 2, 5, 0xf4cc1a, 0xf8e05a, 0x1c1a18, 'tropical', 'アフリカのマラウイ湖にすむ、レモン色のシクリッド。母親は卵と子どもを口の中で守る。', { school: true }),
   fish('perch')('rachovii', 'ノソブランキウス・ラコヴィ', 'Nothobranchius rachovii', 0.045, 3, 12, 0x4ab0c8, 0xe85a28, 0xd8381c, 'tropical', '雨季の水たまりにすみ、数か月で一生を終える魚。卵は乾いた土の中で、次の雨を待つ。'),
 ];
