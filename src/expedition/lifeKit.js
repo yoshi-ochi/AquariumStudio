@@ -71,11 +71,13 @@ export function layerY(ctx, m, layer = m.layer ?? m.beh.layer) {
   return clamp(y0 + (y1 - y0) * span(m.r, layer), y0 + pad, y1 - pad);
 }
 
-export const bottomY = (ctx, m) => ctx.box.y0 + m.ground - (m.beh.bury ?? 0) * m.L * 0.06;
+/** 底の高さ。y0 は底から最大3cm 上なので、小さくて浮きが目立つ種（beh.sand）は砂の面 floor に立たせる（トンネルのアーチの上の区画は、底が floor より高いので y0 のまま） */
+const bedY = (ctx, m) => (m.beh.sand && ctx.box.y0 - ctx.box.floor < 0.05 ? ctx.box.floor : ctx.box.y0);
+export const bottomY = (ctx, m) => bedY(ctx, m) + m.ground - (m.beh.bury ?? 0) * m.L * 0.06;
 
 export function keepInside(m, ctx) {
   clampXZ(ctx.box, m, m.margin);
-  m.y = clamp(m.y, ctx.box.y0 - m.L, m.air ? Infinity : ctx.box.y1); // 跳躍・滑空中は水面より上へ出られる
+  m.y = clamp(m.y, bedY(ctx, m) - m.L, m.air ? Infinity : ctx.box.y1); // 跳躍・滑空中は水面より上へ出られる
 }
 
 /**

@@ -29,13 +29,13 @@ const US = [0, 0.004, 0.012, 0.022, 0.034, 0.048, 0.063, 0.079, 0.096, 0.114, 0.
 const MIRROR = (s) => (secs) => secs.map(({ a, b, t }) => ({ a: [a[0], a[1], a[2] * s], b: [b[0], b[1], b[2] * s], t }));
 
 /** 尾びれ：水平な左右の葉。secs：[左右の位置, 前の縁の s, 後ろの縁の s, 厚み]。先は細く、後ろの縁の中央に切れ込み */
-const fluke = (secs, hex, y = 0) => both((s) => [foil(MIRROR(s)(secs.map(([z, a, b, t]) => ({ a: [X(a), y, z], b: [X(b), y, z], t }))), typeof hex === 'function' ? (j, i) => hex(j, s > 0 ? i : 7 - i) : hex)]); // 左右で面の番号の上下が逆になる
+export const fluke = (secs, hex, y = 0) => both((s) => [foil(MIRROR(s)(secs.map(([z, a, b, t]) => ({ a: [X(a), y, z], b: [X(b), y, z], t }))), typeof hex === 'function' ? (j, i) => hex(j, s > 0 ? i : 7 - i) : hex)]); // 左右で面の番号の上下が逆になる
 /** 背びれ。secs：[背の線からの高さ, 前の縁の s, 後ろの縁の s, 厚み]。付け根は体に埋める */
 const dorsal = (P, secs, hex) => foil(secs.map(([h, a, b, t]) => { const base = P(X((secs[0][1] + secs[0][2]) / 2)); const y = base.cy + base.top + h; return { a: [X(a), y, 0], b: [X(b), y, 0], t }; }), hex);
 /**
  * 胸びれ：体の下寄りの側面の付け根から、向き dir（後ろ・下・外）へ。secs：[付け根からの距離, 前の縁までの幅, 後ろの縁までの幅, 厚み, 後ろへの反り]
  */
-function flipper(S, s0, deg, dir, secs, hex, chord = [0.86, 0.12, -0.5]) {
+export function flipper(S, s0, deg, dir, secs, hex, chord = [0.86, 0.12, -0.5]) {
   return both((side) => {
     const { p } = onSurf(S, X(s0), deg, side, -0.012);
     const q = (d, w, back) => [p.x + dir[0] * d + chord[0] * w - back, p.y + dir[1] * d + chord[1] * w, p.z + side * (dir[2] * d + chord[2] * w)];
@@ -43,7 +43,7 @@ function flipper(S, s0, deg, dir, secs, hex, chord = [0.86, 0.12, -0.5]) {
   });
 }
 /** 噴気孔：頭の上の、暗い三日月形のくぼみ */
-const blowhole = (S, s, hex) => strip(S, [[X(s - 0.004), -16], [X(s + 0.003), 0], [X(s - 0.004), 16]], [[X(s + 0.004), -15], [X(s + 0.009), 0], [X(s + 0.004), 15]], { hex, lift: 0.0012 });
+export const blowhole = (S, s, hex) => strip(S, [[X(s - 0.004), -16], [X(s + 0.003), 0], [X(s - 0.004), 16]], [[X(s + 0.004), -15], [X(s + 0.009), 0], [X(s + 0.004), 15]], { hex, lift: 0.0012 });
 
 // ---- シャチ（おとなのオス） ---------------------------------------------------------------------------------------
 const ORCA = rows([

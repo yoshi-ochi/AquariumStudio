@@ -136,6 +136,7 @@ export default {
   'ポリプテルス（胸びれで漕ぎ、速いときだけくねる）': 'Bichir (rows with pectoral fins, wiggles only when fast)',
   'ギンザメ（胸びれで羽ばたく）': 'Chimaera (flaps pectoral fins)',
   'ダイオウイカ（ひれを波打たせる）': 'Giant squid (ripples its fins)',
+  'オキアミ（腹肢を順に漕ぐ）': 'Krill (swimming legs beat in sequence)',
   'ミズヒキイカ（大きなひれで浮く）': 'Bigfin squid (hovers with large fins)',
   // gacha/gachaData.js
   '魚類・古代魚': 'Fish & ancient fish',

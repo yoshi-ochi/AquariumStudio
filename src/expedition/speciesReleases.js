@@ -258,6 +258,24 @@ export const RELEASES = {
   // 2026-12-22
   futoago: '2026-12-22',
   // 2026-12-23
+  kapibara: '2026-12-23',
+  amerikabiibaa: '2026-12-23',
+  kamonohashi: '2026-12-23',
+  kotsumekawauso: '2026-12-23',
+  // 2026-12-23
+  ishigame: '2026-12-23',
+  osagame: '2026-12-23',
+  seakrait: '2026-12-23',
+  // 2026-12-23
+  amazondolphin: '2026-12-23',
+  semiebi: '2026-12-23',
+  uchiwaebi: '2026-12-23',
+  furisodeebi: '2026-12-23',
+  gosikiebi: '2026-12-23',
+  // 2026-12-23
+  shiomaneki: '2026-12-23',
+  kinchakugani: '2026-12-23',
+  krill: '2026-12-23',
   shirayuki: '2026-12-23',
   shirousagi: '2026-12-23',
   akateniro: '2026-12-23',

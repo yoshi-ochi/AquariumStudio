@@ -474,7 +474,12 @@ if (uMode < 0.5) {
     float side = position.z < 0.0 ? -1.0 : 1.0;
     float pa = aFin > 4.5 ? uSwimC.x * uSwimC.w : uSwimC.x;
     float pp = ph * uSwimC.z + (uSwimC.y > 1.5 && uSwimC.y < 2.5 && side > 0.0 ? 3.1416 : 0.0) + (aFin > 4.5 ? 1.6 : 0.0);
-    if (uSwimC.y > 2.5) {
+    if (uSwimC.y > 3.5) {
+      // オキアミ：腹肢を前後に漕ぐ。後ろの対から前へ順に打つ（戻すときは少したたむ）
+      float mp = pp - x * uSwimB.w * 6.2832;
+      transformed.x += sin(mp) * pa * aFinT;
+      transformed.y += max(0.0, cos(mp)) * pa * 0.4 * aFinT;
+    } else if (uSwimC.y > 2.5) {
       // ギンザメ・イカ：上下の羽ばたきが、ひれの前の縁から後ろの縁へ波になって流れる
       transformed.y += sin(pp + x * uSwimB.w * 6.2832) * pa * aFinT;
     } else if (uSwimC.y > 0.5 && uSwimC.y < 1.5) {
@@ -510,6 +515,13 @@ if (uMode < 0.5) {
 } else if (uMode > 3.5 && uMode < 4.5) {
   // ウミガメ：甲羅より外側に張り出した前びれだけを羽ばたかせる
   float wing = max(0.0, abs(position.z) - 0.3) * smoothstep(-0.05, 0.12, position.x);
+  if (aFin > 5.5) {
+    // 組み立てのオサガメ（creatureSoftLeatherback.js）：前びれを付け根を軸に打つ。aFinT は付け根からの距離で、先ほど少し遅れる
+    float fa = sin(uTime * 1.8 - aFinT * 1.6) * 0.5;
+    transformed.y += aFinT * sin(fa);
+    transformed.z -= (position.z < 0.0 ? -1.0 : 1.0) * aFinT * (1.0 - cos(fa));
+    wing = 0.0;
+  }
   transformed.y += sin(uTime * 1.8) * wing * 0.75;
   transformed.y += sin(uTime * 1.8 - 1.2) * 0.012;
 } else if (uMode > 4.5 && uMode < 5.5) {
@@ -549,7 +561,8 @@ if (uMode < 0.5) {
     float gp = uPose.w + (aFin > 7.5 ? 3.1416 : 0.0);
     float amp = uPose.z * (uMode < 6.5 ? 1.0 - uPose.x : 1.0);
     float sw = max(0.0, cos(gp));
-    transformed.x += (sin(gp) * 0.5 * aFinT - sw * 2.0 * aFinT * (1.0 - aFinT)) * amp;
+    if (uMode > 7.1 && uMode < 7.4) transformed.z += sin(gp) * 0.5 * aFinT * amp; // 横歩きのカニ：足を左右へ踏み出す
+    else transformed.x += (sin(gp) * 0.5 * aFinT - sw * 2.0 * aFinT * (1.0 - aFinT)) * amp;
     transformed.y += sw * 0.4 * aFinT * amp;
   } else if (aFin > 5.5) {
     // 翼（フリッパー）：泳ぐ姿勢のとき、左右をそろえて背と腹の側へ打つ。先ほど少し遅れてしなる
