@@ -1,6 +1,6 @@
 /** 第86弾（ウミウシB）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: [],
+  ready: ['nishikiryugu', 'kosodeumiushi', 'toumonryugu', 'aosujitsubame', 'beniyakata', 'pacificaomino', 'akaxenia', 'senjumino', 'hakusenmino', 'futasujimino', 'sashakoyanagi', 'ooarimo', 'arimoumiushi', 'yuriyagai', 'kanranumiushi'],
   beh: {
     nishikiryugu: ['walk', 0.08, { sand: true }],
     kosodeumiushi: ['walk', 0.08, { sand: true }],
