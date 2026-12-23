@@ -2,12 +2,14 @@
 import { POSE_MODE } from '../creaturePose.js';
 import { goemonkoshioriebi } from './goemonkoshioriebi.js';
 import { heikegani } from './heikegani.js';
+import { okayadokari } from './okayadokari.js';
 import { yashigani } from './yashigani.js';
 
 const walk = (fn, mode = POSE_MODE.stilt) => (c, h) => ({ parts: fn(c, h), mode }); // stilt は前へ、scuttle は横へ歩く
 
 export default {
   yashigani: walk(yashigani),
+  okayadokari: walk(okayadokari),
   goemonkoshioriebi: walk(goemonkoshioriebi),
   heikegani: walk(heikegani, POSE_MODE.scuttle),
 };
