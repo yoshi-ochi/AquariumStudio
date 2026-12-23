@@ -19,7 +19,7 @@ const out = path.resolve(opt('out', path.join(ROOT, 'reference/batch', `${(names
 const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && fs.existsSync(p));
 if (!CHROME) throw new Error('Chrome が見つからない（環境変数 CHROME に場所を入れる）');
 
-await takeTurn();
+await takeTurn('sheet');
 const s = await openVite({ host: '127.0.0.1', port: 5400 + (process.pid % 400), strictPort: false });
 let done;
 const result = new Promise((ok, ng) => (done = { ok, ng }));

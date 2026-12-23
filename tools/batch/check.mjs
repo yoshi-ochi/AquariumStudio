@@ -16,7 +16,7 @@ import { idsOf, openVite, dropCache, takeTurn } from './ids.mjs';
 const args = process.argv.slice(2);
 const move = !args.includes('--no-move');
 const ids = await idsOf(args.filter((a) => !a.startsWith('--')));
-await takeTurn();
+await takeTurn('check');
 const s = await openVite({ middlewareMode: true });
 const load = (p) => s.ssrLoadModule(p);
 const f3 = (v) => v.toFixed(3);

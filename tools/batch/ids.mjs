@@ -24,11 +24,11 @@ export async function openVite(server = {}) {
 export const dropCache = () => fs.rmSync(path.join(ROOT, `node_modules/.vite-batch-${process.pid}`), { recursive: true, force: true });
 
 /**
- * 検査と撮影を1つずつにする（メモリの少ない PC で、並べて動かすと固まる）。前の人が終わるまで待ち、自分が終わると札を外す。
+ * 検査（check）と撮影（sheet）を、それぞれ1つずつにする（メモリの少ない PC で、並べて動かすと固まる）。前の人が終わるまで待ち、自分が終わると札を外す。
  * 札は一時フォルダに置き、持ち主のプロセスが無くなっていれば外して続ける。
  */
-export async function takeTurn() {
-  const lock = path.join(os.tmpdir(), 'aquarium-batch.lock');
+export async function takeTurn(kind) {
+  const lock = path.join(os.tmpdir(), `aquarium-batch-${kind}.lock`);
   const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
   for (;;) {
     try {
