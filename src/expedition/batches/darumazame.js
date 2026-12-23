@@ -34,7 +34,7 @@ export function darumazame() {
   // ---- 口：腹側の短い横向きの口。厚いくちびるの輪と、下あごの大きな三角の歯 ----
   const ring = (a, k = 1) => { // a：0 右の口角 → 90 前 → 180 左 → 270 後ろ
     const [c, n] = [Math.cos(a), Math.sin(a)];
-    return [X(0.0655 - (n > 0 ? 0.021 : 0.017) * n * k), 180 - 50 * Math.abs(c) * k, c < 0 ? -1 : 1];
+    return [X(0.0655 - (n > 0 ? 0.021 : 0.017) * n * k), 180 - 62 * Math.abs(c) * k, c < 0 ? -1 : 1];
   };
   const M = 22;
   const loopAt = (k, lift) => Array.from({ length: M }, (_, i) => onSurf(S, ...ring(((i + 0.5) / M) * Math.PI * 2, k), lift));
@@ -56,8 +56,8 @@ export function darumazame() {
     const [a, b] = [row[i], row[i + 1]];
     const c = a.p.clone().lerp(b.p, 0.5);
     const n = a.n.clone().add(b.n).normalize();
-    const l = 0.025 * (0.62 + 0.38 * Math.sin((Math.PI * (i + 0.5)) / T));
-    const tip = c.clone().add(V(l * 0.78, 0, 0)).addScaledVector(n, l * 0.62);
+    const l = 0.023 * (0.62 + 0.38 * Math.sin((Math.PI * (i + 0.5)) / T));
+    const tip = c.clone().add(V(l * 0.9, 0, 0)).addScaledVector(n, l * 0.36);
     f.tri(a.p, b.p, tip, i % 2 ? 0xe9e6dc : 0xd5d1c4, n);
     f.tri(a.p.clone().addScaledVector(n, -0.002), b.p.clone().addScaledVector(n, -0.002), tip, 0xaaa598, n.clone().negate());
   }
@@ -87,8 +87,8 @@ export function darumazame() {
     const pale = (j, i) => (i === 3 || i === 4 ? 0xa08d7c : mix(0x54402f, 0x6b5442, i % 2));
     const r = (s, deg, k = 0.94) => { const q = S(X(s), deg, side); return [q.x, q.y * k, q.z * k]; };
     const wing = (a, b, dir, len, sweep, tipK, t, kind) => {
-      const at = (k) => { const [p, q] = [V(...a), V(...b)]; const m = p.clone().lerp(q, 0.5); const w = 1 - (1 - tipK) * k; const o = V(-sweep * k, dir[1] * len * k, side * dir[2] * len * k); return { a: m.clone().add(p.clone().sub(m).multiplyScalar(w)).add(o).toArray(), b: m.clone().add(q.clone().sub(m).multiplyScalar(w)).add(o).toArray(), t: t * (1 - 0.7 * k) }; };
-      const g = foil([at(0), at(0.5), at(0.92), at(1)], pale);
+      const at = (k) => { const [p, q] = [V(...a), V(...b)]; const m = p.clone().lerp(q, 0.5); const w = (1 - (1 - tipK) * k) * (k === 1 ? 0.6 : 1); const o = V(-sweep * k, dir[1] * len * k, side * dir[2] * len * k); return { a: m.clone().add(p.clone().sub(m).multiplyScalar(w)).add(o).toArray(), b: m.clone().add(q.clone().sub(m).multiplyScalar(w)).add(o).toArray(), t: t * (1 - 0.7 * k) }; };
+      const g = foil([at(0), at(0.5), at(0.86), at(1)], pale);
       fins.push([g, kind, [a, b]]);
     };
     wing(r(0.214, 106), r(0.264, 113), [0, -0.36, 0.93], 0.068, 0.026, 0.9, 0.009, FIN.PAIRED);
@@ -101,7 +101,7 @@ export function darumazame() {
   // ---- 背びれ2つ（第2がわずかに大きい）。後ろの先は小さくとがる ----
   const dorsal = (s0, base, h) => {
     const y = (s) => B.back(s) - 0.003;
-    const secs = [[0, 0, 1, 0.008], [0.5, 0.18, 1.16, 0.0062], [0.86, 0.4, 1.3, 0.004], [1, 0.62, 1.24, 0.002]].map(([k, a, b, t]) => ({ a: [X(s0 + base * a), y(s0 + base * a * (1 - k)) + h * k, 0], b: [X(s0 + base * b), y(s0 + base) + h * k * 0.92, 0], t }));
+    const secs = [[0, -0.08, 1, 0.008], [0.5, 0.12, 1.08, 0.0062], [0.86, 0.34, 1.08, 0.004], [1, 0.58, 0.94, 0.002]].map(([k, a, b, t]) => ({ a: [X(s0 + base * a), y(s0 + base * a * (1 - k)) + h * k, 0], b: [X(s0 + base * b), y(s0 + base) + h * k * 0.92, 0], t }));
     fins.push([foil(secs, (j, i) => (j > 1 || i === 3 || i === 4 ? 0x9a8674 : mix(0x4b392d, 0x5f4a3a, i % 2))), FIN.DORSAL, [secs[0].a, secs[0].b]]);
   };
   dorsal(0.578, 0.036, 0.024);
