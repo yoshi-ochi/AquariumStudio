@@ -1,0 +1,24 @@
+import { SHARK_MORPHS } from './morphShark.js';
+import { REEF_MORPHS } from './morphReef.js';
+import { FRESH_MORPHS } from './morphFresh.js';
+import { COAST_MORPHS } from './morphCoast.js';
+import { JAPAN_MORPHS } from './morphJapan.js';
+import { RIVER_MORPHS } from './morphRiver.js';
+import { SHELL_MORPHS } from './morphShell.js';
+
+/**
+ * 実在が記録されている変色個体・品種（モデルの見た目だけ。ゲームの入手方法や図鑑にはまだつながっていない）。
+ * MORPHS = { 種id: [{ key, type, name, src, guess?, paint, eye?, iris?, fins?, view? }, …] }
+ *   src … 出典、guess … 記録に書かれておらず推定で決めた所、paint・eye・iris・fins … applyMorph.js、view … 一覧で見せる向き
+ * 描くときは buildCreature(c, 'real:<key>')。
+ */
+export const TYPE_NAME = {
+  albino: 'アルビノ', leucistic: '白変', xanthic: '黄変', melanistic: '黒化', erythristic: '赤化', cyanistic: '青変',
+  piebald: 'まだら白化', color: '色彩型', breed: '改良品種', longfin: 'ロングフィン',
+};
+export const MORPHS = {};
+for (const group of [SHARK_MORPHS, REEF_MORPHS, JAPAN_MORPHS, COAST_MORPHS, RIVER_MORPHS, FRESH_MORPHS, SHELL_MORPHS]) {
+  for (const [id, list] of Object.entries(group)) (MORPHS[id] ??= []).push(...list);
+}
+
+export const morphOf = (id, variant) => (variant?.startsWith('real:') ? MORPHS[id]?.find((m) => m.key === variant.slice(5)) ?? null : null);

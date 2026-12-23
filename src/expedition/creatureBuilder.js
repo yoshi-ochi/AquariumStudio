@@ -11,6 +11,8 @@ import { FIN, tagFin, ensureFinAttrs } from './finTag.js';
 import { swimOf } from './swimStyles.js';
 import { ensurePose } from './creaturePose.js';
 import { recolorPart } from '../breeding/morphColor.js';
+import { applyMorph } from '../morphs/applyMorph.js';
+import { morphOf } from '../morphs/morphData.js';
 import { frillArms } from './creatureJellyArms.js';
 
 /**
@@ -594,7 +596,9 @@ export function shapeOf(c, variant = null) {
   const f = c.kind === 'salamander' || c.kind === 'catfish' || c.kind === 'dango' || c.kind === 'chaunax' || c.kind === 'akagutsu' || c.kind === 'megamouth' || c.kind === 'iguana' || RELIEF[c.id] ? null : FORMS[c.form]; // オオサンショウウオ（体形 eel）・メコンオオナマズ（cod）・サクラダンゴウオ（lump）は、組み立てで作る
   const make = (a) => {
     const { parts, mode = 0, opacity = 1, rest = 0 } = a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
-    if (variant) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
+    const real = morphOf(c.id, variant); // 実在の変色個体・品種（src/morphs/）
+    if (real) applyMorph(parts, real, a?.eye);
+    else if (variant) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
     const merge = (list) => {
       ensurePose(list);
       const geo = mergeGeometries(list.map((g) => {
@@ -602,7 +606,7 @@ export function shapeOf(c, variant = null) {
         g.deleteAttribute('normal');
         return ensureFinAttrs(g);
       }), false);
-      bakeFacets(geo, Boolean(a?.cells) || list.some((g) => g.userData.photo), list.every((g) => g.userData.wound)); // photo：写真から決めた色の部品（輪切り式のウミウシ）は色相を動かさない
+      bakeFacets(geo, Boolean(a?.cells) || list.some((g) => g.userData.photo), list.every((g) => g.userData.wound), Boolean(real)); // photo：写真から決めた色の部品（輪切り式のウミウシ）は色相を動かさない
       geo.userData.shared = true;
       return geo;
     };
