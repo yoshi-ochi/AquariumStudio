@@ -1,6 +1,6 @@
 /** 第94弾（話題の生き物B）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: [],
+  ready: ['hippasteria', 'himehitode', 'strawberryfeather', 'vaderi', 'fluffycrab', 'akategani', 'glassoctopus', 'glacialglasssquid', 'gaikotsupanda', 'populi'],
   beh: {
     hippasteria: ['walk', 0.004, { sand: true }],
     himehitode: ['walk', 0.004, { sand: true }],
