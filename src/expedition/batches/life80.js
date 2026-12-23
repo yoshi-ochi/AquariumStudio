@@ -8,7 +8,7 @@ export default {
     honegai: ['walk', 0.006, { sand: true }], // 約4cm/分
     anboina: ['walk', 0.008, { sand: true }], // 約6cm/分（巻貝一般で 8cm/分未満）
     scalyfoot: ['walk', 0.005, { sand: true }], // 約1cm/分
-    kairoudouketsu: ['burrow', 0, { fixed: true }], // 底に立ったまま動かない
-    ibarakanzashi: ['burrow', 0, { fixed: true }], // えらは驚くと引っ込むが、管は動かない
+    kairoudouketsu: ['burrow', 0, { fixed: true, sand: true }], // 底に立ったまま動かない
+    ibarakanzashi: ['burrow', 0, { fixed: true, sand: true, apart: 0.62 }], // えらは驚くと引っ込むが、管は動かない
   },
 };

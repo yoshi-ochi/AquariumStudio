@@ -36,7 +36,8 @@ import { BATCH_BEH } from './batches/life.js';
  *   station 流れに頭を向けて定位し、流れてくる餌へ飛び出して戻る（渓流魚。lifeStation.js・数値の出典は stationData.js）。
  *           flow は定位点の流れの速さ（体長/秒）、reach は飛び出す距離（体長の倍数）、feed は飛び出す平均間隔（秒）、
  *           terr はなわばりの間隔（体長の倍数。混んだ水槽では詰める）、graze は石の藻を食む（アユ）、shoal は群れで定位する
- * sand    砂の面に足を着ける（体が小さく、底から3cm 上の y0 では浮いて見える種。walk・rest）
+ * sand    砂の面に足を着ける（体が小さく、底から3cm 上の y0 では浮いて見える種。walk・rest・burrow）
+ * apart   burrow の群れの間隔（体長の倍数。既定 0.3。土台の幅が広い種だけ広げる）
  * layer は泳ぐ高さの範囲（水底0〜水面1）。events は周回中に起こす特別な行動
  * trail   長い触手の先が底に着かない高さを保つ（pulse。アカクラゲなど）
  * afloat  浮き袋を水面から出して浮く（pulse。カツオノエボシ）。値は体長に対する、体の原点から水面までの高さ

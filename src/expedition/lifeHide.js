@@ -1,4 +1,4 @@
-import { TAU, clamp, ease, turnTo, bell, span, clampXZ, randXZ, keepInside, solidTop, steer } from './lifeKit.js';
+import { TAU, clamp, ease, turnTo, bell, span, clampXZ, randXZ, keepInside, solidTop, steer, bedY } from './lifeKit.js';
 
 // ---- 岩穴から顔を出す ------------------------------------------------------
 
@@ -87,11 +87,11 @@ export function initBurrow(m, ctx, sh, index) {
   let B;
   if (col) {
     // 群れ（コロニー）は互いの間隔をあけて同じ流れの向きに並ぶ
-    const rad = m.L * 0.3 * Math.sqrt(index + 0.5);
+    const rad = m.L * (m.beh.apart ?? 0.3) * Math.sqrt(index + 0.5);
     B = { x: col.x + Math.cos(index * 2.4) * rad, z: col.z + Math.sin(index * 2.4) * rad };
   } else B = colonySpot(m, ctx);
   clampXZ(box, B, Math.min(m.margin, m.L * 0.1));
-  B.y = box.y0;
+  B.y = bedY(ctx, m);
   m.B = B;
   m.col = col;
   m.ext = 0.4 + m.r() * 0.6;
