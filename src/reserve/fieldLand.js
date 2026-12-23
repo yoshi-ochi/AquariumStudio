@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FIELD } from './fieldData.js';
+import { terrainHeight } from './fieldTerrain.js';
 
 /**
  * 保護区のフィールドの陸（泳げる範囲の外。水の上から見える）。底の高さ（heightAt）を陸の形まで延ばし、1つの面で海底から陸までつなぐ。
@@ -74,10 +75,11 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
       ...uni,
       uA: { value: new THREE.Color(f.sand[0]) }, uB: { value: new THREE.Color(f.sand[1]) }, uLight: { value: f.light },
       uDry: { value: new THREE.Color(land.sand) }, uGrass: { value: new THREE.Color(land.grass) }, uRock: { value: new THREE.Color(land.rock) },
+      uPatch: { value: f.patch ?? 0 }, uAbyss: { value: new THREE.Color(f.abyss ?? 0) }, uDeepen: { value: f.abyss === undefined ? 0 : 1 },
     },
     vertexShader: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform vec3 uFog; uniform float uNear; uniform float uFar; varying vec3 vW;
-      uniform vec3 uA; uniform vec3 uB; uniform vec3 uDry; uniform vec3 uGrass; uniform vec3 uRock; uniform float uTime; uniform float uLight; uniform float uTop; uniform float uAbove;
+      uniform vec3 uA; uniform vec3 uB; uniform vec3 uDry; uniform vec3 uGrass; uniform vec3 uRock; uniform float uTime; uniform float uLight; uniform float uTop; uniform float uAbove; uniform float uPatch; uniform vec3 uAbyss; uniform float uDeepen;
       ${CAUSTIC_GLSL}
       void main() {
         vec2 p = vW.xz;
@@ -88,13 +90,26 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
         if (h < 0.0) {
           col = mix(uB, uA, clamp(n, 0.0, 1.0)) * (0.8 + 0.1 * ripple) * (0.5 + 0.2 * uLight);
           col += vec3(0.9, 1.0, 0.95) * caustic(p, uTime) * 0.1 * uLight * smoothstep(-uTop - 4.0, -0.5, h);
+          if (uDeepen > 0.0) {
+            // 崖の面は岩肌（横じまの地層）、深いほど暗がりに溶ける
+            float wall = smoothstep(0.2, 0.55, 1.0 - abs(normalize(cross(dFdx(vW), dFdy(vW))).y));
+            col = mix(col, uRock * (0.3 + 0.12 * sin(vW.y * 1.7 + n * 4.0) + 0.1 * n), wall);
+            col = mix(col, uAbyss, smoothstep(-1.0, -26.0, vW.y));
+          }
         } else {
           float g = 0.5 + 0.3 * sin(p.x * 0.05 + sin(p.y * 0.04) * 2.0) + 0.2 * sin(p.y * 0.09 + p.x * 0.03);
           vec3 dry = mix(uDry * 0.78, uDry, smoothstep(0.0, 0.6, h)); // 波打ち際は濡れて暗い
           // 急な斜面（崖）は岩。傾きは画面上の隣の点との差から求める
           float steep = 1.0 - normalize(cross(dFdx(vW), dFdy(vW))).y;
           vec3 hill = mix(uGrass * (0.9 + 0.2 * n), uRock * (0.85 + 0.3 * n), clamp(smoothstep(0.62, 0.95, g + h * 0.03) + smoothstep(0.18, 0.4, steep), 0.0, 1.0));
-          col = mix(dry, hill, smoothstep(1.0, 2.2, h + g * 0.8)) * (0.75 + 0.25 * uLight);
+          col = mix(dry, hill, smoothstep(1.0, 2.2, h + g * 0.8));
+          // 崖の岩肌：横じまの地層と縦の割れ目
+          float face = smoothstep(0.18, 0.45, steep);
+          col *= mix(1.0, 0.86 + 0.14 * sin(h * 2.3 + n * 5.0) + 0.1 * sin(p.x * 1.7 + p.y * 1.3 + sin(h * 0.9) * 2.0), face);
+          // 平らな陸の草のまだら（陸域の区画）
+          float tuft = 0.5 + 0.3 * sin(p.x * 0.9 + sin(p.y * 0.7) * 2.0) + 0.2 * sin(p.y * 1.3 - p.x * 0.4) + 0.12 * sin(p.x * 4.1) * sin(p.y * 3.7);
+          if (uPatch > 0.0) col = mix(col, uGrass * (0.75 + 0.35 * n), smoothstep(1.0 - uPatch * 0.75, 1.12 - uPatch * 0.75, tuft) * smoothstep(0.02, 0.15, h) * (1.0 - smoothstep(0.05, 0.2, steep)));
+          col *= 0.75 + 0.25 * uLight;
         }
         // 水の中の物は水の中のかすみ、水の上の物は空気のかすみ（見ている側と違う側の物は水面に隠れるので、見ている側に合わせる）
         col = mix(col, uFog, smoothstep(uNear, uFar, distance(vW, cameraPosition)));
@@ -120,6 +135,8 @@ export const CAUSTIC_GLSL = `float caustic(vec2 p, float t) {
 
 /** 泳げる範囲の中の底（今までの式）と陸の形を合わせた高さ */
 export function groundHeight(f) {
+  const own = terrainHeight(f);
+  if (own) return own;
   const shore = shoreHeight(f);
   return (x, z) => {
     if (!f.bed) return -1000;
