@@ -271,7 +271,7 @@ export function tracedParts(c, a) {
     for (const side of f.lift ? [-1, 1] : [1]) {
       // ひれの部位（背・尻・尾・胸と腹）と付け根を記録する
       const base = f.base.map((p) => P(p, f.lift ? side * surfaceDepth(a, p) * 0.9 : 0));
-      const kind = f.lift ? (pelvic.has(f) ? FIN.PELVIC : FIN.PAIRED) : finKindOf(base);
+      const kind = f.lift ? (pelvic.has(f) ? FIN.PELVIC : FIN.PAIRED) : f.tail ? FIN.CAUDAL : finKindOf(base);
       parts.push(...tracedFin(a, f, hex, P, side).map((g) => tagFin(g, kind, base)));
     }
   }

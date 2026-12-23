@@ -45,7 +45,7 @@
   - 側足・頭楯・薄いひれは `creatureSlugSheet.js`（`fold`・`shield`・`sheetLine`・`sheetDot`）。嚢舌類は `creatureSlugSap.js`、頭楯類は `creatureSlugHead.js`、ミスガイは `creatureSlugHydatina.js`、フジタ類は `creatureSlugTambja.js`、スギノハ類は `creatureSlugBornella.js`、コヤナギ・ハナヤギは `creatureSlugJanolus.js`。
   - 平たく広がるひれは、`bakeFacets` が面の向きを位置から推し量って裏返すことがある。面の向きをそろえて作り、部品に `userData.wound = true` を付ける（ミスガイ）。
   - 斑を `i × 一定の間隔` で置くと一列に並んで見える。列と行をずらして置く（サガミリュウグウ）。
-- ウミウシ第10〜17弾（2026-12-23、94種、すべて参照なし型。ユーザーの確認待ち）。約1,070〜4,300枚。
+- ウミウシ第10〜17弾（2026-12-23、PR #506、94種、すべて参照なし型。ユーザーの確認を得て公開）。約1,070〜4,300枚。
   - 第10・11弾（ドーリス類28）は輪切り式の値：`creatureSlugMantleChromo2.js`・`creatureSlugMantleDorid.js`・`creatureSlugMantleHalgerda.js`・`creatureSlugMantlePhylli2.js`。
   - 第12弾（フシエラガイ・タテジマ・アメフラシ類12）は `creatureSlugArmina.js`・`creatureSlugHare.js`。第13・14弾（フジタ・リュウグウ・キヌハダ類22）は `creatureSlugPolyA.js`・`creatureSlugPolyB.js`・`creatureSlugTambja.js`。
   - 第15弾（ミノ類15）は `creatureSlugMinoSpecs3.js`・`creatureSlugBlade.js`。第16・17弾（スギノハ・メリベ・嚢舌・頭楯類17）は `creatureSlugClado.js`・`creatureSlugSapB.js`・`creatureSlugHeadB.js`。
