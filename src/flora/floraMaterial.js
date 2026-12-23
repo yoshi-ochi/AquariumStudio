@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sheenShader } from './floraSheen.js';
 
 /**
  * 生き物オブジェの材質（種類をまたいで共有）。頂点カラーのランバート。
@@ -68,18 +69,24 @@ function swayShader(shader) {
   grainShader(shader);
 }
 
+/** 構造色の海藻：揺れ・粒の上に、見る角度で変わる輝きを足す */
+function swaySheenShader(shader) {
+  swayShader(shader);
+  sheenShader(shader);
+}
+
 const cache = new Map();
 
-/** sway：揺れる（aSway を持つ形）、flat：面ごとに陰影（硬いサンゴ・石） */
-export function floraMaterial({ sway = false, flat = false } = {}) {
-  const key = `${sway ? 's' : 'r'}${flat ? 'f' : 'm'}`;
+/** sway：揺れる（aSway を持つ形）、flat：面ごとに陰影（硬いサンゴ・石）、sheen：構造色（aIri を持つ形） */
+export function floraMaterial({ sway = false, flat = false, sheen = false } = {}) {
+  const key = `${sheen ? 'i' : sway ? 's' : 'r'}${flat ? 'f' : 'm'}`;
   let m = cache.get(key);
   if (m) return m;
   m = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: flat, side: THREE.DoubleSide });
   m.userData.shared = true;
   m.userData.tankShared = true; // 水槽ごとに1つ複製して、その水槽の全個体で使い回す（tankClip.js）
-  const extend = sway ? swayShader : grainShader;
-  const program = sway ? '-sway' : '-grain';
+  const extend = sheen ? swaySheenShader : sway ? swayShader : grainShader;
+  const program = sheen ? '-sheen' : sway ? '-sway' : '-grain';
   m.userData.extend = extend;
   m.userData.programKey = program;
   m.onBeforeCompile = extend;
