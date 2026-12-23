@@ -31,6 +31,7 @@ import { salamanderKind } from './creatureSoftSalamander.js';
 import { urodeleKind } from './creatureSoftUrodele.js';
 import { frogKind } from './creatureSoftFrog.js';
 import { lizardKind } from './creatureSoftLizard.js';
+import { kabuto } from './creatureSoftKabuto.js';
 import { iguanaKind } from './creatureSoftIguana.js';
 import { catfishKind } from './creatureSoftCatfish.js';
 import { lumpKind } from './creatureSoftLump.js';
@@ -192,7 +193,9 @@ function cuttle(c, { grid, solid }) {
  * カブトガニ：馬蹄形の頭胸甲（両脇が後ろへ伸びる）、縁に棘が並ぶ六角形の腹甲、長い剣状の尾。
  * 参考画像（上から見た標本）の比率：全長に対して頭胸甲の長さ0.38・幅0.45、腹甲0.25、尾0.52
  */
-function horseshoe(c, { grid, solid }) {
+function horseshoe(c, helpers) {
+  if (c.id === 'kabutogani') return kabuto(c, helpers); // カブトガニは種の形で作る（creatureSoftKabuto.js）
+  const { grid, solid } = helpers;
   const { body, belly, fin } = c.colors;
   const ridge = c.mark ?? belly;
   // 頭胸甲：前は半円、両脇は後ろへ角のように伸びる。中央の隆起と左右の隆起線
