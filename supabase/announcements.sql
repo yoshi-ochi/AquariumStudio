@@ -15,6 +15,9 @@ create index if not exists announcements_starts_idx on public.announcements (sta
 alter table public.announcements add column if not exists title_en text check (title_en is null or char_length(title_en) between 1 and 80);
 alter table public.announcements add column if not exists body_en text check (body_en is null or char_length(body_en) between 1 and 3000);
 
+-- そのほかの言語の件名・本文（任意）：{ "zh": { "title": …, "body": … }, "ko": { … } }
+alter table public.announcements add column if not exists i18n jsonb not null default '{}'::jsonb check (jsonb_typeof(i18n) = 'object' and char_length(i18n::text) <= 20000);
+
 -- 添付する無償ダイヤ（0 なら無し）
 alter table public.announcements add column if not exists gems integer not null default 0 check (gems between 0 and 10000);
 
@@ -41,11 +44,12 @@ create policy "announcements read admin" on public.announcements for select to a
 revoke all on public.announcements from anon, authenticated;
 grant select on public.announcements to anon, authenticated;
 
-/** 管理者：お知らせを書く（p_id を渡すと書き直す）。書いたお知らせの id を返す。p_title_en・p_body_en は英語（空なら無し）。p_gems は添付の無償ダイヤ */
+/** 管理者：お知らせを書く（p_id を渡すと書き直す）。書いたお知らせの id を返す。p_title_en・p_body_en は英語（空なら無し）。p_i18n はそのほかの言語（渡さなければ変えない）。p_gems は添付の無償ダイヤ */
 -- 英語の欄を足す前の形（引数5つ）を消す。残すと名前付きの呼び出しがどちらを指すか決まらない
 drop function if exists public.admin_announce_upsert(bigint, text, text, timestamptz, timestamptz);
 drop function if exists public.admin_announce_upsert(bigint, text, text, timestamptz, timestamptz, text, text);
-create or replace function public.admin_announce_upsert(p_id bigint, p_title text, p_body text, p_starts timestamptz, p_ends timestamptz default null, p_title_en text default null, p_body_en text default null, p_gems integer default 0) returns bigint
+drop function if exists public.admin_announce_upsert(bigint, text, text, timestamptz, timestamptz, text, text, integer);
+create or replace function public.admin_announce_upsert(p_id bigint, p_title text, p_body text, p_starts timestamptz, p_ends timestamptz default null, p_title_en text default null, p_body_en text default null, p_gems integer default 0, p_i18n jsonb default null) returns bigint
 language plpgsql security definer set search_path = public as $$
 declare v_id bigint;
   v_te text := nullif(btrim(coalesce(p_title_en, '')), '');
@@ -54,15 +58,15 @@ begin
   if not public.is_admin() then raise exception '管理者だけが使えます' using errcode = '42501'; end if;
   if p_ends is not null and p_ends <= coalesce(p_starts, now()) then raise exception '終わりは始まりより後にしてください'; end if;
   if p_id is null then
-    insert into announcements (title, body, title_en, body_en, starts_at, ends_at, gems) values (btrim(p_title), btrim(p_body), v_te, v_be, coalesce(p_starts, now()), p_ends, coalesce(p_gems, 0)) returning id into v_id;
+    insert into announcements (title, body, title_en, body_en, i18n, starts_at, ends_at, gems) values (btrim(p_title), btrim(p_body), v_te, v_be, coalesce(p_i18n, '{}'::jsonb), coalesce(p_starts, now()), p_ends, coalesce(p_gems, 0)) returning id into v_id;
   else
-    update announcements set title = btrim(p_title), body = btrim(p_body), title_en = v_te, body_en = v_be, starts_at = coalesce(p_starts, starts_at), ends_at = p_ends, gems = coalesce(p_gems, 0) where id = p_id returning id into v_id;
+    update announcements set title = btrim(p_title), body = btrim(p_body), title_en = v_te, body_en = v_be, i18n = coalesce(p_i18n, i18n), starts_at = coalesce(p_starts, starts_at), ends_at = p_ends, gems = coalesce(p_gems, 0) where id = p_id returning id into v_id;
     if v_id is null then raise exception 'お知らせが見つかりません'; end if;
   end if;
   return v_id;
 end $$;
-revoke all on function public.admin_announce_upsert(bigint, text, text, timestamptz, timestamptz, text, text, integer) from public, anon;
-grant execute on function public.admin_announce_upsert(bigint, text, text, timestamptz, timestamptz, text, text, integer) to authenticated;
+revoke all on function public.admin_announce_upsert(bigint, text, text, timestamptz, timestamptz, text, text, integer, jsonb) from public, anon;
+grant execute on function public.admin_announce_upsert(bigint, text, text, timestamptz, timestamptz, text, text, integer, jsonb) to authenticated;
 
 /** 管理者：お知らせを消す（届いたメールは利用者の端末に残る） */
 create or replace function public.admin_announce_delete(p_id bigint) returns void

@@ -1,4 +1,4 @@
-import { t, lang } from '../i18n/i18n.js';
+import { t, lang, family, pickText } from '../i18n/i18n.js';
 import { serverError } from '../i18n/serverText.js';
 /**
  * 運営からのお知らせ（supabase/announcements.sql）をメールの「システム」タブへ届ける。
@@ -20,9 +20,12 @@ export function deliverNews(mailbox, rows) {
     const mark = gems ? `g:${r.id}` : r?.id;
     if (!r?.id || mailbox.news.includes(mark)) continue;
     mailbox.markNews(mark);
-    // 英語の画面では英語の欄（あれば）。届いたあとは、届いたときの言語のまま残る
-    const en = lang !== 'ja' && r.title_en && r.body_en;
-    mailbox.add({ kind: 'news', title: String(en ? r.title_en : r.title), body: String(en ? r.body_en : r.body), actionable: !!gems, data: { from: t('アクスタ運営'), at: Date.parse(r.starts_at) || Date.now(), ...(gems && { gems, newsId: r.id, until: Date.parse(r.ends_at) || null }) } });
+    // 画面の言語の欄（英語は title_en、ほかは i18n）→ 英語 → 日本語。届いたあとは、届いたときの言語のまま残る
+    const col = (k) => {
+      const own = r.i18n?.[family];
+      return { en: r.title_en && r.body_en ? r[`${k}_en`] : '', ...(family !== 'en' && own?.title && own.body && { [family]: own[k] }) };
+    };
+    mailbox.add({ kind: 'news', title: String(pickText(r.title, col('title'))), body: String(pickText(r.body, col('body'))), actionable: !!gems, data: { from: t('アクスタ運営'), at: Date.parse(r.starts_at) || Date.now(), ...(gems && { gems, newsId: r.id, until: Date.parse(r.ends_at) || null }) } });
     n++;
   }
   return n;
@@ -57,12 +60,14 @@ export function startNews({ sb, mailbox, enabled = () => true, onGift }) {
     last = Date.now();
     try {
       const read = (cols) => sb.from('announcements').select(cols).order('starts_at', { ascending: false }).limit(LIMIT);
-      const cols = lang === 'ja' ? BASE : `${BASE}, title_en, body_en`;
-      let { data, error } = await read(`${cols}, ${GIFT}`);
-      // ダイヤの欄がまだ無いデータベースでは、ダイヤなしで読む
-      if (error && /gems|column/i.test(error.message ?? '')) ({ data, error } = await read(cols));
-      // 英語の欄がまだ無いデータベース（announcements.sql を実行し直す前）では、日本語だけ読む
-      if (error && lang !== 'ja' && /title_en|body_en|column/i.test(error.message ?? '')) ({ data, error } = await read(BASE));
+      // 欄がまだ無いデータベース（announcements.sql を実行し直す前）では、少ない欄で読み直す
+      const en = lang === 'ja' ? BASE : `${BASE}, title_en, body_en`;
+      const own = lang === 'ja' || family === 'en' ? en : `${en}, i18n`;
+      let data, error;
+      for (const cols of new Set([`${own}, ${GIFT}`, `${en}, ${GIFT}`, en, BASE])) {
+        ({ data, error } = await read(cols));
+        if (!error || !/column|gems|i18n|title_en|body_en/i.test(error.message ?? '')) break;
+      }
       if (error) throw error;
       return deliverNews(mailbox, data ?? []);
     } catch (err) {
