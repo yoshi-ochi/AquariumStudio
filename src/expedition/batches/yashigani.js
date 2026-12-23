@@ -31,7 +31,7 @@ const SMALL = [[0, -0.075, 0.075, 0.065], [0.07, -0.14, 0.15, 0.1], [0.2, -0.195
 const SMALL_D = [[-0.05, -0.07, 0.07, 0.08], [0.07, -0.078, 0.08, 0.082], [0.24, -0.064, 0.068, 0.066], [0.41, -0.058, 0.032, 0.042], [0.54, -0.06, -0.025, 0.009]];
 
 export function yashigani(c, { solid }) {
-  const Y = 0.325;
+  const Y = 0.337;
   const parts = [];
   const tags = [];
 
@@ -60,7 +60,7 @@ export function yashigani(c, { solid }) {
   }
 
   // ---- 腹：幅の広い背板4枚を重ね、下へ曲げる ----
-  const B = backbone(-0.03, -0.56, Y - 0.005, (s) => 6 + 158 * smooth(-0.08, -0.56, s));
+  const B = backbone(-0.03, -0.56, Y + 0.004, (s) => 6 + 162 * smooth(-0.06, -0.55, s));
   const W = (s) => { const t = (-0.03 - s) / 0.53; return [0.19 + 0.034 * Math.sin(Math.PI * Math.min(1, t * 1.25)) - 0.1 * smooth(0.55, 1, t), 0.108 + 0.02 * Math.sin(Math.PI * Math.min(1, t * 1.3)) - 0.05 * smooth(0.55, 1, t), 0.11 - 0.055 * smooth(0.3, 1, t)]; };
   const edge = [-0.055, -0.1, -0.19, -0.28, -0.365, -0.44, -0.5];
   const st = [[-0.03, 0.15, 0.08, 0.1, 'soft']];
@@ -110,7 +110,7 @@ export function yashigani(c, { solid }) {
   // ---- 第4脚：短く細い。先は小さなはさみ ----
   for (const s of [-1, 1]) {
     const hip = [0.02, Y - 0.085, s * 0.185];
-    const { P, parts: g } = walker(hip, [[116, 0, 0.05], [118, 12, 0.15], [122, -14, 0.085], [124, 0, 0.16], [124, 0, 0.085]], [0.029, 0.028, 0.026, 0.024, 0.019, 0.003], s, (m, t, i) => skin(m, t * (m === 4 ? 0.7 : 1), i === 4, i, 60 + m, 1), { n: 5, steps: 4 });
+    const { P, parts: g } = walker(hip, [[116, 0, 0.05], [118, 12, 0.15], [122, -14, 0.085], [124, 0, 0.18], [124, 0, 0.095]], [0.029, 0.028, 0.026, 0.024, 0.019, 0.003], s, (m, t, i) => skin(m, t * (m === 4 ? 0.7 : 1), i === 4, i, 60 + m, 1), { n: 5, steps: 4 });
     g.push(limb([go(P[4], [0, 1, 0], 0.006), go(P[4], [P[5][0] - P[4][0] + 0.02, P[5][1] - P[4][1] + 0.022, P[5][2] - P[4][2]], 0.92)], [0.014, 0.002], () => RUST, { n: 4 }));
     parts.push(...g);
     for (const p of g) tags.push(legTag(p, s > 0 ? 2 : 3, hip, 0.36));
@@ -123,7 +123,7 @@ export function yashigani(c, { solid }) {
     const A = reach([0.33, Y - 0.06, s * 0.105], [[58, -4, 0.07], [40, 14, 0.185 * (big ? 1 : 0.96)], [6, -10, 0.11 * (big ? 1 : 0.92)]], s);
     const arm = (key) => (j, i, t) => (t > 0.82 ? mix(RUST, VIOLET, 0.15) : i >= 3 && i <= 4 ? mix(SKIN, VIOLET, 0.4) : mix(mix(VIOLET, BLUE, 0.5 * hash(i + key, j)), RUST, 0.14));
     parts.push(joint(A[0], A[1], 0.046 * k, 0.046 * k, arm(1), 7), joint(A[1], A[2], 0.046 * k, 0.07 * k, arm(5), 7), joint(A[2], A[3], 0.06 * k, 0.078 * k, arm(9), 7));
-    const K = claw(A[3], dir(-24, -30, s), [0.25, 1, -s * 0.75], { len: big ? 0.4 : 0.32, palm: big ? BIG : SMALL, dact: big ? BIG_D : SMALL_D, hinge: big ? [0.54, 0.185] : [0.48, 0.14], gape: big ? 14 : 12, n: 10,
+    const K = claw(A[3], dir(-24, big ? -27 : -30, s), [0.25, 1, -s * 0.75], { len: big ? 0.4 : 0.32, palm: big ? BIG : SMALL, dact: big ? BIG_D : SMALL_D, hinge: big ? [0.54, 0.185] : [0.48, 0.14], gape: big ? 14 : 12, n: 10,
       hexFn: (d, t, i, j) => {
         if (d ? t > 0.4 : t > 0.9) return TIP;
         if (i >= 4 && i <= 5) return mix(VIOLET, RUST, 0.6);
