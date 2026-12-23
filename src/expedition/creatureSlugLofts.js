@@ -1,0 +1,10 @@
+import { MINO } from './creatureSlugMino.js';
+import { janolus, doto } from './creatureSlugJanolus.js';
+import { TAMBJA } from './creatureSlugTambja.js';
+import { BORNELLA } from './creatureSlugBornella.js';
+import { SAP } from './creatureSlugSap.js';
+import { HEAD } from './creatureSlugHead.js';
+import { misugai } from './creatureSlugHydatina.js';
+
+/** 種ごとに作るウミウシ（第7弾から。共通の部品は creatureSlugLoft.js）：id → 形を返す関数。ここに無い種は、体形ごとの元の作り方（creatureSoft.js）で作る */
+export const SLUG_LOFTS = { ...MINO, ...TAMBJA, ...BORNELLA, ...SAP, ...HEAD, misugai, koyanagi: janolus, hanayagi: janolus, matsukasa: doto };
