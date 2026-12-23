@@ -1,6 +1,6 @@
 # アプリ化（iOS）
 
-最終更新：2026-12-22
+最終更新：2026-12-23
 
 ## いまの状態
 - **App Store**：1.2.1（ビルド 16。英語対応）まで公開済み（2026-12-19 に確認）。出し方は `docs/iphone-release.md` の手順6。次に審査を通す版は、先に `MARKETING_VERSION` を上げる。OTA の下限 `minNativeVersion` は 1.2.0。
@@ -10,7 +10,7 @@
 - **配信コンテンツ**（`docs/remote-content.md`）：輪郭で作った新種は、マージだけでアプリに届く。実機は未確認。
 - **課金**：ダイヤ・調査隊の解放・「購入を復元」は TestFlight の実機で確かめた（2026-12-02）。館長パスは `aquastu.pass.30days`（非更新サブスクリプションのつもり。RevenueCat ではその種類だが、App Store Connect の API では非消耗型と出る。#386。旧 `aquastu.pass30` は返金用に受け付けるだけ。審査の提出に足さない）。購入・復元の間は全画面の待ち画面（`src/ui/purchaseWait.js`）。
 - **ログイン**：ゲスト（Supabase の匿名アカウント）・メール・Google・Apple（`docs/social-login.md`）。ゲストには「消したら戻せない」注意と、連携の案内を出す。
-- **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と2つの `InfoPlist.strings` の3か所をそろえる。
+- **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と3つの `InfoPlist.strings`（ja・en・ko）の4か所をそろえる。
 - **プライバシー**：`PrivacyInfo.xcprivacy`。追跡なし。メールアドレス・ユーザーID・ゲームの進行・購入履歴・位置（正確／おおよそ）はアプリの機能、製品の操作は分析。UserDefaults は CA92.1。
 - **描画が切られたとき**は読み込み直して復帰する（`src/core/contextGuard.js`。2回目で省エネ、3回目で止める）。
 - **Web版からの案内**：購入ボタンは「Web版では購入できません」と App Store へ（`src/online/appLinks.js`）。iPhone の Safari では、ログイン画面と共有ページにもリンクを出す。
@@ -18,6 +18,7 @@
 
 ## 次にやること
 ユーザーの作業・判断：
+- 韓国語のアプリ版（1.2.2）：このビルドを審査に出すときに、ストアの韓国語の掲載文（`docs/appstore-listing.md`）を入れる。出すまで、韓国語の端末のアプリは英語で始まる（メニューの「言語」で韓国語にできる）。
 - App内課金の版2（英語の商品名。12商品）の審査の結果を確かめる。
 - 館長パスを30日後に買い直せるか確かめ、商品を作り直すか決める（#386）。
 - 海外の地域への配信（App Store Connect の「価格および配信状況」）を決める。

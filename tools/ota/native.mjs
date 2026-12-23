@@ -18,6 +18,7 @@ const FILES = [
   'ios/App/App/Info.plist',
   'ios/App/App/ja.lproj/InfoPlist.strings',
   'ios/App/App/en.lproj/InfoPlist.strings',
+  'ios/App/App/ko.lproj/InfoPlist.strings',
   'ios/App/App/App.entitlements',
   'ios/App/App/PrivacyInfo.xcprivacy',
   'ios/App/App/AppDelegate.swift',
