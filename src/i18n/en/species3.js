@@ -202,7 +202,7 @@ export default {
   yamatomeribe: ['Melibe japonica', 'A giant sea slug up to 50 cm with a translucent pink body. It casts the big hood on its head like a net to catch small shrimp.'],
   mukademeribe: ['Melibe viridis', 'Flat projections line its yellow-brown body. It covers the seabed with its hood to catch tiny crustaceans and sheds projections when attacked.'],
   lionmeribe: ['Hooded nudibranch', 'It clings to kelp with its clear body and spreads its big hood to catch plankton. It smells like sweet fruit.'],
-  usagimo: ['Costasiella usagi', 'Black rhinophores stand up like rabbit ears. It carries green projections and was named from an Ishigaki Island specimen.'],
+  usagimo: ['Costasiella usagi', 'Black rhinophores stand up like rabbit ears. It carries black and gray projections with white tips and was named from an Ishigaki Island specimen.'],
   kusairomo: ['Costasiella paweli', 'A 5 mm species with plump grass-green projections. Found at Miyakojima on green algae on sand.'],
   tentoumiushi: ['Stiliger aureomarginatus', 'A black body with round, yellow-orange-tipped projections. A tiny species that recalls a ladybug.'],
   tamamiru: ['Sacoproteus smaragdinus', 'Its round green projections look just like the beads of the sea grapes it eats, so it blends right in.'],

@@ -169,7 +169,7 @@ export const PLANNED_SLUG = [
   q('mukademeribe', 'ムカデメリベ', 'Melibe viridis', 'tritonia', 0.1, 2, 5, 0xb89a6a, 0xd8c4a0, 0xa8885a, 'diving', 'iso reef palau gbr maldives mediterranean', '黄褐色の体に平たい突起が並ぶ。頭の袋を海底にかぶせて小さな甲殻類を捕り、襲われると突起を切り離す。', { mark: 0x6a4a2a }),
   q('lionmeribe', 'ライオンメリベ', 'Melibe leonina', 'tritonia', 0.1, 3, 8, 0xe8e8d0, 0xf2f2e4, 0xd8d8b0, 'diving', 'monterey', '透きとおる体でケルプにつかまり、頭の大きなフードを広げてプランクトンを捕る。甘い果物のような匂いがする。', { mark: 0xf4f4e8 }),
   // ---- ミドリガイ・モウミウシの仲間（嚢舌類） ----
-  q('usagimo', 'ウサギモウミウシ', 'Costasiella usagi', 'leafslug', 0.006, 3, 7, 0x7ac04a, 0xf4f2e4, 0xf4f0e8, 'diving', 'reef', '黒い触角がウサギの耳のように立つ。緑の突起を背負い、石垣島の標本で名前が付いた。', { mark: 0x1a1a1e, model: true }),
+  q('usagimo', 'ウサギモウミウシ', 'Costasiella usagi', 'leafslug', 0.006, 3, 7, 0x9aa0a8, 0xf4f4f2, 0xf4f0e8, 'diving', 'reef', '黒い触角がウサギの耳のように立つ。黒と灰色で先の白い突起を背負い、石垣島の標本で名前が付いた。', { mark: 0x1a1a1e, model: true }),
   q('kusairomo', 'クサイロモウミウシ', 'Costasiella paweli', 'leafslug', 0.005, 3, 5, 0x6ab03a, 0xf0f0e0, 0x4a9a2a, 'diving', 'reef', '草色のふっくらした突起を背負う5mmほどの種。宮古島で見つかり、砂地の緑藻の上にいる。', { mark: 0x2a2a2a, model: true }),
   q('tentoumiushi', 'テントウウミウシ', 'Stiliger aureomarginatus', 'leafslug', 0.008, 3, 5, 0x141a1a, 0x2a3a3a, 0xf0a020, 'diving', 'iso reef palau gbr', '黒い体に、先が黄橙色の丸い突起を背負う。てんとう虫を思わせる小さな種。', { mark: 0xf0b030, model: true }),
   q('tamamiru', 'タマミルウミウシ', 'Sacoproteus smaragdinus', 'leafslug', 0.02, 3, 6, 0x3aa83a, 0x6ac86a, 0x4ab84a, 'diving', 'iso reef eastaus', '緑の丸い突起が、食べものの海藻（海ぶどうの仲間）の粒にそっくり。海藻にまぎれて暮らす。', { mark: 0xf4f8f0, model: true }),
