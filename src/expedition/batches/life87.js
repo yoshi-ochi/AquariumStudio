@@ -1,6 +1,10 @@
 /** 第87弾（貝）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: [],
+  ready: [
+    'sazae', 'kuroawabi', 'hoshidakara', 'umiusagi', 'kumogai', 'suijigai', 'yakougai',
+    'okinaebisu', 'pinkugai', 'magakigai', 'hizaragai', 'hotategai', 'oojakogai', 'hirejako',
+    'hamaguri', 'asari', 'magaki', 'murasakiigai', 'ukonhanegai', 'shoujougai',
+  ],
   beh: {
     sazae: ['walk', 0.006, { sand: true }],
     kuroawabi: ['walk', 0.006, { sand: true }],

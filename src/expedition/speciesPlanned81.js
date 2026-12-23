@@ -31,7 +31,7 @@ export const PLANNED_81 = [
   q('oojakogai', 'オオシャコガイ', 'Tridacna gigas', 'shell', 1.0, 4, 45, 0xd8d0bc, 0x6a7a3a, 0x2a7aa8, 'diving', 'reef gbr palau', '世界最大の二枚貝。体の中の藻が光で作る栄養で育ち、100年以上生きることもある。'),
   q('hirejako', 'ヒレジャコ', 'Tridacna squamosa', 'shell', 0.3, 3, 9, 0xf0e0b0, 0x7a5a2a, 0x3a8a9a, 'diving', 'reef palau maldives', 'ひれのような板が殻に並ぶシャコガイ。外套膜の模様は、1つずつ違う。'),
   q('hamaguri', 'ハマグリ', 'Meretrix lusoria', 'shell', 0.08, 1, 2, 0xc8a880, 0xf4ecdc, 0x7a5a3c, 'diving', 'iso ariake', 'つやのある殻の二枚貝。対の殻としか合わないので、昔から夫婦円満の印とされる。'),
-  q('asari', 'アサリ', 'Ruditapes philippinarum', 'shell', 0.04, 1, 1.5, 0xa89c88, 0xf0ece0, 0x4a4a4c, 'diving', 'iso ariake', '殻の模様が1つずつ違う、潮干狩りでおなじみの二枚貝。1時間に1リットルほどの水をこす。'),
+  q('asari', 'アサリ', 'Ruditapes philippinarum', 'shell', 0.04, 1, 1.5, 0xa89c88, 0xf0ece0, 0x4a4a4c, 'diving', 'iso ariake', '殻の模様が1つずつ違う、潮干狩りでおなじみの二枚貝。1日に10リットルほどの水をこす。'),
   q('magaki', 'マガキ', 'Magallana gigas', 'shell', 0.12, 1, 2, 0x8a8478, 0xf0eee6, 0x5a5460, 'diving', 'sanriku ariake', '岩にくっつき、一生動かない二枚貝。波のような薄い殻を、何枚も重ねて育つ。'),
   q('murasakiigai', 'ムラサキイガイ', 'Mytilus galloprovincialis', 'shell', 0.07, 1, 2, 0x24243c, 0x4a4a6a, 0x181828, 'diving', 'iso mediterranean', '強い糸で岩に付く、紫がかった黒い貝。「ムール貝」として食べられる。'),
   q('ukonhanegai', 'ウコンハネガイ', 'Ctenoides ales', 'shell', 0.06, 3, 12, 0xe8dcc8, 0xe0482a, 0xf08a5a, 'diving', 'reef palau', '赤い触手の間で、稲妻のような光が走る二枚貝。光るのではなく、膜の細かい粒が光をはね返している。'),
