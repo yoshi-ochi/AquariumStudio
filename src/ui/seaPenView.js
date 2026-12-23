@@ -1,6 +1,7 @@
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { PEN, PEN_N, sectionSize } from '../building/seaPen.js';
-import { creatureGrid, qtyPanel, updateQty, creatureInfo } from './creatureGrid.js';
+import { qtyPanel, creatureInfo } from './creatureGrid.js';
+import { CreatureBrowser } from './creatureBrowser.js';
 import { coin as yen } from './currency.js';
 import { jobHtml, boostButton, timeNote } from '../building/builder.js';
 import { PEN_UNLOCK_SECONDS, PEN_CELL_SECONDS } from '../management/buildTimes.js';
@@ -11,7 +12,7 @@ const HUES = [150, 40, 280, 340, 90, 20, 200, 120, 60, 310];
 
 /**
  * 屋外生け簀の画面：解放、区画づくり（5m 格子の2点を選ぶ）、区画の形の変更・撤去、区画ごとの生き物の出し入れ。
- * 生き物は水槽・プール・保護区と同じ4列のブロック（creatureGrid）で選び、数を選んで入れる・戻す。
+ * 生き物は水槽・プール・保護区と同じ一覧（creatureBrowser）で選び、数を選んで入れる・戻す。
  */
 export class SeaPenView {
   constructor({ pen, economy, expeditions, previews, toast, onLook, builder }) {
@@ -20,8 +21,7 @@ export class SeaPenView {
     this.pending = null; // 作る（変える）前の長方形
     this.sel = null; // 選んでいる区画の id
     this.editing = null; // 形を変えている区画の id
-    this.pick = null; // ブロックで選んでいる生き物
-    this.qty = 1;
+    this.list = new CreatureBrowser({ previews, expeditions });
     this.confirmAll = false; // 「すべて撤去」の確認中
   }
 
@@ -94,14 +94,10 @@ export class SeaPenView {
   _section(s) {
     const { w, d } = sectionSize(s);
     const ex = this.expeditions;
-    // 区画にいる種が先、そのあと在庫のレア度の高い順。左上に在庫、右下に「展示 n」
-    const list = CREATURES.filter((c) => s.creatures[c.id] > 0 || ex.count(c.id) > 0)
-      .sort((a, b) => (s.creatures[b.id] > 0) - (s.creatures[a.id] > 0) || b.rarity - a.rarity);
-    if (this.pick && !list.some((c) => c.id === this.pick)) this.pick = null;
-    const items = list.map((c) => ({ id: c.id, n: ex.count(c.id), shown: s.creatures[c.id] ?? 0 }));
-    const grid = items.length
-      ? creatureGrid(this.previews, items, { sel: this.pick, panel: this.pick ? this._pickPanel(s, this.pick) : '', shownLow: true })
-      : `<p class="gs-empty">${t('在庫に生き物がいません。')}</p>`;
+    // 左上に在庫、右下に「展示 n」
+    const ids = CREATURES.filter((c) => s.creatures[c.id] > 0 || ex.count(c.id) > 0).map((c) => c.id);
+    const grid = this.list.html(ids, { count: (id) => ex.count(id), shown: (id) => s.creatures[id] ?? 0, panel: (id) => this._pickPanel(s, id), grid: { shownLow: true } })
+      || `<p class="gs-empty">${t('在庫に生き物がいません。')}</p>`;
     return `<h4 class="gs-sub">${t('区画 {0}m×{1}m ・ 収容 {2}/{3}枠', [w, d, num(this.pen.used(s)), num(this.pen.capacity(s))])}</h4>
       <p class="gs-empty">${t('生き物をタップして、数を選んで入れたり戻したりします。')}</p>${grid}
       <div class="gs-btns sp-tools"><button data-act="pen-edit">${t('区画の形を変える')}</button><button data-act="pen-remove" class="danger">${t('区画を撤去（生き物は在庫へ）')}</button><button data-act="pen-close">${t('閉じる')}</button></div>`;
@@ -125,7 +121,7 @@ export class SeaPenView {
     const fit = this._fit(s, id);
     const back = inn ? `<div class="gs-btns pool-back"><button data-act="pen-out" data-id="${id}:1" data-repeat>${t('1匹戻す')}</button><button data-act="pen-out" data-id="${id}:${inn}">${t('全部戻す（{0}匹）', [num(inn)])}</button></div>` : '';
     return qtyPanel({
-      title: getCreature(id)?.name ?? id, info: creatureInfo(id, t('在庫 {0} ・ 展示 {1}', [num(have), num(inn)])), max: Math.max(1, fit), qty: this.qty,
+      title: getCreature(id)?.name ?? id, info: creatureInfo(id, t('在庫 {0} ・ 展示 {1}', [num(have), num(inn)])), max: Math.max(1, fit), qty: this.list.qty,
       buttons: [{ act: 'pen-in', id: `${id}:{n}`, label: t('{n}匹 入れる'), primary: true, disabled: fit < 1 }],
       after: back,
     });
@@ -133,7 +129,7 @@ export class SeaPenView {
 
   /** 数のスライダー（再描画しない） */
   input(el) {
-    if (el.dataset.field === 'cg-qty') this.qty = updateQty(el);
+    this.list.input(el);
   }
 
   act(act, id) {
@@ -142,35 +138,32 @@ export class SeaPenView {
       this.builder.boost(kind, jid);
       return true;
     }
-    if (act === 'cg-pick') {
-      const cid = id.includes('|') ? id.split('|')[1] : id;
-      [this.pick, this.qty] = [this.pick === cid ? null : cid, 1];
-      return true;
-    }
-    if (act === 'cg-qty') return (this.qty = +id), true;
+    if (this.list.act(act, id)) return true;
     if (!act.startsWith('pen-')) return false;
     const pen = this.pen;
     if (act !== 'pen-clear') this.confirmAll = false;
     if (act === 'pen-unlock') this.builder.orderPen();
     else if (act === 'pen-look') this.onLook();
     else if (act === 'pen-cancel') this.anchor = this.pending = this.editing = null;
-    else if (act === 'pen-close') [this.sel, this.pick] = [null, null];
+    else if (act === 'pen-close') this.sel = null;
     else if (act === 'pen-cell') this._cell(id.split(':').map(Number));
-    else if (act === 'pen-edit') [this.editing, this.anchor, this.pending, this.pick] = [this.sel, null, null, null];
-    else if (act === 'pen-build') {
+    else if (act === 'pen-edit') {
+      [this.editing, this.anchor, this.pending] = [this.sel, null, null];
+      this.list.clear();
+    } else if (act === 'pen-build') {
       if (this.pending) this.builder.orderPenCell(this.pending, this.editing);
       this.anchor = this.pending = this.editing = null;
     } else if (act === 'pen-in' || act === 'pen-out') {
       this._move(id, act === 'pen-in');
-      this.qty = 1;
+      this.list.qty = 1;
     } else if (act === 'pen-remove') {
       this._giveBack(pen.removeSection(this.sel));
-      [this.sel, this.pick] = [null, null];
+      this.sel = null;
     } else if (act === 'pen-clear') this.confirmAll = true;
     else if (act === 'pen-clear-ok') {
       const n = pen.sections.length;
       this._giveBack(pen.removeAll());
-      [this.sel, this.pick] = [null, null];
+      this.sel = null;
       this.toast(t('{0}区画を撤去しました', [n]));
     }
     return true;
@@ -184,7 +177,7 @@ export class SeaPenView {
     const s = this.pen.sectionAt(i, j);
     const editing = this.editing;
     if (!editing && s && !this.anchor) {
-      if (this.sel !== s.id) [this.pick, this.qty] = [null, 1];
+      if (this.sel !== s.id) this.list.reset(); // 開いた区画にいる種のジャンルから
       this.sel = s.id;
       this.pending = null;
       return;

@@ -1,5 +1,6 @@
 import { CREATURES, RARITY_NAME, getCreature } from '../expedition/creatureData.js';
 import { creatureThumb } from '../ui/creatureThumb.js';
+import { CreatureBrowser } from '../ui/creatureBrowser.js';
 import { stamp } from './breedStamps.js';
 import { pickBoost, pickNurse } from '../ui/boostPicker.js';
 import { fmtLeft } from '../management/buildTimes.js';
@@ -37,6 +38,7 @@ export class BreedView {
   constructor({ backyard, expeditions, previews, items, wallet, toast, onChange }) {
     Object.assign(this, { backyard, expeditions, previews, items, wallet, toast, onChange });
     this.road = null; // ロードマップを開いている種
+    this.lists = new Map(); // 繁殖水槽 uid → 生き物の一覧（開いているタブ）
   }
 
   get breeding() {
@@ -49,6 +51,11 @@ export class BreedView {
     return `<h4 class="gs-sub">${tr('繁殖')}</h4>${slots.length ? `<p class="gs-empty">${tr('オスとメスを入れると、{0}と進みます。段階ごとに期限つきの世話があり、逃すと子が死んでしまいます（全部死ぬこともあります）。保育成功は世話を{1}%以上期限内に済ませたときだけ。アルビノ・変色個体の確率 {2}', [tr('産卵（妊娠）→ふ化（出産）→保育'), SUCCESS_RATIO * 100, chance])}</p>` : ''}${slots.join('') || `<p class="gs-empty">${tr('レイアウトでバックヤードに繁殖水槽を設置すると、オスとメスのペアから赤ちゃんを増やせます。親は減りません。')}</p>`}`;
   }
 
+  _list(uid) {
+    if (!this.lists.has(uid)) this.lists.set(uid, new CreatureBrowser({ previews: this.previews, expeditions: this.expeditions, act: 'br' }));
+    return this.lists.get(uid);
+  }
+
   _slot(uid, i) {
     const br = this.breeding;
     const deep = br.isDeepTank(uid);
@@ -59,15 +66,18 @@ export class BreedView {
     const have = CREATURES.filter((c) => ex.count(c.id) > 0);
     const ok = have.filter((c) => !br.blocker(uid, c.id));
     const noPair = have.filter((c) => !hasPair(c.id, ex.count(c.id))).length;
-    // 繁殖できる種をアイコンで並べる（タップでその種のペアを入れる）。下に名前、右下にオス・メスの数
-    const rows = ok.map((c) => {
+    // 繁殖できる種を、図鑑と同じ分類のアイコンで並べる（タップでその種のペアを入れる）。下に名前、右下にオス・メスの数
+    const cell = (id) => {
+      const c = getCreature(id);
       const sc = sexChangeOf(c.id);
       const sex = sc ? `<span class="sex">${tr('{0}匹', [ex.count(c.id)])}</span>` : sexLabel(c.id, ex.count(c.id));
       return `<button class="br-sp" data-act="br-start" data-id="${uid}:${c.id}" aria-label="${tr('{0}（{1}）を繁殖させる', [c.name, RARITY_NAME[c.rarity]])}">${creatureThumb(this.previews, c.id)}<small>${c.name}</small><i class="br-sex">${sex}</i></button>`;
-    });
+    };
+    const { tabs, groups } = this._list(uid).view(ok.map((c) => c.id), { tag: `${uid}|` });
+    const pick = `<div class="br-find">${tabs}${groups.map((g) => `<h4 class="gs-sub">${tr('{0} {1}種', [g.name, g.ids.length])}</h4><div class="br-pick">${g.ids.map(cell).join('')}</div>`).join('')}</div>`;
     const upgrade = deep ? '' : `<button data-act="br-deep" data-id="${uid}" ${this.wallet.canAfford(DEEP_DEVICE_PRICE) ? '' : 'disabled'}>${tr('深海繁殖装置に改造 {0}', [dia(DEEP_DEVICE_PRICE)])}</button>`;
     return `<div class="gs-row wrap"><div class="gs-info"><b>${tr('{0}：空き', [title])}</b><small>${tr('ペアのそろった生き物を選びます{0}{1}', [noPair ? tr(' ・ オスとメスがそろわない種 {0}', [noPair]) : '', deep ? '' : tr(' ・ 深海の種には深海繁殖装置が必要')])}</small></div>
-      ${rows.length ? `<div class="br-pick">${rows.join('')}</div>` : `<small>${tr('繁殖できる生き物がいません')}</small>`}<div class="gs-btns">${upgrade}</div></div>`;
+      ${ok.length ? pick : `<small>${tr('繁殖できる生き物がいません')}</small>`}<div class="gs-btns">${upgrade}</div></div>`;
   }
 
   _job(uid, title, job) {
@@ -96,7 +106,10 @@ export class BreedView {
 
   act(act, id) {
     const br = this.breeding;
-    if (act === 'br-start') {
+    if (act === 'br-genre' || act === 'br-mode') {
+      const [uid, key] = id.split('|');
+      this._list(+uid).act(act, key);
+    } else if (act === 'br-start') {
       const [uid, cid] = id.split(':');
       if (br.start(+uid, cid)) this.toast(tr('{0}のペアを繁殖水槽に入れました', [getCreature(cid).name]));
     } else if (act === 'br-care') {

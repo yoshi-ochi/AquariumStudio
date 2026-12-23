@@ -19,5 +19,6 @@
 .rf-panel header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; }
 .rf-close { min-width: 36px; min-height: 36px; border-radius: 18px; }
 .rf-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; touch-action: pan-y; }
+.rf-list .gs-sticky { background: #f4fafd; } /* 一覧の地の色に合わせる */
 #reserve-field.panel-open .rf-stick, #reserve-field.panel-open .rf-rise, #reserve-field.panel-open .rf-hint { display: none; }
 @media (min-width: 900px) { .rf-panel { left: auto; right: 12px; bottom: 12px; width: 440px; max-height: 76%; border-radius: 16px; } }
