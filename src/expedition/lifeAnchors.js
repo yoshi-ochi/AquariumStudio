@@ -3,10 +3,13 @@ import { getDef } from '../tanks/tankData.js';
 import { specOf } from '../flora/floraBuilder.js';
 import { shapeSolid, tubeBalls } from './solidShape.js';
 import { landSolid, shutEdges } from './landSolid.js';
+import { hostSeat } from '../flora/slugHostSpecs.js';
+import { inPoly } from '../tanks/polyInside.js';
 
 /**
  * 水槽内オブジェ（岩・海藻・サンゴ・流木）を、生き物の居場所として読み取る。座標は水槽ローカル。
  * rocks: 岩穴にすむ生き物の巣・待ち伏せの場所、holds: タツノオトシゴが尾を巻き付ける場所、coral: クマノミ・スズメダイの住みか
+ * hosts: 着底生物（ウミウシが乗る。lifePerch.js）。小さく柔らかいので当たり判定は付けない
  * land: 陸・流氷（半陸生の生き物が上がる。lifeShore.js）
  * solids: 生き物が入り込めない硬い物の形（当たり判定。作り方は solidShape.js）。
  *   shape … 岩・サンゴ・シャコガイ：実際の形の輪郭。岩と塊状のサンゴは表面ちょうど、
@@ -31,10 +34,18 @@ function solidKind(def) {
 const box = new THREE.Box3();
 const inv = new THREE.Matrix4();
 
+/** 着底生物の乗る所が、ガラスの内側で水面より下にあるか（ガラスぎわに置いて切れた物・水から出た物には乗らない） */
+function inTank(I, o, pad) {
+  if (!I) return true;
+  if (o.y > (I.waterTop ?? Infinity) || (Array.isArray(I.poly) && !inPoly(I.poly, o.x, o.z))) return false;
+  if (I.shape === 'cylinder') return Math.hypot(o.x, o.z) < I.radius - pad;
+  return Math.abs(o.x) < I.halfW - pad && Math.abs(o.z) < I.halfD - pad;
+}
+
 const HOLD_DECOR = new Set(['driftwood', 'plants']);
 
 export function lifeAnchors(tank) {
-  const out = { rocks: [], holds: [], coral: [], land: [], solids: [], sig: '' };
+  const out = { rocks: [], holds: [], coral: [], land: [], hosts: [], solids: [], sig: '' };
   // 海獣水槽の陸の岩。スロープ（ramp）は下をくぐれる板で、ほかの魚の道は変えず、半陸生の生き物だけがよける（lifeShore.js）
   const pool = tank.userData.interior?.land;
   for (const b of pool?.bumps ?? []) if (b.ramp || !pool.bare) (b.ramp ? (out.ramp ??= []) : out.solids).push({ t: 'ball', ...b });
@@ -56,6 +67,11 @@ export function lifeAnchors(tank) {
         box.setFromObject(item).applyMatrix4(inv);
         out.land.push({ x: (box.min.x + box.max.x) / 2, z: (box.min.z + box.max.z) / 2, w: box.max.x - box.min.x, d: box.max.z - box.min.z, y0, h: y1 - y0, r, bx: x, bz: z, id: def.id });
       }
+      continue;
+    }
+    if (def.slugs) {
+      const seat = hostSeat(item, inv);
+      if (seat && inTank(tank.userData.interior, seat.o, seat.u * 0.1)) out.hosts.push({ ...seat, slugs: def.slugs, by: [], x: seat.o.x, z: seat.o.z, y0: seat.o.y, h: seat.u, r: seat.u });
       continue;
     }
     const solid = solidKind(def);
@@ -91,6 +107,7 @@ export function anchorSig(tank) {
     if (c.userData.ghost) continue;
     n++;
     s += c.position.x * 3.1 + c.position.y * 5.3 + c.position.z * 7.7 + c.rotation.y + c.scale.x + (c.userData.landH ?? 0) * 11.3;
+    if (getDef(c.userData.defId)?.slugs) s += (c.userData.growth?.s ?? 0) * 13.7 + (c.userData.growth?.p?.[3] ?? 0) * 0.17; // 着底生物は大きさ・付く面の向きでも、乗る所が変わる
   }
   return `${pool}${n}:${s.toFixed(3)}`;
 }

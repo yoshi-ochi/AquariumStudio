@@ -270,7 +270,7 @@ export function zoneKeep(m, box) {
 /** 区画にかかる置き物だけ（当たり判定の solids はそのまま全部） */
 function zoneAnchors(A, box) {
   const near = (a) => (box.poly ? inPoly(box.poly, a.x, a.z) : Math.abs(a.x - box.cx) < box.hx + (a.r ?? 0) + 0.1) && a.y0 < box.y1 && a.y0 + a.h > box.y0 - 0.05;
-  return { ...A, rocks: A.rocks.filter(near), holds: A.holds.filter(near), coral: A.coral.filter(near) };
+  return { ...A, rocks: A.rocks.filter(near), holds: A.holds.filter(near), coral: A.coral.filter(near), hosts: (A.hosts ?? []).filter(near) };
 }
 
 /**
