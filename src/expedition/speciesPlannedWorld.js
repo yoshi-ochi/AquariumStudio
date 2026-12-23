@@ -44,7 +44,7 @@ export const PLANNED_WORLD = [
   q('spinylobster', 'カリブイセエビ', 'Panulirus argus', 'lobster', 0.45, 2, 6, 0xa86a4a, 0xe8c8a8, 0x985a3a, 'pots diving', 'caribbean', '秋になると一列に並んで行進し、深い海へ移動する。'),
   q('manatee', 'アメリカマナティー', 'Trichechus manatus', 'whale', 3.0, 4, 120, 0x8a8a80, 0xa8a8a0, 0x7a7a70, 'diving', 'caribbean mississippi', '温かい浅い海や川で海草を食べる。丸いしゃもじ形の尾で泳ぐ。'),
   // ---- ガラパゴス ----
-  q('galapenguin', 'ガラパゴスペンギン', 'Spheniscus mendiculus', 'whale', 0.5, 4, 80, 0x2a2a30, 0xf0f0f0, 0x2a2a30, 'diving', 'galapagos', '赤道直下にすむ唯一のペンギン。冷たい海流のおかげで暮らせる。'),
+  q('galapenguin', 'ガラパゴスペンギン', 'Spheniscus mendiculus', 'whale', 0.5, 4, 80, 0x2a2a30, 0xf0f0f0, 0x2a2a30, 'diving', 'galapagos', '赤道直下にすむ唯一のペンギン。冷たい海流のおかげで暮らせる。', { kind: 'penguin', model: true }),
   q('galasealion', 'ガラパゴスアシカ', 'Zalophus wollebaeki', 'whale', 2.0, 4, 80, 0x8a7458, 0xb8a080, 0x7a6448, 'diving', 'galapagos', '人を恐れない好奇心旺盛なアシカ。浜辺で群れて昼寝をする。'),
   q('marineiguana', 'ウミイグアナ', 'Amblyrhynchus cristatus', 'turtle', 1.0, 4, 70, 0x2a2a28, 0x4a4a48, 0x2a2a28, 'diving', 'galapagos', '海に潜って海藻を食べる世界で唯一のトカゲ。', { kind: 'iguana' }),
   q('batfish', 'レッドリップバットフィッシュ', 'Ogcocephalus darwini', 'lump', 0.25, 4, 15, 0xa89a88, 0xd8ccc0, 0x988a78, 'trawl', 'galapagos', '口紅を塗ったような真っ赤な唇を持つ。ひれを脚のように使って海底を歩く。'),
@@ -59,7 +59,7 @@ export const PLANNED_WORLD = [
   q('toothfish', 'ライギョダマシ', 'Dissostichus mawsoni', 'cod', 1.8, 4, 35, 0x5a5e60, 0xb8bcc0, 0x4a4e50, 'longline', 'antarctic', '南極の深い海にすむ大型魚。血液に凍らないための成分を持つ。'),
   q('krill', 'ナンキョクオキアミ', 'Euphausia superba', 'lobster', 0.06, 2, 3, 0xe8a090, 0xf8d8d0, 0xe89080, 'trawl', 'antarctic', '巨大な群れをつくる小さなエビの仲間。クジラやペンギンの大事な餌。', { school: true, model: true }),
   q('emperorpenguin', 'コウテイペンギン', 'Aptenodytes forsteri', 'whale', 1.2, 4, 150, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'diving', 'antarctic', '最も大きなペンギン。真冬の南極で、オスが足の上に卵を乗せて温める。', { model: true, kind: 'penguin' }),
-  q('adelie', 'アデリーペンギン', 'Pygoscelis adeliae', 'whale', 0.7, 4, 90, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'diving', 'antarctic', '目の周りの白い輪が特徴の小型のペンギン。小石を集めて巣を作る。', { kind: 'penguin' }),
+  q('adelie', 'アデリーペンギン', 'Pygoscelis adeliae', 'whale', 0.7, 4, 90, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'diving', 'antarctic', '目の周りの白い輪が特徴の小型のペンギン。小石を集めて巣を作る。', { kind: 'penguin', model: true }),
   q('leopardseal', 'ヒョウアザラシ', 'Hydrurga leptonyx', 'whale', 3.2, 4, 100, 0x6a6e78, 0xc8ccd0, 0x5a5e68, 'diving', 'antarctic', 'ペンギンも襲う南極の捕食者。大きな口と鋭い歯を持つ。', { pat: 'spots', mark: 0x2a2e38 }),
   // ---- アマゾン川 ----
   q('discus', 'ディスカス', 'Symphysodon aequifasciatus', 'disc', 0.2, 3, 8, 0xc8602a, 0xe8905a, 0xb8501a, 'diving', 'amazon', '円盤形の体の熱帯魚。親が体表から出す粘液で稚魚を育てる。', { pat: 'stripes', mark: 0x4a8ad8 }),

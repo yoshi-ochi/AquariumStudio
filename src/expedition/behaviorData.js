@@ -247,10 +247,15 @@ export const ID_BEH = {
   hanaika: B('walk', 0.12, { ground: 0 }), // ハナイカ：泳がずに腕で海底を歩く
   // 立ち姿の鳥（ペンギン・ハシビロコウ・フラミンゴ）：モデルの原点は足の裏。cruise は泳ぐ速さ（歩く速さは semiData.js）
   adelie: B('diver', 2.8, { ground: 0, burst: 1.6, every: 18 }),
+  galapenguin: B('diver', 3, { ground: 0, burst: 1.6, every: 16 }),
   emperorpenguin: B('diver', 1.7, { ground: 0, burst: 1.4, every: 30 }),
   humboldt: B('diver', 2.6, { ground: 0, burst: 1.6, every: 18 }),
   shoebill: B('wade', 0.06, { ground: 0 }), // 何時間も動かずに立つ
   flamingo: B('wade', 0.3, { ground: 0 }),
+  umiu: B('wade', 0.16, { ground: 0 }), // 海鳥（第55弾）：足の着く所は歩き、深い所は水面に浮いて漕ぐ
+  umineko: B('wade', 0.34, { ground: 0 }),
+  pelican: B('wade', 0.17, { ground: 0 }),
+  albatross: B('wade', 0.18, { ground: 0 }),
   // 両生類・爬虫類の第2弾（モデルの原点は足の裏）
   // 両生類・爬虫類：行動の選び方は herpData.js（ここの数は歩く速さ）
   akahara: B('herp', 0.25, { ground: 0 }),

@@ -4,7 +4,7 @@ import * as THREE from 'three';
  * 半陸生の生き物（ペンギン・水鳥・ラッコ）の姿勢。モデルは参考画像の姿勢で作ってあり（図鑑・写真の見た目はそのまま）、
  * 別の姿勢は「元の形からのずれ」を頂点に2つまで持たせて、シェーダー（creatureBuilder.js の uPose）で混ぜる。
  *   aPoseA … uPose.x の割合で足す（ペンギン：泳ぐ姿勢／水鳥：首を下ろして食べる／ラッコ：頭を伸ばして潜る）
- *   aPoseB … uPose.y の割合で足す（フラミンゴ：たたんだ脚を下ろして両脚で立つ）
+ *   aPoseB … uPose.y の割合で足す（フラミンゴ：たたんだ脚を下ろして両脚で立つ／ウミウ：体を寝かせて水に浮く）
  *   aFin 6 翼（フリッパー）・7 左脚・8 右脚（足先は中心線をまたぐので、左右は位置でなく印で分ける）。aFinT は翼では肩からの距離、脚では付け根 0 → 足先 1。uPose.z が振れ幅、uPose.w が位相
  * メンダコ（uMode 9）は aPoseA が傘をすぼめた鐘の形で、ひれの羽ばたきは uTime で動く（creatureSoftMendako.js）。
  * サクラダンゴウオ（uMode 0）だけは、uPose.x の 0〜1 で A を通って B へ動く（creatureSoftLumpRest.js）。

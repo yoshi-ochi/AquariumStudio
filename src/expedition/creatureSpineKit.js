@@ -8,7 +8,7 @@ import { Faces, V } from './creatureZone.js';
  * 断面の点は [横, 縦]（縦は背が +）で、単位は全長の 1/1000。
  */
 const D = Math.PI / 180;
-const ANG = [0, 16, 33, 50, 66, 82, 96, 108, 122, 140, 160, 180];
+export const ANG = [0, 16, 33, 50, 66, 82, 96, 108, 122, 140, 160, 180];
 const N = ANG.length;
 const spow = (v, p) => Math.sign(v) * Math.pow(Math.abs(v), p);
 

@@ -17,13 +17,13 @@ import { LIMB, setPose, tagLimb, turnXY, bendHead, rise, reframe } from './creat
  *   頭はくちばしの向きに長く、顔とくちばしが首より前へ出る。あごの下はのどへ引っ込み、その下で胸が前へふくらむ。
  *   ひざは体の中に隠れ、外に出るのは短いふしょと足だけ。足は体の後ろ寄りにつく。
  *   翼（フリッパー）は肩から出る硬く平たい板。尾は硬い羽のくさび形。
- * 参照なし型の種（キング・コガタ・ケープ・マゼラン）の断面・色・顔は creatureSoftPenguinSpecies.js、ミナミイワトビは creatureSoftRockhopper.js。
+ * 参照なし型の種（キング・コガタ・ケープ・マゼラン）の断面・色・顔は creatureSoftPenguinSpecies.js、アデリーとガラパゴスは creatureSoftPenguinWild.js、ミナミイワトビは creatureSoftRockhopper.js。
  */
 const BLACK = 0x101216;
 const WHITE = 0xf2f2f2; // 彩度の無い白（陰影で色が付かない）
 const DEG = Math.PI / 180;
 
-/** まっすぐ立つ姿の断面（フンボルトとアデリーで共通） */
+/** まっすぐ立つ姿の断面（フンボルト） */
 const UPRIGHT = [[-0.2, 0.02, -0.2, 0.012, 0.008], [-0.14, 0.075, -0.13, 0.02, 0.05], [-0.15, 0.14, -0.02, 0.035, 0.11], [-0.162, 0.22, 0.09, 0.09, 0.165], [-0.166, 0.31, 0.16, 0.2, 0.2],
   [-0.165, 0.4, 0.188, 0.33, 0.21], [-0.158, 0.5, 0.185, 0.46, 0.195], [-0.145, 0.59, 0.16, 0.57, 0.175], [-0.128, 0.67, 0.13, 0.655, 0.15], [-0.108, 0.74, 0.103, 0.73, 0.12],
   [-0.092, 0.8, 0.086, 0.79, 0.098], [-0.083, 0.85, 0.084, 0.825, 0.088], [-0.075, 0.895, 0.09, 0.848, 0.082], [-0.05, 0.94, 0.098, 0.862, 0.08], [-0.01, 0.975, 0.105, 0.87, 0.08],
@@ -34,23 +34,6 @@ const UPRIGHT = [[-0.2, 0.02, -0.2, 0.012, 0.008], [-0.14, 0.075, -0.13, 0.02, 0
  * color(u, k, c)：u は断面の番号、k は帯（0 背の中央 … 7 腹の中央）
  */
 const SPECIES = {
-  /**
-   * アデリー（体の形はフンボルトと同じ。色だけが違う）。頭からのどまで黒く、のどの下でまっすぐ白に切り替わる。白い目の輪。
-   * くちばしは付け根の半分を黒い羽毛が覆い、出ている部分は赤褐色で先が黒い。尾は黒。足は桃色
-   */
-  adelie: {
-    sections: UPRIGHT,
-    color: (u, k, c) => {
-      if (u >= 17) return u < 18.2 ? BLACK : u < 19.4 ? 0x5a2a22 : BLACK; // くちばし（付け根は羽毛）
-      if (u > 11.2) return BLACK; // 頭とのど
-      if (u < 1.6) return BLACK; // 尾
-      const edge = u < 2.5 ? 5 : u < 10.2 ? 3 : 4; // 白い腹と黒い背の境。うなじの黒は広い
-      return k >= edge ? WHITE : c.back;
-    },
-    eye: { u: 15, a: 84, ring: 0.02, pupil: 0.01 },
-    flipper: { u: 8.6, span: 4.4, wide: 0.05, under: WHITE },
-    feet: { hex: 0xe8a898, claw: BLACK, size: 0.105, x: 0.045 },
-  },
   /**
    * フンボルト（まっすぐ立つ）。黒い顔を白い帯が囲む（くちばしの付け根 → 目の上 → 耳羽の後ろ → のどで左右がつながる）。
    * 胸の上に黒い帯が1本あり、馬蹄形に脇を下って腿まで続く。腹に黒い点。くちばしは太く、付け根は桃色の裸の皮膚
@@ -137,7 +120,7 @@ function foot(solid, x, z, s, F) {
 }
 
 function penguin(c, { solid }) {
-  const S = SPECIES[c.id] ?? ZONED[c.id] ?? SPECIES.adelie;
+  const S = SPECIES[c.id] ?? ZONED[c.id] ?? SPECIES.humboldt;
   const col = { back: c.colors.body };
   const sk = skin(S.img ? fromImage(S.sections, S.img) : S.sections, { sub: 2 });
   const surf = (u, deg, side) => sk.at(u, side * deg * DEG).p;
@@ -163,7 +146,7 @@ function penguin(c, { solid }) {
   const N = S.neck ?? NECK;
   // 長いくちばしは目より低い所まで下がるので、高さだけで決めると先ほど曲がり足りずに反る。前へ出た分も足して、顔ごと曲げる
   const lift = rise(N[2], N[3]);
-  const stretch = bendHead(N[0], N[1], 80 * DEG, S.zones ? (p) => lift({ y: p.y + 0.8 * Math.max(0, p.x - 0.04) }) : lift);
+  const stretch = S.stretch ?? bendHead(N[0], N[1], 80 * DEG, S.zones ? (p) => lift({ y: p.y + 0.8 * Math.max(0, p.x - 0.04) }) : lift);
   const core = parts.length;
   const limbs = []; // [部品, 泳ぐ姿勢, 印]
   // 翼（フリッパー）：肩から下へ、体の脇の面に沿わせながら少しずつ離す。表は背の色、裏は白っぽく先が暗い

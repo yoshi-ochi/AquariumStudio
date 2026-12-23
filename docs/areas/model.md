@@ -7,19 +7,24 @@
 |---|---|---|---|
 | 魚類（＋ウミガメ・イルカなど輪郭をなぞる種） | 参考画像のトレース（Python の生成スクリプト） | `fish-model` | `src/expedition/creatureAnatomyPhotoNN.js` |
 | ウミウシ | 三角形での組み立て（面の数を抑える） | `slug-model` | `src/expedition/creatureSlug.js`（部品と嚢舌類）、`creatureSlugCyerce.js`・`creatureSlugCyerceNigra.js`・`creatureSlugMantle*.js`（輪切り式のドーリス類）・`creatureSlugAeolid.js`・`creatureSlugDoris.js`・`creatureSlugPolycera.js`・`creatureSlugTritonia.js`・`creatureSlugShell.js`・`creatureSlugWing.js` |
-| それ以外（クラゲ・イカ・タコ・甲殻類・カブトガニ・ペンギン・水鳥・ラッコなど） | 部品の組み立て。手足のある動物の体は一枚の皮（`creatureSkin.js`） | `creature-model` | `src/expedition/creatureSoft.js`（入口）、`creatureSoftJelly.js`・`creatureSoftCephalopod.js`・`creatureSoftHanaika.js`・`creatureSoftMendako.js`・`creatureSoftDaiou.js`・`creatureSoftMizuhiki.js`・`creatureSoftVampire.js`（この3つの共有部品は `creatureCephKit.js`）・`creatureSoftChaunax.js`・`creatureSoftAkagutsu.js`・`creatureSoftTakaashi.js`・`creatureSoftCrustacean.js`・`creatureSoftPenguin.js`・`creatureSoftOtter.js`・`creatureSoftWader.js`・`creatureSoftHerp.js`（イモリ・ウーパールーパー）・`creatureSoftUrodele.js`・`creatureSoftFrog.js`・`creatureSoftLizard.js`・`creatureSoftIguana.js`・`creatureSoftCroc.js`・`creatureSoftTortoise.js`・`creatureSoftDolphin.js`・`creatureSoftPinniped.js`・`creatureSoftPenguinSpecies.js`・`creatureSoftBear.js`・`creatureSoftAmphiMammal.js`（四足の哺乳類。形は `tools/mammal/`）・`creatureSoftSalamander.js`・`creatureSoftManta.js`（この6つの共有部品は `creatureZone.js`）、部品は `creatureKit.js`（両生類・爬虫類は `creatureHerpKit.js` も） |
+| それ以外（クラゲ・イカ・タコ・甲殻類・カブトガニ・ペンギン・水鳥・ラッコなど） | 部品の組み立て。手足のある動物の体は一枚の皮（`creatureSkin.js`） | `creature-model` | `src/expedition/creatureSoft.js`（入口）、`creatureSoftJelly.js`・`creatureSoftCephalopod.js`・`creatureSoftHanaika.js`・`creatureSoftMendako.js`・`creatureSoftDaiou.js`・`creatureSoftMizuhiki.js`・`creatureSoftVampire.js`（この3つの共有部品は `creatureCephKit.js`）・`creatureSoftChaunax.js`・`creatureSoftAkagutsu.js`・`creatureSoftTakaashi.js`・`creatureSoftCrustacean.js`・`creatureSoftPenguin.js`・`creatureSoftOtter.js`・`creatureSoftWader.js`・`creatureSoftSeabird.js`・`creatureSoftHerp.js`（イモリ・ウーパールーパー）・`creatureSoftUrodele.js`・`creatureSoftFrog.js`・`creatureSoftLizard.js`・`creatureSoftIguana.js`・`creatureSoftCroc.js`・`creatureSoftTortoise.js`・`creatureSoftDolphin.js`・`creatureSoftPinniped.js`・`creatureSoftPenguinSpecies.js`・`creatureSoftBear.js`・`creatureSoftAmphiMammal.js`（四足の哺乳類。形は `tools/mammal/`）・`creatureSoftSalamander.js`・`creatureSoftManta.js`（この6つの共有部品は `creatureZone.js`）、部品は `creatureKit.js`（両生類・爬虫類は `creatureHerpKit.js` も） |
 
 **参考画像のある作り方（画像登録型）と無い作り方（参照なし型）の2つがあり、依頼の文から決める：`docs/model/modes.md`**（判定の表・情報の補完・確認・本番への流れ・報告の形。3つの Skill に共通）。弾ごとの工夫とユーザーの指示は `docs/model/fish.md`・`slug.md`・`creature.md`（作る分類のものだけ読む）。
 
 ## いまの状態
-- 本番の生き物は319種（うちウミウシ55種）。追加予定でモデル待ちは498種（うちウミウシ146種）。第50弾の4種・第51弾の3種・第52弾の2種・第53弾の4種はマージすると加わる。
-- 採取地は26か所が地図に出ている（メコン川は第32弾のジャイアントスネークヘッドで3種になって出た。アジアアロワナも手に入る）。種が3種そろうまで出ないのは、アフリカの川と湖（2種）・南極海（1種）・有明海（0種）。
-- 最新は第53弾（下）。次は第54弾（第27弾は未採用のダンゴウオが使ったので欠番）。生成スクリプトは本体のフォルダの `reference/fish/_gen/genNN.py`（第33・34・36〜39弾だけはワークツリーの同じ場所）。
-- **第53弾（甲殻類4種。2026-12-23、ブランチ `fish/batch50-54`、参照なし型）は、形の確認待ち（未マージ）**：セミエビ・ウチワエビ（`creatureSoftSlipper.js`、3,040・2,988 枚）・ゴシキエビ（`creatureSoftGoshiki.js`、3,330 枚）・フリソデエビ（`creatureSoftHarlequin.js`、5,488 枚）。作らない扱いだったセミエビとフリソデエビは、ユーザーの名指しで一から作り直した。4種とも歩くと脚が動く。作り方は `docs/model/creature.md`。
-- **第52弾（水の哺乳類2種。2026-12-23、ブランチ `fish/batch50-54`、参照なし型）は、形の確認待ち（未マージ）**：アマゾンカワイルカ（`creatureSoftBoto.js`、2,910 枚）・キタゾウアザラシ（オス。`creatureSoftElephantSeal.js`、2,766 枚。陸にも上がる）。作り方は `docs/model/creature.md`。
-- **第51弾（爬虫類3種。2026-12-23、ブランチ `fish/batch50-54`、すべて参照なし型）は、形の確認待ち（未マージ）**：ニホンイシガメ（`creatureSoftPondTurtle.js`、2,688 枚）・オサガメ（`creatureSoftLeatherback.js`、3,000 枚。前びれは泳ぎの姿勢4で打つ）・エラブウミヘビ（`creatureSoftSeakrait.js`、2,612 枚。生き物ガチャの爬虫類）。イシガメとウミヘビは水陸を行き来する（`herpData.js`）。作り方は `docs/model/creature.md`。
-- **第50弾（水辺の哺乳類4種。2026-12-23、ブランチ `fish/batch50-54`、すべて参照なし型）は、形の確認待ち（未マージ）**：カピバラ・アメリカビーバー・カモノハシ・コツメカワウソ（`tools/mammal/`、色は `creatureSoftAmphiMammal.js`、動きは `herpDataMammal.js`、2,964〜2,988 枚）。カピバラ・ビーバー・カモノハシは生き物ガチャ（哺乳類）に新しく登録した。作り方は `docs/model/mammal.md`・`creature.md`。続きはラッコ（作り直し）などで、ユーザーの指示で最後にまとめて確認・マージする。
-- **第49弾（再生成待ちの作り直し。2026-12-23、すべて参照なし型）は、4種のうち3種をユーザーが承認し、公開した（#493）**：カブトガニ（`creatureSoftKabuto.js`、2,773 枚。予定種のアメリカカブトガニは前の形のまま）、ラッコ（`creatureSoftOtter.js`、2,998 枚）、ケヅメリクガメ（`creatureSoftTortoise.js`、2,975 枚）。イリエワニの案は不採用で、前のモデルのまま（理由は未確認）。曲がった背骨に沿う一枚の皮の部品は `creatureSpineKit.js`。作り方は `docs/model/creature.md`。
+- 本番の生き物は379種（うちウミウシ109種）。追加予定でモデル待ちは439種（うちウミウシ94種）。第50〜54弾の16種はマージすると加わる（395種・モデル待ち426種）。
+- **ウミウシ第6〜9弾（54種、すべて参照なし型）は、ユーザーの確認をもらい、2026-12-23 に公開した（#501）**：ドーリス類15・ミノウミウシ類16・フジタ類とスギノハ類11・嚢舌類と頭楯類12（948〜3,271 枚）。入口は `creatureSlugLofts.js`。着底生物は34種を作り、20種は餌調査待ちか、着底する相手がいない種（`slugHostData.js` の `SLUG_HOST_PENDING`）。確認の画像は `reference/fish/compare_umiushi_batch6a.jpg`〜`9b.jpg`。作り方は `docs/model/slug.md`。
+- 採取地は26か所が地図に出ている。種が3種そろうまで出ないのは、アフリカの川と湖（1種：ポリプテルス）・南極海（2種：コウテイペンギン・アデリーペンギン）・有明海（0種）。**第54弾をマージすると、ナンキョクオキアミで南極海が3種になり、27か所目として地図に出る**。有明海はシオマネキの1種になる（あと2種）。
+- 最新は第55弾（下）。第50〜54弾はブランチ `fish/batch50-54` で未マージ、第27弾は欠番。次は第56弾。
+- **第50〜54弾（16種。2026-12-23、ブランチ `fish/batch50-54`、すべて参照なし型）は、形の確認待ち（未マージ。最後にまとめて確認・マージする）**。作り方と出典は `docs/model/creature.md`（第50弾は `mammal.md` も）：
+  - 第54弾（甲殻類3種）：シオマネキ（`creatureSoftFiddler.js`、2,949 枚）・キンチャクガニ（`creatureSoftBoxer.js`、3,076 枚）・ナンキョクオキアミ（`creatureSoftKrill.js`、2,418 枚）。カニ2種は横へ歩く（部品 `creatureCrabKit.js`）。
+  - 第53弾（甲殻類4種）：セミエビ・ウチワエビ（`creatureSoftSlipper.js`）・ゴシキエビ（`creatureSoftGoshiki.js`）・フリソデエビ（`creatureSoftHarlequin.js`、5,488 枚）。作らない扱いだった2種は、ユーザーの名指しで作り直した。
+  - 第52弾（水の哺乳類2種）：アマゾンカワイルカ（`creatureSoftBoto.js`）・キタゾウアザラシ（オス。`creatureSoftElephantSeal.js`。陸にも上がる）。
+  - 第51弾（爬虫類3種）：ニホンイシガメ（`creatureSoftPondTurtle.js`）・オサガメ（`creatureSoftLeatherback.js`）・エラブウミヘビ（`creatureSoftSeakrait.js`。生き物ガチャ）。イシガメとウミヘビは水陸を行き来する（`herpData.js`）。
+  - 第50弾（水辺の哺乳類4種）：カピバラ・アメリカビーバー・カモノハシ（生き物ガチャに新規登録）・コツメカワウソ（`tools/mammal/`、色は `creatureSoftAmphiMammal.js`、動きは `herpDataMammal.js`）。
+- **第55弾（鳥6種）は、ユーザーが6種とも形を承認し、2026-12-23 に公開した（#494）**：アデリーペンギン（画像登録型）・ガラパゴスペンギン（`creatureSoftPenguinWild.js`）、ウミウ・ウミネコ（新規登録。`creatureSoftSeabird.js`）、モモイロペリカン・ワタリアホウドリ（`creatureSoftSeabirdBig.js`）。2,478〜2,975 枚。海鳥の部品は `creatureBirdKit.js`、動きは `lifeWade.js`。作り方と出典は `docs/model/creature.md`。
+- 生成スクリプトは本体のフォルダの `reference/fish/_gen/genNN.py`（第33・34・36〜39弾だけはワークツリーの同じ場所）。
+- 第49弾（再生成待ちの作り直し、参照なし型）は 2026-12-23 に公開した（#493）：カブトガニ（`creatureSoftKabuto.js`。予定種のアメリカカブトガニは前の形のまま）、ラッコ（`creatureSoftOtter.js`）、ケヅメリクガメ（`creatureSoftTortoise.js`）。イリエワニの案は不採用で、前のモデルのまま（理由は未確認）。曲がった背骨に沿う一枚の皮の部品は `creatureSpineKit.js`。作り方は `docs/model/creature.md`。
 - 第48弾（再生成待ちのクラゲ4種、参照なし型）は 2026-12-23 に公開した（#492）：アカクラゲ・パシフィックシーネットル（`creatureSoftNettle.js`）、アマクサクラゲ（`creatureSoftSanderia.js`）、エチゼンクラゲ（`creatureSoftNemopilema.js`）。共通の部品は `creatureJellyKit.js`。
 - 第47弾（再生成待ちのイカ・タコ4種、参照なし型）は 2026-12-23 に公開した（#491）：マダコ・ミズダコ（`creatureSoftOctopus.js`）、スルメイカ（`creatureSoftSurume.js`）、コウイカ（`creatureSoftKouika.js`）。共通の腕と皮膚は `creatureCephArm.js`。
 - **第46弾（再生成待ちの甲殻類の作り直し。2026-12-23、すべて参照なし型）の9種は、ユーザーの指示でマージし、公開した（#490）**：イセエビ・アカザエビ・オトヒメエビ・サクラエビ・オオグソクムシ・ズワイガニ・ベニズワイガニ・タラバガニ・ケガニ（1,500〜3,000 枚）。カニは数値の表 `creatureCrabData.js` ＋ `creatureSoftCrab.js`、エビは `creatureSoftLobster.js`・`creatureSoftShrimp.js`（体は `creatureLobsterKit.js`）、`creatureSoftIsopod.js`。共通の部品は `creatureArthro.js`。作り方は `docs/model/creature.md`。
@@ -28,27 +33,21 @@
 - 第41〜43弾（再生成待ちの魚類、参照なし型）は 2026-12-22 に公開した（#465・#466・#469）：`gen41.py`〜`gen43.py`。不採用はイシダイ・カゴカキダイ・アカメ・マツカサウオ。作り方は `docs/model/fish.md`。
 - **第40弾（両生類・爬虫類。2026-12-21、すべて参照なし型）は5種を公開**：ファイアサラマンダー（登録名「マダラサラマンダー」を改めた。背の粒は指示で削除）・オキナワシリケンイモリ・コバルトヤドクガエル・ニホンヤモリ・ヒョウモントカゲモドキ。**イベリアトゲイモリとベルツノガエルは保留**（ユーザーの指示。`model: true` を外した）。フトアゴヒゲトカゲ（顔が不自然）とウミイグアナ（陸の姿勢にする）は直して形を見てもらう。作り方は `docs/model/creature.md`。
 - **フトアゴヒゲトカゲを一から作り直した（2026-12-22、ブランチ `fish/futoago`、参照なし型）**：背骨の曲線に沿った断面で作る新しいファイル `creatureSoftPogona.js`（4,926 枚）。胸を起こして首を上げ、頭を背より高くした（ユーザーの指示）。あごひげ・後頭部・体側のとげ、背の斑、4本のあしを付けた。作り方は `docs/model/creature.md`。実機での見え方は未確認。
-- **第39弾（深海と北の海の4種）は公開した（#431）**：ヨロイザメ・アブラボウズ・フサギンポ（`gen39.py`）、アカグツ（`creatureSoftAkagutsu.js`）。
-- 第37・38弾（2026-12-21 公開。#429・#430）：ミツクリザメ・タカアシガニの作り直し、深海と淡水の8種（`gen37.py`・`gen38.py` と組み立て）。作り方は `docs/model/fish.md`・`creature.md`。
-- メンダコ（#427。`creatureSoftMendako.js`）とメガマウスザメ（#432。`creatureSoftMegamouth.js`）の作り直しは公開した。作り方は `docs/model/creature.md`。
-- 第33〜36弾（2026-12-20 に公開。#411・#412・#414・#415・#421）：水族館スタンプの種・ホッキョクグマ・メコンオオナマズなど。確認の画像は `reference/fish/compare_batch36.png`。作り方は `docs/model/fish.md`・`creature.md`・`mammal.md`。サクラダンゴウオは、ユーザーがモデルエディターで直した版（`src/expedition/edited/sakuradangouo.json`）を採用。
+- 第33〜39弾・メンダコ・メガマウスザメ（2026-12-20〜21 に公開。#411・#412・#414・#415・#421・#427・#429〜#432）：魚は `gen33.py`〜`gen39.py`、ほかは組み立て。サクラダンゴウオは、ユーザーがモデルエディターで直した版（`src/expedition/edited/sakuradangouo.json`）を採用。作り方は `docs/model/fish.md`・`creature.md`・`mammal.md`。
+- 両生類・爬虫類の第2弾（7種。#383、2026-12-19 に公開）：ウーパールーパーの4系統は別の種、ケヅメリクガメは生き物ガチャ（爬虫類）に置く（どちらもユーザーの決定）。
 
 ## 作らない種（ユーザーが名指しするまで）
-- 保留：イロカエルアンコウ・クマドリカエルアンコウ（トレースは `gen28_i.py`・`gen28_j.py`）、キタマクラ、キハダ、イイダコ、アデリーペンギン（モデルはある。`model: true` を外してある）。
+- 保留：イロカエルアンコウ・クマドリカエルアンコウ（トレースは `gen28_i.py`・`gen28_j.py`）、キタマクラ、キハダ、イイダコ。
 - 廃止：ダンゴウオ（2026-12-02。体のつくりが破綻。作り直すなら `docs/model/fish.md` の「ダンゴウオ」の指示に従う）。
-- 参考画像の差し替え待ち：クエ（青く斜め）、ソラスズメダイ（別種に見える）、アカククリ（ぼやけ・緑かぶり）、ヘコアユ（2匹重なり）、ブチウミウシ・フジタウミウシ（届いた画像は別の種だった）。
+- 参考画像の差し替え待ち：クエ（青く斜め）、ソラスズメダイ（別種に見える）、アカククリ（ぼやけ・緑かぶり）、ヘコアユ（2匹重なり）、フジタウミウシ（届いた画像は別の種だった。ブチウミウシも同じだったので、第6弾で参照なし型で作った）。
 
 ## 次にやること
-- 第53弾の4種：ユーザーの形の確認とマージ。大きい水槽と実機での見え方は未確認（歩きはビューアーで姿勢の値を入れて確かめた）。組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。
-- 第52弾の2種：ユーザーの形の確認とマージ。大きい水槽と実機での見え方は未確認。組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。
-- 第51弾の3種：ユーザーの形の確認とマージ。大きい水槽と実機での見え方は未確認。
-- 第50弾の4種：ユーザーの形の確認とマージ。大きい水槽と実機での見え方は未確認。組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。
+- 第50〜54弾の16種：ユーザーの形の確認とマージ。大きい水槽と実機での見え方は未確認。組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。南極海の説明文「コオリウオが暮らす」は、まだいない種（モデル待ち）を指している。
 - 第41弾の6種：実機での見え方は未確認。イシダイ・カゴカキダイは、直す点をユーザーに聞いてから作り直す（`gen41.py` をそのまま書き出すと2種も本番に入るので注意）。
 - 第42弾の7種：実機での見え方は未確認。アカメは、直す点をユーザーに聞いてから作り直す（`gen42.py` をそのまま書き出すとアカメも本番に入るので注意）。
 - 第43弾の7種：実機での見え方は未確認。（`gen43.py` をそのまま書き出すと、採用されなかったマツカサウオも本番に入るので注意）
-- 第46〜49弾の20種：大きい水槽と実機での見え方は未確認。組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。
-- 第45弾の5種：大きい水槽と実機での見え方は未確認。
-- 第44弾の4種：大きい水槽と実機での見え方は未確認。マツカサウオは、直す点をユーザーに聞いてから作り直す。
+- 第46〜49弾の20種・第55弾の6種：大きい水槽と実機での見え方は未確認。組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。
+- 第44弾の4種・第45弾の5種：大きい水槽と実機での見え方は未確認。マツカサウオは、直す点をユーザーに聞いてから作り直す。
 - 再生成待ちの魚類の残りは、不採用のイシダイ・カゴカキダイ・アカメ・マツカサウオ・キングエンゼルフィッシュ・シマヤッコ・アデヤッコだけ。直す点をユーザーに聞いてから。魚類以外は、不採用のイリエワニだけ（これも直す点を聞いてから）。
 - タコクラゲの口腕の作り直し（2026-12-21、画像登録型）：ユーザーの確認待ち。組み立てのコードなので、iPhone アプリにはアプリの更新で届く。
 - メンダコ・タカアシガニの作り直し：実機での見え方は未確認。組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。
@@ -56,6 +55,8 @@
 - 第38・39弾：実機での見え方は未確認。組み立ての種（第38弾の4種・アカグツ）は、iPhone アプリにはアプリの更新（OTA か審査）で届く。
 - `gen33.py`・`gen34.py`・`gen37.py`・`gen38.py`・`gen39.py`・`gen41.py`・`gen42.py` と撮影の補助を本体の `reference/fish/_gen/` へ写す（本体への書き込みが止められたため、ワークツリーを片付ける前に）。組み立ての種は、iPhone アプリにはアプリの更新（OTA か審査）で届く。
 - 第40弾の残り：ウミイグアナは保留（下書きの PR #443）。イベリアトゲイモリ・ベルツノガエルも保留。3種とも指示があるまで触らない。再開するときは main を取り込み、`speciesReleases.js` の日付を直す。爬虫類の生き物ガチャは、モデルのある種が5種になった。
+- ウミウシ第6〜9弾：実機での見え方は未確認。組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。
+- ウミウシが乗る着底生物（カイメン・コケムシ・海藻など）とのセット：本番の25種と第6〜9弾の34種を試作し、ユーザーの確認待ち（`src/expedition/slugHostData.js`、決まりは `docs/model/slug.md`）。残り30種のうち8種は、写真に写っている相手の名前をユーザーに聞いている（フジエラミノ・エンビノアルダガイ・コンガスリ・ウデフリ・ハナビモ・イチゴミルク・ゴマフビロード・コールマン）。22種は写真が岩・砂・石灰藻だけ。水槽への組み込みは未着手。
 - カクレクマノミ（ミッドナイト）の公開日が未記録（Issue #356。`npm run species:release` が今日の日付で足そうとする）。
 - 画像が届いた未作成の種を、「追加予定（採取地あり）」（`speciesRoster.js` の PLANNED）から順に作る。`npm run species:pull` は本体のフォルダで、main を最新にしてから実行する（古いと、公開済みの種が「情報が未補完」として `reference/fish/_custom.json` に戻る）。
 - 作りが粗い種（良い画像が届けば作り直す）：サザナミヤッコ、フレームエンゼルフィッシュ、ポリプテルス、ナベカ。

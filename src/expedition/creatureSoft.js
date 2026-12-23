@@ -12,6 +12,7 @@ import { polycera } from './creatureSlugPolycera.js';
 import { tritonia } from './creatureSlugTritonia.js';
 import { bubble } from './creatureSlugShell.js';
 import { batwing } from './creatureSlugWing.js';
+import { SLUG_LOFTS } from './creatureSlugLofts.js';
 import { at, rod, eyes } from './creatureKit.js';
 import { cephalopodKind } from './creatureSoftCephalopod.js';
 import { crustaceanKind } from './creatureSoftCrustacean.js';
@@ -249,7 +250,10 @@ const lobsterKind = (c, h) => crustaceanKind(c, h) ?? lobsterSpecies(c, h) ?? lo
 /** ミノウミウシ類：ミノが透きとおる種（フジエラミノウミウシ）は作り方が違うので、種で分ける */
 const aeolidian = (c) => (c.id === 'fujieramino' ? tenellia(c) : aeolid(c));
 
-const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden: gardenEel, cuttle: cuttleKind, horseshoe, leafslug: sacoglossan, aeolid: aeolidian, doris: dorid, polycera, batwing, tritonia, bubble, glaucus, tubeworm, tunicate };
+/** 種ごとに作る種（creatureSlugLofts.js）は先にそちらで作る */
+const loft = (make) => (c) => SLUG_LOFTS[c.id]?.(c) ?? make(c);
+
+const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden: gardenEel, cuttle: cuttleKind, horseshoe, leafslug: loft(sacoglossan), aeolid: loft(aeolidian), doris: dorid, polycera: loft(polycera), batwing: loft(batwing), tritonia: loft(tritonia), bubble: loft(bubble), glaucus, tubeworm, tunicate };
 
 /** 骨板・こぶを立体で起こす種（creatureReliefKit.js） */
 export const RELIEF = { chochin: football, fuusen: balloon };
