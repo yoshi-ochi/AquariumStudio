@@ -89,6 +89,7 @@ export default {
   '砂の巣穴から出入り': 'Entra y sale de su madriguera en la arena',
   '海藻に尾を巻き付ける': 'Enrosca la cola en las algas',
   '拍動で漂う': 'Flota a pulsaciones',
+  '海面に浮かんで漂う（アオミノウミウシ）': 'Flota a la deriva en la superficie (dragón azul)',
   '縦の姿勢で静止': 'Quieto en posición vertical',
   '海底を歩く': 'Camina por el fondo marino',
   '翼で泳ぎ、陸へ上がる（ペンギン）': 'Nada con las aletas y sale a tierra (pingüinos)',
