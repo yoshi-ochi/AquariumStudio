@@ -23,6 +23,7 @@ import { REEF } from './behaviorReef.js';
  *   burrow  砂の巣穴から体を出し、驚くと一斉に引っ込む（チンアナゴ・ヤシャハゼ）。fixed は引っ込まず、底に立ったまま動かない（ハオリムシの棲管）
  *   cling   尾で海藻・サンゴに巻き付いて揺れ、ときどき立ち泳ぎで別の場所へ移る（タツノオトシゴ）
  *   pulse   傘の拍動で浮き沈みしながら漂う（クラゲ・クリオネ・メンダコ）
+ *   float   海面に浮かんで漂う。浮くクラゲがいれば、くっついて流される（アオミノウミウシ。lifeFloat.js）
  *   vertical 頭を上（または下）に向けて静止する（リュウグウノツカイ・タチウオ・ヘラヤガラ）
  *   walk    海底を歩いては止まる（カニは横歩き）
  *   diver   翼で泳ぎ、水面で休み、陸へ跳び上がって歩く（ペンギン。lifeDiver.js）
@@ -38,7 +39,7 @@ import { REEF } from './behaviorReef.js';
  * sand    砂の面に足を着ける（体が小さく、底から3cm 上の y0 では浮いて見える種。walk・rest）
  * layer は泳ぐ高さの範囲（水底0〜水面1）。events は周回中に起こす特別な行動
  * trail   長い触手の先が底に着かない高さを保つ（pulse。アカクラゲなど）
- * afloat  浮き袋を水面から出して浮く（pulse。カツオノエボシ）。値は体長に対する、体の原点から水面までの高さ
+ * afloat  浮き袋を水面から出して浮く（pulse・float。カツオノエボシ・ギンカクラゲ・アオミノウミウシ）。値は体長に対する、体の原点から水面までの高さ
  * school の群れは、群れの中の位置を分離・整列・結合で変え続け、ときどき分かれて合流する（lifeFlock.js・flockData.js）
  * 生き物どうし（lifeSocial.js）
  *   hunt    狩りの平均間隔（秒）。自分の2.5分の1以下の別の種の群れへ突っ込む（0 は狩らない）
@@ -103,7 +104,7 @@ const FORM_BEH = {
   batwing: B('walk', 0.08), // ウミコチョウ類
   tritonia: B('walk', 0.08), // ホクヨウウミウシ類
   bubble: B('walk', 0.1), // 殻を背負う種（ベニシボリなど）
-  glaucus: B('wander', 0.12, { layer: [0.9, 0.98] }), // アオミノウミウシ：海面に浮かんで漂う
+  glaucus: B('float', 0.12, { layer: [0.9, 0.98], afloat: 0.075 }), // アオミノウミウシ：腹を水面に出して漂い、ギンカクラゲ・カツオノエボシにくっつく
   turtle: B('cruise', 0.3, { layer: [0.2, 0.8], events: ['breathe', 'sleep'] }),
   whale: B('cruise', 1.0, { burst: 2.5, every: 40, layer: [0.3, 0.9], events: ['breathe'] }),
 };
@@ -286,7 +287,7 @@ export const ID_BEH = {
   leopa: B('herp', 0.3, { ground: 0 }),
   futoago: B('herp', 0.3, { ground: 0 }),
   marineiguana: B('wander', 0.45, { layer: [0.03, 0.4], pause: 0.45, events: ['peck'] }), // 海底の海藻をかじりながら泳ぐ
-  ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
+  ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98], afloat: -0.01 }), // ギンカクラゲ：円盤を水面に出して浮く
   ...Object.fromEntries(['akakurage', 'seanettle', 'amakusakurage', 'echizenkurage'].map((id) => [id, B('pulse', 0.05, { layer: [0.3, 0.9], trail: true })])), // 触手・口腕の長いクラゲ
   sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1], ground: 0.17 }), // サカサクラゲ
   // 第28弾（体形ごとの標準と違う種だけ）
@@ -349,6 +350,7 @@ export const MODE_NAMES = {
   station: t('流れに向かって定位（渓流魚）'),
   diver: t('翼で泳ぎ、陸へ上がる（ペンギン）'), seal: t('泳いでは水面・水底・岩の上で休む（アザラシ）'), raft: t('仰向けで浮き、潜って餌をとる（ラッコ）'), wade: t('浅い水に立って歩く（水鳥）'),
   herp: t('歩く・隠れる・温まるなどを選ぶ（両生類・爬虫類）'),
+  float: t('海面に浮かんで漂う（アオミノウミウシ）'),
 };
 /** 管理者が魚種ごとに上書きできる値（c.beh）。layer は [下, 上]（水底0〜水面1） */
 export const BEH_KEYS = ['mode', 'cruise', 'burst', 'every', 'kick', 'pause', 'range', 'nestle', 'hunt', 'escape', 'gap', 'leapH', 'pair', 'layer'];

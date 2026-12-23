@@ -113,6 +113,7 @@ export const SLUG_HOSTS = {
   // 第10〜17弾：ホヤ
   kurosujiryugu: { kind: 'vase', host: '群れて立つホヤ（Clavelina 属・Rhopalaea 属）', basis: 'species', c: [0x3c7c94, 0x8cc4d0, 0xe8f4ec], n: 19, src: FORUM + 'showall/nemblin' },
   kamenokofushiera: { kind: 'tunicate', host: '群体ボヤ（Ritterella 属とみられる）', basis: 'species', sure: 'mid', c: [0xa8583c, 0xd89470, 0xf0d0b4], n: 28, src: 'https://www.surg.org.au/species/pleurobranchus-peroni-cuvier-1804/' },
+  toumonryugu: { kind: 'tunicate', host: '群体ボヤ（Eudistoma 属）', basis: 'species', c: [0x84402c, 0xc0705a, 0xe8c0a8], n: 28, src: 'https://tb.plazi.org/GgServer/html/03EB87A2FF97FFC39790FB03FC11FA3E' }, // 群体の色は記載なし（推定）
   nekojita: { kind: 'tunicate', host: '群体ボヤ', basis: 'species', c: [0x84402c, 0xc0705a, 0xe8c0a8], n: 28, src: FORUM + 'showall/gonicast' },
   seguroryugu: { kind: 'vase', host: '青いホヤ（Rhopalaea 属）', basis: 'species', c: [0x1c4c9c, 0x3c84d4, 0xa8dcf4], n: 16, src: FORUM + 'showall/nembcham' },
   // 第10〜17弾：刺胞動物
@@ -140,6 +141,24 @@ export const SLUG_HOSTS = {
   lettuce: { kind: 'plume', host: 'ハネモの仲間（Bryopsis 属）', basis: 'species', c: [0x1c5424, 0x348c3c, 0x70c45c], n: 18, src: FORUM + 'showall/elyscris' },
   lionmeribe: { kind: 'kelp', host: 'オオウキモの葉（Macrocystis pyrifera）', basis: 'species', c: [0x5c4414, 0x94742c, 0xc8a850], src: ZUKAN + 'melibe_leonina' },
   migakibudou: { kind: 'fan', host: 'アオサの仲間の葉', basis: 'species', sure: 'mid', c: [0x2c8424, 0x5cb83c, 0xa0e06c], R: 1.6, fringe: 0, grain: 0, tilt: 0.35, src: ZUKAN + 'lamprohaminoea_cymbalum' },
+  // ── 第18〜23弾（参照なし型、2026-12-23）。すべて「その種での報告」から ──
+  kuchinashiiro: { kind: 'sponge', tex: 'cone', host: '紫のカイメン（種は未同定）', basis: 'species', sure: 'mid', c: [0x482460, 0x7c4a94, 0xb48ccc, 0x241034], coneGap: 0.16, amp: 0.05, thick: 0.02, bump: 0.05, mott: 0.16, osc: 6, oscR: 0.022, rim: 0.016, k: 2, src: FORUM + 'showall/hypswhit' },
+  soyokazeiro: { kind: 'sponge', tex: 'cone', host: '灰紫色のカイメン（Euryspongia 属）', basis: 'species', c: [0x62586c, 0x92889c, 0xc2bacc, 0x322a3a], coneGap: 0.18, amp: 0.07, thick: 0.03, bump: 0.07, mott: 0.2, osc: 9, oscR: 0.03, rim: 0.026, grain: 34, k: 4, src: FORUM + 'showall/hypszeph' },
+  anjinsai: { kind: 'sponge', tex: 'cone', host: '灰紫色のカイメン（Euryspongia 属）', basis: 'species', c: [0x6c5e70, 0x9c8ea2, 0xccc0d0, 0x3a3040], coneGap: 0.22, amp: 0.08, thick: 0.03, bump: 0.08, mott: 0.2, osc: 7, oscR: 0.036, rim: 0.03, grain: 30, k: 6, src: FORUM + 'find/21863' },
+  fuchidoriusagi: { kind: 'sponge', tex: 'cone', host: '紫のうすいカイメン（種は未同定）', basis: 'species', sure: 'mid', c: [0x3e1c58, 0x6c3e84, 0xac7ec4, 0x1e0e2e], coneGap: 0.18, amp: 0.05, thick: 0.01, bump: 0.03, mott: 0.14, osc: 5, oscR: 0.022, rim: 0.016, k: 7, src: FORUM + 'find/12849' },
+  kuriyairo: { kind: 'sponge', tex: 'film', host: '黄褐色のカイメン（種は未同定）', basis: 'species', sure: 'mid', c: [0x7c5c24, 0xac8840, 0xd0b478, 0x40300e], patch: 0.7, thick: 0.02, bump: 0.05, mott: 0.22, osc: 9, oscR: 0.022, rim: 0.012, grain: 24, k: 5, src: FORUM + 'find/5036' },
+  misujiaoiro: { kind: 'sponge', tex: 'lobe', host: '灰色から桃色がかったカイメン（Petrosaspongia mycofijiensis）', basis: 'species', c: [0x74686a, 0xa09092, 0xc8b8b8, 0x383032], cell: 0.36, amp: 0.12, bump: 0.05, mott: 0.18, osc: 6, oscR: 0.034, rim: 0.012, pore: 24, k: 7, src: FORUM + 'showall/chroloch' },
+  kiirotorafu: { kind: 'sponge', tex: 'fold', host: '黄色の石灰海綿（Leucetta primigenia・Pericharax 属）', basis: 'species', c: [0xb8901c, 0xe8c838, 0xf4e488, 0x604808], gap: 0.07, amp: 0.05, freq: 11, bump: 0.07, mott: 0.14, osc: 7, oscGap: 0.26, oscR: 0.05, rim: 0.02, k: 5, src: FORUM + 'showall/notomino' },
+  kosodeumiushi: { kind: 'bush', host: '砂から生える、褐色の小さなコケムシ（種は未同定）', basis: 'species', c: [0x5c4028, 0xac8658], n: 9, low: 0.34, src: 'https://seaslugsofhawaii.com/species/Polycera-abei-a.html' },
+  hopkinsrose: { kind: 'crust', host: '桃色のコケムシ（Integripelta bilabiata）', basis: 'species', c: [0xd04c78, 0xf090b0], spine: 0, bump: 0.05, k: 2, src: FORUM + 'showall/hopkrosa' },
+  michiyomino: { kind: 'feather', host: '橙色のヒドロ虫（Sertularella quadridens）', basis: 'species', c: [0x8c4a1c, 0xe08838, 0xf8d09c], n: 18, h: 0.7, w: 0.11, src: FORUM + 'factsheet/cuthsp4' },
+  sumizomemino: { kind: 'tree', host: 'センナリウミヒドラの仲間（Solanderia 属）', basis: 'species', c: [0x241a20, 0x5a3c3c, 0xf0d8c8], src: FORUM + 'showall/protatra' },
+  donutsmatsukasa: { kind: 'feather', host: '羽の形のヒドロ虫（ハネガヤ・ハネウミヒドラの仲間）', basis: 'species', sure: 'mid', c: [0x5c4020, 0xb89458, 0xecdcb4], w: 0.15, n: 16, src: ZUKAN + 'doto_greenamyeri' },
+  kikkamino: { kind: 'soft', host: 'ソフトコーラル（Sinularia 属）', basis: 'species', c: [0x84703c, 0xb8a064, 0xe4d4a8], k: 6, src: FORUM + 'showall/phylmagn' },
+  nagisanotsuyu: { kind: 'grape', host: 'イワヅタの仲間（Caulerpa 属）', basis: 'species', c: [0x30782c, 0x5cac40, 0xacdc80], n: 14, src: FORUM + 'showall/oxynviri' },
+  furisodemidori: { kind: 'grape', host: '海ぶどうの仲間（Caulerpa racemosa）', basis: 'species', c: [0x3a8428, 0x68b438, 0xc0e888], n: 12, src: FORUM + 'showall/lobiviri' },
+  ooarimo: { kind: 'hydroid', host: '糸のような緑藻（Pseudochlorodesmis furcellata）', basis: 'species', c: [0x1c5a24, 0x3c9438, 0x74c45c], n: 60, h: 0.2, src: FORUM + 'showall/costform' },
+  beniyakata: { kind: 'sand', host: '砂とミズヒキゴカイ類（Cirratulidae）', basis: 'species', c: [0xd0bc98, 0xeae0c4, 0xd8563a], src: FORUM + 'showall/hydaampl' },
 };
 
 /** 餌調査待ち：調べても、その種での報告が見つからなかった種（推測で作らない）。why：分かっていること */
@@ -203,4 +222,16 @@ export const SLUG_HOST_PENDING = {
   tsurugachigomino: 'ほかのウミウシの卵を食べる。着底する相手なし',
   mukademeribe: '頭巾で小さな甲殻類をすくう。着底する相手なし',
   myojintsubame: '砂地で、小さなヒラムシに似た無腸類を捕る。着底する相手なし',
+  setoiro: '紫のカイメンを食べるとする観察があるが、元のページを確かめられない',
+  bonboriiro: '紫のカイメンを食べるとする観察があるが、元のページを確かめられない',
+  dianaumiushi: 'カイメン食（近い種は Petrosaspongia 属を食べる）。種の報告なし',
+  tenuunishiki: 'カイメン食。Dysidea の仲間とみられるが、専門家も推測としている',
+  kurasakiumiushi: 'カイメン食。どのカイメンかの報告なし',
+  yukiusagi: 'カイメン食。どのカイメンかの報告なし',
+  kuchinashitsuno: 'コケムシ食とされるが、種類の記載なし',
+  amamikocho: '食べものの報告なし',
+  shiratamakocho: '食べものの報告なし',
+  hakutenmino: 'ヒドロ虫食（同じ属からの推定）。種の報告を確かめられない',
+  rotasumino: 'ヒドロ虫食。どのヒドロ虫かは分かっていない',
+  kanasankoyanagi: 'コケムシ食（同じ属からの推定）。種の報告なし',
 };

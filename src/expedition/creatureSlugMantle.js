@@ -137,7 +137,12 @@ export function mantleSlug(S) {
     for (let k = 1; k < 5; k++) out.push([ring[0], ring[k], ring[k + 1], S.bodyDots.hex]);
   }
 
-  S.draw?.({ ...decals(out, P), P, W, rnd, out, mix });
+  // side(u, f, s)：腹部のわきの面の点（u：体の前 0 → 尾の先 1、f：高さの割合）。わきの線を引く種が使う
+  const side = (u, f, s) => {
+    const x = xb - (xb + 0.5) * u;
+    return V(x, bodyTop(x) * f, s * (bodyW(x) * (0.98 - 0.13 * (f - 0.32)) + 0.003));
+  };
+  S.draw?.({ ...decals(out, P), P, W, rnd, out, mix, side });
 
   // 触角
   const hn = { t: 0.15, v: 0.3, len: 0.15, fx: 0.25, out: 0.2, ...S.horn };

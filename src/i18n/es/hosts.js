@@ -96,4 +96,7 @@ export default {
   'アマモの株': 'Mata de hierba marina',
   'オオウキモの葉': 'Lámina de kelp gigante',
   '砂とミズヒキゴカイ': 'Arena con gusanos cirratúlidos',
+  '黄褐色のうすいカイメン': 'Esponja leonada fina',
+  '砂に生えるコケムシ': 'Briozoo de arena',
+  '糸のような緑藻': 'Alga verde filamentosa',
 };

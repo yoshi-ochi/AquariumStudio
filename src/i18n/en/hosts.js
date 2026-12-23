@@ -96,4 +96,7 @@ export default {
   'アマモの株': 'Eelgrass clump',
   'オオウキモの葉': 'Giant kelp blade',
   '砂とミズヒキゴカイ': 'Sand with cirratulid worms',
+  '黄褐色のうすいカイメン': 'Thin tawny sponge',
+  '砂に生えるコケムシ': 'Sand-dwelling bryozoan',
+  '糸のような緑藻': 'Threadlike green algae',
 };

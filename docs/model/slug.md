@@ -51,6 +51,10 @@
   - 第15弾（ミノ類15）は `creatureSlugMinoSpecs3.js`・`creatureSlugBlade.js`。第16・17弾（スギノハ・メリベ・嚢舌・頭楯類17）は `creatureSlugClado.js`・`creatureSlugSapB.js`・`creatureSlugHeadB.js`。
   - 色の型がいくつもある種は1つを選んだ（フジイロ＝白い線が2つに分かれる型、マダラ＝赤褐、チギレフシエラ＝白っぽい地、ジャノメ＝緑、ジャンボ＝赤褐）。
   - 図鑑の記載と合わなかった説明文24種を直した。
+- ウミウシ第18〜23弾（2026-12-23、ダイビングで人気の30種、すべて参照なし型）。約1,040〜4,730枚。
+  - ドーリス類11は輪切り式の値：`creatureSlugMantleHypselo2.js`（わきの線は `sideLine`）・`creatureSlugMantleGonio3.js`。ほかは `creatureSlugPolyC.js`・`creatureSlugHeadC.js`・`creatureSlugSapC.js`・`creatureSlugBigCeras.js`・`creatureSlugMinoSpecs4.js`。
+  - 色の型：クラサキ＝生体の記述（桃〜橙が透ける、クリーム色のふち。原記載のばら赤ではない）、テヌウ＝橙褐色の地（リザード島の型）、アマミ＝側足のほとんどが橙、キッカ＝青紫に光る突起。
+  - **図鑑の本文だけで決めない**：ミチヨミノは、名の似た別種（ハマサンゴ食の *Phestilla sibogae*）の説明が載っていた。写真と本文が合うかを種ごとに見比べ、違えば Sea Slug Forum などで確かめる。
 
 ## 種のリストと名前
 - ウミウシは200種に広げた（2026-11-29、ユーザーの指示）：本番55種＋モデル待ち146種（クロスジウロコウミウシを足して201種。2026-12-23 にアカオニミノ・マダラウミコチョウを足して203種。`src/expedition/speciesPlannedSlug.js`）。177種は、図鑑（世界のウミウシ seaslug.world）の地域ごとの人気順（静岡・沖縄・北海道）と人気投票から選び、学名・大きさ・分布も同じ図鑑に合わせた。海外の採取地の有名種も少し入れた（和名の無い種は、英名か学名のカタカナ読み）。Instagram はログインが要り、投稿数は数えていない。
@@ -65,5 +69,5 @@
 - **石灰藻は相手にしない**（着底基質でないことが多い。ユーザーの指示）。石灰藻・岩・砂しか写っていない背景は根拠にせず、台の岩にも石灰藻の色を付けない。
 - 相手は参考画像の背景から読む：体の下かすぐ横に写っている着底生物の色を測り、質感も写真に合わせる（`basis: 'photo'`、分類を言い切れないものは `sure: 'mid'`）。写っていなければ、その種での報告を使う。
 - **カイメンは種で色も質感も違う**（ユーザーの指示）。`slugHostSponge.js` の `tex`（cone 円錐の突起／film なめらかな膜／lobe こぶ／fold 畝）と、出水口・細かい穴・砂粒の数で作り分ける。色違いだけにしない。
-- いまは114種の試作（第5弾までの25種、第6〜9弾の34種、第10〜17弾の55種。ユーザーの確認待ち）。第5弾までの残り30種は情報待ち、第6弾からの残り59種は `SLUG_HOST_PENDING`（餌調査待ち・着底する相手なし。理由つき）。海藻・海草は `slugHostAlgae.js`（`disks` サボテングサ・`laurel` 紅藻・`grass` アマモ・`kelp` コンブ）、ヒドロ虫・イソギンチャク・ヤギ・ホヤ・ウミキノコは `slugHostCnidaria.js`（`vase` 単体のホヤ・`soft` ウミキノコ）。**水槽への出し方**：`src/flora/slugHostItems.js` の表に足すと、置き物としてカタログに並び、その種が上に乗る（同じ相手は1品にまとめる。訳は `src/i18n/*/hosts.js`、サムネイルは `tools/thumbs/`、見た目の一覧は `tools/slug-host/items.js`）。アオミノウミウシのギンカクラゲは水面に浮くので置き物にしない。写真との比較は `reference/fish/compare_slug_hosts_photo.jpg`。
+- いまは132種の試作（第5弾までの25種、第6〜9弾の34種、第10〜17弾の55種、第18〜23弾の18種。ユーザーの確認待ち）。第5弾までの残り30種は情報待ち、第6弾からの残り71種は `SLUG_HOST_PENDING`（餌調査待ち・着底する相手なし。理由つき）。海藻・海草は `slugHostAlgae.js`（`disks` サボテングサ・`laurel` 紅藻・`grass` アマモ・`kelp` コンブ）、ヒドロ虫・イソギンチャク・ヤギ・ホヤ・ウミキノコは `slugHostCnidaria.js`（`vase` 単体のホヤ・`soft` ウミキノコ）。**水槽への出し方**：`src/flora/slugHostItems.js` の表に足すと、置き物としてカタログに並び、その種が上に乗る（同じ相手は1品にまとめる。訳は `src/i18n/*/hosts.js`、サムネイルは `tools/thumbs/`、見た目の一覧は `tools/slug-host/items.js`）。アオミノウミウシの相手は水面に浮くので置き物にせず、生き物のギンカクラゲ・カツオノエボシにくっつく（`src/expedition/lifeFloat.js`）。写真との比較は `reference/fish/compare_slug_hosts_photo.jpg`。
 - 近い種でも相手が違う：クロスジウロコ（Cyerce nigra）はハゴロモ類、よく混同される C. nigricans がマユハキモ。
