@@ -59,7 +59,7 @@ export default {
   'アーム': 'Brazo',
   '端末を横向きにするとプレイしやすくなります': 'Gira el dispositivo en horizontal para jugar más cómodo',
   '/ ゲームパッドの Start で再開': '/ Start del control para continuar',
-  '水深6,500mの海底で、60秒以内にセンジュナマコを採集せよ。': 'Recoge cerdos de mar en el fondo, a 6500 m de profundidad, en 60 segundos.',
+  '水深6,500mの海底で、60秒以内に深海の生き物を採集せよ。': 'Recoge criaturas abisales en el fondo, a 6500 m de profundidad, en 60 segundos.',
   '画面左をドラッグ': 'Arrastra a la izquierda',
   '上下で前進 / 後退、左右で旋回': 'Arriba/abajo: avanzar / retroceder; izquierda/derecha: girar',
   '吸引 ボタン': 'Botón de succión',

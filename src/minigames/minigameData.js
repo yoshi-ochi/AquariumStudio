@@ -35,7 +35,7 @@ export const MINIGAMES = [
   },
   {
     id: 'rov', page: 'rov', name: tr('深海ROV'), icon: '🤖', unit: tr('点'),
-    text: tr('水中ドローンを操縦して、深海のセンジュナマコを集める（60秒）'),
+    text: tr('水中ドローンを操縦して、深海の生き物5種を集める（60秒）'),
     stars: [600, 1200, 2400, 3500], max: 100000,
   },
 ];
