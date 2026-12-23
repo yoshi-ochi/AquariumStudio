@@ -56,11 +56,11 @@
 3. **確認をもらってから**本番へ。却下された種は直すか保留にする。
 
 ## 5. 本番へ（両方式）
-1. `npm run build` → `npm run species:release`（公開日の記録）。
+1. `npm run species:release`（公開日の記録）。ビルドは PR の GitHub のチェックで確かめる。何種か作るときは、まとめて1本の PR にする。
 2. 英語・韓国語・繁体字：新しい種・採取地の名前と解説を `src/i18n/en/`・`ko/`・`zh-TW/` の `species*.js`・`places.js` に足す（`npm run i18n:check` が足りない id を出す）。
 3. 配信サムネイル：`preview_start` で `dev-offline` と `thumb-receiver` を起動し、ページのコンソールで `const { bakeThumbs } = await import('/tools/thumbs/bakeThumbs.js'); await bakeThumbs({ onlyMissing: true });`。足した `public/thumbs/` の WebP と `manifest.json` を同じ PR に入れる。読み込み直して `window.__app.gameSheet.previews` に `data:`・`blob:` が残らないことを確かめる。忘れると、利用者の端末が初回起動で撮影する。
 4. `npm run docs:check` → `docs/areas/model.md` の「いまの状態」「次にやること」を書き換える。新しい作り方・ユーザーの指示は、下の作り方の資料へ。
-5. ブランチ `fish/<id>` → コミット（`feat(fish): ○○を追加`）→ PR。マージ（＝公開）はユーザーの確認後。
+5. ブランチ `fish/<id>` → コミット（`feat(fish): ○○を追加`）→ PR → ビルドのチェックを確かめる。マージ（＝公開）はユーザーの確認後。
 - 体が ANATOMY（トレース・`gen30.py` の形）の種は、マージだけで iPhone アプリにも届く（`docs/remote-content.md`）。組み立てのコードで作る種は、アプリの更新（OTA か審査）が要る。
 
 ## 6. 報告の形

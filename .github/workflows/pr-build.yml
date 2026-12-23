@@ -1,0 +1,36 @@
+# PR のビルドが通るかだけを確かめる（公開はしない。公開は main への push で deploy.yml）
+# 手元の PC でビルドしないため（メモリを約2GB 使う）。文書だけの PR では動かさない
+# 注意：このチェックを GitHub の設定で「必須」にするときは、paths-ignore を外す（動かない PR が待ちのままになる）
+name: PR のビルド確認
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      VITE_SHARE_BASE: ${{ vars.SHARE_BASE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run admin:build
+        env:
+          ADMIN_OUT_DIR: dist/admin
