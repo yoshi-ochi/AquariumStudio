@@ -2,6 +2,7 @@
 import { isMobile, QUALITY } from '../core/quality.js';
 import { SEA_FIELDS } from './fieldDataSea.js';
 import { LAND_FIELDS } from './fieldDataLand.js';
+import { coastInterior } from './fieldCoast.js';
 
 /** フィールドは 50m 四方。泳げるのは端から MARGIN 内側まで、底から FLOOR_GAP・水面から TOP_GAP 離れた範囲 */
 export const FIELD = { size: 50, half: 25, margin: 1.2, floorGap: 1.1, topGap: 0.5 };
@@ -23,6 +24,7 @@ export const fieldSchoolMax = () => (isMobile || QUALITY.low ? 3000 : 10000);
  *   air：水の上。top・horizon：空の色（真上・地平）、haze：遠くのかすみ（m）、shallow・deep：上から見た水の色（浅い・深い）、wind：風速の幅 [弱, 強] m/s（fieldWeather.js。波の高さと白波が風で変わる）、clear：真上から見た水面の不透明さ（小さいほど底が透ける）、sun：太陽の向き [x, y, z]
  *   shore：陸の形（fieldLand.js）。'cove'（入り江を囲む浜と丘）・'cay'（サンゴ礁の小さな砂の島）・'rocky'（岩の海岸と崖）・null（陸なし）
  *        sand・grass・rock：陸の色
+ *   coast：フィールドの西と北の端に沿うL字の陸（fieldCoast.js）。生き物が上がって歩ける
  */
 export const FIELDS = {
   bay: {
@@ -30,6 +32,11 @@ export const FIELDS = {
     sea: { hs: 0.12, len: [1.5, 7], n: 4, wind: 0.6, spread: 1.2, steep: 0.25, surf: 0.35 },
     air: { top: 0x4a95dd, horizon: 0xd4ecf6, haze: [60, 260], shallow: 0x6cd0c4, deep: 0x23899a, wind: [1.5, 6], clear: 0.62, sun: [0.35, 0.8, -0.5] },
     shore: { kind: 'cove', sand: 0xeadcb4, grass: 0x6f9a4c, rock: 0x8a8173 },
+    coast: { w: 16, n: 16, rise: 0.25, wob: 1.5, shelf: [3, 0.9], steep: 5, back: 3, flare: 26 },
+    extras: [
+      { kind: 'tuft', n: 170, scale: [0.8, 1.6], color: 0x7da04e, area: [[-34, -21, -34, 26], [-21, 26, -34, -21]] },
+      { kind: 'log', n: 6, scale: [0.6, 1.2], area: [[-23, -19, -20, 22], [-18, 22, -23, -19]] },
+    ],
     decor: [
       { def: 'rock100_brown', n: 22, scale: [3, 8], seeds: 4, at: 'ring', r: [19, 31], solid: true, sink: 0.25 },
       { def: 'rock50_brown', n: 30, scale: [1.5, 4], seeds: 3, at: 'ring', r: [14, 28], solid: true, sink: 0.2 },
@@ -42,6 +49,12 @@ export const FIELDS = {
     sea: { hs: 0.14, len: [2, 8], n: 4, wind: -0.4, spread: 1.0, steep: 0.25, surf: 0.9 },
     air: { top: 0x3a8ee6, horizon: 0xd2eefa, haze: [70, 300], shallow: 0x58dce2, deep: 0x1a8fc6, wind: [2, 7], clear: 0.55, sun: [-0.3, 0.85, -0.45] },
     shore: { kind: 'cay', sand: 0xf6efd8, grass: 0x6fa553, rock: 0xbfb49c },
+    coast: { w: 16.5, n: 16.5, rise: 0.3, wob: 1.8, shelf: [3, 0.9], steep: 5, back: 1.6, flare: 14, wide: 28 },
+    extras: [
+      { kind: 'pandanus', n: 22, scale: [0.8, 1.4], area: [[-36, -26, -36, 24], [-26, 24, -36, -26]] },
+      { kind: 'tuft', n: 110, scale: [0.8, 1.5], color: 0x7da04e, area: [[-34, -23, -34, 24], [-23, 24, -34, -23]] },
+      { kind: 'log', n: 5, scale: [0.6, 1.1], area: [[-23, -19.5, -20, 20], [-18, 20, -23, -19.5]] },
+    ],
     decor: [
       { def: 'rock100_base', n: 26, scale: [3, 7], seeds: 4, at: 'patch', patches: 8, pr: 5, r: [6, 22], solid: true, sink: 0.3 },
       { def: 'rock100', n: 16, scale: [2, 5], seeds: 4, at: 'patch', patches: 8, pr: 6, r: [6, 22], solid: true, sink: 0.3 },
@@ -59,6 +72,11 @@ export const FIELDS = {
     sea: { hs: 0.5, len: [4, 16], n: 6, wind: 2.2, spread: 0.55, steep: 0.45, surf: 1.3 },
     air: { top: 0x6f9cc4, horizon: 0xdde7ee, haze: [50, 220], shallow: 0x3a978c, deep: 0x15515a, wind: [4, 10], clear: 0.82, sun: [0.5, 0.6, -0.6] },
     shore: { kind: 'rocky', sand: 0x8f897d, grass: 0x56693f, rock: 0x66625c },
+    coast: { w: 16, n: 16.5, rise: 0.3, wob: 2, shelf: [2.4, 0.8], steep: 4.5, back: 7, flare: 30 },
+    extras: [
+      { kind: 'tuft', n: 120, scale: [0.6, 1.2], color: 0x66803f, area: [[-36, -23, -36, 26], [-23, 26, -36, -23]] },
+      { kind: 'log', n: 6, scale: [0.6, 1.2], area: [[-23, -19, -20, 22], [-18, 22, -23, -19]] },
+    ],
     decor: [
       { def: 'rock100_dark', n: 34, scale: [2.5, 7], seeds: 4, at: 'any', r: [3, 30], solid: true, sink: 0.3 },
       { def: 'rock100_gray', n: 26, scale: [1.5, 4], seeds: 4, at: 'any', r: [3, 30], solid: true, sink: 0.25 },
@@ -81,6 +99,7 @@ export const getField = (id) => FIELDS[id] ?? null;
 
 /** 生き物に渡す入れ物の形（水槽の interior と同じ）。陸域は、水槽の「陸」（海獣水槽の interior.land）と同じ形で陸を伝える */
 export function fieldInterior(f) {
+  if (f.coast) return coastInterior(f);
   if (!f.land) return { shape: 'box', halfW: FIELD.half, halfD: FIELD.half, floorY: f.bed ? f.hill * 1.5 + 0.25 : 0, waterTop: f.depth };
   const { r, x0, rise } = f.land;
   // 泳ぐ範囲は水ぎわ（x0）の手前 0.05m まで。離すと、陸の足場へ水から上がれなくなる（lifeShore.js の landSpots）。

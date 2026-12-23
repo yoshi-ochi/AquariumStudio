@@ -20,6 +20,14 @@ export function landSolid(item, tankInv, floating) {
   });
   _v.setFromMatrixPosition(_m);
   const { x, y, z } = _v;
+  // 坂：置き物の +Z の向きへ下る。top = y1 - drop・(進んだ割合)
+  _v.set(0, 0, 1).transformDirection(_m);
+  const slope = L.drop ? { dx: _v.x, dz: _v.z, k: L.drop / L.d, d: L.d, drop: L.drop } : null;
+  return prismOf(pts, { x, z, y0: y, y1: y + L.h, slope, floating });
+}
+
+/** 上から見た凸の輪郭 pts [[x, z], …] を、高さ y0〜y1 に伸ばした柱。x, z は中の点（坂の傾きの基準） */
+export function prismOf(pts, { x, z, y0, y1, slope = null, floating = false }) {
   // 辺の外向きの向きと位置（水槽ローカル）
   const area = pts.reduce((s, [ax, az], i) => s + ax * pts[(i + 1) % pts.length][1] - pts[(i + 1) % pts.length][0] * az, 0);
   const edges = pts.map(([ax, az], i) => {
@@ -30,12 +38,8 @@ export function landSolid(item, tankInv, floating) {
     return { nx, nz, c: nx * ax + nz * az, mx: (ax + bx) / 2, mz: (az + bz) / 2, shut: false };
   });
   const inr = Math.min(...edges.map((e) => e.c - e.nx * x - e.nz * z));
-  const y1 = y + L.h;
-  // 坂：置き物の +Z の向きへ下る。top = y1 - drop・(進んだ割合)
-  _v.set(0, 0, 1).transformDirection(_m);
-  const slope = L.drop ? { dx: _v.x, dz: _v.z, k: L.drop / L.d, d: L.d, drop: L.drop } : null;
   const R = Math.max(...pts.map(([px, pz]) => Math.hypot(px - x, pz - z)));
-  return { t: 'shape', prism: { edges, inr, y0: y, y1, x, z, slope }, float: floating, x, y: y + L.h / 2, z, br: Math.hypot(R, L.h / 2) };
+  return { t: 'shape', prism: { edges, inr, y0, y1, x, z, slope }, float: floating, x, y: (y0 + y1) / 2, z, br: Math.hypot(R, (y1 - y0) / 2) };
 }
 
 /**
@@ -45,6 +49,7 @@ export function landSolid(item, tankInv, floating) {
 export function shutEdges(solids, I) {
   const list = solids.filter((s) => s.prism).map((s) => s.prism);
   for (const P of list) {
+    if (P.fixed) continue; // 出られる辺を、作った側で決めてある（reserve/fieldCoast.js）
     for (const e of P.edges) {
       const x = e.mx + e.nx * 0.03;
       const z = e.mz + e.nz * 0.03;

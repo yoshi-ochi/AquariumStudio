@@ -88,7 +88,7 @@ export class FieldView {
       uid: seed,
       creatures: {},
       interior: fieldInterior(f),
-      field: { schoolMax: fieldSchoolMax() },
+      field: { schoolMax: fieldSchoolMax(), footing: this.stage.footing },
     };
     this.stage.scene.add(tank);
     this.nabura = new Nabura(this.stage, f, tank, seed);
@@ -200,6 +200,7 @@ export class FieldView {
   _faceSchool() {
     if (this.f.land) return this._faceAnimal();
     const s = lifeOf(this.tank)?.userData.ctx?.schools?.().sort((a, b) => b.n - a.n)[0];
+    if (!s && this.f.coast && !this.tank.children.some((o) => o.name === 'lifeSchool')) return this._faceAnimal(); // 群れがいなければ、陸や流氷にいる生き物
     if (s && this.dive.idle) this.dive.face(s);
     // 群れの計算の最初の結果は、重いときは数秒かかる。群れがいる間は届くまで待つ
     if (s || !this.dive.idle || !this.tank.children.some((o) => o.name === 'lifeSchool')) this.faced = true;
@@ -207,7 +208,7 @@ export class FieldView {
 
   /**
    * 陸域：入ったとき、陸にいる生き物がいれば、いちばん大きいものを水の側の少し上から見る（小さな生き物が見つからないことがないように）。
-   * いなければ、浜と水ぎわが見える最初の視点（f.start）のまま
+   * いなければ、浜と水ぎわが見える最初の視点（f.start）のまま。L字の陸の海域は、水が南東にあるので南東から見る
    */
   _faceAnimal() {
     const group = lifeOf(this.tank);
@@ -218,7 +219,8 @@ export class FieldView {
     if (!fish || !this.dive.idle) return;
     const { x, y, z } = fish.position;
     const d = fish.userData.motion.L * 1.8 + 2.5;
-    this.dive.look([x - d * 0.85, Math.max(this.f.depth + 0.9, y + d * 0.3), z + d * 0.5], [x, y, z]);
+    const [sx, sz] = this.f.coast ? [0.7, 0.7] : [-0.85, 0.5];
+    this.dive.look([x + d * sx, Math.max(this.f.depth + 0.9, y + d * 0.3), z + d * sz], [x, y, z]);
   }
 
   /** 開発用：海鳥の種ができるまで、型だけで飛ばして試す（例：demoBirds({ plunge: 6, gull: 8, shearwater: 10 })。{} で消す） */

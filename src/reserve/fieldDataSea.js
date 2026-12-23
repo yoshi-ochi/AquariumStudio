@@ -35,13 +35,12 @@ export const SEA_FIELDS = {
     depth: 16, bed: true, fog: 0x2f6f7e, deep: 0x0a2733, sky: 0xe4f4f6, near: 2, far: 36, sand: [0x6f7068, 0x4a4c48], hill: 0.45, light: 1.2, rays: 0.09, snow: 620,
     sea: { hs: 0.08, len: [3, 9], n: 4, wind: 1.6, spread: 0.8, steep: 0.2 },
     air: { top: 0x93aec4, horizon: 0xe8eff3, haze: [60, 250], shallow: 0x3f7f8c, deep: 0x17414f, wind: [2, 6], clear: 0.88, sun: [0.5, 0.35, -0.75] },
-    shore: null,
+    shore: { kind: 'ice', sand: 0xf3f8fb, grass: 0xe9f1f6, rock: 0x8d9aa3 },
+    coast: { w: 15, n: 15.5, rise: 0.3, wob: 1.6, shelf: [1.5, 0.9], steep: 4.5, back: 5 },
     decor: [
       { def: 'rock100_dark', n: 30, scale: [1.5, 5], seeds: 4, at: 'any', r: [3, 30], solid: true, sink: 0.35 },
-      { def: 'konbu', n: 130, scale: [3, 6], seeds: 2, at: 'patch', patches: 8, pr: 5, r: [4, 26] },
-      { def: 'tengusa', n: 90, scale: [2, 4], seeds: 2, at: 'any', r: [2, 28] },
     ],
-    extras: [{ kind: 'floes', n: 110, r: 75 }],
+    extras: [{ kind: 'floes', n: 80, r: 75, ridge: 60 }],
     skyline: { color: 0x6d8494, snow: 0xf4f8fa, peaks: [[3.14, 0.9, 30], [2.6, 0.6, 22], [3.75, 0.7, 26], [2.05, 0.4, 14], [4.35, 0.45, 16]] },
   },
   trench: {

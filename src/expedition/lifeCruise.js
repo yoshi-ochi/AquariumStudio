@@ -25,7 +25,7 @@ function newPath(m, ctx, shrink = 1) {
   let az = Math.max(0.01, (box.hz - m.margin) * (wide + r() * (1 - wide)));
   // 自由形：道（周回の範囲の長方形）が輪郭に収まる中心と大きさを選ぶ
   let cx;
-  let cz;
+  let cz = box.cz;
   if (box.poly) {
     const f = fitRect(box.poly, ax, az, m.margin + box.pad, r);
     ({ cx, cz } = f);
@@ -33,7 +33,7 @@ function newPath(m, ctx, shrink = 1) {
     az = Math.max(0.01, az * f.s);
   } else if (shrink < 1 && !box.round) {
     cx = box.cx + (r() * 2 - 1) * Math.max(0, box.hx - m.margin - ax);
-    cz = (r() * 2 - 1) * Math.max(0, box.hz - m.margin - az);
+    cz = (box.cz ?? 0) + (r() * 2 - 1) * Math.max(0, box.hz - m.margin - az);
   }
   const cy = layerY(ctx, m);
   const room = Math.min(cy - box.y0, box.y1 - cy);

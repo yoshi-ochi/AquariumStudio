@@ -70,7 +70,7 @@ function coverGap(m, ctx, p) {
   let d = Infinity;
   for (const k of ['rocks', 'holds']) for (const a of A?.[k] ?? []) d = Math.min(d, Math.max(0, Math.hypot(p.x - a.x, p.z - a.z) - a.r));
   const b = ctx.box.whole ?? ctx.box;
-  const corner = Math.max(0, b.hx - Math.abs(p.x - b.cx)) + Math.max(0, b.hz - Math.abs(p.z));
+  const corner = Math.max(0, b.hx - Math.abs(p.x - b.cx)) + Math.max(0, b.hz - Math.abs(p.z - (b.cz ?? 0)));
   return Math.min(d, corner + m.L * 1.5) / m.L;
 }
 
