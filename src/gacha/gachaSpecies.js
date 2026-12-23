@@ -42,7 +42,7 @@ export const GACHA_PLANNED = [
   { ...g('reptile', 'yamori', 'ニホンヤモリ', 'reptile', 0.12, 1, 3, 0x8e8474, 0xd8d0bc, 0x4a4238, 'Gekko japonicus', 'land', 'temperate', '人家の壁や窓にはりついて虫を捕る。指の裏のひだで、ガラスも登れる。'), model: true, kind: 'lizard' },
   { ...g('reptile', 'leopa', 'ヒョウモントカゲモドキ', 'reptile', 0.22, 2, 10, 0xe8b838, 0xece6da, 0x2a2018, 'Eublepharis macularius', 'land', 'temperate', 'まぶたのあるヤモリの仲間。太い尾に栄養をたくわえる。壁は登れない。'), model: true, kind: 'lizard' },
   { ...g('reptile', 'futoago', 'フトアゴヒゲトカゲ', 'reptile', 0.45, 3, 16, 0xc09a62, 0xe2cc98, 0x7a5a38, 'Pogona vitticeps', 'land', 'tropical', 'オーストラリアの乾いた土地のトカゲ。のどのとげのあるひだをふくらませると、ひげのように見える。'), model: true, kind: 'lizard' },
-  { ...g('reptile', 'kezume', 'ケヅメリクガメ', 'reptile', 0.7, 3, 20, 0xc8a468, 0xe6d6a6, 0xc0a674, 'Centrochelys sulcata', 'land', 'tropical', 'サハラ砂漠の南のふちの乾いた草原にすむ、アフリカ大陸で最大のリクガメ。後ろ足の付け根に蹴爪のような突起がある。'), model: true, kind: 'tortoise' },
+  { ...g('reptile', 'kezume', 'ケヅメリクガメ', 'reptile', 0.7, 3, 20, 0xc4a26c, 0xe6d6a6, 0xc0a674, 'Centrochelys sulcata', 'land', 'tropical', 'サハラ砂漠の南のふちの乾いた草原にすむ、アフリカ大陸で最大のリクガメ。後ろ足の付け根に蹴爪のような突起がある。'), model: true, kind: 'tortoise' },
   g('reptile', 'greeniguana', 'グリーンイグアナ', 'reptile', 1.5, 2, 10, 0x5a9a4a, 0x9ac87a, 0x4a7a3a, 'Iguana iguana', 'land', 'tropical', '川沿いの木の上で暮らし、危険が迫ると水に飛び込んで泳いで逃げる。'),
   g('reptile', 'basilisk', 'グリーンバシリスク', 'reptile', 0.7, 3, 16, 0x4aa84a, 0x9ad87a, 0x3a8a3a, 'Basiliscus plumifrons', 'shore', 'tropical', '危険を感じると後ろ足で水面を走って逃げる。頭と背中に帆のようなとさかがある。'),
   g('reptile', 'seakrait', 'エラブウミヘビ', 'reptile', 1.2, 3, 16, 0x6a8aa8, 0xc8d8e0, 0x1a1a2a, 'Laticauda semifasciata', 'water', 'tropical', '黒い帯模様のウミヘビ。海で狩りをし、陸に上がって卵を産む。'),
