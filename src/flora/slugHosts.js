@@ -1,6 +1,8 @@
 import { Unit, V, at, rgb, mix, rng, stick, tube, disc, blob, bead } from './floraKit.js';
 import { TAU, clamp, smooth, foot, lump, scatter, mound, rock, branch } from './slugHostParts.js';
 import { sponge } from './slugHostSponge.js';
+import { codium, grape, plume } from './slugHostAlgae.js';
+import { feather, tree, cup, anemone, gorgon, tunicate } from './slugHostCnidaria.js';
 
 /**
  * ウミウシが乗る相手（食べもの・すみか）の形。1個体のウミウシの下に敷く一かたまりで、単位はウミウシの体長＝1（使うときに len 倍する）。
@@ -8,6 +10,7 @@ import { sponge } from './slugHostSponge.js';
  *   sponge 岩を覆うカイメン・群体ボヤ（質感は slugHostSponge.js） / crust とげのあるコケムシ / finger 指の形に立つカイメン / hydroid ヒドロ虫の茂み / stalk 1本ずつ立つヒドロ虫
  *   web 枝が網につながった八放サンゴ（ポリプは縮んで色の点になる） / bush 枝分かれして茂るコケムシ / fan うちわ形の海藻（fringe：縁の糸、grain：付いた砂粒、line：縦の細い筋）
  *   sand 砂とミズヒキゴカイの糸 / raft 水面に浮くギンカクラゲ
+ *   codium ミル / grape 海ぶどう類 / plume ハネモ（slugHostAlgae.js） ／ feather 羽状のヒドロ虫 / tree 樹枝状のヒドロ虫 / cup イボヤギ類 / anemone イソギンチャク / gorgon ヤギ類 / tunicate 群体ボヤ（slugHostCnidaria.js）
  * どの種にどれを使うかは slugHostData.js。戻り値 { unit, seat: { y, tilt } }（ウミウシを置く高さと、前後の傾き）
  */
 function crust(r, o) {
@@ -236,7 +239,7 @@ function raft(r, o) {
   return { unit: u, seat: { y: -0.05 } };
 }
 
-const KINDS = { sponge, crust, finger, hydroid, stalk, bush, web, fan, sand, raft };
+const KINDS = { sponge, crust, finger, hydroid, stalk, bush, web, fan, sand, raft, codium, grape, plume, feather, tree, cup, anemone, gorgon, tunicate };
 
 /** 台を1つ作る。spec = { kind, c: 色, …形の値 } */
 export const buildHostUnit = (spec, seed = 1) => KINDS[spec.kind](rng(seed * 7919 + 17), spec);
