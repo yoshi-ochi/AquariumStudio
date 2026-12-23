@@ -45,6 +45,9 @@ import { crabKind } from './creatureSoftCrab.js';
 import { lobsterSpecies } from './creatureSoftLobster.js';
 import { shrimpSpecies } from './creatureSoftShrimp.js';
 import { ogusoku } from './creatureSoftIsopod.js';
+import { octopusSkin } from './creatureSoftOctopus.js';
+import { surume } from './creatureSoftSurume.js';
+import { kouika } from './creatureSoftKouika.js';
 import { daiou } from './creatureSoftDaiou.js';
 import { mizuhiki } from './creatureSoftMizuhiki.js';
 import { vampire } from './creatureSoftVampire.js';
@@ -244,6 +247,8 @@ export function extraSoftParts(c, helpers) {
   const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? bearKind(c, helpers) ?? salamanderKind(c, helpers) ?? urodeleKind(c, helpers) ?? frogKind(c, helpers) ?? lizardKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
   if (animal) return { parts: animal, mode: POSE_MODE[c.kind] ?? 3 };
   if (c.id === 'vampire') return { parts: vampire(c), mode: POSE_MODE.dumbo };
+  if (c.id === 'surume') return { parts: surume(c), mode: 0 };
+  if (c.id === 'kouika') return { parts: kouika(c), mode: 3 };
   if (c.id === 'daiou') return { parts: daiou(c, helpers), mode: 0 };
   if (c.id === 'mizuhikiika') return { parts: mizuhiki(c), mode: 0 };
   if (c.kind === 'chaunax') return chaunax(c, helpers);
@@ -256,6 +261,8 @@ export function extraSoftParts(c, helpers) {
   const shrimp = shrimpSpecies(c, helpers);
   if (shrimp) return shrimp;
   if (c.form === 'crab') { const parts = crabKind(c, helpers); if (parts) return { parts, mode: c.id === 'taraba' ? POSE_MODE.stilt : 3 }; }
+  const octo = c.form === 'octopus' && octopusSkin(c);
+  if (octo) return { parts: octo, mode: 3 };
   const build = BUILDERS[c.form];
   return build ? { parts: build(c, helpers), mode: 3 } : null;
 }
