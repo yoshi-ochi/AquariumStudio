@@ -1,6 +1,8 @@
+import { kobitokaba } from './kobitokaba.js';
 import { ookawauso } from './ookawauso.js';
 
 /** 第73弾（水辺の哺乳類と大型爬虫類）の組み立て（id → 関数）。書き方は build.js の先頭 */
 export default {
   ookawauso,
+  kobitokaba,
 };
