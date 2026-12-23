@@ -159,4 +159,4 @@ export function mesh(f, at, us, n, w, hex, { seed = 0, keep = () => true, lift, 
 
 /** 全部の部品に、色相を動かさない印を付ける */
 export const photo = (parts) => parts.map((g) => { g.userData.photo = true; return g; });
-export { center, V, D, Faces };
+export { V, D, Faces };

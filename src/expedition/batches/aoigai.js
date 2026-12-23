@@ -1,9 +1,8 @@
 import { mix, smooth } from '../creatureKit.js';
 import { hash3 } from '../creatureHerpKit.js';
-import { eyeRings } from '../creatureCephKit.js';
+import { dot, eyeRings } from '../creatureCephKit.js';
 import { arm, rings, papilla } from '../creatureCephArm.js';
 import { V, D, Faces, carry, photo, scatter, smoothPath } from './kit77.js';
-import { dot } from '../creatureCephKit.js';
 
 /**
  * アオイガイ（Argonauta argo）の雌（第77弾、参照なし型）。頭が +X、原点は全体の中ほど。殻の長さが約 0.78。

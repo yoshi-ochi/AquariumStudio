@@ -53,7 +53,7 @@ export function mimicoctopus(c) {
         if (side > 0.6) return white;
         return j < 2 || j % 2 === 1 ? brown(h3(p)) : mix(white, cream, 0.35 + 0.4 * h3(p));
       },
-      cups: { from: 0.14, to: 0.86, n: 11, size: 0.3, hex: white, k: 3 },
+      cups: { from: 0.14, to: 0.86, n: 10, size: 0.3, hex: white, k: 3 },
     });
   });
   for (let q = 0; q < 8; q++) web(f, paths[q], paths[(q + 1) % 8], { depth: 0.13, notch: 0.5, nv: 2, floor: 0.006, mid: V(CX, 0, 0), skin: (p, j) => (j ? mix(cream, dark, 0.35) : brown(h3(p))) });
