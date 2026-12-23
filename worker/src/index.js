@@ -20,12 +20,20 @@ async function meta(env, id) {
   return rows?.[0] ?? null;
 }
 
-function page({ id, m, origin, env }) {
+/** リンクの絵に添える文。共有した人の言語（URL の ?l=。無ければ日本語） */
+const TEXT = {
+  ja: { html: 'ja', tank: '水槽', by: (n) => `（${n} さんの水族館）`, site: 'Aquarium Studio（アクスタ）', desc: 'Aquarium Studio（アクスタ）で作った水槽です。タップすると、泳ぐ生き物を指で回して見られます。', none: 'この共有は見つかりません。', open: '水槽を開く' },
+  en: { html: 'en', tank: 'Tank', by: (n) => ` (${n}'s aquarium)`, site: 'Aquarium Studio', desc: 'A tank built in Aquarium Studio. Tap to spin it around and watch the creatures swim.', none: 'This shared tank was not found.', open: 'Open the tank' },
+  zh: { html: 'zh-Hant', tank: '魚缸', by: (n) => `（${n}的水族館）`, site: 'Aquarium Studio', desc: '用 Aquarium Studio 打造的魚缸。點按即可用手指旋轉觀賞游動的生物。', none: '找不到這個分享內容。', open: '打開魚缸' },
+};
+
+function page({ id, m, origin, env, l }) {
+  const x = TEXT[l] ?? TEXT.ja;
   const viewer = `${env.VIEWER_URL}?id=${id}`;
-  const title = m ? `${m.title || '水槽'}${m.owner_name ? `（${m.owner_name} さんの水族館）` : ''} | Aquarium Studio` : 'Aquarium Studio（アクスタ）';
-  const desc = m ? 'Aquarium Studio（アクスタ）で作った水槽です。タップすると、泳ぐ生き物を指で回して見られます。' : 'この共有は見つかりません。';
+  const title = m ? `${m.title || x.tank}${m.owner_name ? x.by(m.owner_name) : ''} | Aquarium Studio` : x.site;
+  const desc = m ? x.desc : x.none;
   const img = m?.img ? `${origin}/i/${id}.jpg?v=${Date.parse(m.updated_at) || 0}` : env.DEFAULT_IMAGE;
-  return `<!doctype html><html lang="ja"><head><meta charset="utf-8">
+  return `<!doctype html><html lang="${x.html}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -39,7 +47,7 @@ function page({ id, m, origin, env }) {
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=${esc(viewer)}">
-</head><body><p><a href="${esc(viewer)}">水槽を開く</a></p><script>location.replace(${JSON.stringify(viewer)})</script></body></html>`;
+</head><body><p><a href="${esc(viewer)}">${x.open}</a></p><script>location.replace(${JSON.stringify(viewer)})</script></body></html>`;
 }
 
 export default {
@@ -51,7 +59,7 @@ export default {
       // 人はそのまま閲覧ページへ（リンクの絵を取りに来たものにだけ HTML を作る）
       if (!BOT.test(req.headers.get('user-agent') ?? '')) return Response.redirect(`${env.VIEWER_URL}?id=${id}`, 302);
       const m = await meta(env, id);
-      return new Response(page({ id, m, origin: url.origin, env }), { status: m ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+      return new Response(page({ id, m, origin: url.origin, env, l: url.searchParams.get('l') }), { status: m ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
     }
     const i = url.pathname.match(/^\/i\/([A-Za-z0-9]{10})\.jpg$/);
     if (i) {
