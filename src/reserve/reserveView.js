@@ -1,6 +1,7 @@
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { creatureThumb } from '../ui/creatureThumb.js';
-import { creatureGrid, qtyPanel, updateQty, creatureInfo } from '../ui/creatureGrid.js';
+import { qtyPanel, creatureInfo } from '../ui/creatureGrid.js';
+import { CreatureBrowser } from '../ui/creatureBrowser.js';
 import { coin } from '../ui/currency.js';
 import { jobHtml, boostButton, timeNote } from '../building/builder.js';
 import { PARCELS, getParcel, RESERVE_LEVEL, PARCEL_BUILD_SECONDS, MAX_BONUS, canProtect } from './reserveData.js';
@@ -18,8 +19,7 @@ export class ReserveView {
   constructor({ reserve, expeditions, economy, previews, builder, toast, onEnter }) {
     Object.assign(this, { reserve, expeditions, economy, previews, builder, toast, onEnter });
     this.sel = null; // 選んでいる区画
-    this.pick = null; // 区画の一覧で選んでいる生き物
-    this.qty = 1;
+    this.list = new CreatureBrowser({ previews, expeditions });
   }
 
   html() {
@@ -46,7 +46,7 @@ export class ReserveView {
 
   /** フィールドの中で出す一覧：その区画の生き物と、在庫から入れられる生き物 */
   parcelHtml(id) {
-    if (this.sel !== id) [this.pick, this.qty] = [null, 1];
+    if (this.sel !== id) this.list.reset(); // 入った区画にいる種のジャンルから
     this.sel = id;
     return this._parcel(getParcel(id), true);
   }
@@ -59,16 +59,12 @@ export class ReserveView {
     if (!r.isOpen(p.id)) {
       return `${head}<button data-act="rv-open" data-id="${p.id}" class="primary tv-wide" ${this.economy.canAfford(p.cost) ? '' : 'disabled'}>${t('整備する {0}{1}', [coin(p.cost), timeNote(PARCEL_BUILD_SECONDS)])}</button>`;
     }
-    // 在庫にいて保護できる種と、区画にいる種を4列のブロックで（区画にいる種が先、そのあとレア度の高い順）。左上に在庫、右上に「保護 n」
+    // 在庫にいて保護できる種と、区画にいる種。左上に在庫、右下に「保護 n」
     const ex = this.expeditions;
     const inside = r.creaturesOf(p.id);
-    const list = CREATURES.filter((c) => inside[c.id] > 0 || (ex.count(c.id) > 0 && canProtect(p, c.id)))
-      .sort((a, b) => (inside[b.id] > 0) - (inside[a.id] > 0) || b.rarity - a.rarity);
-    if (this.pick && !list.some((c) => c.id === this.pick)) this.pick = null;
-    const items = list.map((c) => ({ id: c.id, n: ex.count(c.id), shown: inside[c.id] ?? 0 }));
-    const grid = items.length
-      ? creatureGrid(this.previews, items, { sel: this.pick, panel: this.pick ? this._pickPanel(p, this.pick) : '', shownLabel: t('保護'), shownLow: true })
-      : `<p class="gs-empty">${t('この区画で保護できる生き物が在庫にいません。')}</p>`;
+    const ids = CREATURES.filter((c) => inside[c.id] > 0 || (ex.count(c.id) > 0 && canProtect(p, c.id))).map((c) => c.id);
+    const grid = this.list.html(ids, { count: (id) => ex.count(id), shown: (id) => inside[id] ?? 0, panel: (id) => this._pickPanel(p, id), grid: { shownLabel: t('保護'), shownLow: true } })
+      || `<p class="gs-empty">${t('この区画で保護できる生き物が在庫にいません。')}</p>`;
     const hint = p.kind === 'sea' ? t('海の生き物を保護できます（川・湖の生き物は大型のものだけ）。数に上限はありません') : t('陸や水辺で暮らす生き物と、産卵に上陸するウミガメを保護できます');
     const body = `<p class="gs-empty">${t('{0}。アルビノなどは入れません。生き物をタップして、数を選んで入れたり戻したりします。', [hint])}</p>${grid}`;
     return inField ? body : `${head}<h4 class="gs-sub">${t('保護している生き物（{0}匹）', [num(r.count(p.id))])}</h4>${body}`;
@@ -83,7 +79,7 @@ export class ReserveView {
     const ok = canProtect(p, id);
     const back = inn ? `<div class="gs-btns rv-back"><button data-act="rv-out" data-id="${id}:1" data-repeat>${t('1匹戻す')}</button><button data-act="rv-out" data-id="${id}:${inn}">${t('全部戻す（{0}匹）', [num(inn)])}</button></div>` : '';
     return qtyPanel({
-      title: getCreature(id)?.name ?? id, info: creatureInfo(id, t('在庫 {0} ・ 保護 {1}', [num(have), num(inn)])), max: Math.max(1, fit), qty: this.qty,
+      title: getCreature(id)?.name ?? id, info: creatureInfo(id, t('在庫 {0} ・ 保護 {1}', [num(have), num(inn)])), max: Math.max(1, fit), qty: this.list.qty,
       buttons: [{ act: 'rv-in', id: `${id}:{n}`, label: t('{n}匹 保護する'), primary: true, disabled: fit < 1 || !ok }],
       after: back,
     });
@@ -91,21 +87,16 @@ export class ReserveView {
 
   /** 数のスライダー（再描画しない） */
   input(el) {
-    if (el.dataset.field === 'cg-qty') this.qty = updateQty(el);
+    this.list.input(el);
   }
 
   act(act, id) {
-    if (act === 'cg-pick') {
-      const cid = id.includes('|') ? id.split('|')[1] : id;
-      [this.pick, this.qty] = [this.pick === cid ? null : cid, 1];
-      return true;
-    }
-    if (act === 'cg-qty') return (this.qty = +id), true;
+    if (this.list.act(act, id)) return true;
     if (act === 'rv-pick') {
       // フィールドのある区画は、整備が済んでいれば中に入る
       if (getParcel(id)?.field && this.reserve.isOpen(id) && this.onEnter) return this.onEnter(id), true;
       this.sel = this.sel === id ? null : id;
-      [this.pick, this.qty] = [null, 1];
+      this.list.reset();
     }
     else if (act === 'rv-open') this.builder.orderReserve(id);
     else if (act === 'build-boost') {
@@ -113,7 +104,7 @@ export class ReserveView {
       this.builder.boost(kind, jid);
     } else if (act === 'rv-in' || act === 'rv-out') {
       this._move(id, act === 'rv-in');
-      this.qty = 1;
+      this.list.qty = 1;
     }
     else return false;
     return true;

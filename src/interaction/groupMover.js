@@ -26,6 +26,7 @@ export class GroupMover {
     this.picked = new Set();
     this.marks = new Map(); // 選んだ物の枠
     this.ghosts = [];
+    this.markColor = PICK;
     this.aim = new GroupAim({
       dom: sceneMgr.renderer.domElement,
       camera: sceneMgr.camera,
@@ -101,10 +102,15 @@ export class GroupMover {
     return expandGroup(this.manager, [...this.picked]);
   }
 
+  /** 選べない物なら理由を返す（まとめて撤去 groupRemover.js では別の決まり） */
+  _blocked(obj) {
+    return cannotMove(this.manager, obj);
+  }
+
   _toggle(obj) {
     if (this.picked.has(obj)) this.picked.delete(obj);
     else {
-      const why = cannotMove(this.manager, obj);
+      const why = this._blocked(obj);
       if (why) return this.toast(why, { error: true });
       const first = this.picked.values().next().value;
       if (first && first.userData.floor !== obj.userData.floor) return this.toast(t('同じ階の物だけをまとめて選べます'), { error: true });
@@ -138,7 +144,7 @@ export class GroupMover {
     }
     for (const o of group) {
       if (!this.marks.has(o)) {
-        const h = new THREE.BoxHelper(o, PICK);
+        const h = new THREE.BoxHelper(o, this.markColor);
         h.material.depthTest = false;
         h.renderOrder = 999;
         this.sceneMgr.scene.add(h);

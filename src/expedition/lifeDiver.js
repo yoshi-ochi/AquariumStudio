@@ -1,4 +1,4 @@
-import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, sprintFactor, steer, turnTo, wrap } from './lifeKit.js';
+import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, sprintFactor, steer, turnTo, wrap, landFit } from './lifeKit.js';
 import { choose, initUrge, urge } from './lifeMind.js';
 import { arcY, bedY, claim, clearLine, depthOf, farPoint, floorY, glideY, joinShore, landPath, landSpots, pickSpot, spread, startPoint, stepOnto } from './lifeShore.js';
 import { DIVER, DIVER_NEED } from './semiData.js';
@@ -48,7 +48,7 @@ export function initDiver(m, ctx, sh) {
   const L = m.L;
   m.fits = { swim: { ...m.fit, fore: L * 0.56, aft: L * 0.5, wide: L * 0.16, roof: L * 0.12 }, flat: { ...m.fit, fore: L * 0.56, aft: L * 0.5, wide: L * 0.16, roof: undefined }, land: { ...m.fit, fore: L * 0.2, aft: L * 0.2, wide: L * 0.16, roof: undefined } };
   // 陸では、水と陸を合わせた範囲のガラスの内側に収める
-  if (box.whole) Object.assign(m.fits.land, { cx: 0, gx: box.whole.hx });
+  if (box.whole) Object.assign(m.fits.land, landFit(box.whole));
   const wall = m.margin;
   m.margin = L * 0.22;
   m.wading = depthOf(ctx) < L * SHALLOW;

@@ -196,9 +196,12 @@ function probe(s, lx, ly, lz, padL) {
   return rho < R ? { rho, R, ca, sa } : null;
 }
 
+/** 柱（陸・流氷）から明らかに遠いか（角では pad より外まで太るので、余裕を取る） */
+const far = (s, x, z, pad) => (x - s.x) ** 2 + (z - s.z) ** 2 > (s.br + pad * 3) ** 2;
+
 /** 位置 (x, z) の真上での、輪郭の上面の高さ（無ければ -Infinity） */
 export function shapeTop(s, x, z, pad) {
-  if (s.prism) return prismTop(s.prism, x, z, pad); // 陸・流氷（landSolid.js）
+  if (s.prism) return far(s, x, z, pad) ? -Infinity : prismTop(s.prism, x, z, pad); // 陸・流氷（landSolid.js）
   const B = s.br + pad;
   const e = s.i;
   if ((x - s.x) ** 2 + (z - s.z) ** 2 >= B * B || Math.abs(e[5]) < 1e-3) return -Infinity;
@@ -214,7 +217,7 @@ export function shapeTop(s, x, z, pad) {
 
 /** 位置 (x, y, z) が輪郭の中なら、同じ高さで外へ押し出す先と外向きの向き { depth, nx, nz, tx, tz }（外なら null） */
 export function shapePush(s, x, y, z, pad) {
-  if (s.prism) return prismPush(s.prism, x, y, z, pad);
+  if (s.prism) return far(s, x, z, pad) ? null : prismPush(s.prism, x, y, z, pad);
   const B = s.br + pad;
   if ((x - s.x) ** 2 + (y - s.y) ** 2 + (z - s.z) ** 2 >= B * B) return null;
   const S = s.S;

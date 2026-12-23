@@ -316,6 +316,20 @@ export function poolFree(i, j) {
   return Math.abs(dx) > GALLERY_R[1] * POOL_SEAT.xScale;
 }
 
+/**
+ * イルカプールの敷地（水面・ステージ・客席の下）のマス。中心を北へずらしてあるので、区画（rects.pool）の北へはみ出す。
+ * 北はプールバックヤードの手前まで
+ */
+export function onPoolSite(i, j) {
+  if (!LAYOUT.rects.pool || !LAYOUT.poolCenter) return false;
+  const yard = LAYOUT.rects.poolyard?.[0];
+  if (yard && j <= yard[3]) return false;
+  const dx = (i + 0.5 - GRID_X / 2) * CELL_SIZE - LAYOUT.poolCenter.x;
+  const dz = (j + 0.5 - GRID_Z0) * CELL_SIZE - LAYOUT.poolCenter.z;
+  if (dz >= 0) return Math.hypot(dx / POOL_SEAT.xScale, dz) <= GALLERY_R[1];
+  return Math.abs(dx) <= GALLERY_R[1] * POOL_SEAT.xScale;
+}
+
 /** 作り付けの景観が占める区画（区画の内側に余白をとる） */
 function sceneryRect(id, [x0, z0, x1, z1]) {
   return null;

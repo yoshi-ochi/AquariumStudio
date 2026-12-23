@@ -23,22 +23,26 @@ export const span = (r, [a, b]) => a + r() * (b - a);
 export function insideXZ(box, x, z, margin) {
   if (box.poly) return inPolyMargin(box.poly, x, z, margin + box.pad);
   const u = (x - box.cx) / Math.max(0.005, box.hx - margin);
-  const v = z / Math.max(0.005, box.hz - margin);
+  const v = (z - (box.cz ?? 0)) / Math.max(0.005, box.hz - margin);
   return box.round ? u * u + v * v <= 1 : Math.abs(u) <= 1 && Math.abs(v) <= 1;
 }
+
+/** 陸へ上がった生き物の、体の収め方の上書き（陸まで含めた範囲 whole。保護区の海は、奥行きも水域と違う） */
+export const landFit = (whole) => (whole.wide ? { cx: 0, gx: whole.hx, cz: 0, gz: whole.hz } : { cx: 0, gx: whole.hx });
 
 export function clampXZ(box, p, margin) {
   if (box.poly) return void clampPoly(box.poly, p, margin + box.pad);
   const hx = Math.max(0.005, box.hx - margin);
   const hz = Math.max(0.005, box.hz - margin);
   let u = (p.x - box.cx) / hx;
-  let v = p.z / hz;
+  const cz = box.cz ?? 0;
+  let v = (p.z - cz) / hz;
   if (box.round) {
     const d = Math.hypot(u, v);
     if (d > 1) (u /= d), (v /= d);
   } else (u = clamp(u, -1, 1)), (v = clamp(v, -1, 1));
   p.x = box.cx + u * hx;
-  p.z = v * hz;
+  p.z = cz + v * hz;
 }
 
 /** 水平のランダムな位置。center があればその周り radius 以内 */
@@ -55,11 +59,11 @@ export function randXZ(ctx, m, center, radius) {
       z = center.z + Math.sin(a) * d;
     } else {
       x = box.cx + (r() * 2 - 1) * (box.hx - m.margin);
-      z = (r() * 2 - 1) * (box.hz - m.margin);
+      z = (box.cz ?? 0) + (r() * 2 - 1) * (box.hz - m.margin);
     }
     if (insideXZ(box, x, z, m.margin)) return { x, z };
   }
-  const p = { x: center?.x ?? box.cx, z: center?.z ?? 0 };
+  const p = { x: center?.x ?? box.cx, z: center?.z ?? box.cz ?? 0 };
   clampXZ(box, p, m.margin);
   return p;
 }

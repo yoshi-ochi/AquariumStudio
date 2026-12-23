@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { getDef, CATEGORY } from '../tanks/tankData.js';
 import { buildObject, disposeObject } from '../tanks/tankBuilder.js';
 import { TankManager } from '../tanks/tankManager.js';
-import { REFUND_RATE } from '../management/stageData.js';
+import { cannotRemove, refundOf } from '../tanks/groupRemove.js';
 import { CELL } from '../room/floorPlan.js';
 import { BASEMENT, zoneAt } from '../building/blueprint.js';
 import { findPartition, findEmbedWall, findRunByKey, embedRuns, placeEmbedded, alongOf, runTheta, EMBED_RATIO_MAX } from '../room/embed.js';
@@ -336,18 +336,28 @@ export class HallInteraction {
   remove(obj) {
     const def = this.manager.defOf(obj);
     if (def.stairs) return; // 階段は撤去できない
-    // 水槽本体は在庫へ戻し、中身は売却する
-    const isTank = def.category === CATEGORY.TANK;
-    const value = (isTank ? 0 : def.price) + (obj.userData.clip ? this.manager.contentsValue(obj) : 0);
-    const wasEmbedded = !!obj.userData.embed;
+    this.removeMany([obj]);
+    this.toast(def.category === CATEGORY.TANK ? t('{0} を在庫に戻しました', [def.name]) : counted(def) ? t('{0} を持ち物に戻しました', [def.name]) : t('{0} を撤去しました', [def.name]));
+  }
+
+  /** 物を撤去する。水槽本体は在庫へ戻し、中身は売却する（階段は残す） */
+  removeMany(objs) {
+    const list = objs.filter((o) => !cannotRemove(this.manager, o));
+    const embedded = list.some((o) => o.userData.embed);
+    const decor = list.some((o) => this.manager.defOf(o).unlock === 'gacha');
+    let refund = 0;
     this.customizer.deselect();
-    if (isTank) this.onTankRemoved?.(obj); // 展示中の生物は在庫へ戻す
-    this.manager.remove(obj);
-    if (isTank) this.inventory.add(def.id);
-    this.economy.earn(Math.floor(value * REFUND_RATE));
-    this.toast(isTank ? t('{0} を在庫に戻しました', [def.name]) : counted(def) ? t('{0} を持ち物に戻しました', [def.name]) : t('{0} を撤去しました', [def.name]));
-    if (wasEmbedded) this.onWallsChanged?.();
-    if (def.unlock === 'gacha') this.onDecorUsed?.();
+    for (const obj of list) {
+      const def = this.manager.defOf(obj);
+      const isTank = def.category === CATEGORY.TANK;
+      refund += refundOf(this.manager, obj);
+      if (isTank) this.onTankRemoved?.(obj); // 展示中の生物は在庫へ戻す
+      this.manager.remove(obj);
+      if (isTank) this.inventory.add(def.id);
+    }
+    this.economy.earn(refund);
+    if (embedded) this.onWallsChanged?.();
+    if (decor) this.onDecorUsed?.();
     this.onChanged?.();
   }
 

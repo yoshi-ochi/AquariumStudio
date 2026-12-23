@@ -69,9 +69,12 @@ function swimBox(I) {
   const pad = poly ? Math.min(0.12, Math.min(I.halfW, I.halfD) * 0.1) : 0;
   // 陸のある水槽（海獣水槽）：whole は水と陸を合わせた範囲（陸へ上がった生き物が使う）
   const land = I.land && top < I.land.y ? I.land : null;
-  const whole = land ? { cx: 0, hx: I.halfW * 0.97, hz: I.halfD * 0.97, y0, y1, surf: top, floor: I.floorY, land } : null;
-  return { land, whole, cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, hz: I.halfD * k, y0, y1, surf: top, floor: I.floorY, round: I.shape === 'cylinder', shallow: depth < SHALLOW, poly, pad, sink: I.sink, disc: !!I.disc };
+  // 保護区の海の岸（I.shore）：陸は形のある足場（userData.field.footing）で渡すので、ここでは範囲だけを広げる
+  const whole = land || I.shore ? { cx: 0, cz: 0, hx: I.halfW * 0.97, hz: I.halfD * 0.97, y0, y1, surf: top, floor: I.floorY, land, wide: !!I.shore } : null;
+  return { land, whole, cx: I.swim?.cx ?? 0, hx: (I.swim?.halfW ?? I.halfW) * k, cz: I.swim?.cz ?? 0, hz: (I.swim?.halfD ?? I.halfD) * k, y0, y1, surf: top, floor: I.floorY, round: I.shape === 'cylinder', shallow: depth < SHALLOW, poly, pad, sink: I.sink, disc: !!I.disc };
 }
+/** 岸の斜面の上まで泳ぐ・陸へ上がる動き方 */
+const COASTAL = new Set(['cruise', 'diver', 'seal', 'raft', 'wade', 'herp']);
 /** これより浅い水（m）では跳躍しない */
 const SHALLOW = 0.12;
 
@@ -125,6 +128,8 @@ export function syncLife(tank) {
   group.userData.ctx = ctx;
   if (tank.userData.field) ctx.schools = () => preyOf(tank); // 保護区のフィールド：狩りの相手になる群れ（lifeBout.js）
   const zctx = zones.map((z) => (zones.length > 1 ? zoneCtx(ctx, z) : ctx));
+  // 岸のある海域：大きく泳ぎ回る種と陸へ上がる種のほかは、群れと同じく岸の斜面の外で暮らす（驚き・狩りの相手は同じ一覧を見る）
+  const calm = I.shore ? zoneCtx(Object.assign(ctx, { agents: [] }), { ...box, ...I.shore }) : null;
   let index = 0;
   let entries = Object.entries(tank.userData.creatures ?? {}).filter(([id]) => getCreature(id));
   // 群れのインスタンス描画：群れで周回する種は1つの描画命令で出し、1匹ずつのモデルの上限に数えない。
@@ -136,7 +141,7 @@ export function syncLife(tank) {
     const cap = field?.schoolMax ?? Infinity;
     // フィールドで狩りをする種は、先頭の数匹を1匹ずつのモデルで泳がせる（群れの計算は狩りをしないため）
     const solo = (id) => (field && behaviorOf(getCreature(id)).hunt > 0 ? HUNTERS : 0);
-    for (const [id, n] of big) addSchool(tank, getCreature(id), (sum <= cap ? n : Math.max(SCHOOL.min, Math.round((n / sum) * cap))) - solo(id), box, lifeScale(box, getCreature(id), id), !!field);
+    for (const [id, n] of big) addSchool(tank, getCreature(id), (sum <= cap ? n : Math.max(SCHOOL.min, Math.round((n / sum) * cap))) - solo(id), I.shore ? { ...box, ...I.shore } : box, lifeScale(box, getCreature(id), id), !!field);
     entries = entries.map((e) => (big.includes(e) ? [e[0], solo(e[0])] : e)).filter(([, n]) => n > 0);
   }
   const total = entries.reduce((s, [, n]) => s + n, 0);
@@ -148,7 +153,7 @@ export function syncLife(tank) {
     const shares = zoneShares(zones, c, c.len * base, shown, mulberry32(tank.userData.uid * 59 + index * 13 + 5));
     let look = 0;
     for (const [zi, count] of shares.entries()) {
-      if (count) addGroup(tank, group, c, count, zones[zi], zctx[zi], zones.length > 1, base, () => looks[look++] ?? null, () => index++);
+      if (count) addGroup(tank, group, c, count, zones[zi], calm && !COASTAL.has(behaviorOf(c).mode) ? calm : zctx[zi], zones.length > 1, base, () => looks[look++] ?? null, () => index++);
     }
   }
 }
