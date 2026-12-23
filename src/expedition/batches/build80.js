@@ -2,9 +2,11 @@
 import { anboina } from './anboina.js';
 import { honegai } from './honegai.js';
 import { horagai } from './horagai.js';
+import { scalyfoot } from './scalyfoot.js';
 
 export default {
   horagai: (c) => horagai(c),
   honegai: (c) => honegai(c),
   anboina: (c) => anboina(c),
+  scalyfoot: (c) => scalyfoot(c),
 };

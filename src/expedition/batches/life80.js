@@ -1,6 +1,6 @@
 /** 第80弾（貝など）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: ['horagai', 'honegai', 'anboina'],
+  ready: ['horagai', 'honegai', 'anboina', 'scalyfoot'],
   beh: {
     horagai: ['walk', 0.02, { sand: true }],
     honegai: ['walk', 0.02, { sand: true }],
