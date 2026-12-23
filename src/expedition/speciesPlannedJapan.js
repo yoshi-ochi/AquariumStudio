@@ -104,7 +104,7 @@ export const PLANNED_JAPAN = [
   q('ibarahige', 'イバラヒゲ', 'Coryphaenoides acrolepis', 'cod', 0.8, 2, 4, 0x6a6458, 0x9a948a, 0x5a5448, 'trawl longline', 'deep', '尾が細くとがったソコダラの仲間。深い海底のすぐ上を泳ぐ。'),
   q('matsukasauo', 'マツカサウオ', 'Monocentris japonica', 'box', 0.15, 2, 4, 0xe8c050, 0xf4e0a0, 0xd8a840, 'setnet diving', 'iso', '硬いうろこが松かさのよう。下あごに光る発光器を持つ。'),
   q('gisu', 'ギス', 'Pterothrissus gissu', 'cod', 0.4, 2, 3, 0xc8ccd0, 0xeef0f2, 0xb8bcc0, 'trawl', 'deep', '細長い銀色の深海魚。背びれが長い。かまぼこの原料になる。'),
-  q('akazaebi', 'アカザエビ', 'Metanephrops japonicus', 'lobster', 0.2, 2, 4, 0xe8a088, 0xf8dcd0, 0xe89078, 'trawl', 'deep', '細長いはさみを持つ深海のエビ。泥の巣穴にすむ。'),
+  q('akazaebi', 'アカザエビ', 'Metanephrops japonicus', 'lobster', 0.2, 2, 4, 0xe8a088, 0xf8dcd0, 0xe89078, 'trawl', 'deep', '細長いはさみを持つ深海のエビ。泥の巣穴にすむ。', { model: true }),
   q('oenkouga', 'オオエンコウガニ', 'Chaceon granulatus', 'crab', 0.2, 2, 4, 0xc8704a, 0xf0c8b0, 0xb8603a, 'pots', 'deep', '深海にすむ赤いカニ。'),
   // ---- 冷たい海（三陸・オホーツク） ----
   q('hakkaku', 'ハッカク', 'Podothecus sachi', 'eel', 0.4, 2, 4, 0x8a7a68, 0xe8e0d4, 0xd89a50, 'trawl gill', 'okhotsk', '「トクビレ」とも呼ばれる。体の断面が八角形で、オスは背びれと尻びれが大きい。'),
