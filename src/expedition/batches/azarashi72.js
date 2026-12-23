@@ -6,7 +6,10 @@ import { V, X, paw } from './sea72.js';
 
 /** アザラシ3種で共有する顔とあし。寸法は全長（鼻先〜後ろあしの先）を1 */
 
-/** 顔の起伏：ひげの生える左右の頬のふくらみ、鼻すじ、目のくぼみ。at：吻の長さの基準になる s（目の位置） */
+/** 頭と首の断面：[s, 背の高さ, 腹の高さ, 幅の半分] で書き、rows の形に直す（横の輪郭をそのまま決められる） */
+export const headRows = (list) => list.map(([s, hi, lo, w]) => [s, (hi + lo) / 2, (hi - lo) / 2, (hi - lo) / 2, w]);
+
+/** 顔の起伏：ひげの生える左右の頬のふくらみ、目のくぼみ。eyeS・eyeDeg は目の位置（頬はその手前に置く） */
 export const muzzle = (eyeS, eyeDeg, { pad = 0.1, socket = 0.05 } = {}) => (q, x, deg) => {
   const s = 0.5 - x;
   const a = Math.exp(-(((s - eyeS * 0.36) / (eyeS * 0.26)) ** 2)) * Math.exp(-(((deg - 98) / 30) ** 2)); // 頬のふくらみ
