@@ -14,5 +14,5 @@ export const isIOSWeb = () =>
  * プライバシーポリシーの URL。アプリの中の相対リンク（capacitor://localhost/…）は
  * target="_blank" で Safari に渡されて開けないので、アプリでは公開版の URL を使う。
  */
-const PRIVACY = () => ({ ja: 'privacy.html', zh: 'privacy-zh.html' })[family] ?? 'privacy-en.html'; // 版の無い言語は英語版
+const PRIVACY = () => ({ ja: 'privacy.html', ko: 'privacy-ko.html', zh: 'privacy-zh.html' })[family] ?? 'privacy-en.html'; // 版の無い言語は英語版
 export const privacyUrl = () => (import.meta.env.MODE === 'app' ? `https://yoshi-ochi.github.io/AquariumStudio/${PRIVACY()}` : `${import.meta.env.BASE_URL}${PRIVACY()}`);

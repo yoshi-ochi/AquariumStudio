@@ -1,5 +1,8 @@
 import { esc, toast, toLocal, fromLocal } from './adminUi.js';
 
+/** 英語のほかの言語（announcements.i18n のキー・名前・件名と本文の欄の見出し） */
+const OTHER = [['zh', '繁体字', '標題', '內文'], ['ko', '韓国語', '제목', '내용']];
+
 /**
  * お知らせタブ（supabase/announcements.sql）：運営からのお知らせを書き、ゲームのメールの「システム」タブに届ける。
  * 届くのは掲載期間中に起動した（または画面に戻った）利用者だけ。1人に1回。消しても、届いたメールは利用者の手元に残る。
@@ -36,9 +39,9 @@ export class NewsTab {
         <p class="ad-note">英語（任意）：ゲームを英語で遊んでいる人には、こちらが届きます。空なら日本語のまま届きます。</p>
         <input id="nw-title-en" maxlength="80" placeholder="Title（英語の件名・80文字まで）" value="${esc(e?.title_en ?? '')}">
         <textarea id="nw-body-en" maxlength="3000" rows="5" placeholder="Body（英語の本文・3000文字まで）">${esc(e?.body_en ?? '')}</textarea>
-        <p class="ad-note">繁体字（任意）：台湾・香港の言語で遊んでいる人には、こちらが届きます。空なら英語（それも空なら日本語）が届きます。</p>
-        <input id="nw-title-zh" maxlength="60" placeholder="標題（繁体字の件名・60文字まで）" value="${esc(e?.i18n?.zh?.title ?? '')}">
-        <textarea id="nw-body-zh" maxlength="2000" rows="5" placeholder="內文（繁体字の本文・2000文字まで）">${esc(e?.i18n?.zh?.body ?? '')}</textarea>
+        ${OTHER.map(([id, label, t, b]) => `<p class="ad-note">${label}（任意）：ゲームを${label}で遊んでいる人には、こちらが届きます。空なら英語（それも空なら日本語）が届きます。</p>
+        <input id="nw-title-${id}" maxlength="60" placeholder="${t}（${label}の件名・60文字まで）" value="${esc(e?.i18n?.[id]?.title ?? '')}">
+        <textarea id="nw-body-${id}" maxlength="2000" rows="5" placeholder="${b}（${label}の本文・2000文字まで）">${esc(e?.i18n?.[id]?.body ?? '')}</textarea>`).join('')}
         <div class="ad-acts">添付ダイヤ <input id="nw-gems" type="number" min="0" max="10000" step="1" value="${e?.gems ?? 0}"> <small>（0 なら無し。掲載期間中に1人1回だけ受け取れる無償ダイヤ）</small></div>
         <div class="ad-acts">掲載 <input id="nw-start" type="datetime-local" value="${toLocal(e?.starts_at ?? new Date().toISOString())}">
         〜 <input id="nw-end" type="datetime-local" value="${toLocal(e?.ends_at)}"> <small>（終わりは空なら無期限・日本時間）</small></div>
@@ -47,7 +50,7 @@ export class NewsTab {
     if (!this.rows) return `${form}<section class="ad-card"><h3>お知らせ一覧</h3><p class="ad-note">${esc(this.error || '読み込み中…')}</p><button data-act="nw-reload">再読み込み</button></section>`;
     const now = Date.now();
     const state = (r) => (Date.parse(r.starts_at) > now ? '予約' : r.ends_at && Date.parse(r.ends_at) <= now ? '終了' : '掲載中');
-    const rows = this.rows.map((r) => `<tr><td>${esc(r.title)}${r.title_en ? ' <small>（英語あり）</small>' : ''}${r.i18n?.zh ? ' <small>（繁体字あり）</small>' : ''}${r.gems ? ` <small>（${r.gems}ダイヤ）</small>` : ''}<br><small>${esc(r.body.slice(0, 60))}${r.body.length > 60 ? '…' : ''}</small></td><td>${when(r.starts_at)}<br>〜 ${when(r.ends_at)}</td><td>${state(r)}</td>
+    const rows = this.rows.map((r) => `<tr><td>${esc(r.title)}${r.title_en ? ' <small>（英語あり）</small>' : ''}${OTHER.filter(([id]) => r.i18n?.[id]).map(([, label]) => ` <small>（${label}あり）</small>`).join('')}${r.gems ? ` <small>（${r.gems}ダイヤ）</small>` : ''}<br><small>${esc(r.body.slice(0, 60))}${r.body.length > 60 ? '…' : ''}</small></td><td>${when(r.starts_at)}<br>〜 ${when(r.ends_at)}</td><td>${state(r)}</td>
       <td><button data-act="nw-edit" data-id="${r.id}">書き直す</button> <button data-act="nw-del" data-id="${r.id}">消す</button></td></tr>`).join('');
     return `${form}<section class="ad-card"><h3>お知らせ一覧</h3>
       <table class="ad-table"><thead><tr><th>件名・本文</th><th>掲載期間</th><th>状態</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="4">まだありません</td></tr>'}</tbody></table>
@@ -77,12 +80,14 @@ export class NewsTab {
       const body = v('nw-body').trim();
       if (!title || !body) return toast('件名と本文を入れてください', 'error');
       if (!v('nw-title-en').trim() !== !v('nw-body-en').trim()) return toast('英語は件名と本文の両方を入れてください（使わないなら両方空に）', 'error');
-      const zh = { title: v('nw-title-zh').trim(), body: v('nw-body-zh').trim() };
-      if (!zh.title !== !zh.body) return toast('繁体字は件名と本文の両方を入れてください（使わないなら両方空に）', 'error');
       // ほかの言語の欄は残す。欄が空で元も空なら送らない（announcements.sql を実行し直す前でも保存できるように）
       const i18n = { ...this.edit?.i18n };
-      if (zh.title) i18n.zh = zh;
-      else delete i18n.zh;
+      for (const [id, label] of OTHER) {
+        const own = { title: v(`nw-title-${id}`).trim(), body: v(`nw-body-${id}`).trim() };
+        if (!own.title !== !own.body) return toast(`${label}は件名と本文の両方を入れてください（使わないなら両方空に）`, 'error');
+        if (own.title) i18n[id] = own;
+        else delete i18n[id];
+      }
       const send = Object.keys(i18n).length || Object.keys(this.edit?.i18n ?? {}).length;
       const gems = Number(v('nw-gems') || 0);
       if (!Number.isInteger(gems) || gems < 0 || gems > 10000) return toast('添付ダイヤは 0〜10000 の整数にしてください', 'error');

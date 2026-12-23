@@ -25,6 +25,7 @@ const TEXT = {
   ja: { html: 'ja', tank: '水槽', by: (n) => `（${n} さんの水族館）`, site: 'Aquarium Studio（アクスタ）', desc: 'Aquarium Studio（アクスタ）で作った水槽です。タップすると、泳ぐ生き物を指で回して見られます。', none: 'この共有は見つかりません。', open: '水槽を開く' },
   en: { html: 'en', tank: 'Tank', by: (n) => ` (${n}'s aquarium)`, site: 'Aquarium Studio', desc: 'A tank built in Aquarium Studio. Tap to spin it around and watch the creatures swim.', none: 'This shared tank was not found.', open: 'Open the tank' },
   zh: { html: 'zh-Hant', tank: '魚缸', by: (n) => `（${n}的水族館）`, site: 'Aquarium Studio', desc: '用 Aquarium Studio 打造的魚缸。點按即可用手指旋轉觀賞游動的生物。', none: '找不到這個分享內容。', open: '打開魚缸' },
+  ko: { html: 'ko', tank: '수조', by: (n) => ` (${n} 님의 수족관)`, site: 'Aquarium Studio', desc: 'Aquarium Studio에서 만든 수조예요. 누르면 헤엄치는 생물을 손가락으로 돌려 볼 수 있어요.', none: '공유된 수조를 찾을 수 없어요.', open: '수조 열기' },
 };
 
 function page({ id, m, origin, env, l }) {

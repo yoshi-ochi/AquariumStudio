@@ -3,6 +3,7 @@
  * 訳が無い文はそのまま日本語で出る。未訳の一覧は `npm run i18n:check`。決まりは docs/spec.md の「言語」。
  * 言語は読み込みのたびに1回だけ決める（切り替えは setLang で読み込み直す）。
  */
+import { josa } from './josa.js';
 
 /**
  * 対応する言語の表。言語を足すときは、ここに1行と訳のフォルダ（src/i18n/<言語>/）を1つ足す。
@@ -11,6 +12,7 @@
 const TABLE = {
   ja: { name: '日本語', locale: 'ja-JP', gap: '' },
   en: { name: 'English', locale: 'en-US', gap: ' ', pack: () => import('./en/index.js') },
+  ko: { name: '한국어', locale: 'ko-KR', gap: ' ', pack: () => import('./ko/index.js') },
   'zh-TW': { name: '繁體中文（台灣）', locale: 'zh-TW', gap: '', pack: () => import('./zh-TW/index.js') },
   'zh-HK': { name: '繁體中文（香港）', locale: 'zh-HK', gap: '', pack: () => import('./zh-HK/index.js') },
 };
@@ -26,6 +28,7 @@ const pick = (code) => {
     if (/-(hk|mo)\b/.test(c)) return 'zh-HK';
     if (/-(tw|hant)\b/.test(c)) return 'zh-TW';
   }
+  if (c.startsWith('ko')) return 'ko';
   return null;
 };
 
@@ -61,12 +64,14 @@ const dict = pack?.default ?? null;
 /** 生き物・採取地・合同調査の訳（id で引く。src/i18n/dataLocale.js）。日本語では null */
 export const DATA = pack?.species ? { species: pack.species, places: pack.places, joint: pack.joint } : null;
 if (globalThis.document) document.documentElement.lang = lang;
+// 韓国語は語の途中で折り返さない（ミニゲームや共有ページは theme.css を読まないので、ここで決める）
+if (globalThis.document && lang === 'ko') Object.assign(document.documentElement.style, { wordBreak: 'keep-all', overflowWrap: 'break-word' });
 
 /** 訳。vars は配列（{0}・{1}）か物（{name}） */
 export function t(ja, vars) {
   let s = dict?.[ja] ?? ja;
   if (vars != null) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
-  return s;
+  return lang === 'ko' ? josa(s) : s;
 }
 
 /** 管理者が書く文（お知らせ・ガチャの名前）。byLang は { en, zh, … }。画面の言語 → 英語 → 日本語の順 */
