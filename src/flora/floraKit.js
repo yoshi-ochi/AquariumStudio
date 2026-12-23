@@ -46,6 +46,7 @@ export class Unit {
   sway = [];
   /** 根元の陰り。{ h: 陰りが消える高さ, k: 根元の明るさ } か null（群体の奥・茂みの下が暗くなる） */
   ao = null;
+  iri = null;
 
   /** 三角形1枚（花びら・触手・小枝）。color は [r,g,b] か、角ごとの [c1,c2,c3] */
   tri(a, b, c, color, sway = 0) {
@@ -55,6 +56,20 @@ export class Unit {
       this.col.push(k[0], k[1], k[2]);
       this.sway.push(typeof sway === 'function' ? sway(v) : sway);
     });
+    return this;
+  }
+
+  /** 構造色（floraSheen.js）。根元 → 先（高さ h）で、強さ k・波長 nm を変える。grain：粒の度合い。on：この色で塗った所だけ光る（base は地の色）。low：地の側の強さ（負にすると光る所が細く締まる） */
+  sheen(h, { nm = [480, 480], k = [0.2, 0.8], grain = 0, on, base, low = 0 }) {
+    const dist = (i, c) => Math.hypot(this.col[i] - c[0], this.col[i + 1] - c[1], this.col[i + 2] - c[2]);
+    const key = on === undefined ? null : rgb(on);
+    const span = key && Math.hypot(...rgb(base).map((v, i) => v - key[i]));
+    this.iri = [];
+    for (let i = 0; i < this.pos.length; i += 3) {
+      const t = Math.min(1, Math.max(0, this.pos[i + 1] / h));
+      const w = key ? Math.min(1, Math.max(low, (1 - dist(i, key) / span) * 2 - 0.6)) : 1;
+      this.iri.push(Math.max(0, k[0] + (k[1] - k[0]) * t) * w, nm[0] + (nm[1] - nm[0]) * t, grain);
+    }
     return this;
   }
 
@@ -123,12 +138,14 @@ export class Unit {
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     const moving = this.sway.some((s) => s !== 0);
     if (moving) g.setAttribute('aSway', new THREE.Float32BufferAttribute(this.sway, 1));
+    if (this.iri) g.setAttribute('aIri', new THREE.Float32BufferAttribute(this.iri, 3));
     g = mergeVertices(g, 1e-5);
     g.computeVertexNormals();
     g.computeBoundingBox();
     g.computeBoundingSphere();
     g.userData.shared = true; // 種類ごとに共有するので、オブジェを消しても捨てない
     g.userData.sway = moving;
+    g.userData.sheen = !!this.iri;
     return g;
   }
 }

@@ -209,7 +209,7 @@ export function ribbon(S, r, p) {
         if (p.swell) u.add(SEED, rgb(p.swell), at(end, V(0, 1, 0), [w1 * 1.9, w1 * 2.6, w1 * 1.5]), sw);
         else {
           const top = V(x1 + Math.sin(ang) * w1 * 1.8, y1 + Math.cos(ang) * w1 * 1.8, Z(y1)).applyMatrix4(m);
-          u.tri(rows[2][0], top, rows[2][2], [margin ?? col2, col2, margin ?? col2], sw);
+          u.tri(rows[2][0], rows[2][2], top, [margin ?? col2, margin ?? col2, col2], sw);
         }
         return;
       }
