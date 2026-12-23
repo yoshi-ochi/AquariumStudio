@@ -30,6 +30,7 @@ export function den(m, ctx) {
 export function initCrevice(m, ctx) {
   m.den = den(m, ctx);
   Object.assign(m, { x: m.den.x, y: m.den.y, z: m.den.z, yaw: m.den.yaw, st: 'den', t: span(m.r, [20, 90]) });
+  if (m.beh.gait) m.pose = { a: 0, b: 0, amp: 0, ph: m.r() * TAU }; // 脚を交互に踏み出す種
 }
 
 export function crevice(m, ctx, dt, time) {
@@ -54,7 +55,7 @@ export function crevice(m, ctx, dt, time) {
     }
   } else if (m.st === 'out') {
     m.t -= dt;
-    if (steer(m, ctx, dt, m.tx, box.y0 + m.ground + m.L * 0.05, m.tz, m.cs)) {
+    if (steer(m, ctx, dt, m.tx, box.y0 + m.ground + (m.pose ? 0 : m.L * 0.05), m.tz, m.cs)) {
       const p = randXZ(ctx, m);
       Object.assign(m, { tx: p.x, tz: p.z });
     }
@@ -65,6 +66,11 @@ export function crevice(m, ctx, dt, time) {
   }
   m.roll = 0;
   keepInside(m, ctx);
+  if (m.pose) {
+    // 歩幅 gait（体長の倍数）。進んだ距離のぶんだけ脚を回す（lifeRoam の walk と同じ）
+    m.pose.amp = ease(m.pose.amp, m.st === 'den' ? 0 : m.beh.gait, 2, dt);
+    m.pose.ph = (m.pose.ph + (Math.PI * m.v * dt) / (m.beh.gait * m.L)) % TAU;
+  }
 }
 
 // ---- 砂の巣穴（チンアナゴ・ハナヒゲウツボ・ヤシャハゼ） -------------------

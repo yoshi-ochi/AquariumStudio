@@ -269,4 +269,8 @@ export const RELEASES = {
   // 2026-12-23
   elephantseal: '2026-12-23',
   amazondolphin: '2026-12-23',
+  semiebi: '2026-12-23',
+  uchiwaebi: '2026-12-23',
+  furisodeebi: '2026-12-23',
+  gosikiebi: '2026-12-23',
 };

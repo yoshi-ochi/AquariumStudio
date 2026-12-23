@@ -78,8 +78,8 @@ export const PLANNED_JAPAN = [
   q('asahigani', 'アサヒガニ', 'Ranina ranina', 'crab', 0.15, 2, 3, 0xe87050, 0xf8d0c0, 0xe06040, 'pots gill', 'iso', '甲羅が縦長の赤いカニ。後ろ向きに砂へ潜る。'),
   q('kurumaebi', 'クルマエビ', 'Penaeus japonicus', 'lobster', 0.2, 1, 3, 0xb89a78, 0xe8dcc8, 0x5a6a8a, 'trawl', 'iso', '体を丸めると縞模様が車輪のように見える。昼は砂に潜る。', { pat: 'bands', bands: 10, mark: 0x3a3a40 }),
   q('zourieb', 'ゾウリエビ', 'Parribacus japonicus', 'lobster', 0.2, 2, 3, 0xa88a68, 0xd8c8b0, 0x9a7a58, 'pots diving', 'iso reef', '体がぞうりのように平たいセミエビの仲間。'),
-  q('semiebi', 'セミエビ', 'Scyllarides squammosus', 'lobster', 0.3, 2, 4, 0x9a6a48, 0xd8b898, 0x8a5a38, 'pots diving', 'iso reef', '大きな平たい触角を持つエビ。夜に岩場をはい回る。'),
-  q('uchiwaebi', 'ウチワエビ', 'Ibacus ciliatus', 'lobster', 0.2, 2, 3, 0xb87a58, 0xe8c8b0, 0xa86a48, 'trawl', 'iso oki', 'うちわのように平たいエビ。砂泥底にすむ。'),
+  q('semiebi', 'セミエビ', 'Scyllarides squammosus', 'lobster', 0.3, 2, 4, 0x9a6a48, 0xd8b898, 0x8a5a38, 'pots diving', 'iso reef', '大きな平たい触角を持つエビ。夜に岩場をはい回る。', { model: true }),
+  q('uchiwaebi', 'ウチワエビ', 'Ibacus ciliatus', 'lobster', 0.2, 2, 3, 0xb87a58, 0xe8c8b0, 0xa86a48, 'trawl', 'iso oki', 'うちわのように平たいエビ。砂泥底にすむ。', { model: true }),
   q('shako', 'シャコ', 'Oratosquilla oratoria', 'lobster', 0.15, 1, 2, 0x9a8a7a, 0xd8ccc0, 0x7a5a8a, 'trawl', 'iso', '鎌のような前脚で獲物をすばやく捕らえる。内湾の砂泥に巣穴を掘る。'),
   // ---- 深海（駿河湾・富山湾） ----
   q('mitsukurizame', 'ミツクリザメ', 'Mitsukurina owstoni', 'shark', 3.0, 4, 40, 0xd8a8a0, 0xf0d8d0, 0xc89890, 'longline gill', 'deep', '長くとがった吻を持つ深海のサメ。獲物に向かってあごを前へ突き出す。'),

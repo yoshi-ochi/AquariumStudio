@@ -51,6 +51,9 @@ import { takaashi } from './creatureSoftTakaashi.js';
 import { crabKind } from './creatureSoftCrab.js';
 import { lobsterSpecies } from './creatureSoftLobster.js';
 import { shrimpSpecies } from './creatureSoftShrimp.js';
+import { slipperSpecies } from './creatureSoftSlipper.js';
+import { goshikiSpecies } from './creatureSoftGoshiki.js';
+import { harlequinSpecies } from './creatureSoftHarlequin.js';
 import { ogusoku } from './creatureSoftIsopod.js';
 import { octopusSkin } from './creatureSoftOctopus.js';
 import { surume } from './creatureSoftSurume.js';
@@ -267,7 +270,7 @@ export function extraSoftParts(c, helpers) {
   if (c.form === 'dumbo') return { parts: mendako(c, helpers), mode: POSE_MODE.dumbo };
   if (c.id === 'takaashi') return { parts: takaashi(c, helpers), mode: POSE_MODE.stilt };
   if (c.id === 'ogusoku') return { parts: ogusoku(c, helpers), mode: POSE_MODE.stilt };
-  const shrimp = shrimpSpecies(c, helpers);
+  const shrimp = shrimpSpecies(c, helpers) ?? slipperSpecies(c, helpers) ?? goshikiSpecies(c, helpers) ?? harlequinSpecies(c, helpers);
   if (shrimp) return shrimp;
   if (c.form === 'crab') { const parts = crabKind(c, helpers); if (parts) return { parts, mode: c.id === 'taraba' ? POSE_MODE.stilt : 3 }; }
   const octo = c.form === 'octopus' && octopusSkin(c);

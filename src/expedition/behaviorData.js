@@ -216,6 +216,10 @@ export const ID_BEH = {
   hotaruika: B('wander', 0.6, { burst: 3, every: 40, back: true, school: true, layer: [0.3, 0.8] }),
   otohime: B('crevice', 0.2),
   iseebi: B('crevice', 0.25, { walk: true }),
+  gosikiebi: B('crevice', 0.25, { walk: true, gait: 0.08 }),
+  semiebi: B('crevice', 0.15, { walk: true, gait: 0.06 }),
+  uchiwaebi: B('walk', 0.08, { side: false, gait: 0.04 }), // 砂地を歩く
+  furisodeebi: B('walk', 0.05, { side: false, gait: 0.05 }), // 底をゆっくり歩く
   takaashi: B('walk', 0.05, { side: false, gait: 0.09 }), // 深海の巨大ガニ。長い脚を交互に踏み出してゆっくり歩く
   mitsukurizame: B('cruise', 0.3, { layer: [0.05, 0.4] }), // 底の近くをゆっくり泳ぐ（体が柔らかく、活発でない）
   taraba: B('walk', 0.06, { side: false, gait: 0.08 }), // カニと違い、前へも歩く。脚を交互に踏み出す
