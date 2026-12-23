@@ -38,7 +38,7 @@
 
 ## 全領域で守ること
 - ゲーム内のお金は「コイン」（`src/ui/currency.js` の `coin` / `coinText`）。「¥」は実際の課金の値段だけ。
-- 画面に出す文は `t('日本語')`（`src/i18n/i18n.js`）で包み、`npm run i18n:check` で英語と韓国語の訳を足す（決まりは `docs/spec.md` の「言語」）。
+- 画面に出す文は `t('日本語')`（`src/i18n/i18n.js`）で包み、`npm run i18n:check` で英語・韓国語・繁体字の訳を足す（決まりは `docs/spec.md` の「言語」）。
 - 有償ダイヤは端末で増やさない。付与は必ずサーバー（RevenueCat Webhook → `supabase/functions/revenuecat` → `iap_apply`）。
 - 卵ガチャ限定種は図鑑・目標の発見数と採取地の達成報酬に数えない（コンプガチャ規制）。
 - ガラスは `THREE.DoubleSide` と `depthWrite: false`。水槽内の物は水槽のローカル座標の子にする。

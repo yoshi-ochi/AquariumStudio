@@ -25,7 +25,7 @@ description: 魚類とウミウシ以外の生き物（クラゲ・イカ・タ�
 - 体の区分（傘と口腕・外套と腕・甲と脚）、脚や腕の本数と長さの比、色と模様、発光の有無、全長を調べ、報告に書く。
 
 ## 3. 作り方
-- 入口は `src/expedition/creatureSoft.js`（`BUILDERS`）。体形ごとのファイル：クラゲ `creatureSoftJelly.js`（古い種は `creatureBuilder.js` の `jellyParts`）、オウムガイ `creatureSoftCephalopod.js`、ハナイカ `creatureSoftHanaika.js`、シャコ `creatureSoftCrustacean.js`、ペンギン `creatureSoftPenguin.js`、水鳥 `creatureSoftWader.js`、ラッコ `creatureSoftOtter.js`。作り分けは種のデータの `kind`。全長1に正規化。
+- 入口は `src/expedition/creatureSoft.js`（`BUILDERS`）。体形ごとのファイル：クラゲ `creatureSoftJelly.js`（古い種は `creatureBuilder.js` の `jellyParts`）、オウムガイ `creatureSoftCephalopod.js`、ハナイカ `creatureSoftHanaika.js`、シャコ `creatureSoftCrustacean.js`、ペンギン `creatureSoftPenguin.js`、水鳥 `creatureSoftWader.js`（海鳥は `creatureSoftSeabird.js`・`creatureBirdKit.js`）、ラッコ `creatureSoftOtter.js`。作り分けは種のデータの `kind`。全長1に正規化。
 - **4本の脚で立つ哺乳類（クマなど）は `docs/model/mammal.md` の方法（骨格 → 筋肉 → 1枚の皮。`tools/mammal/`）で作る**。胴に脚の筒を差し込まない。
 - それ以外の手足のある動物の体は、立体を組み合わせず**一枚の皮**で作る（`creatureSkin.js` の `skin`・`skinLoft`。首と頭の境に継ぎ目を出さない）。部品は `creatureKit.js`、泳ぐ・食べる・潜る姿勢は `creaturePose.js` の `setPose`・`tagLimb`、半陸生の動きの値は `semiData.js`。
 - 使える部品（`helpers`）：`grid`（曲面）、`fin`（薄い膜）、`solid`（球や円柱などの塊）、`tint`。細い脚は `rod`、目は `eyes`。
