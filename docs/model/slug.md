@@ -39,7 +39,7 @@
   - フジエラミノは `creatureSlugTenellia.js`（体形は `aeolid` のまま id で振り分ける。透きとおったさやの中に青い組織、先は白。さやの透け具合は 0.2）。ヒロは `creatureSlugPolycera.js` の `okenia`。
   - 輪切り式に足した項目：`cuts`（模様の山と谷に合わせて輪切りを足す。シラナミイロの波形の線）、`horn.ridged`（ひだの色が交互に変わる触角。部品は `creatureSlugMantleParts.js` の `ridged`）、`gill: false`（えらを `draw` で作る）。
   - 外套のふちが薄く水平に広がる種は `dome` を [4, 3] ほどにする（ふちの帯が横から見て細い線になる。シラヒメ・コモン）。 高さの既定に足す値：ツヅレウミウシ科のふっくらした種（ゴマフビロード）は高さ／幅 0.6、ヒロウミウシは体の高さ／幅 0.45（突起のほうが高い）、フジエラミノは `aeolid` の既定より少し高い 0.6。
-- ウミウシ第6〜9弾（2026-12-23、ブランチ `fish/umiushi-batch6`、54種、すべて参照なし型。ユーザーの確認待ち）。記載と推定は各ファイルの先頭に書いた。
+- ウミウシ第6〜9弾（2026-12-23、PR #501、54種、すべて参照なし型。2026-12-23 にユーザーの確認を得て公開）。記載と推定は各ファイルの先頭に書いた。
   - 第6弾（ドーリス類15）は輪切り式。値は `creatureSlugMantle*.js`。
   - 第7〜9弾は、体を断面の表から作る `creatureSlugLoft.js`（`loft` 胴、`feeler` 触角、`ceras` 突起、`rowsOf` 列、`B.blob`・`B.streak` 面に貼る斑と線）。種の振り分けは `creatureSlugLofts.js`（体形より先に見る）。
   - 側足・頭楯・薄いひれは `creatureSlugSheet.js`（`fold`・`shield`・`sheetLine`・`sheetDot`）。嚢舌類は `creatureSlugSap.js`、頭楯類は `creatureSlugHead.js`、ミスガイは `creatureSlugHydatina.js`、フジタ類は `creatureSlugTambja.js`、スギノハ類は `creatureSlugBornella.js`、コヤナギ・ハナヤギは `creatureSlugJanolus.js`。
