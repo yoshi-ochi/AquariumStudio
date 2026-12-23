@@ -1,223 +1,199 @@
-import * as THREE from 'three';
-import { Unit, V, at, rgb, mix, stick, tube, disc, blob, bead } from './floraKit.js';
+import { Unit, V, at, rgb, mix, stick, disc } from './floraKit.js';
+import { TAU, clamp, perp, bump, limb, fork, curvePts } from './floraParts.js';
+import { noise3 } from '../tanks/rockNoise.js';
 
 /**
- * 硬い骨格を持つサンゴ・シャコガイの1個体（1群体）の形。S は大きさ（m）、lv は成長の度合い（0 若い〜1 最大）、
+ * 枝状・板状の造礁サンゴの1群体の形。S は大きさ（m）、lv は成長の度合い（0 若い〜1 最大）、
  * r は乱数、pal は色の型。成長は種ごとの実際の育ち方に合わせる：
- *   ミドリイシ（テーブル状）… 柄から主枝が水平に放射し、その上に小枝が立ち並んで卓になる。育つと卓が広がる
- *   ウミエダミドリイシ（枝状）… 二又の分岐を繰り返して上と外へ伸びる。育つと分岐の段が増える
- *   コモンサンゴ … 固着点から薄い板が渦を巻きながら外へ重なる。育つと板の枚数と径が増える
- *   ハマサンゴ … 塊状。こぶ（葉片）を増やしながら半球に育つ
- *   ハナヤサイサンゴ … 太く短い枝が半球状に分かれる。枝先は平たくつぶれる
- *   スリバチサンゴ … すり鉢から、縁が巻いた板を何段も重ねる形へ
- *   ノウサンゴ … 迷路状の溝を持つ半球
- *   面に広げる種（キクメイシ・ウスカミサンゴ・イボヤギ・クサビライシ・ナガレハナサンゴ）は floraEncrust.js
+ *   ミドリイシ（テーブル状）… 太い柄から主枝が水平に広がり、卓の上に短い小枝がびっしり立つ。枝先（軸サンゴ個体）は淡い
+ *   ウミエダミドリイシ（枝状）… 円い枝が二又に分かれて伸び、側面に放射サンゴ個体の突起が並ぶ
+ *   コモンサンゴ … 薄い板が渦を巻きながら外へ重なる。表面に小さないぼ、成長縁は白っぽい
+ *   ハナヤサイサンゴ … 太く短い枝が半球状に分かれ、枝の表面はいぼ（疣状突起）で覆われる
+ *   スリバチサンゴ … 柄の上のすり鉢。育つと縁が波打って巻き、何段にも重なる
+ *   トゲサンゴ（Seriatopora hystrix）… 針のように細く尖った枝が、密な茂みになる
+ * 塊状のサンゴは floraMassive.js、ポリプの大きいサンゴは floraLps.js、面に広げる種は floraEncrust.js。
  */
-const TAU = Math.PI * 2;
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-/** 高さ y0→y1 で色 c0→c1 */
-const grad = (c0, c1, y0, y1) => (i, p, v) => mix(c0, c1, clamp((v.y - y0) / (y1 - y0)));
 
-export function acropora(S, lv, r, pal) {
-  const u = new Unit();
+export function acropora(S, lv, r, pal, lite) {
+  const u = new Unit().shade(0.015 + S * 0.16, 0.5);
   const R = S / 2;
-  const base = rgb([0x9a9a6a, 0x6f95a8, 0xb09070][pal]);
-  const tip = rgb([0x9a7ae0, 0xb8e0f4, 0xf2d0a8][pal]);
-  const H = 0.015 + R * 0.22;
-  u.add(stick(R * 0.16 + 0.006, R * 0.11 + 0.005, H, 5), base);
-  const twig = stick(0.0042, 0.0026, 1, 4);
-  const nMain = Math.round(8 + 12 * lv);
+  const base = rgb([0x8a8452, 0x4f7896, 0x9a7650][pal]);
+  const mid = rgb([0xa89a6a, 0x6e9ac0, 0xc09a72][pal]);
+  const tip = rgb([0xc8a8f0, 0xd8f4ff, 0xffe6c0][pal]);
+  const H = 0.012 + R * 0.24;
+  u.add(stick(R * 0.2 + 0.007, R * 0.13 + 0.006, H, 7), base);
+  const top = (d) => H + R * 0.07 * d * d;
+  // 主枝：水平に放射し、途中で1回分かれる（裏から見ると網目の卓になる）
+  const nMain = Math.round(9 + 9 * lv);
   for (let i = 0; i < nMain; i++) {
     const a = (i / nMain) * TAU + r() * 0.4;
-    const len = R * (0.7 + r() * 0.3);
-    const dx = Math.cos(a);
-    const dz = Math.sin(a);
-    const P = (t) => V(dx * len * t, H + R * 0.07 * t * t, dz * len * t);
-    u.add(tube([P(0), P(0.5), P(1)], (t) => (0.007 + R * 0.02) * (1 - t * 0.6), 4), base);
-    // 主枝の上に立つ小枝（卓の面）。外側ほど外へ傾く
-    const nT = clamp(Math.round(len / 0.022), 3, 8);
-    for (let k = 1; k <= nT; k++) {
-      const t = k / nT;
-      const p = P(t);
-      const h = (0.016 + r() * 0.014) * (0.8 + lv * 0.5);
-      const dir = V(dx * t * 0.5 + (r() - 0.5) * 0.3, 1, dz * t * 0.5 + (r() - 0.5) * 0.3);
-      u.add(twig, grad(base, tip, p.y, p.y + h), at(p, dir, [1, h, 1]));
-      if (r() < 0.6) u.add(twig, grad(base, tip, p.y, p.y + h * 0.8), at(p.clone().add(V((r() - 0.5) * 0.012, 0, (r() - 0.5) * 0.012)), V(dir.x + (r() - 0.5) * 0.8, 1, dir.z + (r() - 0.5) * 0.8), [0.8, h * 0.8, 0.8]));
-    }
+    const len = R * (0.78 + r() * 0.2);
+    const P = (t, b = 0) => V(Math.cos(a + b) * len * t, top(t) - 0.002, Math.sin(a + b) * len * t);
+    limb(u, [P(0), P(0.5), P(1)], 0.004 + R * 0.045, 0.002 + R * 0.012, 4, base);
+    limb(u, [P(0.45), P(0.85, (r() < 0.5 ? -1 : 1) * 0.28)], 0.003 + R * 0.022, 0.002 + R * 0.01, 3, mid);
+  }
+  // 卓の面に立つ小枝（ひまわりの種の並び）。外側ほど外へ寝る
+  const n = Math.round((90 + 190 * lv) * (lite ? 0.45 : 1));
+  for (let i = 0; i < n; i++) {
+    const d = Math.sqrt((i + 0.5) / n) * (0.97 + r() * 0.06);
+    const a = i * 2.39996 + (r() - 0.5) * 0.2;
+    const p = V(Math.cos(a) * d * R, top(d) - 0.004, Math.sin(a) * d * R);
+    const h = (0.009 + R * 0.045) * (0.75 + r() * 0.6);
+    const dir = V(Math.cos(a) * d * d * 0.9 + (r() - 0.5) * 0.4, 1, Math.sin(a) * d * d * 0.9 + (r() - 0.5) * 0.4).normalize();
+    const w = 0.0028 + R * 0.006;
+    limb(u, [p, p.clone().addScaledVector(dir, h)], w, w * 0.72, 3, (t) => mix(mid, tip, t * t), { cap: 1.6 });
   }
   return u;
 }
 
 export function umieda(S, lv, r, pal) {
-  const u = new Unit();
-  const base = rgb([0xb8a070, 0x8aa8b0, 0xa8b878][pal]);
-  const tip = rgb([0xf0e6c0, 0xc8e8f8, 0xe8f4b0][pal]);
-  const depth = 2 + Math.round(lv * 3);
-  const len0 = S / (1.9 - Math.pow(0.78, depth)); // 段を重ねた高さがおよそ S になる長さ
-  const seg = stick(1, 0.8, 1, 4);
-  const grow = (p, dir, len, rad, d) => {
-    const end = p.clone().addScaledVector(dir, len);
-    u.add(seg, d === depth ? grad(base, tip, p.y, end.y + 1e-4) : base, at(p, dir, [rad, len, rad]));
-    if (d === depth) return;
-    const n = r() < 0.25 ? 3 : 2;
-    const side = V(-dir.z, 0, dir.x).normalize().applyAxisAngle(dir, r() * TAU);
-    for (let k = 0; k < n; k++) {
-      const nd = dir.clone().addScaledVector(side.clone().applyAxisAngle(dir, (k / n) * TAU), 0.55 + r() * 0.2).add(V(0, 0.25, 0)).normalize();
-      grow(end, nd, len * (0.7 + r() * 0.16), rad * 0.8, d + 1);
+  const u = new Unit().shade(S * 0.45, 0.55);
+  const base = rgb([0xa88c58, 0x6f929c, 0x8c9c58][pal]);
+  const tip = rgb([0xf8ecc0, 0xd0f0ff, 0xf0ffb8][pal]);
+  const depth = 2 + Math.round(lv * 2);
+  const len0 = S / (1.6 + 0.45 * depth);
+  const rad = 0.0036 + S * 0.019;
+  u.add(disc(rad * 2.6, 8, 1, (t) => rad * (1 - t * t)), base);
+  const visit = (pts, r0, r1, d, last) => {
+    const col = (t) => mix(base, tip, clamp((d + t - 0.4) / (depth + 0.6)) ** 1.6);
+    limb(u, pts, r0, r1, 4, col, { cap: last ? 1.4 : 0 });
+    // 放射サンゴ個体：枝の側面に、先を向いて開く小さな突起
+    const axis = pts[2].clone().sub(pts[0]).normalize();
+    for (let k = 0; k < 4; k++) {
+      const t = (k + 0.5) / 4;
+      const n = perp(axis, k * 2.4 + d);
+      const rr = r0 + (r1 - r0) * t;
+      const p = pts[0].clone().lerp(pts[2], t).addScaledVector(n, rr * 0.7);
+      bump(u, p, n.clone().addScaledVector(axis, 0.8).normalize(), rr * 0.45, rr * 1.0, col(t + 0.15));
     }
   };
-  grow(V(), V((r() - 0.5) * 0.2, 1, (r() - 0.5) * 0.2).normalize(), len0 * 0.45, 0.004 + S * 0.022, 0);
+  const stems = 1 + Math.round(2 * lv);
+  for (let s = 0; s < stems; s++) {
+    const a = s * 2.4 + r() * 6;
+    const lean = s ? 0.55 : 0.12;
+    fork(r, V(), V(Math.cos(a) * lean, 1, Math.sin(a) * lean).normalize(), len0 * (s ? 0.85 : 1), rad, depth, visit, { open: 0.7, up: 0.3 });
+  }
   return u;
 }
 
-export function montipora(S, lv, r, pal) {
-  const u = new Unit();
+export function montipora(S, lv, r, pal, lite) {
+  const u = new Unit().shade(S * 0.2, 0.55);
   const R = S / 2;
-  const lo = rgb([0x6a3c66, 0x4a6638, 0x8a5230][pal]);
-  const hi = rgb([0xc890d8, 0xa8dc78, 0xf0b470][pal]);
-  const n = 3 + Math.round(12 * lv);
-  u.add(stick(R * 0.12 + 0.004, R * 0.1 + 0.004, R * 0.2 + 0.006, 5), lo);
+  const lo = rgb([0x5c3258, 0x3e5830, 0x7a4426][pal]);
+  const hi = rgb([0xc080d0, 0x98d068, 0xeca858][pal]);
+  const edge = rgb([0xf4dcff, 0xe8ffc8, 0xfff0c8][pal]);
+  const n = 3 + Math.round(8 * lv);
+  u.add(stick(R * 0.14 + 0.004, R * 0.1 + 0.004, R * 0.34 + 0.006, 6), lo);
   for (let k = 0; k < n; k++) {
     const f = (k + 1) / n;
     const a = k * 2.4;
-    const pr = R * (0.42 + 0.3 * f);
-    // 固着点から渦を巻いて外へ。外の板ほど低く広く、縁は反り上がる
-    const plate = disc(pr, 8, 2, (t, an) => t * t * pr * 0.3 + Math.sin(an * 3 + k) * pr * 0.04 * t, { arc: Math.PI * (1.1 + 0.4 * r()), inner: 0.06, center: true });
-    const d = R * 0.32 * Math.sqrt(f);
-    const y = R * 0.2 + R * 0.45 * (1 - f) + 0.004;
-    const px = Math.cos(a) * d;
-    const pz = Math.sin(a) * d;
-    u.add(plate, (i, p, v) => mix(lo, hi, clamp(Math.hypot(v.x - px, v.z - pz) / pr) ** 2), at([px, y, pz], [0, -a, 0.12 + 0.3 * (1 - f)]));
+    const pr = R * (0.44 + 0.3 * f);
+    const arc = Math.PI * (1.15 + 0.35 * r());
+    // 固着点から渦を巻いて外へ。外の板ほど低く広く、縁は反り上がって波打つ
+    const lift = (t, an) => t * t * pr * 0.26 + Math.sin(an * 4 + k) * pr * 0.06 * t * t;
+    const plate = disc(pr, 14, 3, lift, { arc, inner: 0.05, center: true });
+    const d = R * 0.3 * Math.sqrt(f);
+    const m = at([Math.cos(a) * d, R * 0.2 + R * 0.42 * (1 - f) + 0.004, Math.sin(a) * d], [0, -a, 0.1 + 0.3 * (1 - f)]);
+    u.add(plate, (i, p) => {
+      const t = Math.hypot(p.getX(i), p.getZ(i)) / pr;
+      return t > 0.93 ? edge : mix(lo, hi, clamp(t * t + noise3(p.getX(i) * 90, k, p.getZ(i) * 90, 4) * 0.25));
+    }, m);
+    // 表面のいぼ
+    for (let j = 0; !lite && j < 14 + 10 * lv; j++) {
+      const t = 0.2 + 0.68 * Math.sqrt(r());
+      const an = (r() - 0.5) * arc * 0.9;
+      const p = V(Math.cos(an) * t * pr, lift(t, Math.atan2(-Math.sin(an), Math.cos(an))), -Math.sin(an) * t * pr);
+      bump(u, p.applyMatrix4(m), V(0, 1, 0), 0.0016 + R * 0.006, 0.0016 + R * 0.008, mix(hi, edge, 0.35));
+    }
     plate.dispose();
   }
   return u;
 }
 
-export function porites(S, lv, r, pal) {
-  const u = new Unit();
+export function pocillopora(S, lv, r, pal, lite) {
+  const u = new Unit().shade(S * 0.3, 0.5);
   const R = S / 2;
-  const g = blob(3);
-  const c0 = rgb([0xc8ae6e, 0x9aa880, 0xb89a9a][pal]);
-  const c1 = rgb([0xe8d8a0, 0xc8d4a8, 0xe0c8c0][pal]);
-  // こぶ（葉片）は育つほど増える
-  const lobes = Array.from({ length: 4 + Math.round(10 * lv) }, () => V(r() - 0.5, r() * 0.9 + 0.1, r() - 0.5).normalize());
-  const p = g.attributes.position;
-  const n = V();
-  const bump = [];
-  for (let i = 0; i < p.count; i++) {
-    n.fromBufferAttribute(p, i).normalize();
-    let f = 0;
-    for (const l of lobes) f = Math.max(f, (n.dot(l) - 0.72) / 0.28);
-    f = Math.max(0, f);
-    bump.push(f);
-    const k = 0.8 + 0.28 * Math.sqrt(f);
-    p.setXYZ(i, n.x * R * k, Math.max(0, n.y) * R * 0.75 * k + Math.min(0, n.y) * R * 0.08, n.z * R * k);
-  }
-  u.add(g, (i) => mix(c0, c1, bump[i] * (i % 3 === 0 ? 0.6 : 1)), at([0, R * 0.04, 0]));
-  g.dispose();
-  return u;
-}
-
-export function pocillopora(S, lv, r, pal) {
-  const u = new Unit();
-  const R = S / 2;
-  const c0 = rgb([0x9a6a70, 0x8a7458, 0x7a8a60][pal]);
-  const c1 = rgb([0xf0b4c4, 0xe8c8a0, 0xcfe0a0][pal]);
-  const n = 5 + Math.round(14 * lv);
-  const stub = stick(1, 0.85, 1, 5);
-  const knob = bead();
+  const c0 = rgb([0x8c545c, 0x7a6248, 0x667a4c][pal]);
+  const c1 = rgb([0xf6acc0, 0xecc894, 0xcce498][pal]);
+  const n = 7 + Math.round(10 * lv);
+  const rad = R * 0.085 + 0.003;
+  const verr = (a, b, w, col) => {
+    const axis = b.clone().sub(a);
+    const len = axis.length();
+    axis.normalize();
+    for (let k = 0; k < (lite ? 0 : 5); k++) {
+      const nrm = perp(axis, k * 2.4 + len * 90);
+      bump(u, a.clone().addScaledVector(axis, len * (0.25 + 0.16 * k)).addScaledVector(nrm, w * 0.85), nrm, w * 0.42, w * 0.6, col);
+    }
+  };
   for (let i = 0; i < n; i++) {
     // 上半球に均等に向ける
-    const y = 1 - (i + 0.5) / n * 0.85;
+    const y = 1 - ((i + 0.5) / n) * 0.86;
     const a = i * 2.4;
     const dir = V(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y));
-    const len = R * (0.5 + r() * 0.15);
-    const rad = R * 0.1 + 0.003;
-    u.add(stub, c0, at(V(), dir, [rad, len, rad]));
-    const end = dir.clone().multiplyScalar(len);
+    const end = dir.clone().multiplyScalar(R * (0.52 + r() * 0.14));
+    limb(u, [V(), end], rad * 1.15, rad, 6, c0, { cap: 0 });
+    verr(V(), end, rad, mix(c0, c1, 0.25));
     for (let k = 0; k < 3; k++) {
-      const d2 = dir.clone().add(V(r() - 0.5, r() - 0.3, r() - 0.5).multiplyScalar(0.9)).normalize();
-      d2.y = Math.max(d2.y, 0.1); // 下へは伸びない
-      const l2 = R * (0.3 + r() * 0.15);
-      u.add(stub, grad(c0, c1, end.y, end.y + l2 * Math.max(0.2, d2.y)), at(end, d2, [rad * 0.85, l2, rad * 0.85]));
-      // 枝先は平たくつぶれる
-      u.add(knob, c1, at(end.clone().addScaledVector(d2, l2), d2, [rad * 1.25, rad * 0.5, rad * 0.8]));
+      const d2 = dir.clone().add(V(r() - 0.5, r() - 0.3, r() - 0.5).multiplyScalar(0.95)).normalize();
+      d2.y = Math.max(d2.y, 0.08); // 下へは伸びない
+      const e2 = end.clone().addScaledVector(d2, R * (0.26 + r() * 0.14));
+      // 枝先は太いまま丸く平たくつぶれる
+      limb(u, [end, end.clone().lerp(e2, 0.6), e2], rad * 0.8, rad * 0.95, 6, (t) => mix(c0, c1, t * t), { cap: 0.6 });
+      verr(end, e2, rad * 0.88, mix(c0, c1, 0.75));
     }
   }
   return u;
 }
 
 export function turbinaria(S, lv, r, pal) {
-  const u = new Unit();
+  const u = new Unit().shade(S * 0.3, 0.55);
   const R = S / 2;
-  const c0 = rgb([0x8a8a30, 0x6a7a4a, 0x9a7a3a][pal]);
-  const c1 = rgb([0xd8d860, 0xb0c878, 0xe0c070][pal]);
+  const c0 = rgb([0x74742a, 0x56663a, 0x86682c][pal]);
+  const c1 = rgb([0xc8c850, 0x9ab868, 0xd4b060][pal]);
+  const edge = rgb([0xf4f4a8, 0xe0f8b8, 0xfce8a8][pal]);
   const tiers = 1 + Math.round(3 * lv);
-  u.add(stick(R * 0.16 + 0.005, R * 0.22 + 0.006, R * 0.25, 6), c0);
+  u.add(stick(R * 0.16 + 0.005, R * 0.22 + 0.006, R * 0.25, 9), c0);
   for (let k = 0; k < tiers; k++) {
     const f = k / Math.max(1, tiers - 1);
     const pr = R * (1 - 0.3 * f);
-    const yaw = k * 2.1 + r();
-    // すり鉢：縁へ向かって立ち上がり、ゆるく波打つ。上の段ほど小さく、切れ目のある巻いた板になる
-    const cup = disc(pr, 12, 3, (t, a) => Math.pow(t, 1.4) * pr * 0.55 + Math.sin(a * 3 + k) * pr * 0.05 * t, { inner: 0.12, arc: k === 0 ? TAU : Math.PI * (1.3 + 0.4 * r()) });
-    u.add(cup, (i, p, v) => mix(c0, c1, clamp(Math.hypot(v.x, v.z) / pr) ** 1.5), at([(r() - 0.5) * R * 0.2 * f, R * 0.22 + k * R * 0.16, (r() - 0.5) * R * 0.2 * f], [0.12 * f, yaw, 0]));
+    const arc = k === 0 ? TAU : Math.PI * (1.3 + 0.4 * r());
+    // すり鉢：縁へ向かって立ち上がり、ひだになって波打つ。上の段ほど小さく、切れ目のある巻いた板になる
+    const cup = disc(pr, 24, 4, (t, a) => Math.pow(t, 1.4) * pr * 0.52 + (Math.sin(a * 5 + k) + 0.45 * Math.sin(a * 9 + k * 2)) * pr * 0.085 * t * t, { inner: 0.1, arc });
+    const m = at([(r() - 0.5) * R * 0.2 * f, R * 0.22 + k * R * 0.16, (r() - 0.5) * R * 0.2 * f], [0.12 * f, k * 2.1 + r(), 0]);
+    u.add(cup, (i, p) => {
+      const t = Math.hypot(p.getX(i), p.getZ(i)) / pr;
+      if (t > 0.93) return edge;
+      return mix(c0, c1, clamp(t * t + noise3(p.getX(i) * 160, k, p.getZ(i) * 160, 8) * 0.5));
+    }, m);
     cup.dispose();
   }
   return u;
 }
 
-export function brain(S, lv, r, pal) {
-  const u = new Unit();
-  const R = S / 2;
-  const ridge = rgb([0xa8b870, 0xc8a878, 0x88b0a0][pal]);
-  const groove = rgb([0x4a6a38, 0x7a5a38, 0x3a6a68][pal]);
-  const g = new THREE.SphereGeometry(1, 28, 11, 0, TAU, 0, Math.PI / 2);
-  const ph = r() * 6;
-  const k = 11; // 溝の細かさ（群体の大きさに比例させ、少ない頂点でも迷路模様が見えるようにする）
-  const wave = (x, z) => Math.sin(x * k + Math.sin(z * k * 0.6 + ph) * 2.2) * Math.cos(z * k * 0.8 + Math.sin(x * k * 0.5) * 1.8);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const z = p.getZ(i);
-    const f = 1 + (wave(x, z) > 0 ? 0.04 : -0.025); // うねは盛り上がり、溝はくぼむ
-    p.setXYZ(i, x * R * f, p.getY(i) * R * 0.72 * f, z * R * f);
-  }
-  u.addFaces(g, (c) => (wave(c.x / R, c.z / R) > 0 ? ridge : groove));
-  g.dispose();
-  return u;
-}
-
-export function shakogai(S, lv, r, pal) {
-  const u = new Unit();
-  const L = S;
-  const shell = rgb(0xe8e2d0);
-  const shellD = rgb(0xb8ae98);
-  const m0 = rgb([0x2a5ac8, 0x2a8a5a, 0x7a4a2a][pal]);
-  const m1 = rgb([0x58d0e8, 0xc8e060, 0xe8c070][pal]);
-  // 2枚の殻：ちょうつがい（下）から波打つ縁（上）へ。縁には5本の大きなひだ
-  for (const s of [-1, 1]) {
-    const g = new THREE.PlaneGeometry(1, 1, 10, 3);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const uu = p.getX(i) + 0.5;
-      const vv = p.getY(i) + 0.5;
-      const prof = Math.sin(Math.PI * clamp(uu, 0.02, 0.98)) ** 0.6;
-      const fold = Math.abs(Math.sin(uu * Math.PI * 5)) * vv;
-      p.setXYZ(i, (uu - 0.5) * L, (Math.sin(vv * Math.PI * 0.5) * 0.36 + fold * 0.07) * L * prof, s * (0.04 + 0.2 * vv * vv + fold * 0.03) * L * prof);
+export function seriatopora(S, lv, r, pal) {
+  const u = new Unit().shade(S * 0.4, 0.5);
+  const c0 = rgb([0xb8946c, 0xc8607c, 0x7c9c5c][pal]);
+  const c1 = rgb([0xfff0d4, 0xffc4d4, 0xe0ffb0][pal]);
+  const depth = 2 + Math.round(lv * 1.4);
+  const len0 = S / (1.9 + 0.42 * depth);
+  const rad = 0.0022 + S * 0.008;
+  u.add(disc(S * 0.14, 9, 1, (t) => S * 0.04 * (1 - t * t)), c0);
+  const visit = (pts, r0, r1, d, last) => {
+    const col = (t) => mix(c0, c1, clamp((d + t) / (depth + 1)));
+    limb(u, pts, r0, last ? r1 * 0.45 : r1, 4, col, { cap: last ? 3.5 : 0 });
+    const axis = pts[2].clone().sub(pts[0]).normalize();
+    for (let k = 0; k < 2; k++) {
+      const n = perp(axis, k * 3 + d * 1.7);
+      bump(u, pts[0].clone().lerp(pts[2], 0.4 + 0.3 * k), n.addScaledVector(axis, 1.2).normalize(), r1 * 0.55, r1 * 3, col(0.8));
     }
-    u.add(g, (i) => (Math.floor(i / 11) % 2 ? shell : shellD));
-    g.dispose();
+  };
+  const stems = 6 + Math.round(5 * lv);
+  for (let s = 0; s < stems; s++) {
+    const y = 1 - ((s + 0.5) / stems) * 0.75;
+    const a = s * 2.4 + r() * 0.5;
+    const dir = V(Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y));
+    fork(r, curvePts(V(), dir, S * 0.06, V(), 2)[1], dir, len0, rad, depth, visit, { open: 0.72, up: 0.14, three: 0.1 });
   }
-  // 殻の間からのぞく外套膜（鮮やかな色と斑）
-  const mantle = new THREE.PlaneGeometry(1, 1, 10, 2);
-  const q = mantle.attributes.position;
-  for (let i = 0; i < q.count; i++) {
-    const uu = q.getX(i) + 0.5;
-    const vv = q.getY(i);
-    const prof = Math.sin(Math.PI * clamp(uu, 0.03, 0.97)) ** 0.6;
-    q.setXYZ(i, (uu - 0.5) * L * 0.92, (0.33 + Math.abs(Math.sin(uu * Math.PI * 5)) * 0.06 - Math.abs(vv) * 0.05) * L * prof, vv * 0.44 * L * prof);
-  }
-  u.add(mantle, (i) => (i % 3 === 0 ? m1 : m0), null, 0.004 * L);
-  mantle.dispose();
   return u;
 }

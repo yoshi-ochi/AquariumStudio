@@ -115,22 +115,30 @@ const CORAL_DEFS = [
   { id: 'brain', name: t('ノウサンゴ'), shape: 'brain', size: { w: 0.12, h: 0.06, d: 0.12 }, price: 5000, appeal: 1.6 },
   { id: 'euphyllia', name: t('ナガレハナサンゴ'), shape: 'euphyllia', size: { w: 0.12, h: 0.09, d: 0.12 }, price: 5500, appeal: 1.8 },
   { id: 'gsp', name: t('スターポリプ'), shape: 'gsp', size: { w: 0.14, h: 0.02, d: 0.14 }, price: 2500, appeal: 1 },
-  // 造礁サンゴ（coralReef.js）
+  // 造礁サンゴ（src/flora/）
   { id: 'montipora', name: t('コモンサンゴ'), shape: 'montipora', size: { w: 0.16, h: 0.06, d: 0.16 }, price: 6000, appeal: 2, text: t('薄い板が渦を巻いて重なるサンゴ。縁ほど明るい') },
   { id: 'porites', name: t('ハマサンゴ'), shape: 'porites', size: { w: 0.16, h: 0.08, d: 0.16 }, price: 7000, appeal: 2, text: t('丸いこぶが盛り上がる塊状のサンゴ。何百年もかけて巨大になる') },
   { id: 'pocillopora', name: t('ハナヤサイサンゴ'), shape: 'pocillopora', size: { w: 0.13, h: 0.07, d: 0.13 }, price: 6500, appeal: 2, text: t('太く短い枝が密に分かれる。枝の間に小魚が隠れる') },
   { id: 'turbinaria', name: t('スリバチサンゴ'), shape: 'turbinaria', size: { w: 0.14, h: 0.06, d: 0.14 }, price: 6000, appeal: 1.8, text: t('すり鉢・巻いた葉のような黄緑の板状サンゴ') },
   { id: 'fungia', name: t('クサビライシ'), shape: 'fungia', size: { w: 0.14, h: 0.02, d: 0.14 }, price: 4000, appeal: 1.4, text: t('岩に付かず砂の上で暮らす円盤形の単体サンゴ') },
   { id: 'tubastraea', name: t('イボヤギ'), shape: 'tubastraea', size: { w: 0.09, h: 0.03, d: 0.09 }, price: 4500, appeal: 1.6, text: t('光合成をしない橙色のサンゴ。岩の陰で黄色い触手を開く') },
+  { id: 'goniopora', name: t('ハナガササンゴ'), shape: 'goniopora', size: { w: 0.16, h: 0.1, d: 0.16 }, price: 7000, appeal: 2.2, text: t('長いポリプが花のように開くサンゴ。触手は24本') },
+  { id: 'plerogyra', name: t('ミズタマサンゴ'), shape: 'plerogyra', size: { w: 0.14, h: 0.1, d: 0.14 }, price: 7500, appeal: 2.2, text: t('昼は水滴のような袋をふくらませるサンゴ') },
+  { id: 'galaxea', name: t('アザミサンゴ'), shape: 'galaxea', size: { w: 0.12, h: 0.03, d: 0.12 }, price: 4500, appeal: 1.5, text: t('とげのある筒が寄り集まるサンゴ。触手の先が白い') },
+  { id: 'trachyphyllia', name: t('オオバナサンゴ'), shape: 'trachyphyllia', size: { w: 0.11, h: 0.05, d: 0.1 }, price: 8000, appeal: 2.4, text: t('肉厚の大きなひだを持つ、砂地に暮らすサンゴ') },
+  { id: 'heliopora', name: t('アオサンゴ'), shape: 'heliopora', size: { w: 0.16, h: 0.1, d: 0.16 }, price: 9000, appeal: 2.4, text: t('平たい指のような群体。骨格が青い。石垣島白保の大群落が有名') },
+  { id: 'seriatopora', name: t('トゲサンゴ'), shape: 'seriatopora', size: { w: 0.13, h: 0.09, d: 0.13 }, price: 6000, appeal: 1.8, text: t('針のように細い枝が茂みになるサンゴ') },
+  { id: 'tubipora', name: t('クダサンゴ'), shape: 'tubipora', size: { w: 0.13, h: 0.08, d: 0.13 }, price: 7500, appeal: 2.2, text: t('赤い管が並ぶサンゴ。ポリプは羽のような8本の触手') },
 ].map((d) => ({ ...d, shape: 'flora', flora: true, group: 'coral' }));
 
-// ソフトコーラル・イソギンチャク（coralSoft.js）。イソギンチャクはクマノミ類の住みかになる
+// ソフトコーラル・イソギンチャク（src/flora/）。イソギンチャクはクマノミ類の住みかになる
 const SOFT_DEFS = [
   { id: 'sarcophyton', name: t('ウミキノコ'), shape: 'sarcophyton', size: { w: 0.11, h: 0.07, d: 0.11 }, price: 5000, appeal: 1.8, text: t('太い柄の上に波打つ傘。傘の上でポリプが開く') },
   { id: 'discosoma', name: t('イソギンチャクモドキ'), shape: 'discosoma', size: { w: 0.13, h: 0.02, d: 0.13 }, price: 3000, appeal: 1.2, text: t('色とりどりの円盤が岩を覆う') },
   { id: 'entacmaea', name: t('タマイタダキイソギンチャク'), shape: 'entacmaea', size: { w: 0.11, h: 0.08, d: 0.11 }, price: 8000, appeal: 2.4, text: t('触手の先が玉のように膨らむ。クマノミの宿主') },
   { id: 'heteractis', name: t('センジュイソギンチャク'), shape: 'heteractis', size: { w: 0.15, h: 0.09, d: 0.15 }, price: 12000, appeal: 3, text: t('鮮やかな体に長い触手。岩の上でカクレクマノミが暮らす') },
   { id: 'stichodactyla', name: t('ハタゴイソギンチャク'), shape: 'stichodactyla', size: { w: 0.18, h: 0.03, d: 0.18 }, price: 10000, appeal: 2.6, text: t('大きく波打つ平らな口盤を短い触手が覆う。砂地に広がる') },
+  { id: 'sinularia', name: t('カタトサカ'), shape: 'sinularia', size: { w: 0.14, h: 0.08, d: 0.14 }, price: 4500, appeal: 1.5, text: t('指のような突起が立つ、革のようなソフトコーラル') },
 ].map((d) => ({ ...d, shape: 'flora', flora: true, group: 'soft' }));
 
 // 以前はパーツ単位で編集していた種（ID はそのまま）
@@ -163,7 +171,7 @@ const DECOR_DEFS = [
   { id: 'bigwood_vfork', name: t('大型流木：二股'), shape: 'bigwood', wood: 'vfork', size: { w: 0.62, h: 0.78, d: 0.3 }, price: 15000, appeal: 3, unlock: 'dia', diaPrice: 300 },
 ].map((d) => ({ ...d, group: 'decor', ...(d.shape === 'bigwood' && { woodRev: 2 }) })); // woodRev：大型流木の作り方の版（src/decor/wood/）。変えるとカタログのサムネイルを撮り直す
 
-// 海藻・海草（seaweedBuilder.js）。日本の水族館の藻場・海中林・沖縄の展示でよく見られる種類
+// 海藻・海草（src/flora/）。日本の水族館の藻場・海中林・沖縄の展示でよく見られる種類
 const SEAWEED_DEFS = [
   { id: 'amamo', name: t('アマモ'), shape: 'amamo', size: { w: 0.3, h: 0.45, d: 0.2 }, price: 3000, appeal: 1, text: t('砂地に群落をつくる海草。稚魚のゆりかご') },
   { id: 'kajime', name: t('カジメ'), shape: 'kajime', size: { w: 0.28, h: 0.4, d: 0.28 }, price: 4000, appeal: 1.4, text: t('海中林をつくる褐藻') },
@@ -176,6 +184,13 @@ const SEAWEED_DEFS = [
   { id: 'konbu', name: t('コンブ'), shape: 'konbu', size: { w: 0.16, h: 0.5, d: 0.16 }, price: 3500, appeal: 1.2, text: t('帯のように長い葉を1枚伸ばす褐藻。北の海の藻場') },
   { id: 'miru', name: t('ミル'), shape: 'miru', size: { w: 0.14, h: 0.16, d: 0.14 }, price: 2000, appeal: 0.9, text: t('円柱の枝が二又に分かれる濃い緑の緑藻') },
   { id: 'saboten', name: t('サボテングサ'), shape: 'saboten', size: { w: 0.13, h: 0.1, d: 0.13 }, price: 2500, appeal: 1, text: t('石灰質の節が鎖のようにつながる緑藻。サンゴ礁の砂地') },
+  { id: 'wakame', name: t('ワカメ'), shape: 'wakame', size: { w: 0.2, h: 0.5, d: 0.16 }, price: 3000, appeal: 1, text: t('中央の太い筋から羽のように裂ける葉。根元はめかぶ') },
+  { id: 'arame', name: t('アラメ'), shape: 'arame', size: { w: 0.28, h: 0.35, d: 0.28 }, price: 4000, appeal: 1.3, text: t('茎が二又に分かれて葉の束をつける褐藻') },
+  { id: 'hijiki', name: t('ヒジキ'), shape: 'hijiki', size: { w: 0.16, h: 0.18, d: 0.16 }, price: 2500, appeal: 0.8, text: t('こん棒のような葉が密に付く、磯の褐藻') },
+  { id: 'iwazuta', name: t('タカノハヅタ'), shape: 'iwazuta', size: { w: 0.18, h: 0.1, d: 0.16 }, price: 2500, appeal: 0.9, text: t('羽根のような葉を立てる緑藻（イワヅタの仲間）') },
+  { id: 'kasanori', name: t('カサノリ'), shape: 'kasanori', size: { w: 0.1, h: 0.05, d: 0.1 }, price: 4000, appeal: 1.2, text: t('小さな緑の傘を並べる緑藻。大きな1つの細胞でできている') },
+  { id: 'tosakanori', name: t('トサカノリ'), shape: 'tosakanori', size: { w: 0.18, h: 0.12, d: 0.18 }, price: 3000, appeal: 1.1, text: t('鶏のとさかのような赤い肉厚の紅藻') },
+  { id: 'pirihiba', name: t('ピリヒバ'), shape: 'pirihiba', size: { w: 0.14, h: 0.05, d: 0.14 }, price: 2000, appeal: 0.8, text: t('石灰の節がつながる桃色の海藻（サンゴモ）') },
 ].map((d) => ({ ...d, shape: 'flora', flora: true, group: 'seaweed' }));
 
 // 淡水の水草・川原の石（アマゾン・河川の展示）
@@ -185,7 +200,10 @@ const FRESH_DEFS = [
   { id: 'cobble', name: t('玉石'), shape: 'cobble', size: { w: 0.18, h: 0.03, d: 0.18 }, price: 1500, appeal: 0.4, text: t('川原の丸い石。広げると川底になる') },
 ].map((d) => ({ ...d, shape: 'flora', flora: true, group: 'decor' }));
 
-export const INTERIOR_DEFS = [...ROCK_DEFS, ...CORAL_DEFS, ...MODULAR_CORAL_DEFS, ...SOFT_DEFS, ...SEAWEED_DEFS, ...DECOR_DEFS, ...FRESH_DEFS, ...LAND_DEFS].map(withCategory(CATEGORY.INTERIOR));
+// floraRev：生き物オブジェ・流木・エアレーションの形の作り方の版。変えるとカタログのサムネイルを撮り直す
+const withFloraRev = (d) => (d.flora || d.shape === 'driftwood' || d.shape === 'airstone' ? { ...d, floraRev: 2 } : d);
+
+export const INTERIOR_DEFS = [...ROCK_DEFS, ...CORAL_DEFS, ...MODULAR_CORAL_DEFS, ...SOFT_DEFS, ...SEAWEED_DEFS, ...DECOR_DEFS, ...FRESH_DEFS, ...LAND_DEFS].map(withFloraRev).map(withCategory(CATEGORY.INTERIOR));
 
 /** カタログのタブ */
 export const GROUP_LABELS = {

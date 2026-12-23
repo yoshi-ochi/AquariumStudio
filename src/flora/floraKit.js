@@ -44,6 +44,24 @@ export class Unit {
   pos = [];
   col = [];
   sway = [];
+  /** 根元の陰り。{ h: 陰りが消える高さ, k: 根元の明るさ } か null（群体の奥・茂みの下が暗くなる） */
+  ao = null;
+
+  /** 三角形1枚（花びら・触手・小枝）。color は [r,g,b] か、角ごとの [c1,c2,c3] */
+  tri(a, b, c, color, sway = 0) {
+    [a, b, c].forEach((v, i) => {
+      const k = Array.isArray(color[0]) ? color[i] : color;
+      this.pos.push(v.x, v.y, v.z);
+      this.col.push(k[0], k[1], k[2]);
+      this.sway.push(typeof sway === 'function' ? sway(v) : sway);
+    });
+    return this;
+  }
+
+  shade(h, k = 0.55) {
+    this.ao = { h, k };
+    return this;
+  }
 
   /**
    * geo を行列 m で置く。color：[r,g,b] か (i, position, 置いた後の座標 Vector3) → [r,g,b]。
@@ -90,6 +108,16 @@ export class Unit {
 
   /** 同じ位置・色の頂点をまとめて軽くする。sway が全部 0 なら aSway は付けない */
   build() {
+    if (this.ao) {
+      const { h, k } = this.ao;
+      for (let i = 0; i < this.col.length; i += 3) {
+        const t = Math.min(1, Math.max(0, this.pos[i + 1] / h));
+        const f = k + (1 - k) * t * (2 - t);
+        this.col[i] *= f;
+        this.col[i + 1] *= f;
+        this.col[i + 2] *= f;
+      }
+    }
     let g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
@@ -110,8 +138,8 @@ export class Unit {
 /** 先細りの筒（r0 根元・r1 先端・側面 seg 角形、ふた無し） */
 export const stick = (r0, r1, h, seg = 4) => new THREE.CylinderGeometry(r1, r0, h, seg, 1, true).translate(0, h / 2, 0);
 
-/** 点列をたどる筒。radius は数値か (t 0〜1) → 半径 */
-export function tube(pts, radius, seg = 4) {
+/** 点列をたどる筒。radius は数値か (t 0〜1) → 半径。cap：先をとがらせて閉じる（値は先の伸び。半径の何倍か） */
+export function tube(pts, radius, seg = 4, cap = 0) {
   const n = pts.length;
   const rad = typeof radius === 'function' ? radius : () => radius;
   const pos = [];
@@ -134,6 +162,10 @@ export function tube(pts, radius, seg = 4) {
   for (let i = 0; i < n - 1; i++) for (let k = 0; k < seg; k++) {
     const a = ring[i][k], b = ring[i][(k + 1) % seg], c = ring[i + 1][k], d = ring[i + 1][(k + 1) % seg];
     for (const v of [a, b, c, b, d, c]) pos.push(v.x, v.y, v.z);
+  }
+  if (cap) {
+    const apex = pts[n - 1].clone().addScaledVector(tan, rad(1) * cap);
+    for (let k = 0; k < seg; k++) for (const v of [ring[n - 1][k], ring[n - 1][(k + 1) % seg], apex]) pos.push(v.x, v.y, v.z);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
