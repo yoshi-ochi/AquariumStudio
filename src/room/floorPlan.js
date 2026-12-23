@@ -1,4 +1,4 @@
-import { ATRIUM_VOID, BASEMENT, isWing, isExtraFloor, CELL_SIZE, EXHIBIT_ZONES, GRID_X, GRID_Z, GRID_Z0, LAYOUT, SERVICE_WIDTH, WALL_EDITS, WING_YARD, ZONES, ZONE_TYPE, zoneHas, poolFree, onPoolSite } from '../building/blueprint.js';
+import { ATRIUM_VOID, BASEMENT, isWing, isExtraFloor, CELL_SIZE, EXHIBIT_ZONES, GRID_X, GRID_Z, GRID_Z0, LAYOUT, SERVICE_WIDTH, WALL_EDITS, WING_YARD, ZONES, ZONE_TYPE, zoneHas, onPoolSite, poolClear } from '../building/blueprint.js';
 
 /**
  * 建物の1フロア分のマス目。形は間取り（blueprint.js）で決まり、解放済みのエリアだけ使える。
@@ -80,12 +80,11 @@ export class FloorPlan {
     const claimed = new Uint8Array(this.GX * this.GZ);
     for (const zone of ZONES) {
       if (zone.floor !== floor) continue;
-      const pool = zone.id === 'pool';
-      // プールの区画は、観客席の外の空いた角（poolFree）には通路を回り込ませる
-      for (const [x0, z0, x1, z1] of zone.rects) for (let j = Math.max(0, z0); j <= Math.min(this.GZ - 1, z1); j++) for (let i = Math.max(0, x0); i <= Math.min(this.GX - 1, x1); i++) if (!(pool && poolFree(i, j))) claimed[this.idx(i, j)] = 1;
+      if (zone.id === 'pool') continue;
+      for (const [x0, z0, x1, z1] of zone.rects) for (let j = Math.max(0, z0); j <= Math.min(this.GZ - 1, z1); j++) for (let i = Math.max(0, x0); i <= Math.min(this.GX - 1, x1); i++) claimed[this.idx(i, j)] = 1;
     }
-    // 区画の外へはみ出しているプールの敷地にも足さない（回廊の内側に通路が付かないように）
-    if (floor === 0) for (let j = 0; j < this.GZ; j++) for (let i = 0; i < this.GX; i++) if (onPoolSite(i, j)) claimed[this.idx(i, j)] = 1;
+    // プールは区画の四角ではなく、水面・ステージ・客席の低い段の下（poolClear）だけを空ける。回廊の内側と、観客席の外の空いた角には通路を回り込ませる
+    if (floor === 0) for (let j = 0; j < this.GZ; j++) for (let i = 0; i < this.GX; i++) if (poolClear(i, j)) claimed[this.idx(i, j)] = 1;
     const entrance = ZONES.findIndex((z) => z.id === 'entrance' && z.floor === floor);
     const add = [];
     const sides = new Set(); // 辺の外に足した方向（"i,j,a,b"）。角を埋めるときに使う
@@ -383,13 +382,15 @@ export class FloorPlan {
     scan('x', this.GZ, this.GX, (s, l) => [s, l - 1], (s, l) => [s, l]); // z = 一定 の線
     scan('z', this.GX, this.GZ, (s, l) => [l - 1, s], (s, l) => [l, s]); // x = 一定 の線
     // 展示室側の外壁（裏にバックヤードが無い壁）に水槽を埋め込めるのは、エントランスの正面だけ
-    // （それ以外の外壁はバックヤードで囲む：_wrapYard。残るのはイルカスタジアムの通路の壁で、裏は観客席）
+    // （それ以外の外壁はバックヤードで囲む：_wrapYard）と、敷地のマス目の端に接していて裏にバックヤードを足せない壁
+    // （ウミウシ館の西の壁）。どちらも裏は張り出しで囲む
     const entrance = ZONES.findIndex((z) => z.id === 'entrance' && z.floor === this.floor);
     for (const r of runs) {
       if (r.kind !== 'exterior' || r.side !== CELL.FLOOR) continue;
       const mid = (r.from + r.to) / 2;
       const [x, z] = r.axis === 'x' ? [mid, r.line + r.normal[1] * c * 0.5] : [r.line + r.normal[0] * c * 0.5, mid];
-      r.noEmbed = this._zoneAt(Math.floor(x / c + this.GX / 2), Math.floor(z / c + this.Z0)) !== entrance;
+      const edge = r.axis === 'x' ? r.line <= -this.Z0 * c + 1e-6 || r.line >= (this.GZ - this.Z0) * c - 1e-6 : Math.abs(r.line) >= (this.GX / 2) * c - 1e-6;
+      r.noEmbed = !edge && this._zoneAt(Math.floor(x / c + this.GX / 2), Math.floor(z / c + this.Z0)) !== entrance;
     }
     return runs;
   }

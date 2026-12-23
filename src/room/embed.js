@@ -14,7 +14,7 @@ export const alongOf = (run, x, z) => (run.axis === 'x' ? x : z);
 /** 壁の内向き法線が水槽の前面(+Z)になる回転 */
 export const runTheta = (run) => Math.atan2(run.normal[0], run.normal[1]);
 
-/** 水槽を埋め込めない壁：手すり・未解放エリアとの境の工事パネル・裏に観客席がある通路の壁 */
+/** 水槽を埋め込めない壁：手すり・未解放エリアとの境の工事パネル・裏にバックヤードの無い壁（noEmbed） */
 const blocked = (run) => run.kind === 'rail' || run.kind === 'shutter' || !!run.noEmbed;
 
 const flipKey = (key) => {

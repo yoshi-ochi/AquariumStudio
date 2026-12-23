@@ -61,7 +61,7 @@ export function annexRects() {
 
 /**
  * 管理通路のマス（1階・2階）を分ける。別館・ウミウシ館・売店・食堂の分（annexRects）は除く。
- *   band：1階のプールの区画の中（観客席の外の角）と、回廊の脇の通路・プールバックヤードから2マス以内。平屋（脇の通路と同じ高さ）にする
+ *   band：1階のプールの区画と敷地の中（観客席の外の角・回廊の内側）と、回廊の脇の通路・プールバックヤードから2マス以内。平屋（脇の通路と同じ高さ）にする
  *   main：それ以外。本館の外壁の内側に入れる
  */
 export function ringSplit() {
@@ -78,7 +78,7 @@ export function ringSplit() {
     for (let j = 0; j < GRID_Z; j++) for (let i = 0; i < GRID_X; i++) {
       if (p._zoneAt(i, j) !== SERVICE || annex.some((r) => gap(r, i, j) === 0)) continue;
       const k = j * GRID_X + i;
-      if (f === 0 && (pool.some((r) => gap(r, i, j) === 0) || pass.some((r) => gap(r, i, j) <= NEAR))) band.add(k);
+      if (f === 0 && (onPoolSite(i, j) || pool.some((r) => gap(r, i, j) === 0) || pass.some((r) => gap(r, i, j) <= NEAR))) band.add(k);
       else main.add(k);
     }
   }
@@ -93,7 +93,7 @@ export function groundRuns(margin = 4) {
   if (c.runs) return c.runs;
   const p = c.plan;
   const outdoor = ZONES.filter((z) => z.type === ZONE_TYPE.OUTDOOR);
-  const isOut = (i, j) => outdoor.some((z) => z.rects.some((r) => gap(r, i, j) === 0));
+  const isOut = (i, j) => !onPoolSite(i, j) && outdoor.some((z) => z.rects.some((r) => gap(r, i, j) === 0));
   const site = new Uint8Array(GRID_X * GRID_Z);
   const mark = ([x0, z0, x1, z1]) => {
     for (let j = Math.max(0, z0); j <= Math.min(GRID_Z - 1, z1); j++) for (let i = Math.max(0, x0); i <= Math.min(GRID_X - 1, x1); i++) site[j * GRID_X + i] = 1;
