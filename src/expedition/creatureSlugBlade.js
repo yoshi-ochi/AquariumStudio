@@ -48,7 +48,7 @@ const MAKE = {
     for (let i = 0; i < 9; i++) for (const s of [-1, 1]) for (let j = 0; j < 4; j++) {
       const t = 0.2 + 0.088 * i + 0.012 * j;
       const k = [0.75, 0.92, 1, 1.02, 1, 0.92, 0.8, 0.64, 0.46][i] * [1, 0.8, 0.58, 0.38][j];
-      const a = 0.4 + 0.27 * j + 0.12 * (rnd(i, j + s) - 0.5);
+      const a = 0.4 + 0.235 * j + 0.1 * (rnd(i, j + s) - 0.5);
       const lean = -0.25 + 0.14 * i + 0.2 * (rnd(i, j + s + 4) - 0.5);
       const dir = V(-Math.sin(lean), Math.cos(a) * Math.cos(lean), s * Math.sin(a) * Math.cos(lean));
       blade(out, B.P(t, s * (0.3 + 0.17 * j)), dir, V(0.75, -0.2, s * 0.5), 0.36 * k, 0.043 * (0.45 + 0.55 * k), [0xb89a58, 0xd8c284, 0xeedfae], { bow: -0.1, seed: i * 5 + j, spots: j < 2 ? BR : null });
