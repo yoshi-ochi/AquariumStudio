@@ -3,6 +3,7 @@ import { LAND_DEFS } from './landData.js';
 import { byCount } from '../decor/decorData.js';
 import { FURNITURE_DEFS, FURNITURE_GROUPS } from '../decor/furniture/data.js';
 import { HOST_DEFS, HOST_GROUPS } from '../flora/slugHostItems.js';
+import { SEAWEED_EXTRA } from '../flora/seaweedItems.js';
 // オブジェクト定義（データのみ。メッシュ生成は tankBuilder.js）
 // 単位はすべてメートル。size は回転0のときの幅(x)・高さ(y)・奥行(z)。
 
@@ -192,6 +193,7 @@ const SEAWEED_DEFS = [
   { id: 'kasanori', name: t('カサノリ'), shape: 'kasanori', size: { w: 0.1, h: 0.05, d: 0.1 }, price: 4000, appeal: 1.2, text: t('小さな緑の傘を並べる緑藻。大きな1つの細胞でできている') },
   { id: 'tosakanori', name: t('トサカノリ'), shape: 'tosakanori', size: { w: 0.18, h: 0.12, d: 0.18 }, price: 3000, appeal: 1.1, text: t('鶏のとさかのような赤い肉厚の紅藻') },
   { id: 'pirihiba', name: t('ピリヒバ'), shape: 'pirihiba', size: { w: 0.14, h: 0.05, d: 0.14 }, price: 2000, appeal: 0.8, text: t('石灰の節がつながる桃色の海藻（サンゴモ）') },
+  ...SEAWEED_EXTRA,
 ].map((d) => ({ ...d, shape: 'flora', flora: true, group: 'seaweed' }));
 
 // 淡水の水草・川原の石（アマゾン・河川の展示）

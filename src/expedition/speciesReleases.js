@@ -606,4 +606,5 @@ export const RELEASES = {
   rotasumino: '2026-12-23',
   donutsmatsukasa: '2026-12-23',
   kanasankoyanagi: '2026-12-23',
+  kaeruankou: '2026-12-23',
 };
