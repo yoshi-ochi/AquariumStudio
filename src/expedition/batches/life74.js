@@ -1,6 +1,6 @@
 /** 第74弾（トカゲ・ヘビ・両生類）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: ['mizuootokage', 'seguroumihebi', 'ooanaconda'],
+  ready: ['mizuootokage', 'seguroumihebi', 'ooanaconda', 'nihonamagaeru', 'akameamagaeru', 'komorigaeru'],
   beh: {
     mizuootokage: ['herp', 0.2, { ground: 0 }],
     seguroumihebi: ['cruise', 0.35, { layer: [0.4, 0.97], events: ['breathe'] }], // 一生を海で過ごす。陸へ上がらず、水面の近くを泳ぐ

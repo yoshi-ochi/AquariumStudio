@@ -1,4 +1,7 @@
+import { akameamagaeru } from './akameamagaeru.js';
+import { komorigaeru } from './komorigaeru.js';
 import { mizuootokage } from './mizuootokage.js';
+import { nihonamagaeru } from './nihonamagaeru.js';
 import { ooanaconda } from './ooanaconda.js';
 import { seguroumihebi } from './seguroumihebi.js';
 
@@ -7,4 +10,7 @@ export default {
   mizuootokage,
   seguroumihebi: (c) => ({ parts: seguroumihebi(c), mode: 0 }), // 体をくねらせて泳ぐ
   ooanaconda,
+  nihonamagaeru,
+  akameamagaeru,
+  komorigaeru,
 };
