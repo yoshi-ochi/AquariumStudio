@@ -113,6 +113,7 @@ export const SLUG_HOSTS = {
   // 第10〜17弾：ホヤ
   kurosujiryugu: { kind: 'vase', host: '群れて立つホヤ（Clavelina 属・Rhopalaea 属）', basis: 'species', c: [0x3c7c94, 0x8cc4d0, 0xe8f4ec], n: 19, src: FORUM + 'showall/nemblin' },
   kamenokofushiera: { kind: 'tunicate', host: '群体ボヤ（Ritterella 属とみられる）', basis: 'species', sure: 'mid', c: [0xa8583c, 0xd89470, 0xf0d0b4], n: 28, src: 'https://www.surg.org.au/species/pleurobranchus-peroni-cuvier-1804/' },
+  toumonryugu: { kind: 'tunicate', host: '群体ボヤ（Eudistoma 属）', basis: 'species', c: [0x84402c, 0xc0705a, 0xe8c0a8], n: 28, src: 'https://tb.plazi.org/GgServer/html/03EB87A2FF97FFC39790FB03FC11FA3E' }, // 群体の色は記載なし（推定）
   nekojita: { kind: 'tunicate', host: '群体ボヤ', basis: 'species', c: [0x84402c, 0xc0705a, 0xe8c0a8], n: 28, src: FORUM + 'showall/gonicast' },
   seguroryugu: { kind: 'vase', host: '青いホヤ（Rhopalaea 属）', basis: 'species', c: [0x1c4c9c, 0x3c84d4, 0xa8dcf4], n: 16, src: FORUM + 'showall/nembcham' },
   // 第10〜17弾：刺胞動物
@@ -228,7 +229,6 @@ export const SLUG_HOST_PENDING = {
   kurasakiumiushi: 'カイメン食。どのカイメンかの報告なし',
   yukiusagi: 'カイメン食。どのカイメンかの報告なし',
   kuchinashitsuno: 'コケムシ食とされるが、種類の記載なし',
-  toumonryugu: 'TOUMON',
   amamikocho: '食べものの報告なし',
   shiratamakocho: '食べものの報告なし',
   hakutenmino: 'ヒドロ虫食（同じ属からの推定）。種の報告を確かめられない',

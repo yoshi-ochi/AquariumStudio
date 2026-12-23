@@ -65,7 +65,7 @@ const ANIMAL = [
   ['host_kosode', t('砂に生えるコケムシ'), 1.2, 'kosodeumiushi'],
   ['host_signifera', t('濃い青の群体ボヤ'), 8, 'akafuchiryugu'],
   ['host_tosaka', t('橙色の群体ボヤ'), 5, 'tosakaryugu'],
-  ['host_ascidian', t('群体ボヤ'), 5, 'kamenokofushiera', 'nekojita'],
+  ['host_ascidian', t('群体ボヤ'), 5, 'kamenokofushiera', 'nekojita', 'toumonryugu'],
   ['host_clavelina', t('群れて立つホヤ'), 5, 'kurosujiryugu'],
   ['host_rhopalaea', t('青いホヤ'), 7, 'seguroryugu'],
   // ヒドロ虫・サンゴの仲間・イソギンチャク

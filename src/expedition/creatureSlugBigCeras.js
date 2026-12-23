@@ -9,7 +9,7 @@ import { blade } from './creatureSlugBlade.js';
  *   ドーナツマツカサ Doto greenamyeri　　　　突起は4〜5対で背をおおい、同心の輪が3〜5段（重ねたパンケーキ）。輪は灰〜黒褐で金橙のふち／触角は暗褐で先が灰、さやは基部が白・上が黒／正中に暗褐の帯、体側に金橙の帯　輪 4段・5対
  *   カナサンコヤナギ Janolus savinkini　　　クリーム黄〜薄橙。平滑な紡錘形の突起が 100 本以上、先寄りに幅広い紫の輪、頂は不透明な青／触角も同じ配色、間に襞のある隆起　　突起 84 本に間引き
  *   キッカミノ Phyllodesmium magnum　　　　半透明の白に褐色（褐虫藻）、突起は大きく平たく、先は乳黄で少し内へ巻く。菊の花びらのよう／触角は平滑で口触手の約半分　　　　　　列 8、片側 26 枚
- *   テヌウニシキ Ceratosoma tenue　　　　　 高く細長い体。頭の細いひさし、くびで途切れて小さな葉、えらの前に大きな葉、その後ろに長く曲がる角／白っぽい地に大小の橙斑と紫のしみ、ふちに破線の紫線、足のふちに紫斑
+ *   テヌウニシキ Ceratosoma tenue　　　　　 高く細長い体。頭の細いひさし、くびで途切れて小さな葉、えらの前に大きな葉、その後ろに長く曲がる角／橙褐色の地（リザード島の型）に白いしみと白いふち、白い所に橙黄色の斑が密、外套のふちに破線の紫線、足のふちに紫斑
  */
 const MAKE = {
   donutsmatsukasa(out) {
@@ -21,7 +21,7 @@ const MAKE = {
       const base = B.P(t, s * 0.55).add(V(0, -0.01, 0));
       const nodes = [[0, 0.3, 0xe8dcc8], [0.14, 0.42, 0xd8ccb8]];
       // 重ねたパンケーキ：細い金橙のふち → 灰〜黒褐の輪 → 金橙 → くびれ
-      [0.88, 1, 0.92, 0.68].forEach((w, j) => { const u = 0.17 + 0.195 * j; nodes.push([u, w * 0.8, GO], [u + 0.035, w, GO], [u + 0.1, w, j % 2 ? DK : 0x443a36], [u + 0.13, w * 0.82, GO], [u + 0.16, w * 0.62, 0xd8cec0]); });
+      [0.88, 1, 0.92, 0.68].forEach((w, j) => { const u = 0.17 + 0.195 * j; nodes.push([u, w * 0.8, 0x5c524c], [u + 0.018, w, GO], [u + 0.105, w, j % 2 ? DK : 0x7c746c], [u + 0.128, w * 0.86, GO], [u + 0.16, w * 0.62, 0xa89e92]); });
       nodes.push([0.96, 0.3, GO], [1, 0, GY]);
       ceras(out, base, d, 0.205 * kk, 0.082 * kk, nodes, { sides: 9 });
     }));
@@ -73,7 +73,7 @@ const MAKE = {
       const a = 0.42 + 0.36 * j + 0.12 * (rnd(i, j + s) - 0.5);
       const lean = -0.2 + 0.15 * i + 0.22 * (rnd(i, j + s + 4) - 0.5);
       const d = V(-Math.sin(lean), Math.cos(a) * Math.cos(lean), s * Math.sin(a) * Math.cos(lean));
-      blade(out, B.P(t, s * (0.36 + 0.2 * j)).add(V(0, -0.005, 0)), d, V(0.55, -0.35, s * 0.75), 0.27 * k, 0.047 * (0.5 + 0.5 * k), [mix(0xb08c60, 0x9c7850, rnd(i, j)), 0xd8c094, T], { bow: -0.22, seed: i * 5 + j });
+      blade(out, B.P(t, s * (0.36 + 0.2 * j)).add(V(0, -0.005, 0)), d, V(0.55, -0.35, s * 0.75), 0.27 * k, 0.047 * (0.5 + 0.5 * k), [mix(0xa88c78, 0x94786c, rnd(i, j)), 0xc0b0dc, T], { bow: -0.22, seed: i * 5 + j });
     }
     for (const s of [-1, 1]) {
       const p = B.P(0.11, s * 0.35);
@@ -84,21 +84,22 @@ const MAKE = {
     eyes(B, 0.13, 0.5, 0.0045);
   },
   tenuunishiki(out) {
-    const [W, OR, PU, DP] = [0xf8f0e4, 0xf08024, 0xa85cc8, 0x7420b0];
-    const B = loft(out, { w: [[0, 0.045], [0.05, 0.062], [0.2, 0.058], [0.42, 0.074], [0.6, 0.06], [0.82, 0.042], [1, 0.006]], h: [[0, 0.055], [0.05, 0.09], [0.2, 0.125], [0.42, 0.195], [0.52, 0.215], [0.62, 0.17], [0.82, 0.1], [1, 0.012]], n: 22, foot: 1.28, sole: 0xf4e4d4, paint: (q) => (q.last ? (q.i % 2 ? PU : mix(W, 0xf0dcd0, q.r)) : mix(W, 0xf0e2d0, q.r)) });
-    // 大小の橙斑と紫のしみ
-    for (let i = 0; i < 78; i++) { const [t, v] = [0.03 + 0.94 * ((i * 0.618 + 0.05 * rnd(i, 1)) % 1), 0.84 * (rnd(i, 2) * 2 - 1)]; B.blob(t, v, (i % 4 === 0 ? 0.017 : 0.0085) * (0.8 + 0.5 * rnd(i, 3)) * (t > 0.85 ? 0.6 : 1), i % 9 === 2 ? 0xc490d8 : mix(OR, 0xf49c44, rnd(i, 4)), { sides: 8, jag: 0.28, sx: 1.25, seed: i, lift: 0.003 }); }
+    const [W, BR, OR, PU, DP] = [0xf8f0e0, 0xb0682c, 0xf6b43c, 0x9c5cd0, 0x6828b8];
+    const B = loft(out, { w: [[0, 0.045], [0.05, 0.062], [0.2, 0.058], [0.42, 0.074], [0.6, 0.06], [0.82, 0.042], [1, 0.006]], h: [[0, 0.055], [0.05, 0.09], [0.2, 0.125], [0.42, 0.195], [0.52, 0.215], [0.62, 0.17], [0.82, 0.1], [1, 0.012]], n: 22, foot: 1.28, sole: 0xf4e4d4, paint: (q) => (q.last ? (q.i % 2 ? PU : mix(W, 0xf0dcd0, q.r)) : mix(BR, 0x985420, q.r)) });
+    // 背の正中とわきの白いしみ、その上に散る橙黄の斑
+    for (let i = 0; i < 26; i++) { const t = 0.05 + 0.9 * ((i * 0.618) % 1); B.blob(t, i % 2 ? 0.16 * (rnd(i, 11) * 2 - 1) : 0.72 * Math.sign(rnd(i, 12) - 0.5) + 0.1 * rnd(i, 13), 0.017 * (0.75 + 0.6 * rnd(i, 14)) * (t > 0.85 ? 0.55 : 1), mix(W, 0xf0dcc0, rnd(i, 15)), { sides: 9, jag: 0.4, sx: 1.6, seed: i + 90, lift: 0.0022 }); }
+    for (let i = 0; i < 84; i++) { const [t, v] = [0.03 + 0.94 * ((i * 0.618 + 0.05 * rnd(i, 1)) % 1), 0.84 * (rnd(i, 2) * 2 - 1)]; B.blob(t, v, 0.0072 * (0.8 + 0.5 * rnd(i, 3)) * (t > 0.85 ? 0.6 : 1), mix(OR, 0xf8c860, rnd(i, 4)), { sides: 8, jag: 0.28, sx: 1.25, seed: i, lift: 0.003 }); }
     // 外套の葉：体の線 v から外へ張り出す棚。ふちは破線の紫
     const flap = (s, [t0, t1], v, reach, up, n) => {
       const at = (u, f, y = 0) => { const p = B.P(t0 + (t1 - t0) * u, s * v); const r = reach * Math.sin(Math.PI * (0.03 + 0.94 * u)) ** 0.55; return p.add(V(0, up * r * f + 0.35 * r * f * (1 - f) + y - 0.004 * (1 - f), s * r * f)); };
       const fs = [0, 0.5, 0.93, 1];
       for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {
         const [a, b] = [i / n, (i + 1) / n];
-        const hex = k === 2 ? (i % 3 === 2 ? W : DP) : rnd(i * 3 + k, s + 4) > 0.62 ? OR : mix(W, 0xf4dcc0, rnd(i, k));
+        const hex = k === 2 ? (i % 3 === 2 ? W : DP) : k ? mix(W, 0xf0dcc4, rnd(i, k)) : mix(BR, 0xa05c28, rnd(i, k));
         for (const y of [0, -0.007]) out.push([at(a, fs[k], y), at(a, fs[k + 1], y), at(b, fs[k], y), y ? W : hex], [at(a, fs[k + 1], y), at(b, fs[k + 1], y), at(b, fs[k], y), y ? W : hex]);
         if (k === 2) out.push([at(a, 1), at(b, 1), at(a, 1, -0.007), hex], [at(b, 1), at(b, 1, -0.007), at(a, 1, -0.007), hex]);
       }
-      for (let i = 0; i < 4; i++) { const c = at(0.2 + 0.2 * i, 0.4 + 0.3 * (i % 2), 0.004); const r = 0.0085; out.push([c.clone().add(V(r, 0, 0)), c.clone().add(V(0, 0, r)), c.clone().add(V(-r, 0, 0)), OR], [c.clone().add(V(r, 0, 0)), c.clone().add(V(-r, 0, 0)), c.clone().add(V(0, 0, -r)), OR]); }
+      for (let i = 0; i < n - 3; i++) { const c = at(0.14 + (0.72 * i) / (n - 4), 0.38 + 0.34 * (i % 2), 0.005); const r = reach * (0.075 + 0.05 * rnd(i, s + 8)); out.push([c.clone().add(V(r, 0, 0)), c.clone().add(V(0, 0, r)), c.clone().add(V(-r, 0, 0)), OR], [c.clone().add(V(r, 0, 0)), c.clone().add(V(-r, 0, 0)), c.clone().add(V(0, 0, -r)), OR]); }
     };
     for (const s of [-1, 1]) {
       flap(s, [0.0, 0.17], 0.5, 0.042, 0.05, 8); // 頭のひさし
@@ -112,7 +113,7 @@ const MAKE = {
     // 後ろの角：背の正中から立ち、先は前へ曲がる
     const o = B.P(0.565, 0).add(V(0, -0.02, 0));
     const path = [o, o.clone().add(V(-0.04, 0.09, 0)), o.clone().add(V(-0.052, 0.165, 0)), o.clone().add(V(-0.02, 0.225, 0)), o.clone().add(V(0.035, 0.235, 0))];
-    feeler(out, path, 0.05, 0.019, (u) => (u > 0.8 ? PU : [W, OR, W, 0xf4dcc0][Math.floor(u * 11) % 4]), { sides: 8, m: 3 });
+    feeler(out, path, 0.05, 0.019, (u) => (u > 0.86 ? PU : Math.floor(u * 11) % 4 === 1 ? W : Math.floor(u * 11) % 2 ? 0xbc7434 : BR), { sides: 8, m: 3 });
     for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { const p = path[Math.min(3, Math.floor(i / 2))].clone().lerp(path[Math.min(4, Math.floor(i / 2) + 1)], (i % 2) * 0.5); const r = 0.05 - 0.0042 * i; const c = p.add(V(0.35 * r, 0.1 * r, s * r * 0.93)); out.push([c.clone().add(V(0.0095, 0, 0)), c.clone().add(V(0, 0.012, 0)), c.clone().add(V(-0.0095, 0, 0)), OR], [c.clone().add(V(0.0095, 0, 0)), c.clone().add(V(-0.0095, 0, 0)), c.clone().add(V(0, -0.012, 0)), OR]); }
     for (const s of [-1, 1]) ridged(out, B.P(0.12, s * 0.36).add(V(0, -0.006, 0)), V(0.35, 1, s * 0.28).normalize(), 0.105, 0.0175, [0xf0e0cc, 0xb8845c, 0xe0c0a0, DP], { n: 6, sides: 5, stem: 0.28 });
     const g = B.P(0.49, 0).add(V(0, -0.008, 0));

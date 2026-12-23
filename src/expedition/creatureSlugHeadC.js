@@ -18,7 +18,7 @@ const MAKE = {
     shield(out, B, { t: [0.01, 0.31], n: 8, half: (u) => 0.86 - 0.52 * u, lift: (u) => 0.013 + 0.045 * u ** 2, hex: (k, u, s, h) => (k === 3 || u > 0.9 ? K : k === 2 || u < 0.13 ? OR : k === 1 ? (u > 0.7 ? K : mix(W, 0xf0ece4, rnd(k + Math.floor(u * 30), s + h))) : W) });
     const o = V(B.X(0.29), B.H(0.29) + 0.01, 0);
     feeler(out, [o, o.clone().add(V(-0.012, 0.045, 0)), o.clone().add(V(-0.034, 0.095, 0))], 0.034, 0.021, [[0, K], [0.55, OR]], { sides: 7 });
-    const sides = fold(out, B, { t: [0.22, 0.9], v: 0.76, n: 16, fs: [0, 0.3, 0.55, 0.88, 1], reach: (u) => 0.36 * Math.sin(Math.PI * Math.min(1, 0.09 + 0.87 * u ** 0.85)) ** 0.7, th: [1.12, 0], back: -0.05, wave: (u, s) => 0.016 * Math.sin(u * 13 + s), hex: (k, u, s, h) => (k === 3 ? K : k === 2 ? mix(OR, 0xf89434, rnd(Math.floor(u * 30), s + h)) : k === 1 && rnd(Math.floor(u * 16), s + 3) > 0.55 ? OR : mix(K, 0x2c2932, rnd(k + Math.floor(u * 30), s + h * 4))) });
+    const sides = fold(out, B, { t: [0.22, 0.9], v: 0.76, n: 16, fs: [0, 0.3, 0.55, 0.88, 1], reach: (u) => 0.36 * Math.sin(Math.PI * Math.min(1, 0.09 + 0.87 * u ** 0.85)) ** 0.7, th: [1.12, 0], back: -0.05, wave: (u, s) => 0.016 * Math.sin(u * 13 + s), hex: (k, u, s, h) => (k === 3 ? K : k === 2 ? mix(OR, 0xf89434, rnd(Math.floor(u * 30), s + h)) : k === 1 && rnd(Math.floor(u * 16), s + 3) > 0.12 ? mix(OR, 0xe86c10, rnd(Math.floor(u * 16), h)) : mix(K, 0x2c2932, rnd(k + Math.floor(u * 30), s + h * 4))) });
     sides.forEach((f, k) => { for (let i = 0; i < 16; i++) sheetDot(out, f, 0.08 + 0.84 * rnd(i, k + 4), 0.1 + 0.36 * rnd(i, k + 6), 0.0062, i % 3 ? W : OR); });
     dots(B, 14, [0.34, 0.9], 0.5, 0.0075, (i) => (i % 2 ? OR : K), 11, 0.0045);
     ceras(out, B.P(0.84, 0).add(V(0, -0.012, 0)), V(-0.85, 0.5, 0), 0.095, 0.03, [[0, 1, W], [0.45, 0.72, W], [1, 0, OR]], { sides: 6 }); // 後ろの短くとがる突起
@@ -26,10 +26,10 @@ const MAKE = {
     eyes(B, 0.12, 0.52, 0.006, 0xf8f8f4);
   },
   shiratamakocho(out) {
-    const [T, W, R, Y] = [0xf4e4dc, 0xffffff, 0xf0481c, 0xf8d024];
-    const B = wing(out, { w: [[0, 0.07], [0.08, 0.095], [0.26, 0.088], [0.5, 0.155], [0.74, 0.14], [1, 0.03]], h: [[0, 0.085], [0.08, 0.14], [0.26, 0.16], [0.5, 0.29], [0.74, 0.25], [1, 0.03]], paint: (q) => (q.t > 0.35 && !q.last && q.k < 3 ? (q.t > 0.84 && q.t < 0.92 ? R : mix(W, 0xf4f2f0, q.r)) : mix(T, 0xecd8d0, q.r)), sole: Y });
+    const [T, W, R, Y] = [0xf8f0ec, 0xffffff, 0xf0481c, 0xf8d024];
+    const B = wing(out, { w: [[0, 0.07], [0.08, 0.095], [0.26, 0.088], [0.5, 0.155], [0.74, 0.14], [1, 0.03]], h: [[0, 0.085], [0.08, 0.14], [0.26, 0.16], [0.5, 0.29], [0.74, 0.25], [1, 0.03]], paint: (q) => (q.t > 0.35 && !q.last && q.k < 3 ? (q.t > 0.84 && q.t < 0.92 ? R : mix(W, 0xf4f2f0, q.r)) : mix(T, 0xf0e4de, q.r)), sole: Y });
     // 頭楯：後ろへ細くなる三角形。わきは赤橙、前の正中に黄の縦条
-    shield(out, B, { t: [0.01, 0.3], n: 9, half: (u) => 0.84 * (1 - u) ** 0.8 + 0.2, lift: (u) => 0.012 + 0.05 * u ** 2, hex: (k, u, s, h) => (k >= 2 ? R : k === 0 && u < 0.5 ? mix(T, W, 0.5) : mix(T, 0xf0dcd4, rnd(k + Math.floor(u * 30), s + h))) });
+    shield(out, B, { t: [0.01, 0.3], n: 9, half: (u) => 0.84 * (1 - u) ** 0.8 + 0.2, lift: (u) => 0.012 + 0.05 * u ** 2, hex: (k, u, s, h) => (k >= 2 ? R : k === 0 && u < 0.5 ? mix(T, W, 0.5) : mix(T, 0xf4e8e2, rnd(k + Math.floor(u * 30), s + h))) });
     B.streak([[0.02, 0, 0.004], [0.08, 0, 0.0095], [0.15, 0, 0.007], [0.19, 0, 0.001]], Y, { sub: 3, lift: 0.025 });
     const o = V(B.X(0.28), B.H(0.28) + 0.012, 0);
     feeler(out, [o, o.clone().add(V(-0.01, 0.06, 0)), o.clone().add(V(-0.028, 0.125, 0))], 0.033, 0.021, [[0, T], [0.45, R]], { sides: 7 });
@@ -67,9 +67,9 @@ const MAKE = {
     feeler(out, [V(0.2, 0.09, 0), V(0.32, 0.088, 0), V(0.42, 0.065, 0)], 0.058, 0.036, [[0, FL]], { sides: 8 });
     const soft = out.length;
     // 殻：薄い卵形。殻頂は後ろ。色の帯は巻く向き（前後の位置 t）で決まる
-    const [xf, xa, R, cy] = [0.27, -0.33, 0.165, 0.19];
+    const [xf, xa, R, cy] = [0.275, -0.34, 0.178, 0.195];
     const M = 22;
-    const rad = (t) => R * Math.sin(Math.PI * (0.1 + 0.85 * t)) ** 0.55;
+    const rad = (t) => R * Math.sin(Math.PI * (0.035 + 0.925 * t)) ** 0.62;
     const at = (t, a, lift = 0) => V(xf + (xa - xf) * t, cy + (rad(t) + lift) * Math.cos(a), (rad(t) + lift) * Math.sin(a));
     const bands = [[0.17, 0.39], [0.57, 0.79]]; // 幅の広い薄紅の帯2本
     const ts = [0, 0.05, 0.11, 0.17, 0.28, 0.39, 0.48, 0.57, 0.68, 0.79, 0.87, 0.94, 1];

@@ -106,10 +106,10 @@ export const HYPSELO2 = {
     paint: (q) => (q.rim === 0 ? mixHex(0xf6ac2c, 0xf09412, q.r) : [mixHex(0xf0d8ec, 0xe8c8e6, q.r), mixHex(0xf8ecf4, 0xf2e0ee, q.r), mixHex(0xfdfbf8, 0xf4f0f0, q.r)][q.lane]),
     draw: (D) => { // 円錐の突起：背の正中に寄るほど大きい。先は赤〜紫
       const tip = (i) => mixHex(0xc02c6c, 0x7c2cb0, D.rnd(i, 4));
-      [[0.27, 0.02], [0.4, -0.04], [0.54, 0.05], [0.67, -0.02], [0.93, 0]].forEach(([t, v], i) => cone(D, t, v, 0.0205, 0.034, 0xf6e2f0, tip(i), 6, 0.6, 0.5));
+      [[0.27, 0.02], [0.4, -0.04], [0.54, 0.05], [0.67, -0.02], [0.93, 0]].forEach(([t, v], i) => cone(D, t, v, 0.0245, 0.036, 0xf6e2f0, tip(i), 6, 0.6, 0.5));
       for (const s of [-1, 1]) {
-        for (let i = 0; i < 6; i++) cone(D, 0.27 + 0.105 * i + 0.02 * D.rnd(i, s), s * (0.36 + 0.05 * D.rnd(i, 7)), 0.0165, 0.027, 0xf8e8f2, tip(i + 7), 5, 0.6, 0.5);
-        for (let i = 0; i < 9; i++) cone(D, 0.11 + 0.088 * i + 0.02 * D.rnd(i, s + 2), s * (0.64 + 0.07 * D.rnd(i, 8)), 0.0115, 0.017, 0xfaf0f4, tip(i + 15), 4);
+        for (let i = 0; i < 6; i++) cone(D, 0.27 + 0.105 * i + 0.02 * D.rnd(i, s), s * (0.36 + 0.05 * D.rnd(i, 7)), 0.02, 0.029, 0xf8e8f2, tip(i + 7), 5, 0.6, 0.5);
+        for (let i = 0; i < 9; i++) cone(D, 0.11 + 0.088 * i + 0.02 * D.rnd(i, s + 2), s * (0.64 + 0.07 * D.rnd(i, 8)), 0.0145, 0.019, 0xfaf0f4, tip(i + 15), 4);
       }
     },
     bw: 0.112, foot: 1.14, body: (q) => (q.k === 1 ? 0xf6ac2c : mixHex(0xfcfaf8, 0xefe8ee, q.r)),
@@ -119,7 +119,7 @@ export const HYPSELO2 = {
   misujiaoiro: {
     x1: -0.36, hw: 0.13, out: [[0, 1.06], [0.2, 1.04], [0.6, 0.94], [1, 0.84]], cap: [0.2, 0.22], H: [[0, 0.12], [0.35, 0.155], [0.75, 0.165], [1, 0.13]], E: [[0, 0.04], [0.5, 0.052], [1, 0.06]], dome: [2.8, 1.3], wave: [2.4, 0.04, 0.008], th: 0.008, n: 17,
     rim: [[0.009, 0xffffff], [0.014, 0xc4dcf0], [0.0072, 0x17171f]], lanes: [0.45, 0.8], under: 0xd8e8f4,
-    paint: (q) => (q.rim >= 0 ? [0xffffff, mixHex(0xc8e0f2, 0xb8d4ec, q.r), 0x17171f][q.rim] : [mixHex(0xc0dcf2, 0xb0d0ec, q.r), mixHex(0xc8e0f4, 0xb8d6ee, q.r), mixHex(0xd0e6f6, 0xc0daf0, q.r)][q.lane]),
+    paint: (q) => (q.rim >= 0 ? [0xffffff, mixHex(0xc8e0f2, 0xb8d4ec, q.r), 0x17171f][q.rim] : [mixHex(0xa4ccf2, 0x94c0ec, q.r), mixHex(0xacd2f4, 0x9cc6ee, q.r), mixHex(0xb8daf6, 0xa8ceef, q.r)][q.lane]),
     draw: (D) => { // 正中の線：中央で途切れる
       D.streak([[0.13, 0, 0.0012], [0.2, 0, 0.0056], [0.38, 0, 0.0052], [0.45, 0, 0.0012]], 0x17171f, { sub: 4 });
       D.streak([[0.5, 0, 0.0012], [0.58, 0, 0.0052], [0.69, 0, 0.005], [0.735, 0, 0.0012]], 0x17171f, { sub: 4 });
