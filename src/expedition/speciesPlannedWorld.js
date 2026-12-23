@@ -57,7 +57,7 @@ export const PLANNED_WORLD = [
   // ---- 南極 ----
   q('icefish', 'ブラックフィンアイスフィッシュ', 'Chaenocephalus aceratus', 'cod', 0.7, 4, 40, 0xc8d0d4, 0xeef2f4, 0x2a2e30, 'trawl', 'antarctic', '血液に赤血球がなく、血が透き通っているコオリウオの仲間。'),
   q('toothfish', 'ライギョダマシ', 'Dissostichus mawsoni', 'cod', 1.8, 4, 35, 0x5a5e60, 0xb8bcc0, 0x4a4e50, 'longline', 'antarctic', '南極の深い海にすむ大型魚。血液に凍らないための成分を持つ。'),
-  q('krill', 'ナンキョクオキアミ', 'Euphausia superba', 'lobster', 0.06, 2, 3, 0xe8a090, 0xf8d8d0, 0xe89080, 'trawl', 'antarctic', '巨大な群れをつくる小さなエビの仲間。クジラやペンギンの大事な餌。', { school: true }),
+  q('krill', 'ナンキョクオキアミ', 'Euphausia superba', 'lobster', 0.06, 2, 3, 0xe8a090, 0xf8d8d0, 0xe89080, 'trawl', 'antarctic', '巨大な群れをつくる小さなエビの仲間。クジラやペンギンの大事な餌。', { school: true, model: true }),
   q('emperorpenguin', 'コウテイペンギン', 'Aptenodytes forsteri', 'whale', 1.2, 4, 150, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'diving', 'antarctic', '最も大きなペンギン。真冬の南極で、オスが足の上に卵を乗せて温める。', { model: true, kind: 'penguin' }),
   q('adelie', 'アデリーペンギン', 'Pygoscelis adeliae', 'whale', 0.7, 4, 90, 0x1a1a20, 0xf4f4f0, 0x1a1a20, 'diving', 'antarctic', '目の周りの白い輪が特徴の小型のペンギン。小石を集めて巣を作る。', { kind: 'penguin', model: true }),
   q('leopardseal', 'ヒョウアザラシ', 'Hydrurga leptonyx', 'whale', 3.2, 4, 100, 0x6a6e78, 0xc8ccd0, 0x5a5e68, 'diving', 'antarctic', 'ペンギンも襲う南極の捕食者。大きな口と鋭い歯を持つ。', { pat: 'spots', mark: 0x2a2e38 }),
@@ -70,7 +70,7 @@ export const PLANNED_WORLD = [
   q('corydoras', 'コリドラス・アエネウス', 'Corydoras aeneus', 'cod', 0.07, 1, 2, 0x8a7a5a, 0xe0d0b0, 0x7a6a4a, 'diving', 'amazon', '川底の砂をひげで探るナマズの仲間。ときどき水面で空気を吸う。'),
   q('royalpleco', 'ロイヤルプレコ', 'Panaque nigrolineatus', 'cod', 0.4, 3, 6, 0x5a5a48, 0x9a9a88, 0x4a4a38, 'diving', 'amazon', '吸盤状の口で流木をかじって食べる。体に黒い線がうねる。', { pat: 'stripes', mark: 0x1a1a18 }),
   q('piraiba', 'ピライーバ', 'Brachyplatystoma filamentosum', 'cod', 3.0, 4, 45, 0x6a6a68, 0xe0e0dc, 0x5a5a58, 'longline', 'amazon', '体長3mになるアマゾン最大のナマズ。'),
-  q('amazondolphin', 'アマゾンカワイルカ', 'Inia geoffrensis', 'whale', 2.4, 4, 130, 0xe8a0a8, 0xf0c8cc, 0xd890a0, 'diving', 'amazon', 'ピンク色の体の川のイルカ。首を曲げて水没した森の間を泳ぐ。'),
+  q('amazondolphin', 'アマゾンカワイルカ', 'Inia geoffrensis', 'whale', 2.4, 4, 130, 0xe8a0a8, 0xf0c8cc, 0xd890a0, 'diving', 'amazon', 'ピンク色の体の川のイルカ。首を曲げて水没した森の間を泳ぐ。', { model: true }),
   q('amazonmanatee', 'アマゾンマナティー', 'Trichechus inunguis', 'whale', 2.3, 4, 110, 0x5a5a58, 0x9a9a98, 0x4a4a48, 'diving', 'amazon', '淡水だけにすむマナティー。胸に白い模様がある。'),
   q('matamata', 'マタマタ', 'Chelus fimbriata', 'turtle', 0.45, 3, 10, 0x6a5a3a, 0xa89a78, 0x5a4a2a, 'diving', 'amazon', '枯れ葉のような姿のカメ。大きな口を開けて魚を水ごと吸い込む。'),
   q('hatchet', 'マーブルハチェット', 'Carnegiella strigata', 'perch', 0.035, 2, 2, 0xc8c0a8, 0xe8e0d0, 0xb8b098, 'diving', 'amazon', '斧のような形の小魚。水面近くを群れで泳ぎ、跳んで逃げる。', { school: true, pat: 'mottle', mark: 0x3a3428 }),

@@ -12,8 +12,8 @@ import * as THREE from 'three';
  * 使わない種は属性を持たない（WebGL の既定値 0 になり、形は変わらない）。
  */
 export const LIMB = { WING: 6, LEG: 7, LEG_R: 8 };
-/** uMode（creatureBuilder.js のシェーダー） */
-export const POSE_MODE = { penguin: 6, wader: 7, bear: 10, stilt: 7, otter: 8, dumbo: 9 };
+/** uMode（creatureBuilder.js のシェーダー）。scuttle は stilt と同じで、足を左右（Z）へ踏み出す横歩きのカニ */
+export const POSE_MODE = { penguin: 6, wader: 7, bear: 10, stilt: 7, scuttle: 7.25, otter: 8, dumbo: 9 };
 
 const _p = new THREE.Vector3();
 const smooth = (a, b, x) => {

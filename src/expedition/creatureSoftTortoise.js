@@ -51,11 +51,11 @@ function dome(X, Z) {
   return V(CX + X * A * k, rimY(X) + (TOP - rimY(X)) * h + flare * 0.02 - down * 0.012, Z * B * k);
 }
 
-const RING = 0.86; // 縁甲板の内側の輪
-const ring = (deg, r = RING) => [Math.cos(deg * D) * r, Math.sin(deg * D) * r];
-const EDGE = [0, 11, 26.8, 42.6, 58.4, 74.2, 90, 105.8, 121.6, 137.4, 153.2, 169]; // 縁甲板の境の角度（前の正中 0° → 後ろ）
+export const RING = 0.86; // 縁甲板の内側の輪
+export const ring = (deg, r = RING) => [Math.cos(deg * D) * r, Math.sin(deg * D) * r];
+export const EDGE = [0, 11, 26.8, 42.6, 58.4, 74.2, 90, 105.8, 121.6, 137.4, 153.2, 169]; // 縁甲板の境の角度（前の正中 0° → 後ろ）
 /** 甲板の輪郭（上から見た多角形）。右半分（Z > 0）と正中の甲板 */
-function scutes() {
+export function scutes() {
   const vx = [ring(11)[0], 0.55, 0.19, -0.19, -0.55, ring(169)[0]]; // 椎甲板の境
   const vz = [ring(11)[1], 0.22, 0.22, 0.22, 0.22, ring(169)[1]]; // 境での半幅
   const vm = [0.3, 0.33, 0.33, 0.33, 0.29]; // 中ほどの角（肋甲板の境が当たる）

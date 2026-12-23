@@ -55,7 +55,7 @@ export function waterMismatch(tank) {
 /** 大型の捕食者と、食べられてしまう小さな生物が同居しているか */
 export function predatorConflict(tank) {
   const list = speciesIn(tank).map(([id]) => getCreature(id));
-  const hunters = list.filter((c) => PREDATOR_FORMS.has(c.form) && !c.plankton); // ジンベエザメなどプランクトン食は除く
+  const hunters = list.filter((c) => PREDATOR_FORMS.has(c.form) && !c.plankton && !c.herbivore); // ジンベエザメなどプランクトン食と、草食の種（カピバラ・ビーバー）は除く
   return hunters.some((h) => list.some((c) => c !== h && c.len < h.len / 4));
 }
 

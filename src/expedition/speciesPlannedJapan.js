@@ -78,8 +78,8 @@ export const PLANNED_JAPAN = [
   q('asahigani', 'アサヒガニ', 'Ranina ranina', 'crab', 0.15, 2, 3, 0xe87050, 0xf8d0c0, 0xe06040, 'pots gill', 'iso', '甲羅が縦長の赤いカニ。後ろ向きに砂へ潜る。'),
   q('kurumaebi', 'クルマエビ', 'Penaeus japonicus', 'lobster', 0.2, 1, 3, 0xb89a78, 0xe8dcc8, 0x5a6a8a, 'trawl', 'iso', '体を丸めると縞模様が車輪のように見える。昼は砂に潜る。', { pat: 'bands', bands: 10, mark: 0x3a3a40 }),
   q('zourieb', 'ゾウリエビ', 'Parribacus japonicus', 'lobster', 0.2, 2, 3, 0xa88a68, 0xd8c8b0, 0x9a7a58, 'pots diving', 'iso reef', '体がぞうりのように平たいセミエビの仲間。'),
-  q('semiebi', 'セミエビ', 'Scyllarides squammosus', 'lobster', 0.3, 2, 4, 0x9a6a48, 0xd8b898, 0x8a5a38, 'pots diving', 'iso reef', '大きな平たい触角を持つエビ。夜に岩場をはい回る。'),
-  q('uchiwaebi', 'ウチワエビ', 'Ibacus ciliatus', 'lobster', 0.2, 2, 3, 0xb87a58, 0xe8c8b0, 0xa86a48, 'trawl', 'iso oki', 'うちわのように平たいエビ。砂泥底にすむ。'),
+  q('semiebi', 'セミエビ', 'Scyllarides squammosus', 'lobster', 0.3, 2, 4, 0x9a6a48, 0xd8b898, 0x8a5a38, 'pots diving', 'iso reef', '大きな平たい触角を持つエビ。夜に岩場をはい回る。', { model: true }),
+  q('uchiwaebi', 'ウチワエビ', 'Ibacus ciliatus', 'lobster', 0.2, 2, 3, 0xb87a58, 0xe8c8b0, 0xa86a48, 'trawl', 'iso oki', 'うちわのように平たいエビ。砂泥底にすむ。', { model: true }),
   q('shako', 'シャコ', 'Oratosquilla oratoria', 'lobster', 0.15, 1, 2, 0x9a8a7a, 0xd8ccc0, 0x7a5a8a, 'trawl', 'iso', '鎌のような前脚で獲物をすばやく捕らえる。内湾の砂泥に巣穴を掘る。'),
   // ---- 深海（駿河湾・富山湾） ----
   q('mitsukurizame', 'ミツクリザメ', 'Mitsukurina owstoni', 'shark', 3.0, 4, 40, 0xd8a8a0, 0xf0d8d0, 0xc89890, 'longline gill', 'deep', '長くとがった吻を持つ深海のサメ。獲物に向かってあごを前へ突き出す。'),
@@ -153,7 +153,7 @@ export const PLANNED_JAPAN = [
   q('akame', 'アカメ', 'Lates japonicus', 'perch', 1.2, 4, 25, 0x8a9098, 0xe0e4e8, 0x7a8088, 'diving', 'shimanto', '光を受けると目が赤く光る大型魚。高知県と宮崎県の河口にすむ幻の魚。', { bigEye: true }),
   q('oosanshouuo', 'オオサンショウウオ', 'Andrias japonicus', 'eel', 1.2, 4, 40, 0x5a4a38, 0x7a6a58, 0x4a3a28, 'diving', 'shimanto', '世界最大級の両生類。特別天然記念物で、川底の岩穴にひそむ。', { pat: 'mottle', mark: 0x2a2018, kind: 'salamander', model: true }),
   q('suppon', 'ニホンスッポン', 'Pelodiscus sinensis', 'turtle', 0.3, 2, 4, 0x6a6a48, 0xd8d0b8, 0x5a5a38, 'pots', 'shimanto biwa', '甲羅が柔らかい皮でおおわれたカメ。首を長くのばして息をする。'),
-  q('ishigame', 'ニホンイシガメ', 'Mauremys japonica', 'turtle', 0.2, 2, 4, 0x8a6a40, 0xd8b880, 0x7a5a30, 'pots', 'shimanto biwa', '日本だけにすむカメ。きれいな川や池にすむ。'),
+  q('ishigame', 'ニホンイシガメ', 'Mauremys japonica', 'turtle', 0.2, 2, 4, 0x8a6a40, 0xd8b880, 0x7a5a30, 'pots', 'shimanto biwa', '日本だけにすむカメ。きれいな川や池にすむ。', { model: true, kind: 'pondturtle' }),
   q('mokuzugani', 'モクズガニ', 'Eriocheir japonica', 'crab', 0.1, 1, 2, 0x6a6040, 0xd8d0b0, 0x5a5030, 'pots', 'shimanto', 'はさみに毛が生えたカニ。川で育ち、海で産卵する。'),
   q('tenagaebi', 'テナガエビ', 'Macrobrachium nipponense', 'lobster', 0.1, 1, 1.5, 0x8a8a78, 0xe0e0d4, 0x7a7a68, 'pots', 'biwa', 'オスの第2脚が体より長くのびるエビ。'),
   q('honmoroko', 'ホンモロコ', 'Gnathopogon caerulescens', 'perch', 0.12, 2, 2, 0xa8b0b8, 0xeef0f2, 0x98a0a8, 'gill', 'biwa', '琵琶湖だけにすむコイ科の小魚。群れで沖を泳ぐ。', { school: true }),
@@ -162,7 +162,7 @@ export const PLANNED_JAPAN = [
   q('mutsugorou', 'ムツゴロウ', 'Boleophthalmus pectinirostris', 'perch', 0.18, 3, 6, 0x6a6a5a, 0xc8c8b8, 0x5a6a8a, 'diving', 'ariake', '干潟を胸びれではい回り、跳び上がって求愛するハゼ。日本では有明海だけにすむ。', { pat: 'spots', mark: 0x6a9ad8 }),
   q('tobihaze', 'トビハゼ', 'Periophthalmus modestus', 'perch', 0.08, 2, 3, 0x7a7060, 0xd0c8b8, 0x6a6050, 'diving', 'ariake iso', '干潟の泥の上を跳ね回るハゼ。皮膚でも呼吸できる。', { pat: 'spots', mark: 0x3a3428 }),
   q('warasubo', 'ワラスボ', 'Odontamblyopus lacepedii', 'eel', 0.35, 3, 5, 0x8a6a78, 0xc8b0b8, 0x7a5a68, 'pots', 'ariake', '目が退化し、鋭い歯をむき出したハゼの仲間。有明海の泥の中にすむ。'),
-  q('shiomaneki', 'シオマネキ', 'Tubuca arcuata', 'crab', 0.04, 2, 3, 0x5a5a48, 0xd8d0c0, 0xe86a3a, 'diving', 'ariake', 'オスの片方のはさみがとても大きく、潮を招くように振って求愛する。'),
+  q('shiomaneki', 'シオマネキ', 'Tubuca arcuata', 'crab', 0.04, 2, 3, 0x5a5a48, 0xd8d0c0, 0xe86a3a, 'diving', 'ariake', 'オスの片方のはさみがとても大きく、潮を招くように振って求愛する。', { model: true }),
   // ---- 和名だけの仮登録から追加（npm run species:add） ----
   q('mukademino', 'ムカデミノウミウシ', 'Pteraeolidia semperi', 'aeolid', 0.06, 2, 3, 0x3aa4ec, 0xece6f4, 0x5a34a8, 'diving', 'iso reef palau', 'ムカデのように細長い体に、青いミノの束が何十対も並ぶ。体の中に褐虫藻をすまわせ、光合成の栄養をもらう。', { mark: 0xf4f0e0, model: true }),
   q('sarasaumiushi', 'サラサウミウシ', 'Goniobranchus tinctorius', 'doris', 0.04, 2, 3, 0xd8502c, 0xf6f4ec, 0xf2c224, 'diving', 'iso reef palau', '白い体に赤い網目模様が更紗のように広がり、ふちは黄色い。岩場で海綿を食べる。', { mark: 0xa02a4c, model: true }),

@@ -47,7 +47,7 @@ export const GACHA_PLANNED = [
   { ...g('reptile', 'kezume', 'ケヅメリクガメ', 'reptile', 0.7, 3, 20, 0xc4a26c, 0xe6d6a6, 0xc0a674, 'Centrochelys sulcata', 'land', 'tropical', 'サハラ砂漠の南のふちの乾いた草原にすむ、アフリカ大陸で最大のリクガメ。後ろ足の付け根に蹴爪のような突起がある。'), model: true, kind: 'tortoise' },
   g('reptile', 'greeniguana', 'グリーンイグアナ', 'reptile', 1.5, 2, 10, 0x5a9a4a, 0x9ac87a, 0x4a7a3a, 'Iguana iguana', 'land', 'tropical', '川沿いの木の上で暮らし、危険が迫ると水に飛び込んで泳いで逃げる。'),
   g('reptile', 'basilisk', 'グリーンバシリスク', 'reptile', 0.7, 3, 16, 0x4aa84a, 0x9ad87a, 0x3a8a3a, 'Basiliscus plumifrons', 'shore', 'tropical', '危険を感じると後ろ足で水面を走って逃げる。頭と背中に帆のようなとさかがある。'),
-  g('reptile', 'seakrait', 'エラブウミヘビ', 'reptile', 1.2, 3, 16, 0x6a8aa8, 0xc8d8e0, 0x1a1a2a, 'Laticauda semifasciata', 'water', 'tropical', '黒い帯模様のウミヘビ。海で狩りをし、陸に上がって卵を産む。'),
+  { ...g('reptile', 'seakrait', 'エラブウミヘビ', 'reptile', 1.2, 3, 16, 0x6a8aa8, 0xc8d8e0, 0x1a1a2a, 'Laticauda semifasciata', 'water', 'tropical', '黒い帯模様のウミヘビ。海で狩りをし、陸に上がって卵を産む。'), model: true, kind: 'seakrait' },
   { ...g('reptile', 'saltwatercroc', 'イリエワニ', 'reptile', 5.0, 4, 70, 0x5a5a42, 0xd8d0a2, 0x3a3c2a, 'Crocodylus porosus', 'shore', 'tropical', '現生最大の爬虫類。河口から外洋まで泳ぎ、島から島へ渡ることもある。'), model: true, kind: 'croc' },
   g('reptile', 'gharial', 'インドガビアル', 'reptile', 5.0, 4, 65, 0x6a7a5a, 0xd8d0a8, 0x5a6a4a, 'Gavialis gangeticus', 'shore', 'tropical', '細長い口先で魚を捕らえるワニ。オスの鼻先にはつぼのようなこぶがある。'),
   // ---- 鳥類 ----
@@ -61,5 +61,9 @@ export const GACHA_PLANNED = [
   { ...g('bird', 'flamingo', 'ベニイロフラミンゴ', 'bird', 1.3, 3, 26, 0xf07a6a, 0xf8b0a0, 0x1a1a1a, 'Phoenicopterus ruber', 'shore', 'tropical', '頭を逆さにして浅瀬の水をこし、小さなエビや藻を食べる。この餌が羽を紅色にする。'), model: true, kind: 'wader' },
   { ...g('bird', 'shoebill', 'ハシビロコウ', 'bird', 1.2, 4, 60, 0x7a8a9a, 0xa8b4c0, 0x6a7a8a, 'Balaeniceps rex', 'shore', 'tropical', '湿地で何時間も動かずに立ち、浮かんできた肺魚を大きなくちばしで捕らえる。'), model: true, kind: 'wader' },
   { ...g('bird', 'albatross', 'ワタリアホウドリ', 'bird', 1.2, 4, 55, 0xf4f4f4, 0xf8f8f8, 0x3a3a3a, 'Diomedea exulans', 'shore', 'cold', '翼を広げると3mを超える。ほとんど羽ばたかずに南の海を何千kmも飛び続ける。'), model: true, kind: 'wader' },
+  // ---- 哺乳類（水辺） ----
+  { ...g('mammal', 'kapibara', 'カピバラ', 'whale', 1.2, 3, 70, 0x9a6638, 0xb08a54, 0x5c3d2a, 'Hydrochoerus hydrochaeris', 'shore', 'tropical', '世界でいちばん大きなネズミの仲間。水辺で群れて暮らし、目・耳・鼻だけを水面に出して泳ぐ。'), model: true, kind: 'capybara', herbivore: true },
+  { ...g('mammal', 'amerikabiibaa', 'アメリカビーバー', 'whale', 1.1, 3, 55, 0x6a3e22, 0x93704c, 0x363230, 'Castor canadensis', 'shore', 'cold', '橙色の前歯で木をかじり倒し、川をせき止めて巣を作る。平たい尾と水かきのある後ろ足で泳ぐ。'), model: true, kind: 'beaver', herbivore: true },
+  { ...g('mammal', 'kamonohashi', 'カモノハシ', 'whale', 0.5, 4, 85, 0x50321f, 0xb8a68a, 0x57555e, 'Ornithorhynchus anatinus', 'shore', 'temperate', '卵を産む哺乳類。カモのようなくちばしで、水の底の小さな生き物が出す弱い電気を感じ取る。'), model: true, kind: 'platypus' },
   ...GACHA_BIRDS, // 第56弾の50種
 ];
