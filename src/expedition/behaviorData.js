@@ -33,6 +33,7 @@ import { PELAGIC } from './behaviorPelagic.js';
  *   station 流れに頭を向けて定位し、流れてくる餌へ飛び出して戻る（渓流魚。lifeStation.js・数値の出典は stationData.js）。
  *           flow は定位点の流れの速さ（体長/秒）、reach は飛び出す距離（体長の倍数）、feed は飛び出す平均間隔（秒）、
  *           terr はなわばりの間隔（体長の倍数。混んだ水槽では詰める）、graze は石の藻を食む（アユ）、shoal は群れで定位する
+ * sand    砂の面に足を着ける（体が小さく、底から3cm 上の y0 では浮いて見える種。walk・rest）
  * layer は泳ぐ高さの範囲（水底0〜水面1）。events は周回中に起こす特別な行動
  * trail   長い触手の先が底に着かない高さを保つ（pulse。アカクラゲなど）
  * afloat  浮き袋を水面から出して浮く（pulse。カツオノエボシ）。値は体長に対する、体の原点から水面までの高さ
@@ -220,8 +221,8 @@ export const ID_BEH = {
   semiebi: B('crevice', 0.15, { walk: true, gait: 0.06 }),
   uchiwaebi: B('walk', 0.08, { side: false, gait: 0.04 }), // 砂地を歩く
   furisodeebi: B('walk', 0.05, { side: false, gait: 0.05 }), // 底をゆっくり歩く
-  shiomaneki: B('walk', 0.2, { side: true, gait: 0.1 }), // 干潟を横歩きし、脚を交互に踏み出す
-  kinchakugani: B('walk', 0.12, { side: true, gait: 0.08 }), // イソギンチャクを左右へ出したまま横歩き
+  shiomaneki: B('walk', 0.2, { side: true, gait: 0.1, sand: true }), // 干潟を横歩きし、脚を交互に踏み出す
+  kinchakugani: B('walk', 0.12, { side: true, gait: 0.08, sand: true }), // イソギンチャクを左右へ出したまま横歩き
   krill: B('cruise', 1.2, { burst: 4, every: 30, school: true, tight: true, layer: [0.3, 0.9], escape: 10 }), // 水より重く、腹肢を漕いで泳ぎ続ける。底は歩かない
   takaashi: B('walk', 0.05, { side: false, gait: 0.09 }), // 深海の巨大ガニ。長い脚を交互に踏み出してゆっくり歩く
   mitsukurizame: B('cruise', 0.3, { layer: [0.05, 0.4] }), // 底の近くをゆっくり泳ぐ（体が柔らかく、活発でない）
