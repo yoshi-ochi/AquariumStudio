@@ -70,14 +70,33 @@ export class FieldDive {
     this._on(window, 'blur', () => this.keys.clear());
   }
 
-  /** フィールドに入ったときの立ち位置：端のほうから中心を向く */
-  start({ depth, solids, heightAt }) {
+  /**
+   * フィールドに入ったときの立ち位置：端のほうから中心を向く。
+   * 陸域は from（立つ所）と to（向く先）で決め（y は水面からの高さ）、小さな生き物に寄れるように地面からの離れを小さくする
+   */
+  start({ depth, solids, heightAt, view, startY }) {
     Object.assign(this, { depth, solids, heightAt });
-    this.pos = { x: 0, y: Math.min(depth * 0.45, 5), z: FIELD.half * 0.7 };
+    this.gap = view ? { floor: 0.3, air: 0.7 } : { floor: FIELD.floorGap, air: AIR_GAP };
+    this.pos = { x: 0, y: startY ?? Math.min(depth * 0.45, 5), z: FIELD.half * 0.7 };
     this.vel = { x: 0, y: 0, z: 0 };
     this.yaw = 0;
     this.pitch = 0.05;
     this._clamp();
+    if (view) {
+      const [x, y, z] = view.from;
+      const [tx, ty, tz] = view.to;
+      this.look([x, depth + y, z], [tx, depth + ty, tz]);
+    }
+    this.yaw0 = this.yaw;
+    this._apply();
+  }
+
+  /** from に立って to を見る */
+  look([x, y, z], [tx, ty, tz]) {
+    this.pos = { x, y, z };
+    this._clamp();
+    this.yaw = Math.atan2(tx - this.pos.x, this.pos.z - tz);
+    this.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, Math.atan2(ty - this.pos.y, Math.hypot(tx - this.pos.x, tz - this.pos.z))));
     this._apply();
   }
 
@@ -97,7 +116,7 @@ export class FieldDive {
 
   /** まだ何も操作していないか */
   get idle() {
-    return !this.keys.size && !this.stick.x && !this.stick.y && !this.rise && this.yaw === 0 && Math.hypot(this.vel.x, this.vel.y, this.vel.z) < 0.01;
+    return !this.keys.size && !this.stick.x && !this.stick.y && !this.rise && this.yaw === this.yaw0 && Math.hypot(this.vel.x, this.vel.y, this.vel.z) < 0.01;
   }
 
   setAspect(aspect) {
@@ -141,7 +160,7 @@ export class FieldDive {
     p.z = Math.max(-lim, Math.min(lim, p.z));
     // 岩：上を越えられる高さにいなければ、横へ押し出す
     for (const s of this.solids) {
-      if (p.y > s.top + 0.4) continue;
+      if (p.y > s.top + 0.4 || p.y < (s.bottom ?? -Infinity) - 0.35) continue; // 浮いている氷は下をくぐれる
       const dx = p.x - s.x;
       const dz = p.z - s.z;
       const d = Math.hypot(dx, dz);
@@ -153,7 +172,8 @@ export class FieldDive {
       }
     }
     const ground = this.heightAt(p.x, p.z);
-    const floor = Math.max(ground + (ground > this.depth ? AIR_GAP : FIELD.floorGap), FIELD.floorGap - 0.5);
+    const gap = ground > this.depth ? this.gap.air : this.gap.floor;
+    const floor = Math.max(ground + gap, Math.min(this.gap.floor, FIELD.floorGap - 0.5));
     p.y = Math.max(floor, Math.min(this.depth + AIR_TOP, p.y));
   }
 
