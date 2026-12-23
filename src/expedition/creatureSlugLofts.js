@@ -8,7 +8,8 @@ import { HARE } from './creatureSlugHare.js';
 import { ARMINA } from './creatureSlugArmina.js';
 import { POLY_A } from './creatureSlugPolyA.js';
 import { POLY_B } from './creatureSlugPolyB.js';
+import { BLADE } from './creatureSlugBlade.js';
 import { misugai } from './creatureSlugHydatina.js';
 
 /** 種ごとに作るウミウシ（第7弾から。共通の部品は creatureSlugLoft.js）：id → 形を返す関数。ここに無い種は、体形ごとの元の作り方（creatureSoft.js）で作る */
-export const SLUG_LOFTS = { ...MINO, ...TAMBJA, ...BORNELLA, ...SAP, ...HEAD, ...HARE, ...ARMINA, ...POLY_A, ...POLY_B, misugai, koyanagi: janolus, hanayagi: janolus, matsukasa: doto };
+export const SLUG_LOFTS = { ...MINO, ...TAMBJA, ...BORNELLA, ...SAP, ...HEAD, ...HARE, ...ARMINA, ...POLY_A, ...POLY_B, ...BLADE, misugai, koyanagi: janolus, hanayagi: janolus, matsukasa: doto };
