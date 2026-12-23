@@ -19,6 +19,7 @@ import { initBear, bear, resetBear } from './lifeBear.js';
 import { initHerp, herp, resetHerp } from './lifeHerp.js';
 import { applyPose, curlTail } from './lifePose.js';
 import { perch, stepPerch } from './lifePerch.js';
+import { initFloat, float, rideJelly } from './lifeFloat.js';
 /**
  * 水槽内の生き物の動きの入口。行動の種類（behaviorData.js の mode）ごとに状態を持って毎フレーム進める。
  * 座標は水槽ローカル。向きは yaw（水平の向き）・pitch（頭の上下）・roll（体軸まわりの傾き）。
@@ -27,6 +28,7 @@ import { perch, stepPerch } from './lifePerch.js';
  *   lifeHost.js 宿主（イソギンチャク代わりのサンゴ）の周りで暮らす（クマノミ）
  *   lifeSocial.js 生き物どうし：つがいの並走・捕食者の狩り・獲物の逃避と再集合
  *   lifePerch.js 着底生物に乗って暮らす（ウミウシ。乗る相手が水槽にあるとき）
+ *   lifeFloat.js 海面に浮かんで漂い、浮くクラゲにくっつく（アオミノウミウシ）
  *   半陸生：lifeDiver.js ペンギン  lifeSeal.js アザラシ  lifeRaft.js ラッコ  lifeWade.js フラミンゴ・ハシビロコウ  lifeBear.js ホッキョクグマ
  *           lifeHerp.js 両生類・爬虫類（ウミガメは周回）
  *     （陸・水ぎわは lifeShore.js、姿勢は lifePose.js、値は semiData.js）
@@ -51,6 +53,7 @@ const MODES = {
   wade: [initWade, wade],
   bear: [initBear, bear],
   herp: [initHerp, herp],
+  float: [initFloat, float],
 };
 /** 体のつくり（姿勢）が要る動き方。違う体の種に指定されたら（管理者の上書き）うろつく動きにする */
 const NEEDS = { diver: 'penguin', raft: 'otter', wade: ['wader', 'bear'], herp: ['newt', 'axolotl', 'urodele', 'salamander', 'frog', 'lizard', 'tortoise', 'croc', 'capybara', 'beaver', 'platypus', 'smallotter', 'pondturtle', 'seakrait'] };
@@ -105,7 +108,7 @@ export function createMotion(c, L, ctx, r, sh, index) {
 /** 1フレーム進め、モデルに反映する */
 export function stepMotion(fish, m, ctx, dt, time) {
   if (m.perch) stepPerch(m, dt);
-  else {
+  else if (m.mode !== 'float' || !rideJelly(m, ctx, dt)) {
     if (m.partner) followPartner(m, ctx, time);
     else moveOf(m)[1](m, ctx, dt, time);
     social(m, ctx, dt, time);

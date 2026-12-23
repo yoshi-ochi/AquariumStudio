@@ -6,7 +6,7 @@ import { t } from '../i18n/i18n.js';
  * 置くたびに、まとめた種ぶんの形・色のどれかになる（floraSpecs.js の pals）。
  * 形・色と根拠は expedition/slugHostData.js、組み立ては slugHosts.js、置くときの寸法は slugHostSpecs.js、
  * ウミウシが乗る動きは expedition/lifePerch.js。
- * aomino（アオミノウミウシ）の相手は水面に浮くギンカクラゲで、底に置けないので入れない（生き物の ginkakurage がいる）。
+ * aomino（アオミノウミウシ）の相手は水面に浮くギンカクラゲで、底に置けないので入れない（生き物の ginkakurage・katsuonoeboshi にくっつく。lifeFloat.js）。
  */
 const SPONGE = [
   ['host_senten', t('赤茶のなめらかなカイメン'), 3, 'senten'],

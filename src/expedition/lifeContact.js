@@ -47,8 +47,8 @@ function shape(m) {
   b.z = m.rz + b.uz * c;
   b.y = m.ry + (own ? L * 0.46 * st : f.mid ?? 0);
   b.floor = FLOOR.has(m.mode) || (own && st > 0.5) || (m.mode === 'seal' && m.air);
-  // 上下によけられるのは水の中を泳いでいるときだけ
-  b.free = !b.floor && (!m.st || !(m.mode === 'diver' || m.mode === 'seal' || m.mode === 'raft') || SWIM.has(m.st));
+  // 上下によけられるのは水の中を泳いでいるときだけ（海面に浮く種は横へだけ）
+  b.free = !b.floor && m.beh.afloat == null && (!m.st || !(m.mode === 'diver' || m.mode === 'seal' || m.mode === 'raft') || SWIM.has(m.st));
   b.mass = L ** 3 * (FLY.has(m.st) || m.perch ? 1e6 : 1); // 跳んでいる途中は進路を変えられず、着底生物に乗ったウミウシ（lifePerch.js）は動かないので、相手がよける
   b.vy = 0; // 先を見て高さを変える速さ（このコマの合計）
   return b;
