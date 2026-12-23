@@ -1,6 +1,6 @@
 /** 第77弾（頭足類）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: ['mimicoctopus', 'mejirodako', 'aoigai'],
+  ready: ['mimicoctopus', 'mejirodako', 'aoigai', 'murasakidako'],
   beh: {
     mimicoctopus: ['walk', 0.2], // 昼に開けた砂地をはって動く
     mejirodako: ['walk', 0.15],
@@ -9,5 +9,5 @@ export default {
     mimiika: ['wander', 0.4, { pause: 0.6, layer: [0.03, 0.4], back: true }],
     daiouhouzukiika: ['cruise', 0.12, { layer: [0.1, 0.7] }], // 待ち伏せ型で、動きは遅いとされる
   },
-  style: { daiouhouzukiika: 'ceph' },
+  style: { murasakidako: 'magn', daiouhouzukiika: 'ceph' },
 };
