@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { at, tube, mix, smooth, lump } from './creatureKit.js';
 import { aequorea } from './creatureSoftAequorea.js';
+import { nettle } from './creatureSoftNettle.js';
+import { sanderia } from './creatureSoftSanderia.js';
+import { nemopilema } from './creatureSoftNemopilema.js';
 
 /**
  * 傘で泳がないクラゲの仲間（c.jelly.kind で選ぶ）。全長1に正規化、+Y が上。
@@ -8,6 +11,7 @@ import { aequorea } from './creatureSoftAequorea.js';
  *   porpita   ギンカクラゲ：金色の円盤の浮きと青い外套、放射状に並ぶ触手
  *   cassiopea サカサクラゲ：傘を下にして、枝分かれした口腕を上へ広げる
  *   aequorea  オワンクラゲ：透きとおったお椀形の傘、放射管、縁の細い触手と緑の発光（作りは creatureSoftAequorea.js）
+ *   nettle    アカクラゲ・パシフィックシーネットル（creatureSoftNettle.js）／sanderia アマクサクラゲ／nemopilema エチゼンクラゲ
  */
 
 /**
@@ -186,7 +190,7 @@ export function bellMarks(J, bellAt, grid) {
   return parts;
 }
 
-const KINDS = { physalia, porpita, cassiopea, aequorea };
+const KINDS = { physalia, porpita, cassiopea, aequorea, nettle, sanderia, nemopilema };
 
 /** c.jelly.kind がここの体形なら { parts, mode, opacity } を返す */
 export function jellyKindParts(c, helpers) {
