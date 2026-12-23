@@ -1,0 +1,38 @@
+/** スペイン語（中南米・米国）の訳（places）。分け方は src/i18n/en/ と同じ */
+export const places = {
+  iso: ['Bahía de Sagami', 'Tu primera zona de captura, donde llega la corriente de Kuroshio'],
+  sanriku: ['Costa de Sanriku', 'Ricas zonas de pesca donde se unen las corrientes Oyashio y Kuroshio'],
+  reef: ['Islas Kerama', 'Arrecifes de coral llenos de coloridos peces tropicales'],
+  okhotsk: ['Mar de Ojotsk', 'Criaturas de aguas frías que viven bajo el hielo flotante'],
+  ocean: ['Islas Ogasawara', 'Mar abierto donde puedes encontrar grandes peces migratorios'],
+  gbr: ['Gran Barrera de Coral', 'El arrecife de coral más grande del mundo'],
+  deep: ['Profundidades de la bahía de Suruga', 'Criaturas raras ocultas en la bahía más profunda de Japón'],
+  galapagos: ['Islas Galápagos', 'Islas remotas donde los grandes tiburones se juntan en cardúmenes'],
+  oki: ['Islas Oki', 'Islas del mar de Japón bañadas por la corriente de Tsushima. En sus arrecifes viven lábridos de cabeza jorobada'],
+  toyama: ['Bahía de Toyama', 'Bahía del mar de Japón donde los calamares luciérnaga se agrupan en primavera y viven camarones blancos y cangrejos de las nieves rojos en aguas frías y profundas'],
+  oga: ['Península de Oga', 'El mar de Akita, adonde llegan en masa los peces hatahata con los truenos de invierno'],
+  palau: ['Palaos', 'Islas del sur con paredes marinas bañadas por el océano y un lago de medusas moteadas'],
+  hawaii: ['Islas de Hawái', 'Islas volcánicas en medio del Pacífico, con muchas especies endémicas'],
+  maldives: ['Maldivas', 'Atolones del Índico donde se reúnen tiburones ballena y mantarrayas'],
+  redsea: ['Mar Rojo', 'Mar muy salado con arrecifes de coral junto a costas desérticas'],
+  mediterranean: ['Mar Mediterráneo', 'El mar interior de azul intenso entre Europa y África'],
+  monterey: ['Bahía de Monterrey', 'El mar de California, hogar de bosques de kelp y nutrias marinas'],
+  caribbean: ['Mar Caribe', 'Un mar cálido con agujeros azules y manglares'],
+  amazon: ['Río Amazonas', 'El río tropical con la cuenca más grande del mundo, hogar de peces gigantes de agua dulce'],
+  shimanto: ['Río Shimanto', 'Río y estuario de Kochi, llamado «el último río cristalino de Japón»'],
+  biwa: ['Lago Biwa', 'El lago más grande de Japón, con 4 millones de años y muchas especies endémicas'],
+  kushiro: ['Humedal de Kushiro', 'Río que cruza el mayor humedal de Japón, hogar del esquivo taimén japonés'],
+  eastaus: ['Este de Australia', 'Los dragones de mar viven en bosques de algas y los antiguos peces pulmonados sobreviven en los ríos'],
+  guinea: ['Golfo de Guinea', 'Cálido golfo de África occidental donde desemboca el río Níger. En sus lagunas de manglar viven manatíes'],
+  mississippi: ['Río Misisipi', 'El mayor río de Norteamérica, hogar de peces antiguos como pejelagartos y peces espátula'],
+  africa: ['Ríos y lagos de África', 'Los cíclidos del lago Tanganica y los peces antiguos del río Congo'],
+  mekong: ['Río Mekong', 'Gran río del Sudeste Asiático, hogar de bagres y carpas gigantes'],
+  antarctic: ['Océano Austral', 'Mar gélido con icebergs, hogar de pingüinos y peces de hielo'],
+  ariake: ['Mar de Ariake', 'Mar de extensas planicies de marea, donde el nivel sube y baja hasta 6 m'],
+};
+
+export const joint = {
+  ship: ['Crucero conjunto de investigación', 'Operen juntos un buque científico y exploren las profundidades del océano'],
+  rov: ['Exploración abisal conjunta con ROV', 'Compartan un ROV (vehículo operado a distancia) y desciendan a la zona hadal'],
+  polar: ['Expedición polar', 'Viaja en un rompehielos a los mares del Ártico y la Antártida'],
+};

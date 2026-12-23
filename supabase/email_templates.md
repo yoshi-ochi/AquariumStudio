@@ -24,6 +24,9 @@ Supabase → Authentication → Email Templates に貼る（件名は Subject、
   <p style="font-size:13px;color:#5b6b7a;border-top:1px solid #d5dfe8;padding-top:12px">Welcome to AquariumStudio. Open <a href="{{ .ConfirmationURL }}">this link</a> to confirm your email. If you did not sign up, you can ignore this email.</p>
   <p style="font-size:13px;color:#5b6b7a">Aquarium Studio에 오신 것을 환영합니다. <a href="{{ .ConfirmationURL }}">이 링크</a>를 열면 이메일 확인이 완료됩니다. 가입한 적이 없다면 이 메일은 무시해 주세요.</p>
   <p lang="zh-Hant" style="font-size:13px;color:#5b6b7a">歡迎使用 Aquarium Studio。開啟<a href="{{ .ConfirmationURL }}">此連結</a>即可完成電子郵件確認。若您沒有註冊，請忽略此郵件。</p>
+  <p lang="zh-Hans" style="font-size:13px;color:#5b6b7a">欢迎使用 Aquarium Studio。打开<a href="{{ .ConfirmationURL }}">此链接</a>即可完成电子邮件确认。如果您没有注册，请忽略此邮件。</p>
+  <p lang="es" style="font-size:13px;color:#5b6b7a">Te damos la bienvenida a Aquarium Studio. Abre <a href="{{ .ConfirmationURL }}">este enlace</a> para confirmar tu correo. Si no te registraste, ignora este mensaje.</p>
+  <p lang="th" style="font-size:13px;color:#5b6b7a">ยินดีต้อนรับสู่ Aquarium Studio เปิด<a href="{{ .ConfirmationURL }}">ลิงก์นี้</a>เพื่อยืนยันอีเมลของคุณ หากคุณไม่ได้สมัคร โปรดละเว้นอีเมลนี้</p>
 </div>
 ```
 
@@ -48,6 +51,9 @@ Supabase → Authentication → Email Templates に貼る（件名は Subject、
   <p style="font-size:13px;color:#5b6b7a;border-top:1px solid #d5dfe8;padding-top:12px">Open <a href="{{ .ConfirmationURL }}">this link</a> to reset your AquariumStudio password. If you did not request it, you can ignore this email.</p>
   <p style="font-size:13px;color:#5b6b7a"><a href="{{ .ConfirmationURL }}">이 링크</a>를 열어 Aquarium Studio의 비밀번호를 다시 설정해 주세요. 요청한 적이 없다면 이 메일은 무시해 주세요.</p>
   <p lang="zh-Hant" style="font-size:13px;color:#5b6b7a">請開啟<a href="{{ .ConfirmationURL }}">此連結</a>重設 Aquarium Studio 的密碼。若您沒有提出要求，請忽略此郵件。</p>
+  <p lang="zh-Hans" style="font-size:13px;color:#5b6b7a">请打开<a href="{{ .ConfirmationURL }}">此链接</a>重设 Aquarium Studio 的密码。如果您没有提出请求，请忽略此邮件。</p>
+  <p lang="es" style="font-size:13px;color:#5b6b7a">Abre <a href="{{ .ConfirmationURL }}">este enlace</a> para restablecer tu contraseña de Aquarium Studio. Si no lo pediste, ignora este mensaje.</p>
+  <p lang="th" style="font-size:13px;color:#5b6b7a">เปิด<a href="{{ .ConfirmationURL }}">ลิงก์นี้</a>เพื่อตั้งรหัสผ่าน Aquarium Studio ใหม่ หากคุณไม่ได้ร้องขอ โปรดละเว้นอีเมลนี้</p>
 </div>
 ```
 
@@ -74,5 +80,8 @@ Supabase → Authentication → Email Templates に貼る（件名は Subject、
   <p style="font-size:13px;color:#5b6b7a;border-top:1px solid #d5dfe8;padding-top:12px">Open <a href="{{ .ConfirmationURL }}">this link</a> to confirm {{ .NewEmail }} for your AquariumStudio account. If you did not request it, you can ignore this email.</p>
   <p style="font-size:13px;color:#5b6b7a"><a href="{{ .ConfirmationURL }}">이 링크</a>를 열면 Aquarium Studio 계정의 이메일이 {{ .NewEmail }}(으)로 확인됩니다. 요청한 적이 없다면 이 메일은 무시해 주세요.</p>
   <p lang="zh-Hant" style="font-size:13px;color:#5b6b7a">開啟<a href="{{ .ConfirmationURL }}">此連結</a>，即可將 {{ .NewEmail }} 確認為您的 Aquarium Studio 帳號電子郵件。若您沒有提出要求，請忽略此郵件。</p>
+  <p lang="zh-Hans" style="font-size:13px;color:#5b6b7a">打开<a href="{{ .ConfirmationURL }}">此链接</a>，即可将 {{ .NewEmail }} 确认为您的 Aquarium Studio 帐号电子邮件。如果您没有提出请求，请忽略此邮件。</p>
+  <p lang="es" style="font-size:13px;color:#5b6b7a">Abre <a href="{{ .ConfirmationURL }}">este enlace</a> para confirmar {{ .NewEmail }} como el correo de tu cuenta de Aquarium Studio. Si no lo pediste, ignora este mensaje.</p>
+  <p lang="th" style="font-size:13px;color:#5b6b7a">เปิด<a href="{{ .ConfirmationURL }}">ลิงก์นี้</a>เพื่อยืนยัน {{ .NewEmail }} เป็นอีเมลของบัญชี Aquarium Studio ของคุณ หากคุณไม่ได้ร้องขอ โปรดละเว้นอีเมลนี้</p>
 </div>
 ```
