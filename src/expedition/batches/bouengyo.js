@@ -23,7 +23,7 @@ export function bouengyo() {
   const parts = [];
   const fins = [];
   const skin = (t, deg, h) => {
-    const c = silver(0x5b4f49, 0xb3aaa2, 0.42 + 0.3 * smooth(20, 85, deg) - 0.22 * smooth(120, 175, deg) + 0.08 * Math.sin(t * 60), h);
+    const c = silver(0x52453e, 0xab9f95, 0.38 + 0.3 * smooth(20, 85, deg) - 0.22 * smooth(120, 175, deg) + 0.08 * Math.sin(t * 60), h);
     return mix(c, h > 0.72 ? 0x86a09a : 0x94849e, h > 0.72 || h < 0.2 ? 0.4 : 0); // 緑〜紫の照り
   };
   const g = gaper({
