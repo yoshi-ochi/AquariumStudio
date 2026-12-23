@@ -34,6 +34,9 @@ function hoverWeb(m, dt) {
   m.yaw += clamp(Math.atan2(Math.sin(d), Math.cos(d)), -1, 1) * 0.25 * dt;
 }
 
+/** 触手の長いクラゲ（trail）：触手の先が底に着かない、体の原点の高さ。水が浅くて足りなければ、水面の近くまで */
+const hangY = (m, box) => (m.beh.trail && m.fit ? Math.min(box.y0 + m.fit.low, box.y1 - m.L * 0.1) : -Infinity);
+
 export function pulse(m, ctx, dt) {
   const { box } = ctx;
   const L = m.L;
@@ -64,8 +67,8 @@ export function pulse(m, ctx, dt) {
     }
   } else {
     // 傘を縮めたときに上がり、開く間に少し沈む。層の上端で下り、下端で上りに切り替える
-    const lo = box.y0 + (box.y1 - box.y0) * m.beh.layer[0];
-    const hi = box.y0 + (box.y1 - box.y0) * m.beh.layer[1];
+    const lo = Math.max(box.y0 + (box.y1 - box.y0) * m.beh.layer[0], hangY(m, box));
+    const hi = Math.max(box.y0 + (box.y1 - box.y0) * m.beh.layer[1], lo + L * 0.05);
     if (m.y > hi) m.dirY = -1;
     if (m.y < lo) m.dirY = 1;
     m.y += (q < 0.3 ? 0.5 * L * (m.dirY > 0 ? 1 : 0.45) : -0.12 * L) * (m.beh.web ? 0.15 : 1) * dt;
@@ -85,7 +88,7 @@ export function pulse(m, ctx, dt) {
   m.pitch = 0;
   m.roll = 0;
   keepInside(m, ctx);
-  m.y = clamp(m.y, box.y0 + (m.beh.sit ? m.ground : L * 0.1), box.y1 - L * 0.1);
+  m.y = clamp(m.y, m.beh.sit ? box.y0 + m.ground : Math.max(box.y0 + L * 0.1, hangY(m, box)), box.y1 - L * 0.1);
   // カツオノエボシ：浮き袋が水面の上に出る高さに保ち、波で少し上下する（浅い水槽では底より下へは行かない）
   if (m.beh.afloat != null) m.y = Math.max(box.y0, (box.surf ?? box.y1 + 0.03) - m.beh.afloat * L + 0.01 * L * Math.sin(m.pp * 1.3));
 }

@@ -34,6 +34,7 @@ import { PELAGIC } from './behaviorPelagic.js';
  *           flow は定位点の流れの速さ（体長/秒）、reach は飛び出す距離（体長の倍数）、feed は飛び出す平均間隔（秒）、
  *           terr はなわばりの間隔（体長の倍数。混んだ水槽では詰める）、graze は石の藻を食む（アユ）、shoal は群れで定位する
  * layer は泳ぐ高さの範囲（水底0〜水面1）。events は周回中に起こす特別な行動
+ * trail   長い触手の先が底に着かない高さを保つ（pulse。アカクラゲなど）
  * afloat  浮き袋を水面から出して浮く（pulse。カツオノエボシ）。値は体長に対する、体の原点から水面までの高さ
  * school の群れは、群れの中の位置を分離・整列・結合で変え続け、ときどき分かれて合流する（lifeFlock.js・flockData.js）
  * 生き物どうし（lifeSocial.js）
@@ -263,6 +264,7 @@ export const ID_BEH = {
   futoago: B('herp', 0.3, { ground: 0 }),
   marineiguana: B('wander', 0.45, { layer: [0.03, 0.4], pause: 0.45, events: ['peck'] }), // 海底の海藻をかじりながら泳ぐ
   ginkakurage: B('pulse', 0.04, { layer: [0.88, 0.98] }), // ギンカクラゲ
+  ...Object.fromEntries(['akakurage', 'seanettle', 'amakusakurage', 'echizenkurage'].map((id) => [id, B('pulse', 0.05, { layer: [0.3, 0.9], trail: true })])), // 触手・口腕の長いクラゲ
   sakasakurage: B('rest', 0.05, { rest: [60, 180], layer: [0, 0.1], ground: 0.17 }), // サカサクラゲ
   // 第28弾（体形ごとの標準と違う種だけ）
   houraieso: B('wander', 0.2, { pause: 0.6, layer: [0.3, 0.8], hunt: 90 }), // 中層に浮かんで待ち、発光器で獲物を誘う
