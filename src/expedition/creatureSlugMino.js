@@ -3,6 +3,7 @@ import { ridged } from './creatureSlugMantleParts.js';
 import { MINO_A } from './creatureSlugMinoSpecs.js';
 import { MINO_B } from './creatureSlugMinoSpecs2.js';
 import { MINO_C } from './creatureSlugMinoSpecs3.js';
+import { MINO_D } from './creatureSlugMinoSpecs4.js';
 
 /**
  * ミノウミウシ類（第7弾、2026-12-23、参照なし型）：値の表で作り分ける。全長1に正規化、+X が頭、y=0 が底。種ごとの値と出典は creatureSlugMinoSpecs*.js。
@@ -95,6 +96,6 @@ export function minoSlug(S) {
   return finish(out);
 }
 
-const SPEC = { ...MINO_A, ...MINO_B, ...MINO_C };
+const SPEC = { ...MINO_A, ...MINO_B, ...MINO_C, ...MINO_D };
 /** この作り方のミノウミウシ類（id → 形） */
 export const MINO = Object.fromEntries(Object.entries(SPEC).map(([id, S]) => [id, () => minoSlug(S)]));
