@@ -8,5 +8,5 @@ export default {
     kamitsukigame: ['herp', 0.1, { ground: 0 }],
     aldabrazougame: ['herp', 0.05, { ground: 0 }],
   },
-  herp: { ookawauso: 'kotsumekawauso', kobitokaba: 'kapibara', mississippiwani: 'saltwatercroc', kamitsukigame: 'ishigame', aldabrazougame: 'kezume' },
+  herp: { ookawauso: 'kotsumekawauso', kobitokaba: { like: 'kapibara', low: 0.83, tilt: 0.2 }, mississippiwani: { like: 'saltwatercroc', low: 0.97, tilt: 0.13 }, kamitsukigame: 'ishigame', aldabrazougame: 'kezume' },
 };
