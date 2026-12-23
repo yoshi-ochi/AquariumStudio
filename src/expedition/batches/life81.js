@@ -24,7 +24,7 @@ export default {
     lingcod lumpsucker bigbelly redroman greenmoray porkfish bluehead lookdown spadefish nassau
     itajara barramundi amanogawa manjuuishimochi shichisenbera hikarikinmedai lakesturgeon colossoma blindcave
   `,
-  ready: [],
+  ready: ['lumpsucker', 'bigbelly'],
   beh: {
     ...all(HOPPERS, () => H(0.45)),
     ...all(TOADS, () => H(0.2)),
@@ -51,11 +51,15 @@ export default {
     higepenguin: ['diver', 2.7, { ground: 0, burst: 1.6, every: 18 }],
     macaroni: ['diver', 2.7, { ground: 0, burst: 1.6, every: 18 }],
     // 採取地の種のうち、体形の標準と違うもの
+    // 二枚貝は、はって歩かない（岩やサンゴに付く・砂の上に横たわる）
+    ...all('shoujougai himejako ukonhanegai hotategai', () => ['burrow', 0, { fixed: true, sand: true }]),
     swellshark: ['rest', 0.4, { rest: [30, 90] }], // 昼は岩の間で休む
     pajamashark: ['rest', 0.4, { rest: [30, 80] }],
     arafuraoose: ['rest', 0.25, { bury: 0.1, rest: [60, 180] }], // 底で待ち伏せる
     greensawfish: ['rest', 0.4, { rest: [30, 90] }],
     tongarisakata: ['rest', 0.5, { rest: [25, 70] }],
+    cownoseray: ['cruise', 0.4, { school: true, layer: [0.3, 0.85] }], // 群れで羽ばたき続ける
+    batray: ['wander', 0.4, { pause: 0.3, layer: [0.05, 0.6], events: ['peck'] }], // 泳いでは底を掘って貝を探す
     motoro: ['rest', 0.4, { bury: 0.4, rest: [25, 70] }],
     giantseabass: ['wander', 0.25, { pause: 0.5, layer: [0.1, 0.6] }], // 大きな体でケルプの間に浮かぶ
     lakesturgeon: ['wander', 0.35, { layer: [0.02, 0.2], events: ['peck'] }], // 底を泳いで口で探る

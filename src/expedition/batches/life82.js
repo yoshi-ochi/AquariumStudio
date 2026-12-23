@@ -5,5 +5,9 @@ export default {
     paipuuni rappauni takonomakura sukashikashipan kobuhitode itomakihitode nichirinhitode tezurumozuru nihonkumohitode baikanamako
     yumenamako torinoashi moulinrouge nipponumishida ooumishida hanaumishida ryuukyuuumishida somenyadokari umisaboten keyarimushi
   `,
-  ready: [],
+  ready: [
+    'kuroawabi', 'sazae', 'hoshidakara', 'umiusagi', 'okinaebisu', 'suijigai', 'hotategai', 'shoujougai', 'himejako', 'ukonhanegai',
+    'paipuuni', 'rappauni', 'takonomakura', 'sukashikashipan', 'kobuhitode', 'itomakihitode', 'nichirinhitode', 'tezurumozuru', 'nihonkumohitode', 'baikanamako',
+    'yumenamako', 'torinoashi', 'moulinrouge', 'nipponumishida', 'ooumishida', 'hanaumishida', 'ryuukyuuumishida', 'somenyadokari', 'umisaboten', 'keyarimushi',
+  ],
 };

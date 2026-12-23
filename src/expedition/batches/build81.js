@@ -1,2 +1,5 @@
-/** 第81弾（魚類29種）の組み立て（id → 関数）。書き方は build.js の先頭 */
-export default {};
+import { lumpsucker } from './lump81.js';
+import { bigbelly } from './horse81.js';
+
+/** 第81弾（魚類29種）の組み立て（id → 関数）。書き方は build.js の先頭。ほかの27種は輪郭のデータ（creatureAnatomyPhoto81*.js） */
+export default { lumpsucker, bigbelly };
