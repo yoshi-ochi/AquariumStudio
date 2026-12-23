@@ -71,7 +71,7 @@ export const PLANNED_REEF = [
   q('nishikifuuraiuo', 'ニシキフウライウオ', 'Solenostomus paradoxus', 'seahorse', 0.12, 4, 10, 0xe8a04a, 0xf0d090, 0xd8402a, 'diving', 'reef palau', 'ウミシダやヤギの中にすむ派手な色の魚。ひれが細かく枝分かれする。'),
   q('hekoayu', 'ヘコアユ', 'Aeoliscus strigatus', 'needle', 0.15, 2, 4, 0xc8b888, 0xe8e0c8, 0xb8a878, 'diving', 'reef palau', '頭を下にして逆立ちしたまま群れで泳ぐ。ウニのとげの間に隠れる。', { school: true }),
   q('kaeruankou', 'カエルアンコウ', 'Antennarius striatus', 'lump', 0.2, 2, 4, 0xc8a050, 0xe8d090, 0xb89040, 'diving', 'iso reef', '頭の突起の先の疑似餌を振って小魚を誘う。胸びれで海底を歩く。', { model: true }),
-  q('irokaeruankou', 'イロカエルアンコウ', 'Antennarius pictus', 'lump', 0.15, 3, 6, 0xe8502a, 0xf09070, 0xd8402a, 'diving', 'reef palau', '赤・黄・黒など色がさまざま。海綿にまぎれて獲物を待つ。'),
+  q('irokaeruankou', 'イロカエルアンコウ', 'Antennarius pictus', 'lump', 0.15, 3, 6, 0xe8502a, 0xf09070, 0xd8402a, 'diving', 'reef palau', '赤・黄・黒など色がさまざま。海綿にまぎれて獲物を待つ。', { model: true }),
   q('hanaokoze', 'ハナオコゼ', 'Histrio histrio', 'lump', 0.15, 2, 4, 0xa8884a, 0xd8c080, 0x987838, 'diving', 'iso reef caribbean', '流れ藻の中で暮らすカエルアンコウの仲間。'),
   q('onidarumaokoze', 'オニダルマオコゼ', 'Synanceia verrucosa', 'grouper', 0.35, 3, 6, 0x7a6a5a, 0xa89888, 0x6a5a4a, 'diving', 'reef palau redsea', '岩そっくりの姿で海底にひそむ。背びれのとげの毒は魚類最強。', { pat: 'mottle', mark: 0x3a2a20 }),
   q('kirinmino', 'キリンミノ', 'Dendrochirus zebra', 'moorish', 0.2, 2, 4, 0xc8603a, 0xf0c0a8, 0xd87050, 'diving', 'reef palau', '胸びれが扇のように丸く広がる小型のミノカサゴ。', { pat: 'bands', bands: 10, mark: 0x3a1a10 }),
@@ -189,5 +189,5 @@ export const PLANNED_REEF = [
   q('ginkakurage', 'ギンカクラゲ', 'Porpita porpita', 'jelly', 0.04, 2, 4, 0xb08a5c, 0x2a6ad0, 0x8ab8e8, 'diving', 'ocean reef hawaii', '金色の円盤の浮きで海面をただよう群体。縁に青い触手が並び、夏に岸へ打ち寄せられる。', { seasons: [1], model: true, jelly: { kind: 'porpita' } }),
   q('sakasakurage', 'サカサクラゲ', 'Cassiopea ornata', 'jelly', 0.1, 2, 4, 0x8e8e8c, 0xece6da, 0xb89a70, 'diving', 'reef palau', '傘を下にして海底に横たわり、口腕を上へ広げる。体の中の褐虫藻が光合成でつくる栄養で暮らす。', { model: true, jelly: { kind: 'cassiopea' } }),
   q('ojisan', 'オジサン', 'Parupeneus multifasciatus', 'perch', 0.25, 2, 3, 0xe8603a, 0xf0a890, 0xe8c050, 'diving gill', 'reef ocean palau hawaii', 'あごの下の2本の長いひげで砂の中の餌を探す。赤紫の体の後ろ半分に黒い横帯がある。', { pat: 'bands', bands: 2, mark: 0x2a1a1a }),
-  q('kumadorikaeruankou', 'クマドリカエルアンコウ', 'Antennarius maculatus', 'lump', 0.08, 3, 8, 0xf4f2ee, 0xffffff, 0xf08a30, 'diving', 'reef palau', '目から放射状にのびる赤褐色の模様が歌舞伎の隈取りに似る。胸びれで海底を歩く。', { pat: 'mottle', mark: 0xa8402a }),
+  q('kumadorikaeruankou', 'クマドリカエルアンコウ', 'Antennarius maculatus', 'lump', 0.08, 3, 8, 0xf4f2ee, 0xffffff, 0xf08a30, 'diving', 'reef palau', '目から放射状にのびる赤褐色の模様が歌舞伎の隈取りに似る。胸びれで海底を歩く。', { pat: 'mottle', mark: 0xa8402a, model: true }),
 ];
