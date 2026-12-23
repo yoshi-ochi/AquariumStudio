@@ -99,12 +99,12 @@ export function normalOf(at, u, deg) {
 }
 
 /** タコの目：皮膚のまぶた → 虹彩 → 横長のひとみ。返り値は部品 */
-export function octoEye(E, n, r, { lid, rim, iris, pupil = 0x0b0c10, sink = 0.7, bar = [0.56, 0.2] }) {
-  const g = eyeRings(E, n, [[r * 1.6, -r * sink, lid], [r * 1.16, r * 0.42, rim], [r * 0.8, r * 0.72, iris], [r * 0.6, r * 0.8, iris]], { k: 10 });
+export function octoEye(E, n, r, { lid, rim, iris, pupil = 0x0b0c10, sink = 0.7, bar = [0.56, 0.2], layers = null, lift = 0.97 }) {
+  const g = eyeRings(E, n, layers ?? [[r * 1.6, -r * sink, lid], [r * 1.16, r * 0.42, rim], [r * 0.8, r * 0.72, iris], [r * 0.6, r * 0.8, iris]], { k: 10 });
   const f = new Faces();
   const e1 = V(0, 1, 0).addScaledVector(n, -n.y).normalize();
   const e2 = n.clone().cross(e1);
-  const o = E.clone().addScaledVector(n, r * 0.97);
+  const o = E.clone().addScaledVector(n, r * lift);
   const q = (a, b) => o.clone().addScaledVector(e2, a * r * bar[0]).addScaledVector(e1, b * r * bar[1]);
   const ring = [[-1, 0], [-0.7, -1], [0.7, -1], [1, 0], [0.7, 1], [-0.7, 1]].map((p) => q(...p));
   for (let i = 1; i < 5; i++) f.tri(ring[0], ring[i], ring[i + 1], pupil, n);
