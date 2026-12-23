@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { loft, wound } from '../creatureKit.js';
-import { gaitLeg } from '../creatureHerpKit.js';
+import { finish, gaitLeg } from '../creatureHerpKit.js';
 import { ANG, Faces, V, backbone, curve, skull, spineBody, thorns, trunk } from '../creatureSpineKit.js';
 import { claw, done, hash3 } from './herp73.js';
 
@@ -11,6 +11,7 @@ import { claw, done, hash3 } from './herp73.js';
  * - toes：先が吸盤の円盤へ広がる指・爪のある指・水かき
  */
 const D = Math.PI / 180;
+const pick = (hex, ...a) => (typeof hex === 'function' ? hex(...a) : hex);
 
 /** 角度 → 断面の点の番号 */
 const tOf = (deg) => {
@@ -42,6 +43,45 @@ export function spined({ from, to, o = 0, height, yaw = () => 0, keys }) {
   };
   return { S, on, mouth, frame };
 }
+
+/** creatureZone.js の zoned の写し。端のふたの向きを、体が左右へ曲がっていても正しく決める（元は端が z = 0 にある前提） */
+export function zoned(S, us, zones) {
+  const f = new Faces();
+  const rows = us.map((u) => {
+    let from = 0;
+    const out = [[0, 0]];
+    zones.forEach((z, k) => {
+      const to = k === zones.length - 1 ? 180 : Math.min(180, Math.max(from, z.to(u)));
+      for (let i = 1; i <= z.n; i++) out.push([from + ((to - from) * i) / z.n, k]);
+      from = to;
+    });
+    return out;
+  });
+  const N = rows[0].length;
+  for (const side of [1, -1]) {
+    const pts = rows.map((r, j) => r.map(([deg]) => S(us[j], deg, side)));
+    const face = (a, b, c, u, deg, k) => {
+      const m = a.clone().add(b).add(c).divideScalar(3);
+      f.tri(a, b, c, pick(zones[k].hex, u, deg, hash3(m.x, m.y, m.z)), m.clone().sub(S(u, 0, 1).add(S(u, 180, 1)).multiplyScalar(0.5)));
+    };
+    for (let j = 0; j < us.length - 1; j++) for (let i = 0; i < N - 1; i++) {
+      const [a, b, c, d] = [pts[j][i], pts[j + 1][i], pts[j][i + 1], pts[j + 1][i + 1]];
+      const k = rows[j][i + 1][1];
+      const u = (us[j] + us[j + 1]) / 2;
+      const deg = (rows[j][i][0] + rows[j][i + 1][0] + rows[j + 1][i][0] + rows[j + 1][i + 1][0]) / 4;
+      if ((i + j) % 2) face(a, b, c, u, deg, k), face(c, b, d, u, deg, k);
+      else face(a, b, d, u, deg, k), face(a, d, c, u, deg, k);
+    }
+    for (const j of [0, us.length - 1]) { // 両端のふた
+      const mid = S(us[j], 0, 1).add(S(us[j], 180, 1)).multiplyScalar(0.5);
+      const k = us[j === 0 ? 1 : j - 1];
+      const out = mid.clone().sub(S(k, 0, 1).add(S(k, 180, 1)).multiplyScalar(0.5)).normalize();
+      for (let i = 0; i < N - 1; i++) f.tri(mid, pts[j][i], pts[j][i + 1], pick(zones[rows[j][i + 1][1]].hex, us[j], (rows[j][i][0] + rows[j][i + 1][0]) / 2, 0.5), out);
+    }
+  }
+  return f.build(true);
+}
+
 
 /** 点列 P と半径 R（[上下, 左右]）の管。up は最初の断面の上向き。断面の向きは、曲がりに合わせて順に受け渡す */
 export function tubeOn(P, R, hexFn, seg = 8, up = V(0, 1, 0)) {
@@ -128,6 +168,21 @@ export function specks(g, pick, lift = 0.0005) {
     for (let k = 1; k < 5; k++) f.tri(at(0), at(k), at(k + 1), spot.hex, n);
   }
   return f.build(true);
+}
+
+/** 左右へ曲がった体の、左右のまん中を z = 0 へ動かす */
+export function centerZ(parts) {
+  const box = new THREE.Box3();
+  parts.forEach((g) => { g.computeBoundingBox(); box.union(g.boundingBox); });
+  parts.forEach((g) => g.translate(0, 0, -(box.min.z + box.max.z) / 2));
+  return parts;
+}
+
+/** 泳ぐ種の仕上げ：外向きにそろえ、色相を動かさない印を付ける（底の種の done と違い、y = 0 で切らない） */
+export function floating(parts) {
+  finish(parts);
+  parts.forEach((g) => { g.userData.photo = true; });
+  return parts;
 }
 
 /** 歩くときに振るあしの印を付ける */

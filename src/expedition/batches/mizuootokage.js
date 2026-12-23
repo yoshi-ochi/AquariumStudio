@@ -1,8 +1,8 @@
 import { mix, smooth } from '../creatureKit.js';
 import { fitLength } from '../creatureSpineKit.js';
 import { eyeRings } from '../creatureCephKit.js';
-import { oval, strip, zoned } from '../creatureZone.js';
-import { Faces, V, done, hash3, legOf, limbTube, skull, specks, spined, toes, trunk } from './herp74.js';
+import { oval, strip } from '../creatureZone.js';
+import { Faces, V, done, hash3, legOf, limbTube, skull, specks, spined, toes, trunk, zoned } from './herp74.js';
 
 /**
  * ミズオオトカゲ Varanus salvator（参照なし型）。数値と出典は docs/model/batches/74.md。
