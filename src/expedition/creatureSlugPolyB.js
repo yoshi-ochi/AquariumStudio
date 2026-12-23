@@ -131,7 +131,7 @@ const MAKE = {
   },
   akaboshiumiushi(out) {
     const OR = 0xf0501c;
-    const B = loft(out, { ...GYMNO, n: 19, foot: 1.08, sole: 0xf6f2ec, paint: (q) => (q.t < 0.02 && q.k > 1 && q.k < 4 ? 0xf47830 : mix(0xfcfaf6, 0xe8e6e0, q.r)) });
+    const B = loft(out, { ...GYMNO, n: 19, foot: 1.08, sole: 0xf6f2ec, paint: (q) => mix(0xfcfaf6, 0xe8e6e0, q.r) });
     for (const [t, v, r] of grid(9, 3, rnd, 0.6)) if (t > 0.05 && t < 0.95 && Math.hypot((t - 0.6) * 8, v * 1.7) > 0.8) B.blob(t, v * 0.88, (0.0115 + 0.008 * r) * (t > 0.8 ? 0.65 : 1), r > 0.5 ? OR : 0xf46428, { sides: 9, jag: 0.1, seed: t * 40 + v });
     B.streak([[0.03, -0.6, 0.001], [0.018, 0, 0.0032], [0.03, 0.6, 0.001]], 0xf47830, { sub: 4, lift: 0.003 });
     B.streak([[0.88, 0, 0.001], [0.94, 0, 0.004], [0.99, 0, 0.001]], 0xf47830, { sub: 2 });

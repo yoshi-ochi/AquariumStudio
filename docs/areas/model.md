@@ -12,8 +12,8 @@
 **参考画像のある作り方（画像登録型）と無い作り方（参照なし型）の2つがあり、依頼の文から決める：`docs/model/modes.md`**（判定の表・情報の補完・確認・本番への流れ・報告の形。3つの Skill に共通）。弾ごとの工夫とユーザーの指示は `docs/model/fish.md`・`slug.md`・`creature.md`（作る分類のものだけ読む）。
 
 ## いまの状態
-- 本番の生き物は379種（うちウミウシ109種）。追加予定でモデル待ちは439種（うちウミウシ94種）。
-- **ウミウシ第6〜9弾（54種、すべて参照なし型）は、ユーザーの確認をもらい、2026-12-23 に公開した（#501）**：ドーリス類15・ミノウミウシ類16・フジタ類とスギノハ類11・嚢舌類と頭楯類12（948〜3,271 枚）。入口は `creatureSlugLofts.js`。着底生物は34種を作り、20種は餌調査待ちか、着底する相手がいない種（`slugHostData.js` の `SLUG_HOST_PENDING`）。確認の画像は `reference/fish/compare_umiushi_batch6a.jpg`〜`9b.jpg`。作り方は `docs/model/slug.md`。
+- 本番の生き物は379種（うちウミウシ109種）。第10〜17弾を公開すると473種（203種）。モデル待ちの残りは345種（ウミウシは0）。
+- **ウミウシ第10〜17弾（94種、すべて参照なし型。ブランチ `fish/umiushi-batch10`）は、形のユーザー確認待ち**：これで登録済みのウミウシは全種にモデルがある（第6〜9弾は #501）。着底生物は55種、29種は餌調査待ち、10種は着底する相手なし（`slugHostData.js` の `SLUG_HOST_PENDING`）。確認の画像は `reference/fish/compare_umiushi_batch10a.jpg`〜`16-17c.jpg`。作り方は `docs/model/slug.md`。
 - 採取地は26か所が地図に出ている（メコン川は第32弾のジャイアントスネークヘッドで3種になって出た。アジアアロワナも手に入る）。種が3種そろうまで出ないのは、アフリカの川と湖（2種）・南極海（2種）・有明海（0種）。
 - 最新は第55弾（下）。第50〜54弾は別ブランチ `fish/batch50-54` が使用中、第27弾は欠番。
 - **第55弾（鳥6種）は、ユーザーが6種とも形を承認し、2026-12-23 に公開した（#494）**：アデリーペンギン（画像登録型）・ガラパゴスペンギン（`creatureSoftPenguinWild.js`）、ウミウ・ウミネコ（新規登録。`creatureSoftSeabird.js`）、モモイロペリカン・ワタリアホウドリ（`creatureSoftSeabirdBig.js`）。2,478〜2,975 枚。海鳥の部品は `creatureBirdKit.js`、動きは `lifeWade.js`。作り方と出典は `docs/model/creature.md`。
@@ -30,8 +30,8 @@
 - **メガマウスザメの作り直し（2026-12-21、ブランチ `fish/megamouth-redo`、参照なし型）は、ユーザーが形を承認し、2026-12-21 に公開した（#432）**：輪郭から組み立てに変え、上下のあごを別の立体にして口の中を空洞にした（`creatureSoftMegamouth.js`、2,598 枚）。作り方は `docs/model/creature.md`。
 - **第39弾（深海と北の海の4種。2026-12-21、ブランチ `fish/deepsea-batch39`、すべて参照なし型）は、ユーザーが形を承認し、2026-12-21 に公開した（#431）**：ヨロイザメ・アブラボウズ・フサギンポ（新しく登録）は `gen39.py` → `creatureAnatomyPhoto39.js`（1,836〜2,564 枚）、アカグツは組み立ての `creatureSoftAkagutsu.js`（2,590 枚）。確認の画像は `reference/fish/compare_batch39_<id>.png`、作り方は `docs/model/fish.md`・`docs/model/creature.md`。
 - 第38弾（深海と淡水の8種）は 2026-12-21 に公開した（#430）：輪郭で作ったギンザメ・アリゲーターガー・ジャイアントスネークヘッド・ラブカは `gen38.py` → `creatureAnatomyPhoto38.js`、組み立てのダイオウイカ・ミズヒキイカ・コウモリダコ・ミドリフサアンコウは `creatureSoftDaiou.js`・`creatureSoftMizuhiki.js`・`creatureSoftVampire.js`・`creatureSoftChaunax.js`。作り方は `docs/model/fish.md`・`docs/model/creature.md`。
-- 第37弾（ミツクリザメ・タカアシガニの作り直し）は 2026-12-21 に公開した（#429）：`gen37.py` → `creatureAnatomyPhoto37.js`、`creatureSoftTakaashi.js`。
-- メンダコの作り直し（参照なし型）は 2026-12-21 に公開した（#427）：`creatureSoftMendako.js`（2,708 枚）。作り方は `docs/model/creature.md`。
+- 第37弾（ミツクリザメ・タカアシガニ、#429）：`gen37.py` → `creatureAnatomyPhoto37.js`、`creatureSoftTakaashi.js`。
+- メンダコの作り直し（#427）：`creatureSoftMendako.js`。
 - 第36弾（水族館スタンプの限定種7種、#421）は 2026-12-20 に公開した：`creatureSoftOtariid.js`・`creatureSoftDolphin.js`・`gen36.py`・`creatureSoftLump.js`（サクラダンゴウオ。ユーザーがモデルエディターで直した版 `src/expedition/edited/sakuradangouo.json` を採用）・`creatureSoftRockhopper.js`・`creatureSoftTunicate.js`。作り方は `docs/model/creature.md`。
 - 第35弾（ホッキョクグマ・メコンオオナマズの作り直し、#415）は 2026-12-20 に公開した。クマは四足の哺乳類専用の方法（`docs/model/mammal.md`、`creatureSoftBear.js`）、ナマズは `creatureSoftCatfish.js`。
 - 第34弾（水族館スタンプの14種、#414。魚2種は `gen34.py`、ほかは組み立て）と第33弾（オワンクラゲ・イロワケイルカ・バイカルアザラシ・サツマハオリムシ、#411・#412）は 2026-12-20 に公開した。
@@ -56,8 +56,8 @@
 - 第38・39弾：実機での見え方は未確認。組み立ての種（第38弾の4種・アカグツ）は、iPhone アプリにはアプリの更新（OTA か審査）で届く。
 - `gen33.py`・`gen34.py`・`gen37.py`・`gen38.py`・`gen39.py`・`gen41.py`・`gen42.py` と撮影の補助を本体の `reference/fish/_gen/` へ写す（本体への書き込みが止められたため、ワークツリーを片付ける前に）。組み立ての種は、iPhone アプリにはアプリの更新（OTA か審査）で届く。
 - 第40弾の残り：ウミイグアナは保留（下書きの PR #443）。イベリアトゲイモリ・ベルツノガエルも保留。3種とも指示があるまで触らない。再開するときは main を取り込み、`speciesReleases.js` の日付を直す。爬虫類の生き物ガチャは、モデルのある種が5種になった。
-- ウミウシ第6〜9弾：実機での見え方は未確認。組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。
-- ウミウシが乗る着底生物（カイメン・コケムシ・海藻など）とのセット：本番の25種と第6〜9弾の34種を試作し、ユーザーの確認待ち（`src/expedition/slugHostData.js`、決まりは `docs/model/slug.md`）。残り30種のうち8種は、写真に写っている相手の名前をユーザーに聞いている（フジエラミノ・エンビノアルダガイ・コンガスリ・ウデフリ・ハナビモ・イチゴミルク・ゴマフビロード・コールマン）。22種は写真が岩・砂・石灰藻だけ。水槽への組み込みは未着手。
+- ウミウシ第6〜17弾：実機での見え方は未確認。組み立てのコードなので、iPhone アプリにはアプリの更新（OTA か審査）で届く。第10〜17弾のマージが遅れるときは `speciesReleases.js` の日付を直す。
+- ウミウシが乗る着底生物（カイメン・コケムシ・海藻など）とのセット：第5弾までの25種・第6〜9弾の34種・第10〜17弾の55種を試作し、ユーザーの確認待ち（`src/expedition/slugHostData.js`、決まりは `docs/model/slug.md`）。第5弾までの残り30種のうち8種は、写真の相手の名前をユーザーに聞いている（フジエラミノ・エンビノアルダガイ・コンガスリ・ウデフリ・ハナビモ・イチゴミルク・ゴマフビロード・コールマン）。水槽への組み込みは未着手。
 - カクレクマノミ（ミッドナイト）の公開日が未記録（Issue #356。`npm run species:release` が今日の日付で足そうとする）。
 - 画像が届いた未作成の種を、「追加予定（採取地あり）」（`speciesRoster.js` の PLANNED）から順に作る。`npm run species:pull` は本体のフォルダで、main を最新にしてから実行する（古いと、公開済みの種が「情報が未補完」として `reference/fish/_custom.json` に戻る）。
 - 作りが粗い種（良い画像が届けば作り直す）：サザナミヤッコ、フレームエンゼルフィッシュ、ポリプテルス、ナベカ。
