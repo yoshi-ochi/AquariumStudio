@@ -6,6 +6,7 @@
  */
 import * as THREE from 'three';
 import { CREATURES } from '../../src/expedition/creatureData.js';
+import { PLANNED } from '../../src/expedition/speciesRoster.js';
 import { buildCreature } from '../../src/expedition/creatureBuilder.js';
 import { SLUG_HOSTS } from '../../src/expedition/slugHostData.js';
 import { buildHostUnit } from '../../src/flora/slugHosts.js';
@@ -13,7 +14,7 @@ import { floraMaterial } from '../../src/flora/floraMaterial.js';
 
 /** 体長1にそろえた組。戻り値 { group, tris }（tris は相手だけの三角形の数） */
 export function pair(id, { host = true } = {}) {
-  const def = CREATURES.find((c) => c.id === id);
+  const def = CREATURES.find((c) => c.id === id) ?? PLANNED.find((c) => c.id === id);
   const spec = SLUG_HOSTS[id];
   const group = new THREE.Group();
   const slug = buildCreature(def);
@@ -30,7 +31,7 @@ export function pair(id, { host = true } = {}) {
     slug.position.y += seat.y;
     if (seat.tilt) group.rotation.z = seat.tilt;
   }
-  return { group, tris, def, spec };
+  return { group, slug, tris, def, spec };
 }
 
 export function sheet({ ids = Object.keys(SLUG_HOSTS), cols = 4, size = 420, host = true, dir = [0.55, 0.62, 1], fit = 1 } = {}) {
