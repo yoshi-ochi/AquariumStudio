@@ -11,14 +11,16 @@ import { slugHallBlock } from '../expedition/slugMode.js';
 import { needsWater, waterNeed } from '../expedition/waterNeed.js';
 import { coin as yen } from './currency.js';
 import { tankVariants, addTankVariants, takeTankVariants, takeOneVariant } from '../breeding/variants.js';
-import { VARIANT_NAME } from '../breeding/morphColor.js';
+import { kindName, kindTexts } from '../breeding/variantKinds.js';
 import { modeOf } from '../breeding/breedData.js';
 import { fmtLeft } from '../management/buildTimes.js';
 import { t as tr } from '../i18n/i18n.js';
 
-/** 在庫・展示のアルビノなどの数の表示と、1匹ずつ出し入れするボタン */
-const variantText = (v) => [v.albino ? tr('アルビノ {0}', [v.albino]) : '', v.morph ? tr('変色 {0}', [v.morph]) : ''].filter(Boolean).map((s) => tr(' ・ {0}', [s])).join('');
-const variantButtons = (v, id, act, suffix) => ['albino', 'morph'].filter((k) => v[k] > 0).map((k) => ({ act, id: `${id}:${k}`, label: `${VARIANT_NAME[k]}${suffix}` }));
+/** 在庫・展示の色違いの数の表示と、1匹ずつ出し入れするボタン */
+const variantText = (v, id) => kindTexts(id, v).map((s) => tr(' ・ {0}', [s])).join('');
+const variantButtons = (v, id, act, suffix) => Object.keys(v).map((k) => ({ act, id: `${id}:${k}`, label: `${kindName(id, k)}${suffix}` }));
+/** ボタンの id（`種id:種類`）を分ける。種類にも「:」が入る（real:black など） */
+const splitKind = (key) => [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
 
 /** 水への依存の説明（水の中の種には出さない） */
 const NEED_TEXT = { land: tr('陸の生き物：水を抜いた水槽でも暮らせます'), shore: tr('水辺の生き物：水と陸の両方を使います') };
@@ -87,7 +89,7 @@ export class TankView {
     if (list.length) {
       const n = this.sel ? t.userData.creatures[this.sel] : 0;
       const panel = this.sel
-        ? qtyPanel({ title: getCreature(this.sel).name, info: creatureInfo(this.sel, tr('展示中 {0}{1}', [n, variantText(tankVariants(t, this.sel))])), max: n, qty: this.qty, buttons: [{ act: 'tank-unshow', id: `${this.sel}:{n}`, label: tr('{n}匹 バックヤードへ戻す'), primary: true }, ...variantButtons(tankVariants(t, this.sel), this.sel, 'tank-unshow-v', tr('を1匹戻す')), { act: 'tank-grow', id: this.sel, label: tr('育てる（{0}/{1}ピース）', [this.expeditions.pieces(this.sel), MAX_PIECES]) }] })
+        ? qtyPanel({ title: getCreature(this.sel).name, info: creatureInfo(this.sel, tr('展示中 {0}{1}', [n, variantText(tankVariants(t, this.sel), this.sel)])), max: n, qty: this.qty, buttons: [{ act: 'tank-unshow', id: `${this.sel}:{n}`, label: tr('{n}匹 バックヤードへ戻す'), primary: true }, ...variantButtons(tankVariants(t, this.sel), this.sel, 'tank-unshow-v', tr('を1匹戻す')), { act: 'tank-grow', id: this.sel, label: tr('育てる（{0}/{1}ピース）', [this.expeditions.pieces(this.sel), MAX_PIECES]) }] })
         : '';
       shown.push(creatureGrid(this.previews, list.map(([id, k]) => ({ id, n: k, pieces: this.expeditions.pieces(id) })), { sel: this.sel, panel }));
     }
@@ -150,7 +152,7 @@ export class TankView {
     if (!have) return qtyPanel({ title: c.name, sub: needNote(id), info: creatureInfo(id, tr('この水槽で {0}匹 展示中 ・ 在庫なし', [shown])), max: 0, qty: 0, buttons: [] });
     const fit = Math.max(0, Math.floor(free / c.slots));
     return qtyPanel({
-      title: c.name, sub: needNote(id), info: creatureInfo(id, tr('{0}所持 {1}{2} ・ {3}', [shown ? tr('展示中 {0} ・ ', [shown]) : '', have, variantText(this.expeditions.variantsOf(id)), fit > 0 ? tr('空き枠に収まるのは {0}匹まで', [fit]) : tr('空き枠なし（過密になります）')])), max: have, qty: this.list.qty,
+      title: c.name, sub: needNote(id), info: creatureInfo(id, tr('{0}所持 {1}{2} ・ {3}', [shown ? tr('展示中 {0} ・ ', [shown]) : '', have, variantText(this.expeditions.variantsOf(id), id), fit > 0 ? tr('空き枠に収まるのは {0}匹まで', [fit]) : tr('空き枠なし（過密になります）')])), max: have, qty: this.list.qty,
       buttons: [{ act: 'tank-show', id: `${id}:{n}`, label: tr('{n}匹 展示する'), primary: true }, ...variantButtons(this.expeditions.variantsOf(id), id, 'tank-show-v', tr('を1匹展示する'))],
     });
   }
@@ -213,15 +215,15 @@ export class TankView {
     if ( n <= 0 || !this.expeditions.take(id, n)) return;
     const list = (t.userData.creatures ??= {});
     list[id] = (list[id] ?? 0) + n;
-    addTankVariants(t, id, this.expeditions.lastVariants); // ふつうの個体が足りなければアルビノなども一緒に
+    addTankVariants(t, id, this.expeditions.lastVariants); // ふつうの個体が足りなければ色違いも一緒に
     syncLife(t);
     this.toast(tr('{0} を{1}匹展示しました', [c.name, n]));
     this.onChanged();
   }
 
-  /** アルビノなどを1匹展示する */
+  /** 色違いを1匹展示する */
   _showVariant(t, key) {
-    const [id, kind] = key.split(':');
+    const [id, kind] = splitKind(key);
     const c = getCreature(id);
     if (!c) return;
     const no = noWater(t, id) || slugHallBlock(t, id);
@@ -231,13 +233,13 @@ export class TankView {
     list[id] = (list[id] ?? 0) + 1;
     addTankVariants(t, id, { [kind]: 1 });
     syncLife(t);
-    this.toast(tr('{0}（{1}）を展示しました', [c.name, VARIANT_NAME[kind]]));
+    this.toast(tr('{0}（{1}）を展示しました', [c.name, kindName(id, kind)]));
     this.onChanged();
   }
 
-  /** アルビノなどを1匹バックヤードへ戻す */
+  /** 色違いを1匹バックヤードへ戻す */
   _unshowVariant(t, key) {
-    const [id, kind] = key.split(':');
+    const [id, kind] = splitKind(key);
     if (this.expeditions.usedSlots + getCreature(id).slots > this.expeditions.getCapacity()) return this.toast(tr('バックヤードの保持枠がいっぱいです'), { error: true });
     if (!takeOneVariant(t, id, kind)) return;
     syncLife(t);
@@ -257,7 +259,7 @@ export class TankView {
     if (!t.userData.creatures[id]) delete t.userData.creatures[id];
     syncLife(t);
     this.expeditions.give(id, n);
-    for (const k of ['albino', 'morph']) if (moved[k]) this.expeditions.addVariant(id, k, moved[k]);
+    this.expeditions.addVariants(id, moved);
     if (n < Math.min(have, Number(want) || 1)) this.toast(tr('保持枠が足りないため{0}匹だけ戻しました', [n]));
     this.onChanged();
   }

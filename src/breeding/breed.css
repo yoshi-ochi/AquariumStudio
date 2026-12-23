@@ -48,5 +48,6 @@ body[data-mode=tank]:not(.visiting) #fry-btn:not([hidden]) { display: flex; }
 .zc-slot small { color: var(--muted); font-size: 10px; line-height: 1.3; text-align: center; }
 .zc-pop { margin-top: 10px; }
 .zc-pop > b { font-size: 12px; }
+.zc-pop .zc-set.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 @media (prefers-reduced-motion: reduce) { .cap-care, .cap-fry, .cap-pa, .cap-bub, #fry-btn { animation: none; } }

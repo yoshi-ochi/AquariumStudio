@@ -76,9 +76,8 @@ export const SUCCESS_RATIO = 0.5;
 const BROOD = { egg: { 1: 6, 2: 4, 3: 3, 4: 2 }, brood: { 1: 6, 2: 4, 3: 3, 4: 2 }, polyp: { 1: 6, 2: 4, 3: 3, 4: 2 }, live: { 1: 4, 2: 3, 3: 2, 4: 1 } };
 export const broodOf = (id) => BROOD[modeOf(id)][getCreature(id)?.rarity ?? 1] ?? 1;
 
-/** アルビノ・変色個体の確率：0.5% から、繁殖技術の研究で最大 1.5% まで（アルビノ7割・変色3割） */
+/** 色違いの確率：0.5% から、繁殖技術の研究で最大 1.5% まで（どの種類になるかは variantKinds.js） */
 export const morphChance = (level) => 0.005 + 0.01 * (Math.min(100, Math.max(0, level)) / 100);
-export const MORPHS = { albino: t('アルビノ'), morph: t('変色個体') };
 
 /** 深海の種：繁殖水槽を深海繁殖装置に改造しないと繁殖できない */
 export const DEEP_DEVICE_PRICE = 2000;

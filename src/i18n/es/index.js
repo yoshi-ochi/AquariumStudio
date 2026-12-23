@@ -18,6 +18,7 @@ import hosts from './hosts.js';
 import seaweed from './seaweed.js';
 import server from './server.js';
 import minigames from './minigames.js';
+import morphs from './morphs.js';
 import sp1 from './species1.js';
 import sp2 from './species2.js';
 import sp3 from './species3.js';
@@ -27,4 +28,4 @@ import batches from './batches/index.js';
 export const species = { ...sp1, ...sp2, ...sp3, ...batches };
 export { places, joint } from './places.js';
 
-export default { ...ui, ...account, ...store, ...guide, ...life, ...game, ...build, ...tanks, ...screens, ...screens2, ...screens3, ...play, ...data1, ...data2, ...furniture, ...hosts, ...seaweed, ...server, ...minigames };
+export default { ...ui, ...account, ...store, ...guide, ...life, ...game, ...build, ...tanks, ...screens, ...screens2, ...screens3, ...play, ...data1, ...data2, ...furniture, ...hosts, ...seaweed, ...server, ...minigames, ...morphs };

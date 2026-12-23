@@ -2,10 +2,12 @@ import { getCreature } from '../expedition/creatureData.js';
 import { mulberry32 } from '../tanks/random.js';
 import { EARN } from '../management/walletData.js';
 import { CARE, CARE_GAP, SUCCESS_RATIO, careNeed, babiesOf, stageSeconds, broodOf, hasPair, isDeepSea, morphChance, DEEP_DEVICE_PRICE } from './breedData.js';
+import { pickKind, kindName, tidyKinds } from './variantKinds.js';
 import { TankBirth } from './tankBirth.js';
 import { t as tr } from '../i18n/i18n.js';
 
-const emptyRecord = () => ({ spawn: 0, hatch: 0, raised: 0, fail: 0, died: 0, albino: 0, morph: 0 });
+/** 種ごとの記録。色違いは生まれた種類ごとに数を足す（variantKinds.js の種類が、そのまま名前になる） */
+const emptyRecord = () => ({ spawn: 0, hatch: 0, raised: 0, fail: 0, died: 0 });
 
 /**
  * 繁殖：産卵（妊娠）→ふ化（出産）→保育の3段階を、繁殖施設の育成カプセル（置いた繁殖水槽1基＝1つ）で進める。
@@ -35,6 +37,11 @@ export class Breeding extends EventTarget {
 
   record(id) {
     return { ...emptyRecord(), ...this.state.records[id] };
+  }
+
+  /** これまでに生まれた色違い { 種類: 匹数 } */
+  bornKinds(id) {
+    return tidyKinds(id, this.state.records[id]);
   }
 
   _rec(id) {
@@ -248,19 +255,22 @@ export class Breeding extends EventTarget {
     const success = ratio >= SUCCESS_RATIO;
     delete this.jobs[uid];
     const babies = babiesOf(job.alive, ratio);
-    const morphs = { albino: 0, morph: 0 };
+    const morphs = {};
     const p = morphChance(this.backyard.level('breeding'));
-    for (let k = 0; k < babies; k++) if (this._rand(job) < p) morphs[this._rand(job) < 0.7 ? 'albino' : 'morph']++;
+    for (let k = 0; k < babies; k++) {
+      if (this._rand(job) >= p) continue;
+      const kind = pickKind(job.id, this._rand(job));
+      morphs[kind] = (morphs[kind] ?? 0) + 1;
+    }
     this.expeditions.discover(job.id);
     if (babies > 1) this.expeditions.give(job.id, babies - 1);
-    for (const k of ['albino', 'morph']) if (morphs[k]) this.expeditions.addVariant(job.id, k, morphs[k]);
-    rec.albino += morphs.albino;
-    rec.morph += morphs.morph;
+    this.expeditions.addVariants(job.id, morphs);
+    for (const [k, n] of Object.entries(morphs)) rec[k] = (rec[k] ?? 0) + n;
     if (success) rec.raised++;
     else rec.fail++;
     const gem = this.reward(job, ratio);
     if (gem) this.wallet?.grant(gem, success ? tr('保育成功：{0}', [c.name]) : tr('繁殖：{0}', [c.name]));
-    const extra = [morphs.albino ? tr('アルビノ{0}匹', [morphs.albino]) : '', morphs.morph ? tr('変色個体{0}匹', [morphs.morph]) : ''].filter(Boolean).join(tr('・'));
+    const extra = Object.entries(morphs).map(([k, n]) => tr('{0} {1}匹', [kindName(job.id, k), n])).join(tr('・'));
     const text = tr('{0}の赤ちゃんが{1}匹育ちました{2}。', [c.name, babies, extra ? tr('（{0}が生まれました！）', [extra]) : ''])
       + (ratio < 1 ? tr('世話は{0}%でした。1日2回世話をすると、もっと多く育ちます。', [Math.round(ratio * 100)]) : '');
     this.dispatchEvent(new CustomEvent('finished', { detail: { uid: +uid, id: job.id, kind: success ? 'raised' : 'partial', text, babies, morphs } }));

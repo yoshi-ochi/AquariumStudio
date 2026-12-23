@@ -1,0 +1,16 @@
+:root { color-scheme: dark; font-family: system-ui, 'Yu Gothic UI', sans-serif; }
+body { margin: 0; background: #0b2c3e; color: #e8f2f7; }
+header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px; background: #082230; border-bottom: 1px solid #1d4a60; }
+h1 { margin: 0 auto 0 0; font-size: 17px; }
+h1 small { font-weight: 400; color: #9cc0d0; }
+input, select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid #2b5c74; border-radius: 6px; background: #0f3d55; color: inherit; }
+section { padding: 14px 16px 4px; border-bottom: 1px solid #14405a; }
+h2 { margin: 0 0 8px; font-size: 15px; }
+.row { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+figure { margin: 0 0 10px; border: 1px solid #1d4a60; border-radius: 8px; overflow: hidden; background: #0f3d55; }
+figure.base { border-color: #4d7f95; background: #17495f; }
+figure img { display: block; width: 100%; aspect-ratio: 4 / 3; }
+figcaption { padding: 6px 9px 9px; font-size: 13px; line-height: 1.5; }
+figcaption b { display: block; font-size: 14px; }
+figcaption small { display: block; color: #a9c8d6; }
+.tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; background: #246079; font-size: 11px; }

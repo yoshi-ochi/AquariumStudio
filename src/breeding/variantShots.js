@@ -1,10 +1,11 @@
 import { getCreature } from '../expedition/creatureData.js';
 import { buildCreature } from '../expedition/creatureBuilder.js';
 import { generatePreviews } from '../core/previewRenderer.js';
+import { kindRev } from './variantKinds.js';
 import { shortUrl, thumbKey } from '../core/thumbCache.js';
 import { loadMany, saveMany } from '../water/waveCache.js';
 
-/** 色違い（アルビノ・変色）の画像。手に入れた物だけ、初めて出すときに端末で撮って保存する（配信はしない） */
+/** 色違いの画像。手に入れた物だけ、初めて出すときに端末で撮って保存する（配信はしない） */
 const urls = new Map(); // `種id|種類` → 画像の URL
 const asked = new Set();
 let queue = [];
@@ -13,7 +14,7 @@ let onReady = () => {};
 export const setVariantShotsReady = (fn) => (onReady = fn);
 
 const dispose = (o) => o.traverse((m) => m.material?.dispose?.()); // 形は種類ごとの共有なので捨てない
-const cacheKey = (d) => `thumb:v:${d.id}:${thumbKey('c', d.c)}`;
+const cacheKey = (d) => `thumb:v:${d.id}:${thumbKey('c', d.c)}${kindRev(d.kind)}`;
 
 async function run() {
   busy = true;
