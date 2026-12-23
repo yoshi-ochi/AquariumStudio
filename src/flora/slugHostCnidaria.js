@@ -1,5 +1,5 @@
 import { Unit, V, at, rgb, mix, tube, disc, blob, bead, stick } from './floraKit.js';
-import { TAU, clamp, lump, scatter, foot, mound, rock } from './slugHostParts.js';
+import { TAU, clamp, smooth, lump, scatter, foot, mound, rock } from './slugHostParts.js';
 
 /**
  * ウミウシが乗る刺胞動物・群体ボヤ（slugHosts.js の KINDS に登録）。単位はウミウシの体長＝1、原点が足の裏。
@@ -9,6 +9,8 @@ import { TAU, clamp, lump, scatter, foot, mound, rock } from './slugHostParts.js
  *   anemone  イソギンチャク：筒の体と、細長い触手。c：[体, 口盤, 触手]
  *   gorgon   ヤギ類：扇形に枝分かれし、枝に小さなポリプの点。c：[枝, 明るい所, ポリプ]
  *   tunicate こぶ状の群体ボヤ：小さな頭が柄の先に集まる。c：[体, 明るい所, ふち]
+ *   soft     ウミキノコ・ウネタケの仲間：太い柄の上に、ひだの寄った肉厚の傘。面に細かなポリプ。c：[傘, 明るい所, ポリプ]
+ *   vase     ホヤ（Rhopalaea・Clavelina）：透ける筒が1つずつ立ち、先に2つの口。c：[体, 明るい所, 口のふち]
  */
 const sway = (k) => (v) => k * clamp(v.y / 1.2) ** 2;
 
@@ -160,5 +162,63 @@ export function tunicate(r, o) {
   // 足の下：低い頭がすきまなく並ぶ
   for (let i = 0; i < 7; i++) for (let j = -1; j <= 1; j++) lobe(V(-0.6 + 0.2 * (i + 0.5 * (j & 1)), -0.16, 0.18 * j), V(0, 1, 0), 0.115, 0.07);
   for (const [x, z] of scatter(r, o.n ?? 26, 0.44, 1.08, 0.18)) lobe(V(x, -0.14, z), V(x * 0.5, 1, z * 0.5).normalize(), 0.09 + r() * 0.04, (z > 0.15 ? 0.08 : 0.2) * (0.7 + r() * 0.6));
+  return { unit: u, seat: { y: 0 } };
+}
+
+export function soft(r, o) {
+  const u = new Unit();
+  rock(u, r, { top: -0.3 });
+  const [a, b, polyp] = o.c.map((h) => rgb(h));
+  // 傘：足の下は平ら、縁へ向かって指のようなひだが大きくなる
+  const cap = (c, R, k, flat) => {
+    const H = (x, z) => { const t = Math.hypot(x, z) / R; const an = Math.atan2(z, x); return (0.12 * Math.sin(an * 7 + k) + 0.05 * Math.sin(an * 13 - k)) * smooth(0.5, 1, t) - 0.12 * smooth(0.75, 1, t); };
+    const g = disc(1, 56, 9);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const t = Math.hypot(p.getX(i), p.getZ(i));
+      const an = Math.atan2(p.getZ(i), p.getX(i));
+      const q = R * t * (1 + 0.09 * Math.sin(an * 7 + k + 1.2) * t);
+      const [x, z] = [Math.cos(an) * q, Math.sin(an) * q];
+      p.setXYZ(i, x + c.x, c.y + H(x, z) * (flat ? foot(x, z) : 1), z + c.z);
+    }
+    u.addFaces(g, (m) => mix(a, b, clamp(0.45 + (m.y - c.y) * 3 + (r() - 0.5) * 0.3)));
+    g.dispose();
+    // 傘の裏と柄
+    u.add(tube([c.clone().add(V(0, -0.45, 0)), c.clone().add(V(0, -0.26, 0)), c.clone().add(V(0, -0.1, 0))], (t) => R * (0.42 + 0.5 * t * t), 18), (i, m, v) => mix(a, b, 0.15 + r() * 0.2));
+    const n = Math.round(230 * R * R);
+    for (let i = 0; i < n; i++) {
+      const [d, an] = [Math.sqrt(r()) * R * 0.93, r() * TAU];
+      const [x, z] = [Math.cos(an) * d, Math.sin(an) * d];
+      if (flat && foot(x, z) < 0.8) continue;
+      const q = c.clone().add(V(x, H(x, z), z));
+      u.add(stick(0.006, 0.009, 0.045 + r() * 0.02, 3), polyp, at(q, V(x * 0.3, 1, z * 0.3)), sway(0.02));
+      u.add(bead(), polyp, at(q.clone().add(V(x * 0.015, 0.06, z * 0.015)), [0, r() * 3, 0], [0.022, 0.009, 0.022]), sway(0.02));
+    }
+  };
+  cap(V(0, 0, 0), o.R ?? 1.0, o.k ?? 1, true);
+  cap(V(-0.75, -0.1, -0.95), 0.5, 3, false);
+  cap(V(0.9, -0.14, -0.8), 0.42, 5, false);
+  return { unit: u, seat: { y: 0 } };
+}
+
+export function vase(r, o) {
+  const u = new Unit();
+  rock(u, r, { top: 0 });
+  const [a, b, rim] = o.c.map((h) => rgb(h));
+  for (const [x, z] of scatter(r, o.n ?? 15, 0.48, 1.08, 0.27)) {
+    const L = (z > 0.15 ? 0.2 : 0.46) * (0.7 + r() * 0.5);
+    const d = V(x * 0.35 + (r() - 0.5) * 0.3, 1, z * 0.35).normalize();
+    const p = V(x, -0.07, z);
+    const q = p.clone().addScaledVector(d, L);
+    const w = 0.082 + r() * 0.02;
+    u.add(tube([p, p.clone().lerp(q, 0.3), p.clone().lerp(q, 0.65), q], (t) => w * (0.62 + 0.75 * Math.sin(0.5 + t * 1.9) - 0.3 * t), 9), (i, m, v) => mix(a, b, clamp(v.distanceTo(p) / L - 0.15 + (r() - 0.5) * 0.25)), null, sway(0.02));
+    // 先の入水口（上）と、わきの出水口
+    const e = V(Math.cos(x * 9), 0.7, Math.sin(x * 9)).normalize();
+    for (const [c, n, k] of [[q, d, 0.62], [p.clone().lerp(q, 0.8).add(V(e.x * w * 0.6, 0, e.z * w * 0.6)), e, 0.48]]) {
+      const t = c.clone().addScaledVector(n, 0.055);
+      u.add(tube([c.clone().addScaledVector(n, -0.02), t], (s) => w * k * (1.15 - 0.2 * s), 8), b, null, sway(0.02));
+      u.add(disc(w * k, 8, 2, (s) => -0.02 * (1 - s)), (i, m, v) => (v.distanceTo(t) > w * k * 0.62 ? rim : mix(a, rim, 0.1)), at(t, n), sway(0.02));
+    }
+  }
   return { unit: u, seat: { y: 0 } };
 }

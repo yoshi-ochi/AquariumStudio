@@ -2,6 +2,7 @@ import { V, loft, feeler, ceras, rowsOf, eyes, finish, rnd } from './creatureSlu
 import { ridged } from './creatureSlugMantleParts.js';
 import { MINO_A } from './creatureSlugMinoSpecs.js';
 import { MINO_B } from './creatureSlugMinoSpecs2.js';
+import { MINO_C } from './creatureSlugMinoSpecs3.js';
 
 /**
  * ミノウミウシ類（第7弾、2026-12-23、参照なし型）：値の表で作り分ける。全長1に正規化、+X が頭、y=0 が底。種ごとの値と出典は creatureSlugMinoSpecs*.js。
@@ -9,7 +10,7 @@ import { MINO_B } from './creatureSlugMinoSpecs2.js';
  *   x0：頭の先の x ／ w・h：体の半幅と高さの表 ／ foot：足の倍率 ／ zc：うねり ／ paint(q)：体の色（creatureSlugLoft.js）
  *   rows：[[x, 本数, 長さの倍率], …] 横の列（片側）。place：rowsOf の並べ方 ／ shoes：[[x, 前後の幅, 本数, 倍率], …] 馬蹄形の束（背の側で閉じ、足の側へ開く弧）
  *   cer：{ len, r, bands(情報) => [[位置, 太さ, 手前の帯の色], …], bend：先の曲がり [x, y, 内向き], sides }
- *   rhino：{ x, v, len, fx, out, kind：'smooth' | 'fold'（ひだ）| 'papilla'（後ろに粒状の突起）, r, cols }　cols は feeler の [[u, 色], …]、fold は ridged の4色
+ *   rhino：{ x, v, len, fx, out, kind：'smooth' | 'fold'（ひだ）| 'papilla'（後ろに粒状の突起）| 'cup'（途中のふくらみ。nodes）, r, cols }　cols は feeler の [[u, 色], …]、fold は ridged の4色
  *   oral：{ len, r, cols, up, out }　口触手 ／ corner：{ len, r, hex }　足の前の角 ／ eye：目の位置 [t, v]
  *   draw(B, out)：斑・線
  */
@@ -69,6 +70,7 @@ export function minoSlug(S) {
     const at = B.P(B.T(R.x ?? x0 - 0.07), s * (R.v ?? 0.34)).add(V(0, -0.004, 0));
     const dir = V(R.fx ?? 0.25, 1, s * (R.out ?? 0.35)).normalize();
     if (R.kind === 'fold') ridged(out, at, dir, R.len, R.r, R.cols, { n: 6, sides: 5, stem: 0.26, taper: 0.55, ...R.fold });
+    else if (R.kind === 'cup') ceras(out, at, dir, R.len, R.r, R.nodes, { sides: 6 }); // 途中にふくらみのある触角
     else {
       const p = (t, b = 0) => at.clone().addScaledVector(dir, R.len * t).add(V(-0.25 * R.len * b, 0, 0));
       feeler(out, [p(0), p(0.35, 0), p(0.7, 0.2), p(1, 0.5)], R.r, R.r * 0.42, R.cols, { sides: 5 });
@@ -93,6 +95,6 @@ export function minoSlug(S) {
   return finish(out);
 }
 
-const SPEC = { ...MINO_A, ...MINO_B };
+const SPEC = { ...MINO_A, ...MINO_B, ...MINO_C };
 /** この作り方のミノウミウシ類（id → 形） */
 export const MINO = Object.fromEntries(Object.entries(SPEC).map(([id, S]) => [id, () => minoSlug(S)]));

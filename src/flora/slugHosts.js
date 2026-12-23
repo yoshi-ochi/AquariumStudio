@@ -1,8 +1,8 @@
 import { Unit, V, at, rgb, mix, rng, stick, tube, disc, blob, bead } from './floraKit.js';
 import { TAU, clamp, smooth, foot, lump, scatter, mound, rock, branch } from './slugHostParts.js';
 import { sponge } from './slugHostSponge.js';
-import { codium, grape, plume } from './slugHostAlgae.js';
-import { feather, tree, cup, anemone, gorgon, tunicate } from './slugHostCnidaria.js';
+import { codium, grape, plume, disks, laurel, grass, kelp } from './slugHostAlgae.js';
+import { feather, tree, cup, anemone, gorgon, tunicate, soft, vase } from './slugHostCnidaria.js';
 
 /**
  * ウミウシが乗る相手（食べもの・すみか）の形。1個体のウミウシの下に敷く一かたまりで、単位はウミウシの体長＝1（使うときに len 倍する）。
@@ -11,6 +11,7 @@ import { feather, tree, cup, anemone, gorgon, tunicate } from './slugHostCnidari
  *   web 枝が網につながった八放サンゴ（ポリプは縮んで色の点になる） / bush 枝分かれして茂るコケムシ / fan うちわ形の海藻（fringe：縁の糸、grain：付いた砂粒、line：縦の細い筋）
  *   sand 砂とミズヒキゴカイの糸 / raft 水面に浮くギンカクラゲ
  *   codium ミル / grape 海ぶどう類 / plume ハネモ（slugHostAlgae.js） ／ feather 羽状のヒドロ虫 / tree 樹枝状のヒドロ虫 / cup イボヤギ類 / anemone イソギンチャク / gorgon ヤギ類 / tunicate 群体ボヤ（slugHostCnidaria.js）
+ *   disks サボテングサ / laurel 紅藻（ソゾ） / grass アマモ / kelp コンブの葉（slugHostAlgae.js） ／ soft ウミキノコ類 / vase ホヤ（slugHostCnidaria.js）
  * どの種にどれを使うかは slugHostData.js。戻り値 { unit, seat: { y, tilt } }（ウミウシを置く高さと、前後の傾き）
  */
 function crust(r, o) {
@@ -98,11 +99,11 @@ function bush(r, o) {
   const [stem, tipC] = o.c.map((h) => rgb(h));
   const sway = (v) => 0.04 * clamp(v.y / 1.1) ** 2;
   for (const [x, z] of scatter(r, o.n ?? 9, 0.5, 1.05, 0.3)) {
-    branch(u, r, V(x, -0.08, z), V(x * 0.4, 1, z * 0.4).normalize(), 0.24 * (0.8 + r() * 0.4) * (z > 0.2 ? 0.6 : 1), 0.02, 2, { stem, fork: 3, open: 0.7 }, (p, d) => {
+    branch(u, r, V(x, -0.08, z), V(x * 0.4, 1, z * 0.4).normalize(), 0.24 * (0.8 + r() * 0.4) * (z > 0.2 ? o.low ?? 0.6 : 1), 0.02, 2, { stem, fork: 3, open: 0.7 }, (p, d) => {
       // 枝先：虫室が2列に並ぶ、平たい小枝の束
       for (let k = 0; k < 3; k++) {
         const dir = d.clone().add(V((r() - 0.5) * 1.1, 0.1, (r() - 0.5) * 1.1)).normalize();
-        const g = stick(0.017, 0.011, 0.17, 4).scale(1, 1, 0.45);
+        const g = stick(0.017, 0.011, 0.17 * (o.low && z > 0.2 ? 0.55 : 1), 4).scale(1, 1, 0.45);
         u.add(g, (i, q, v) => mix(stem, tipC, clamp(v.distanceTo(p) / 0.13)), at(p, dir), sway);
         g.dispose();
       }
@@ -239,7 +240,7 @@ function raft(r, o) {
   return { unit: u, seat: { y: -0.05 } };
 }
 
-const KINDS = { sponge, crust, finger, hydroid, stalk, bush, web, fan, sand, raft, codium, grape, plume, feather, tree, cup, anemone, gorgon, tunicate };
+const KINDS = { sponge, crust, finger, hydroid, stalk, bush, web, fan, sand, raft, codium, grape, plume, feather, tree, cup, anemone, gorgon, tunicate, disks, laurel, grass, kelp, soft, vase };
 
 /** 台を1つ作る。spec = { kind, c: 色, …形の値 } */
 export const buildHostUnit = (spec, seed = 1) => KINDS[spec.kind](rng(seed * 7919 + 17), spec);
