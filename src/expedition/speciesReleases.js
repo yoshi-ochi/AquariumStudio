@@ -576,7 +576,6 @@ export const RELEASES = {
   southernray: '2026-12-23',
   frenchgrunt: '2026-12-23',
   // 2026-12-23
-  kaeruankou: '2026-12-23',
   // 2026-12-23
   irokaeruankou: '2026-12-23',
   kumadorikaeruankou: '2026-12-23',

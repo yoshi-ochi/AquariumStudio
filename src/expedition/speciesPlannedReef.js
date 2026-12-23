@@ -70,7 +70,7 @@ export const PLANNED_REEF = [
   q('kamisoriuo', 'カミソリウオ', 'Solenostomus cyanopterus', 'seahorse', 0.15, 3, 6, 0x7a8a4a, 0xb8c890, 0x6a7a3a, 'diving', 'reef palau', '頭を下にした姿勢で海藻のようにただよう。'),
   q('nishikifuuraiuo', 'ニシキフウライウオ', 'Solenostomus paradoxus', 'seahorse', 0.12, 4, 10, 0xe8a04a, 0xf0d090, 0xd8402a, 'diving', 'reef palau', 'ウミシダやヤギの中にすむ派手な色の魚。ひれが細かく枝分かれする。'),
   q('hekoayu', 'ヘコアユ', 'Aeoliscus strigatus', 'needle', 0.15, 2, 4, 0xc8b888, 0xe8e0c8, 0xb8a878, 'diving', 'reef palau', '頭を下にして逆立ちしたまま群れで泳ぐ。ウニのとげの間に隠れる。', { school: true }),
-  q('kaeruankou', 'カエルアンコウ', 'Antennarius striatus', 'lump', 0.2, 2, 4, 0xc8a050, 0xe8d090, 0xb89040, 'diving', 'iso reef', '頭の突起の先の疑似餌を振って小魚を誘う。胸びれで海底を歩く。', { model: true }),
+  q('kaeruankou', 'カエルアンコウ', 'Antennarius striatus', 'lump', 0.2, 2, 4, 0xc8a050, 0xe8d090, 0xb89040, 'diving', 'iso reef', '頭の突起の先の疑似餌を振って小魚を誘う。胸びれで海底を歩く。'),
   q('irokaeruankou', 'イロカエルアンコウ', 'Antennarius pictus', 'lump', 0.15, 3, 6, 0xe8502a, 0xf09070, 0xd8402a, 'diving', 'reef palau', '赤・黄・黒など色がさまざま。海綿にまぎれて獲物を待つ。', { model: true }),
   q('hanaokoze', 'ハナオコゼ', 'Histrio histrio', 'lump', 0.15, 2, 4, 0xa8884a, 0xd8c080, 0x987838, 'diving', 'iso reef caribbean', '流れ藻の中で暮らすカエルアンコウの仲間。'),
   q('onidarumaokoze', 'オニダルマオコゼ', 'Synanceia verrucosa', 'grouper', 0.35, 3, 6, 0x7a6a5a, 0xa89888, 0x6a5a4a, 'diving', 'reef palau redsea', '岩そっくりの姿で海底にひそむ。背びれのとげの毒は魚類最強。', { pat: 'mottle', mark: 0x3a2a20 }),
