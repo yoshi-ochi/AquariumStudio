@@ -40,12 +40,11 @@ export function carapace(plates, dome, steps, { peak = () => [0, 0], paint = (he
     const top = dome(cx, c0[1]).add(V(0, list[list.length - 1][1] + dy, 0));
     for (let i = 0; i < n; i++) tri(last[i], last[(i + 1) % n], top, paint(list[list.length - 1][2], sc, hash3(i, c0[0], c0[1])), flip);
   }
-  if (under) {
-    for (let a = 0; a < 360; a += 7.5) f.tri(dome(...ring(a + 7.5, 1)), dome(...ring(a, 1)), under, underHex, V(0, -1, 0)); // 縁の内側をふさぐ
-    for (const sc of plates) if (sc.kind === 'm') for (const s of sc.mid ? [1] : [1, -1]) { // 縁から突き出た角の裏
-      const T = sc.pts.filter(([x, z]) => Math.hypot(x, z) > 0.995).map(([x, z]) => dome(x, z * s));
-      for (let i = 1; i < T.length - 1; i++) f.tri(T[0], T[i], T[i + 1], underHex, V(0, -1, 0));
-    }
+  // 縁の内側（中心の点 under へ）と、縁から突き出た角の裏をふさぐ。縁甲板の外の辺をそのまま使うので、縁からはみ出さない
+  if (under) for (const sc of plates) if (sc.kind === 'm' || sc.kind === 'n') for (const s of sc.mid ? [1] : [1, -1]) {
+    const T = sc.pts.filter(([x, z]) => Math.hypot(x, z) > 0.995).map(([x, z]) => dome(x, z * s));
+    for (let i = 1; i < T.length - 1; i++) f.tri(T[0], T[i], T[i + 1], underHex, V(0, -1, 0));
+    f.tri(T[0], T[T.length - 1], under, underHex, V(0, -1, 0));
   }
   return f.build(true);
 }

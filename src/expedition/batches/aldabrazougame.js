@@ -60,8 +60,9 @@ const NECK = spineBody(backbone({ from: 0, to: HEAD, o: [0.13, 0.215, 0], pitch:
 const NECK_S = [0, 0.05, 0.085, 0.115, 0.145, 0.172, 0.198, 0.223, 0.247, 0.27, 0.292, 0.31, 0.326, 0.342, 0.357, 0.372, 0.386, 0.398, 0.409, 0.418, 0.4255, 0.43, 0.432];
 
 export function aldabrazougame(c) {
-  const { belly, fin: hide } = c.colors;
-  const shell = mix(c.colors.body, 0x1c1a18, 0.16);
+  const { belly } = c.colors;
+  const hide = mix(c.colors.fin, 0x24221f, 0.22);
+  const shell = mix(c.colors.body, 0x1c1b1a, 0.36);
   const seam = mix(shell, 0x12110f, 0.68);
   const [low, high] = [mix(shell, 0x24221f, 0.42), mix(shell, 0x7c786e, 0.3)];
   // 成長線：外の縁から中央へ、せまい壁（暗い）と広い棚（明るい）を交互に置く段

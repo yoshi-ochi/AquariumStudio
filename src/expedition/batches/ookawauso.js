@@ -12,7 +12,7 @@ const [A, B] = [[0.225, 0.135], [0.372, 0.229]];
 const L2 = (B[0] - A[0]) ** 2 + (B[1] - A[1]) ** 2;
 
 export function ookawauso(c) {
-  const [body, fin] = [mix(c.colors.body, 0x20140c, 0.16), c.colors.fin]; // 濃い褐色
+  const [body, fin] = [mix(c.colors.body, 0x241c17, 0.42), c.colors.fin]; // 濃い褐色
   return paint(data, (p, q, down) => {
     const [u, v, w] = q;
     let k = mix(body, mix(body, 0x8a6a4c, 0.35), smooth(0.35, 0.9, down));

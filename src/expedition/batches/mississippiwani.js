@@ -48,11 +48,11 @@ export function mississippiwani(c) {
     plates.push({ p: q.p, n: q.n, long: q.f, len, w, h, lean, hex: mix(black, slate, 0.2 + 0.55 * hash3(s * 9, t, 1)) });
   };
   for (const side of [-1, 1]) {
-    // 背の鱗板：横17列。縦は中央6列、胴の太い所は8列
-    for (let k = 0; k < 17; k++) {
-      const s = 0.284 - k * 0.0168;
+    // 背の鱗板：横18列。縦は中央6列、胴の太い所は8列
+    for (let k = 0; k < 18; k++) {
+      const s = 0.284 - k * 0.0158;
       for (const [t, w, h] of [[0.42, 0.0078, 0.0085], [1.3, 0.0078, 0.0085], [2.2, 0.0072, 0.0075]]) scute(s, t, side, 0.0082, w, h);
-      if (k > 1 && k < 14) scute(s, 3.15, side, 0.0072, 0.0062, 0.0055);
+      if (k > 1 && k < 15) scute(s, 3.15, side, 0.0072, 0.0062, 0.0055);
     }
     for (const [s, t] of [[0.334, 0.75], [0.319, 0.8]]) scute(s, t, side, 0.0088, 0.0095, 0.0115); // 項鱗板：大きな4枚
     scute(0.327, 2.1, side, 0.0072, 0.0075, 0.0085); // その脇に1枚ずつ（計6枚）

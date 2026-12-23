@@ -57,7 +57,7 @@ export function kamitsukigame(c) {
   const shell = mix(c.colors.body, 0x3a3222, 0.25);
   const hide = mix(c.colors.fin, 0x4c4a3e, 0.45);
   const dark = mix(hide, 0x1e1c16, 0.6);
-  const pale = mix(c.colors.belly, 0xb0a88e, 0.55);
+  const pale = mix(c.colors.belly, 0xa09c8c, 0.7);
   const seam = mix(shell, 0x14100a, 0.6);
   const steps = (sc) => (sc.kind === 'm' || sc.kind === 'n'
     ? [[1, 0, seam], [0.8, 0.0028, mix(shell, 0x2a2216, 0.3)]]
@@ -92,7 +92,7 @@ export function kamitsukigame(c) {
     const [p1, q1] = [p, q].map(([x, z]) => [mid[0] + (x - mid[0]) * 0.86, z * 0.86]);
     f.tri(low(p, 0.05), low(q, 0.05), low(p1, 0.0455), mix(pale, shell, 0.35), V(0, -1, 0));
     f.tri(low(q, 0.05), low(q1, 0.0455), low(p1, 0.0455), mix(pale, shell, 0.35), V(0, -1, 0));
-    f.tri(low(p1, 0.0455), low(q1, 0.0455), low(mid, 0.0455), mix(pale, 0xd8cca4, 0.7), V(0, -1, 0));
+    f.tri(low(p1, 0.0455), low(q1, 0.0455), low(mid, 0.0455), mix(pale, 0xc8c2b0, 0.6), V(0, -1, 0));
     f.tri(low(p, 0.05), low(q, 0.05), low(mid, 0.06), shell, V(0, 1, 0));
   });
   parts.push(f.build(true));
@@ -112,7 +112,7 @@ export function kamitsukigame(c) {
       warts.push({ p: q.p, n: q.n, dir: q.f.clone().negate().addScaledVector(q.n, 0.9), len: 0.0085, w: 0.0036, hex: k % 2 ? hide : dark });
     }
     const chin = sk.on(0.462, 9.2, side, -0.001); // あごのひげ（1対）
-    warts.push({ p: chin.p, n: chin.n, dir: V(0.2, -1, side * 0.2), len: 0.011, w: 0.0024, hex: pale });
+    warts.push({ p: chin.p, n: chin.n, dir: V(0.2, -1, side * 0.2), len: 0.011, w: 0.0024, hex: mix(pale, hide, 0.5) });
     // 目：口先の近くで、斜め上を向く
     const e = sk.on(0.457, 3.35, side, -0.0022);
     parts.push(eyeRings(e.p, e.n, [[0.0115, -0.001, dark], [0.0084, 0.004, mix(hide, dark, 0.35)], [0.0061, 0.0048, 0x94824a]], { k: 10, stretch: 1.12 }));
@@ -129,7 +129,7 @@ export function kamitsukigame(c) {
       { n: 5, len: 0.055, spread: 106, dir: [0.75, side * 0.7], r: 0.0082, hex: (i, j) => (j ? hide : dark), claw: 0.025, clawHex: 0x2a241a, clawed: (i) => (side > 0 ? i !== 0 : i !== 4), web: mix(dark, hide, 0.4), short: 0.24 }, { steps: 9, seg: 9 }));
   }
   // かぎ形のくちばし：上あごの先が下へ曲がる
-  warts.push({ p: V(0.4965, 0.111, 0), n: V(1, 0.2, 0), dir: V(0.12, -1, 0), len: 0.0165, w: 0.0088, hex: mix(hide, 0x8a7c54, 0.38), flat: 1 });
+  warts.push({ p: V(0.4935, 0.1115, 0), n: V(1, 0.2, 0), dir: V(0.12, -1, 0), len: 0.0165, w: 0.0088, hex: mix(hide, 0x8a7c54, 0.38), flat: 1 });
   parts.push(spikes(saw), thorns(warts));
   return done(parts);
 }
