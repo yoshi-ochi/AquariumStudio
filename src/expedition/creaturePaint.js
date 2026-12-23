@@ -41,6 +41,42 @@ export function paint(g, pick, depth = 2) {
   return out;
 }
 
+/**
+ * 模様の境で面を切る：field(点) が正の側を hex で塗り、境（field = 0）が通る三角形はその線で切り分ける（境がぎざぎざにならない）。
+ * 切る前に、境のかかる面を depth 回だけ細かくする（曲がった境・小さな斑のため）。finish（wound）や脚の印の前に使う
+ */
+export function cutPaint(g, field, hex, depth = 1) {
+  const p = g.attributes.position;
+  const c = g.attributes.color;
+  const [pos, col] = [[], []];
+  const C = new THREE.Color(hex);
+  const inside = [C.r, C.g, C.b];
+  const put = (pts, base) => { for (const v of pts) { pos.push(v.x, v.y, v.z); col.push(...base); } };
+  const tri = (t, base, level) => {
+    const f = t.map(field);
+    const [ab, bd, da] = [[0, 1], [1, 2], [2, 0]].map(([i, j]) => new THREE.Vector3().addVectors(t[i], t[j]).multiplyScalar(0.5));
+    const center = new THREE.Vector3().add(t[0]).add(t[1]).add(t[2]).divideScalar(3);
+    if (level > 0 && new Set([...f, field(ab), field(bd), field(da), field(center)].map((v) => v > 0)).size > 1) {
+      for (const q of [[t[0], ab, da], [ab, t[1], bd], [da, bd, t[2]], [ab, bd, da]]) tri(q, base, level - 1);
+      return;
+    }
+    const odd = f.findIndex((v, i) => (v > 0) !== (f[(i + 1) % 3] > 0) && (v > 0) !== (f[(i + 2) % 3] > 0));
+    if (odd < 0) return put(t, f[0] > 0 ? inside : base);
+    const [a, b, d] = [0, 1, 2].map((k) => t[(odd + k) % 3]);
+    const [fa, fb, fd] = [0, 1, 2].map((k) => f[(odd + k) % 3]);
+    const [m, n] = [a.clone().lerp(b, fa / (fa - fb)), a.clone().lerp(d, fa / (fa - fd))];
+    put([a, m, n], fa > 0 ? inside : base);
+    put([m, b, d, m, d, n], fa > 0 ? base : inside);
+  };
+  for (let i = 0; i < p.count; i += 3) tri([0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(p, i + k)), [c.getX(i), c.getY(i), c.getZ(i)], depth);
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  Object.assign(out.userData, g.userData);
+  g.dispose();
+  return out;
+}
+
 /** 丸い斑の集まり：[[中心 [x, y, z], 半径], …]。中は inner、ふちは rim。外は null（元の色） */
 export const spots = (list, inner, rim, edge = 0.72) => (q) => {
   let best = Infinity;

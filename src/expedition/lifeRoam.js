@@ -219,7 +219,9 @@ export function walk(m, ctx, dt) {
   if (m.pose) {
     // 歩幅 gait（体長の倍数）。足が底で滑らないよう、進んだ距離のぶんだけ脚を回す
     m.pose.amp = ease(m.pose.amp, m.st === 'go' ? m.beh.gait : 0, 2, dt);
-    m.pose.ph = (m.pose.ph + (Math.PI * m.v * dt) / (m.beh.gait * m.L)) % TAU;
+    // 横歩きは、右（+Z）へ進むときと左へ進むときで、脚を回す向きが逆になる
+    const way = m.beh.side && (m.tx - m.x) * Math.sin(m.yaw) + (m.tz - m.z) * Math.cos(m.yaw) < 0 ? -1 : 1;
+    m.pose.ph = (m.pose.ph + (way * Math.PI * m.v * dt) / (m.beh.gait * m.L)) % TAU;
   }
   m.y = y;
   m.pitch = 0;

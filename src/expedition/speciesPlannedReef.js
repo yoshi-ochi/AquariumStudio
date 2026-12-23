@@ -167,7 +167,7 @@ export const PLANNED_REEF = [
   // 組み立ての体（creatureSlug.js）
   q('hohobenimo', 'ホホベニモウミウシ', 'Costasiella sp. 3', 'leafslug', 0.01, 3, 5, 0x5c9e30, 0xf4f2e4, 0xf07aa0, 'diving', 'reef palau', '黒島で見つかった1cmに満たないウミウシ。食べた海藻の葉緑体を背中の突起にためこみ、光合成に使う。', { mark: 0x2a2440, model: true }),
   q('gosikiebi', 'ゴシキエビ', 'Panulirus versicolor', 'lobster', 0.4, 3, 7, 0x4a6aa8, 0xd8e0f0, 0xf0f0f0, 'pots diving', 'reef palau', '青い体に白い線と黒い帯が並ぶ、五色に輝くイセエビの仲間。', { pat: 'bands', bands: 6, mark: 0xf0f0f0, model: true }),
-  q('kinchakugani', 'キンチャクガニ', 'Lybia tessellata', 'crab', 0.02, 3, 5, 0xe8b8a0, 0xf8e0d0, 0xd8a090, 'diving', 'reef palau', 'はさみに小さなイソギンチャクを持ち、ポンポンのように振って身を守る。'),
+  q('kinchakugani', 'キンチャクガニ', 'Lybia tessellata', 'crab', 0.02, 3, 5, 0xe8b8a0, 0xf8e0d0, 0xd8a090, 'diving', 'reef palau', 'はさみに小さなイソギンチャクを持ち、ポンポンのように振って身を守る。', { model: true }),
   q('monhanashako', 'モンハナシャコ', 'Odontodactylus scyllarus', 'lobster', 0.15, 3, 6, 0x2e8a4a, 0x8ac8a0, 0xd8381a, 'diving', 'reef palau gbr', 'こぶし状の脚で貝殻を割るほどのパンチを繰り出す。目は16種類の光を見分ける。', { model: true, kind: 'mantis' }),
   q('jugon', 'ジュゴン', 'Dugong dugon', 'whale', 3.0, 4, 120, 0x9a8a7a, 0xc8b8a8, 0x8a7a6a, 'diving', 'palau redsea gbr', '海草だけを食べる海の哺乳類。人魚伝説のもとになったといわれる。'),
   // ---- 和名だけの仮登録から追加（npm run species:add） ----

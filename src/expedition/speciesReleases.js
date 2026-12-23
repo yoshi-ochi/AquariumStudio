@@ -273,4 +273,8 @@ export const RELEASES = {
   uchiwaebi: '2026-12-23',
   furisodeebi: '2026-12-23',
   gosikiebi: '2026-12-23',
+  // 2026-12-23
+  shiomaneki: '2026-12-23',
+  kinchakugani: '2026-12-23',
+  krill: '2026-12-23',
 };

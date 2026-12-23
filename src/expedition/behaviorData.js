@@ -220,6 +220,9 @@ export const ID_BEH = {
   semiebi: B('crevice', 0.15, { walk: true, gait: 0.06 }),
   uchiwaebi: B('walk', 0.08, { side: false, gait: 0.04 }), // 砂地を歩く
   furisodeebi: B('walk', 0.05, { side: false, gait: 0.05 }), // 底をゆっくり歩く
+  shiomaneki: B('walk', 0.2, { side: true, gait: 0.1 }), // 干潟を横歩きし、脚を交互に踏み出す
+  kinchakugani: B('walk', 0.12, { side: true, gait: 0.08 }), // イソギンチャクを左右へ出したまま横歩き
+  krill: B('cruise', 1.2, { burst: 4, every: 30, school: true, tight: true, layer: [0.3, 0.9], escape: 10 }), // 水より重く、腹肢を漕いで泳ぎ続ける。底は歩かない
   takaashi: B('walk', 0.05, { side: false, gait: 0.09 }), // 深海の巨大ガニ。長い脚を交互に踏み出してゆっくり歩く
   mitsukurizame: B('cruise', 0.3, { layer: [0.05, 0.4] }), // 底の近くをゆっくり泳ぐ（体が柔らかく、活発でない）
   taraba: B('walk', 0.06, { side: false, gait: 0.08 }), // カニと違い、前へも歩く。脚を交互に踏み出す

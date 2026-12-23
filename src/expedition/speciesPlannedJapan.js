@@ -162,7 +162,7 @@ export const PLANNED_JAPAN = [
   q('mutsugorou', 'ムツゴロウ', 'Boleophthalmus pectinirostris', 'perch', 0.18, 3, 6, 0x6a6a5a, 0xc8c8b8, 0x5a6a8a, 'diving', 'ariake', '干潟を胸びれではい回り、跳び上がって求愛するハゼ。日本では有明海だけにすむ。', { pat: 'spots', mark: 0x6a9ad8 }),
   q('tobihaze', 'トビハゼ', 'Periophthalmus modestus', 'perch', 0.08, 2, 3, 0x7a7060, 0xd0c8b8, 0x6a6050, 'diving', 'ariake iso', '干潟の泥の上を跳ね回るハゼ。皮膚でも呼吸できる。', { pat: 'spots', mark: 0x3a3428 }),
   q('warasubo', 'ワラスボ', 'Odontamblyopus lacepedii', 'eel', 0.35, 3, 5, 0x8a6a78, 0xc8b0b8, 0x7a5a68, 'pots', 'ariake', '目が退化し、鋭い歯をむき出したハゼの仲間。有明海の泥の中にすむ。'),
-  q('shiomaneki', 'シオマネキ', 'Tubuca arcuata', 'crab', 0.04, 2, 3, 0x5a5a48, 0xd8d0c0, 0xe86a3a, 'diving', 'ariake', 'オスの片方のはさみがとても大きく、潮を招くように振って求愛する。'),
+  q('shiomaneki', 'シオマネキ', 'Tubuca arcuata', 'crab', 0.04, 2, 3, 0x5a5a48, 0xd8d0c0, 0xe86a3a, 'diving', 'ariake', 'オスの片方のはさみがとても大きく、潮を招くように振って求愛する。', { model: true }),
   // ---- 和名だけの仮登録から追加（npm run species:add） ----
   q('mukademino', 'ムカデミノウミウシ', 'Pteraeolidia semperi', 'aeolid', 0.06, 2, 3, 0x3aa4ec, 0xece6f4, 0x5a34a8, 'diving', 'iso reef palau', 'ムカデのように細長い体に、青いミノの束が何十対も並ぶ。体の中に褐虫藻をすまわせ、光合成の栄養をもらう。', { mark: 0xf4f0e0, model: true }),
   q('sarasaumiushi', 'サラサウミウシ', 'Goniobranchus tinctorius', 'doris', 0.04, 2, 3, 0xd8502c, 0xf6f4ec, 0xf2c224, 'diving', 'iso reef palau', '白い体に赤い網目模様が更紗のように広がり、ふちは黄色い。岩場で海綿を食べる。', { mark: 0xa02a4c, model: true }),
