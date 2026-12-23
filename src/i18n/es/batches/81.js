@@ -1,3 +1,23 @@
 /** 第81弾（カエル）の名前と解説のスペイン語訳 */
 export default {
+  ichigoyadoku: ['Rana flecha roja y azul', 'Una pequeña rana venenosa de Centroamérica, de cuerpo rojo y patas azules. La madre pone huevos en charquitos para alimentar a sus renacuajos.'],
+  kiobiyadoku: ['Rana venenosa de bandas amarillas', 'Una rana venenosa de cuerpo negro con anchas bandas amarillas. Vive en los bosques de Venezuela y países cercanos, y canta como un pájaro.'],
+  madarayadoku: ['Rana venenosa verde y negra', 'Una rana venenosa con manchas verdes y negras. El macho lleva a los renacuajos hasta el agua sobre su espalda.'],
+  moudokufukiya: ['Rana dorada venenosa', 'La rana más venenosa de todas, dorada de pies a cabeza. Los indígenas de Colombia han usado su veneno en los dardos de sus cerbatanas.'],
+  miiroyadoku: ['Rana venenosa tricolor', 'Una pequeña rana venenosa de cuerpo marrón rojizo con tres líneas de color verde amarillento pálido. Vive al pie de las montañas de Ecuador.'],
+  seakayadoku: ['Rana venenosa de dorso rojo', 'Una rana venenosa del tamaño de la punta de un dedo, con el dorso rojo y las patas con una red azul. Vive en los bosques de Perú.'],
+  ieamegaeru: ['Rana arborícola australiana', 'Una rana arborícola verde y rechoncha con cara de sueño. En Australia llega a entrar en las casas.'],
+  cranwelltsuno: ['Escuerzo de Cranwell', 'Una rana redonda que espera al acecho con su enorme boca. Enterrada entre hojas caídas, muerde todo lo que pasa por delante.'],
+  amazontsuno: ['Rana cornuda amazónica', 'Una rana con largas puntas parecidas a cuernos sobre los ojos. Espera a sus presas oculta entre las hojas caídas de la selva amazónica.'],
+  marumetapioca: ['Rana de Budgett', 'Una rana de cuerpo plano con ojos redondos que miran hacia arriba. Es famosa por abrir mucho la boca y gritar cuando se enfada.'],
+  afurikaushigaeru: ['Rana toro africana', 'Una rana grande del sur de África. El macho protege a los renacuajos y, cuando baja el agua, cava un canal para traer más.'],
+  sabitomato: ['Falsa rana tomate', 'Una rana de Madagascar cuyo cuerpo rojo y redondo parece un tomate. Si la atacan, suelta un líquido pegajoso.'],
+  amefukura: ['Rana de lluvia común', 'Una rana africana que se infla hasta quedar redonda como un bollo. No sabe nadar y sale de la tierra después de la lluvia.'],
+  juujimedoku: ['Rana lechera amazónica', 'Una rana arborícola del Amazonas con una cruz negra en los ojos. Suelta un líquido blanco como la leche y cría en el agua de los huecos de los árboles.'],
+  fleischmann: ['Rana de cristal de Fleischmann', 'Una «rana de cristal» a la que se le ve el corazón a través del vientre. Al dormir esconde su sangre roja en el hígado y se vuelve aún más transparente.'],
+  kokegaeru: ['Rana musgosa vietnamita', 'Una rana llena de verrugas, idéntica a un montón de musgo. Vive entre las rocas del norte de Vietnam y, si se asusta, se hace una bola y se finge muerta.'],
+  mitsuzuno: ['Rana cornuda malaya', 'Una rana del sudeste asiático con puntas sobre los ojos y en el hocico, igual que una hoja seca. Se queda quieta entre la hojarasca.'],
+  wallacetobi: ['Rana voladora de Wallace', 'Una rana que extiende sus grandes patas palmeadas y planea de árbol en árbol. Vive en lo alto de los árboles de Borneo y otras tierras cercanas.'],
+  sauvage: ['Rana mono encerada', 'Una rana que se unta su propia «cera» para no secarse. No salta: se agarra a las ramas y camina despacio.'],
+  kiniroadegaeru: ['Mantella dorada', 'Una pequeña rana de Madagascar, de color naranja dorado por todo el cuerpo. Solo vive en unos pocos bosques pantanosos.'],
 };
