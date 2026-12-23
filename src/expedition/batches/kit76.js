@@ -45,19 +45,17 @@ export function reliefBody(rows, { N = 20, pw = 0.85, ph = 0.8, relief = () => 0
   return { g, at };
 }
 
-/** 毛の房：根元 p から向き d へ、少し開いた細い三角錐を k 本。1本6面以下 */
-export function tuft(p, d, len, { k = 3, r = 0.008, fan = 0.35, across = [1, 0, 0], hexFn, sag = 0.25 }) {
+/** 毛の房：根元 p から向き d へ、少し開いて垂れる細い三角錐を k 本（1本6面）。1つの部品にまとめて返す */
+export function tuft(p, d, len, { k = 3, r = 0.008, fan = 0.35, across = [1, 0, 0], hex, sag = 0.25 }) {
   const D = V(d).normalize();
   const A = V(across).addScaledVector(D, -V(across).dot(D)).normalize();
   const B = new THREE.Vector3().crossVectors(D, A);
   return Array.from({ length: k }, (_, q) => {
     const u = k > 1 ? (q / (k - 1)) * 2 - 1 : 0;
-    const dir = D.clone().addScaledVector(A, u * fan).normalize();
-    const root = V(p).addScaledVector(A, u * r * k * 0.7);
-    const l = len * (1 - 0.22 * Math.abs(u) + 0.12 * (q % 2));
-    const mid = root.clone().addScaledVector(dir, l * 0.5);
-    const end = root.clone().addScaledVector(dir, l).add(new THREE.Vector3(0, -sag * l * 0.5, 0));
+    const l = len * (1 - 0.2 * Math.abs(u) + 0.14 * (q % 2));
+    const root = V(p).addScaledVector(A, u * r * k * 0.75);
+    const end = root.clone().addScaledVector(D.clone().addScaledVector(A, u * fan).normalize(), l).add(new THREE.Vector3(0, -sag * l, 0));
     const ring = (c, m) => [0, 1, 2].map((i) => { const a = (i / 3) * Math.PI * 2 + q; return c.clone().addScaledVector(A, Math.cos(a) * m).addScaledVector(B, Math.sin(a) * m).toArray(); });
-    return loft([ring(root, r), ring(mid, r * 0.8), ring(end, r * 0.08)], (j) => hexFn(j, q), { capStart: false, capEnd: false });
+    return loft([ring(root, r), ring(end, r * 0.1)], () => hex(q), { capStart: false, capEnd: false });
   });
 }

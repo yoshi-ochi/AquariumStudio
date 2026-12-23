@@ -48,7 +48,7 @@ function carapace() {
   const xs = [];
   for (let i = 0; i < OUT.length - 1; i++) xs.push(OUT[i], [(OUT[i][0] + OUT[i + 1][0]) / 2, (OUT[i][1] + OUT[i + 1][1]) / 2]);
   xs.push(OUT.at(-1));
-  const M = 26;
+  const M = 22;
   const us = Array.from({ length: M + 1 }, (_, i) => { const u = (i / M) * 2 - 1; return Math.sign(u) * Math.abs(u) ** 0.94; });
   const top = (x, z, w) => { const r = Math.min(1, Math.hypot(z / w, Math.max(0, Math.abs(x) - 0.08) / 0.155)); return Y + 0.052 * Math.max(0, 1 - r ** 3) ** 0.7 + relief(x, z) * Math.max(0, 1 - Math.abs(z / w) ** 8); };
   const rings = xs.map(([x, w]) => [
