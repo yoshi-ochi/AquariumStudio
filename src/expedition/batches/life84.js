@@ -1,6 +1,6 @@
 /** 第84弾（鳥）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: [],
+  ready: ['karugamo', 'ban', 'kaitsuburi', 'kosagi', 'goisagi', 'yamasemi', 'americaoshi', 'beniherasagi', 'koflamingo', 'hakutouwashi', 'shirokatsuodori', 'nishitsunomedori', 'higepenguin', 'gentoopenguin', 'macaronipenguin'],
   beh: {
     karugamo: ['wade', 0.24, { ground: 0 }],
     ban: ['wade', 0.26, { ground: 0 }],
@@ -18,6 +18,20 @@ export default {
     gentoopenguin: ['diver', 3.0, { ground: 0, burst: 1.7, every: 16 }],
     macaronipenguin: ['diver', 2.8, { ground: 0, burst: 1.6, every: 16 }],
   },
-  wade: { karugamo: 'magamo', ban: 'magamo', kaitsuburi: 'kanmurikaitsuburi', kosagi: 'daisagi', goisagi: 'aosagi', yamasemi: 'kawasemi', americaoshi: 'oshidori', beniherasagi: 'herasagi', koflamingo: 'flamingo', hakutouwashi: 'oowashi', shirokatsuodori: 'aoashi', nishitsunomedori: 'puffin' }, // sink（足の裏から水面まで）は、形の脚の長さに合わせて { like: 'magamo', sink: 0.12 } のように直す
+  // sink（足の裏から水面まで）は脚の長さに合わせる：水鳥は腹の下から体の高さの3分の1ほど、サギ類はすねの中ほど
+  wade: {
+    karugamo: { like: 'magamo', sink: 0.13 },
+    ban: { like: 'magamo', sink: 0.26 },
+    kaitsuburi: { like: 'kanmurikaitsuburi', sink: 0.24 },
+    kosagi: { like: 'daisagi', sink: 0.15 },
+    goisagi: { like: 'aosagi', sink: 0.09 },
+    yamasemi: { like: 'kawasemi', sink: 0.02 },
+    americaoshi: { like: 'oshidori', sink: 0.13 },
+    beniherasagi: { like: 'herasagi', sink: 0.14 },
+    koflamingo: 'flamingo',
+    hakutouwashi: { like: 'oowashi', sink: 0.05 },
+    shirokatsuodori: { like: 'aoashi', sink: 0.12 },
+    nishitsunomedori: { like: 'puffin', sink: 0.17 },
+  },
   diver: { higepenguin: 'adelie', gentoopenguin: 'humboldt', macaronipenguin: 'rockhopper' },
 };
