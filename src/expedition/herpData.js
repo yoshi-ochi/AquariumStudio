@@ -204,6 +204,45 @@ export const HERP = {
     },
   },
 
+  /** ニホンイシガメ：水辺と陸を行き来する。水の底で餌を探し、脚で水をかいて泳ぎ、陸の明るい所で甲羅を干す */
+  ishigame: {
+    home: 'both',
+    step: 0.11, turn: 1.1, wave: 0, swim: 0.75, beat: 1.8, swimWave: 0, paddle: 0.11, climb: 2.5, low: 0.75,
+    acts: [
+      act('forage', 'hungry', 1.2, [20, 40], { at: 'water', roam: true, snap: 0.5, pause: [2, 6] }),
+      act('bask', 'cold', 1.2, [30, 70], { at: 'land', place: 'sun' }),
+      act('swim', 'restless', 0.8, [8, 18], { at: 'water', roam: true, swim: true }),
+      act('hide', 'shy', 0.8, [20, 45], { place: 'cover' }),
+      act('crawl', 'restless', 0.4, [10, 20], { at: 'land', roam: true }),
+    ],
+    need: {
+      air: { bask: -1, else: 150 },
+      hungry: { forage: -30, else: 50 },
+      cold: { bask: -45, else: 80 },
+      restless: { swim: -12, crawl: -15, else: 55 },
+      shy: { hide: -30, else: 100 },
+    },
+  },
+
+  /** エラブウミヘビ：体をくねらせて泳ぎ、岩の間で餌を探す。肺で呼吸するので水面へ上がり、ときどき陸の物かげで休む */
+  seakrait: {
+    home: 'both',
+    step: 0.08, turn: 1.6, wave: 0.055, swim: 0.55, beat: 1.4, swimWave: 0.075, climb: 0.5,
+    acts: [
+      act('forage', 'hungry', 1.2, [15, 30], { at: 'water', roam: true, snap: 0.3, pause: [1.5, 4] }),
+      act('lie', 'tired', 0.9, [20, 45], { at: 'water', place: 'cover' }),
+      act('swim', 'restless', 1.2, [10, 24], { at: 'water', roam: true, swim: true }),
+      act('shore', 'dry', 0.8, [25, 55], { at: 'land', base: 0, place: 'cover' }),
+    ],
+    need: {
+      air: { shore: -1, else: 100 },
+      hungry: { forage: -22, else: 55 },
+      tired: { lie: -30, shore: -25, else: 50 },
+      restless: { swim: -12, else: 35 },
+      dry: { shore: -40, else: 120 },
+    },
+  },
+
   /** イリエワニ：ほとんど動かない。水面に背と目だけを出して浮くか、陸で日光を浴びるか、底に沈んで休む */
   saltwatercroc: {
     home: 'both',

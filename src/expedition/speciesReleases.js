@@ -262,4 +262,8 @@ export const RELEASES = {
   amerikabiibaa: '2026-12-23',
   kamonohashi: '2026-12-23',
   kotsumekawauso: '2026-12-23',
+  // 2026-12-23
+  ishigame: '2026-12-23',
+  osagame: '2026-12-23',
+  seakrait: '2026-12-23',
 };

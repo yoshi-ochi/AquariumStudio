@@ -21,6 +21,9 @@ import { waderKind } from './creatureSoftWader.js';
 import { herpKind } from './creatureSoftHerp.js';
 import { crocKind } from './creatureSoftCroc.js';
 import { tortoiseKind } from './creatureSoftTortoise.js';
+import { pondTurtleKind } from './creatureSoftPondTurtle.js';
+import { seakraitKind } from './creatureSoftSeakrait.js';
+import { leatherbackKind } from './creatureSoftLeatherback.js';
 import { tubeworm } from './creatureSoftTubeworm.js';
 import { bearKind } from './creatureSoftBear.js';
 import { amphiMammalKind } from './creatureSoftAmphiMammal.js';
@@ -242,10 +245,10 @@ export const RELIEF = { chochin: football, fuusen: balloon };
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない、6〜8 = 半陸生の姿勢。creaturePose.js） */
 export function extraSoftParts(c, helpers) {
-  const swimmer = editedKind(c) ?? dolphinKind(c, helpers) ?? pinnipedKind(c, helpers) ?? otariidKind(c, helpers) ?? mantaKind(c, helpers) ?? catfishKind(c, helpers) ?? lumpKind(c, helpers); // 泳ぐ海獣・マンタ（泳ぎ方 mode も種ごとに返す）
+  const swimmer = editedKind(c) ?? dolphinKind(c, helpers) ?? pinnipedKind(c, helpers) ?? otariidKind(c, helpers) ?? mantaKind(c, helpers) ?? catfishKind(c, helpers) ?? lumpKind(c, helpers) ?? leatherbackKind(c, helpers); // 泳ぐ海獣・マンタ（泳ぎ方 mode も種ごとに返す）
   if (swimmer) return swimmer;
   if (RELIEF[c.id]) return RELIEF[c.id](c);
-  const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? bearKind(c, helpers) ?? amphiMammalKind(c) ?? salamanderKind(c, helpers) ?? urodeleKind(c, helpers) ?? frogKind(c, helpers) ?? lizardKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
+  const animal = penguinKind(c, helpers) ?? otterKind(c, helpers) ?? waderKind(c, helpers) ?? herpKind(c, helpers) ?? crocKind(c, helpers) ?? tortoiseKind(c, helpers) ?? pondTurtleKind(c, helpers) ?? seakraitKind(c, helpers) ?? bearKind(c, helpers) ?? amphiMammalKind(c) ?? salamanderKind(c, helpers) ?? urodeleKind(c, helpers) ?? frogKind(c, helpers) ?? lizardKind(c, helpers); // ペンギン・ラッコ・水鳥・両生類・爬虫類（体形が whale や bird でも、kind で作る）
   if (animal) return { parts: animal, mode: POSE_MODE[c.kind] ?? 3 };
   if (c.id === 'vampire') return { parts: vampire(c), mode: POSE_MODE.dumbo };
   if (c.id === 'surume') return { parts: surume(c), mode: 0 };

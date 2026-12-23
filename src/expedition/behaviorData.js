@@ -249,6 +249,8 @@ export const ID_BEH = {
   akahara: B('herp', 0.25, { ground: 0 }),
   saltwatercroc: B('herp', 0.1, { ground: 0 }),
   kezume: B('herp', 0.1, { ground: 0 }),
+  ishigame: B('herp', 0.16, { ground: 0 }),
+  seakrait: B('herp', 0.14, { ground: 0 }),
   kapibara: B('herp', 0.22, { ground: 0 }), // 水辺の哺乳類：行動の選び方は herpDataMammal.js（ここの数は歩く速さ）
   amerikabiibaa: B('herp', 0.18, { ground: 0 }),
   kamonohashi: B('herp', 0.2, { ground: 0 }),

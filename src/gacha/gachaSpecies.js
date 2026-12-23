@@ -45,7 +45,7 @@ export const GACHA_PLANNED = [
   { ...g('reptile', 'kezume', 'ケヅメリクガメ', 'reptile', 0.7, 3, 20, 0xc8a468, 0xe6d6a6, 0xc0a674, 'Centrochelys sulcata', 'land', 'tropical', 'サハラ砂漠の南のふちの乾いた草原にすむ、アフリカ大陸で最大のリクガメ。後ろ足の付け根に蹴爪のような突起がある。'), model: true, kind: 'tortoise' },
   g('reptile', 'greeniguana', 'グリーンイグアナ', 'reptile', 1.5, 2, 10, 0x5a9a4a, 0x9ac87a, 0x4a7a3a, 'Iguana iguana', 'land', 'tropical', '川沿いの木の上で暮らし、危険が迫ると水に飛び込んで泳いで逃げる。'),
   g('reptile', 'basilisk', 'グリーンバシリスク', 'reptile', 0.7, 3, 16, 0x4aa84a, 0x9ad87a, 0x3a8a3a, 'Basiliscus plumifrons', 'shore', 'tropical', '危険を感じると後ろ足で水面を走って逃げる。頭と背中に帆のようなとさかがある。'),
-  g('reptile', 'seakrait', 'エラブウミヘビ', 'reptile', 1.2, 3, 16, 0x6a8aa8, 0xc8d8e0, 0x1a1a2a, 'Laticauda semifasciata', 'water', 'tropical', '黒い帯模様のウミヘビ。海で狩りをし、陸に上がって卵を産む。'),
+  { ...g('reptile', 'seakrait', 'エラブウミヘビ', 'reptile', 1.2, 3, 16, 0x6a8aa8, 0xc8d8e0, 0x1a1a2a, 'Laticauda semifasciata', 'water', 'tropical', '黒い帯模様のウミヘビ。海で狩りをし、陸に上がって卵を産む。'), model: true, kind: 'seakrait' },
   { ...g('reptile', 'saltwatercroc', 'イリエワニ', 'reptile', 5.0, 4, 70, 0x5a5a42, 0xd8d0a2, 0x3a3c2a, 'Crocodylus porosus', 'shore', 'tropical', '現生最大の爬虫類。河口から外洋まで泳ぎ、島から島へ渡ることもある。'), model: true, kind: 'croc' },
   g('reptile', 'gharial', 'インドガビアル', 'reptile', 5.0, 4, 65, 0x6a7a5a, 0xd8d0a8, 0x5a6a4a, 'Gavialis gangeticus', 'shore', 'tropical', '細長い口先で魚を捕らえるワニ。オスの鼻先にはつぼのようなこぶがある。'),
   // ---- 鳥類 ----
