@@ -1,10 +1,11 @@
-import { body, mix, smooth, spine } from './creatureKit.js';
+import { mix, smooth } from './creatureKit.js';
 import { hash3 } from './creatureHerpKit.js';
 import { Faces, V } from './creatureZone.js';
 import { FIN } from './finTag.js';
 import { assemble, eyeball, spike } from './creatureReliefKit.js';
 import { flesh, skinLine } from './creatureFlesh.js';
 import { MASSES } from './creatureFrogfishBody.js';
+import { X, hide, limb, rayFin } from './creatureFrogfishKit.js';
 
 /**
  * カエルアンコウ（Antennarius striatus）。参照なし型（2026-12-23 作り直し）。
@@ -24,7 +25,6 @@ import { MASSES } from './creatureFrogfishBody.js';
  * 推定：正面と上の輪郭（体幅）、ひれの付け根の範囲、尾びれの長さ、腕の長さと曲がる角度、筋の並び。
  */
 const SL = 0.76;
-const X = (s) => 0.5 - s;
 const F = flesh(MASSES);
 const [UP, DOWN] = [V(0, 1, 0), V(0, -1, 0)];
 const topY = (s) => F.hit(V(X(Math.min(s, 0.75)), 0.02, 0), UP, 0.4).y;
@@ -38,62 +38,16 @@ const skinHex = (p) => mix(mix(mix(TAN, DARK, 0.36 * smooth(0.08, 0.24, p.y)), P
 
 /** ひれの色：条をまたいで斜めに流れる暗い帯。i は半条ごと、k は付け根からの段 */
 const finHex = (a, b, c) => (i, k) => (Math.sin(i * a + k * b + c) > 0.42 ? mix(STREAK, 0x5a3c20, 0.6 * hash3(i, k, c)) : mix(TAN, i % 2 ? DARK : PALE, 0.32));
-/** 条のあるひれ：付け根から先まで3段。段は頂点を分け合うので、揺れても離れない。arch は途中のふくらみ */
-function rayFin(base, tips, n, hex, { notch = 0.9, fold = 0.004, arch = 0 } = {}) {
-  const g = new Faces();
-  const at = (P, u) => { const k = u * (P.length - 1); const i = Math.min(P.length - 2, Math.floor(k)); return V(...P[i]).lerp(V(...P[i + 1]), k - i); };
-  const M = n * 2 - 1;
-  const A = Array.from({ length: M }, (_, i) => { const [a, b] = [at(base, i / (M - 1)), at(tips, i / (M - 1))]; return [0, 0.36, 0.7, i % 2 ? notch : 1].map((k) => a.clone().lerp(b, k).add(V(0, arch * Math.sin(Math.min(1, k) * Math.PI), 0))); });
-  const nrm = A[M - 1][0].clone().sub(A[0][0]).cross(A[n - 1][3].clone().sub(A[n - 1][0])).normalize();
-  A.forEach((q, i) => q.forEach((p, k) => k && p.addScaledVector(nrm, i % 2 ? -fold : fold)));
-  for (let i = 0; i < M - 1; i++) for (let k = 0; k < 3; k++) {
-    g.tri(A[i][k], A[i + 1][k], A[i][k + 1], hex(i, k), nrm);
-    g.tri(A[i + 1][k], A[i + 1][k + 1], A[i][k + 1], hex(i, k), nrm);
-  }
-  return g.build(true);
-}
-
-/** 皮膚をかぶった太い棘・腕：path の点ごとに [体に沿う半径, 横の半径] */
-const limb = (path, radii, steps, hex, n = 7) => body(spine(path, radii, steps), hex, n);
 const blotch = (seed, q = 0.7) => (j, i) => (j > 0 && hash3(j, i, seed) > q ? mix(STREAK, DARK, 0.2 * hash3(i, j, seed)) : mix(TAN, DARK, 0.4 * hash3(j, i, seed + 1)));
 
 /** 口：正面から見た「∩」形の線（y 中央の高さ、drop 両端の下がり、w 半幅）と、線から外へ広がる輪 [離れ, 上くちびるの高さ, 下くちびるの高さ] */
 const MOUTH = { y: 0.056, drop: 0.07, w: 0.106 };
 const LIPS = [[0, -0.022, -0.02], [0.005, -0.002, 0.004], [0.013, 0.008, 0.013], [0.024, 0.0015, 0.006], [0.04, 0, 0]];
-const HALF = 10; // 半周の分割。HALF / 2 が口の角
-
-/** 皮：口の輪 → 顔を包む輪（頭の中の点から扇に広げる）→ 胴の輪切り、の順につなぐ。どの輪も点の数は同じ */
-function hide(f) {
-  const rows = LIPS.map(([t, up, lo]) => Array.from({ length: HALF + 1 }, (_, i) => {
-    const a = (i / HALF) * Math.PI;
-    const [k, c] = [Math.sin(a), Math.cos(a)];
-    const y = MOUTH.y - MOUTH.drop * k ** 2.2 + t * c;
-    const edge = 1 - 0.6 * k ** 6; // 角へ向かってくちびるが薄くなる
-    return face(y, (MOUTH.w + t * 0.8) * k, (c >= 0 ? up : lo) * edge).p;
-  }));
-  const C = V(X(0.22), 0.05, 0); // 口の輪の内側に見える高さ（外れると、あごの下で輪が裏返る）
-  // 輪ごとの開きの角度は、くちびるの外の輪が見える角度から 82° まで等分（あご袋の側は口に近い所から細かく刻む）
-  const rim = rows[rows.length - 1].map((p) => Math.acos(p.clone().sub(C).normalize().x));
-  for (const u of [0.16, 0.32, 0.49, 0.66, 0.83, 1]) rows.push(rim.map((q0, i) => {
-    const p = rows[LIPS.length - 1][i].clone().sub(C);
-    const a = (i / HALF) * Math.PI;
-    const a0 = Math.atan2(p.z, p.y);
-    const [q, b] = [q0 + (1.43 - q0) * u, a0 + (a - a0) * smooth(0, 1, u)];
-    return F.hit(C, V(Math.cos(q), Math.sin(q) * Math.cos(b), Math.sin(q) * Math.sin(b)));
-  }));
-  for (const s of [0.23, 0.285, 0.34, 0.395, 0.45, 0.505, 0.56, 0.615, 0.67, 0.72, SL]) {
-    rows.push(Array.from({ length: HALF + 1 }, (_, i) => { const a = (i / HALF) * Math.PI; return F.hit(V(X(s), 0.004, 0), V(0, Math.cos(a), Math.sin(a)), 0.4); }));
-  }
-  const mir = (p, side) => V(p.x, p.y, p.z * side);
-  for (const side of [1, -1]) for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < HALF; i++) {
-    const [a, b, c, d] = [rows[j][i], rows[j + 1][i], rows[j][i + 1], rows[j + 1][i + 1]];
-    for (const q of (i + j) % 2 ? [[a, b, c], [c, b, d]] : [[a, b, d], [a, d, c]]) {
-      const m = q[0].clone().add(q[1]).add(q[2]).divideScalar(3);
-      const lip = j === 1 ? mix(PALE, 0xc98a62, 0.55) : j === 2 ? mix(PALE, TAN, 0.35 + 0.3 * hash3(i, j, side)) : null;
-      f.tri(...q.map((p) => mir(p, side)), j === 0 ? (Math.abs(i + 0.5 - HALF / 2) < 1 ? 0x6b4226 : 0x2c1712) : lip ?? skinHex(m), mir(j < 3 ? V(1, i < HALF / 2 === (j === 1) ? -0.4 : 0.4, 0) : F.normal(m), side));
-    }
-  }
-}
+const SKIN = {
+  mouth: MOUTH, lips: LIPS, center: [0.22, 0.05], fan: [0.16, 0.32, 0.49, 0.66, 0.83, 1], trunk: [0.23, 0.285, 0.34, 0.395, 0.45, 0.505, 0.56, 0.615, 0.67, 0.72, SL], skin: skinHex,
+  gape: (i, half) => (Math.abs(i + 0.5 - half / 2) < 1 ? 0x6b4226 : 0x2c1712),
+  lip: (j, i, side) => (j === 1 ? mix(PALE, 0xc98a62, 0.55) : mix(PALE, TAN, 0.35 + 0.3 * hash3(i, j, side))),
+};
 
 /**
  * 胸びれ（右。左は z を反転）。肩は体の横の後ろ下。上腕は短く後ろ下・外へ出て、ひじは体のすぐ後ろ。
@@ -122,7 +76,7 @@ const CHIN = [[[-0.05, 0.03], [-0.085, 0.034]], [[-0.045, 0.078], [-0.09, 0.09]]
 
 export function frogfish() {
   const f = new Faces();
-  hide(f);
+  hide(f, F, SKIN);
   const parts = [];
   const fins = [];
   const dark = (i) => mix(STREAK, 0x5b3a1e, 0.35 * hash3(i, 2.2, 1));
