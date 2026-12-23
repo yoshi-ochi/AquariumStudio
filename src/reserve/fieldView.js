@@ -8,6 +8,7 @@ import { lifeOf } from '../tanks/tankLod.js';
 import { disposeObject } from '../tanks/tankBuilder.js';
 import { setSwayTime } from '../flora/floraMaterial.js';
 import { icon } from '../ui/icons.js';
+import { scrollToTabs } from '../ui/creatureBrowser.js';
 import { getParcel } from './reserveData.js';
 import { getField, fieldInterior, fieldSchoolMax } from './fieldData.js';
 import { buildFieldScene } from './fieldScenery.js';
@@ -47,7 +48,7 @@ export class FieldView {
     this.$('.rf-close').addEventListener('click', () => this._panel(false));
     this.$('.rf-list').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-act]');
-      if (b && !b.disabled && this.panel.act(b.dataset.act, b.dataset.id)) this._renderPanel();
+      if (b && !b.disabled && this.panel.act(b.dataset.act, b.dataset.id)) this._renderPanel(/^cg-(mode|genre)$/.test(b.dataset.act));
     });
     this.$('.rf-list').addEventListener('input', (e) => this.panel.input?.(e.target));
     reserve.addEventListener('change', () => this.isOpen && this._changed());
@@ -155,11 +156,13 @@ export class FieldView {
     if (on) this._renderPanel();
   }
 
-  _renderPanel() {
+  /** find：一覧のタブを切り替えたとき（一覧の先頭から見せる） */
+  _renderPanel(find = false) {
     const list = this.$('.rf-list');
     const top = list.scrollTop;
     list.innerHTML = this.panel.html(this.id);
-    list.scrollTop = top;
+    if (find) scrollToTabs(list, top);
+    else list.scrollTop = top;
   }
 
   _resize() {
