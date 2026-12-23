@@ -11,7 +11,7 @@ import { fold, sheetLine, sheetDot, shield } from './creatureSlugSheet.js';
  *   マダラウミコチョウ Sagaminopteron multimaculatum　緑褐の地に白・橙・カナリア黄の斑／側足は細長く内臓の塊より後ろまで／えら4葉、むちの突起なし／足は半透明の白に橙のふち
  * 推定：体の幅と高さ、斑の数。カラスキセワタの地色は、記載の変異のうち和名の由来の黒褐色を選んだ
  */
-const dots = (B, n, t, v, r, hexOf, seed, lift = 0.003) => { for (let i = 0; i < n; i++) B.blob(t[0] + (t[1] - t[0]) * rnd(i, seed), v * (rnd(i, seed + 1) * 2 - 1), r * (0.7 + 0.6 * rnd(i, seed + 2)), hexOf(i), { sides: 6, jag: 0.3, seed: i + seed, lift }); };
+export const dots = (B, n, t, v, r, hexOf, seed, lift = 0.003) => { for (let i = 0; i < n; i++) B.blob(t[0] + (t[1] - t[0]) * rnd(i, seed), v * (rnd(i, seed + 1) * 2 - 1), r * (0.7 + 0.6 * rnd(i, seed + 2)), hexOf(i), { sides: 6, jag: 0.3, seed: i + seed, lift }); };
 
 const MAKE = {
   karasukisewata(out) {
@@ -95,16 +95,16 @@ const MAKE = {
 };
 
 /** ウミコチョウ類の体（背の隆起がふくらむ、丸みのある断面） */
-function wing(out, S) {
+export function wing(out, S) {
   return loft(out, { n: 17, foot: 1.1, sec: [[0, 1], [0.45, 0.94], [0.8, 0.74], [1, 0.45], [0.9, 0.18]], nose: 0.35, ...S });
 }
 /** 頭楯の後ろに立つ短い水管 */
-function siphon(out, B, t, len, cols) {
+export function siphon(out, B, t, len, cols) {
   const o = V(B.X(t), B.H(t) + 0.01, 0);
   feeler(out, [o, o.clone().add(V(-0.012, len * 0.5, 0)), o.clone().add(V(-0.035, len, 0))], 0.036, 0.022, cols, { sides: 7 });
 }
 /** 後ろへ伸びる1対の平たい尾。len = [左, 右] */
-function tails(out, B, [left, right], r, cols) {
+export function tails(out, B, [left, right], r, cols) {
   for (const [s, l] of [[-1, left], [1, right]]) {
     const o = B.P(0.95, s * 0.5).add(V(0.02, -0.012, 0));
     feeler(out, [o, o.clone().add(V(-l * 0.5, -0.006, s * 0.018)), o.clone().add(V(-l, -0.012, s * 0.008))], r, r * 0.42, cols, { sides: 6, m: 3, fat: (u) => 0.85 + 0.4 * Math.sin(u * 3) });

@@ -16,12 +16,12 @@ import { frond } from './creatureSlugMantleJorunna.js';
  */
 
 /** えら：羽のような葉を、中心から放射状に。list = [[前後, 左右, 長さ], …] */
-const plume = (B, out, t, list, w, cols, { lift = 1 } = {}) => {
+export const plume = (B, out, t, list, w, cols, { lift = 1 } = {}) => {
   const c = B.P(t, 0).add(V(0, -0.008, 0));
   for (const [fx, fz, l] of list) frond(out, c.clone().add(V(fx * 0.012, 0, fz * 0.02)), V(fx, lift, fz), l, w, cols);
 };
 /** 外套のふちのひだ：面の線 v に沿って立つ帯 */
-const frill = (B, out, v, [t0, t1], n, h, spread, hexOf) => {
+export const frill = (B, out, v, [t0, t1], n, h, spread, hexOf) => {
   for (const s of [-1, 1]) {
     const row = Array.from({ length: n + 1 }, (_, i) => {
       const t = t0 + ((t1 - t0) * i) / n;
@@ -32,14 +32,14 @@ const frill = (B, out, v, [t0, t1], n, h, spread, hexOf) => {
     for (let i = 0; i < n; i++) out.push([row[i][0], row[i + 1][0], row[i][1], hexOf(i, 0, s)], [row[i + 1][0], row[i + 1][1], row[i][1], hexOf(i, 1, s)]);
   }
 };
-const horns = (B, out, t, v, len, r, cols, o = {}) => [-1, 1].forEach((s) => ridged(out, B.P(t, s * v).add(V(0, -0.006, 0)), V(o.fx ?? 0.2, 1, s * (o.out ?? 0.3)).normalize(), len, r, cols, { n: 6, sides: 5, stem: 0.26, taper: 0.55, ...o }));
-const lips = (B, out, len, r, cols) => [-1, 1].forEach((s) => {
+export const horns = (B, out, t, v, len, r, cols, o = {}) => [-1, 1].forEach((s) => ridged(out, B.P(t, s * v).add(V(0, -0.006, 0)), V(o.fx ?? 0.2, 1, s * (o.out ?? 0.3)).normalize(), len, r, cols, { n: 6, sides: 5, stem: 0.26, taper: 0.55, ...o }));
+export const lips = (B, out, len, r, cols) => [-1, 1].forEach((s) => {
   const p = V(0.485, B.H(0.03) * 0.42, s * B.W(0.04) * 0.75);
   feeler(out, [p, p.clone().add(V(len * 0.5, -0.004, s * len * 0.4)), p.clone().add(V(len * 0.75, -0.012, s * len))], r, r * 0.6, cols, { sides: 5 });
 });
 
-const LIMA = { w: [[0, 0.05], [0.05, 0.078], [0.14, 0.082], [0.4, 0.105], [0.62, 0.09], [0.82, 0.045], [1, 0.004]], h: [[0, 0.06], [0.05, 0.11], [0.14, 0.13], [0.42, 0.185], [0.6, 0.165], [0.82, 0.075], [1, 0.008]] };
-const GILL3 = [[0.75, 0, 0.15], [0.15, 0.75, 0.15], [-0.35, 0.62, 0.135], [0.15, -0.75, 0.15], [-0.35, -0.62, 0.135]];
+export const LIMA = { w: [[0, 0.05], [0.05, 0.078], [0.14, 0.082], [0.4, 0.105], [0.62, 0.09], [0.82, 0.045], [1, 0.004]], h: [[0, 0.06], [0.05, 0.11], [0.14, 0.13], [0.42, 0.185], [0.6, 0.165], [0.82, 0.075], [1, 0.008]] };
+export const GILL3 = [[0.75, 0, 0.15], [0.15, 0.75, 0.15], [-0.35, 0.62, 0.135], [0.15, -0.75, 0.15], [-0.35, -0.62, 0.135]];
 
 const MAKE = {
   sagamiryugu(out) {
