@@ -1,4 +1,4 @@
-import { ATRIUM_VOID, BASEMENT, isWing, isExtraFloor, CELL_SIZE, EXHIBIT_ZONES, GRID_X, GRID_Z, GRID_Z0, LAYOUT, SERVICE_WIDTH, WALL_EDITS, WING_YARD, ZONES, ZONE_TYPE, zoneHas, poolFree } from '../building/blueprint.js';
+import { ATRIUM_VOID, BASEMENT, isWing, isExtraFloor, CELL_SIZE, EXHIBIT_ZONES, GRID_X, GRID_Z, GRID_Z0, LAYOUT, SERVICE_WIDTH, WALL_EDITS, WING_YARD, ZONES, ZONE_TYPE, zoneHas, poolFree, onPoolSite } from '../building/blueprint.js';
 
 /**
  * 建物の1フロア分のマス目。形は間取り（blueprint.js）で決まり、解放済みのエリアだけ使える。
@@ -45,10 +45,11 @@ export class FloorPlan {
 
   /**
    * 1階：建物とバックヤードに囲まれて外から入れない空きマス（どのエリアの区画でもない所）もバックヤードにする。
-   * 本館と海獣広場のあいだに残る細い隙間など。外観もここまでを建物として扱う（src/building/siteYard.js）
+   * 本館と海獣広場のあいだに残る細い隙間など。外観もここまでを建物として扱う（src/building/siteYard.js）。
+   * イルカプールは回廊に囲まれ、区画の外へもはみ出すので、敷地（onPoolSite）は埋めない（埋めるとプールの真ん中に壁が立つ）
    */
   _fillHoles(floor) {
-    const inZone = (i, j) => ZONES.some((z) => z.floor === floor && zoneHas(z, i, j));
+    const inZone = (i, j) => onPoolSite(i, j) || ZONES.some((z) => z.floor === floor && zoneHas(z, i, j));
     const seen = new Uint8Array(this.GX * this.GZ);
     const stack = [];
     for (let i = 0; i < this.GX; i++) stack.push([i, 0], [i, this.GZ - 1]);
@@ -83,6 +84,8 @@ export class FloorPlan {
       // プールの区画は、観客席の外の空いた角（poolFree）には通路を回り込ませる
       for (const [x0, z0, x1, z1] of zone.rects) for (let j = Math.max(0, z0); j <= Math.min(this.GZ - 1, z1); j++) for (let i = Math.max(0, x0); i <= Math.min(this.GX - 1, x1); i++) if (!(pool && poolFree(i, j))) claimed[this.idx(i, j)] = 1;
     }
+    // 区画の外へはみ出しているプールの敷地にも足さない（回廊の内側に通路が付かないように）
+    if (floor === 0) for (let j = 0; j < this.GZ; j++) for (let i = 0; i < this.GX; i++) if (onPoolSite(i, j)) claimed[this.idx(i, j)] = 1;
     const entrance = ZONES.findIndex((z) => z.id === 'entrance' && z.floor === floor);
     const add = [];
     const sides = new Set(); // 辺の外に足した方向（"i,j,a,b"）。角を埋めるときに使う
