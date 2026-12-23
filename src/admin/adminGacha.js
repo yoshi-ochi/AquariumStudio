@@ -67,7 +67,7 @@ export class GachaTab {
     });
     const odds = isOpen(m.id) ? oddsOf(m.id).map((t) => `${RARITY_NAME[t.rarity]} ${+t.rate.toFixed(2)}%（${t.species.length}種）`).join(' ・ ') : '出る種を足すと表示します';
     return `<section class="ad-card"><h3>${esc(m.name)} <small>${this._state(m)}</small></h3>
-      <div class="ad-grid">${text('名前', 'name', 24)}${text('名前（英語・任意）', 'nameEn', 40)}${text('説明', 'text', 120)}${text('説明（英語・任意）', 'textEn', 200)}${text('名前（繁体字・任意）', 'nameZh', 24)}${text('説明（繁体字・任意）', 'textZh', 120)}${text('名前（韓国語・任意）', 'nameKo', 24)}${text('説明（韓国語・任意）', 'textKo', 120)}
+      <div class="ad-grid">${text('名前', 'name', 24)}${text('名前（英語・任意）', 'nameEn', 40)}${text('説明', 'text', 120)}${text('説明（英語・任意）', 'textEn', 200)}${text('名前（繁体字・任意）', 'nameZh', 24)}${text('説明（繁体字・任意）', 'textZh', 120)}${text('名前（韓国語・任意）', 'nameKo', 24)}${text('説明（韓国語・任意）', 'textKo', 120)}${text('名前（スペイン語・任意）', 'nameEs', 40)}${text('説明（スペイン語・任意）', 'textEs', 200)}${text('名前（タイ語・任意）', 'nameTh', 40)}${text('説明（タイ語・任意）', 'textTh', 200)}
       <label class="ad-field"><span>景色と演出</span><select data-g="${m.id}:scene">${SCENES.map(([v, t]) => `<option value="${v}" ${m.scene === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="ad-field"><span>始まり（日本時間）</span>${from}</label><label class="ad-field"><span>終わり（日本時間）</span>${until}</label></div>
       <h4>出る種 ${m.species.length}種 <small>${odds}</small></h4><div class="ad-chips">${chips.join('') || '<span class="ad-note">いません</span>'}</div>

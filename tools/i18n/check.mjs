@@ -82,7 +82,7 @@ const marks = (x) => (x.match(/\{\w+\}|<\/?\w+[^>]*>/g) ?? []).sort().join('');
 let failed = false;
 let missingAll = [];
 /** 訳のある言語（src/i18n/<言語>/） */
-const LABELS = { en: '英語', ko: '韓国語', 'zh-TW': '繁体字（台湾）', 'zh-HK': '繁体字（香港）' };
+const LABELS = { en: '英語', ko: '韓国語', 'zh-TW': '繁体字（台湾）', 'zh-HK': '繁体字（香港）', 'zh-CN': '簡体字', es: 'スペイン語', th: 'タイ語' };
 const LANGS = fs.readdirSync('src/i18n', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 for (const code of LANGS) {
   const label = LABELS[code] ?? code;

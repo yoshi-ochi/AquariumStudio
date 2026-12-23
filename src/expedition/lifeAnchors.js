@@ -20,7 +20,7 @@ import { inPoly } from '../tanks/polyInside.js';
 const SHAPE_SURFACE = [16, 24, true]; // 表面ちょうど（高さの層・向きの区画・区画の半径は平均）
 const SHAPE_MASS = [10, 16]; // 塊状・板状のサンゴ
 const SHAPE_SIMPLE = [6, 12]; // 細かい形の簡略化
-const FINE = new Set(['tosaka', 'akayagi', 'junceella', 'acropora', 'umieda', 'pocillopora']); // 枝・房の細かい種
+const FINE = new Set(['tosaka', 'akayagi', 'junceella', 'acropora', 'umieda', 'pocillopora', 'seriatopora']); // 枝・房の細かい種
 const SOFT_PASS = new Set(['heteractis', 'stichodactyla']); // イソギンチャク（クマノミが中にすむ）
 
 /** 当たり判定の付け方：'wood'（球の列）・[層, 区画]（輪郭）・null（付けない） */

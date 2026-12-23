@@ -215,3 +215,132 @@ Aquarium Studio 是一款用 3D 打造、培育自己水族館的建造經營模
 | aquastu.unlock.team2 | `調查隊永久解鎖（第2隊）` | `可同時派出的調查隊再增加1隊` |
 | aquastu.unlock.bigwood | `大型沉木組` | `一次解鎖全部10種大型沉木` |
 | aquastu.unlock.slugstage | `海蛞蝓館` | `解鎖海蛞蝓專用建築與採集模式` |
+
+## スペイン語（Español・メキシコ）
+App Store Connect の「App情報」でローカリゼーションに「スペイン語（メキシコ）」を足し、版のページと App内課金の各商品に下の文を入れる（未入力）。アプリの画面が端末の言語でこの言語になる版（`CFBundleLocalizations` に es を入れた版）を審査に出すときに入れる。画像は当面、英語の版を使う。
+
+- **アプリ名**（30文字まで）：`Aquarium Studio - Akusuta`
+- **サブタイトル**（30文字まで）：`Crea tu acuario 3D`
+- **プロモーション用テキスト**：
+```
+Tiburones ballena, delfines y babosas marinas en tu propio acuario. Coloca peceras, reúne criaturas de mares de todo el mundo y llena tus salas de visitantes.
+```
+- **概要**：
+```
+Aquarium Studio es un juego de simulación en 3D en el que construyes y administras tu propio acuario.
+
+■ Construye tu acuario
+Empieza con unas peceras pequeñas y crece hasta tener una pecera gigante, un estadio de delfines y un anexo. Decora cada pecera con rocas, troncos y corales a tu gusto.
+
+■ Reúne criaturas
+Envía equipos de expedición a los mares y ríos de Japón y a océanos de todo el mundo para reunir más de 250 especies: peces, medusas, camarones y cangrejos, babosas marinas y más. Todo lo que encuentres queda registrado en tu guía de especies.
+
+■ Cuídalas y haz crecer tu acuario
+Ajusta la temperatura del agua de cada pecera y mantén felices a tus criaturas con comida y limpieza. Mejores exhibiciones atraen más visitantes y suben tus ingresos y tu nivel.
+
+■ Juega con otros
+Visita los acuarios de tus amigos y únete a una alianza para hacer expediciones conjuntas. Comparte tu pecera favorita con un enlace.
+
+■ Sellos de acuarios
+Visita acuarios reales de Japón para conseguir su sello y la criatura emblemática de cada uno (tu ubicación solo se usa al obtener un sello).
+
+* Tus datos de juego se guardan en tu cuenta. Puedes empezar sin iniciar sesión y añadir después un correo, Apple o Google.
+* Contiene compras dentro de la app.
+```
+- **キーワード**（100文字まで）：`acuario,peces,oceano,mar,pecera,simulacion,tycoon,coleccion,medusa,tiburon,delfin,idle,3d`
+- **マーケティングURL**：`https://yoshi-ochi.github.io/AquariumStudio/?lang=es&utm_source=appstore`
+
+| 商品ID | 表示名 | 説明 |
+|---|---|---|
+| aquastu.dia300〜dia22000 | `300 diamantes` | `300 diamantes para usar en el juego` |
+| aquastu.pass.30days | `Pase de director (30 días)` | `30 días: 24 h de ingresos, +1 equipo` |
+| aquastu.unlock.team1 | `Equipo de expedición extra 1` | `Envía un equipo más a la vez` |
+| aquastu.unlock.team2 | `Equipo de expedición extra 2` | `Envía otro equipo más a la vez` |
+| aquastu.unlock.bigwood | `Set de troncos grandes` | `Desbloquea los 10 troncos grandes` |
+| aquastu.unlock.slugstage | `Sala de babosas marinas` | `Desbloquea la sala y el modo de babosas` |
+
+## タイ語（ไทย）
+App Store Connect の「App情報」でローカリゼーションに「タイ語」を足し、版のページと App内課金の各商品に下の文を入れる（未入力）。アプリの画面が端末の言語でこの言語になる版（`CFBundleLocalizations` に th を入れた版）を審査に出すときに入れる。画像は当面、英語の版を使う。
+
+- **アプリ名**（30文字まで）：`Aquarium Studio - Akusuta`
+- **サブタイトル**（30文字まで）：`สร้างพิพิธภัณฑ์สัตว์น้ำ 3D`
+- **プロモーション用テキスト**：
+```
+ฉลามวาฬ โลมา และทากทะเล มาอยู่ในพิพิธภัณฑ์สัตว์น้ำของคุณ วางตู้ปลา รวบรวมสัตว์น้ำจากทะเลทั่วโลก แล้วทำให้ห้องจัดแสดงคึกคักไปด้วยผู้เข้าชม
+```
+- **概要**：
+```
+Aquarium Studio คือเกมจำลองการสร้างและบริหารพิพิธภัณฑ์สัตว์น้ำของคุณเองแบบ 3D
+
+■ สร้างพิพิธภัณฑ์สัตว์น้ำ
+เริ่มจากตู้ปลาเล็กๆ แล้วขยายเป็นตู้ปลาขนาดยักษ์ สนามโชว์โลมา และอาคารเสริม จัดวางหิน ขอนไม้ และปะการังในตู้ได้ตามใจชอบ
+
+■ สะสมสัตว์น้ำ
+ส่งทีมสำรวจไปยังทะเลและแม่น้ำของญี่ปุ่นและมหาสมุทรทั่วโลก เพื่อสะสมสัตว์น้ำกว่า 250 ชนิด ทั้งปลา แมงกะพรุน กุ้งปู ทากทะเล และอื่นๆ ทุกชนิดที่พบจะถูกบันทึกในสมุดภาพ
+
+■ ดูแลและเติบโต
+ปรับอุณหภูมิน้ำให้เหมาะกับแต่ละตู้ ให้อาหารและทำความสะอาดเพื่อให้สัตว์น้ำมีความสุข การจัดแสดงที่ดีขึ้นจะดึงดูดผู้เข้าชม เพิ่มรายได้และเลเวล
+
+■ เล่นกับผู้อื่น
+เยี่ยมชมพิพิธภัณฑ์ของเพื่อน เข้าร่วมพันธมิตรเพื่อสำรวจร่วมกัน และแชร์ตู้ปลาโปรดด้วยลิงก์
+
+■ ตราประทับพิพิธภัณฑ์สัตว์น้ำ
+ไปเยือนพิพิธภัณฑ์สัตว์น้ำจริงในญี่ปุ่นเพื่อรับตราประทับและสัตว์น้ำประจำที่นั้น (ใช้ตำแหน่งของคุณเฉพาะตอนรับตราประทับ)
+
+* ข้อมูลการเล่นเก็บไว้ในบัญชีของคุณ เริ่มเล่นได้โดยไม่ต้องล็อกอิน และเพิ่มอีเมล Apple หรือ Google ภายหลังได้
+* มีการซื้อภายในแอป
+```
+- **キーワード**（100文字まで）：`พิพิธภัณฑ์สัตว์น้ำ,ตู้ปลา,ปลา,ทะเล,เกมจำลอง,บริหาร,สะสม,แมงกะพรุน,ฉลาม,โลมา,เลี้ยงปลา,3D`
+- **マーケティングURL**：`https://yoshi-ochi.github.io/AquariumStudio/?lang=th&utm_source=appstore`
+
+| 商品ID | 表示名 | 説明 |
+|---|---|---|
+| aquastu.dia300〜dia22000 | `เพชร 300 เม็ด` | `เพชร 300 เม็ดสำหรับใช้ในเกม` |
+| aquastu.pass.30days | `พาสผู้อำนวยการ (30 วัน)` | `30 วัน: รายได้สะสม 24 ชม. ทีม +1` |
+| aquastu.unlock.team1 | `ปลดล็อกทีมสำรวจถาวร 1` | `ส่งทีมสำรวจพร้อมกันได้เพิ่ม 1 ทีม` |
+| aquastu.unlock.team2 | `ปลดล็อกทีมสำรวจถาวร 2` | `ส่งทีมสำรวจพร้อมกันได้เพิ่มอีก 1 ทีม` |
+| aquastu.unlock.bigwood | `ชุดขอนไม้ใหญ่` | `ปลดล็อกขอนไม้ใหญ่ครบ 10 แบบ` |
+| aquastu.unlock.slugstage | `อาคารทากทะเล` | `ปลดล็อกอาคารและโหมดทากทะเล` |
+
+## 簡体字中国語（简体中文）
+App Store Connect の「App情報」でローカリゼーションに「中国語（簡体字）」を足し、版のページと App内課金の各商品に下の文を入れる（未入力）。アプリの画面が端末の言語でこの言語になる版（`CFBundleLocalizations` に zh-Hans を入れた版）を審査に出すときに入れる。画像は当面、英語の版を使う。中国本土には配信しない（シンガポール・マレーシアなど向け）。
+
+- **アプリ名**（30文字まで）：`Aquarium Studio - Akusuta`
+- **サブタイトル**（30文字まで）：`3D水族馆建造经营模拟`
+- **プロモーション用テキスト**：
+```
+鲸鲨、海豚、海蛞蝓，都能住进你的水族馆。摆放鱼缸，从世界各地的海洋收集生物，打造访客络绎不绝的水族馆。
+```
+- **概要**：
+```
+Aquarium Studio 是一款用 3D 打造、培育自己水族馆的建造经营模拟游戏。
+
+■ 建造水族馆
+从小小的鱼缸开始，扩建到巨大的大型鱼缸、海豚表演场与别馆。鱼缸里的岩石、沉木与珊瑚也能自由布置。
+
+■ 收集生物
+派调查队前往日本的海洋与河川、世界各地的海域，收集鱼类、水母、虾蟹、海蛞蝓等超过250种生物。收集到的生物会记录在图鉴里。
+
+■ 培育与经营
+为每个鱼缸调整水温，通过喂食与清洁提升生物的幸福度。展示越丰富，访客越多，收入与等级也随之提升。
+
+■ 一起玩
+参观好友的水族馆，加入联盟进行联合调查。喜欢的鱼缸可以用链接分享。
+
+■ 水族馆印章
+造访日本的真实水族馆，盖下印章并获得该馆的代表生物（位置信息仅在盖章时使用）。
+
+※ 存档数据保存在账号中。可以不登录直接开始，之后再注册电子邮件、Apple 或 Google。
+※ 本应用提供 App 内购买。
+```
+- **キーワード**（100文字まで）：`水族馆,鱼,海洋,鱼缸,养成,经营,模拟,图鉴,水母,鲸鲨,海豚,海蛞蝓,放置,3D`
+- **マーケティングURL**：`https://yoshi-ochi.github.io/AquariumStudio/?lang=zh-CN&utm_source=appstore`
+
+| 商品ID | 表示名 | 説明 |
+|---|---|---|
+| aquastu.dia300〜dia22000 | `300颗钻石` | `游戏中使用的300颗钻石` |
+| aquastu.pass.30days | `馆长通行证（30天）` | `30天内离线收益上限24小时、调查队+1等` |
+| aquastu.unlock.team1 | `调查队永久解锁（第1队）` | `可同时派出的调查队增加1队` |
+| aquastu.unlock.team2 | `调查队永久解锁（第2队）` | `可同时派出的调查队再增加1队` |
+| aquastu.unlock.bigwood | `大型沉木组` | `一次解锁全部10种大型沉木` |
+| aquastu.unlock.slugstage | `海蛞蝓馆` | `解锁海蛞蝓专用建筑与采集模式` |
