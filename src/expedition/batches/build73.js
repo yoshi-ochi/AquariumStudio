@@ -1,3 +1,5 @@
+import { aldabrazougame } from './aldabrazougame.js';
+import { kamitsukigame } from './kamitsukigame.js';
 import { kobitokaba } from './kobitokaba.js';
 import { mississippiwani } from './mississippiwani.js';
 import { ookawauso } from './ookawauso.js';
@@ -7,4 +9,6 @@ export default {
   ookawauso,
   kobitokaba,
   mississippiwani,
+  kamitsukigame,
+  aldabrazougame,
 };

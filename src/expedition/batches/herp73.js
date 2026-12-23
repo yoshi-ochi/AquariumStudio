@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { body, spine } from '../creatureKit.js';
 import { finish, gaitLeg, hash3 } from '../creatureHerpKit.js';
 import { Faces, V } from '../creatureSpineKit.js';
@@ -71,10 +70,14 @@ export function limb(pts, radii, hexFn, toes, { steps = 9, seg = 8, extra = [] }
   return gaitLeg(parts, pts[0], pts[pts.length - 1]);
 }
 
-/** 全部の部品を外向きにそろえ、暗い色が陰影で濁らない印を付ける */
+/** 足の裏を y=0 にそろえ、全部の部品を外向きにし、暗い色が陰影で濁らない印を付ける */
 export function done(parts) {
   finish(parts);
-  for (const g of parts) g.userData.photo = true;
+  for (const g of parts) {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) p.setY(i, 0);
+    g.userData.photo = true;
+  }
   return parts;
 }
-export { Faces, THREE, V, hash3 };
+export { Faces, V, hash3 };

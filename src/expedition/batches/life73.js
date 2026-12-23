@@ -1,6 +1,6 @@
 /** 第73弾（水辺の哺乳類と大型爬虫類）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: [],
+  ready: ['ookawauso', 'kobitokaba', 'mississippiwani', 'kamitsukigame', 'aldabrazougame'],
   beh: {
     ookawauso: ['herp', 0.35, { ground: 0 }], // コツメカワウソより大きいぶん、体長比では遅い
     kobitokaba: ['herp', 0.18, { ground: 0 }],
