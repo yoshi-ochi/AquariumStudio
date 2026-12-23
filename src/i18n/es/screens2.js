@@ -51,7 +51,6 @@ export default {
   '飼育員が足りないため、{0}のエサやりが止まっています。エサやりを指示するか、スタッフで飼育員を増やしてください。': 'Faltan cuidadores, así que se detuvo la alimentación en {0}. Ordena alimentarlas o contrata más cuidadores en Personal.',
   '受け取り済みです': 'Ya reclamado',
   '対応済みです': 'Ya atendido',
-  '期限が過ぎたか、済んでいます': 'Venció el plazo o ya está hecho',
   '水槽{0}基の掃除が滞っていて、見栄えと集客が下がっています。タップすると掃除の画面を開き、まとめて掃除できます。': 'La limpieza de {0} peceras está atrasada, y eso baja su apariencia y atractivo. Toca para abrir la pantalla de limpieza y limpiarlas todas juntas.',
   '水槽の掃除が滞っています': 'La limpieza de peceras está atrasada',
   '掃除を済ませました': 'Limpieza hecha',

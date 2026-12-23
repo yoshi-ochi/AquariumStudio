@@ -6,7 +6,6 @@ import { FLOOR_TYPES, WALL_TYPES } from '../room/roomData.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 import { EXPAND_COST, EXPAND_SLOTS } from './backyardData.js';
 import { RESEARCH, researchCost } from './backyardData.js';
-import { BreedView } from '../breeding/breedView.js';
 import { coin as yen } from '../ui/currency.js';
 import { t } from '../i18n/i18n.js';
 
@@ -106,11 +105,10 @@ export class ZoneView {
   }
 }
 
-/** バックヤード：研究と繁殖 */
+/** バックヤード：魚の保持と研究。繁殖は繁殖施設（breeding/breedView.js）で行う */
 export class BackyardView {
-  constructor({ backyard, expeditions, economy, previews, toast, items, wallet }) {
-    Object.assign(this, { backyard, expeditions, economy, previews, toast, items, wallet });
-    this.breedView = new BreedView({ backyard, expeditions, previews, items, wallet, toast });
+  constructor({ backyard, expeditions, economy }) {
+    Object.assign(this, { backyard, expeditions, economy });
   }
 
   html() {
@@ -131,7 +129,7 @@ export class BackyardView {
         ${b.labCount ? '' : `<em class="gs-alert">${t('レイアウトでバックヤードに研究室を設置してください')}</em>`}
         ${b.labCount > b.researchers ? `<em class="gs-alert">${t('スタッフから研究員を配置してください')}</em>` : ''}</div>
       <h4 class="gs-sub">${t('研究')}</h4>${research.join('')}
-      ${this.breedView.html()}`;
+      <button data-act="open-breed" class="primary tv-wide">${t('繁殖施設を開く')}</button>`;
   }
 
   act(act, id) {
@@ -139,7 +137,10 @@ export class BackyardView {
     if (act === 'hold-expand') {
       if (this.economy.spend(EXPAND_COST)) b.expand();
     } else if (act === 'lab-up') b.upgrade(id);
-    else return this.breedView.act(act, id);
+    else if (act === 'open-breed') {
+      this.onBreed?.();
+      return false;
+    } else return false;
     return true;
   }
 }

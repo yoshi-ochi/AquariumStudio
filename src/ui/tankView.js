@@ -12,6 +12,8 @@ import { zukanGenres, genreTabs, genreOf } from '../game/zukanGenres.js';
 import { coin as yen } from './currency.js';
 import { tankVariants, addTankVariants, takeTankVariants, takeOneVariant } from '../breeding/variants.js';
 import { VARIANT_NAME } from '../breeding/morphColor.js';
+import { modeOf } from '../breeding/breedData.js';
+import { fmtLeft } from '../management/buildTimes.js';
 import { t as tr } from '../i18n/i18n.js';
 
 /** 在庫・展示のアルビノなどの数の表示と、1匹ずつ出し入れするボタン */
@@ -93,7 +95,18 @@ export class TankView {
     const life = `<h4 class="gs-sub">${tr('展示生物（収容枠 {0}/{1}）', [used, cap])}</h4>${over}
       ${shown.join('') || `<p class="gs-empty">${tr('展示している生物はいません。')}</p>`}
       <button data-act="tank-add" class="primary tv-wide">${tr('＋ 生物を追加')}</button>`;
-    return `${name}${life}${this._care(t, uid)}<h4 class="gs-sub">${tr('掃除')}</h4>${this.cleanView._row(t, Date.now())}`;
+    return `${name}${this._birth(uid)}${life}${this._care(t, uid)}<h4 class="gs-sub">${tr('掃除')}</h4>${this.cleanView._row(t, Date.now())}`;
+  }
+
+  /** 自然な産卵・妊娠の様子（breeding/tankBirth.js） */
+  _birth(uid) {
+    const w = this.births?.of(uid);
+    if (!w) return '';
+    const c = getCreature(w.id).name;
+    const [text, sub] = w.born
+      ? [tr('{0}の赤ちゃんが生まれています', [c]), tr('回収すると、繁殖施設で保育の段階から育てられます。')]
+      : [modeOf(w.id) === 'live' ? tr('{0}が妊娠しています', [c]) : tr('{0}が卵を守っています', [c]), tr('生まれるまで {0}', [`<span data-until="${w.at}">${fmtLeft((w.at - Date.now()) / 1000)}</span>`])];
+    return `<div class="gs-row">${creatureThumb(this.previews, w.id)}<div class="gs-info"><b>${text}</b><small>${sub}</small></div>${w.born ? `<button data-act="tank-fry" class="primary">${tr('稚魚を回収')}</button>` : ''}</div>`;
   }
 
   _care(t, uid) {
@@ -160,6 +173,10 @@ export class TankView {
     if (!t) return false;
     if (act.startsWith('care-')) return this.careView.act(act, id);
     if (act.startsWith('clean-')) return this.cleanView.act(act, String(t.userData.uid));
+    if (act === 'tank-fry') {
+      this.onFry?.(t.userData.uid);
+      return false;
+    }
     if (act === 'tank-rename') {
       const name = cleanTankName(b?.closest('.gs-list')?.querySelector('#tv-name')?.value);
       if (name) t.userData.name = name;

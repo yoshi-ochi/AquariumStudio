@@ -1,23 +1,26 @@
 import { getCreature } from '../expedition/creatureData.js';
 import { mulberry32 } from '../tanks/random.js';
 import { EARN } from '../management/walletData.js';
-import { CARE, BASE_DEATH, MIN_CARE_INTERVAL, SPAWN_FAIL, SUCCESS_RATIO, stageSeconds, broodOf, hasPair, isDeepSea, morphChance, DEEP_DEVICE_PRICE, stageNames } from './breedData.js';
+import { CARE, CARE_GAP, SUCCESS_RATIO, careNeed, babiesOf, stageSeconds, broodOf, hasPair, isDeepSea, morphChance, DEEP_DEVICE_PRICE } from './breedData.js';
+import { TankBirth } from './tankBirth.js';
 import { t as tr } from '../i18n/i18n.js';
 
-const H = 3600;
 const emptyRecord = () => ({ spawn: 0, hatch: 0, raised: 0, fail: 0, died: 0, albino: 0, morph: 0 });
 
 /**
- * 繁殖：産卵（妊娠）→ふ化（出産）→保育の3段階。段階ごとに期限つきの世話があり、逃すと生き残る数が減る（0なら全部死ぬ）。
- * 保育成功は、ふ化と保育の世話を期限内に8割以上済ませ、生き残りがいるときだけ。
- * state（backyard.state.breed）= { jobs: { 繁殖水槽uid: job }, records: { 種id: 記録 }, deep: [深海繁殖装置に改造した uid] }
- * job = { id, seed, rc, stage, start, end, alive, tasks: [{ at, until, done }], onTime, total, autoUntil }
+ * 繁殖：産卵（妊娠）→ふ化（出産）→保育の3段階を、繁殖施設の育成カプセル（置いた繁殖水槽1基＝1つ）で進める。
+ * 段階は時間どおりに進み、最長5日で必ず育つ。世話は6時間あければでき（1日2回で満点）、した分だけ育つ数と報酬が増える。
+ * 展示水槽で生まれた稚魚（tankBirth.js）は、ふ化まで済んだ保育の段階から始まる（adopt）。
+ * state（backyard.state.breed）= { jobs: { 繁殖水槽uid: job }, records: { 種id: 記録 }, deep: [深海繁殖装置に改造した uid], wild }
+ * job = { v: 2, id, seed, rc, stage, begin, start, end, alive, cares, last, autoUntil, wild }
+ *   alive＝全部育ったときの数、cares＝した世話の回数、last＝最後の世話の時刻、tasks＝前の版のアプリが読んでも止まらないための空の一覧
  * 乱数は job ごとの seed で決まる（読み込み直しても結果が変わらない）。
  */
 export class Breeding extends EventTarget {
   constructor({ backyard, expeditions, wallet, toast }) {
     super();
     Object.assign(this, { backyard, expeditions, wallet, toast });
+    this.births = new TankBirth({ breeding: this, manager: backyard.manager });
   }
 
   get state() {
@@ -51,16 +54,23 @@ export class Breeding extends EventTarget {
     return true;
   }
 
-  /** 始められない理由（始められるなら ''） */
-  blocker(uid, id) {
+  /** 始められない理由（始められるなら ''）。wild＝展示水槽で生まれた稚魚を入れるとき（親と研究は確かめない） */
+  blocker(uid, id, wild = false) {
     const c = getCreature(id);
     if (!c) return tr('生き物が見つかりません');
-    if (this.jobs[uid]) return tr('この繁殖水槽は使用中です');
-    if (!this.backyard.canBreed(c)) return tr('繁殖技術 Lv2 が必要です');
-    if (!hasPair(id, this.expeditions.count(id))) return tr('オスとメスがそろっていません');
+    if (this.jobs[uid]) return tr('このカプセルは使用中です');
+    if (!wild && !this.backyard.canBreed(c)) return tr('繁殖技術 Lv2 が必要です');
+    if (!wild && !hasPair(id, this.expeditions.count(id))) return tr('2匹以上必要です');
     if (isDeepSea(id) && !this.isDeepTank(uid)) return tr('深海繁殖装置が必要です');
     if (this.expeditions.usedSlots + c.slots * broodOf(id) > this.backyard.capacity) return tr('保持枠が足りません');
     return '';
+  }
+
+  _job(uid, id, stage, now, extra) {
+    const job = { v: 2, id, seed: Math.floor(Math.random() * 2 ** 31), rc: 0, begin: now, alive: broodOf(id), cares: 0, last: 0, autoUntil: 0, tasks: [], ...extra };
+    this._enter(job, stage, now);
+    this.jobs[uid] = job;
+    return job;
   }
 
   /** ペアを入れて産卵（妊娠）の段階を始める。親は在庫から減らない */
@@ -70,93 +80,142 @@ export class Breeding extends EventTarget {
       this.toast(why, { error: true });
       return false;
     }
-    const job = { id, seed: Math.floor(Math.random() * 2 ** 31), rc: 0, stage: 0, alive: broodOf(id), onTime: 0, total: 0, autoUntil: 0 };
-    this._enter(job, 0, now);
-    this.jobs[uid] = job;
+    this._job(uid, id, 0, now);
     this._emit();
     return true;
+  }
+
+  /** 展示水槽で生まれた稚魚を、空いているカプセルへ移す。ふ化まで済んだ保育の段階から始まる。移せたらカプセルの uid */
+  adopt(tankUid, now = Date.now()) {
+    const w = this.births.of(tankUid, now);
+    if (!w?.born) return null;
+    const free = this.backyard.breeders.filter((uid) => !this.jobs[uid]);
+    // ふつうの種は、深海の種のために深海繁殖装置をなるべく空けておく
+    const list = free.sort((a, b) => this.isDeepTank(a) - this.isDeepTank(b)).map((uid) => [uid, this.blocker(uid, w.id, true)]);
+    const uid = list.find(([, why]) => !why)?.[0];
+    if (uid == null) {
+      this.toast(list[0]?.[1] ?? (this.backyard.breeders.length ? tr('空いている育成カプセルがありません') : tr('レイアウトでバックヤードに繁殖水槽を設置してください')), { error: true });
+      return null;
+    }
+    this._job(uid, w.id, 2, now, { seed: w.seed, wild: true });
+    this.births.take(tankUid);
+    const rec = this._rec(w.id);
+    rec.spawn++;
+    rec.hatch++;
+    this._emit();
+    return uid;
   }
 
   _rand(job) {
     return mulberry32(job.seed + 7919 * job.rc++)();
   }
 
-  /** 段階に入り、世話の予定を作る */
   _enter(job, stage, now) {
-    const c = getCreature(job.id);
-    const dur = stageSeconds(stage, c.rarity, this.backyard.level('breeding'));
+    const dur = stageSeconds(stage, getCreature(job.id).rarity, this.backyard.level('breeding'));
     Object.assign(job, { stage, start: now, end: now + dur * 1000 });
-    const at = (s) => now + s * 1000;
-    if (stage === 0) job.tasks = [{ at: at(dur / 2), until: job.end, done: false }];
-    else {
-      const step = CARE[stage].interval ?? Math.max(MIN_CARE_INTERVAL, dur / 3);
-      const n = Math.max(1, Math.floor(dur / step + 1e-6));
-      job.tasks = Array.from({ length: n }, (_, i) => ({ at: at(i * step), until: Math.min(job.end, at((i + 1) * step)), done: false }));
-    }
   }
 
-  /** 今できる世話（現れていて期限前・未完了） */
-  pendingTask(job, now = Date.now()) {
-    return job.tasks?.find((t) => !t.done && t.at <= now && now < t.until) ?? null;
+  /** 全部終わる時刻 */
+  doneAt(job) {
+    let end = job.end;
+    for (let k = job.stage + 1; k <= 2; k++) end += stageSeconds(k, getCreature(job.id).rarity) * 1000;
+    return end;
   }
 
-  /** 世話の内容（同じ段階でも回ごとに変わる） */
+  /** 満点に必要な世話の回数（加速や研究で短くなれば減る） */
+  need(job) {
+    return careNeed((this.doneAt(job) - job.begin) / 1000);
+  }
+
+  /** 世話の割合（0〜1） */
+  ratio(job) {
+    return Math.min(1, job.cares / this.need(job));
+  }
+
+  /** もらえるダイヤ（世話の割合に合わせて増える） */
+  reward(job, ratio = this.ratio(job)) {
+    return Math.round((EARN.breed[getCreature(job.id).rarity] ?? 0) * ratio);
+  }
+
+  /** 次の世話ができる時刻（満点なら null） */
+  nextCareAt(job) {
+    return job.cares >= this.need(job) ? null : job.last + CARE_GAP * 1000;
+  }
+
+  canCare(job, now = Date.now()) {
+    const at = this.nextCareAt(job);
+    return at != null && at <= now && now < this.doneAt(job);
+  }
+
+  /** 今できる世話の内容 */
   careText(job) {
-    const list = CARE[job.stage].what;
-    return list[job.tasks.indexOf(this.pendingTask(job)) % list.length] ?? list[0];
+    return CARE[job.stage][job.cares % CARE[job.stage].length];
+  }
+
+  /** 世話のできるカプセルの uid */
+  careable(now = Date.now()) {
+    return this.backyard.breeders.filter((uid) => this.jobs[uid] && this.canCare(this.jobs[uid], now));
+  }
+
+  _care(job, at) {
+    job.cares++;
+    job.last = at;
   }
 
   /** 世話をする */
   care(uid, now = Date.now()) {
     const job = this.jobs[uid];
-    const t = job && this.pendingTask(job, now);
-    if (!t) return false;
-    this._resolve(job, t, true);
+    if (!job || !this.canCare(job, now)) return false;
+    this._care(job, now);
     this._emit();
     return true;
   }
 
-  /** 世話の結果を反映する（done：期限内に済ませた） */
-  _resolve(job, t, done) {
-    t.done = true;
-    if (job.stage === 0) {
-      job.spawnFail = this._rand(job) < (done ? SPAWN_FAIL.done : SPAWN_FAIL.missed);
-      return;
-    }
-    job.total++;
-    if (done) job.onTime++;
-    const p = done ? BASE_DEATH : CARE[job.stage].death;
-    let dead = 0;
-    for (let k = 0; k < job.alive; k++) if (this._rand(job) < p) dead++;
-    job.alive -= dead;
-    if (!done) job.missed = (job.missed ?? 0) + 1;
+  /** まとめて世話をする。世話をした数を返す */
+  careAll(now = Date.now()) {
+    const list = this.careable(now);
+    for (const uid of list) this._care(this.jobs[uid], now);
+    if (list.length) this._emit();
+    return list.length;
   }
 
-  /** 加速：産卵・ふ化の段階を sec 縮める。縮めた間の世話は済んだものとする */
+  /** 加速：産卵・ふ化の段階を sec 縮める */
   boost(uid, sec, now = Date.now()) {
     const job = this.jobs[uid];
     if (!job || job.stage >= 2) return;
     job.end = Math.max(now, job.end - sec * 1000);
-    for (const t of job.tasks) {
-      if (t.done) continue;
-      if (t.at >= job.end || t.until > job.end) this._resolve(job, t, true);
-    }
-    job.tasks = job.tasks.filter((t) => t.at < job.end || t.done);
     this.tick(now);
+    this._emit();
   }
 
   /** 保育管理アイテム：sec の間の世話を自動で済ませる */
   autoCare(uid, sec, now = Date.now()) {
     const job = this.jobs[uid];
     if (!job || job.stage !== 2) return false;
+    job.autoFrom = now;
     job.autoUntil = Math.max(now, job.autoUntil ?? 0) + sec * 1000;
     this.tick(now);
+    this._emit();
     return true;
   }
 
-  /** 毎秒：期限の過ぎた世話・保育管理中の世話・段階の終わりを処理する */
-  tick(now = Date.now()) {
+  /** 保育管理中の世話を済ませる（閉じていた間の分も） */
+  _auto(job, now) {
     let changed = false;
+    for (let guard = 0; guard < 20; guard++) {
+      const next = this.nextCareAt(job);
+      if (next == null) break;
+      const at = Math.max(next, job.autoFrom ?? job.start);
+      if (at > now || at > (job.autoUntil ?? 0) || at >= job.end) break;
+      this._care(job, at);
+      changed = true;
+    }
+    return changed;
+  }
+
+  /** 毎秒：保育管理中の世話・段階の終わり・展示水槽での産卵を処理する */
+  tick(now = Date.now()) {
+    let changed = this.births.tick(now);
     for (const [uid, job] of Object.entries(this.jobs)) {
       if (!this.backyard.breeders.includes(+uid)) {
         delete this.jobs[uid]; // 繁殖水槽が撤去された
@@ -164,17 +223,8 @@ export class Breeding extends EventTarget {
         continue;
       }
       // 段階をまたいで閉じていた間も、順に進める
-      for (let guard = 0; guard < 50; guard++) {
-        for (const t of job.tasks) {
-          if (t.done) continue;
-          if (t.at <= now && t.at <= (job.autoUntil ?? 0)) this._resolve(job, t, true), (changed = true);
-          else if (t.until <= now) this._resolve(job, t, false), (changed = true);
-        }
-        if (job.alive <= 0 || (job.stage === 0 && job.spawnFail && job.end <= now)) {
-          this._finish(uid, job);
-          changed = true;
-          break;
-        }
+      for (let guard = 0; guard < 4; guard++) {
+        if (job.stage === 2 && this._auto(job, now)) changed = true;
         if (job.end > now) break;
         changed = true;
         if (job.stage === 2) {
@@ -190,57 +240,49 @@ export class Breeding extends EventTarget {
     if (changed) this._emit();
   }
 
-  /** 終わり：生まれた子を在庫へ。結果を 'finished' で知らせる */
+  /** 終わり：育った子を在庫へ。結果を 'finished' で知らせる */
   _finish(uid, job) {
-    delete this.jobs[uid];
     const c = getCreature(job.id);
     const rec = this._rec(job.id);
-    const names = stageNames(job.id);
-    const ratio = job.total ? job.onTime / job.total : 1;
-    let result;
-    if (job.stage === 0) {
-      rec.fail++;
-      result = { kind: 'nospawn', text: tr('{0}は{1}しませんでした。ペアの様子と水温を確かめて、もう一度試しましょう。', [c.name, names[0]]) };
-    } else if (job.alive <= 0) {
-      rec.died++;
-      result = { kind: 'died', text: tr('{0}の{1}は、すべて死んでしまいました。世話の期限を逃さないようにしましょう。', [c.name, job.stage === 1 ? tr('卵（子）') : tr('子ども')]) };
-    } else {
-      const success = job.stage === 2 && ratio >= SUCCESS_RATIO; // ここへ来るのは保育の終わり（全滅は上）
-      const babies = success ? job.alive : Math.max(1, Math.floor(job.alive / 2));
-      const morphs = { albino: 0, morph: 0 };
-      const p = morphChance(this.backyard.level('breeding'));
-      for (let k = 0; k < babies; k++) if (this._rand(job) < p) morphs[this._rand(job) < 0.7 ? 'albino' : 'morph']++;
-      this.expeditions.discover(job.id);
-      if (babies > 1) this.expeditions.give(job.id, babies - 1);
-      for (const k of ['albino', 'morph']) if (morphs[k]) this.expeditions.addVariant(job.id, k, morphs[k]);
-      rec.albino += morphs.albino;
-      rec.morph += morphs.morph;
-      if (success) {
-        rec.raised++;
-        const gem = EARN.breed[c.rarity] ?? 0;
-        if (gem) this.wallet?.grant(gem, tr('保育成功：{0}', [c.name]));
-      } else rec.fail++;
-      const extra = [morphs.albino ? tr('アルビノ{0}匹', [morphs.albino]) : '', morphs.morph ? tr('変色個体{0}匹', [morphs.morph]) : ''].filter(Boolean).join(tr('・'));
-      result = {
-        kind: success ? 'raised' : 'partial',
-        text: success
-          ? tr('{0}の保育に成功！ {1}匹が育ちました{2}。', [c.name, babies, extra ? tr('（{0}が生まれました！）', [extra]) : ''])
-          : tr('{0}の保育は失敗しました。世話の期限内に済ませたのは{1}%（成功には{2}%以上）で、{3}匹だけ育ちました{4}。', [c.name, Math.round(ratio * 100), SUCCESS_RATIO * 100, babies, extra ? `（${extra}）` : '']),
-        babies, morphs,
-      };
+    const ratio = this.ratio(job);
+    const success = ratio >= SUCCESS_RATIO;
+    delete this.jobs[uid];
+    const babies = babiesOf(job.alive, ratio);
+    const morphs = { albino: 0, morph: 0 };
+    const p = morphChance(this.backyard.level('breeding'));
+    for (let k = 0; k < babies; k++) if (this._rand(job) < p) morphs[this._rand(job) < 0.7 ? 'albino' : 'morph']++;
+    this.expeditions.discover(job.id);
+    if (babies > 1) this.expeditions.give(job.id, babies - 1);
+    for (const k of ['albino', 'morph']) if (morphs[k]) this.expeditions.addVariant(job.id, k, morphs[k]);
+    rec.albino += morphs.albino;
+    rec.morph += morphs.morph;
+    if (success) rec.raised++;
+    else rec.fail++;
+    const gem = this.reward(job, ratio);
+    if (gem) this.wallet?.grant(gem, success ? tr('保育成功：{0}', [c.name]) : tr('繁殖：{0}', [c.name]));
+    const extra = [morphs.albino ? tr('アルビノ{0}匹', [morphs.albino]) : '', morphs.morph ? tr('変色個体{0}匹', [morphs.morph]) : ''].filter(Boolean).join(tr('・'));
+    const text = tr('{0}の赤ちゃんが{1}匹育ちました{2}。', [c.name, babies, extra ? tr('（{0}が生まれました！）', [extra]) : ''])
+      + (ratio < 1 ? tr('世話は{0}%でした。1日2回世話をすると、もっと多く育ちます。', [Math.round(ratio * 100)]) : '');
+    this.dispatchEvent(new CustomEvent('finished', { detail: { uid: +uid, id: job.id, kind: success ? 'raised' : 'partial', text, babies, morphs } }));
+  }
+
+  /** 前の版の進行中の繁殖（期限つきの世話）を、いまの形に直す。段階と残り時間はそのまま、期限内にした世話を引き継ぐ */
+  upgradeJobs() {
+    for (const [uid, j] of Object.entries(this.jobs)) {
+      if (j?.v === 2) continue;
+      if (!getCreature(j?.id) || !(j.end > 0) || !(j.stage >= 0 && j.stage <= 2)) {
+        delete this.jobs[uid];
+        continue;
+      }
+      this.jobs[uid] = { v: 2, id: j.id, seed: j.seed ?? 1, rc: j.rc ?? 0, stage: j.stage, begin: j.start ?? j.end, start: j.start ?? j.end, end: j.end, alive: broodOf(j.id), cares: j.onTime ?? 0, last: 0, autoUntil: j.autoUntil ?? 0, tasks: [] };
     }
-    this.dispatchEvent(new CustomEvent('finished', { detail: { uid: +uid, id: job.id, ...result } }));
   }
 
   /** 以前の繁殖（親2匹・時間だけ）を、産卵の段階として引き継ぐ */
   migrate(oldJobs, now = Date.now()) {
     for (const [uid, j] of Object.entries(oldJobs ?? {})) {
       if (!getCreature(j?.id) || this.jobs[uid]) continue;
-      const job = { id: j.id, seed: Math.floor(Math.random() * 2 ** 31), rc: 0, stage: 0, alive: broodOf(j.id), onTime: 0, total: 0, autoUntil: 0 };
-      this._enter(job, 0, now);
-      job.end = Math.max(now, j.until ?? now);
-      job.tasks = [{ at: now, until: Math.max(job.end, now + H), done: false }];
-      this.jobs[uid] = job;
+      this._job(uid, j.id, 0, now).end = Math.max(now, j.until ?? now);
     }
   }
 
