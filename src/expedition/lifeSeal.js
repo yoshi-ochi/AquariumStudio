@@ -1,4 +1,4 @@
-import { TAU, clamp, clampXZ, ease, kickFactor, randXZ, smooth, solidPush, span, sprintFactor, steer, turnTo, wrap } from './lifeKit.js';
+import { TAU, clamp, clampXZ, ease, kickFactor, randXZ, smooth, solidPush, span, sprintFactor, steer, turnTo, wrap, landFit } from './lifeKit.js';
 import { choose, initUrge, urge } from './lifeMind.js';
 import { claim, depthOf, farPoint, floorY, glideY, groundY, joinShore, landSpots, pickSpot, slopeAt, startPoint } from './lifeShore.js';
 import { SEAL, SEAL_NEED } from './semiData.js';
@@ -104,7 +104,7 @@ export function initSeal(m, ctx, sh) {
   m.arch0 = 0;
   m.wall0 = m.margin;
   m.fits = { swim: m.fit, free: { ...m.fit, roof: undefined } };
-  if (ctx.box.whole) Object.assign(m.fits.free = { ...m.fits.free }, { cx: 0, gx: ctx.box.whole.hx }); // 陸まで含めたガラスの内側
+  if (ctx.box.whole) Object.assign(m.fits.free = { ...m.fits.free }, landFit(ctx.box.whole)); // 陸まで含めたガラスの内側
   const p = randXZ(ctx, m);
   Object.assign(m, { x: p.x, z: p.z, sh });
   if (depthOf(ctx) < m.L * SHALLOW) {
@@ -277,7 +277,8 @@ const ST = {
     const far = Math.hypot(s.ex - m.x, s.ez - m.z);
     m.pass = far < m.L * 1.5; // 水ぎわの浅い坂には、よけずに寄る
     const near = steer(m, ctx, dt, s.ex, ctx.box.surf - m.L * 0.14, s.ez, m.cs, { turn: 1.8 });
-    if ((near || far < m.L * 0.35) && !taken(m, s)) Object.assign(go(m, 'mount', 0), { from: { x: m.x, y: m.y, z: m.z } });
+    const up = m.y > ctx.box.surf - m.L * 0.6; // 深い所から、氷を突き抜けて上がらない
+    if ((near || (far < m.L * 0.35 && up)) && !taken(m, s)) Object.assign(go(m, 'mount', 0), { from: { x: m.x, y: m.y, z: m.z } });
     else if ((m.t -= dt) <= 0) {
       m.pass = false;
       claim(m, null);

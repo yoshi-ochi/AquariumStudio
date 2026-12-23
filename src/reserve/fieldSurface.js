@@ -38,6 +38,7 @@ export function buildWaterSurface(f, uni, set, shore) {
       uSun: { value: new THREE.Vector3(...a.sun).normalize() },
       uSteep: { value: Math.max(0.01, set.steep) },
       uClear: { value: a.clear ?? 0.8 },
+      uBank: { value: f.coast ? 1 : 0 },
       uWindAmp: { value: 1 }, uFoamWind: { value: 0 },
       uDepth: { value: shore.tex }, uShoreR: { value: SHORE_R }, uSurf: { value: shore.any ? (f.sea.surf ?? 0) : 0 },
       uSpot: { value: Array.from({ length: MAX_SPOTS }, () => new THREE.Vector4()) },
@@ -46,11 +47,13 @@ export function buildWaterSurface(f, uni, set, shore) {
       uBedW: { value: f.bed ? Math.exp(-f.depth / 10) : 0 },
     },
     vertexShader: `${WAVE_GLSL}
-      uniform float uTime; uniform float uTop;
+      uniform float uTime; uniform float uTop; uniform float uBank; uniform sampler2D uDepth; uniform float uShoreR;
       varying vec3 vW; varying vec2 vP0; varying float vAmp;
       void main() {
         vec4 w0 = modelMatrix * vec4(position, 1.0);
         float amp = 1.0 - smoothstep(70.0, 150.0, length(w0.xz));
+        // L字の陸：浅い所では波を弱める（低い陸の上に水面が出ない）
+        if (uBank > 0.0) amp *= 0.1 + 0.9 * smoothstep(0.0, 0.4, texture2D(uDepth, clamp(w0.xz / (2.0 * uShoreR) + 0.5, 0.0, 1.0)).r);
         vec3 d; vec3 n; float c;
         gerstner(w0.xz, uTime, amp, d, n, c);
         vW = vec3(w0.x + d.x, uTop + d.y, w0.z + d.z);

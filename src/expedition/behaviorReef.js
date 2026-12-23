@@ -33,7 +33,8 @@ export const REEF = {
   yogore: PELAGIC_SHARK, yoshikirizame: PELAGIC_SHARK,
   lemonshark: ['cruise', 0.45, { burst: 3, every: 70, layer: [0.05, 0.45] }], ebisuzame: ['cruise', 0.35, { burst: 3, every: 90, layer: [0.05, 0.4] }],
   yukatahata: HATA, azahata: HATA, sujiara: ['wander', 0.4, { burst: 4, every: 70, layer: [0.05, 0.45], pause: 0.5 }], barahata: ['wander', 0.5, { burst: 4, every: 70, layer: [0.1, 0.5], pause: 0.4 }], kue: HATA,
-  onidarumaokoze: ['rest', 0.12, { rest: [90, 240] }], kaeruankou: ['rest', 0.12, { rest: [60, 180] }], // 岩や海綿になりきって動かない
+  onidarumaokoze: ['rest', 0.12, { rest: [90, 240] }],
+  kumadorikaeruankou: ['rest', 0.12, { ground: 0.207, rest: [60, 180] }], irokaeruankou: ['rest', 0.12, { ground: 0.21, rest: [60, 180] }], // 岩や海綿になりきって動かない
   murehatatate: ['wander', 0.7, { layer: [0.35, 0.85], school: true, pause: 0.2 }], // 中層で大きな群れをつくる
   minokasago: LION, nettaimino: LION, kirinmino: LION,
   namidakurohagi: SURGEON, nijihagi: SURGEON, bluetang: ['wander', 0.9, { school: true, layer: [0.1, 0.6], events: ['peck'] }],

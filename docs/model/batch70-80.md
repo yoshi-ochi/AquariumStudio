@@ -93,7 +93,7 @@ npx vite build --outDir <一時フォルダ>
 | 76 | ヤシガニ `yashigani` | *Birgus latro* | crab | 0.35m | ★3 | reef・palau | walk |
 | 76 | オカヤドカリ `okayadokari` | *Coenobita cavipes* | crab | 0.08m | ★2 | reef | walk |
 | 76 | ゴエモンコシオリエビ `goemonkoshioriebi` | *Shinkaia crosnieri* | crab | 0.08m | ★3 | reef | walk |
-| 76 | ヘイケガニ `heikegani` | *Heikeopsis japonica* | crab | 0.04m | ★2 | iso・ariake | walk |
+| 76 | ヘイケガニ `heikegani` | *Heikeopsis japonica* | crab | 0.05m | ★2 | iso・ariake | walk |
 | 77 | ミミックオクトパス `mimicoctopus` | *Thaumoctopus mimicus* | octopus | 0.6m | ★3 | gbr | walk |
 | 77 | メジロダコ `mejirodako` | *Amphioctopus marginatus* | octopus | 0.2m | ★3 | reef・gbr | walk |
 | 77 | アオイガイ `aoigai` | *Argonauta argo* | octopus | 0.25m | ★3 | oki・toyama・ocean | wander |

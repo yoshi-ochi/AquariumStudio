@@ -62,7 +62,7 @@ export function addSchool(tank, c, n0, box, scale, roam = false) {
   const L = c.len * scale;
   // 小さな魚ほど、体長の割に速く泳ぐ（広い海では、水槽のような遅い巡航だと漂って見える）
   const cruise = Math.max(0.002, behaviorOf(c).cruise * L, roam ? 1.2 * Math.sqrt(L) : 0);
-  const sbox = { cx: box.cx, hx: box.hx, hz: box.hz, y0: box.y0, y1: box.y1, round: box.round };
+  const sbox = { cx: box.cx, cz: box.cz ?? 0, hx: box.hx, hz: box.hz, y0: box.y0, y1: box.y1, round: box.round };
   const mesh = buildSchoolMesh(c, n, L, cruise, packScale(sbox, cruise));
   const clip = tank.userData.clip;
   if (clip) for (const k of ['uCauOn', 'uCauTex', 'uCauOrigin', 'uCauSize', 'uCauTop', 'uCauVanish']) mesh.uni[k] = clip[k];

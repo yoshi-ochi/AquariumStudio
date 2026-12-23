@@ -1,4 +1,4 @@
-import { clamp, clampXZ, ease, smooth, span, turnTo, wrap } from './lifeKit.js';
+import { clamp, clampXZ, ease, smooth, span, turnTo, wrap, landFit } from './lifeKit.js';
 import { claim, glideY, groundY, joinShore } from './lifeShore.js';
 import { DRY, WET, navOf, nearCell, route, spotAt } from './lifeNav.js';
 import { above, bedOn, below, crowd, edgeOf, full, heading, inWay, openWater, others, pickLand, strollTo } from './lifeBearPlan.js';
@@ -26,12 +26,12 @@ export function initBear(m, ctx, sh) {
   Object.assign(m, { step: 0, lie: 0, patch: null, air: true }); // 高さは自分で決める（氷の上・水面の上へ出る）
   joinShore(m, ctx);
   initMind(m);
-  if (ctx.box.whole) (m.onLand = ctx.box.whole), (m.fit = { ...m.fit, cx: 0, gx: ctx.box.whole.hx });
+  if (ctx.box.whole) (m.onLand = ctx.box.whole), (m.fit = { ...m.fit, ...landFit(ctx.box.whole) });
   const N = navOf(m, ctx);
   const free = N.dry.filter((p) => !full(m, N, p));
   const p = free[Math.floor(m.r() * free.length)];
   const cells = p?.cells ?? N.patches[0]?.cells;
-  const at = cells ? spotAt(N, cells[Math.floor(m.r() * cells.length)]) : { x: ctx.box.cx, z: 0 };
+  const at = cells ? spotAt(N, cells[Math.floor(m.r() * cells.length)]) : { x: ctx.box.cx, z: ctx.box.cz ?? 0 };
   Object.assign(m, at, { gx: at.x, gz: at.z, patch: p?.id ?? null });
   m.y = footY(m, ctx, m.x, m.z);
   claim(m, at);

@@ -1,4 +1,4 @@
-import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, turnTo, wrap } from './lifeKit.js';
+import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, turnTo, wrap, landFit } from './lifeKit.js';
 import { claim, groundY, joinShore, spread } from './lifeShore.js';
 import { WADER } from './semiData.js';
 
@@ -79,7 +79,7 @@ export function initWade(m, ctx, sh) {
   (sh.members ??= []).push(m);
   joinShore(m, ctx);
   claim(m, { x: p.x, z: p.z });
-  if (ctx.box.whole) (m.onLand = ctx.box.whole), (m.fit = { ...m.fit, cx: 0, gx: ctx.box.whole.hx });
+  if (ctx.box.whole) (m.onLand = ctx.box.whole), (m.fit = { ...m.fit, ...landFit(ctx.box.whole) });
   m.air = true; // 高さは自分で決める（岩の上・水面の上へ出る）
   if (m.bird === 'shoebill') go(m, 'still', span(m.r, m.S.still) * m.r());
   else choose(m, ctx), (m.t *= m.r());

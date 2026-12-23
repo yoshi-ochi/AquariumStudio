@@ -40,7 +40,7 @@ export const PLANNED_70 = [
   q('yashigani', 'ヤシガニ', 'Birgus latro', 'crab', 0.35, 3, 20, 0x4a4a6a, 0xa8785a, 0x3a3a54, 'pots', 'reef palau', '陸で暮らす最大級の甲殻類。強いはさみでヤシの実も割り、木にも登る。', { habitat: 'land' }),
   q('okayadokari', 'オカヤドカリ', 'Coenobita cavipes', 'crab', 0.08, 2, 4, 0x9a7058, 0xd8b898, 0x6a4a5a, 'pots', 'reef', '貝がらを背負って陸で暮らすヤドカリ。日本では国の天然記念物。卵からかえった子は海で育つ。', { habitat: 'land' }),
   q('goemonkoshioriebi', 'ゴエモンコシオリエビ', 'Shinkaia crosnieri', 'crab', 0.08, 3, 12, 0xeceae4, 0xf8f6f2, 0xd8d4c8, 'trawl', 'reef', '深海の熱水のそばに群れる白いコシオリエビ。胸の毛で細菌を育てて食べる。沖縄の海などにすむ。', { zone: 'cold' }),
-  q('heikegani', 'ヘイケガニ', 'Heikeopsis japonica', 'crab', 0.04, 2, 4, 0x8a6a54, 0xc8ac90, 0x6e523e, 'trawl', 'iso ariake', '甲羅の盛り上がりが、怒った人の顔に見えるカニ。後ろの脚で貝がらを背負って身を隠す。'),
+  q('heikegani', 'ヘイケガニ', 'Heikeopsis japonica', 'crab', 0.05, 2, 4, 0x8a6a54, 0xc8ac90, 0x6e523e, 'trawl', 'iso ariake', '甲羅の盛り上がりが、怒った人の顔に見えるカニ。後ろの脚で貝がらを背負って身を隠す。'),
   // ---- 第77弾：頭足類 ----
   q('mimicoctopus', 'ミミックオクトパス', 'Thaumoctopus mimicus', 'octopus', 0.6, 3, 14, 0xe8dcc4, 0xf4ecdc, 0x5a3420, 'diving', 'gbr', '体の形と色を変え、ウミヘビやミノカサゴのような姿をまねるといわれるタコ。砂や泥の底にすむ。'),
   q('mejirodako', 'メジロダコ', 'Amphioctopus marginatus', 'octopus', 0.2, 3, 8, 0x6a4030, 0xd8c4b0, 0x4a6a8a, 'diving', 'reef gbr', '二枚貝やヤシの殻を持ち歩き、危なくなると中に隠れるタコ。道具を使う無脊椎動物として知られる。'),

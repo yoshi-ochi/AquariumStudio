@@ -33,10 +33,11 @@ function offGlass(m, dx, dz) {
   const half = (f.fore + f.aft) / 2;
   const near = Math.max(m.L * KEEL.wall, 1e-6);
   const px = m.rx - f.cx;
+  const pz = m.rz - (f.cz ?? 0);
   const rx = f.gx - half * ux - f.wide * uz - Math.abs(px);
-  const rz = f.gz - half * uz - f.wide * ux - Math.abs(m.rz);
+  const rz = f.gz - half * uz - f.wide * ux - Math.abs(pz);
   if (dx * px > 0 && rx < near) dx *= smooth(rx / near);
-  if (dz * m.rz > 0 && rz < near) dz *= smooth(rz / near);
+  if (dz * pz > 0 && rz < near) dz *= smooth(rz / near);
   return [dx, dz];
 }
 

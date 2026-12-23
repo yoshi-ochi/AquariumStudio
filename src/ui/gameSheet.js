@@ -4,9 +4,11 @@ import { coin as yen } from './currency.js';
 import { fmtLeft } from '../management/buildTimes.js';
 import { updateBadgeHint } from './badgeHint.js';
 import { hasParts, patchHtml } from './sheetPatch.js';
+import { scrollToTabs } from './creatureBrowser.js';
 import { t, LOCALE } from '../i18n/i18n.js';
 
-const TAB_ACT = /^(tab|[a-z]+-tab|zk-mode|zk-genre|cg-mode|cg-genre)$/;
+const TAB_ACT = /^(tab|[a-z]+-tab|zk-mode|zk-genre)$/;
+const FIND_ACT = /^cg-(mode|genre)$/; // 生き物を選ぶ一覧のタブ（creatureBrowser.js）
 /** アイテムのタブ：所持品（生き物以外）・生物・ショップ（水槽の購入と建造、ダイヤで買う物） */
 const TABS = [['stock', t('所持品')], ['creatures', t('生物')], ['diashop', t('ショップ')]];
 /** ショップの中のタブ */
@@ -28,6 +30,7 @@ export class GameSheet {
       const b = e.target.closest('button[data-act]');
       if (!b) return;
       if (TAB_ACT.test(b.dataset.act)) this._top = true; // タブの切り替え（アイテム・メール・図鑑・イベント・水槽）
+      if (FIND_ACT.test(b.dataset.act)) this._find = true;
       this._act(b.dataset.act, b.dataset.id, b);
     });
     // 色・数値の入力は再描画せずに各画面へ渡す
@@ -117,10 +120,13 @@ export class GameSheet {
     const opened = this._focusTitle;
     this._focusTitle = false;
     this._top = false;
+    const find = this._find;
+    this._find = false;
     this._render();
     if (opened) this.el.querySelector('#gs-title')?.focus({ preventScroll: true }); // 読み上げで開いた画面が分かるように
     const list = this.el.querySelector('.gs-list');
-    if (list) list.scrollTop = scroll;
+    if (list && find) scrollToTabs(list, scroll);
+    else if (list) list.scrollTop = scroll;
     updateBadgeHint(this.el); // 一覧の外にあるバッジの方向に「！」
   }
 

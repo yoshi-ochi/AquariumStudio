@@ -16,7 +16,7 @@ description: AquariumStudio を iPhone アプリ（Capacitor）として出す�
 ## 1. コードを変えるとき
 1. `git status -sb` → `git switch -c feat/ios-<短い名前> origin/main`。
 2. アプリだけの分岐は `--mode app`（`vite.config.js`）と Capacitor の判定で行い、Web 版の動きを変えない。
-3. 確認：`npx vite build --mode app` → `preview_start {name: "app-preview"}`（5177）で画面を確かめる。`npm run build` で Web 版も通す。
+3. 確認：`npx vite build --mode app` → `preview_start {name: "app-preview"}`（5177）で画面を確かめる（ほかのビルドと重ねない）。Web 版のビルドは PR の GitHub のチェックで確かめる。
 4. `ios/` の中を手で直したら、`npm run app:build`（`cap sync`）で上書きされないか確かめる。
 
 ## 2. 課金（変えてはいけない所）

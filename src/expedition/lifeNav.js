@@ -34,7 +34,7 @@ function build(m, ctx) {
   const gap = Math.max(L * 0.15, Math.sqrt((w * d) / MAX));
   const nx = Math.max(1, Math.round(w / gap));
   const nz = Math.max(1, Math.round(d / gap));
-  const N = { nx, nz, gap, x0: box.cx - box.hx + w / nx / 2, z0: -box.hz + d / nz / 2, sx: w / nx, sz: d / nz, L, y: new Float32Array(nx * nz), kind: new Uint8Array(nx * nz), comp: new Int16Array(nx * nz).fill(-1), patches: [] };
+  const N = { nx, nz, gap, x0: box.cx - box.hx + w / nx / 2, z0: (box.cz ?? 0) - box.hz + d / nz / 2, sx: w / nx, sz: d / nz, L, y: new Float32Array(nx * nz), kind: new Uint8Array(nx * nz), comp: new Int16Array(nx * nz).fill(-1), patches: [] };
   const foot = (x, z) => Math.max(groundY(ctx, x, z), surf - sink);
   for (let i = 0; i < nx * nz; i++) {
     const { x, z } = spotAt(N, i);

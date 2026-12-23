@@ -11,6 +11,7 @@ import { makeWaves, waveHeight } from './fieldWaves.js';
 import { bakeShore } from './fieldShore.js';
 import { Weather } from './fieldWeather.js';
 import { buildExtras } from './fieldExtras.js';
+import { coastFooting, onCoast } from './fieldCoast.js';
 
 /**
  * 保護区のフィールドの景色（底と陸・波の立つ水面・空・光の筋・漂う粒・岩やサンゴや海藻）。
@@ -82,6 +83,8 @@ export function buildFieldScene(f, seed = 1) {
     }
     return y;
   };
+  /** 岩を据える高さ：岸の斜面では、低い側も埋まるまで下げる */
+  const rockBed = (x, z, r) => (onCoast(f, x, z, f.coast?.steep) ? Math.min(heightAt(x + r, z), heightAt(x, z + r)) : heightAt(x, z));
   // かたまりの中心は、岩・サンゴで共通（岩のまわりにサンゴが付く）
   const centers = new Map();
   const patchCenters = (n, r) => {
@@ -136,13 +139,18 @@ export function buildFieldScene(f, seed = 1) {
       mesh.frustumCulled = false; // フィールド全体に散らばる（囲む球が大きく、いつも映る）
       const made = [];
       for (let i = 0; i < per; i++) {
-        const [x, z] = spot(e);
+        // 陸と水ぎわには置かない。岩のほかは、岸の斜面にも置かない（根もとが浮く）
+        const gap = e.solid ? e.scale[1] * 0.3 : f.coast?.steep;
+        let [x, z] = spot(e);
+        for (let k = 0; k < 8 && onCoast(f, x, z, gap); k++) [x, z] = spot(e);
+        if (onCoast(f, x, z, gap)) continue;
         const s = e.scale[0] + rand() * (e.scale[1] - e.scale[0]);
-        const y = (e.solid ? heightAt(x, z) : groundAt(x, z)) - kind.size.y * s * (e.sink ?? 0.04);
+        const y = (e.solid ? rockBed(x, z, kind.size.x * s * 0.35) : groundAt(x, z)) - kind.size.y * s * (e.sink ?? 0.04);
         m4.compose(pos.set(x, y, z), q.setFromAxisAngle(up, rand() * Math.PI * 2), scl.setScalar(s)).multiply(kind.base);
-        mesh.setMatrixAt(i, m4);
+        mesh.setMatrixAt(made.length, m4);
         made.push({ x, z, r: Math.max(kind.size.x, kind.size.z) * s * 0.42, top: y + kind.size.y * s * 0.85 });
       }
+      mesh.count = made.length;
       mesh.instanceMatrix.needsUpdate = true;
       decor.add(mesh);
       if (e.solid) {
@@ -155,12 +163,15 @@ export function buildFieldScene(f, seed = 1) {
   }
 
   const extras = buildExtras(f, seed, { heightAt, uni });
-  scene.add(...extras.objects);
+  for (const o of extras.objects) scene.add(o); // 無い海域もある
   solids.push(...extras.solids);
+  const coast = f.coast ? coastFooting(f) : null;
 
   return {
     scene,
     solids,
+    /** 生き物の足場と当たり判定（L字の陸と流氷。expedition/lifeAnchors.js）。無ければ null */
+    footing: coast && { solids: [...coast.solids, ...extras.footing.solids], land: [...coast.land, ...extras.footing.land], chunks: extras.footing.chunks },
     heightAt,
     waves,
     waterAt,
