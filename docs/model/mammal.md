@@ -16,7 +16,7 @@
 | `<id>.mjs` | 種ごとの骨格・筋肉・頭・足・細かさ。**新しい種はこれだけを書く**（手本：大型は `hokkyokuguma.mjs`、小型は `kapibara.mjs`） |
 | `kit.mjs` | 小型の種の共有部品（頭の座標・足と指と水かき・ひげ・三角形の大きさ）と、部品の役 `R` |
 | `build.mjs` | 目・くちびる・鼻・爪を付け、脚の印とくぼみの深さを計算して `src/expedition/mammal/<id>.js` に書き出す |
-| `preview.mjs` | ブラウザを開かずに9方向の絵を描く |
+| `preview.mjs` | ブラウザを開かずに9方向の絵を描く（ピンク 200,40,160 は裏向きの面の印で、ゲームでは出ない。見せる比較画像はモデルビューアーで撮る） |
 
 ```
 node tools/mammal/build.mjs hokkyokuguma 3000 --dry --png <確認の絵.png>   # 形を見る（約15秒）
