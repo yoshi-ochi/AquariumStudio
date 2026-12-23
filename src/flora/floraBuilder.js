@@ -125,7 +125,7 @@ export function buildFlora(body, def, { seed = 1, growth, lite = false }) {
   const pal = Math.abs(seed) % (spec.pals ?? 1);
   const geo = unitGeo(def, spec, growth.s, pal, lite);
   const n = pointCount(growth);
-  const mesh = new THREE.InstancedMesh(geo, floraMaterial({ sway: geo.userData.sway, flat: !!spec.flat }), n);
+  const mesh = new THREE.InstancedMesh(geo, floraMaterial({ sway: geo.userData.sway, flat: !!spec.flat, sheen: geo.userData.sheen }), n);
   const p = growth.p;
   for (let i = 0; i < n; i++) {
     pointAt(p, i, _p);

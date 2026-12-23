@@ -50,6 +50,19 @@ export function stems(S, r, p) {
         case 'rod':
           limb(u, [at0, tipAt], sc * 0.14, sc * 0.11, 4, col, { cap: 1, sway: sw });
           break;
+        case 'tuft': {
+          // 短い小枝の先に、細い毛の房（ケヤリの仲間）
+          const neck = at0.clone().addScaledVector(dir, sc * 0.3);
+          limb(u, [at0, neck], rad * 0.5, rad * 0.6, 3, stem, { cap: 0, sway: sw });
+          const hairs = p.hairs ?? 9;
+          for (let j = 0; j < hairs; j++) {
+            const o = perp(dir, j * 2.39996);
+            const hd = dir.clone().addScaledVector(o, 0.15 + 0.5 * Math.sqrt((j + 0.5) / hairs)).normalize();
+            const w = perp(hd, j).multiplyScalar(sc * 0.035);
+            u.tri(neck.clone().sub(w), neck.clone().addScaledVector(hd, sc * 0.75), neck.clone().add(w), c1, sw);
+          }
+          break;
+        }
         case 'spine':
           u.tri(at0.clone().addScaledVector(axis, rad), tipAt, at0.clone().addScaledVector(axis, -rad), [col, c1, col], sw);
           break;
