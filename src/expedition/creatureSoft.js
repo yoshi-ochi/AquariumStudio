@@ -39,6 +39,7 @@ import { lumpKind } from './creatureSoftLump.js';
 import { editedKind } from './creatureEdited.js';
 import { mantaKind } from './creatureSoftManta.js';
 import { football } from './creatureSoftFootball.js';
+import { frogfish } from './creatureSoftFrogfish.js';
 import { balloon } from './creatureSoftBalloon.js';
 import { gardenEel } from './creatureSoftGarden.js';
 import { dolphinKind } from './creatureSoftDolphin.js';
@@ -255,7 +256,7 @@ const loft = (make) => (c) => SLUG_LOFTS[c.id]?.(c) ?? make(c);
 const BUILDERS = { crab, lobster: lobsterKind, octopus, flat, seahorse, garden: gardenEel, cuttle: cuttleKind, horseshoe, leafslug: loft(sacoglossan), aeolid: loft(aeolidian), doris: dorid, polycera: loft(polycera), batwing: loft(batwing), tritonia: loft(tritonia), bubble: loft(bubble), glaucus, tubeworm, tunicate };
 
 /** 骨板・こぶを立体で起こす種（creatureReliefKit.js） */
-export const RELIEF = { chochin: football, fuusen: balloon };
+export const RELIEF = { chochin: football, fuusen: balloon, kaeruankou: frogfish };
 
 /** 該当する体形なら { parts, mode } を返す（mode 3 = 体をくねらせない、6〜8 = 半陸生の姿勢。creaturePose.js） */
 export function extraSoftParts(c, helpers) {
