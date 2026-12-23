@@ -1,6 +1,7 @@
 /** 第93弾（話題の生き物A）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: [],
+  ready: ['sacabambaspis', 'blobfish', 'minamizouazarashi', 'bumpysnailfish', 'lungfish', 'ashika', 'kaluga', 'vaquita', 'redhandfish', 'finifenmaa'],
+  style: { ashika: 'lion', kaluga: 'shark', sacabambaspis: 'shark', finifenmaa: 'lab' },
   beh: {
     sacabambaspis: ['wander', 0.4, { pause: 0.5, layer: [0.02, 0.3] }],
     blobfish: ['rest', 0.1, { rest: [60, 180] }],
