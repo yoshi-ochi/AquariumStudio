@@ -7,7 +7,7 @@ import { t, lang, LOCALE } from '../i18n/i18n.js';
 
 const COLS = 4;
 /** アイコンの上の小さな数：1万以上は「1.2万」（英語は 12K） */
-const short = (n) => (n < 10000 ? n : lang === 'ja' ? t('{0}万', [+(n / 10000).toFixed(n >= 100000 ? 0 : 1)]) : shortNum(n));
+const short = (n) => (n < 10000 ? n : lang !== 'en' ? t('{0}万', [+(n / 10000).toFixed(n >= 100000 ? 0 : 1)]) : shortNum(n));
 
 /**
  * 生き物を4列のアイコンで並べる（種類が多くても一覧しやすい）。
