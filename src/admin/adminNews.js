@@ -1,7 +1,7 @@
 import { esc, toast, toLocal, fromLocal } from './adminUi.js';
 
 /** 英語のほかの言語（announcements.i18n のキー・名前・件名と本文の欄の見出し） */
-const OTHER = [['zh', '繁体字', '標題', '內文'], ['ko', '韓国語', '제목', '내용']];
+const OTHER = [['zh', '繁体字', '標題', '內文'], ['ko', '韓国語', '제목', '내용'], ['es', 'スペイン語', 'Título', 'Texto'], ['th', 'タイ語', 'หัวข้อ', 'เนื้อหา']];
 
 /**
  * お知らせタブ（supabase/announcements.sql）：運営からのお知らせを書き、ゲームのメールの「システム」タブに届ける。

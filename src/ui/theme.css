@@ -16,6 +16,8 @@
 /* 繁体字：丸ゴシック（日本語の字形）には無い字が混ざるので、端末の繁体字の書体にする */
 :root:lang(zh-TW) { --font-ui: system-ui, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
 :root:lang(zh-HK) { --font-ui: system-ui, "PingFang HK", "Microsoft JhengHei", "Noto Sans HK", sans-serif; }
+:root:lang(zh-CN) { --font-ui: system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+:root:lang(th) { --font-ui: system-ui, "Thonburi", "Leelawadee UI", "Noto Sans Thai", sans-serif; }
 /* 韓国語：ハングルの書体を足す（語の途中で折り返さない指定は i18n.js） */
 :root:lang(ko) {
   --font-ui: "M PLUS Rounded 1c", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;

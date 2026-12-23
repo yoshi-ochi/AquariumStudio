@@ -4,7 +4,8 @@ import '@fontsource/zen-kaku-gothic-new/500.css';
 import '@fontsource/zen-kaku-gothic-new/700.css';
 import '@fontsource/zen-kaku-gothic-new/900.css';
 import * as MG from '../bridge.js';
-import { LOCALE, t as tr } from '../../i18n/i18n.js';
+import { t as tr } from '../../i18n/i18n.js';
+import { coinText } from '../../ui/currency.js';
 import { SongClock, pickNote } from './rhythm.js';
 
 {
@@ -21,7 +22,7 @@ const CRUST=['crab','ise','asahi','uchiwa','semi'];
 const BC=[0x2f8cff,0xff4b2b,0xffc21a],STARC=0xb9b3c7;
 const DIFF=[{n:tr('凪'),bpm:96,bars:26,e8:0,d:.55,seed:7},{n:tr('中潮'),bpm:116,bars:32,e8:.16,d:.68,seed:21},{n:tr('時化'),bpm:136,bars:38,e8:.34,d:.78,seed:44}];
 const WIN=[.05,.095,.145],JN=[tr('ピタリ'),tr('上手い'),tr('ギリ')],JM=[1,.8,.5];
-const fmt=n=>(n<0?'−¥':'¥')+Math.abs(n).toLocaleString(LOCALE);
+const fmt=n=>coinText(n); // ゲーム内の金額はコイン（¥ は実際の課金の値段だけ）
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let best=store.get('amiage-best',{}),offMs=store.get('amiage-off',0),diff=store.get('amiage-diff',1);
 if(!(diff>=0&&diff<3))diff=1;
@@ -193,7 +194,7 @@ function anim(n,s){n.st=s;n.a0=performance.now()/1000;n.p0=n.m.position.clone();
 function miss(n,label){anim(n,2);combo=0;st.miss++;tally[n.sp].m++;pop(label,SP[n.sp].n,'x');sfx('miss');hud()}
 function press(b){flash(b);if(state!=='play')return;wake();const s=clock(),n=pickNote(act,b,s,WIN[2]);
   if(!n){sfx('whiff');return}
-  if(n.sp==='star'){combo=0;yen+=SP.star.v;st.junk++;anim(n,3);pop(tr('ゴミ!'),'−¥300','x');sfx('junk');hud();return}
+  if(n.sp==='star'){combo=0;yen+=SP.star.v;st.junk++;anim(n,3);pop(tr('ゴミ!'),fmt(SP.star.v),'x');sfx('junk');hud();return}
   if(n.b!==b){miss(n,tr('外した'));return}
   const e=Math.abs(n.t-s),j=e<=WIN[0]?0:e<=WIN[1]?1:2;combo++;maxC=Math.max(maxC,combo);st.j[j]++;
   const v=Math.round(SP[n.sp].v*JM[j]*(1+Math.min(combo,50)/100)/10)*10;yen+=v;tally[n.sp].c++;tally[n.sp].y+=v;

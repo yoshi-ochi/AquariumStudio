@@ -20,7 +20,7 @@ description: AquariumStudio の Web本体・管理者ツール・サーバー（
 
 ## 3. 実装
 - ロジック・データ・UI・3D を別ファイルに。300行を超えそうなら分ける。既存の構成は作り変えない。
-- 画面に出す文は `t('日本語')`（`src/i18n/i18n.js`）で包み、`npm run i18n:check` が出す未訳を `src/i18n/en/`・`ko/`・`zh-TW/` に足す。
+- 画面に出す文は `t('日本語')`（`src/i18n/i18n.js`）で包み、`npm run i18n:check` が出す未訳を `src/i18n/en/`・`ko/`・`zh-TW/`・`es/`・`th/` に足す（香港と簡体字は自動）。
 - お金の表示は `src/ui/currency.js` の `coin`（HTML）／`coinText`（文字だけ）。文字として出す所に `coin` を使わない。
 - ガラスは `THREE.DoubleSide` と `depthWrite: false`。水槽内の物は水槽のローカルの子。ドロップシャドウは使わない。
 - Supabase の SQL を足したら、本番への適用が要ることを PR に書く（適用はユーザー）。
