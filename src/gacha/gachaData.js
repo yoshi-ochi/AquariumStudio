@@ -10,7 +10,7 @@ export const CATS = {
   fish: { name: t('魚類・古代魚'), text: t('太古の姿を残す古代魚たち') },
   amphibian: { name: t('両生類'), text: t('水と陸を行き来するイモリやカエル') },
   reptile: { name: t('爬虫類'), text: t('カメ・ワニ・ウミヘビ') },
-  bird: { name: t('鳥類'), text: t('ペンギンや水辺の鳥') },
+  bird: { name: t('鳥類'), text: t('海鳥や渡り鳥、熱帯の鳥') },
   mammal: { name: t('海獣'), text: t('イルカ・マナティー・ラッコなど海や水辺の哺乳類') }, // 種は exclusive.js が決める
 };
 export const CAT_IDS = Object.keys(CATS);

@@ -29,6 +29,12 @@ export const VOICES = {
   albatross: v('gull', 0.7),
   flamingo: v('honk', 1, [6, 16]),
   shoebill: v('clatter', 1, [14, 30]),
+  yurikamome: v('gull', 1.15),
+  ajisashi: v('gull', 1.35),
+  oohakucho: v('honk', 0.9, [10, 24]),
+  kokucho: v('honk', 1.1, [10, 24]),
+  magan: v('honk', 1.15, [8, 20]),
+  kounotori: v('clatter', 1.1, [16, 34]), // 鳴かずに、くちばしを打ち鳴らす
   // イルカ・クジラ
   bandou: v('dolphin', 1, DOLPHIN),
   kamairuka: v('dolphin', 1.15, DOLPHIN),

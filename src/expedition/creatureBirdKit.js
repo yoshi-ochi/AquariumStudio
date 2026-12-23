@@ -58,7 +58,7 @@ export const beside = (frame, s, up, side, q) => { const f = frame(s); return f.
 
 /**
  * たたんだ翼の表面。stations：前から後ろへ { s, t: [上の縁, 下の縁]（体の面の角度）, lift } か、体から離れた所 { s, a: [up, side], b: [up, side] }。
- * rows：縦の分割。color(j, i, h)：前から j 番目・上から i 番目。ふちは体の面まで折り返して厚みを見せる
+ * rows：縦の分割。color(j, i, h, k)：前から j 番目・上から i 番目、k は升目の上半分 0・下半分 1。ふちは体の面まで折り返して厚みを見せる
  */
 export function wingFold({ on, frame, stations, rows = 5, color, q }) {
   const f = new Faces();
@@ -72,12 +72,12 @@ export function wingFold({ on, frame, stations, rows = 5, color, q }) {
     const n = frame(w.s).b.multiplyScalar(q);
     return { p: u.lerp(d, k).addScaledVector(n, (w.bulge ?? 0) * Math.sin(Math.PI * k)), n };
   }));
-  const hex = (j, i, m) => color(j, i, hash3(m.x, m.y, m.z * q));
+  const hex = (j, i, m, k) => color(j, i, hash3(m.x, m.y, m.z * q), k);
   const quad = (a, b, c, d, j, i, n, flip) => {
     const m1 = a.clone().add(b).add(c).divideScalar(3);
     const m2 = c.clone().add(b).add(d).divideScalar(3);
-    if (flip) f.tri(a, b, d, hex(j, i, m1), n), f.tri(a, d, c, hex(j, i, m2), n);
-    else f.tri(a, b, c, hex(j, i, m1), n), f.tri(c, b, d, hex(j, i, m2), n);
+    if (flip) f.tri(a, b, d, hex(j, i, m1, 0), n), f.tri(a, d, c, hex(j, i, m2, 1), n);
+    else f.tri(a, b, c, hex(j, i, m1, 0), n), f.tri(c, b, d, hex(j, i, m2, 1), n);
   };
   for (let j = 0; j < P.length - 1; j++) for (let i = 0; i < rows; i++) quad(P[j][i].p, P[j + 1][i].p, P[j][i + 1].p, P[j + 1][i + 1].p, j, i, P[j][i].n, (i + j) % 2);
   // 前と下の縁：体の中へ折り返す
