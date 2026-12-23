@@ -12,10 +12,10 @@
 **参考画像のある作り方（画像登録型）と無い作り方（参照なし型）の2つがあり、依頼の文から決める：`docs/model/modes.md`**（判定の表・情報の補完・確認・本番への流れ・報告の形。3つの Skill に共通）。弾ごとの工夫とユーザーの指示は `docs/model/fish.md`・`slug.md`・`creature.md`（作る分類のものだけ読む）。
 
 ## いまの状態
-- 本番の生き物は325種（第55弾を含む。うちウミウシ55種）。追加予定でモデル待ちは491種（うちウミウシ146種）。
+- 本番の生き物は325種（うちウミウシ55種）。追加予定でモデル待ちは491種（うちウミウシ146種）。
 - 採取地は26か所が地図に出ている（メコン川は第32弾のジャイアントスネークヘッドで3種になって出た。アジアアロワナも手に入る）。種が3種そろうまで出ないのは、アフリカの川と湖（2種）・南極海（2種）・有明海（0種）。
 - 最新は第55弾（下）。第50〜54弾は別ブランチ `fish/batch50-54` が使用中、第27弾は欠番。
-- **第55弾（鳥6種。2026-12-23、ブランチ `fish/bird-batch50`、形の承認待ち）**：アデリーペンギン（画像登録型）・ガラパゴスペンギン（`creatureSoftPenguinWild.js`）、ウミウ・ウミネコ（新規登録。`creatureSoftSeabird.js`）、モモイロペリカン・ワタリアホウドリ（`creatureSoftSeabirdBig.js`）。2,478〜2,975 枚。海鳥の部品は `creatureBirdKit.js`、動きは `lifeWade.js`。作り方と出典は `docs/model/creature.md`。
+- **第55弾（鳥6種）は、ユーザーが6種とも形を承認し、2026-12-23 に公開した（#494）**：アデリーペンギン（画像登録型）・ガラパゴスペンギン（`creatureSoftPenguinWild.js`）、ウミウ・ウミネコ（新規登録。`creatureSoftSeabird.js`）、モモイロペリカン・ワタリアホウドリ（`creatureSoftSeabirdBig.js`）。2,478〜2,975 枚。海鳥の部品は `creatureBirdKit.js`、動きは `lifeWade.js`。作り方と出典は `docs/model/creature.md`。
 - 生成スクリプトは本体のフォルダの `reference/fish/_gen/genNN.py`（第33・34・36〜39弾だけはワークツリーの同じ場所）。
 - **第49弾（再生成待ちの作り直し。2026-12-23、すべて参照なし型）は、4種のうち3種をユーザーが承認し、公開した（#493）**：カブトガニ（`creatureSoftKabuto.js`、2,773 枚。予定種のアメリカカブトガニは前の形のまま）、ラッコ（`creatureSoftOtter.js`、2,998 枚）、ケヅメリクガメ（`creatureSoftTortoise.js`、2,975 枚）。イリエワニの案は不採用で、前のモデルのまま（理由は未確認）。曲がった背骨に沿う一枚の皮の部品は `creatureSpineKit.js`。作り方は `docs/model/creature.md`。
 - 第48弾（再生成待ちのクラゲ4種、参照なし型）は 2026-12-23 に公開した（#492）：アカクラゲ・パシフィックシーネットル（`creatureSoftNettle.js`）、アマクサクラゲ（`creatureSoftSanderia.js`）、エチゼンクラゲ（`creatureSoftNemopilema.js`）。共通の部品は `creatureJellyKit.js`。
