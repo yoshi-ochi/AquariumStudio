@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { POOL_CLEAR_R, POOL_SEAT } from './blueprint.js';
 
 /**
  * イルカプールの側面と、客席の下の水中観覧の部屋。
@@ -8,7 +9,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  * 角度 t は Three の円柱と同じ向き（x = sin t、z = cos t。t = 0 が南＝客席の中央）。
  */
 export const ROOM_H = 2.6; // 部屋の天井＝客席の最前列の高さ
-const ROOM_D = 3.2; // 部屋の奥行き（客席の下へ）
+const ROOM_D = POOL_CLEAR_R - POOL_SEAT.r0; // 部屋の奥行き。奥は、客席の下の回廊の裏のバックヤードの手前まで
 const N = 48; // 1周の分け方
 const HALF = Math.PI / 2;
 
