@@ -25,7 +25,7 @@ export const PLANNED_WORLD = [
   q('humboldtsquid', 'アメリカオオアカイカ', 'Dosidicus gigas', 'squid', 1.5, 3, 15, 0xc84a3a, 0xf0a090, 0xb83a2a, 'squid', 'monterey galapagos', '群れで狩りをする大型のイカ。体色を赤と白に点滅させる。', { school: true }),
   q('purplestriped', 'パープルストライプドジェリー', 'Chrysaora colorata', 'jelly', 0.5, 3, 6, 0xe8d8e8, 0xf4ecf4, 0x8a4ab8, 'diving', 'monterey', '傘に紫色の放射状のしまが入る大型のクラゲ。', { model: true, jelly: { height: 0.56, streaks: { n: 16, hex: 0xa04a8a }, rim: { n: 32, hex: 0x7a4a5a }, oral: { n: 4, len: 1.7, width: 0.17, hex: 0xf0e2f0 }, tents: { n: 8, len: 2.3, hex: 0xb86a98 }, opacity: 0.8 } }),
   q('zenigata', 'ゼニガタアザラシ', 'Phoca vitulina', 'whale', 1.6, 4, 70, 0x8a8478, 0xb8b0a0, 0x6a6458, 'diving', 'monterey okhotsk', '銭のような輪の模様が体じゅうにあるアザラシ。', { pat: 'spots', mark: 0x2a2620 }),
-  q('elephantseal', 'キタゾウアザラシ', 'Mirounga angustirostris', 'whale', 4.5, 4, 110, 0x7a6a58, 0x9a8a78, 0x6a5a48, 'diving', 'monterey', 'オスは象の鼻のような大きな鼻を持つ。1500mの深さまで潜る。'),
+  q('elephantseal', 'キタゾウアザラシ', 'Mirounga angustirostris', 'whale', 4.5, 4, 110, 0x7a6a58, 0x9a8a78, 0x6a5a48, 'diving', 'monterey', 'オスは象の鼻のような大きな鼻を持つ。1500mの深さまで潜る。', { model: true }),
   // ---- カリブ海 ----
   q('royalgramma', 'ロイヤルグラマ', 'Gramma loreto', 'perch', 0.08, 2, 4, 0x8a3ab8, 0xa85ac8, 0xf0d020, 'diving', 'caribbean', '体の前半が紫、後半が黄色に塗り分けられた小魚。岩棚の下で逆さまに泳ぐ。'),
   q('frenchangel', 'フレンチエンゼルフィッシュ', 'Pomacanthus paru', 'disc', 0.4, 3, 8, 0x1a1a1e, 0x2a2a2e, 0x1a1a1e, 'diving', 'caribbean', '黒い体のうろこの縁が黄色く光る。ペアで暮らす。', { pat: 'spots', mark: 0xf0d040 }),
@@ -70,7 +70,7 @@ export const PLANNED_WORLD = [
   q('corydoras', 'コリドラス・アエネウス', 'Corydoras aeneus', 'cod', 0.07, 1, 2, 0x8a7a5a, 0xe0d0b0, 0x7a6a4a, 'diving', 'amazon', '川底の砂をひげで探るナマズの仲間。ときどき水面で空気を吸う。'),
   q('royalpleco', 'ロイヤルプレコ', 'Panaque nigrolineatus', 'cod', 0.4, 3, 6, 0x5a5a48, 0x9a9a88, 0x4a4a38, 'diving', 'amazon', '吸盤状の口で流木をかじって食べる。体に黒い線がうねる。', { pat: 'stripes', mark: 0x1a1a18 }),
   q('piraiba', 'ピライーバ', 'Brachyplatystoma filamentosum', 'cod', 3.0, 4, 45, 0x6a6a68, 0xe0e0dc, 0x5a5a58, 'longline', 'amazon', '体長3mになるアマゾン最大のナマズ。'),
-  q('amazondolphin', 'アマゾンカワイルカ', 'Inia geoffrensis', 'whale', 2.4, 4, 130, 0xe8a0a8, 0xf0c8cc, 0xd890a0, 'diving', 'amazon', 'ピンク色の体の川のイルカ。首を曲げて水没した森の間を泳ぐ。'),
+  q('amazondolphin', 'アマゾンカワイルカ', 'Inia geoffrensis', 'whale', 2.4, 4, 130, 0xe8a0a8, 0xf0c8cc, 0xd890a0, 'diving', 'amazon', 'ピンク色の体の川のイルカ。首を曲げて水没した森の間を泳ぐ。', { model: true }),
   q('amazonmanatee', 'アマゾンマナティー', 'Trichechus inunguis', 'whale', 2.3, 4, 110, 0x5a5a58, 0x9a9a98, 0x4a4a48, 'diving', 'amazon', '淡水だけにすむマナティー。胸に白い模様がある。'),
   q('matamata', 'マタマタ', 'Chelus fimbriata', 'turtle', 0.45, 3, 10, 0x6a5a3a, 0xa89a78, 0x5a4a2a, 'diving', 'amazon', '枯れ葉のような姿のカメ。大きな口を開けて魚を水ごと吸い込む。'),
   q('hatchet', 'マーブルハチェット', 'Carnegiella strigata', 'perch', 0.035, 2, 2, 0xc8c0a8, 0xe8e0d0, 0xb8b098, 'diving', 'amazon', '斧のような形の小魚。水面近くを群れで泳ぎ、跳んで逃げる。', { school: true, pat: 'mottle', mark: 0x3a3428 }),

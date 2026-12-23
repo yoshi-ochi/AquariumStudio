@@ -67,6 +67,8 @@ export const SEAL = {
   },
   // セイウチ【未】：重いので動きは遅く、寝る・寝そべる時間が長い
   seiuchi: { swim: [20, 50], breathe: [6, 14], bottle: [30, 70], sleep: [25, 60], belly: 0.1, haul: 1.2, slow: 0.75, climb: 0.25, scoot: 0.22 }, // slow は欲求が満ちる速さの倍率
+  // キタゾウアザラシ【未】：長く潜り、陸ではほとんど寝ている
+  elephantseal: { swim: [30, 70], breathe: [6, 14], bottle: [30, 60], sleep: [30, 80], belly: 0.05, haul: 1.1, slow: 0.7, climb: 0.22, scoot: 0.2 },
 };
 /** アザラシの欲求。秒は 0→1 に満ちるまで、負は 1→0 に消えるまで（lifeMind.js の urge）。land 陸・rest 立って浮いて眠る・sleep 水底で眠る・up 息つぎ・swim ほか */
 export const SEAL_NEED = {
