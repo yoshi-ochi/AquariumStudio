@@ -1,3 +1,5 @@
+import { BIRD_LIFE } from './birdLife.js';
+
 /**
  * 半陸生の生き物の動きの値（lifeDiver.js・lifeSeal.js・lifeRaft.js・lifeWade.js）。時間は秒、速さは体長/秒、角度はラジアン。
  * 時間は、水槽を少し見ているあいだに一通りの行動が出るよう、実際より短くしてある（割合と順番を実物に合わせる）。
@@ -141,6 +143,7 @@ export const WADER = {
   umineko: { sink: 0.19, feedMin: 0.13, walk: 0.34, step: 0.14, share: { feed: 0.3, stroll: 0.42, rest: 0.28 }, feed: [4, 9], stroll: [8, 20], rest: [12, 35] },
   pelican: { sink: 0.19, feedMin: 0.14, walk: 0.17, step: 0.12, share: { feed: 0.38, stroll: 0.34, rest: 0.28 }, feed: [5, 12], stroll: [10, 24], rest: [18, 45] },
   albatross: { sink: 0.2, feedMin: 0.18, walk: 0.18, step: 0.13, share: { feed: 0.28, stroll: 0.37, rest: 0.35 }, feed: [4, 10], stroll: [10, 24], rest: [18, 45] },
+  ...BIRD_LIFE, // 第56弾の鳥
   shoebill: {
     sink: 0.36, // 泳がない。深い水槽では、浮いた草の上に立つ深さに留める
     walk: 0.06,
