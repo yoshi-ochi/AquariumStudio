@@ -1,3 +1,23 @@
 /** 第82弾（ヘビ）の名前と解説のスペイン語訳 */
 export default {
+  ballpython: ['Pitón bola', 'Una pitón tranquila de África occidental que, si se asusta, se enrolla como una bola con la cabeza en el centro. Es una de las serpientes más populares como mascota.'],
+  ballpython_albino: ['Pitón bola (albina)', 'Una variedad sin pigmento negro. Sus dibujos de un amarillo vivo resaltan sobre un fondo blanco, y tiene los ojos rojos.'],
+  ballpython_piebald: ['Pitón bola (piebald)', 'Una variedad de cuerpo blanco puro que conserva aquí y allá zonas con el dibujo normal. La cantidad de blanco cambia en cada ejemplar.'],
+  ballpython_banana: ['Pitón bola (banana)', 'Una variedad con dibujos de un amarillo vivo sobre un fondo violeta pálido. Al crecer le salen cada vez más puntitos negros.'],
+  ballpython_bel: ['Pitón bola (leucística de ojos azules)', 'Una variedad completamente blanca y de ojos azules. Nace cuando se reúnen ciertos genes.'],
+  ballpython_clown: ['Pitón bola (clown)', 'Una variedad con una raya gruesa en el lomo y menos dibujos en los costados. En la cabeza tiene una marca como una lágrima.'],
+  cornsnake: ['Serpiente del maíz', 'Una serpiente de Norteamérica con manchas rojas en fila sobre el cuerpo naranja. Come ratones y vive también cerca de campos y graneros.'],
+  cornsnake_amel: ['Serpiente del maíz (amelanística)', 'Una variedad sin pigmento negro. Sobre el fondo naranja se alinean vivas manchas rojas con borde blanco.'],
+  cornsnake_snow: ['Serpiente del maíz (nieve)', 'Una variedad sin pigmento negro ni rojo. En su cuerpo blanco como la nieve se adivinan manchas de un rosa pálido.'],
+  cornsnake_anery: ['Serpiente del maíz (aneritrística)', 'Una variedad sin pigmento rojo. Las manchas negruzcas sobre fondo gris le dan unos colores sobrios.'],
+  seibushishibana: ['Serpiente hocico de cerdo occidental', 'Una serpiente rechoncha que excava en la arena con su hocico respingón. Ante el peligro se pone panza arriba y se hace la muerta.'],
+  seibushishibana_albino: ['Serpiente hocico de cerdo occidental (albina)', 'Una variedad sin pigmento negro. Sobre el cuerpo naranja pálido se alinean manchas de un naranja intenso, y tiene los ojos rojos.'],
+  seibushishibana_conda: ['Serpiente hocico de cerdo occidental (superconda)', 'Una variedad que ha perdido todas las manchas del lomo y es de un solo color. Solo la cabeza conserva el dibujo.'],
+  calking: ['Serpiente rey de California', 'Una serpiente con anillos blancos y negros bien marcados. Resiste el veneno de las serpientes de cascabel y hasta se come a otras serpientes.'],
+  milksnake: ['Falsa coral de Puebla', 'Una serpiente de México con anchos anillos rojos, negros y blancos. Se protege con colores parecidos a los de las venenosas serpientes de coral.'],
+  greenpython: ['Pitón arborícola verde', 'Una serpiente de un verde vivo que descansa con el cuerpo enrollado sobre una rama. Nace amarilla o roja y se vuelve verde al crecer.'],
+  nijiboa: ['Boa arcoíris brasileña', 'Una serpiente con anillos negros sobre el cuerpo pardo rojizo. Cuando le da la luz, sus escamas brillan con los colores del arcoíris.'],
+  boacon: ['Boa constrictor', 'Una gran serpiente de Centroamérica y Sudamérica. Sus manchas se vuelven más rojas hacia la cola. Se enrosca en la presa para apretarla y pare crías vivas.'],
+  carpetpython: ['Pitón alfombra', 'Una pitón con un dibujo tan complejo como el de una alfombra. En Australia vive en los desvanes y come ratas y ratones.'],
+  sunbeam: ['Serpiente rayo de sol', 'Una serpiente de escamas lisas y negruzcas que brillan al sol con los colores del arcoíris. Vive enterrada en el suelo.'],
 };

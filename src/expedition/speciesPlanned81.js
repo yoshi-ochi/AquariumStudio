@@ -115,7 +115,7 @@ export const PLANNED_81 = [
   // ---- 第93・94弾：ここ5年でネットの話題になった水辺の生き物（ハイギョ・カリフォルニアアシカ・ダウリアチョウザメは、もとの行のまま） ----
   q('sacabambaspis', 'サカバンバスピス', 'Sacabambaspis janvieri', 'cod', 0.25, 4, 50, 0x8a7a64, 0xd8ccb4, 0x6a5c4a, 'diving', 'ocean', '約4億6000万年前の、あごのない魚。博物館の復元模型のとぼけた顔が、2023年にネットで大流行した。', { zone: 'temperate' }),
   q('blobfish', 'ブロブフィッシュ', 'Psychrolutes marcidus', 'lump', 0.3, 4, 45, 0xd8a8a0, 0xecd0c8, 0xc08a84, 'trawl', 'eastaus', '深海ではふつうの魚の姿だが、引き上げると体がくずれる。2025年にニュージーランドの「今年の魚」に選ばれた。', { zone: 'cold' }),
-  q('minamizouazarashi', 'ミナミゾウアザラシ', 'Mirounga leonina', 'whale', 3.5, 4, 100, 0x7a6a58, 0xa89882, 0x5e5042, 'setnet', 'antarctic eastaus', '世界最大のアザラシ。タスマニアの町に現れる若いオス「ニール」が、動画で世界の人気者になった。', { zone: 'cold' }),
+  q('minamizouazarashi', 'ミナミゾウアザラシ', 'Mirounga leonina', 'whale', 4.5, 4, 100, 0x7a6a58, 0xa89882, 0x5e5042, 'setnet', 'antarctic eastaus', '世界最大のアザラシ。タスマニアの町に現れる若いオス「ニール」が、動画で世界の人気者になった。', { zone: 'cold' }),
   q('bumpysnailfish', 'バンピー・スネイルフィッシュ', 'Careproctus colliculi', 'lump', 0.09, 4, 40, 0xf0a0a8, 0xf8c8c8, 0xe88a98, 'trawl', 'monterey', '2025年に発表された、桃色で大きな目の深海魚。にこやかな顔が「かわいい」と話題になった。', { zone: 'cold' }),
   q('hippasteria', 'ヒッパステリア・フリギアナ', 'Hippasteria phrygiana', 'starfish', 0.2, 3, 12, 0xe8622a, 0xf4a870, 0xd04a1c, 'trawl', 'maine', '厚くふくらんだ深海のヒトデ。2025年のアルゼンチンの深海中継で、この仲間が「おしりのあるヒトデ」と話題になった。', { zone: 'cold' }),
   q('vaderi', 'バシノムス・ヴァデリ', 'Bathynomus vaderi', 'lobster', 0.3, 4, 42, 0xc4a4a8, 0xdcccc8, 0x94787c, 'trawl', 'mekong', '2025年に発表された、ベトナム沖の大きなグソクムシ。頭の形が映画の悪役の兜に似ることが名の由来。', { zone: 'cold' }),
@@ -128,6 +128,6 @@ export const PLANNED_81 = [
   q('akategani', 'アカテガニ', 'Chiromantes haematocheir', 'crab', 0.035, 1, 4, 0x4a4a3a, 0xe8dcc0, 0xd8341e, 'diving', 'iso ariake', '赤いはさみで壁も登る、陸でくらすカニ。閉館後の水族館に毎年現れる「常連さん」として話題になった。'),
   q('glacialglasssquid', 'ナンキョクスカシイカ', 'Galiteuthis glacialis', 'squid', 0.5, 4, 48, 0xe4e8ec, 0xf4f6f8, 0xc87a5a, 'trawl', 'antarctic', 'ガラスのように透ける南極のイカ。1906年に知られ、生きた姿は2025年に初めて撮影された。', { zone: 'cold' }),
   q('redhandfish', 'レッドハンドフィッシュ', 'Thymichthys politus', 'lump', 0.08, 4, 45, 0xc83428, 0xe89a88, 0xd8483a, 'diving', 'eastaus', '手のようなひれで海底を歩く、タスマニアだけの赤い魚。野生には100匹ほどしかいないとされる。'),
-  q('finifenmaa', 'シルヒラブルス・フィニフェンマー', 'Cirrhilabrus finifenmaa', 'perch', 0.07, 3, 12, 0xd83a7a, 0xf0a088, 0x7a4ab8, 'diving', 'maldives', 'モルディブの国花のバラにちなむ名の、虹色のベラ。2022年に新種と分かり、世界のニュースになった。'),
+  q('finifenmaa', 'シルヒラブルス・フィニフェンマー', 'Cirrhilabrus finifenmaa', 'perch', 0.09, 3, 12, 0xd83a7a, 0xf0a088, 0x7a4ab8, 'diving', 'maldives', 'モルディブの国花のバラにちなむ名の、虹色のベラ。2022年に新種と分かり、世界のニュースになった。'),
   q('populi', 'フェレイラエラ・ポプリ', 'Ferreiraella populi', 'shell', 0.025, 3, 14, 0xd8ccb8, 0xe8dcc8, 0xa89880, 'trawl', 'ocean', '深さ5500mの沈んだ木にすむヒザラガイ。2026年、ネットの8000をこえる案から名前が決まった。', { zone: 'cold' }),
 ];
