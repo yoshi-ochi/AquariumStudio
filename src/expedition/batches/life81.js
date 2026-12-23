@@ -18,6 +18,12 @@ const LIZARDS = 'nihontokage kanahebi komodo erimakitokage jacksonchameleon arma
 const WATER_LIZARDS = 'caimantokage hokaketokage kobitocaiman malaygavial';
 
 export default {
+  /** 弾81（魚類）の種。81〜86 の行動はすべてこのファイルに置き、形の有無（ready）は弾ごとのファイルに書く */
+  ids: `
+    greensawfish bonnethead swellshark pajamashark arafuraoose cownoseray batray tongarisakata motoro giantseabass
+    lingcod lumpsucker bigbelly redroman greenmoray porkfish bluehead lookdown spadefish nassau
+    itajara barramundi amanogawa manjuuishimochi shichisenbera hikarikinmedai lakesturgeon colossoma blindcave
+  `,
   ready: [],
   beh: {
     ...all(HOPPERS, () => H(0.45)),
