@@ -79,7 +79,7 @@ export default {
   'カツオ一本釣り': 'Pole-and-Line Skipjack',
   '竿先がしなった瞬間に引き抜く。マグロが混じると高得点（20秒）': 'Pull up the moment the rod tip bends. Tuna mixed in score high (20 s)',
   '深海ROV': 'Deep-Sea ROV',
-  '水中ドローンを操縦して、深海のセンジュナマコを集める（60秒）': 'Pilot an underwater drone to collect deep-sea sea pigs (60 s)',
+  '水中ドローンを操縦して、深海の生き物5種を集める（60秒）': 'Pilot an underwater drone to collect 5 kinds of deep-sea creatures (60 s)',
   '1位': '1st',
   '2〜3位': '2nd–3rd',
   '4〜10位': '4th–10th',
@@ -91,9 +91,10 @@ export default {
   '{0}/{1} {2} {3}位/{4}人': '{0}/{1} {2} rank {3}/{4}',
   // minigames/rov/creatures.js
   'センジュナマコ': 'Sea pig',
-  '大型センジュナマコ': 'Giant sea pig',
-  '遊泳センジュナマコ': 'Swimming sea pig',
-  '黄金センジュナマコ': 'Golden sea pig',
+  'ユメナマコ': 'Swimming sea cucumber',
+  'ジュウモンジダコ': 'Dumbo octopus',
+  'ダイダラボッチ': 'Supergiant amphipod',
+  'オオイトヒキイワシ': 'Tripod fish',
   // minigames/rov/main.js
   '伝説の採集。研究室が埋まります。': 'A legendary haul. The lab is full.',
   '見事な操縦。主任パイロット級。': 'Superb piloting. Chief-pilot level.',

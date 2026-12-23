@@ -65,8 +65,6 @@ const tentacleGeo = makeTentacleGeometry();
 
 const VARIANTS = {
   normal: { body: 0xffc9d1, leg: 0xffdbe0, mouth: 0xe88fa0, glow: 0x6b4a50, glowI: 0.35 },
-  large:  { body: 0xffe3dc, leg: 0xffeeea, mouth: 0xe9a0a6, glow: 0x6b5550, glowI: 0.35 },
-  gold:   { body: 0xffd76a, leg: 0xffe59a, mouth: 0xe0a030, glow: 0x7a5200, glowI: 1.3 },
 };
 const matCache = {};
 function materials(key) {

@@ -59,7 +59,7 @@ export default {
   'アーム': 'Arm',
   '端末を横向きにするとプレイしやすくなります': 'Turn your device sideways for easier play',
   '/ ゲームパッドの Start で再開': '/ Start on a gamepad to resume',
-  '水深6,500mの海底で、60秒以内にセンジュナマコを採集せよ。': 'Collect sea pigs on the seafloor 6,500 m down within 60 seconds.',
+  '水深6,500mの海底で、60秒以内に深海の生き物を採集せよ。': 'Collect deep-sea creatures on the seafloor 6,500 m down within 60 seconds.',
   '画面左をドラッグ': 'Drag on the left side',
   '上下で前進 / 後退、左右で旋回': 'Up/down: forward / back, left/right: turn',
   '吸引 ボタン': 'Suction button',
