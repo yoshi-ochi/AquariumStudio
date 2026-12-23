@@ -575,4 +575,6 @@ export const RELEASES = {
   reefshark: '2026-12-23',
   southernray: '2026-12-23',
   frenchgrunt: '2026-12-23',
+  // 2026-12-23
+  kaeruankou: '2026-12-23',
 };
