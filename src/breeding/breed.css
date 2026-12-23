@@ -1,0 +1,52 @@
+/* 繁殖施設（breedView.js）・水槽の稚魚の回収（fryButton.js）・図鑑の色違い（game/zukanColors.js） */
+.cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 0; padding: 6px 4px 8px; background: #fff; border: 2px solid var(--border); border-radius: 14px; white-space: normal; }
+.cap.sel { border-color: #2f8fd0; background: #eef8ff; }
+.cap > b { width: 100%; overflow: hidden; font-size: 11px; line-height: 1.3; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.cap > small { color: var(--muted); font-size: 11px; line-height: 1.3; }
+.cap-art { position: relative; display: block; width: 100%; max-width: 116px; }
+.cap-art > svg { display: block; width: 100%; height: auto; }
+.cap-art > img { position: absolute; width: 46%; height: auto; }
+.cap-pa.a { left: 20%; top: 34%; }
+.cap-pa.b { right: 20%; top: 54%; transform: scaleX(-1); }
+.cap-art > .cap-fry { width: 26%; }
+.cap-fry.f1 { left: 24%; top: 38%; }
+.cap-fry.f2 { left: 50%; top: 50%; }
+.cap-fry.f3 { left: 30%; top: 62%; }
+.cap-bar { display: block; width: 84%; height: 5px; margin-top: 2px; overflow: hidden; background: #dfe9ef; border-radius: 3px; }
+.cap-bar > i { display: block; height: 100%; background: var(--ok); }
+.cap-care { position: absolute; top: 4px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; color: #fff; background: #ef3b6b; border: 2px solid #fff; border-radius: 50%; font-size: 13px; font-style: normal; line-height: 1; animation: cap-beat 1.4s ease-in-out infinite; }
+.cap-fry, .cap-pa { animation: cap-swim 3.6s ease-in-out infinite alternate; }
+.cap-pa.b, .cap-fry.f2 { animation-delay: -1.8s; }
+.cap-bub { animation: cap-rise 3s linear infinite; }
+@keyframes cap-beat { 50% { transform: scale(1.16); } }
+@keyframes cap-swim { to { translate: 4% -5%; } }
+@keyframes cap-rise { from { translate: 0 6px; } to { translate: 0 -14px; opacity: 0; } }
+.cap-job { display: flex; flex-direction: column; gap: 5px; }
+.cap-job > small { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.cap-job .br-care { justify-content: space-between; }
+.cap-hearts { display: flex; flex-wrap: wrap; gap: 3px; font-size: 16px; line-height: 1; }
+.cap-hearts i { color: #d3dde4; font-style: normal; }
+.cap-hearts i.on { color: #ef3b6b; }
+
+/* 水槽を見ているときの稚魚の回収 */
+#fry-btn { position: fixed; right: 12px; top: calc(100px + var(--safe-top)); z-index: 17; display: none; flex-direction: column; align-items: center; gap: 2px; width: 84px; min-height: 84px; padding: 6px 4px; color: #fff; background: #ef3b6b; border: 3px solid #fff; border-radius: 22px; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: normal; animation: cap-beat 1.6s ease-in-out infinite; }
+body[data-mode=tank]:not(.visiting) #fry-btn:not([hidden]) { display: flex; }
+#fry-btn svg { width: 44px; height: 38px; }
+
+/* 図鑑の色違い */
+.zk-mode.four { grid-template-columns: repeat(4, 1fr); }
+.zc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.zc-card { min-width: 0; padding: 5px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.zc-card > b { display: block; margin-bottom: 3px; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.zc-card.full { border-color: #c9930c; background: #fffaf0; }
+.zc-set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.zc-slot { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 3px 2px; border: 1px dashed #b9c6cf; border-radius: 8px; }
+.zc-slot.on { border: 1px solid #8a5ad8; background: linear-gradient(160deg, #fbf7ff, #e6dbfb); }
+.zc-slot img { display: block; width: 100%; max-width: 110px; aspect-ratio: 4 / 3; object-fit: contain; }
+.zc-slot:not(.on) img { filter: brightness(0); opacity: .16; }
+.zc-slot small { color: var(--muted); font-size: 10px; line-height: 1.3; text-align: center; }
+.zc-pop { margin-top: 10px; }
+.zc-pop > b { font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) { .cap-care, .cap-fry, .cap-pa, .cap-bub, #fry-btn { animation: none; } }

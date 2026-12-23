@@ -304,19 +304,6 @@ for (const l of LAYOUTS) {
 }
 
 /**
- * イルカプールの区画のうち、観客席（と回廊）の外側の空いたマス。展示室・通路の周りのバックヤードはここにも回り込める
- * （区画は四角なので、半円の客席の外の角が余る）
- */
-export function poolFree(i, j) {
-  const pool = LAYOUT.rects.pool?.[0];
-  if (!pool || !inRect(pool, i, j) || !LAYOUT.poolCenter) return false;
-  const dx = (i + 0.5 - GRID_X / 2) * CELL_SIZE - LAYOUT.poolCenter.x;
-  const dz = (j + 0.5 - GRID_Z0) * CELL_SIZE - LAYOUT.poolCenter.z;
-  if (dz >= 0) return Math.hypot(dx / POOL_SEAT.xScale, dz) > GALLERY_R[1]; // 回廊の外側から（回廊と通路のあいだに隙間を作らない）
-  return Math.abs(dx) > GALLERY_R[1] * POOL_SEAT.xScale;
-}
-
-/**
  * イルカプールの敷地（水面・ステージ・客席の下）のマス。中心を北へずらしてあるので、区画（rects.pool）の北へはみ出す。
  * 北はプールバックヤードの手前まで
  */
@@ -328,6 +315,22 @@ export function onPoolSite(i, j) {
   const dz = (j + 0.5 - GRID_Z0) * CELL_SIZE - LAYOUT.poolCenter.z;
   if (dz >= 0) return Math.hypot(dx / POOL_SEAT.xScale, dz) <= GALLERY_R[1];
   return Math.abs(dx) <= GALLERY_R[1] * POOL_SEAT.xScale;
+}
+
+/**
+ * プールの敷地のうち、何も建てない所（水面・ステージ・水中観覧の部屋・客席の低い段の下）。
+ * 残り（回廊の内側の壁の裏）には、水槽を埋め込めるようにバックヤードを付ける。
+ * 客席の下は、段の裏の高さが1階分とれる所（客席の3段目）から外だけ使う
+ */
+const POOL_CLEAR_X = 10.6; // プールの縁（10m）の外
+export const POOL_CLEAR_R = POOL_SEAT.r0 + POOL_SEAT.step * 2;
+export function poolClear(i, j) {
+  if (!onPoolSite(i, j)) return false;
+  // マスの4隅のうち、プールの中心にいちばん近い所で測る
+  const dx = Math.max(0, Math.abs((i + 0.5 - GRID_X / 2) * CELL_SIZE - LAYOUT.poolCenter.x) - CELL_SIZE / 2);
+  const dz = (j - GRID_Z0) * CELL_SIZE - LAYOUT.poolCenter.z;
+  if (dz < -1e-6) return dx < POOL_CLEAR_X;
+  return Math.hypot(dx / POOL_SEAT.xScale, dz) < POOL_CLEAR_R - 1e-6;
 }
 
 /** 作り付けの景観が占める区画（区画の内側に余白をとる） */

@@ -19,7 +19,7 @@ const when = (t) => {
   const hm = d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
   return sameDay ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
 };
-const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', allyall: 'ally', discovery: 'coin', news: 'event' };
+const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', allyall: 'ally', discovery: 'coin', news: 'event', breedCare: 'capsule', breedResult: 'capsule', baby: 'capsule' };
 const TABS = [['system', tr('システム')], ['report', tr('報告')], ['ally', tr('同盟')]];
 
 /**
@@ -31,9 +31,9 @@ const TABS = [['system', tr('システム')], ['report', tr('報告')], ['ally',
  * scan() を毎秒呼ぶと、帰還した調査隊・空腹の水槽をメールで知らせる。汚れた水槽は「掃除が滞っている」1通にまとめる。
  */
 export class MailView {
-  /** onOpenClean：掃除の画面を開く（掃除が滞っているメールをタップしたとき） */
-  constructor({ mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding, onOpenClean }) {
-    Object.assign(this, { mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding, onOpenClean });
+  /** onOpenClean・onOpenBreed：掃除の画面・繁殖施設を開く、onShowTank：水槽を映す（知らせのメールをタップしたとき） */
+  constructor({ mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding, onOpenClean, onOpenBreed, onShowTank }) {
+    Object.assign(this, { mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding, onOpenClean, onOpenBreed, onShowTank });
     this.open = null;
     this.tab = 'system';
   }
@@ -66,12 +66,13 @@ export class MailView {
     }
     this._scanClean(now);
     // 他の画面で対応済みになったものは閉じる
-    for (const m of mb.items) {
+    for (const m of [...mb.items]) {
       if (!m.actionable || m.done) continue;
       const t = this.manager.objects.get(m.data.uid);
       if (m.kind === 'trip' && !this.expeditions.trips.some((x) => x.seed === m.data.seed)) mb.finish(m.id, tr('受け取り済みです'));
       else if (m.kind === 'feed' && (!t || !isHungry(t, now))) mb.finish(m.id, tr('対応済みです'));
-      else if (m.kind === 'breed' && !this._breedPending(m.data, now)) mb.finish(m.id, tr('期限が過ぎたか、済んでいます'));
+      else if (m.kind === 'breed') mb.remove(m.id); // 前の版の、期限つきの世話の知らせ
+      else if (m.kind === 'baby' && this.breeding.births.of(m.data.uid)?.seed !== m.data.seed) mb.finish(m.id, tr('稚魚は回収済みか、水槽がなくなりました'));
     }
   }
 
@@ -92,18 +93,11 @@ export class MailView {
     } else if (open && !dirty) mb.finish(open.id, tr('掃除を済ませました'));
   }
 
-  /** 繁殖の世話のメールの世話が、まだ期限内で済んでいないか */
-  _breedPending({ uid, seed, stage, k }, now) {
-    const job = this.breeding?.jobs[uid];
-    const t = job && job.seed === seed && job.stage === stage ? job.tasks[k] : null;
-    return !!t && !t.done && t.at <= now && now < t.until;
-  }
-
   /** 帰還した隊（seed で指定）の成果をまとめて受け取り、対応するメールを閉じる。{ got, released, trips } を返す */
   claimTrips(seeds) {
     const ex = this.expeditions;
     const seenBefore = { ...ex.seen }; // 初めての種に NEW を付けるため、受け取る前の図鑑の記録
-    const all = { got: [], released: [], trips: 0 };
+    const all = { got: [], released: [], refused: [], trips: 0 };
     const mails = [];
     for (const seed of seeds) {
       const i = ex.trips.findIndex((x) => x.seed === seed);
@@ -112,16 +106,17 @@ export class MailView {
       const released = [...ex.released];
       all.got.push(...got);
       all.released.push(...released);
+      all.refused.push(...ex.refused);
       all.trips++;
       const mail = this.mailbox.items.find((m) => m.key === `trip:${seed}`);
       if (mail) {
         mails.push(mail);
         mail.data.got = countIds(got);
         mail.data.released = countIds(released);
-        this.mailbox.finish(mail.id, got.length || released.length ? tr('受け取りました') : tr('持ち帰れる生き物はいませんでした'));
+        this.mailbox.finish(mail.id, got.length || released.length || ex.refused.length ? tr('受け取りました') : tr('持ち帰れる生き物はいませんでした'));
       }
     }
-    gain([...creatureGains(all.got, false, seenBefore), ...creatureGains(all.released, true)]); // 受け取った物は獲得アイテム一覧で見せる
+    gain([...creatureGains(all.got, false, seenBefore), ...creatureGains(all.released, true), ...creatureGains(all.refused, 'refuse')]); // 受け取った物は獲得アイテム一覧で見せる
     const bundle = tagBundle(mails); // まとめて受け取った分は、受け取ったあとも1件のまとめで見せる
     return { got: countIds(all.got), released: countIds(all.released), trips: all.trips, bundle };
   }
@@ -227,7 +222,6 @@ export class MailView {
     if (m.kind === 'news') return ''; // 受け取りボタンは本文のすぐ下（_gift）
     const t = this.manager.objects.get(m.data.uid);
     if (!t) return '';
-    if (m.kind === 'breed') return btn('mail-breed', tr('世話をする'));
     if (m.kind === 'feed') return btn('mail-feed', tr('エサやり {0}', [yen(feedCost(t))]), this.economy.canAfford(feedCost(t)));
     return '';
   }
@@ -257,6 +251,13 @@ export class MailView {
       this.onOpenClean();
       return true;
     }
+    if (act === 'mail-open' && !m.done && { breedCare: this.onOpenBreed, baby: this.onShowTank }[m.kind]) {
+      // 世話の知らせは繁殖施設へ、赤ちゃんの知らせはその水槽へ
+      mb.read(m.id);
+      if (m.kind === 'baby') this.onShowTank(m.data.uid);
+      else this.onOpenBreed();
+      return true;
+    }
     if (act === 'mail-open') {
       this.open = this.open === m.id ? null : m.id;
       mb.read(m.id);
@@ -276,9 +277,6 @@ export class MailView {
       if (!this.claimTrips([m.data.seed]).trips) mb.finish(m.id, tr('受け取り済みです'));
     } else if (act === 'mail-news') {
       this.news?.claim(m).catch((err) => this.toast(err.message, { error: true })).finally(() => rerender?.());
-    } else if (act === 'mail-breed') {
-      if (this.breeding?.care(m.data.uid)) mb.finish(m.id, tr('世話をしました'));
-      else mb.finish(m.id, tr('期限が過ぎたか、済んでいます'));
     } else if (act === 'mail-feed') {
       const t = this.manager.objects.get(m.data.uid);
       if (t) this.careView.act('care-feed', String(m.data.uid));

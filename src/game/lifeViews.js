@@ -11,10 +11,12 @@ import { monthEnd } from './monthly.js';
 import { growPanel, growSpecies, shownCounts } from '../ui/growPanel.js';
 import { part } from '../ui/sheetPatch.js';
 import { updateQty } from '../ui/creatureGrid.js';
+import { refuseRow, refuseAct } from '../ui/refuseView.js';
 import { coin as yen, dia } from '../ui/currency.js';
 import { gain } from '../ui/rewardReveal.js';
 import { EARN, cardFor } from '../management/walletData.js';
-import { roadmapHtml } from '../breeding/breedView.js';
+import { roadmapHtml } from '../breeding/roadmap.js';
+import { colorSection, colorRow } from './zukanColors.js';
 import { zukanGenres, genreTabs, genreOf, modeTabs, byRarity } from './zukanGenres.js';
 import { rewardPool } from '../expedition/slugMode.js';
 import { t as tr } from '../i18n/i18n.js';
@@ -45,7 +47,7 @@ export class CareView {
         ${notes.length ? `<em class="gs-alert">${notes.join('、')}</em>` : `<small>${tr('次のエサまで {0}', [span(next)])}</small>`}</div>
         <div class="gs-btns"><div class="sp-seg">${seg}</div><button data-act="care-feed" data-id="${t.userData.uid}" class="primary" ${this.economy.canAfford(cost) ? '' : 'disabled'}>${tr('エサ {0}', [yen(cost)])}</button></div></div>`;
     });
-    return `<p class="gs-empty">${tr('飼育員が足りていれば、エサやりは自動で行われます。繁殖はバックヤードの繁殖水槽で行います。')}</p>${rows.join('') || `<p class="gs-empty">${tr('生き物を展示している水槽がありません。')}</p>`}`;
+    return `<p class="gs-empty">${tr('飼育員が足りていれば、エサやりは自動で行われます。繁殖は繁殖施設で行います。')}</p>${rows.join('') || `<p class="gs-empty">${tr('生き物を展示している水槽がありません。')}</p>`}`;
   }
 
   act(act, id) {
@@ -106,12 +108,12 @@ export class ZukanView {
   }
 
   _pop(id, col) {
-    // 並び：和名 → 学名 → レア度など → 全長・水温 → 説明 → 星の育成 → 繁殖ロードマップ（繁殖の目安はバックヤードだけに出す）
+    // 並び：和名 → 学名 → レア度など → 全長・水温 → 説明 → 星の育成 → 受取拒否 → 色違い → 繁殖ロードマップ
     const c = getCreature(id);
     const sci = c.sci || c.aka ? `<small class="zk-sci">${c.sci ? `<i>${c.sci}</i>` : ''}${c.aka ? tr('{0}別名 {1}', [c.sci ? tr(' ・ ') : '', c.aka]) : ''}</small>` : '';
     const facts = `<div class="zk-note"><small>${tr('全長 {0} ・ {1}', [c.len >= 1 ? `${c.len}m` : `${Math.round(c.len * 100)}cm`, WATER[zoneOf(id)].label])}</small><small class="zk-text">${NOTES[id] ?? ''}</small></div>`;
     const road = this.backyard ? roadmapHtml(this.backyard.breeding, this.expeditions, id) : '';
-    return `<div class="cg-pop" style="--tip:${((col + 0.5) / 4) * 100}%">${growPanel({ expeditions: this.expeditions, manager: this.manager, id, qty: this.qty, sub: sci, note: facts, after: road })}</div>`;
+    return `<div class="cg-pop" style="--tip:${((col + 0.5) / 4) * 100}%">${growPanel({ expeditions: this.expeditions, manager: this.manager, id, qty: this.qty, sub: sci, note: facts, after: refuseRow(this.expeditions, id) + (this.backyard ? colorRow(this, id) : '') + road })}</div>`;
   }
 
   html() {
@@ -131,7 +133,8 @@ export class ZukanView {
     const inGenre = (id) => genreOf(id) === this.genre;
     const mode = this.mode;
     // ジャンルと並べ方のタブは一覧の上に固定する（スクロールしても見える）
-    const tabs = `<div class="gs-sticky">${genreTabs(genres, this.genre, this.previews, dots)}${modeTabs(mode)}</div>`;
+    const tabs = `<div class="gs-sticky">${genreTabs(genres, this.genre, this.previews, dots)}${modeTabs(mode, 'zk-mode', '', true)}</div>`;
+    if (mode === 'color') return tabs + colorSection(this, genre);
     const all = mode === 'star' ? this.starGroups : mode === 'grow' ? this.growGroups : this.groups;
     // 選んだジャンルの種だけにする（地域の達成は、その地域の全ジャンルがそろったかで決める）
     // まとまりの中はレア度の高い順（育成は growGroups で並べ済み）
@@ -148,7 +151,7 @@ export class ZukanView {
       const rowEnd = at >= 0 ? Math.min(g.ids.length - 1, Math.floor(at / 4) * 4 + 3) : -1;
       const cells = g.ids.map((id, i) => {
         const cell = seen(id)
-          ? `<button class="zk-cell ${this.pick === id && (!home || g.id === home) ? 'sel' : ''}" data-act="zk-pick" data-id="${g.id}|${id}">${creatureThumb(this.previews, id, `<i class="oct-badge">${octagrams(ex.pieces(id), { mini: true })}</i>`)}${ex.canLevelUp(id, shown(id)) ? `<i class="zk-up" aria-label="${tr('成長できます')}"></i>` : ''}<small>${getCreature(id).name}</small></button>`
+          ? `<button class="zk-cell ${this.pick === id && (!home || g.id === home) ? 'sel' : ''}" data-act="zk-pick" data-id="${g.id}|${id}">${creatureThumb(this.previews, id, `<i class="oct-badge">${octagrams(ex.pieces(id), { mini: true })}</i>`)}${ex.canLevelUp(id, shown(id)) ? `<i class="zk-up" aria-label="${tr('成長できます')}"></i>` : ''}${ex.refuses(id) ? `<i class="zk-refuse">${tr('受取拒否')}</i>` : ''}<small>${getCreature(id).name}</small></button>`
           : `<div class="zk-cell unknown"><span>？</span><small>${tr('未発見')}</small></div>`;
         // マスと詳細のカードは1つずつ部品にする（シートが変わった所だけ差し替える。sheetPatch.js）
         return i === rowEnd ? part(cell) + part(this._pop(this.pick, at % 4)) : part(cell);
@@ -171,13 +174,18 @@ export class ZukanView {
   }
 
   act(act, id) {
+    if (act === 'rf-open') {
+      this.onRefuse?.(); // 設定の画面へ（main.js）
+      return false;
+    }
+    if (refuseAct(this.expeditions, act, id)) return true;
     if (act === 'zk-pick') {
       const [group, cid] = id.includes('|') ? id.split('|') : [null, id];
       const same = this.pick === cid && this.pickGroup === group;
       this.pick = same ? null : cid;
       this.pickGroup = group;
       this.qty = 1;
-    } else if (act === 'zk-mode') this.mode = ['star', 'grow'].includes(id) ? id : 'area';
+    } else if (act === 'zk-mode') this.mode = ['star', 'grow', 'color'].includes(id) ? id : 'area';
     else if (act === 'zk-genre') {
       this.genre = id;
       this.pick = null;

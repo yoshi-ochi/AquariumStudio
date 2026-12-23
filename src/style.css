@@ -396,6 +396,7 @@ body.editing #hud-save, body[data-mode=tank] #hud-save { left: 18px; top: 15px; 
 /* ---------- 掃除・スタッフ・店舗 ---------- */
 #side-actions { position: fixed; right: 8px; bottom: calc(var(--nav-h) + 56px + var(--safe-bottom)); z-index: 16; display: none; flex-direction: column; gap: 8px; }
 body[data-mode=home] #side-actions { display: flex; }
+#side-actions button[hidden] { display: none; }
 body.visiting #side-actions { display: none; }
 #side-actions button, #map-actions button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 58px; min-height: 58px; padding: 4px 2px; color: #fff; background: var(--bar); border: 2px solid var(--bar-line); border-radius: 14px; font-size: 11px; font-weight: 700; white-space: normal; line-height: 1.15; }
 .sa-ico { display: block; height: 24px; color: var(--aqua); }
@@ -1089,3 +1090,13 @@ button.lack { opacity: 0.55; }
 .ml-line { display: flex; align-items: center; }
 .ml-line .ml-head { flex: 1; min-width: 0; }
 .ml-quick { flex: none; margin-right: 8px; padding: 5px 10px; font-size: 12px; }
+
+/* ---------- 受取拒否（図鑑の詳細・設定画面） ---------- */
+.rf-row { display: grid; gap: 6px; margin-top: 10px; }
+.rf-row small { color: var(--muted); font-size: 11px; }
+.sp-seg.rf-seg { grid-template-columns: repeat(2, 1fr); }
+.rf-cell .rf-state { margin-top: 3px; padding: 1px 6px; color: var(--muted); background: #e6edf1; border-radius: 8px; font-size: 10px; font-style: normal; font-weight: 700; }
+.rf-cell.on { border-color: #c8412f; }
+.rf-cell.on .rf-state { color: #fff; background: #c8412f; }
+.rf-cell.on img { opacity: .55; }
+.zk-refuse { position: absolute; left: 4px; top: 4px; padding: 1px 5px; color: #fff; background: #c8412f; border-radius: 6px; font-size: 9px; font-style: normal; font-weight: 700; }

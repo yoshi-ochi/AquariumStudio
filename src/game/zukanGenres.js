@@ -27,10 +27,10 @@ export function zukanGenres(visible) {
 /** まとまりの中の並び：レア度の高い順（同じレア度は元の順） */
 export const byRarity = (ids) => [...ids].sort((a, b) => (getCreature(b)?.rarity ?? 0) - (getCreature(a)?.rarity ?? 0));
 
-/** 並べ方の切り替え（地域別・レア度別・育成）。1行に3つ。tag は data-id の頭に付ける文字（同じ画面に一覧が複数あるとき） */
-export function modeTabs(mode, act = 'zk-mode', tag = '') {
+/** 並べ方の切り替え（地域別・レア度別・育成、図鑑では色違いも）。1行に並べる。tag は data-id の頭に付ける文字（同じ画面に一覧が複数あるとき） */
+export function modeTabs(mode, act = 'zk-mode', tag = '', color = false) {
   const tab = (id, label) => `<button data-act="${act}" data-id="${tag}${id}" class="${mode === id ? 'active' : ''}">${label}</button>`;
-  return `<div class="sp-seg zk-mode">${tab('area', t('地域別'))}${tab('star', t('レア度別'))}${tab('grow', t('育成'))}</div>`;
+  return `<div class="sp-seg zk-mode${color ? ' four' : ''}">${tab('area', t('地域別'))}${tab('star', t('レア度別'))}${tab('grow', t('育成'))}${color ? tab('color', t('色違い')) : ''}</div>`;
 }
 
 /** ジャンルのタブ。dots：バッジ（成長できる・達成報酬）があるジャンルのキー。全部を1行に収める */
