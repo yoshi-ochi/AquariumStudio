@@ -5,5 +5,9 @@ export default {
     jujimedoku sauvage glassfrog moudokufukiya ichigoyadoku kiobiyadoku kiniroade tomatogaeru amefukura kokegaeru
     konohagaeru afurikaushi tapioka oohiki suzugaeru tigersalamander madaraimori greatersiren mudpuppy ashinashi
   `,
-  ready: [],
+  ready: `
+    moriaogaeru ishikawagaeru kajikagaeru tonosamagaeru ottongaeru hikigaeru iboimori tokyosanshouuo ezosanshouuo ieamegaeru
+    jujimedoku sauvage glassfrog moudokufukiya ichigoyadoku kiobiyadoku kiniroade tomatogaeru amefukura kokegaeru
+    konohagaeru afurikaushi tapioka oohiki suzugaeru tigersalamander madaraimori greatersiren mudpuppy ashinashi
+  `.trim().split(/\s+/),
 };
