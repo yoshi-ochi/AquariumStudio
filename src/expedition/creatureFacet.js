@@ -38,6 +38,15 @@ function shade(out, base, light, seed) {
   return out.setHSL(h, s, l, THREE.SRGBColorSpace);
 }
 
+const paleHsl = { h: 0, s: 0, l: 0 };
+const rgb = { r: 0, g: 0, b: 0 };
+/** 淡い色は、3色を同じ割合で落とす（HSL の明るさだけを下げると、影が濃い橙や黄に転ぶ） */
+function shadePale(out, base, light, seed) {
+  base.getRGB(rgb, THREE.SRGBColorSpace);
+  const k = 1 + (light - 0.5) * (light > 0.5 ? 0.08 : 0.42) + (hash(seed) - 0.5) * 0.04;
+  return out.setRGB(Math.min(1, rgb.r * k), Math.min(1, rgb.g * k), Math.min(1, rgb.b * k), THREE.SRGBColorSpace);
+}
+
 /** 参考画像から採取した色は、面の向きによる明暗だけを軽く足す */
 function shadePhoto(out, base, light, seed) {
   const hsl = base.getHSL({}, THREE.SRGBColorSpace);
@@ -51,8 +60,9 @@ function shadePhoto(out, base, light, seed) {
 /**
  * 非インデックスの形状へ、三角形単位の色を焼き込む（各面の色は1頂点目の色を基準にする）。
  * wound：面がすべて外向きにそろっている形（creatureKit の wound）。向きを推し量らず、高さによる明暗も弱める（立ち姿の生き物）
+ * pale：変色個体（src/morphs/）。淡い色の面は、暖色へ寄せずに明暗だけを足す（白いひれが橙に濁らないように）
  */
-export function bakeFacets(geo, photo = false, wound = false) {
+export function bakeFacets(geo, photo = false, wound = false, pale = false) {
   const pos = geo.attributes.position;
   const col = geo.attributes.color;
   const [a, b, c, ab, ac, n, center] = Array.from({ length: 7 }, () => new THREE.Vector3());
@@ -76,7 +86,8 @@ export function bakeFacets(geo, photo = false, wound = false) {
     const hK = wound ? 0.12 : 0.4;
     const light = Math.min(1, Math.max(0, 0.5 + ((raw * (1 - hK) + height * hK) - 0.52) * 2.1));
     base.setRGB(col.getX(i), col.getY(i), col.getZ(i));
-    if (photo) shadePhoto(out, base, light, i);
+    if (pale && base.getHSL(paleHsl, THREE.SRGBColorSpace).l > 0.68) shadePale(out, base, light, i);
+    else if (photo) shadePhoto(out, base, light, i);
     else shade(out, base, light, i);
     for (let k = 0; k < 3; k++) col.setXYZ(i + k, out.r, out.g, out.b);
   }

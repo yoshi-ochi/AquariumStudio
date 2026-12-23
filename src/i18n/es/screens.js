@@ -199,8 +199,6 @@ export default {
   '{0}つ目の星の次のピースまで あと{1}匹（{2}/{3}）': 'Para la siguiente pieza de la estrella {0} faltan: {1} ({2}/{3})',
   'すべてのピースが埋まりました': 'Todas las piezas están completas',
   '{0}/{1}ピース ・ 体の大きさ {2}% ・ {3}': '{0}/{1} piezas · Tamaño corporal {2}% · {3}',
-  'アルビノ {0}': 'Albino {0}',
-  '変色 {0}': 'Variante {0}',
   '在庫 {0}{1} ・ 展示中 {2} ・ 成長に使える {3}': 'En reserva {0}{1} · En exhibición {2} · Para crecimiento {3}',
   'すべてのピースが埋まりました。': 'Todas las piezas están completas.',
   '展示していない魚種は、手元に1匹残すため在庫が2匹以上で使えます（展示中があれば在庫をすべて使えます）。': 'De las especies que no están en exhibición se conserva un ejemplar, así que necesitas 2 o más en reserva (si hay alguno en exhibición, puedes usar toda la reserva).',
