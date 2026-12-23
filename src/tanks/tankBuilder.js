@@ -31,7 +31,7 @@ const waterSpan = (g, hi, def) => (g.userData.waterSpan = { hi, def });
  * 戻り値の root は底面が y=0、中心が x=z=0 のローカル座標系。
  * root.children: 'body'（見た目）と 'contents'（水槽内オブジェ用の子グループ）。
  */
-export function buildObject(def, { seed = 1, growth, shape, skin } = {}) {
+export function buildObject(def, { seed = 1, growth, shape, skin, lite } = {}) {
   const flora = def.flora ? normalizeFlora(def, growth) : null;
   const g = flora ? flora.growth : def.growth ? normalizeGrowth(growth) : undefined;
   const root = new THREE.Group();
@@ -54,7 +54,7 @@ export function buildObject(def, { seed = 1, growth, shape, skin } = {}) {
 
   const builder = BUILDERS[def.shape];
   if (!builder) throw new Error(`No builder for shape: ${def.shape}`);
-  builder(body, def, { seed, growth: g, shape: shape ?? 0, skin });
+  builder(body, def, { seed, growth: g, shape: shape ?? 0, skin, lite });
   if (skin) root.userData.skin = skin;
 
   if (def.category === CATEGORY.TANK) {
