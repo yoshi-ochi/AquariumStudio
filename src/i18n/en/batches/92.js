@@ -3,7 +3,7 @@ export default {
   fuusenkurage: ['Hormiphora comb jelly', 'A comb jelly with a clear, balloon-like body that trails two tentacles like fishing lines. Its comb rows shimmer in rainbow colors.'],
   choukurage: ['Winged comb jelly', 'A transparent comb jelly that swims by flapping its two large lobes like a butterfly.'],
   dofleinkurage: ['Doflein\'s jellyfish', 'A small jellyfish with bundles of tentacles at four points on the rim of its round bell. It appears in Japanese bays in spring.'],
-  kamikurage: ['Hair jelly', 'A familiar jellyfish of Japan's coasts, trailing many fine tentacles like strands of hair. It is seen from winter to spring.'],
+  kamikurage: ['Hair jelly', 'A familiar jellyfish of the Japanese coast, trailing many fine tentacles like strands of hair. It is seen from winter to spring.'],
   karakasakurage: ['Four-tentacled umbrella jelly', 'A clear jellyfish like an open paper umbrella, with a long stalk hanging from the middle of its bell. It drifts in the sea its whole life.'],
   giyamankurage: ['Black-ringed Tima jelly', 'A Japanese jellyfish as clear as glasswork. It has a black ring around the rim of its bell and was named as a new species in 2021.'],
   kaginotekurage: ['Clinging jellyfish', 'A small jellyfish whose tentacle tips bend like hooks to cling to seaweed. An orange cross shows through its bell.'],
