@@ -1,5 +1,5 @@
 import { mix } from '../creatureKit.js';
-import { eye, line, oval, strip, surfOf, zoned } from '../creatureZone.js';
+import { eye, oval, surfOf, zoned } from '../creatureZone.js';
 import { at, rows } from '../creatureSoftPinniped.js';
 import { X, crest, done, flukes, knobs, pectoral } from './sea72.js';
 
@@ -19,8 +19,7 @@ export function zatoukujira(c, { solid }) {
   // 口の線：吻の先から後ろへ下がりぎみに進み、目の前で下へ折れる
   const mouth = at([[0, 82], [0.02, 80], [0.06, 77], [0.11, 77], [0.15, 82], [0.18, 92], [0.2, 103], [0.23, 106], [0.4, 108], [0.6, 112], [0.75, 125], [1, 140]]);
   const from = at([[0, 112], [0.04, 116], [0.1, 118], [0.16, 119], [0.25, 116], [0.4, 118], [0.5, 126], [0.56, 138], [0.61, 153], [0.655, 172], [0.69, 176], [1, 176]]);
-  const pleat = at([[0, 0], [0.012, 0.5], [0.04, 1], [0.46, 1], [0.56, 0.3], [0.6, 0], [1, 0]]);
-  // 吻は下あごより細く、口の線に段が付く。ひだは溝の所だけ少しへこむ
+  // 吻は下あごより細く、口の線に段が付く。ひだは白いうねと暗い溝の帯で描き、溝は正中ほど後ろ（へそ）まで続く
   const S = surfOf(P, (q, x, deg) => {
     const s = 0.5 - x;
     const lip = Math.max(0, 1 - s / 0.2) ** 0.6;
@@ -35,7 +34,7 @@ export function zatoukujira(c, { solid }) {
   for (let k = 0; k < PLEATS; k++) {
     const edge = (f) => (x) => from(x) + ((180 - from(x)) * (k + f)) / (PLEATS - 0.14);
     zones.push({ n: 1, to: edge(0.7), hex: chest });
-    if (k < PLEATS - 1) zones.push({ n: 1, to: edge(1), hex: (u, deg, h) => (pleat(u) > 0.35 ? GROOVE : chest(u, deg, h)) });
+    if (k < PLEATS - 1) zones.push({ n: 1, to: edge(1), hex: (u, deg, h) => (0.5 - u < 0.03 || 0.5 - u > 0.4 + (0.17 * (deg - 116)) / 60 ? chest(u, deg, h) : GROOVE) });
   }
   const parts = [zoned(S, US, zones)];
 
@@ -79,8 +78,5 @@ export function zatoukujira(c, { solid }) {
     tail.push([z, front(X(z)), back(X(z)) + (i > 0 && i < 13 ? (i % 2 ? 0.0045 : -0.0035) : 0), 0.024 * (1 - i / 13) + 0.003]);
   }
   parts.push(...flukes(tail, (j, i, up) => (!up && j > 1 && j < 12 && i > 0 && i < 3 ? WHITE : !up && j > 3 && j < 10 && i === 0 ? 0xb4babb : BLACK)));
-  // 体側に少しだけ、黒の中へ入り込む白い筋
-  for (const s of [1, -1]) parts.push(line(S, [[X(0.36), 112], [X(0.42), 104], [X(0.47), 106]], [0.001, 0.005, 0.001], { hex: 0x9aa0a2, side: s }));
-  parts.push(strip(S, [[X(0.6), 172], [X(0.66), 170], [X(0.72), 174]], [[X(0.6), 188], [X(0.66), 190], [X(0.72), 186]], { hex: 0xc2c7c6, k: 2, lift: 0.002 }));
   return done(parts, 5);
 }

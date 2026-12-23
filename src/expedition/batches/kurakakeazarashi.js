@@ -1,6 +1,6 @@
 import { mix } from '../creatureKit.js';
 import { surfOf, zoned } from '../creatureZone.js';
-import { at, rows } from '../creatureSoftPinniped.js';
+import { rows } from '../creatureSoftPinniped.js';
 import { X, done, slant } from './sea72.js';
 import { face, foreFlipper, hairRows, hindFlipper, muzzle, stub } from './azarashi72.js';
 

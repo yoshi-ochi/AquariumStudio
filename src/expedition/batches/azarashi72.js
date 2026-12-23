@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { body, mix, spine } from '../creatureKit.js';
-import { spikes } from '../creatureHerpKit.js';
+import { body, spine } from '../creatureKit.js';
 import { line, onSurf, oval } from '../creatureZone.js';
 import { whiskers } from '../creatureSoftPinniped.js';
 import { V, X, paw } from './sea72.js';
@@ -55,7 +54,7 @@ export function foreFlipper(S, side, { from, to, w, len, thick = 0.012, lift = 0
     const v = 1 - i / 2;
     return B.p.clone().addScaledVector(c, v * w * (0.98 - 0.1 * i / 4) - w * 0.1).addScaledVector(d, len * l).addScaledVector(n, 0.002);
   });
-  return paw({ arm, c, n, tips, thick: 0.0032, web: 0.09, hex: (kind) => (kind === 'web' ? web : hex), claw: { hex: claw, len: 0.0125, r: 0.0024 } });
+  return paw({ arm, c, n, tips, thick: 0.0032, web: 0.09, hex: (kind) => (kind === 'web' ? web : hex), claw: { hex: claw, len: 0.0105, r: 0.0024 } });
 }
 
 /**
@@ -76,4 +75,3 @@ export const stub = (hex, s = 0.862, r = 0.011) => body(spine([[X(s), 0.006, 0],
 
 /** 面の上の小さな斑（ふぞろいな丸）。list：[s, 角度, 半径, 色]。w(s) は体の半幅 */
 export const spots = (S, w, list, side, n = 6) => list.map(([s, deg, r, hex], i) => oval(S, { u: X(s), deg, ru: r * 1.2, rd: Math.min(13.5, (r / w(s)) * 57.3), rot: (deg % 7) / 3, hex, side, n, wob: 0.2, seed: s * 90 + deg + i, lift: 0.0013 }));
-export { mix, spikes };

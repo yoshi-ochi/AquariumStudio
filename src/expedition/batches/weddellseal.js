@@ -16,7 +16,7 @@ const rnd = (i, k) => { const v = Math.sin(i * 73.3 + k * 31.9) * 43758.5453; re
 export function weddellseal(c, { solid }) {
   const BACK = 0x3d4145;
   const FLANK = 0x5b5f61;
-  const BELLY = 0x9d9e99;
+  const BELLY = 0xa6a7a2;
   const S = surfOf(P, muzzle(0.038, 53, { pad: 0.12 }));
   const low = at([[0, 92], [0.03, 98], [0.08, 106], [0.2, 112], [0.4, 116], [0.6, 114], [0.87, 104]]);
   const g = (a, h) => mix(a, h > 0.5 ? 0x8a8d8e : 0x2b2e31, Math.abs(h - 0.5) * 0.22);
@@ -31,11 +31,11 @@ export function weddellseal(c, { solid }) {
   for (const s of [1, -1]) {
     // 白いまだら：脇から腹へ下るほど大きく多い。腹には暗い斑も混ざる
     const pale = [];
-    for (let i = 0; i < 64; i++) {
-      const deg = 48 + 104 * Math.sqrt((i * 0.5698 + (s > 0 ? 0 : 0.27)) % 1);
+    for (let i = 0; i < 80; i++) {
+      const deg = 40 + 134 * Math.sqrt((i * 0.5698 + (s > 0 ? 0 : 0.27)) % 1);
       const u = 0.12 + 0.66 * ((i * 0.7549 + (s > 0 ? 0 : 0.4)) % 1);
       const r = (0.003 + 0.0125 * rnd(i, 1) ** 1.6 * (deg / 130)) * Math.min(1, w(u) / 0.09);
-      pale.push([u, deg, r, deg > 118 ? (i % 3 ? 0xd6d6d0 : 0x55595b) : mix(0x8f9394, 0xd0d1cc, (deg - 48) / 70)]);
+      pale.push([u, deg, r, deg > 118 ? (i % 3 ? 0xd6d6d0 : 0x55595b) : mix(0x6f7477, 0xd0d1cc, (deg - 40) / 78)]);
     }
     parts.push(...spots(S, w, pale, s));
     parts.push(...foreFlipper(S, s, { from: [0.225, 114], to: [0.29, 130], w: 0.02, len: 0.05, hex: 0x4a4e52, web: 0x303337, claw: 0x141516 }));
