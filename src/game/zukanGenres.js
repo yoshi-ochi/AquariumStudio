@@ -6,7 +6,7 @@ import { t } from '../i18n/i18n.js';
  * 図鑑のジャンル（魚類・ウミウシ・クラゲ…）。分類はモデル確認ビューアと同じ（体形から決める）。
  * タブはジャンルの代表の生き物の灰色のシルエットで示す（名前は aria-label と見出しに出す）。
  */
-const REP = { fish: 'kakure', slug: 'sarasaumiushi', jelly: 'mizukurage', cephalopod: 'madako', crustacean: 'iseebi', mammal: 'bandou', bird: 'emperorpenguin', amphibian: 'oosanshouuo', reptile: 'aoumigame', other: 'satsumahaorimushi' };
+const REP = { fish: 'kakure', slug: 'sarasaumiushi', jelly: 'mizukurage', cephalopod: 'madako', crustacean: 'iseebi', benthos: 'aohitode', mammal: 'bandou', bird: 'emperorpenguin', amphibian: 'oosanshouuo', reptile: 'aoumigame', other: 'satsumahaorimushi' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export const genreOf = (id) => {

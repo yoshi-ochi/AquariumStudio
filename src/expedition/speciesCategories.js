@@ -10,11 +10,12 @@ export const CATEGORIES = [
   { key: 'jelly', name: t('クラゲ'), forms: ['jelly'] },
   { key: 'cephalopod', name: t('イカ・タコ'), forms: ['squid', 'cuttle', 'octopus', 'dumbo'] },
   { key: 'crustacean', name: t('エビ・カニ'), forms: ['lobster', 'crab', 'horseshoe'] },
+  { key: 'benthos', name: t('ヒトデ・貝'), forms: ['starfish', 'urchin', 'seacucumber', 'shell'] }, // 棘皮動物と、殻を背負う貝（ウミウシを除く）
   { key: 'mammal', name: t('海獣'), forms: ['whale'] },
   { key: 'bird', name: t('鳥類'), forms: ['bird'], names: ['ガラパゴスペンギン', 'コウテイペンギン', 'アデリーペンギン'] },
   { key: 'amphibian', name: t('両生類'), forms: ['amphibian'], names: ['オオサンショウウオ'] },
   { key: 'reptile', name: t('爬虫類'), forms: ['reptile', 'turtle'] },
-  { key: 'other', name: t('その他'), forms: ['tubeworm', 'tunicate'] }, // ハオリムシ・ホヤ
+  { key: 'other', name: t('その他'), forms: ['tubeworm', 'tunicate', 'sponge', 'pyrosome'] }, // ハオリムシ・ホヤ・海綿・ヒカリボヤ
 ];
 
 const BY_FORM = new Map(CATEGORIES.flatMap((c) => (c.forms ?? []).map((f) => [f, c.key])));

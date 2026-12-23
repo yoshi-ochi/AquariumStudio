@@ -1,3 +1,5 @@
+import { addBatch } from './batches/life.js';
+
 /**
  * 周回する海獣とウミガメの「気分」と欲求の値（lifeWill.js）。秒は、欲求が 0→1 に満ちるまで（負は 1→0 に消えるまで）。
  * 水槽を少し見ているあいだに一通り出るよう、実際より短くしてある。速さ・時間・欲求の秒数は【未】（見た目で決めた値）。
@@ -78,3 +80,4 @@ export const WILL = {
   minamiottosei: SEALION,
   otaria: SEALION,
 };
+addBatch(WILL, 'will'); // 第70〜80弾（batches/lifeNN.js）

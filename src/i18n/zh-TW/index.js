@@ -19,9 +19,10 @@ import minigames from './minigames.js';
 import sp1 from './species1.js';
 import sp2 from './species2.js';
 import sp3 from './species3.js';
+import batches from './batches/index.js';
 
 /** 生き物（id → [名前, 図鑑の解説]）。採取地・合同調査は places.js */
-export const species = { ...sp1, ...sp2, ...sp3 };
+export const species = { ...sp1, ...sp2, ...sp3, ...batches };
 export { places, joint } from './places.js';
 
 export default { ...account, ...build, ...data1, ...data2, ...furniture, ...game, ...guide, ...life, ...play, ...screens, ...screens2, ...screens3, ...server, ...store, ...tanks, ...ui, ...minigames };
