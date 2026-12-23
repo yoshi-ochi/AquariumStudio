@@ -88,7 +88,7 @@ export const PLANNED_81 = [
   q('atlanticnettle', 'アトランティックシーネットル', 'Chrysaora quinquecirrha', 'jelly', 0.2, 2, 4, 0xf0e4dc, 0xf8f4ee, 0xe0b8a8, 'diving', 'maine caribbean', '白く透ける傘に、赤茶色のすじが入ることもあるクラゲ。レースのような口腕と長い触手をひく。'),
   q('compassjelly', 'コンパスジェリー', 'Chrysaora hysoscella', 'jelly', 0.2, 2, 4, 0xe8d4b0, 0xf4ead4, 0x8a4a24, 'diving', 'mediterranean guinea', '傘に、羅針盤のような茶色い放射状の模様があるクラゲ。若いうちはオスで、育つとメスになる。'),
   q('blacknettle', 'ブラックシーネットル', 'Chrysaora achlyos', 'jelly', 0.7, 3, 9, 0x4a1a2a, 0x7a3a48, 0xd89aa4, 'diving', 'monterey', '暗い赤紫の大きな傘をもつ太平洋のクラゲ。めったに現れず、1997年に新種と分かった。'),
-  q('colorjelly', 'カラージェリーフィッシュ', 'Catostylus mosaicus', 'jelly', 0.2, 2, 4, 0x4a7ac8, 0x8ab0e0, 0x3a62b0, 'diving', 'gbr eastaus', '青・白・茶など色の違いがある、丸い傘のクラゲ。太い8本の口腕を小刻みに動かして泳ぐ。'),
+  q('colorjelly', 'カラージェリーフィッシュ', 'Catostylus mosaicus', 'jelly', 0.3, 2, 4, 0x4a7ac8, 0x8ab0e0, 0x3a62b0, 'diving', 'gbr eastaus', '青・白・茶など色の違いがある、丸い傘のクラゲ。太い8本の口腕を小刻みに動かして泳ぐ。'),
   q('cotylorhiza', 'コティロリーザ・ツベルクラータ', 'Cotylorhiza tuberculata', 'jelly', 0.25, 2, 5, 0xf0d890, 0xf4ecc8, 0x7a3a9a, 'diving', 'mediterranean', '真ん中が盛り上がり、目玉焼きのように見える地中海のクラゲ。口腕の先は紫のボタンのよう。'),
   q('bizenkurage', 'ビゼンクラゲ', 'Rhopilema esculentum', 'jelly', 0.45, 2, 4, 0x8a5a5a, 0xc89a94, 0x7a3a3a, 'diving', 'ariake', '有明海などにいる、食用になる大きなクラゲ。地元では「アカクラゲ」と呼ばれて漁の対象になる。'),
   q('cannonball', 'キャノンボールジェリー', 'Stomolophus meleagris', 'jelly', 0.2, 2, 4, 0xe8e4d8, 0xf4f0e6, 0x6a3a24, 'diving', 'caribbean', '砲弾のような丸い傘のふちが、茶色に染まるクラゲ。短い口腕が束になり、速く泳ぐ。'),
