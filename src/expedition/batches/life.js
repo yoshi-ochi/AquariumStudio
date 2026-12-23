@@ -20,8 +20,9 @@ import l77 from './life77.js';
 import l78 from './life78.js';
 import l79 from './life79.js';
 import l80 from './life80.js';
+import l81 from './life81.js';
 
-const ALL = [l70, l71, l72, l73, l74, l75, l76, l77, l78, l79, l80];
+const ALL = [l70, l71, l72, l73, l74, l75, l76, l77, l78, l79, l80, l81];
 const merge = (key) => Object.assign({}, ...ALL.map((l) => l[key]));
 
 /** 形ができた種 */

@@ -30,6 +30,16 @@ export const places = {
   antarctic: ['Southern Ocean', 'A frigid sea of icebergs, home to penguins and icefish'],
   ariake: ['Ariake Sea', 'A sea of wide tidal flats, with tides that rise and fall up to 6 m'],
   maine: ['Gulf of Maine', 'A cold gulf on the east coast of North America. Lobsters hide among the rocks and Atlantic bluefin tuna pass through'],
+  kushimoto: ['Kushimoto, Kii Peninsula', 'The southern tip of Honshu, struck by the Kuroshio. Temperate and coral reef fish share the same rocky reefs'],
+  seto: ['Seto Inland Sea', 'A calm inland sea dotted with many islands. Fast tides nurture a rich sea over sand and mud bottoms'],
+  hachijo: ['Hachijo Island', 'A volcanic island in the middle of the Kuroshio. Southern fish and sea slugs gather in its lava seascape'],
+  yaeyama: ['Yaeyama Islands', 'Japan\'s largest coral reef and mangroves spread around Ishigaki and Iriomote'],
+  yakushima: ['Yakushima', 'A World Heritage island washed by the Kuroshio. On the border of temperate and tropical zones, northern and southern creatures mingle'],
+  bali: ['Bali, Indonesia', 'A coral island where cold water wells up from a deep strait, with sunfish and sea slugs to see'],
+  philippines: ['Anilao, Philippines', 'One of the sea areas with the most marine species in the world. Known as a treasure trove of sea slugs'],
+  sulawesi: ['Sulawesi, Indonesia', 'A coral sea where a cardinalfish found nowhere else lives in the eastern Banggai Islands'],
+  southafrica: ['Cape, South Africa', 'A cape where cold and warm currents meet. Sharks live in the kelp forests'],
+  mexcave: ['Rivers & Caves of Mexico', 'Rivers flowing through limestone mountains. Eyeless fish live in the water of lightless caves'],
 };
 export const joint = {
   ship: ['Joint Research Vessel Cruise', 'Operate a research vessel together and survey the ocean depths'],

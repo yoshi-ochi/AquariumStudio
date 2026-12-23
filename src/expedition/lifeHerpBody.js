@@ -48,8 +48,13 @@ export function gesture(m, dt, time) {
     if (m.bobT < 0) return 0.1 + 0.09 * Math.sin(-m.bobT * 14);
     return m.st === 'bask' ? 0.09 : 0.05;
   }
+  if (m.act?.sign === 'stand' && m.st === m.act.st) return m.S.rear ?? 1.1; // 後ろ足で立つ（足の高さは standLift）
   return m.st === 'look' ? 0.07 : 0;
 }
+
+/** 立ち上がったとき、後ろ足が床に着いたままになるように体を持ち上げる量（lifePose.js の sag。下げる向きが正） */
+const HIND = 0.26; // 体の中心から後ろ足まで（体長の倍数）
+export const standLift = (m, lean) => (m.S.rear ? -HIND * Math.sin(clamp(m.pitch - lean, 0, 1.4)) : 0);
 
 /** 足の高さ：地面、または泳ぐ高さ */
 export function height(m, ctx, dt) {

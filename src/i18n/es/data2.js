@@ -32,6 +32,8 @@ export default {
   'イカ・タコ': 'Calamares y pulpos',
   'エビ・カニ': 'Camarones y cangrejos',
   '海獣': 'Mamíferos marinos',
+  '陸上動物': 'Animales terrestres',
+  '森や草原で暮らす動物たち': 'Animales que viven en bosques y praderas',
   'ヒトデ・貝': 'Estrellas de mar y conchas',
   '調査船の共同運航': 'Crucero de investigación conjunto',
   '調査船は、音波で海の中を探り、観測機器や網をワイヤーで深い海へ下ろして調べる「海の研究所」です。魚群探知機に映る深海散乱層は、昼は深みにひそみ、夜になると浅い方へ上がってくる小さな生き物の集まりです。': 'Un buque de investigación es un “laboratorio del mar” que explora el agua con sonido y baja instrumentos y redes a gran profundidad con cables. La capa de dispersión profunda que muestra la sonda es una masa de pequeños seres que de día se ocultan en lo hondo y de noche suben hacia la superficie.',

@@ -17,6 +17,7 @@ import { PLANNED_REEF } from './speciesPlannedReef.js';
 import { PLANNED_WORLD } from './speciesPlannedWorld.js';
 import { PLANNED_SLUG } from './speciesPlannedSlug.js';
 import { PLANNED_70 } from './speciesPlanned70.js';
+import { PLANNED_81 } from './speciesPlanned81.js';
 import { GACHA_PLANNED } from '../gacha/gachaSpecies.js';
 import { VISIT_PLANNED } from './speciesPlannedVisit.js';
 
@@ -64,7 +65,7 @@ const PLANNED_FIRST = [
 
 /** 追加予定種の全部（最初の33種＋日本・サンゴ礁と外洋・世界・ウミウシの各ファイル＋生き物ガチャ限定種＋水族館スタンプ限定種）。後半の種は at に採取地の id を持つ。ガチャ限定種は gacha、スタンプ限定種は visit を持ち、採取地には入らない */
 for (const p of PLANNED_FIRST) p.sci ??= SCI[p.id];
-export const PLANNED = [...PLANNED_FIRST, ...PLANNED_JAPAN, ...PLANNED_REEF, ...PLANNED_WORLD, ...PLANNED_SLUG, ...PLANNED_70, ...GACHA_PLANNED, ...VISIT_PLANNED];
+export const PLANNED = [...PLANNED_FIRST, ...PLANNED_JAPAN, ...PLANNED_REEF, ...PLANNED_WORLD, ...PLANNED_SLUG, ...PLANNED_70, ...PLANNED_81, ...GACHA_PLANNED, ...VISIT_PLANNED];
 
 /** 新しい採取地（日本海側と世界各地）。pool にはモデルのある種だけが残る。water は水域（'river' 川・'lake' 湖。無ければ海）で、漁の再現が川用に変わる */
 export const NEW_PLACES = [
@@ -89,6 +90,17 @@ export const NEW_PLACES = [
   { id: 'africa', name: 'アフリカの川と湖', text: 'タンガニーカ湖のシクリッドとコンゴ川の古代魚', stage: 3, cost: 320000, seconds: 3000, lat: -6.0, lon: 29.5, opened: '2026-11-26', zone: 'tropical', water: 'river', pool: [] },
   { id: 'guinea', name: 'ギニア湾', text: 'ニジェール川が注ぐ西アフリカの暖かい湾。マングローブの入り江にマナティーが暮らす', stage: 3, cost: 300000, seconds: 3000, lat: 4.0, lon: 6.0, opened: '2026-12-17', zone: 'tropical', pool: ['bandou', 'shiira', 'bashou', 'manta'] },
   { id: 'mississippi', name: 'ミシシッピ川', text: '北アメリカ最大の川。ガーやヘラチョウザメなど古代魚が暮らす', stage: 3, cost: 240000, seconds: 2400, lat: 30.0, lon: -90.1, opened: '2026-11-26', zone: 'temperate', water: 'river', pool: [] },
+  // 2026-12-24：漁法5つ・1漁法10種の上限（catchLimit.js）で相模湾・慶良間などから分けた所と、新しい種がすむ所。捕れる種は catchTable.js
+  { id: 'kushimoto', name: '紀伊半島・串本', text: '黒潮がぶつかる本州の南端。温帯の魚とサンゴ礁の魚が同じ岩場で暮らす', stage: 1, cost: 10000, seconds: 600, lat: 33.45, lon: 135.8, opened: '2026-12-24', zone: 'temperate', pool: [] },
+  { id: 'seto', name: '瀬戸内海', text: '多くの島が浮かぶおだやかな内海。速い潮が、砂と泥の底に豊かな海を育てる', stage: 1, cost: 9000, seconds: 600, lat: 34.3, lon: 133.3, opened: '2026-12-24', zone: 'temperate', pool: [] },
+  { id: 'hachijo', name: '八丈島', text: '黒潮のまんなかに浮かぶ火山の島。溶岩の海に、南の魚とウミウシが集まる', stage: 1, cost: 15000, seconds: 600, lat: 32.6, lon: 139.9, opened: '2026-12-24', zone: 'tropical', pool: [] },
+  { id: 'yaeyama', name: '八重山諸島', text: '石垣島と西表島のまわりに、日本最大のサンゴ礁とマングローブが広がる', stage: 1, cost: 16000, seconds: 600, lat: 24.4, lon: 124.0, opened: '2026-12-24', zone: 'tropical', pool: [] },
+  { id: 'yakushima', name: '屋久島', text: '黒潮が洗う世界遺産の島。温帯と熱帯の境目で、南北の生き物が入りまじる', stage: 1, cost: 14000, seconds: 600, lat: 30.2, lon: 130.5, opened: '2026-12-24', zone: 'tropical', pool: [] },
+  { id: 'bali', name: 'インドネシア・バリ島', text: '深い海峡から冷たい水がわき、マンボウの仲間やウミウシが見られるサンゴの島', stage: 2, cost: 85000, seconds: 900, lat: -8.4, lon: 115.7, opened: '2026-12-24', zone: 'tropical', pool: [] },
+  { id: 'philippines', name: 'フィリピン・アニラオ', text: '世界で最も海の生き物の種類が多い海域のひとつ。ウミウシの宝庫として知られる', stage: 2, cost: 75000, seconds: 900, lat: 13.7, lon: 120.8, opened: '2026-12-24', zone: 'tropical', pool: [] },
+  { id: 'sulawesi', name: 'インドネシア・スラウェシ島', text: '東のバンガイ諸島に、ここだけのテンジクダイがすむサンゴの海', stage: 2, cost: 90000, seconds: 900, lat: -1.6, lon: 123.5, opened: '2026-12-24', zone: 'tropical', pool: [] },
+  { id: 'southafrica', name: '南アフリカ・ケープ', text: '冷たい海流と暖かい海流が出会う岬の海。ケルプの森にサメが暮らす', stage: 3, cost: 270000, seconds: 2400, lat: -34.4, lon: 18.7, opened: '2026-12-24', zone: 'temperate', pool: [] },
+  { id: 'mexcave', name: 'メキシコの川と洞窟', text: '石灰岩の山を流れる川。光の届かない洞窟の水に、目のない魚が暮らす', stage: 3, cost: 230000, seconds: 2400, lat: 22.2, lon: -98.9, opened: '2026-12-24', zone: 'tropical', water: 'river', pool: [] },
   { id: 'maine', name: 'メイン湾', text: '北アメリカ東岸の冷たい湾。ロブスターが岩場に隠れ、タイセイヨウクロマグロが回ってくる', stage: 3, cost: 260000, seconds: 2400, lat: 43.3, lon: -68.6, opened: '2026-12-23', zone: 'cold', pool: ['atlbluefin', 'mola', 'yoshikirizame'] },
 ];
 

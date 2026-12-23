@@ -1,7 +1,7 @@
 import { creatureThumb } from './creatureThumb.js';
 import { SEASONS, getCreature, getDestination, travelPlan, inSeason } from '../expedition/creatureData.js';
-import { getMethod, methodsAt, waterOf } from '../expedition/fishingData.js';
-import { catchPool, isSlugId } from '../expedition/slugMode.js';
+import { getMethod, waterOf } from '../expedition/fishingData.js';
+import { catchPool, isSlugId, methodsAt } from '../expedition/slugMode.js';
 import { coin as yen } from './currency.js';
 import { pickBoost, pickCatchMult } from './boostPicker.js';
 import { gain, creatureGains } from './rewardReveal.js';
@@ -41,7 +41,7 @@ export class ExpeditionView {
     const mode = this.slugMode ? 'slug' : 'normal';
     const modeTab = (id, label) => `<button data-act="ex-mode" data-id="${id}" class="${mode === id ? 'active' : ''}">${label}</button>`;
     const modeSeg = slugOk ? `<h4 class="gs-sub">${tr('捕る生き物')}</h4><div class="ex-methods ex-mode">${modeTab('normal', tr('通常'))}${modeTab('slug', tr('ウミウシ'))}</div>` : '';
-    const methods = methodsAt(d, catchPool(d, mode));
+    const methods = methodsAt(d, mode);
     if (!methods.length) {
       const why = this.slugMode ? tr('この採取地にはウミウシがいません。') : d.pool.some(isSlugId) ? tr('この採取地で捕れるのはウミウシだけです。ウミウシ館を解放すると、ウミウシモードの調査隊で捕れます。') : tr('この採取地で捕れる生き物がいません。');
       return `<div class="st-sum"><div class="st-head"><b>${d.name}</b></div>${modeSeg}<p class="gs-empty">${why}</p></div>${status}`;
