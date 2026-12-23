@@ -4,6 +4,7 @@ import { rockGeometry, rockPalette } from './rockShape.js';
 import { rockMaterial } from './rockMaterial.js';
 import { setupRockLod } from './rockLod.js';
 import { takePrebuiltRock } from './rockPrebuild.js';
+import { driftwoodGeometry } from './driftwoodShape.js';
 import { t } from '../i18n/i18n.js';
 
 export { mulberry32 };
@@ -66,25 +67,16 @@ export function defaultDriftwoodParts(seed, def) {
   return parts;
 }
 
-/** 流木：growth.parts（なければ seed から初期形）を管状のメッシュにする。パーツごとに触れるよう partIndex を付ける */
+/** 流木：growth.parts（なければ seed から初期形）を木の形のメッシュにする（driftwoodShape.js）。パーツごとに触れるよう partIndex を付ける */
 export function buildDriftwood(g, def, { seed = 1, growth } = {}) {
-  const mat = new THREE.MeshStandardMaterial({ color: 0x6e4b30, roughness: 0.9 });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, flatShading: true });
   const parts = growth?.parts ?? defaultDriftwoodParts(seed, def);
   if (growth) growth.parts = parts; // 以降の編集の起点として保持
   parts.forEach((part, i) => {
     const pts = part.pts.map((p) => new THREE.Vector3(...p));
     if (pts.length < 2) return;
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const len = curve.getLength();
-    const m = finish(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(6, Math.round(len * 80)), part.r, 7, false), mat));
+    const m = finish(new THREE.Mesh(driftwoodGeometry(pts, part.r, i), mat));
     m.userData.partIndex = i;
     g.add(m);
-    // 先端と付け根を丸く（継ぎ目を目立たなくする）
-    for (const p of [pts[0], pts[pts.length - 1]]) {
-      const cap = finish(new THREE.Mesh(new THREE.SphereGeometry(part.r, 7, 5), mat));
-      cap.position.copy(p);
-      cap.userData.partIndex = i;
-      g.add(cap);
-    }
   });
 }

@@ -47,7 +47,8 @@ export function tree(r, o) {
   const w0 = o.w ?? 0.05;
   const head = (p, d) => {
     u.add(bead(), polyp, at(p, d, [0.022, 0.03, 0.022]), s0);
-    for (let k = 0; k < 5; k++) { const g = stick(0.006, 0.003, 0.055, 3).rotateZ(-0.95).translate(0.012, 0, 0).rotateY((k / 5) * TAU); u.add(g, polyp, at(p, d), s0); g.dispose(); }
+    const arms = o.arms ?? 5;
+    for (let k = 0; k < arms; k++) { const g = stick(0.006, 0.003, 0.055, 3).rotateZ(-0.95).translate(0.012, 0, 0).rotateY((k / arms) * TAU); u.add(g, polyp, at(p, d), s0); g.dispose(); }
   };
   // 足の下の、横に寝た太い枝
   u.add(tube([V(-1.2, -0.16, 0.05), V(-0.5, -0.078, 0.01), V(0.3, -0.078, 0), V(1.1, -0.04, -0.08)], (t) => (0.08 - 0.02 * t) * (t < 0.01 || t > 0.99 ? 0.15 : 1), 7), stem);

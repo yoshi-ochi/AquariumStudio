@@ -16,6 +16,9 @@ import { t as tr } from '../i18n/i18n.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+/** くじであることの注意書き（台湾は確率の表示と合わせて必須。繁体字の訳は法定の文言のまま） */
+const chanceNote = () => `<p class="gc-note">${tr('抽選の商品です。購入・参加しても、特定の景品が手に入るとは限りません。')}</p>`;
+
 /**
  * ガチャの画面：「生き物ガチャ」「内装ガチャ」の2つのタブ。それぞれ、各ガチャの帯の一覧 → 個別ページ（詳細・1連・10連） → 詳細（出る確率と決まり）。
  * どれも常設で、非表示・期間・期間限定のガチャは管理者が決める（gachaMachines.js）。引いた物はその場で手に入り、結果は演出（gachaMotion.js）の中で見せる。
@@ -101,7 +104,7 @@ export class GachaView {
     };
     return `${back}${hero}${lead}
       <button data-act="gc-tab" data-id="${id}:info" class="gc-info">${icon('zukan', 18)}${tr('詳細（出る確率）')}</button>
-      ${this._pity(id)}<div class="gc-pulls">${btn(1)}${btn(10)}</div>`;
+      ${this._pity(id)}<div class="gc-pulls">${btn(1)}${btn(10)}</div>${chanceNote()}`;
   }
 
   /** 値段：内装ガチャはコイン、生き物ガチャはダイヤ */
@@ -130,7 +133,7 @@ export class GachaView {
     const rules = tiers.length === 1
       ? [tr('出る生き物はすべて{0}です', [RARITY_NAME[tiers[0].rarity]])]
       : [top > TEN_MIN_RARITY ? tr('10連は{0}以上が1つ確定します。', [RARITY_NAME[TEN_MIN_RARITY]]) : tr('10連は{0}が1つ確定します。', [RARITY_NAME[top]]), tr('{0}が出ずに{1}回引くと、{0}が確定します。{0}が出ると数え直します。', [RARITY_NAME[top], PITY]), tr('10連の確定枠・天井の回は、出るレア度をしぼったうえで、この表の割合で選びます。')];
-    return `${this._back(id, tr('‹ {0}', [this._name(m)]))}<div class="st-sum gc-detail"><b>${tr('決まり')}</b><ul class="gc-rules">${rules.map((r) => `<li>${r}</li>`).join('')}</ul></div>
+    return `${this._back(id, tr('‹ {0}', [this._name(m)]))}<div class="st-sum gc-detail"><b>${tr('決まり')}</b><ul class="gc-rules">${rules.map((r) => `<li>${r}</li>`).join('')}</ul>${chanceNote()}</div>
       <div class="st-sum gc-detail"><b>${tr('出る確率')}</b>${oddsGrid(tiers, this.previews)}</div>`;
   }
 

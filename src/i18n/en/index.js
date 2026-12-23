@@ -14,6 +14,7 @@ import play from './play.js';
 import data1 from './data1.js';
 import data2 from './data2.js';
 import furniture from './furniture.js';
+import hosts from './hosts.js';
 import server from './server.js';
 import minigames from './minigames.js';
 import sp1 from './species1.js';
@@ -25,4 +26,4 @@ import batches from './batches/index.js';
 export const species = { ...sp1, ...sp2, ...sp3, ...batches };
 export { places, joint } from './places.js';
 
-export default { ...ui, ...account, ...store, ...guide, ...life, ...game, ...build, ...tanks, ...screens, ...screens2, ...screens3, ...play, ...data1, ...data2, ...furniture, ...server, ...minigames };
+export default { ...ui, ...account, ...store, ...guide, ...life, ...game, ...build, ...tanks, ...screens, ...screens2, ...screens3, ...play, ...data1, ...data2, ...furniture, ...hosts, ...server, ...minigames };

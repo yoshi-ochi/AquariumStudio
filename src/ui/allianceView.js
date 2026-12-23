@@ -1,11 +1,11 @@
 import { JOINT_PROJECTS, ALLIANCE_MEMBERS, ALLIANCE_NEXT_XP, allianceLevel, allianceBonus, getCreature } from '../expedition/creatureData.js';
 import { artIcon } from './artIcons.js';
-import { coin as yen, shortNum } from './currency.js';
+import { coin as yen, shortNum, usesMan } from './currency.js';
 import { AllianceFriends } from './allianceFriends.js';
 import { AllianceClaims } from './allianceClaims.js';
 import { AllianceFund } from './allianceFund.js';
 import { fundBurst } from './fundBurst.js';
-import { LOCALE, t, lang } from '../i18n/i18n.js';
+import { LOCALE, t } from '../i18n/i18n.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const FUND_STEPS = [100000, 1000000, 10000000];
@@ -129,7 +129,7 @@ export class AllianceView {
     const full = running + starting >= MAX_PARALLEL;
     const stop = full || this._left() === 0;
     const species = p.pool.map((id) => getCreature(id).name).join('、');
-    const buttons = FUND_STEPS.map((n) => `<button data-act="ally-fund" data-repeat="300" data-id="${p.id}:${n}" ${!stop && this.economy.canAfford(n) ? '' : 'disabled'}>${t('{0}万出資', [lang !== 'en' ? n / 10000 : shortNum(n)])}</button>`).join('');
+    const buttons = FUND_STEPS.map((n) => `<button data-act="ally-fund" data-repeat="300" data-id="${p.id}:${n}" ${!stop && this.economy.canAfford(n) ? '' : 'disabled'}>${t('{0}万出資', [usesMan ? n / 10000 : shortNum(n)])}</button>`).join('');
     const status = running ? `<small class="al-runs"><b>${t('調査中 {0}回', [running])}</b> ${t('・ 次の完了まで')} <span data-until="${next}"></span></small>` : '';
     return `<div class="gs-row wrap">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>${t('発見：{0}', [species])}</small>
         ${status}

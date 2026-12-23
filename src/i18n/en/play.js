@@ -69,6 +69,7 @@ export default {
   '投網': 'Cast Net',
   '弧を描いて振りかぶり、反動に合わせて上へはらって網を円く広げる（6投）': 'Swing in an arc and flick upward with the recoil to spread the net in a circle (6 throws)',
   '網あげ拍子': 'Net Hauling Rhythm',
+  '抽選の商品です。購入・参加しても、特定の景品が手に入るとは限りません。': 'This is a randomized item. Purchasing or participating does not guarantee that you will get a specific item.',
   '円': 'coins',
   '刺し網にかかったカニやエビを、拍に合わせてたぐり込む（いちばんやさしい「凪」は★3まで）': 'Haul in crabs and lobsters caught in the gillnet to the beat (the easiest, “Calm”, gives up to ★3)',
   '水揚げ率30%': '30% landed',

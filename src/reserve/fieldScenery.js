@@ -124,7 +124,7 @@ export function buildFieldScene(f, seed = 1) {
     if (!def) continue;
     // 形の種類ごとに1つ作り、数を分けて並べる
     const kinds = Array.from({ length: e.seeds ?? 1 }, (_, k) => {
-      const obj = buildObject(def, { seed: seed * 97 + k * 31 + 5, shape: k });
+      const obj = buildObject(def, { seed: seed * 97 + k * 31 + 5, shape: k, lite: true });
       obj.updateMatrixWorld(true);
       let src = null;
       obj.traverse((o) => (src ??= o.isMesh ? o : null));

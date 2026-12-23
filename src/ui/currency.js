@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { t, LOCALE, family } from '../i18n/i18n.js';
+import { t, LOCALE, lang } from '../i18n/i18n.js';
 
 /** 通貨の表示。コイン（ゲーム内のお金）とダイヤ */
 const num = (n) => Math.floor(n).toLocaleString(LOCALE);
@@ -9,7 +9,10 @@ const num = (n) => Math.floor(n).toLocaleString(LOCALE);
  * 1万未満はそのまま。それ以上は有効数字3桁（12.3K・450K・1.23M・91M）。
  */
 /** 万・億で区切る言語の単位（ほかは K・M・B） */
-const MYRIAD = { zh: [[1e8, '億'], [1e4, '萬']] }[family];
+/** 「万」で区切って書く言語（日本語・韓国語・中国語）。ほかは K・M・B */
+export const usesMan = !['en', 'es', 'th'].includes(lang);
+const TRAD = [[1e8, '億'], [1e4, '萬']];
+const MYRIAD = { 'zh-TW': TRAD, 'zh-HK': TRAD, 'zh-CN': [[1e8, '亿'], [1e4, '万']] }[lang];
 const UNITS = MYRIAD ?? [
   [1e9, 'B'],
   [1e6, 'M'],
