@@ -22,6 +22,8 @@ export class Expeditions extends EventTarget {
     this.xp = {}; // 成長：魚種ごとに成長に使った匹数（累計）
     this.getCapacity = () => Infinity;
     this.released = []; // 満杯で放流した生き物（直前の受け取り分）
+    this.refused = []; // 受取拒否で放流した生き物（直前の受け取り分）
+    this.refuse = new Set(); // 受取拒否にした種（育成が終わっている間だけ効く）
     this.variants = {}; // アルビノ・変色個体の数 { 種id: { albino, morph } }（在庫の数の内数）
     this.lastVariants = null; // 直前の take で一緒に減ったアルビノ・変色個体
     this.getBonusTeams = () => 0; // 課金の調査隊（永久解放・館長パス）。main.js が wallet につなぐ
@@ -58,6 +60,39 @@ export class Expeditions extends EventTarget {
     }
     this._emit();
     this._newSpecies(fresh);
+  }
+
+  /**
+   * 合同調査の成果（{ 種: 数 }）を受け取る。受取拒否の種は在庫に入れずに放流する（図鑑の数は増える）。
+   * { kept, refused }（どちらも { 種: 数 }）を返す
+   */
+  receiveMany(counts) {
+    const kept = {};
+    const refused = {};
+    for (const [id, n] of Object.entries(counts)) (this.refuses(id) ? refused : kept)[id] = n;
+    for (const [id, n] of Object.entries(refused)) this.seen[id] = this.seenCount(id) + n;
+    this.discoverMany(kept);
+    this._arrived(Object.keys(kept));
+    return { kept, refused };
+  }
+
+  /** 採取遠征・合同調査で在庫に入った種を知らせる（受取拒否の案内。ui/refusePrompt.js） */
+  _arrived(ids) {
+    if (ids.length) this.dispatchEvent(new CustomEvent('arrived', { detail: [...new Set(ids)] }));
+  }
+
+  /** 届いたらすぐ放流する種か（受取拒否は、育成が終わった種にだけ効く） */
+  refuses(id) {
+    return this.refuse.has(id) && this.isMaxed(id);
+  }
+
+  /** 受取拒否を入れる・外す（育成が終わっていない種には入れられない） */
+  setRefuse(ids, on) {
+    for (const id of [ids].flat()) {
+      if (!on) this.refuse.delete(id);
+      else if (this.isMaxed(id)) this.refuse.add(id);
+    }
+    this._emit();
   }
 
   /** 初めて図鑑に載った魚種を知らせる（新種発見の報酬。lifeSystems が受け取る） */
@@ -131,12 +166,17 @@ export class Expeditions extends EventTarget {
     const caught = rollCatch(trip).flatMap((id) => Array(Math.max(1, mult | 0)).fill(id));
     this.trips.splice(index, 1);
     this.released = [];
+    this.refused = [];
     const kept = [];
     const fresh = [];
     for (const id of caught) {
       const isNew = this.seenCount(id) === 0;
       if (isNew) fresh.push(id);
       this.seen[id] = this.seenCount(id) + 1; // 放流しても図鑑には載る
+      if (this.refuses(id)) {
+        this.refused.push(id);
+        continue;
+      }
       // 新種は保持枠が満杯でも1匹目を持ち帰る（図鑑に載ったのに在庫が無い、を防ぐ）
       if (!isNew && this.usedSlots + getCreature(id).slots > this.getCapacity()) {
         this.released.push(id);
@@ -147,6 +187,7 @@ export class Expeditions extends EventTarget {
     }
     this.dispatchEvent(new CustomEvent('claimed', { detail: caught }));
     this._newSpecies(fresh);
+    this._arrived(kept);
     this._emit();
     return kept;
   }
@@ -251,7 +292,7 @@ export class Expeditions extends EventTarget {
   }
 
   toJSON() {
-    return { extraTeams: this.extraTeams, trips: this.trips.map((t) => ({ ...t })), creatures: { ...this.creatures }, seen: { ...this.seen }, xp: { ...this.xp }, xpv: 4, variants: structuredClone(this.variants) };
+    return { extraTeams: this.extraTeams, trips: this.trips.map((t) => ({ ...t })), creatures: { ...this.creatures }, seen: { ...this.seen }, xp: { ...this.xp }, xpv: 4, variants: structuredClone(this.variants), refuse: [...this.refuse] };
   }
 
   fromJSON(data) {
@@ -263,6 +304,7 @@ export class Expeditions extends EventTarget {
     this.seen = known(data?.seen);
     this.xp = known(data?.xp);
     this.variants = known(data?.variants);
+    this.refuse = new Set((Array.isArray(data?.refuse) ? data.refuse : []).filter((id) => getCreature(id)));
     for (const id of Object.keys(this.variants)) this._clampVariants(id);
     // xpv 4・2 は使った匹数。版なし・xpv 3 は経験値なので、旧版の1匹の経験値で割って匹数に直す
     if (data?.xpv !== 4 && data?.xpv !== 2) for (const id of Object.keys(this.xp)) this.xp[id] = legacyXpToFish(id, this.xp[id]);

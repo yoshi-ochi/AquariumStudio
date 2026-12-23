@@ -134,14 +134,17 @@ export class ExpeditionView {
     const trip = ex.trips[index];
     if (!trip || !ex.isDone(trip)) return;
     const label = (list) => [...new Set(list)].map((c) => `${getCreature(c).name}×${list.filter((x) => x === c).length}`).join('、');
-    const mult = this.items ? await pickCatchMult({ items: this.items, toast: this.toast, caught: ex.preview(index), label }) : 1;
+    // 成果が全部、受取拒否の種なら採取倍は聞かない（増やしても放流するだけ）
+    const wanted = ex.preview(index).some((id) => !ex.refuses(id));
+    const mult = this.items && wanted ? await pickCatchMult({ items: this.items, toast: this.toast, caught: ex.preview(index), label }) : 1;
     const i = ex.trips.indexOf(trip);
     if (!mult || i < 0) return this.onChange?.();
     const seenBefore = { ...ex.seen }; // 初めての種に NEW を付けるため
     const caught = ex.claim(i, Date.now(), mult);
-    gain([...creatureGains(caught, false, seenBefore), ...creatureGains(ex.released, true)]); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
+    gain([...creatureGains(caught, false, seenBefore), ...creatureGains(ex.released, true), ...creatureGains(ex.refused, 'refuse')]); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
     const released = ex.released.length ? tr('／満杯のため放流：{0}', [label(ex.released)]) : '';
-    const text = `${label(caught) || tr('持ち帰れる生き物はいませんでした')}${released}`;
+    const refused = ex.refused.length ? tr('／受取拒否のため放流：{0}', [label(ex.refused)]) : '';
+    const text = `${label(caught) || tr('持ち帰れる生き物はいませんでした')}${released}${refused}`;
     if (trip.method) this.fishing.play(trip.method, text, waterOf(getDestination(trip.dest)));
     this.onChange?.();
   }

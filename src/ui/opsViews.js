@@ -174,7 +174,7 @@ export class StaffView {
   }
 }
 
-/** お土産店 */
+/** お土産店（店舗運営の［売店］のタブ） */
 export class ShopView {
   constructor({ ops, economy, inventory, onPlace }) {
     Object.assign(this, { ops, economy, inventory, onPlace });
@@ -184,10 +184,10 @@ export class ShopView {
     const o = this.ops;
     const level = this.economy.stage.level;
     const need = o.shops + o.cafes;
-    const head = `<div class="st-sum"><div class="st-head"><b>${tr('売店 {0} ・ 食堂 {1}', [o.shops ? tr('営業中') : tr('未開店'), o.cafes ? tr('営業中') : tr('未開店')])}</b><small>${tr('売上合計 {0}', [yen(o.sales)])}</small></div>
-      <small>${tr('店員 {0}/{1}人', [o.staff.shop, need])}</small>
+    const head = `<div class="st-sum"><div class="st-head"><b>${tr('売店 {0}', [o.shops ? tr('営業中') : tr('未開店')])}</b><small>${tr('売上合計 {0}', [yen(o.sales)])}</small></div>
+      <small>${tr('店員 {0}/{1}人（売店と食堂の合計）', [o.staff.shop, need])}</small>
       ${need > o.staff.shop ? `<em class="gs-alert">${tr('店員が足りません。スタッフから配置してください')}</em>` : ''}
-      ${o.shops && o.cafes ? `<small>${tr('売店をタップすると商品の補充、食堂をタップすると料理の提供ができます')}</small>` : `<small>${tr('売店・食堂は、館内エリアで海獣広場の左に開けます')}</small>`}</div>`;
+      ${o.shops ? '' : `<small>${tr('売店・食堂は、館内エリアで海獣広場の左に開けます')}</small>`}</div>`;
     if (!o.shops) return head;
     const rows = PRODUCTS.map((p) => {
       if (p.stage > level) return `<div class="gs-row locked">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>${tr('ステージ{0}で解放', [p.stage])}</small></div></div>`;
