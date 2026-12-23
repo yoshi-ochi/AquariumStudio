@@ -33,7 +33,7 @@
 - **配信コンテンツ**（`docs/remote-content.md`、`src/content/`）：審査なしで新種をアプリへ届ける。
 - **ログインと購入**：Google・Apple（#163、`docs/social-login.md`）、アプリのゲスト、Web版の購入の案内、App Store へのリンク（`src/online/appLinks.js`）。iOS 側は `docs/areas/ios.md`。認証メールは Resend（`noreply@miiol.com`）から送る（文面は `supabase/email_templates.md`）。送信後の表示で迷惑メールの確認を案内する。
 - **管理者ツール**：「内装一覧」（内装ガチャの景品）、「モデル一覧」（全種をジャンル別のブロックで並べる。上の動作ボタンで試し見の動きを切り替え、「選択」で複数にチェックして「再生成待ち」に入れる。保存は `supabase/model_redo.sql` の `model_redo` 表。Claude は `npm run model:redo` で読む）、「モデル待ち」（和名だけで仮登録。モデルが出来てゲームに加わった種は、参考画像の有無を問わず一覧に出さない）、「アクセス」（ページとログインの回数）、「コメントの依頼」（#395。仕組みは `docs/sns/auto-post.md`。リール用のカードの保存）、分類のタブ（`src/expedition/speciesCategories.js`）。「SNS予約」は素材（動画・画像・表紙）をダウンロードできる（投稿後は素材が消える）。
-- 残した提案：ボタン全体の高さ 38px→44px（見た目が大きく変わるので保留）。 自前サーバー化は調査だけ済み（結論：Supabase を Docker で自前運用するのが現実的。着手はしていない）。
+- 残した提案：ボタン全体の高さ 38px→44px（見た目が大きく変わるので保留）。 自前サーバー化は調査だけ済み（Supabase を Docker で運用する案。未着手）。
 
 ## 次にやること
 - 端末競合の通知：公開後、スマホで裏に回して戻る操作を繰り返し、通知が出ないかを確かめる（`docs/dev-notes.md` の「サーバーとの通信の回数」）。
