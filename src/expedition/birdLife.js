@@ -29,13 +29,13 @@ export const BIRD_LIFE = {
   yatsugashira: probe(0.13, 0.42, 0.1), raicho: probe(0.17, 0.25, 0.12, { peck: 5 }), kujaku: probe(0.11, 0.12, 0.08, { peck: 4 }),
   barnswallow: watch(0.11, 0.15, 0.04), jobitaki: hop(0.23, 0.6, 0.12), kibitaki: hop(0.19, 0.55, 0.1), ooruri: hop(0.17, 0.5, 0.1), mejiro: hop(0.23, 0.65, 0.12), suzume: hop(0.2, 0.7, 0.12), kirenjaku: hop(0.19, 0.4, 0.1), sankocho: watch(0.07, 0.15, 0.04, { hop: 0.03 }), shimaenaga: hop(0.2, 0.6, 0.1),
   oowashi: watch(0.07, 0.12, 0.1), misago: watch(0.07, 0.12, 0.09), hayabusa: watch(0.15, 0.14, 0.09), shirofukurou: watch(0.16, 0.14, 0.1), menfukurou: watch(0.23, 0.18, 0.12), kawasemi: watch(0.04, 0.2, 0.05, { hop: 0.05 }), waraikawasemi: watch(0.11, 0.16, 0.06, { hop: 0.04 }),
-  // 2026-12-24 に決まった鳥（モデル待ち）。sink は似た体つきの種からの見積もりなので、モデルができたら寸法で直す
-  umigarasu: swim(0.15, 0.2, 0.1), keimafuri: swim(0.15, 0.22, 0.1), inkaajisashi: swim(0.08, 0.2, 0.06), kasshokupelican: swim(0.12, 0.15, 0.1), tsukushigamo: swim(0.14, 0.24, 0.11, { dry: true }), shinorigamo: swim(0.13, 0.22, 0.1),
-  koflamingo: stalk(0.28, 0.2, 0.2, { share: { feed: 0.5, stroll: 0.25, rest: 0.25 } }), beniherasagi: stalk(0.2, 0.2, 0.16), goisagi: stalk(0.12, 0.1, 0.12, { share: { feed: 0.2, stroll: 0.2, rest: 0.6 } }), anehazuru: stalk(0.22, 0.22, 0.2, { dry: true }), shumokudori: stalk(0.14, 0.24, 0.14),
-  hebikuiwashi: stalk(0.26, 0.24, 0.2, { dry: true, share: { feed: 0.3, stroll: 0.5, rest: 0.2 } }),
-  miyakodori: probe(0.14, 0.45, 0.14, { peck: 4 }), sorihashi: probe(0.24, 0.42, 0.18, { peck: 0 }), ougibato: probe(0.12, 0.2, 0.1, { peck: 4 }),
-  akashoubin: watch(0.05, 0.2, 0.05, { hop: 0.05 }), yamasemi: watch(0.05, 0.18, 0.05, { hop: 0.05 }), hakutouwashi: watch(0.07, 0.12, 0.1), washimimizuku: watch(0.14, 0.14, 0.1), okonohazuku: watch(0.16, 0.16, 0.08), anahorifukurou: watch(0.24, 0.3, 0.12),
-  koganemekishiko: waddle(0.1, 0.2, 0.05), momoiroinko: waddle(0.12, 0.2, 0.07), oosaichou: waddle(0.12, 0.2, 0.09, { hop: 0.06, peck: 2 }),
-  kokinchou: hop(0.17, 0.5, 0.1), shiromuku: hop(0.2, 0.5, 0.12), bunchou: hop(0.18, 0.5, 0.1),
+  // 第86弾（2026-12-24）。sink はできた形の寸法から出した目安（umigarasu だけ見積もりのまま）
+  umigarasu: swim(0.15, 0.2, 0.1), keimafuri: swim(0.18, 0.22, 0.1), inkaajisashi: swim(0.11, 0.2, 0.06), kasshokupelican: swim(0.12, 0.15, 0.1), tsukushigamo: swim(0.17, 0.24, 0.11, { dry: true }), shinorigamo: swim(0.15, 0.22, 0.1),
+  koflamingo: stalk(0.29, 0.2, 0.2, { share: { feed: 0.5, stroll: 0.25, rest: 0.25 } }), beniherasagi: stalk(0.17, 0.2, 0.16), goisagi: stalk(0.08, 0.1, 0.12, { share: { feed: 0.2, stroll: 0.2, rest: 0.6 } }), anehazuru: stalk(0.22, 0.22, 0.2, { dry: true }), shumokudori: stalk(0.13, 0.24, 0.14),
+  hebikuiwashi: stalk(0.28, 0.24, 0.2, { dry: true, share: { feed: 0.3, stroll: 0.5, rest: 0.2 } }),
+  miyakodori: probe(0.1, 0.45, 0.14, { peck: 4 }), sorihashi: probe(0.25, 0.42, 0.18, { peck: 0 }), ougibato: probe(0.11, 0.2, 0.1, { peck: 4 }),
+  akashoubin: watch(0.05, 0.2, 0.05, { hop: 0.05 }), yamasemi: watch(0.05, 0.18, 0.05, { hop: 0.05 }), hakutouwashi: watch(0.07, 0.12, 0.1), washimimizuku: watch(0.19, 0.14, 0.1), okonohazuku: watch(0.2, 0.16, 0.08), anahorifukurou: watch(0.29, 0.3, 0.12),
+  koganemekishiko: waddle(0.1, 0.2, 0.05), momoiroinko: waddle(0.15, 0.2, 0.07), oosaichou: waddle(0.1, 0.2, 0.09, { hop: 0.06, peck: 2 }),
+  kokinchou: hop(0.2, 0.5, 0.1), shiromuku: hop(0.21, 0.5, 0.12), bunchou: hop(0.22, 0.5, 0.1),
   rurikongou: waddle(0.08, 0.12, 0.05), okameinko: waddle(0.1, 0.22, 0.05), onioohashi: waddle(0.12, 0.24, 0.1, { hop: 0.05, peck: 2 }), kibatan: waddle(0.12, 0.16, 0.07), sekiseiinko: waddle(0.12, 0.25, 0.05),
 };

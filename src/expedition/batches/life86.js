@@ -5,5 +5,9 @@ export default {
     beniherasagi goisagi anehazuru shumokudori miyakodori sorihashi akashoubin yamasemi hakutouwashi hebikuiwashi
     washimimizuku okonohazuku anahorifukurou ougibato koganemekishiko momoiroinko oosaichou kokinchou shiromuku bunchou
   `,
-  ready: [],
+  ready: `
+    gentoo higepenguin macaroni umigarasu keimafuri inkaajisashi kasshokupelican tsukushigamo shinorigamo koflamingo
+    beniherasagi goisagi anehazuru shumokudori miyakodori sorihashi akashoubin yamasemi hakutouwashi hebikuiwashi
+    washimimizuku okonohazuku anahorifukurou ougibato koganemekishiko momoiroinko oosaichou kokinchou shiromuku bunchou
+  `.trim().split(/\s+/),
 };
