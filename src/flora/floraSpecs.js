@@ -8,6 +8,7 @@ import * as B from './floraBrown.js';
 import * as R from './floraGreenRed.js';
 import * as G from './floraGrass.js';
 import { HOST_SPECS } from './slugHostSpecs.js';
+import { SEAWEED_ROWS } from './seaweedItems.js';
 import { t } from '../i18n/i18n.js';
 
 /**
@@ -91,6 +92,7 @@ export const SPECS = {
   tengusa: weed(R.tengusa, [0.08, 0.3], 0.05),
   tosakanori: weed(R.tosakanori, [0.06, 0.3], 0.06),
   pirihiba: weed(R.pirihiba, [0.03, 0.1], 0.038, { init: 5 }),
+  ...Object.fromEntries(SEAWEED_ROWS.map((r) => [r.id, weed(r.unit, r.size, r.gap, r.opts)])),
   // 水草・川原の石
   plants: weed(G.plants, [0.1, 0.5], 0.035, { wall: false, init: 7, max: 400 }),
   amazonSword: weed(G.amazonSword, [0.15, 0.6], 0.16, { wall: false, init: 1 }),
