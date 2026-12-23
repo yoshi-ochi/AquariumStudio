@@ -1,6 +1,6 @@
 /** 第85弾（ウミウシA（ドーリス類））の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: [],
+  ready: ['dianaumiushi', 'misujiaoiro', 'shiboriiro', 'hososujiiro', 'monkoumiushi', 'emairo', 'kouteiiro', 'kuchinashiiro', 'setoiro', 'himekomon', 'fuchibeniiro', 'yamabuki', 'daidaiumiushi', 'tsunokiibo', 'kinuhadamodoki'],
   beh: {
     dianaumiushi: ['walk', 0.06, { sand: true }],
     misujiaoiro: ['walk', 0.06, { sand: true }],
