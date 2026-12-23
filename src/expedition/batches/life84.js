@@ -5,5 +5,5 @@ export default {
     kingcobra garagarahebi yamagame hakogame houshagame pancakegame nagakubigame ooatamagame terrapin nihontokage
     kanahebi komodo caimantokage hokaketokage erimakitokage jacksonchameleon armadillotokage hederaoyamori kobitocaiman malaygavial
   `,
-  ready: [],
+  ready: 'aodaishou yamakagashi mamushi habu higemizuhebi yasurihebi amimenishiki ballpython emeraldboa muchihebi kingcobra garagarahebi yamagame hakogame houshagame pancakegame nagakubigame ooatamagame terrapin nihontokage kanahebi komodo caimantokage hokaketokage erimakitokage jacksonchameleon armadillotokage hederaoyamori kobitocaiman malaygavial'.split(' '),
 };
