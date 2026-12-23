@@ -1,0 +1,27 @@
+/** 繁體中文（台灣）の訳（日本語の原文 → 訳）。領域ごとのファイルをまとめる。未訳は npm run i18n:check */
+import account from './account.js';
+import build from './build.js';
+import data1 from './data1.js';
+import data2 from './data2.js';
+import furniture from './furniture.js';
+import game from './game.js';
+import guide from './guide.js';
+import life from './life.js';
+import play from './play.js';
+import screens from './screens.js';
+import screens2 from './screens2.js';
+import screens3 from './screens3.js';
+import server from './server.js';
+import store from './store.js';
+import tanks from './tanks.js';
+import ui from './ui.js';
+import minigames from './minigames.js';
+import sp1 from './species1.js';
+import sp2 from './species2.js';
+import sp3 from './species3.js';
+
+/** 生き物（id → [名前, 図鑑の解説]）。採取地・合同調査は places.js */
+export const species = { ...sp1, ...sp2, ...sp3 };
+export { places, joint } from './places.js';
+
+export default { ...account, ...build, ...data1, ...data2, ...furniture, ...game, ...guide, ...life, ...play, ...screens, ...screens2, ...screens3, ...server, ...store, ...tanks, ...ui, ...minigames };

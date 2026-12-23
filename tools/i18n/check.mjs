@@ -1,10 +1,10 @@
 /**
  * 多言語化の点検：npm run i18n:check
- *   - t('…') と HTML に直接書いた文で、英語・韓国語の訳（src/i18n/en/・ko/）が無いもの
+ *   - t('…') と HTML に直接書いた文で、各言語の訳（src/i18n/<言語>/）が無いもの
  *   - 訳で、どこからも使われていないもの
  *   - 訳の {0} などの目印や HTML タグが原文と違うもの
  *   - まだ t() で包んでいない日本語の文字列の数（ファイルごと。--files で一覧）
- *   --missing <出力.json>：訳の無い文を { "日本語": "" } の形で書き出す（訳を書いて en/・ko/ に移す下書き）
+ *   --missing <出力.json>：訳の無い文を { "日本語": "" } の形で書き出す（訳を書いて各言語のフォルダに移す下書き）
  *   - 生き物・採取地・合同調査で訳（species*.js・places.js）が無い id
  * 管理者ツール（src/admin）は日本語だけなので数えない。生き物のデータ（名前・解説・別名）は id で訳すので、包んでいない数に入れない。
  */
@@ -38,7 +38,7 @@ const files = [];
   for (const f of fs.readdirSync(d)) {
     const p = path.join(d, f);
     if (fs.statSync(p).isDirectory()) walk(p);
-    else if (p.endsWith('.js') && !SKIP.some((r) => r.test(p)) && !/i18n[\\/](en|ko)[\\/]/.test(p)) files.push(p);
+    else if (p.endsWith('.js') && !SKIP.some((r) => r.test(p)) && !/i18n[\\/][^\\/]+[\\/]/.test(p)) files.push(p);
   }
 })('src');
 
@@ -68,7 +68,7 @@ for (const f of PAGES) {
   for (const m of body.matchAll(/(?:aria-label|title|placeholder)="([^"]+)"/g)) if (JP.test(m[1]) && !keys.has(m[1])) keys.set(m[1], f);
 }
 /** 訳さない文（どの言語でも同じに出す。最後は投網の書体の先読み用の文字） */
-const NOT = new Set(['言語 / Language', '日本語', '今ジャスト早遅少振浅すぎいがからっぽ+0123456789もう一度まずまず上々の漁大旗が上がるぼうず寸前']);
+const NOT = new Set(['言語 / Language / 語言', '日本語', '今ジャスト早遅少振浅すぎいがからっぽ+0123456789もう一度まずまず上々の漁大旗が上がるぼうず寸前']);
 
 // 生き物（公開済み・予定種）と採取地・合同調査の id。訳が無いと日本語のまま出る
 const mod = (p) => import(pathToFileURL(path.resolve(p)).href);
@@ -81,7 +81,11 @@ const marks = (x) => (x.match(/\{\w+\}|<\/?\w+[^>]*>/g) ?? []).sort().join('');
 
 let failed = false;
 let missingAll = [];
-for (const [code, label] of [['en', '英語'], ['ko', '韓国語']]) {
+/** 訳のある言語（src/i18n/<言語>/） */
+const LABELS = { en: '英語', ko: '韓国語', 'zh-TW': '繁体字（台湾）', 'zh-HK': '繁体字（香港）' };
+const LANGS = fs.readdirSync('src/i18n', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+for (const code of LANGS) {
+  const label = LABELS[code] ?? code;
   const { default: D, species: SP, places: PL, joint: JO } = await mod(`src/i18n/${code}/index.js`);
   const noId = [
     ...creatureIds.filter((id) => !SP[id]).map((id) => `生き物 ${id}`),
