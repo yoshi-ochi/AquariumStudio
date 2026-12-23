@@ -16,14 +16,14 @@ export function den(m, ctx) {
     const ez = Math.sin(ang);
     const P = { x: a.x + ex * a.r * 0.75, z: a.z + ez * a.r * 0.75 };
     const back = benthic ? m.L * 0.15 : m.L * 0.22; // 頭から体の3割ほどを外に出す
-    const d = { x: P.x - ex * back, z: P.z - ez * back, y: box.y0 + m.ground + Math.min(a.h * 0.15, m.L * 0.2), yaw: Math.atan2(-ez, ex) };
+    const d = { x: P.x - ex * back, z: P.z - ez * back, y: bedY(ctx, m) + m.ground + Math.min(a.h * 0.15, m.L * 0.2), yaw: Math.atan2(-ez, ex) };
     clampXZ(box, d, Math.min(m.margin, m.L * 0.1));
     return d;
   }
   // 岩が無いときは壁ぎわの底でじっとする（陸の中になる所は選び直す）
   const wall = () => {
     const side = m.r() < 0.5 ? -1 : 1;
-    const d = { x: box.cx + side * (box.hx - m.L * 0.25), z: (box.cz ?? 0) + (m.r() * 2 - 1) * (box.hz - m.margin), y: box.y0 + m.ground, yaw: m.r() < 0.5 ? Math.PI / 2 : -Math.PI / 2 };
+    const d = { x: box.cx + side * (box.hx - m.L * 0.25), z: (box.cz ?? 0) + (m.r() * 2 - 1) * (box.hz - m.margin), y: bedY(ctx, m) + m.ground, yaw: m.r() < 0.5 ? Math.PI / 2 : -Math.PI / 2 };
     clampXZ(box, d, Math.min(m.margin, m.L * 0.25));
     return d;
   };
@@ -60,7 +60,7 @@ export function crevice(m, ctx, dt, time) {
     }
   } else if (m.st === 'out') {
     m.t -= dt;
-    if (steer(m, ctx, dt, m.tx, box.y0 + m.ground + (m.pose ? 0 : m.L * 0.05), m.tz, m.cs)) {
+    if (steer(m, ctx, dt, m.tx, bedY(ctx, m) + m.ground + (m.pose ? 0 : m.L * 0.05), m.tz, m.cs)) {
       const p = randXZ(ctx, m);
       Object.assign(m, { tx: p.x, tz: p.z });
     }

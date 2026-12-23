@@ -94,7 +94,7 @@ export const CREATURES = [
   c('hanahige', 'ハナヒゲウツボ', 'eel', 0.9, 2, 6, 7, 0x2747b8, 0xf0dc4a, 0xf0dc4a),
   // 駿河湾の深海
   c('takaashi', 'タカアシガニ', 'crab', 3, 2, 15, 20, 0xc4623e, 0xefd0b0, 0xe0a070, { longLegs: true, mark: 0xf3e6d2 }),
-  c('ogusoku', 'オオグソクムシ', 'lobster', 0.35, 2, 3, 9, 0xa79aa0, 0xe6dcd6, 0x756a74),
+  c('ogusoku', 'オオグソクムシ', 'lobster', 0.15, 2, 3, 9, 0xa79aa0, 0xe6dcd6, 0x756a74),
   c('sakuraebi', 'サクラエビ', 'lobster', 0.05, 1, 1, 1.5, 0xf0b0a6, 0xf7d9d0, 0xdf6a64),
   c('tachiuo', 'タチウオ', 'ribbon', 1, 1, 8, 5, 0xdfe6ea, 0xf4f7f8, 0xbfd0d8),
   // ガラパゴス諸島

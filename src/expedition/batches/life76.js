@@ -2,7 +2,7 @@
 export default {
   ready: ['yashigani', 'heikegani', 'goemonkoshioriebi', 'okayadokari'],
   beh: {
-    yashigani: ['walk', 0.1, { gait: 0.09 }], // 横歩きしない（ヤドカリの仲間）
+    yashigani: ['walk', 0.1, { sand: true, gait: 0.09 }], // 横歩きしない（ヤドカリの仲間）
     okayadokari: ['walk', 0.15, { sand: true, gait: 0.07 }],
     goemonkoshioriebi: ['walk', 0.03, { sand: true, gait: 0.06 }], // 群れてほとんど動かない
     heikegani: ['walk', 0.12, { side: true, sand: true, gait: 0.12 }],
