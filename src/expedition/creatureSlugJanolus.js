@@ -43,7 +43,7 @@ const JANOLUS = {
     w: [[0, 0.05], [0.06, 0.08], [0.25, 0.09], [0.55, 0.085], [0.8, 0.045], [1, 0.003]], h: [[0, 0.04], [0.06, 0.07], [0.25, 0.09], [0.55, 0.088], [0.8, 0.045], [1, 0.005]],
     paint: (q) => mix(0xf2ead2, 0xe6dcc0, q.r), sole: 0xf0e8d4,
     ceras: { skin: 0xf4efe0, gut: 0x8a5a34, band: 0xf0861c, tip: 0xffffff }, r: 0.022, len: (u) => 0.19 + 0.05 * Math.sin(u * 3.1),
-    rows: [{ n: 15, v: 0.86, a: 1.2, k: 0.82 }, { n: 13, v: 0.68, a: 0.8, k: 1 }, { n: 11, v: 0.5, a: 0.42, k: 1.02 }], from: 0.02, to: 0.92,
+    rows: [{ n: 12, v: 0.86, a: 1.2, k: 0.82 }, { n: 11, v: 0.68, a: 0.8, k: 1 }, { n: 8, v: 0.5, a: 0.42, k: 1.02 }], from: 0.02, to: 0.92,
     rhino: { len: 0.13, r: 0.018, cols: [0xf0e6cc, 0xe0c8a0, 0xf6eedc, 0xffffff], n: 7 }, oral: [[0, 0xf0e6cc], [0.6, 0xffffff]],
     draw: (B) => {
       B.streak([[0.05, 0, 0.004], [0.1, 0, 0.009], [0.4, 0, 0.007], [0.66, 0, 0.004]], 0xee7c18, { sub: 4, lift: 0.004 });
@@ -92,12 +92,12 @@ export function doto() {
     const z = dir.clone().cross(x);
     const L = 0.165 * kk;
     ceras(out, base, dir, L, 0.045 * kk, [[0, 0.34, 0xf0e6da], [0.3, 0.85, 0xe8bca4], [0.6, 0.9, 0xe6b49a], [0.85, 0.55, 0xeac4ae], [1, 0, 0xf6e8dc]], { sides: 6 });
-    [[0.26, 5, 0.82], [0.52, 6, 0.96], [0.78, 5, 0.72]].forEach(([f, n, w], ring) => {
+    [[0.26, 4, 0.82], [0.52, 5, 0.96], [0.78, 4, 0.72]].forEach(([f, n, w], ring) => {
       for (let j = 0; j < n; j++) {
         const a = ((j + ring * 0.5) / n) * 6.2832;
         const d = x.clone().multiplyScalar(Math.cos(a)).addScaledVector(z, Math.sin(a)).addScaledVector(dir, 0.35).normalize();
         const c = base.clone().addScaledVector(dir, L * f).addScaledVector(d, 0.045 * kk * w * 0.72);
-        ceras(out, c, d, 0.032 * kk, 0.0165 * kk, [[0, 0.8, 0xf4e6da], [0.6, 0.95, mix(0xfaf0e6, 0xf2dccc, rnd(j, ring))], [1, 0, 0xffffff]], { sides: 4 });
+        ceras(out, c, d, 0.034 * kk, 0.019 * kk, [[0, 0.8, 0xf4e6da], [0.6, 0.95, mix(0xfaf0e6, 0xf2dccc, rnd(j, ring))], [1, 0, 0xffffff]], { sides: 4 });
       }
     });
     ceras(out, base.clone().addScaledVector(dir, L * 0.92), dir, 0.03 * kk, 0.018 * kk, [[0, 0.7, 0xf4e6da], [0.55, 1, 0xfaf0e6], [1, 0, 0xffffff]], { sides: 4 });
