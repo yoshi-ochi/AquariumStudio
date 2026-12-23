@@ -1,6 +1,6 @@
 {
   "minNativeVersion": "1.2.2",
-  "fingerprint": "f514a350db1771c7",
+  "fingerprint": "84189fcc48880c7e",
   "deps": [
     "@capacitor-community/apple-sign-in@7.1.0",
     "@capacitor/app@8.1.2",
