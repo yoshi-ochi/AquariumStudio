@@ -103,7 +103,7 @@ export class MailView {
   claimTrips(seeds) {
     const ex = this.expeditions;
     const seenBefore = { ...ex.seen }; // 初めての種に NEW を付けるため、受け取る前の図鑑の記録
-    const all = { got: [], released: [], trips: 0 };
+    const all = { got: [], released: [], refused: [], trips: 0 };
     const mails = [];
     for (const seed of seeds) {
       const i = ex.trips.findIndex((x) => x.seed === seed);
@@ -112,16 +112,17 @@ export class MailView {
       const released = [...ex.released];
       all.got.push(...got);
       all.released.push(...released);
+      all.refused.push(...ex.refused);
       all.trips++;
       const mail = this.mailbox.items.find((m) => m.key === `trip:${seed}`);
       if (mail) {
         mails.push(mail);
         mail.data.got = countIds(got);
         mail.data.released = countIds(released);
-        this.mailbox.finish(mail.id, got.length || released.length ? tr('受け取りました') : tr('持ち帰れる生き物はいませんでした'));
+        this.mailbox.finish(mail.id, got.length || released.length || ex.refused.length ? tr('受け取りました') : tr('持ち帰れる生き物はいませんでした'));
       }
     }
-    gain([...creatureGains(all.got, false, seenBefore), ...creatureGains(all.released, true)]); // 受け取った物は獲得アイテム一覧で見せる
+    gain([...creatureGains(all.got, false, seenBefore), ...creatureGains(all.released, true), ...creatureGains(all.refused, 'refuse')]); // 受け取った物は獲得アイテム一覧で見せる
     const bundle = tagBundle(mails); // まとめて受け取った分は、受け取ったあとも1件のまとめで見せる
     return { got: countIds(all.got), released: countIds(all.released), trips: all.trips, bundle };
   }

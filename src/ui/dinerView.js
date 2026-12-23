@@ -1,16 +1,16 @@
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { dishPrice } from './creatureView.js';
 import { creatureGrid, qtyPanel, updateQty, creatureInfo } from './creatureGrid.js';
-import { coin as yen } from './currency.js';
+import { coin as yen, coinText } from './currency.js';
 import { t } from '../i18n/i18n.js';
 
 /**
- * 食堂の画面：在庫の生き物を料理として提供して売上にする（食堂をタップで開く）。
+ * 食堂の画面：在庫の生き物を料理として提供して売上にする（店舗運営の［食堂］のタブ。館内の食堂をタップしても開く）。
  * 生き物はほかの画面と同じ4列のブロックで選び、皿数を選んで出す
  */
 export class DinerView {
-  constructor({ expeditions, economy, previews, isOpen }) {
-    Object.assign(this, { expeditions, economy, previews, isOpen });
+  constructor({ expeditions, economy, previews, isOpen, toast }) {
+    Object.assign(this, { expeditions, economy, previews, isOpen, toast });
     this.sel = null;
     this.qty = 1;
   }
@@ -53,6 +53,7 @@ export class DinerView {
     this.qty = 1;
     if (!c || n <= 0 || !this.isOpen() || !this.expeditions.take(cid, n)) return true;
     this.economy.earn(dishPrice(c) * n);
+    this.toast(t('{0}を{1}匹、食堂で提供しました（+{2}）', [c.name, n, coinText(dishPrice(c) * n)]));
     return true;
   }
 }

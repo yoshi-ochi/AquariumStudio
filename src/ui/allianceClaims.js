@@ -112,9 +112,10 @@ export class AllianceClaims {
       if (runs[p.id]?.length) by[p.id] = runs[p.id].length;
     }
     const seenBefore = { ...this.expeditions.seen }; // 初めての種に NEW を付けるため
-    this.expeditions.discoverMany(got);
+    const { kept, refused } = this.expeditions.receiveMany(got);
     this.tokens.renew();
-    gain(Object.entries(got).filter(([id]) => getCreature(id)).map(([id, n]) => ({ kind: 'creature', id, n, isNew: !(seenBefore[id] > 0) }))); // 再生が終わってから獲得アイテム一覧に出る
+    const blocks = (counts, gone = false) => Object.entries(counts).filter(([id]) => getCreature(id)).map(([id, n]) => ({ kind: 'creature', id, n, gone, isNew: !gone && !(seenBefore[id] > 0) }));
+    gain([...blocks(kept), ...blocks(refused, 'refuse')]); // 再生が終わってから獲得アイテム一覧に出る
     const n = num(by);
     if (n) {
       const text = { title: t('合同調査{0}件の成果を受け取りました', [n]), body: t('合同調査で見つかった生き物を受け取りました。'), data: { n, by, got } };

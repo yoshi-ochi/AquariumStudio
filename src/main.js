@@ -96,6 +96,9 @@ import { SeaPenScene } from './building/seaPenScene.js';
 import { SeaPenView } from './ui/seaPenView.js';
 import { PoolView } from './ui/poolView.js';
 import { DinerView } from './ui/dinerView.js';
+import { ShopTabs } from './ui/shopTabs.js';
+import { RefuseView } from './ui/refuseView.js';
+import { setupRefusePrompt } from './ui/refusePrompt.js';
 import { ExpandPanel } from './ui/expandPanel.js';
 import { ZoneView } from './building/buildingViews.js';
 import { migrateToLayout, relocateInvalid, migrateLayoutV4, migrateGridV5, migrateGridV6, migrateWingV6, freeFloorSpot, zonesForLegacyStage } from './building/migrate.js';
@@ -681,8 +684,8 @@ async function boot() {
     extraTargets: () => [
       ...(pool.group.visible ? [[pool.water, () => gameSheet.openPanel('pool')]] : []),
       ...(penScene.group.visible ? [[penScene.group, () => gameSheet.openPanel('seapen')]] : []),
-      // 売店は商品の補充（店舗運営）、食堂は料理の提供
-      ...scenery.facilities.map(([obj, kind]) => [obj, () => gameSheet.openPanel(kind === 'store' ? 'shop' : 'diner')]),
+      // 売店は商品の補充、食堂は料理の提供（どちらも店舗運営の中のタブ）
+      ...scenery.facilities.map(([obj, kind]) => [obj, () => { shopTabs.tab = kind; gameSheet.openPanel('shop'); }]),
     ],
   });
   new SkyTanks({ room, manager, getUnlocked: () => unlocked });
@@ -1682,6 +1685,12 @@ async function boot() {
   };
   if (import.meta.env.DEV) window.__field = fieldView;
   const gachaView = new GachaView({ gacha, decor, wallet, purchases, previews, toast, onChange: () => gameSheet.view === 'gacha' && gameSheet.render() });
+  // 店舗運営：売店と食堂のタブ
+  const shopTabs = new ShopTabs({
+    store: new ShopView({ ops, economy, inventory, onPlace: (id) => { gameSheet.close(); mapPage.close(); if (mode !== 'hall-edit') enterHallEdit(); hall.startPlacement(id); } }),
+    diner: new DinerView({ expeditions, economy, previews, toast, isOpen: () => unlocked.has('diner') }),
+  });
+  life.panels.zukan.view.onRefuse = () => gameSheet.openPanel('refuse');
   const gameSheet = new GameSheet({
     el: $('game-sheet'), economy, inventory, expeditions, ops, previews, toast,
     panels: {
@@ -1692,7 +1701,7 @@ async function boot() {
       tank: { get title() { return tankView.title; }, view: tankView },
       build: { title: tr('水槽建造'), view: new BuildView({ economy, inventory, toast, onChange: () => gameSheet.view === 'build' && gameSheet.render() }) },
       staff: { title: tr('スタッフ'), live: true, view: new StaffView({ ops }) },
-      shop: { title: tr('店舗運営'), live: true, view: new ShopView({ ops, economy, inventory, onPlace: (id) => { gameSheet.close(); mapPage.close(); if (mode !== 'hall-edit') enterHallEdit(); hall.startPlacement(id); } }) },
+      shop: { title: tr('店舗運営'), get live() { return shopTabs.tab === 'store'; }, view: shopTabs }, // 食堂は数を選ぶので、定期的な描き直しはしない
       ...life.panels,
       mission: { title: tr('ミッション'), live: true, view: missionView },
       stamps: { title: tr('水族館スタンプ'), view: new StampView({ book: stamps, expeditions, previews, toast, save: () => autoSave.flush().catch((err) => console.warn(err.message)), canStamp: () => !visiting }) },
@@ -1700,7 +1709,7 @@ async function boot() {
       store: { title: tr('ショップ'), live: true, view: new StoreView({ wallet, items, daily, purchases, builder, toast, onMissions: () => openMissions(), onChange: () => gameSheet.view && gameSheet.render() }) },
       mail: { title: tr('メール'), live: true, view: mailView },
       pool: { title: tr('イルカプール'), view: new PoolView({ pool, expeditions, previews, toast }) },
-      diner: { title: tr('食堂'), view: new DinerView({ expeditions, economy, previews, isOpen: () => unlocked.has('diner') }) },
+      refuse: { title: tr('受取拒否の設定'), view: new RefuseView({ expeditions, previews }) },
       seapen: {
         title: tr('屋外生け簀'),
         view: new SeaPenView({
@@ -1751,6 +1760,7 @@ async function boot() {
       hall.startPlacement(id);
     },
   });
+  setupRefusePrompt({ expeditions, canShow: () => !visiting && mode === 'home', onOpen: () => gameSheet.openPanel('refuse') });
   const bottomNav = new BottomNav({
     el: $('bottom-nav'),
     onSelect: (id) => {

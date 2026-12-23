@@ -9,7 +9,7 @@ import { t, LOCALE } from '../i18n/i18n.js';
  * 獲得アイテム一覧（rewardReveal.js）のブロックと詳細の中身。
  * 受け取る物の書き方（entry）：
  *   { kind: 'coin', n } / { kind: 'dia', n, note }
- *   { kind: 'creature', id, n, gone }   gone：満杯で放流した分（灰色・飛ばさない）
+ *   { kind: 'creature', id, n, gone }   gone：放流した分（灰色・飛ばさない）。true は満杯、'refuse' は受取拒否
  *   { kind: 'item', id, n }             ショップのアイテム（walletData.js の ITEMS）
  *   { kind: 'decor', key, name, rarity, chip }  内装ガチャの景品
  *   { kind: 'badge', name }
@@ -39,7 +39,7 @@ const itemCap = (it) => (it.kind === 'boost' || it.kind === 'nurse' ? it.name.re
 
 /** 同じ物をまとめるためのキー */
 export function keyOf(e) {
-  return `${e.kind}:${e.id ?? e.key ?? e.name ?? ''}:${e.gone ? 1 : 0}`;
+  return `${e.kind}:${e.id ?? e.key ?? e.name ?? ''}:${e.gone || ''}`;
 }
 
 /** 閉じたあとに入っていく先：コイン・ダイヤは上部の資産、それ以外はメニューの「アイテム」 */
@@ -100,7 +100,7 @@ export function detailHtml(e) {
   const r = rarityOf(e);
   let sub = '';
   if (e.kind === 'dia') sub = (e.notes ?? []).join(t(' ・ '));
-  else if (e.kind === 'creature') sub = t('レア度 {0}{1}', [RARITY_NAME[r], e.gone ? t(' ・ 保持枠がいっぱいのため放流') : '']);
+  else if (e.kind === 'creature') sub = t('レア度 {0}{1}', [RARITY_NAME[r], e.gone === 'refuse' ? t(' ・ 受取拒否のため放流') : e.gone ? t(' ・ 保持枠がいっぱいのため放流') : '']);
   else if (e.kind === 'item') sub = getItem(e.id)?.text ?? '';
   else if (e.kind === 'decor') sub = t('レア度 {0}', [RARITY_NAME[r] ?? '']);
   else if (e.kind === 'coin') sub = (e.notes ?? []).join(t(' ・ '));
