@@ -41,9 +41,9 @@ function cut(tri, field) {
 /**
  * 殻。outer：縫合線から口の下端までの外の壁、inner：下端から縫合線へ戻る内唇（どちらも [r, h]）。1つの閉じた断面にして、頂から口、口の中の奥まで1枚に張る。
  *   phis 輪の位置（whorls）、mod(φ, i, [r, h]) 肋・縦肋・こぶ、lip [[縮み k, 前へ出す量, φ], …] 口のふちから奥への輪
- *   hex(φ, v, 'out' | 'lip', 段) 色、layers [{ f(φ, v), hex }] 殻の外の面を塗り分ける境
+ *   hex(φ, v, 'out' | 'lip', 段) 色、layers [{ f(φ, v), hex }] 殻の外の面を塗り分ける境、skip(φ, i) 張らない面
  */
-export function shell({ W, outer, inner, phis, mod = (a, i, q) => q, lip, pose, O, hex, layers = [] }) {
+export function shell({ W, outer, inner, phis, mod = (a, i, q) => q, lip, pose, O, hex, layers = [], skip = null }) {
   const { A, F, R } = pose;
   const prof = [...outer, ...inner];
   const n = prof.length;
@@ -69,6 +69,7 @@ export function shell({ W, outer, inner, phis, mod = (a, i, q) => q, lip, pose, 
   const put = (t, h) => { C.set(h); for (const q of t) { pos.push(q.p.x, q.p.y, q.p.z); col.push(C.r, C.g, C.b); } };
   for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < n; i++) {
     const [S, T] = [rings[j], rings[j + 1]];
+    if (j < edge && skip?.(T.a, i)) continue; // あとの巻きにすっかり隠れる所は張らない
     const k = (i + 1) % n;
     const [a, b, c, d] = [{ p: S.q[i], a: S.a, v: i }, { p: S.q[k], a: S.a, v: i + 1 }, { p: T.q[i], a: T.a, v: i }, { p: T.q[k], a: T.a, v: i + 1 }];
     const zone = j < edge ? 'out' : 'lip';
