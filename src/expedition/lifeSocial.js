@@ -7,6 +7,7 @@ import { SOFT, skirt } from './lifeSkirt.js';
 import { turnBody, swimBody } from './lifeTurn.js';
 import { keel, keeled } from './lifeKeel.js';
 import { yieldY } from './lifeContact.js';
+import { hostTop } from './lifePerch.js';
 import { boutHunt } from './lifeBout.js';
 
 /**
@@ -185,6 +186,7 @@ function bodyLift(m, ctx, x, z, y, dt) {
     const top = solidTop(solids, x, z, m.L * 0.2);
     if (top > -Infinity) need = Math.max(0, Math.min(ctx.box.y1, top + Math.max(m.ground, m.L * 0.1)) - y);
   }
+  if (A?.hosts?.length) need = Math.max(need, hostTop(A.hosts, x, z) - y); // 着底生物の台を乗り越える
   m.lift = ease(m.lift ?? 0, need, need > (m.lift ?? 0) ? 12 : 2.5, dt);
   // 追いつく前でも、体が半分以上めり込まないようにする
   return Math.max(m.lift, need - m.L * 0.25);

@@ -49,7 +49,7 @@ function shape(m) {
   b.floor = FLOOR.has(m.mode) || (own && st > 0.5) || (m.mode === 'seal' && m.air);
   // 上下によけられるのは水の中を泳いでいるときだけ
   b.free = !b.floor && (!m.st || !(m.mode === 'diver' || m.mode === 'seal' || m.mode === 'raft') || SWIM.has(m.st));
-  b.mass = L ** 3 * (FLY.has(m.st) ? 1e6 : 1); // 跳んでいる途中は進路を変えられないので、相手がよける
+  b.mass = L ** 3 * (FLY.has(m.st) || m.perch ? 1e6 : 1); // 跳んでいる途中は進路を変えられず、着底生物に乗ったウミウシ（lifePerch.js）は動かないので、相手がよける
   b.vy = 0; // 先を見て高さを変える速さ（このコマの合計）
   return b;
 }
@@ -114,7 +114,7 @@ const onStep = (a) => a.floor && !a.m.sunk && (a.m.mode === 'wade' || a.m.mode =
 
 /** 1組の食い込みを戻す */
 function part(a, b, ctx, dt) {
-  if (FLY.has(a.m.st) && FLY.has(b.m.st)) return;
+  if ((FLY.has(a.m.st) && FLY.has(b.m.st)) || (a.m.perch && b.m.perch)) return;
   const W = a.w + b.w;
   const H = a.h + b.h;
   const dy = a.y - b.y;
@@ -217,7 +217,7 @@ export function contact(fishes, ctx, dt) {
   list.length = 0;
   for (const f of fishes) {
     const m = f.userData.motion;
-    if (!m || !f.visible || !m.visible || SKIP.has(m.mode) || m.wallAt || (m.air && m.mode === 'cruise')) continue;
+    if (!m || !f.visible || !m.visible || SKIP.has(m.mode) || (m.wallAt && !m.perch) || (m.air && m.mode === 'cruise')) continue;
     const b = shape(m);
     b.f = f;
     b.c = f.userData.ctx ?? ctx;

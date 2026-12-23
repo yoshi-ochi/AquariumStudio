@@ -2,6 +2,7 @@ import { t } from '../i18n/i18n.js';
 import { LAND_DEFS } from './landData.js';
 import { byCount } from '../decor/decorData.js';
 import { FURNITURE_DEFS, FURNITURE_GROUPS } from '../decor/furniture/data.js';
+import { HOST_DEFS, HOST_GROUPS } from '../flora/slugHostItems.js';
 // オブジェクト定義（データのみ。メッシュ生成は tankBuilder.js）
 // 単位はすべてメートル。size は回転0のときの幅(x)・高さ(y)・奥行(z)。
 
@@ -203,7 +204,7 @@ const FRESH_DEFS = [
 // floraRev：生き物オブジェ・流木・エアレーションの形の作り方の版。変えるとカタログのサムネイルを撮り直す
 const withFloraRev = (d) => (d.flora || d.shape === 'driftwood' || d.shape === 'airstone' ? { ...d, floraRev: 2 } : d);
 
-export const INTERIOR_DEFS = [...ROCK_DEFS, ...CORAL_DEFS, ...MODULAR_CORAL_DEFS, ...SOFT_DEFS, ...SEAWEED_DEFS, ...DECOR_DEFS, ...FRESH_DEFS, ...LAND_DEFS].map(withFloraRev).map(withCategory(CATEGORY.INTERIOR));
+export const INTERIOR_DEFS = [...ROCK_DEFS, ...CORAL_DEFS, ...MODULAR_CORAL_DEFS, ...SOFT_DEFS, ...SEAWEED_DEFS, ...DECOR_DEFS, ...FRESH_DEFS, ...LAND_DEFS, ...HOST_DEFS].map(withFloraRev).map(withCategory(CATEGORY.INTERIOR));
 
 /** カタログのタブ */
 export const GROUP_LABELS = {
@@ -215,6 +216,7 @@ export const GROUP_LABELS = {
   seaweed: t('海藻'),
   decor: t('流木・水草'),
   land: t('陸・流氷'),
+  ...HOST_GROUPS, // 着底生物（ウミウシが乗る相手）
   decorHall: t('内装'),
   ...FURNITURE_GROUPS,
 };

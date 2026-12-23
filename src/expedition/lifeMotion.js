@@ -18,6 +18,7 @@ import { initWade, wade } from './lifeWade.js';
 import { initBear, bear, resetBear } from './lifeBear.js';
 import { initHerp, herp, resetHerp } from './lifeHerp.js';
 import { applyPose, curlTail } from './lifePose.js';
+import { perch, stepPerch } from './lifePerch.js';
 /**
  * 水槽内の生き物の動きの入口。行動の種類（behaviorData.js の mode）ごとに状態を持って毎フレーム進める。
  * 座標は水槽ローカル。向きは yaw（水平の向き）・pitch（頭の上下）・roll（体軸まわりの傾き）。
@@ -25,6 +26,7 @@ import { applyPose, curlTail } from './lifePose.js';
  *   lifeHide.js 岩穴・砂の巣穴・海藻に掴まる          lifeDrift.js 拍動で漂う・縦の姿勢
  *   lifeHost.js 宿主（イソギンチャク代わりのサンゴ）の周りで暮らす（クマノミ）
  *   lifeSocial.js 生き物どうし：つがいの並走・捕食者の狩り・獲物の逃避と再集合
+ *   lifePerch.js 着底生物に乗って暮らす（ウミウシ。乗る相手が水槽にあるとき）
  *   半陸生：lifeDiver.js ペンギン  lifeSeal.js アザラシ  lifeRaft.js ラッコ  lifeWade.js フラミンゴ・ハシビロコウ  lifeBear.js ホッキョクグマ
  *           lifeHerp.js 両生類・爬虫類（ウミガメは周回）
  *     （陸・水ぎわは lifeShore.js、姿勢は lifePose.js、値は semiData.js）
@@ -96,14 +98,18 @@ export function createMotion(c, L, ctx, r, sh, index) {
   if (box.poly) clampXZ(box, m, m.margin); // 自由形は原点が輪郭の外のことがある（最初のフレームの位置）
   m.sh = sh;
   initSocial(m, ctx, sh, index ?? 0);
+  perch(m, ctx);
   return m;
 }
 
 /** 1フレーム進め、モデルに反映する */
 export function stepMotion(fish, m, ctx, dt, time) {
-  if (m.partner) followPartner(m, ctx, time);
-  else moveOf(m)[1](m, ctx, dt, time);
-  social(m, ctx, dt, time);
+  if (m.perch) stepPerch(m, dt);
+  else {
+    if (m.partner) followPartner(m, ctx, time);
+    else moveOf(m)[1](m, ctx, dt, time);
+    social(m, ctx, dt, time);
+  }
   if (m.fit && !m.wallAt) {
     const { rx, rz } = m;
     zoneKeep(m, ctx.box); // 体をガラスの内・水面の下・（トンネル水槽では）アーチの外に収める
@@ -152,6 +158,8 @@ export function reanchor(m, ctx) {
   if (m.mode === 'crevice') {
     m.den = den(m, ctx);
     if (m.st === 'den') m.st = 'back';
+  } else if (m.mode === 'walk') {
+    perch(m, ctx);
   } else if (m.mode === 'host') {
     rehost(m, ctx);
   } else if (m.mode === 'cruise') {
