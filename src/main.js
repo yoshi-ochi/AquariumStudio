@@ -1069,7 +1069,7 @@ async function boot() {
   roomBackBtn.id = 'room-back';
   roomBackBtn.hidden = true;
   roomBackBtn.textContent = tr('部屋を選び直す');
-  document.body.append(roomBackBtn);
+  $('room-bar').prepend(roomBackBtn);
   roomBackBtn.addEventListener('click', () => leaveRoomEdit());
   function enterRoomEdit(zoneId) {
     const zone = getZone(zoneId);

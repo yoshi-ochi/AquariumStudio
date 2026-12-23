@@ -39,6 +39,11 @@
     <!-- 上部ステータスバー -->
     <header id="hud"></header>
 
+    <!-- 部屋の編集：部屋を選び直す（main.js が足す）・その部屋のクリア -->
+    <div id="room-bar">
+      <button id="btn-room-clear" hidden title="部屋のレイアウトをすべてクリア" aria-label="部屋のレイアウトをすべてクリア">🧹 クリア</button>
+    </div>
+
     <!-- 上部オーバーレイ -->
     <div id="top-bar">
       <div class="slot">
@@ -47,7 +52,6 @@
       <div id="mode-title"></div>
       <div class="slot right">
         <button id="btn-paste" class="pill" hidden title="コピーした水槽を貼り付ける" aria-label="水槽を貼り付け">📋 貼り付け</button>
-        <button id="btn-room-clear" class="pill" hidden title="部屋のレイアウトをすべてクリア" aria-label="部屋のレイアウトをすべてクリア">🧹 クリア</button>
         <button id="btn-clear" class="pill" hidden title="水槽内レイアウトをクリア" aria-label="水槽内レイアウトをクリア">🧹 クリア</button>
         <button id="btn-undo" class="pill" hidden title="元に戻す（Ctrl+Z）" aria-label="元に戻す">↶ 戻す</button>
         <button id="btn-share" class="icon" aria-label="この水槽を共有" title="この水槽を共有（LINE・インスタなど）" hidden>🔗</button>
