@@ -1,6 +1,6 @@
 /** 第83弾（クジラ類）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: [],
+  ready: ['shironagasu', 'nagasukujira', 'minkukujira', 'katsuokujira', 'kokukujira', 'semikujira', 'hokkyokukujira', 'tsuchikujira', 'akabokujira', 'komakkou', 'okigondou', 'semiiruka', 'maiiruka', 'sujiiruka', 'nezumiiruka'],
   beh: {
     shironagasu: ['cruise', 0.18, { burst: 2, every: 90, layer: [0.2, 0.9], events: ['breathe'] }],
     nagasukujira: ['cruise', 0.18, { burst: 2, every: 90, layer: [0.2, 0.9], events: ['breathe'] }],
