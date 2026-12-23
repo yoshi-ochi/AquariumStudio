@@ -12,7 +12,7 @@ export const MAX_BYTES = 65536;
 export function shareUrl(id) {
   const base = import.meta.env.VITE_SHARE_BASE;
   // ?l=：リンクの絵に添える文の言語（worker/src/index.js）
-  if (base) return `${base.replace(/\/$/, '')}/t/${id}${lang === 'ja' ? '' : `?l=${family}`}`;
+  if (base) return `${base.replace(/\/$/, '')}/t/${id}${lang === 'ja' ? '' : `?l=${lang === 'zh-CN' ? 'zhcn' : family}`}`;
   return new URL(`share.html?id=${id}`, location.origin + import.meta.env.BASE_URL).href;
 }
 

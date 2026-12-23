@@ -89,19 +89,19 @@ export function normalizeFlora(def, g) {
 const GEO = new Map();
 const hashStr = (str) => [...str].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
 
-function unitGeo(def, spec, s, pal) {
+function unitGeo(def, spec, s, pal, lite = false) {
   const lv = spec.size ? levelOf(s) : 0;
-  const key = `${def.id}|${lv}|${pal}`;
+  const key = `${def.id}|${lv}|${pal}${lite ? '|lite' : ''}`;
   let g = GEO.get(key);
   if (!g) {
-    g = spec.unit(sizeAt(spec, s), lv / (LEVELS - 1), rng(hashStr(def.id) + lv * 131 + pal * 977), pal).build();
+    g = spec.unit(sizeAt(spec, s), lv / (LEVELS - 1), rng(hashStr(def.id) + lv * 131 + pal * 977), pal, lite).build();
     GEO.set(key, g);
   }
   return g;
 }
 
 /** 形の三角形の数（開発用の計測） */
-export const unitTriangles = (def, s = specOf(def).s0, pal = 0) => unitGeo(def, specOf(def), s, pal).index.count / 3;
+export const unitTriangles = (def, s = specOf(def).s0, pal = 0, lite = false) => unitGeo(def, specOf(def), s, pal, lite).index.count / 3;
 
 // ---- 組み立て ---------------------------------------------------------------
 
@@ -119,10 +119,11 @@ const hash3 = (x, y, z) => {
   return h ^ (h >>> 12);
 };
 
-export function buildFlora(body, def, { seed = 1, growth }) {
+/** lite：遠くに何百も並べる所（保護区のフィールド）向けの、三角形の少ない形 */
+export function buildFlora(body, def, { seed = 1, growth, lite = false }) {
   const spec = specOf(def);
   const pal = Math.abs(seed) % (spec.pals ?? 1);
-  const geo = unitGeo(def, spec, growth.s, pal);
+  const geo = unitGeo(def, spec, growth.s, pal, lite);
   const n = pointCount(growth);
   const mesh = new THREE.InstancedMesh(geo, floraMaterial({ sway: geo.userData.sway, flat: !!spec.flat }), n);
   const p = growth.p;

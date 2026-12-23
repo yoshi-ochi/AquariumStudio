@@ -62,8 +62,10 @@
 - 続けて、陸・流氷の置き物（ブロック・スロープ・流氷・氷のかたまり）と海獣水槽の陸の仕上げを足した（#364 で本番に入った。決まりは `docs/spec.md` の「陸・流氷の置き物」）。3m の水槽に 2m と 1m が並ばない（内側がガラスの分だけ狭く、手前へ飛ばされるか中に埋もれる）のを直し、陸どうしを重ねて置けるようにした。プレビューの実際のクリックと、フンボルトペンギン5羽・300秒の計算で確かめた。iPhone 実機は未確認。
 
 ## 水槽内の置き物
-- 水槽内の置き物（#232・#234・#236 と海藻の揺れの PR で本番に入った。決まりは `docs/spec.md` の「水槽内モード」）：岩の切り口のふたは「奥にある裏面と表面の枚数の差」（ステンシル）で決める（`src/tanks/clipCapPass.js`）。置き物は「埋め込み」スライダーで底へ沈められる（`userData.sink`・保存の `sink`）。生き物の当たり判定は置き物の実際の形から作る（`src/expedition/solidShape.js`。種類ごとの細かさは `lifeAnchors.js` の `SHAPE_*`・`FINE`）。固着点から育つ種は置いた面の向きに付き、岩の裏では垂れ下がる（`floraSpecs.js` の `hang`）。トサカ・ヤギ類（アカヤギ・ムチヤギ）は `up: 0.25` で岩壁から横・斜めに張り出し（#240 で本番。上向き・下向きの切り替えは `floraBuilder.js` の `towardOf`）、揺らさない（`floraSoft.js` の `sw = 0`。トサカの向きと揺れの停止は未マージの PR）。海藻・水草の揺れは `floraWeed.js` の `WEED_SWAY`（0.5）。
+- 水槽内の置き物（#232・#234・#236 と海藻の揺れの PR で本番に入った。決まりは `docs/spec.md` の「水槽内モード」）：岩の切り口のふたは「奥にある裏面と表面の枚数の差」（ステンシル）で決める（`src/tanks/clipCapPass.js`）。置き物は「埋め込み」スライダーで底へ沈められる（`userData.sink`・保存の `sink`）。生き物の当たり判定は置き物の実際の形から作る（`src/expedition/solidShape.js`。種類ごとの細かさは `lifeAnchors.js` の `SHAPE_*`・`FINE`）。固着点から育つ種は置いた面の向きに付き、岩の裏では垂れ下がる（`floraSpecs.js` の `hang`）。トサカ・ヤギ類（アカヤギ・ムチヤギ）は `up: 0.25` で岩壁から横・斜めに張り出し（#240 で本番。上向き・下向きの切り替えは `floraBuilder.js` の `towardOf`）、揺らさない（`floraSoft.js` の `sw = 0`。トサカの向きと揺れの停止は未マージの PR）。海藻・水草の揺れは `floraBrown.js` の `WEED_SWAY`（0.5）。
+- 着底生物とそれに乗るウミウシ（決まりは `docs/spec.md` の「水槽内モード」）：形の単位（ウミウシの体長＝1）と種の id を形の `geometry.userData`（`unit`・`slug`）に持たせ、`hostSeat`（`src/flora/slugHostSpecs.js`）が乗る位置と向きを返す。`lifeAnchors.js` の `hosts` に集め、`lifePerch.js` が相手を選ぶ。枝やポリプの多い形は `LITE` で数を減らした（1個の最大は約13,000面）。オフラインのプレビュー（パソコン）では、60cm水槽に20個置くと4万面→17万面・1コマ 18.6ms→24.5ms だった。iPhone 実機のコマ数は未確認。
 - 岩をリアルにした（未マージの PR。決まりは `docs/spec.md` の「水槽内モード」）：形は `src/tanks/rockShape.js`、ざらつき・穴・白い筋は共有テクスチャの材質 `rockMaterial.js`（`userData.extend` で水槽の切り口・水紋と一緒に入る）、ノイズは `rockNoise.js`。外形は以前と同じ式なので、置いてあるサンゴ・積んだ岩の位置はそのまま。カタログのサムネイル（岩28種）は撮り直して `public/thumbs/` に入れた（定義の `rockRev`）。岩だけ並べて見るページは `/tools/rock-lab/index.html?cm=30`（`dev-offline` で開く。`&shape=0` で形を絞る）。プレビューで全種・3サイズと 120cm 水槽の中（切り口・水紋）を確かめた。iPhone 実機の重さは未計測。
+- サンゴ・海藻・水草の形（作り直しの PR）：共通の部品は `src/flora/floraKit.js`・`floraParts.js`、形は `floraHard`・`floraMassive`・`floraLps`・`floraEncrust`（ハード）・`floraSoft`・`floraAnemone`（ソフト）・`floraBrown`・`floraGreenRed`・`floraGrass`（海藻・水草・玉石）。表面の細かな模様は `floraMaterial.js` のシェーダー。三角形は1個体で、面に広げる種が約100〜1,200、成長する種が最大約6,000（`floraBuilder.js` の `unitTriangles` で測れる）。保護区のフィールドは `lite` の軽い版を使う。流木は `src/tanks/driftwoodShape.js`。形を変えたら `tankData.js` の `floraRev` を上げてサムネイルを撮り直す。未確認：iPhone 実機のコマ数と見え方。
 - 岩の切り口（#110）は、流木・サンゴなど閉じていない形を両方のガラスを突き抜けるほど大きく置くと穴が残る。
 
 ## 大型流木
@@ -120,6 +122,8 @@
 - 続き：iOS は `Info.plist` に `CFBundleLocalizations`（ja・en）と位置情報の説明の英語（`en.lproj/InfoPlist.strings`）を足さないと、アプリの中の画面が端末の言語を英語と判定しない見込み（iOS 領域。`MARKETING_VERSION` を 1.2.0 に上げて出す）。英語の画面でストアの画像を撮り直す（`tools/appstore/shots.mjs`）。海外の地域への配信と英語の掲載文の入力はユーザー。次の言語（繁体字・韓国語）は `src/i18n/en/` と同じ形で足す。
 - 韓国語：訳は `src/i18n/ko/`（`en/` と同じ並び）。画面の文・生き物・採取地・ミニゲームと共有ページの HTML・プライバシーポリシー（`privacy-ko.html`）。ミニゲームと共有ページの HTML に直接書いた文は、英語の画面でも日本語のままだったので `en/minigames.js` を足した。助詞は `josa.js`。生き物の韓国語名（とくにウミウシ）は定着した国名の裏取りをしていない。訳は母語の人の確認を受けていない。認証メールの韓国語の行は `supabase/email_templates.md` を Supabase の画面に貼り直すまで届かない（ユーザー）。お知らせ・期間限定ガチャの名前は韓国語の欄に書く（空なら英語）。iOS の `CFBundleLocalizations` は、OTA を止めないように本体と分けて次の版で足す。
 - 繁体字：台湾の訳 `src/i18n/zh-TW/`、香港は語の置き換え（`zh-HK/`）。生き物の名前は学名で TaiCOL・Wikidata から引き（815種中791種に候補）、無い種は通称か意味訳。訳と香港の言い回し・香港名は母語の人の確認を受けていない。オフラインのプレビュー（スマホ幅）で確かめた。お知らせの繁体字・韓国語の欄は `supabase/announcements.sql` を本番で実行し直すと使える（実行前は、欄を空にすれば今までどおり保存できる）。共有のリンクの文は `npm run share:deploy` で反映（ユーザー）。認証メールの繁体字の行は Supabase の画面に貼り直す（ユーザー）。
+- スペイン語・タイ語・簡体字（#513）：`es/`・`th/` は `en/` と同じ並び、簡体字は台湾の訳を実行時に変換（`zh-CN/`）。訳・生き物の名前（とくにタイ語は定着名の無い種が多い）・大陸名は母語の人の確認を受けていない。オフラインのプレビュー（スマホ幅）で確かめた。
+- 配信先の決め方（2026-12-23）：現地代理人などの手続きが要る EU・英国・エクアドル・ペルー・ウルグアイは足さない。インドネシアは配信中だが、法令上はゲームの IGRS レーティングと PSE 登録が要る（未対応）。
 
 ## 見た目の土台
 - **形に無い頂点属性を宣言しない**：シェーダーが宣言した属性を形が持っていないと、Android の一部の端末で不定の値が読まれるおそれがある（魚の体が長い帯になって飛んだ報告への対策）。生き物は `creatureBuilder.js` の `swimDefines` で、持っている属性だけを宣言する。両端が同じ・逆順の `smoothstep` も値が決まらないので使わない。

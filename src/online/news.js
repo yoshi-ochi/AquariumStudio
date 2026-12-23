@@ -1,4 +1,4 @@
-import { t, lang, family, pickText } from '../i18n/i18n.js';
+import { t, lang, family, pickText, adapt } from '../i18n/i18n.js';
 import { serverError } from '../i18n/serverText.js';
 /**
  * 運営からのお知らせ（supabase/announcements.sql）をメールの「システム」タブへ届ける。
@@ -23,7 +23,7 @@ export function deliverNews(mailbox, rows) {
     // 画面の言語の欄（英語は title_en、ほかは i18n）→ 英語 → 日本語。届いたあとは、届いたときの言語のまま残る
     const col = (k) => {
       const own = r.i18n?.[family];
-      return { en: r.title_en && r.body_en ? r[`${k}_en`] : '', ...(family !== 'en' && own?.title && own.body && { [family]: own[k] }) };
+      return { en: r.title_en && r.body_en ? r[`${k}_en`] : '', ...(family !== 'en' && own?.title && own.body && { [family]: adapt(own[k]) }) };
     };
     mailbox.add({ kind: 'news', title: String(pickText(r.title, col('title'))), body: String(pickText(r.body, col('body'))), actionable: !!gems, data: { from: t('アクスタ運営'), at: Date.parse(r.starts_at) || Date.now(), ...(gems && { gems, newsId: r.id, until: Date.parse(r.ends_at) || null }) } });
     n++;

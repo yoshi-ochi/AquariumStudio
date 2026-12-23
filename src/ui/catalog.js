@@ -2,6 +2,7 @@ import { GROUP_LABELS, groupOf } from '../tanks/tankData.js';
 import { coin as yen } from './currency.js';
 import { icon } from './icons.js';
 import { t as tr } from '../i18n/i18n.js';
+import { hostNote } from './hostCards.js';
 
 
 /**
@@ -86,7 +87,7 @@ export class Catalog {
       img.alt = def.name;
       img.src = this.previews.get(def.id) ?? '';
       card.append(img);
-      card.insertAdjacentHTML('beforeend', `<span class="name">${def.name}</span><span class="price">${this.priceLabel?.(def) ?? yen(def.price)}</span>`);
+      card.insertAdjacentHTML('beforeend', `<span class="name${def.slugs ? ' long' : ''}">${def.name}</span>${hostNote(def)}<span class="price">${this.priceLabel?.(def) ?? yen(def.price)}</span>`);
       this.cardsEl.append(card);
     }
     this._refreshLocks();

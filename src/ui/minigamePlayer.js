@@ -1,14 +1,14 @@
 import './minigame.css';
 import { getMinigame, starLabels, PLAYS_PER_DAY, STAR_REWARD } from '../minigames/minigameData.js';
 import { getItem } from '../management/walletData.js';
-import { coin, dia } from './currency.js';
+import { coin, coinText, dia } from './currency.js';
 import { gain } from './rewardReveal.js';
 import { askConfirm } from './dialog.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
 const num = (n) => Math.round(n).toLocaleString(LOCALE);
 export const starsHtml = (n) => `<span class="mg-stars" aria-label="★${n}">${'★'.repeat(n)}<i>${'★'.repeat(4 - n)}</i></span>`;
-export const scoreText = (game, n) => (game.yen ? `¥${num(n)}` : `${num(n)}${game.unit}`);
+export const scoreText = (game, n) => (game.yen ? coinText(n) : `${num(n)}${game.unit}`);
 
 /**
  * ミニゲームを全画面の枠（iframe）で開き、ゲームの知らせ（src/minigames/bridge.js）を受けて結果と報酬を出す。

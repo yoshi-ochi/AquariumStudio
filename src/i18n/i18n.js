@@ -15,20 +15,26 @@ const TABLE = {
   ko: { name: '한국어', locale: 'ko-KR', gap: ' ', pack: () => import('./ko/index.js') },
   'zh-TW': { name: '繁體中文（台灣）', locale: 'zh-TW', gap: '', pack: () => import('./zh-TW/index.js') },
   'zh-HK': { name: '繁體中文（香港）', locale: 'zh-HK', gap: '', pack: () => import('./zh-HK/index.js') },
+  'zh-CN': { name: '简体中文', locale: 'zh-CN', gap: '', pack: () => import('./zh-CN/index.js') },
+  es: { name: 'Español', locale: 'es-419', gap: ' ', pack: () => import('./es/index.js') },
+  th: { name: 'ไทย', locale: 'th-TH', gap: ' ', pack: () => import('./th/index.js') },
 };
 export const LANGS = Object.fromEntries(Object.entries(TABLE).map(([id, v]) => [id, v.name]));
 const KEY = 'aq-lang';
 
-/** 端末や URL の言語コード → 対応する言語。簡体字（zh-CN・zh-Hans）は対応しないので null */
+/** 端末や URL の言語コード → 対応する言語（無ければ null）。中国語は字体（Hant・Hans）を先に見て、無ければ地域で分ける */
 const pick = (code) => {
   const c = String(code ?? '').toLowerCase();
   if (c.startsWith('ja')) return 'ja';
   if (c.startsWith('en')) return 'en';
-  if (/^zh\b/.test(c) && !c.includes('hans')) {
-    if (/-(hk|mo)\b/.test(c)) return 'zh-HK';
-    if (/-(tw|hant)\b/.test(c)) return 'zh-TW';
+  if (/^zh\b/.test(c)) {
+    const trad = c.includes('hant') || (!c.includes('hans') && /-(tw|hk|mo)\b/.test(c));
+    if (!trad) return 'zh-CN';
+    return /-(hk|mo)\b/.test(c) ? 'zh-HK' : 'zh-TW';
   }
   if (c.startsWith('ko')) return 'ko';
+  if (c.startsWith('es')) return 'es';
+  if (c.startsWith('th')) return 'th';
   return null;
 };
 
@@ -53,7 +59,7 @@ function detect() {
 }
 
 export const lang = detect();
-/** 言語の系統（zh-TW・zh-HK → zh）。管理者が書く文の欄と、数の単位はこれで分ける */
+/** 言語の系統（zh-TW・zh-HK・zh-CN → zh）。管理者が書く文の欄と、数の単位はこれで分ける */
 export const family = lang.split('-')[0];
 /** 数・日時の書式（toLocaleString に渡す） */
 export const LOCALE = TABLE[lang].locale;
@@ -74,8 +80,10 @@ export function t(ja, vars) {
   return lang === 'ko' ? josa(s) : s;
 }
 
+/** 管理者が書いた文を画面の字体に直す（中国語の欄は繁体字で書くので、簡体字の画面では変換する） */
+export const adapt = pack?.adapt ?? ((s) => s);
 /** 管理者が書く文（お知らせ・ガチャの名前）。byLang は { en, zh, … }。画面の言語 → 英語 → 日本語の順 */
-export const pickText = (ja, byLang) => (lang === 'ja' ? ja : byLang?.[family] || byLang?.en || ja);
+export const pickText = (ja, byLang) => (lang === 'ja' ? ja : byLang?.[family] ? adapt(byLang[family]) : byLang?.en || ja);
 
 /** 数の区切り（1,234）。言語に合わせる */
 export const fmt = (n, opts) => Number(n).toLocaleString(LOCALE, opts);

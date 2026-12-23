@@ -40,7 +40,7 @@ export function grape(r, o) {
   rock(u, r, { top: -0.12 });
   const [a, b, tip] = o.c.map((h) => rgb(h));
   const R = o.r ?? 0.062; // 粒の半径
-  const ball = (p, d, k = 1) => u.add(blob(1), (n, g, v) => mix(mix(a, b, clamp(0.4 + (v.y - p.y) / (R * 2) + (r() - 0.5) * 0.25)), tip, v.y > p.y + R * 0.62 ? 0.55 : 0), at(p, d, [R * k, R * k * 1.12, R * k]), swing);
+  const ball = (p, d, k = 1) => u.add(blob(o.ball ?? 1), (n, g, v) => mix(mix(a, b, clamp(0.4 + (v.y - p.y) / (R * 2) + (r() - 0.5) * 0.25)), tip, v.y > p.y + R * 0.62 ? 0.55 : 0), at(p, d, [R * k, R * k * 1.12, R * k]), swing);
   // 這う茎と、足の下に敷きつめた粒
   for (const z of [-0.5, 0, 0.45]) u.add(tube([V(-1.3, -0.14, z * 0.8), V(-0.5, -0.1, z), V(0.4, -0.1, z * 0.9 + 0.06), V(1.25, -0.16, z * 1.1)], (t) => (t < 0.01 || t > 0.99 ? 0.004 : 0.03), 5), b);
   for (let i = 0; i < 11; i++) for (let j = -2; j <= 2; j++) { const [x, z] = [-0.62 + 0.124 * (i + 0.5 * (j & 1)), 0.115 * j]; ball(V(x + (r() - 0.5) * 0.02, -R * 1.08 - 0.02 * r(), z), V(0, 1, 0)); }
@@ -87,11 +87,11 @@ export function disks(r, o) {
   rock(u, r, { top: -0.08 });
   const [a, b, tip] = o.c.map((h) => rgb(h));
   const W = o.w ?? 0.085; // 節の半径
-  const seg = (p, d, k, t) => u.add(blob(1), (i, g, v) => mix(mix(a, b, clamp(0.35 + (v.y - p.y) / (W * 2) + (r() - 0.5) * 0.3)), tip, t), at(p, d, [W * k, W * k * 0.82, W * k * 0.3]), swing);
+  const seg = (p, d, k, t) => u.add(blob(o.ball ?? 1), (i, g, v) => mix(mix(a, b, clamp(0.35 + (v.y - p.y) / (W * 2) + (r() - 0.5) * 0.3)), tip, t), at(p, d, [W * k, W * k * 0.82, W * k * 0.3]), swing);
   // 足の下：倒れて重なった節
   for (let i = 0; i < 11; i++) for (let j = -2; j <= 2; j++) {
     const p = V(-0.66 + 0.132 * (i + 0.5 * (j & 1)), -0.045 - 0.015 * r(), 0.12 * j);
-    u.add(blob(1), () => mix(a, b, 0.3 + r() * 0.5), at(p, V((r() - 0.5) * 0.25, 1, (r() - 0.5) * 0.25), [W, W * 0.36, W * 0.92]));
+    u.add(blob(o.ball ?? 1), () => mix(a, b, 0.3 + r() * 0.5), at(p, V((r() - 0.5) * 0.25, 1, (r() - 0.5) * 0.25), [W, W * 0.36, W * 0.92]));
   }
   const grow = (p, d, n) => {
     const q = p.clone().addScaledVector(d, W * 1.42);
