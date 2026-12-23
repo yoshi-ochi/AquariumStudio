@@ -1,6 +1,6 @@
 /** 第75弾（甲殻類A）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: [],
+  ready: ['daiougusoku'],
   beh: {
     daiougusoku: ['walk', 0.12, { gait: 0.05 }], // オオグソクムシと同じ歩き方
     americazarigani: ['crevice', 0.3, { walk: true }],
