@@ -3,6 +3,7 @@ import { progressOf, fishToNext, sizeOf, MAX_PIECES, PIECES_PER_STAR } from '../
 import { octagramsDetail } from './octagram.js';
 import { syncLife } from '../expedition/tankLife.js';
 import { qtyPanel, creatureInfo } from './creatureGrid.js';
+import { kindTexts } from '../breeding/variantKinds.js';
 import { LOCALE, t as tr } from '../i18n/i18n.js';
 
 const num = (n) => Math.round(n).toLocaleString(LOCALE);
@@ -36,8 +37,7 @@ export function growPanel({ expeditions, manager, id, qty, sub = '', note = '', 
   const have = expeditions.count(id);
   const shown = shownCount(manager, id);
   const usable = expeditions.usable(id, shown);
-  const v = expeditions.variantsOf(id);
-  const morphs = [v.albino ? tr('アルビノ {0}', [v.albino]) : '', v.morph ? tr('変色 {0}', [v.morph]) : ''].filter(Boolean).join(tr('・'));
+  const morphs = kindTexts(id, expeditions.variantsOf(id)).join(tr('・'));
   const info = creatureInfo(id, tr('在庫 {0}{1} ・ 展示中 {2} ・ 成長に使える {3}', [have, morphs ? `（${morphs}）` : '', shown, usable]));
   const extra = `${note}${growBar(expeditions, id)}`;
   const maxed = expeditions.isMaxed(id);

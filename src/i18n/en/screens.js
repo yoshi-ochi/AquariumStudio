@@ -214,8 +214,6 @@ export default {
   '{0}つ目の星の次のピースまで あと{1}匹（{2}/{3}）': '{1} more to the next piece of star {0} ({2}/{3})',
   'すべてのピースが埋まりました': 'All pieces are filled',
   '{0}/{1}ピース ・ 体の大きさ {2}% ・ {3}': '{0}/{1} pieces · Body size {2}% · {3}',
-  'アルビノ {0}': 'Albino {0}',
-  '変色 {0}': 'Morph {0}',
   '在庫 {0}{1} ・ 展示中 {2} ・ 成長に使える {3}': 'Stock {0}{1} · On display {2} · Usable for growth {3}',
   'すべてのピースが埋まりました。': 'All pieces are filled.',
   '展示していない魚種は、手元に1匹残すため在庫が2匹以上で使えます（展示中があれば在庫をすべて使えます）。': 'For species not on display, one is kept, so you need 2 or more in stock (if some are on display, you can use all your stock).',

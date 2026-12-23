@@ -3,7 +3,9 @@
 実装済みの種（ウミウシ・ガチャ限定種を除く334種。第70〜80弾は調査の後に入ったので対象外）を調べ、記録のある97種191点を作った。形は元の種のまま、三角形ごとの色だけを変える（枚数は191点とも元と同じ）。ひれ長だけは、ひれの頂点を動かす。
 
 ## しくみ
-- `buildCreature(c, 'real:<key>')` で描く。全種共通の `albino`・`morph`・`midnight`（`src/breeding/morphColor.js`）とは別で、ゲームの入手・図鑑・繁殖にはまだつながっていない。
+- `buildCreature(c, 'real:<key>')` で描く。繁殖で生まれる種類・名前・数え方は `src/breeding/variantKinds.js`（この97種では、全種共通の `albino`・`morph` は生まれない）。`key` はセーブに残るので、公開した後は変えない。塗り方を変えたら `MORPH_REV`（`morphData.js`）を上げる（端末に保存した画像の撮り直し）。
+- 前の版で生まれたアルビノは、実在のアルビノがある種なら読み込みのときに置き換わる。無い種のアルビノと、前の黄変はそのまま残り、図鑑にも枠が出る。
+- 品種を足すときは、名前を `t()` で包み、`src/i18n/<言語>/morphs.js` に訳を足す。
 - データは `src/morphs/morph{Shark,Reef,Japan,Coast,River,Fresh,Shell}.js`、入口は `morphData.js`。1点＝`{ key, type, name, src, guess?, paint, eye?, iris?, pupils?, irisHex?, fins? }`。`guess` は推定で決めた所。
 - 塗り方の部品は `morphPaint.js`（`ramp`＝元の明るさを色の段階に置き換えて模様をうっすら残す、`patches`＝まだら、`when`＝塗り分け、`jag`＝境目をでこぼこにする）。ひれ長は `longFin.js`。
 - 陰影を焼き込む前（`creatureBuilder.js` の `shapeOf`）に塗る。淡い色は、色ごとの陰影だと橙や黄に濁るので、3色を同じ割合で暗くする（`creatureFacet.js` の `shadePale`）。
@@ -17,6 +19,6 @@
 `npm run viewer` → `/morphs.html`（和名・分類・型で絞り込み）。元の種と並び、出典と推定を書いてある。一覧画像は `reference/fish/compare_morphs_1〜5.jpg`（git 管理外、ワークツリー `color-morphs`）。
 
 ## 出典の確かさ
-- 検索で出典を確かめたのは48点（`morphData.js` の `CHECKED`）。残り143点は Gemini の調べだけで、原典は未確認（一覧に「原典は未確認」と出る）。ゲームに出す前に確かめる。
+- 検索で出典を確かめたのは48点（`morphData.js` の `CHECKED`）。残り143点は Gemini の調べだけで、原典は未確認（一覧に「原典は未確認」と出る。ゲームの画面には出典を出さない）。
 - 記録が見つからず作っていない種の例：ネコザメ・ラブカ・イシダイ・クエ・ブリ・トラフグ・カワハギ・ゴンズイ・チンアナゴ・デンキウナギ・カブトガニ・ミズダコ。
 - 記録はあるが作っていないもの：クラゲの色彩型（共生藻の量で変わり、個体の変色ではない）、白いジュゴン・トド・オサガメ（姿の記載が足りない）、クロソイ・ピラニアの白い個体、オイカワ・メコンオオナマズのアルビノ（見た目の記載が無い）。
