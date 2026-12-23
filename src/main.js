@@ -124,6 +124,7 @@ import { MinigamePlayer } from './ui/minigamePlayer.js';
 import { MinigameView } from './ui/minigameView.js';
 import { BuildInPlace } from './interaction/buildInPlace.js';
 import { GroupMover } from './interaction/groupMover.js';
+import { GroupRemover } from './interaction/groupRemover.js';
 import { Renovator } from './interaction/renovator.js';
 import { setCustomHandler, registerCustomIds } from './tanks/customTanks.js';
 import { touchAppeal } from './tanks/appealVersion.js';
@@ -497,6 +498,10 @@ async function boot() {
         customizer.deselect();
         return mover.start(obj); // 一括移築（groupMover.js）
       }
+      if (action === 'group-remove') {
+        customizer.deselect();
+        return remover.start(obj); // まとめて撤去（groupRemover.js）
+      }
       if (action === 'copy') return hall.enabled ? hall.copy(obj) : toast(tr('館内レイアウト編集でコピーできます'));
       if (action === 'share') return shareTank(obj);
       if (obj.userData.locked && (action.startsWith('rotate') || action === 'delete')) return;
@@ -738,6 +743,25 @@ async function boot() {
       autoSave.flush().catch((err) => console.warn(err.message));
     },
   });
+  // まとめて撤去：複数の物を選んで撤去する・部屋の物をすべて撤去する
+  const remover = new GroupRemover({
+    sceneMgr, manager, hall, toast, floorLabel,
+    panelEl: $('move-panel'),
+    getFloor: () => economy.floor,
+    isBreeding: (tank) => !!life.backyard.breeding.jobs[tank.userData.uid],
+    onCommit: () => {
+      shell.update();
+      autoSave.flush().catch((err) => console.warn(err.message));
+    },
+  });
+  /** 部屋の「クリア」は、部屋を選んでいる間だけ出す */
+  const syncRoomClear = () => ($('btn-room-clear').hidden = mode !== 'hall-edit' || !editRoom);
+  $('btn-room-clear').addEventListener('click', () => {
+    if (!editRoom) return;
+    hall.cancelPlacement();
+    customizer.deselect();
+    remover.clearRoom(editRoom.zone, getZone(editRoom.zone).name);
+  });
   /** 一括移築で別の階を選んだとき：見本のまわりを、部屋の編集と同じく真上から見る（タップした所に見本が来る） */
   let moverCam = null;
   function moverTopView({ x, z, w, d }) {
@@ -766,7 +790,7 @@ async function boot() {
       autoSave.flush().catch((err) => console.warn(err.message));
     },
   });
-  hall.isBusy = () => inPlace.active || mover.active || renovator.active;
+  hall.isBusy = () => inPlace.active || mover.active || remover.active || renovator.active;
   const interiorCam = new InteriorCamera(cameraCtl);
   // 訪問中は、エントランスから観客の目線で館内を歩く（src/visit/）
   const visitWalk = createVisitWalk({ sceneMgr, cameraCtl, room, manager, views, getUnlocked: () => unlocked, getFloor: () => economy.floor, stairsTo });
@@ -813,6 +837,7 @@ async function boot() {
     expandPanel.setVisible(false);
     inPlace.setActive(false);
     mover.end();
+    remover.end();
     renovator.close();
     customizer.deselect();
     view.enabled = views.mode === 'floor';
@@ -874,6 +899,7 @@ async function boot() {
     room.setEditVisible(true);
     catalog.setDefs(HALL_DEFS, [{ id: 'build', label: tr('水槽建造') }, { id: 'room', label: tr('部屋') }, { id: 'expand', label: tr('増築') }]);
     shell.setMode('hall-edit', tr('館内レイアウト編集'));
+    syncRoomClear();
     shell.setHint(editRoom ? HINT.hall : HINT.pick);
   }
 
@@ -886,6 +912,7 @@ async function boot() {
     expandPanel.setVisible(false);
     inPlace.setActive(false);
     mover.end();
+    remover.end();
     renovator.close();
     customizer.deselect();
     customizer.allowEmbed = false;
@@ -893,6 +920,7 @@ async function boot() {
     if (from === 'hall') interiorCam.enter(tank);
     interior.attach(tank);
     mode = 'interior-edit';
+    syncRoomClear();
     if (!visiting) life.state.flags.interior = true;
     catalog.setDefs(hostsFirst(INTERIOR_DEFS, tank.userData.creatures)); // 着底生物は、この水槽のウミウシが乗る物から並べる
     shell.setMode('interior-edit', tr('{0} の水槽内', [tankLabel(manager, tank)]));
@@ -930,6 +958,7 @@ async function boot() {
     const t = cameraCtl.controls.target;
     if (t.x < b.x0 - 4 || t.x > b.x1 + 4 || t.z < b.z0 - 4 || t.z > b.z1 + 4) cameraCtl.frameBounds(b);
     renovator.close();
+    remover.refresh();
     mover.refresh(); // 一括移築の途中なら、移す先の見本をこの階で調べ直す
   }
 
@@ -1067,6 +1096,7 @@ async function boot() {
     inPlace.setActive(catalog.activeTab === 'build');
     roomBackBtn.textContent = tr('{0} ・ 部屋を選び直す', [zone.name]);
     roomBackBtn.hidden = false;
+    syncRoomClear();
     shell.setHint(HINT.hall);
   }
   /** 2Dの部屋の編集から、部屋を選ぶ画面に戻る */
@@ -1080,6 +1110,7 @@ async function boot() {
     room.setFocusZone(null);
     roomPanel.setFocus(null);
     roomBackBtn.hidden = true;
+    syncRoomClear();
     inPlace.setActive(false);
     renovator.close();
     if (mode === 'hall-edit') {
@@ -1095,7 +1126,7 @@ async function boot() {
     dom.addEventListener('pointerup', (e) => {
       const d = down;
       down = null;
-      if (!d || mode !== 'hall-edit' || editRoom || views.mode !== 'floor' || inPlace.active || mover.active || renovator.active) return;
+      if (!d || mode !== 'hall-edit' || editRoom || views.mode !== 'floor' || inPlace.active || mover.active || remover.active || renovator.active) return;
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || performance.now() - d.t > 500) return;
       const zone = floorZoneAt(e);
       if (zone) enterRoomEdit(zone.id);

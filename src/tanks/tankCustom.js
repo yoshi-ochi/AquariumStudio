@@ -177,6 +177,7 @@ export class TankCustomizer {
         ${this.allowEmbed && isTank && canRenovate(def) && !obj.userData.embed ? `<button data-action="renovate" title="${tr('水槽の寸法（幅・奥行・高さ・通路の半径など）を変える')}">${tr('🛠 改修工事')}</button>` : ''}
         ${this.allowEmbed && !obj.userData.interiorItem && !def.stairs && !def.atrium ? `<button data-action="group-move" title="${tr('複数の物を、位置関係を保ったまま別の場所・別の階へ移す')}">${tr('🚚 まとめて移築')}</button>` : ''}
         ${def.stairs ? '' : `<button data-action="delete" class="danger">${tr('🗑 撤去')}</button>`}
+        ${this.allowEmbed && !obj.userData.interiorItem && !def.stairs ? `<button data-action="group-remove" class="danger" title="${tr('水槽などを複数選んで、一度に撤去する')}">${tr('🗑 まとめて撤去')}</button>` : ''}
       </div>
       ${def.stairs ? this._stairsSection(obj) : ''}
       ${def.skin && this.getSkins ? this._skinSection(obj, def) : ''}

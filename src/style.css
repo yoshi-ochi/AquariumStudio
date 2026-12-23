@@ -187,6 +187,8 @@ input[type=color] { width: 44px; height: 32px; border: none; padding: 0; backgro
 /* 一括移築の間はカタログ・部屋・建造・詳細のパネルを閉じる */
 body.group-moving #catalog-tabs, body.group-moving #catalog-cards, body.group-moving #room-panel,
 body.group-moving #build-panel, body.group-moving #expand-panel, body.group-moving #detail-panel, body.group-moving #gizmo { display: none; }
+/* まとめて選んでいる間・改修工事の間は、部屋のクリアを出さない */
+body.group-moving #btn-room-clear, body.renovating #btn-room-clear { display: none; }
 body.renovating #catalog-tabs, body.renovating #catalog-cards, body.renovating #room-panel,
 body.renovating #build-panel, body.renovating #expand-panel, body.renovating #detail-panel, body.renovating #gizmo { display: none; }
 
