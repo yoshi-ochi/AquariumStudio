@@ -1,5 +1,7 @@
 import { GACHA_BIRDS } from './gachaBirds.js';
 import { GACHA_70 } from '../expedition/speciesPlanned70Gacha.js';
+import { GACHA_81_HERP } from '../expedition/speciesPlanned81Herp.js';
+import { GACHA_81_LAND } from '../expedition/speciesPlanned81Land.js';
 import { GACHA_87 } from '../expedition/speciesPlanned87Gacha.js';
 
 /**
@@ -69,5 +71,7 @@ export const GACHA_PLANNED = [
   { ...g('mammal', 'kamonohashi', 'カモノハシ', 'whale', 0.5, 4, 85, 0x50321f, 0xb8a68a, 0x57555e, 'Ornithorhynchus anatinus', 'shore', 'temperate', '卵を産む哺乳類。カモのようなくちばしで、水の底の小さな生き物が出す弱い電気を感じ取る。'), model: true, kind: 'platypus' },
   ...GACHA_BIRDS, // 第56弾の50種
   ...GACHA_70, // 第70〜80弾の11種
+  ...GACHA_81_HERP, // 2026-12-24 に決まった両生類30・爬虫類30
+  ...GACHA_81_LAND, // 同じく陸上動物11・水辺の哺乳類4・鳥30
   ...GACHA_87, // 第87〜94・101〜106弾（カエル・ヘビ・鳥・観賞魚）
 ];

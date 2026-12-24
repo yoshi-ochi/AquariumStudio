@@ -10,6 +10,9 @@ import b77 from './77.js';
 import b78 from './78.js';
 import b79 from './79.js';
 import b80 from './80.js';
+import b81 from './81.js';
+import b81herp from './81herp.js';
+import b81land from './81land.js';
 import b87 from './87.js';
 import b88 from './88.js';
 import b89 from './89.js';
@@ -25,4 +28,4 @@ import b104 from './104.js';
 import b105 from './105.js';
 import b106 from './106.js';
 
-export default { ...b70, ...b71, ...b72, ...b73, ...b74, ...b75, ...b76, ...b77, ...b78, ...b79, ...b80, ...b87, ...b88, ...b89, ...b90, ...b91, ...b92, ...b93, ...b94, ...b101, ...b102, ...b103, ...b104, ...b105, ...b106 };
+export default { ...b70, ...b71, ...b72, ...b73, ...b74, ...b75, ...b76, ...b77, ...b78, ...b79, ...b80, ...b81, ...b81herp, ...b81land, ...b87, ...b88, ...b89, ...b90, ...b91, ...b92, ...b93, ...b94, ...b101, ...b102, ...b103, ...b104, ...b105, ...b106 };

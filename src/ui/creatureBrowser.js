@@ -1,5 +1,5 @@
 import { CREATURES, DESTINATIONS, JOINT_PROJECTS, RARITY_LIST, RARITY_NAME, getCreature } from '../expedition/creatureData.js';
-import { zukanGenres, genreTabs, genreOf, modeTabs } from '../game/zukanGenres.js';
+import { zukanGenres, genreTabs, subTabs, findGenre, nextGenre, modeTabs } from '../game/zukanGenres.js';
 import { creatureGrid, updateQty } from './creatureGrid.js';
 import { t } from '../i18n/i18n.js';
 
@@ -43,17 +43,18 @@ export class CreatureBrowser {
     [this.sel, this.group, this.qty] = [null, null, 1];
   }
 
-  /** タブと、選んだジャンルのまとまり。tag はタブの data-id の頭に付ける文字（同じ画面に一覧が複数あるとき） */
+  /** タブ（tabs は上に固定する大分類と並べ方、subs は一覧と一緒に動く小分類）と、選んだジャンルのまとまり。tag はタブの data-id の頭に付ける文字（同じ画面に一覧が複数あるとき） */
   view(ids, { shown = () => 0, rank = () => 0, tag = '' } = {}) {
     const set = new Set(ids);
     const genres = zukanGenres((c) => set.has(c.id));
-    if (!genres.some((g) => g.key === this.genre)) this.genre = (genres.find((g) => g.ids.some((id) => shown(id) > 0)) ?? genres[0])?.key ?? null;
-    const genre = genres.find((g) => g.key === this.genre);
+    const genre = findGenre(genres, this.genre) ?? genres.find((g) => g.ids.some((id) => shown(id) > 0)) ?? genres[0];
+    this.genre = genre?.key ?? null;
     const pieces = this.mode === 'grow' ? (id) => this.expeditions.pieces(id) : () => 0;
     const rarity = (id) => getCreature(id).rarity;
     const list = [...(genre?.ids ?? [])].sort((a, b) => (shown(b) > 0) - (shown(a) > 0) || rarity(b) - rarity(a) || pieces(b) - pieces(a) || rank(b) - rank(a));
     const tabs = genres.length ? `${genreTabs(genres, this.genre, this.previews, new Set(), `${this.prefix}-genre`, tag)}${modeTabs(this.mode, `${this.prefix}-mode`, tag)}` : '';
-    return { genre, tabs, groups: groupsOf(list, this.mode) };
+    const subs = subTabs(genres, this.genre, this.previews, new Set(), `${this.prefix}-genre`, tag);
+    return { genre, tabs, subs, groups: groupsOf(list, this.mode) };
   }
 
   /**
@@ -61,7 +62,7 @@ export class CreatureBrowser {
    * head はジャンルの名前と種の数を出すか。grid は creatureGrid の指定（shownLabel・shownLow）
    */
   html(ids, { count, shown = () => 0, rank, panel, head = true, grid = {} }) {
-    const { genre, tabs, groups } = this.view(ids, { shown, rank });
+    const { genre, tabs, subs, groups } = this.view(ids, { shown, rank });
     if (!genre) return '';
     if (this.sel && !genre.ids.includes(this.sel)) this.clear();
     // カードは、タップしたまとまり（無ければ最初に出てくる所）に1つだけ
@@ -72,7 +73,7 @@ export class CreatureBrowser {
       return `<h4 class="gs-sub">${t('{0} {1}種', [g.name, g.ids.length])}</h4>${creatureGrid(this.previews, items, { ...grid, sel: g === home ? this.sel : null, panel: card, group: g.id })}`;
     });
     const title = head ? `<p class="gs-empty zk-head"><b>${t('{0} {1}種', [genre.name, genre.ids.length])}</b></p>` : '';
-    return `<div class="gs-sticky">${tabs}</div>${title}${sections.join('')}`;
+    return `<div class="gs-sticky">${tabs}</div>${subs}${title}${sections.join('')}`;
   }
 
   /** 数のスライダー（再描画しない） */
@@ -82,7 +83,7 @@ export class CreatureBrowser {
 
   act(act, id) {
     if (act === `${this.prefix}-genre`) {
-      this.genre = id;
+      this.genre = nextGenre(this.genre, id);
       this.clear();
     } else if (act === `${this.prefix}-mode`) {
       this.mode = ['star', 'grow'].includes(id) ? id : 'area';

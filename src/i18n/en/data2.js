@@ -32,6 +32,8 @@ export default {
   'イカ・タコ': 'Squid & octopus',
   'エビ・カニ': 'Shrimp & crabs',
   '海獣': 'Marine mammals',
+  '陸上動物': 'Land animals',
+  '森や草原で暮らす動物たち': 'Animals that live in forests and grasslands',
   'ヒトデ・貝': 'Starfish & shells',
   'サンゴ・イソギンチャク': 'Corals & anemones',
   '調査船の共同運航': 'Joint Research Vessel Cruise',

@@ -52,6 +52,11 @@ import { PHOTO_ANATOMY_68 } from './creatureAnatomyPhoto68.js';
 import { PHOTO_ANATOMY_69 } from './creatureAnatomyPhoto69.js';
 import { PHOTO_ANATOMY_70 } from './creatureAnatomyPhoto70.js';
 import { PHOTO_ANATOMY_71 } from './creatureAnatomyPhoto71.js';
+import { PHOTO_ANATOMY_81 } from './creatureAnatomyPhoto81.js';
+import { PHOTO_ANATOMY_81B } from './creatureAnatomyPhoto81b.js';
+import { PHOTO_ANATOMY_81C } from './creatureAnatomyPhoto81c.js';
+import { PHOTO_ANATOMY_81D } from './creatureAnatomyPhoto81d.js';
+import { PHOTO_ANATOMY_81E } from './creatureAnatomyPhoto81e.js';
 import { PHOTO_ANATOMY_89 } from './creatureAnatomyPhoto89.js';
 import { PHOTO_ANATOMY_90 } from './creatureAnatomyPhoto90.js';
 
@@ -287,5 +292,7 @@ export const ANATOMY = {
   ...PHOTO_ANATOMY_43,
   ...PHOTO_ANATOMY_44,
   ...PHOTO_ANATOMY_45,
-  ...PHOTO_ANATOMY_60, ...PHOTO_ANATOMY_61, ...PHOTO_ANATOMY_62, ...PHOTO_ANATOMY_63, ...PHOTO_ANATOMY_64, ...PHOTO_ANATOMY_65, ...PHOTO_ANATOMY_66, ...PHOTO_ANATOMY_67, ...PHOTO_ANATOMY_68, ...PHOTO_ANATOMY_69, ...PHOTO_ANATOMY_70, ...PHOTO_ANATOMY_71, ...PHOTO_ANATOMY_89, ...PHOTO_ANATOMY_90,
+  ...PHOTO_ANATOMY_60, ...PHOTO_ANATOMY_61, ...PHOTO_ANATOMY_62, ...PHOTO_ANATOMY_63, ...PHOTO_ANATOMY_64, ...PHOTO_ANATOMY_65, ...PHOTO_ANATOMY_66, ...PHOTO_ANATOMY_67, ...PHOTO_ANATOMY_68, ...PHOTO_ANATOMY_69, ...PHOTO_ANATOMY_70, ...PHOTO_ANATOMY_71,
+  ...PHOTO_ANATOMY_81, ...PHOTO_ANATOMY_81B, ...PHOTO_ANATOMY_81C, ...PHOTO_ANATOMY_81D, ...PHOTO_ANATOMY_81E,
+  ...PHOTO_ANATOMY_89, ...PHOTO_ANATOMY_90,
 };

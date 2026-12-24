@@ -6,6 +6,7 @@ import { NOTES } from '../expedition/creatureNotes.js';
 import { ID_BEH } from '../expedition/behaviorData.js';
 import { FORMS } from '../expedition/creatureForms.js';
 import { MIN_POOL } from '../expedition/speciesRoster.js';
+import { limitPools, recordRange } from '../expedition/catchLimit.js';
 import { refreshBase } from '../expedition/creatureConfig.js';
 
 /**
@@ -40,8 +41,10 @@ export function addSpecies(entry, placeDefs = new Map()) {
 /** 加え終わったら呼ぶ：捕れる種がそろった採取地を地図に出し、派生値と管理者設定の土台を作り直す */
 export function finishSpecies() {
   markExclusive(CREATURES, [...DESTINATIONS, ...HIDDEN_PLACES]);
+  recordRange(CREATURES, [...DESTINATIONS, ...HIDDEN_PLACES], MIN_POOL);
   const alive = new Set(CREATURES.filter(isWild).map((c) => c.id));
   for (const d of [...DESTINATIONS, ...HIDDEN_PLACES]) d.pool = d.pool.filter((id) => alive.has(id));
+  limitPools([...DESTINATIONS, ...HIDDEN_PLACES], CREATURES); // 漁法5つ・1漁法10種まで
   for (let i = HIDDEN_PLACES.length - 1; i >= 0; i--) if (HIDDEN_PLACES[i].pool.length >= MIN_POOL) DESTINATIONS.push(...HIDDEN_PLACES.splice(i, 1));
   recomputeDerived();
   refreshBase();

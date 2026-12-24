@@ -102,7 +102,7 @@ export const PLANNED_87 = [
   q('minamizouazarashi', 'ミナミゾウアザラシ', 'Mirounga leonina', 'whale', 4.5, 4, 100, 0x7a6a58, 0xa89882, 0x5e5042, 'setnet', 'antarctic eastaus', '世界最大のアザラシ。タスマニアの町に現れる若いオス「ニール」が、動画で世界の人気者になった。', { zone: 'cold' }),
   q('bumpysnailfish', 'バンピー・スネイルフィッシュ', 'Careproctus colliculi', 'lump', 0.09, 4, 40, 0xf0a0a8, 0xf8c8c8, 0xe88a98, 'trawl', 'monterey', '2025年に発表された、桃色で大きな目の深海魚。にこやかな顔が「かわいい」と話題になった。', { zone: 'cold' }),
   q('hippasteria', 'ヒッパステリア・フリギアナ', 'Hippasteria phrygiana', 'starfish', 0.2, 3, 12, 0xe8622a, 0xf4a870, 0xd04a1c, 'trawl', 'maine', '厚くふくらんだ深海のヒトデ。2025年のアルゼンチンの深海中継で、この仲間が「おしりのあるヒトデ」と話題になった。', { zone: 'cold' }),
-  q('vaderi', 'バシノムス・ヴァデリ', 'Bathynomus vaderi', 'lobster', 0.3, 4, 42, 0xc4a4a8, 0xdcccc8, 0x94787c, 'trawl', 'mekong', '2025年に発表された、ベトナム沖の大きなグソクムシ。頭の形が映画の悪役の兜に似ることが名の由来。', { zone: 'cold' }),
+  q('vaderi', 'バシノムス・ヴァデリ', 'Bathynomus vaderi', 'lobster', 0.3, 4, 42, 0xc4a4a8, 0xdcccc8, 0x94787c, 'trawl', 'philippines', '2025年に発表された、ベトナム沖の大きなグソクムシ。頭の形が映画の悪役の兜に似ることが名の由来。', { zone: 'cold' }),
   q('himehitode', 'ヒメヒトデ', 'Henricia nipponica', 'starfish', 0.1, 2, 6, 0xd8482e, 0xf0a080, 0xb8341e, 'diving', 'sanriku toyama', '細い腕の赤いヒトデ。2026年、新潟の水族館で壁に張りつく姿が「謎の生命体」と話題になった。', { zone: 'cold' }),
   q('vaquita', 'コガシラネズミイルカ', 'Phocoena sinus', 'whale', 1.4, 4, 90, 0x7a8086, 0xdcdedc, 0x5a6066, 'setnet', 'monterey', 'メキシコのカリフォルニア湾だけにすむ、世界で最も小さく数の少ないイルカの仲間。残りは10頭ほどとされる。', { zone: 'temperate' }),
   q('strawberryfeather', 'ストロベリーフェザースター', 'Promachocrinus fragarius', 'starfish', 0.2, 3, 14, 0x7a2a38, 0xb85a5a, 0x8a3a44, 'trawl', 'antarctic', '20本の腕をもつ南極のウミシダ。体の形がイチゴに似る。2023年に新種と分かり、話題になった。', { zone: 'cold' }),

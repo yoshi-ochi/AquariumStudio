@@ -1,6 +1,7 @@
 import { t } from '../i18n/i18n.js';
 import { PELAGIC } from './behaviorPelagic.js';
 import { BIRD_LIFE } from './birdLife.js';
+import { LAND_BEH } from './herpDataLand.js';
 import { REEF } from './behaviorReef.js';
 import { BATCH_BEH } from './batches/life.js';
 /**
@@ -100,6 +101,9 @@ const FORM_BEH = {
   starfish: B('walk', 0.01, { sand: true }), // ヒトデ：管足でごくゆっくりはう
   urchin: B('walk', 0.02, { sand: true }), // ウニ
   seacucumber: B('walk', 0.01, { sand: true }), // ナマコ
+  crinoid: B('burrow', 0, { fixed: true }), // ウミユリ・ウミシダ：底に立って腕を広げる
+  brittlestar: B('walk', 0.05, { sand: true }), // クモヒトデ：腕をくねらせてはう
+  seapen: B('burrow', 0, { fixed: true }), // ウミサボテン：砂に立ったまま動かない
   shell: B('walk', 0.02, { sand: true }), // 殻を背負ってはう巻貝
   ray: B('rest', 0.5, { bury: 0.3, rest: [20, 60] }),
   squid: B('wander', 0.8, { burst: 4, every: 35, back: true, school: true }),
@@ -114,6 +118,7 @@ const FORM_BEH = {
   bubble: B('walk', 0.1), // 殻を背負う種（ベニシボリなど）
   glaucus: B('wander', 0.12, { layer: [0.9, 0.98] }), // アオミノウミウシ：海面に浮かんで漂う
   turtle: B('cruise', 0.3, { layer: [0.2, 0.8], events: ['breathe', 'sleep'] }),
+  beast: B('herp', 0.25, { ground: 0 }), // 陸上動物：行動の選び方は herpDataLand.js
   whale: B('cruise', 1.0, { burst: 2.5, every: 40, layer: [0.3, 0.9], events: ['breathe'] }),
 };
 
@@ -271,6 +276,7 @@ export const ID_BEH = {
   pelican: B('wade', 0.17, { ground: 0 }),
   albatross: B('wade', 0.18, { ground: 0 }),
   ...Object.fromEntries(Object.entries(BIRD_LIFE).map(([id, S]) => [id, B('wade', S.walk, { ground: 0 })])), // 第56弾の鳥（birdLife.js）
+  ...Object.fromEntries(Object.entries(LAND_BEH).map(([id, v]) => [id, B('herp', v, { ground: 0 })])), // 陸上動物と水辺の哺乳類（herpDataLand.js）
   // 両生類・爬虫類の第2弾（モデルの原点は足の裏）
   // 両生類・爬虫類：行動の選び方は herpData.js（ここの数は歩く速さ）
   akahara: B('herp', 0.25, { ground: 0 }),
@@ -385,5 +391,5 @@ export function behaviorOf(c) {
 }
 
 /** 体の中心から腹（接地面）までの高さ（全長比）。モデルの原点が底にある体形は 0 */
-export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, tubeworm: 0, tunicate: 0, sponge: 0, coral: 0, starfish: 0, urchin: 0, seacucumber: 0, shell: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, tritonia: 0, bubble: 0, dumbo: 0, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
+export const GROUND = { crab: 0, lobster: 0, octopus: 0, flat: 0, garden: 0, tubeworm: 0, tunicate: 0, sponge: 0, coral: 0, crinoid: 0, brittlestar: 0, seapen: 0, beast: 0, starfish: 0, urchin: 0, seacucumber: 0, shell: 0, horseshoe: 0, leafslug: 0, aeolid: 0, doris: 0, polycera: 0, batwing: 0, tritonia: 0, bubble: 0, dumbo: 0, ray: 0.03, shark: 0.07, hammer: 0.07, eel: 0.04, turtle: 0.12, seahorse: 0.3 };
 export const groundOf = (c, beh) => beh.ground ?? GROUND[c.form] ?? 0.09;

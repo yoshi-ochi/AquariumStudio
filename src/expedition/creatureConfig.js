@@ -4,6 +4,7 @@ import { NOTES } from './creatureNotes.js';
 import { PIECE_FISH, BASE_PIECE_FISH, rebuildGrowth } from './growth.js';
 import { AQUARIUMS } from '../stamps/aquariums.js';
 import { isWild, markExclusive } from './exclusive.js';
+import { limitPools } from './catchLimit.js';
 import { setGachaConfig } from '../gacha/gachaMachines.js';
 import { localizeData } from '../i18n/dataLocale.js';
 
@@ -118,6 +119,7 @@ export function applyConfig(cfg = {}) {
   // 存在しない・削除した魚種は捕れないようにする（在庫・展示中の個体はそのまま残る）。スタンプ限定種とガチャの種は管理者設定で足しても採取に入れない
   const alive = new Set(CREATURES.filter(isWild).map((c) => c.id));
   for (const d of [...DESTINATIONS, ...JOINT_PROJECTS]) d.pool = [...new Set(d.pool.filter((id) => alive.has(id)))];
+  limitPools(DESTINATIONS, CREATURES); // 漁法5つ・1漁法10種までに収まらない種は、その採取地では捕れない（catchLimit.js）
 
   // レア度ごとの採取の重み
   const r = cfg.rarity ?? {};

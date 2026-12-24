@@ -9,7 +9,7 @@ import { esc, toLocal, fromLocal } from './adminUi.js';
 
 const STATE = { on: '公開中', hidden: '非表示', before: '開始前', after: '終了' };
 /** 演出と帯の景色（src/ui/gachaScenes.js） */
-const SCENES = [['bird', '草原（空から落ちる）'], ['reptile', '荒野（土から出る）'], ['mammal', 'ジャングル（茂みから跳び出す）'], ['fish', '海（水面から出る）'], ['amphibian', 'ハスの池（水面から出る）'], ['decor', '部屋（箱が落ちる）'], ...DECOR_THEMES.map((m) => [m.id, `${m.name}の景色（箱が落ちる）`])];
+const SCENES = [['bird', '草原（空から落ちる）'], ['reptile', '荒野（土から出る）'], ['mammal', 'ジャングル（茂みから跳び出す）'], ['land', '夕方の草原（茂みから跳び出す）'], ['fish', '海（水面から出る）'], ['amphibian', 'ハスの池（水面から出る）'], ['decor', '部屋（箱が落ちる）'], ...DECOR_THEMES.map((m) => [m.id, `${m.name}の景色（箱が落ちる）`])];
 const nameOf = (m) => (m.limited ? m.name : isDecor(m.id) ? themeOf(m.id)?.name ?? 'テーマなしガチャ' : `${CATS[m.id].name}ガチャ`);
 const local = (ms) => (ms ? toLocal(new Date(ms).toISOString()) : '');
 

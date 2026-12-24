@@ -32,6 +32,8 @@ export default {
   'イカ・タコ': 'Calamares y pulpos',
   'エビ・カニ': 'Camarones y cangrejos',
   '海獣': 'Mamíferos marinos',
+  '陸上動物': 'Animales terrestres',
+  '森や草原で暮らす動物たち': 'Animales que viven en bosques y praderas',
   'ヒトデ・貝': 'Estrellas de mar y conchas',
   'サンゴ・イソギンチャク': 'Corales y anémonas',
   '調査船の共同運航': 'Crucero de investigación conjunto',
