@@ -1,6 +1,7 @@
 import { mix, smooth } from '../creatureKit.js';
 import { fitLength } from '../creatureSpineKit.js';
 import { digits, eye, eyeRings } from './frogKit83.js';
+import { lidEye } from './newtFace83.js';
 import { Faces, V, centerZ, curve, done, floating, legOf, limbTube, skull, spined, trunk, tubeOn, zoned } from './herp74.js';
 
 /**
@@ -121,7 +122,8 @@ export function newt(o) {
   for (const q of [1, -1]) {
     if (o.eye) {
       const { u, deg, r, sink = 0.45, ...e } = o.eye;
-      parts.push(...eye(B.on(B.u(u), deg, q, -r * sink), r, { k: 8, turn: [0.1, -0.2, 0], ...e }));
+      if (e.lids) parts.push(lidEye({ ...B.on(B.u(u), deg, q), t: B.frame(B.u(u)).t }, r, e));
+      else parts.push(...eye(B.on(B.u(u), deg, q, -r * sink), r, { k: 8, turn: [0.1, -0.2, 0], ...e }));
     }
     const m = B.on(B.u(0.95), o.nostril?.deg ?? 62, q, 0.0003 + 0.0012 * (o.head.blunt ?? 0));
     parts.push(eyeRings(m.p, m.n, [[o.nostril?.r ?? 0.002, 0, 0x0c0a09]], { k: 5 }));
@@ -129,7 +131,7 @@ export function newt(o) {
     if (o.hind) parts.push(...walker(B, q, { s: B.vent + 0.02, back: true, ...o.hind }));
   }
   const m = o.mouth;
-  parts.push(B.mouth([[1, 101], [0.9, 101], [0.55, 101], [(m.end ?? 0.3) + 0.12, 101], [m.end ?? 0.3, 97]].map(([k, d]) => [B.u(k), d]), m.w ?? 0.0018, m.hex, m.lift ?? 0.0007));
+  parts.push(B.mouth((m.pts ?? [[1, 101], [0.9, 101], [0.55, 101], [(m.end ?? 0.3) + 0.12, 101], [m.end ?? 0.3, 97]]).map(([k, d]) => [B.u(k), d]), m.w ?? 0.0018, m.hex, m.lift ?? 0.0007));
   parts.push(...(o.extras?.(B) ?? []).flat());
   fitLength(centerZ(parts));
   return o.swim ? floating(parts) : done(parts);
