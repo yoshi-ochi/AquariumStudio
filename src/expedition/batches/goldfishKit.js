@@ -79,15 +79,12 @@ export class Mesh {
   }
 }
 
-/** 体高の列の位置（標準体長に対する比）。体形の表（goldfishShapes.js）はこの並び */
-export const T = [0, 0.03, 0.07, 0.12, 0.18, 0.25, 0.33, 0.42, 0.52, 0.62, 0.72, 0.81, 0.89, 0.95, 1];
-
 /**
- * 胴。s = { T 列の位置（省くと上の T）, SL 標準体長, D 体高, W 体幅, top・bot 体高に対する高さの列, wid 体幅の列, low 腹の張り, box 断面の角ばり }
+ * 胴。s = { T 列の位置, SL 標準体長, D 体高, W 体幅, top・bot 体高に対する高さの列, wid 体幅の列, low 腹の張り, box 断面の角ばり }
  * at(t, a, side) → 面の点（t 0 吻端〜1 尾の付け根、a 0 背〜π 腹）、nrm → 外向きの法線
  */
 export function makeBody(s) {
-  const [top, bot, wid] = ['top', 'bot', 'wid'].map((k) => curve((s.T ?? T).map((t, i) => [t, s[k][i]])));
+  const [top, bot, wid] = ['top', 'bot', 'wid'].map((k) => curve(s.T.map((t, i) => [t, s[k][i]])));
   const [low, box] = [s.low ?? 1.1, s.box ?? 0.92];
   const x = (t) => 0.5 - t * s.SL;
   const yt = (t) => top(t) * s.D;
@@ -106,53 +103,6 @@ export function makeBody(s) {
     return n[2] * side + (n[1] * Math.cos(a)) >= 0 ? n : n.map((v) => -v);
   };
   return { ...s, x, yt, yb, at, nrm, out: (t, a, side, h) => add(at(t, a, side), nrm(t, a, side), h) };
-}
-
-/** 輪を半歩ずらして並べる：となりの輪との間が、うろこの形（ひし形）になる。返り値 v(i, j) は (列の位置, 角度, 左右) */
-export const angleOf = (i, j, N) => {
-  let a = (((j + (i % 2 ? 0.5 : 0)) / N) * 2 * PI) % (2 * PI);
-  if (a < 0) a += 2 * PI;
-  return a > PI ? [2 * PI - a, -1] : [a, 1];
-};
-
-/** 胴の列の位置：頭は細かく、胴はうろこの並びとして等間隔 */
-export const RINGS = [0.012, 0.03, 0.055, 0.085, 0.12, 0.158, 0.198, 0.238, ...Array.from({ length: 16 }, (_, i) => 0.28 + (0.72 * i) / 15)];
-
-/**
- * うろこの胴。paint({ t, a, side, p, i, j }) → 色。pearl はうろこの盛り上がり（0 で平ら）
- * ひし形1枚＝うろこ1枚：前の半分を暗く、後ろの半分を明るくして、重なって見せる
- */
-export function scales(m, b, paint, { N = 24, pearl = 0, contrast = 0.07 } = {}) {
-  const V = RINGS.map((t, i) => Array.from({ length: N }, (_, j) => b.at(t, ...angleOf(i, j, N))));
-  const v = (i, j) => V[i][((j % N) + N) % N];
-  const tip = b.at(0, PI / 2, 1);
-  tip[2] = 0;
-  const last = RINGS.length - 1;
-  for (let i = 0; i <= last; i++) for (let j = 0; j < N; j++) {
-    const t = RINGS[i];
-    const [a, side] = angleOf(i, j + 0.5, N);
-    const o = i % 2; // 奇数の輪は半歩ずれている
-    const [p, q] = [v(i, j), v(i, j + 1)];
-    const mid = b.at(t, a, side);
-    // 口先の輪は三角形が細長く、模様を置くと星形に見えるので、頭の色を上下2つに分けて続ける
-    const na = a < 1.75 ? 1.25 : 2.45;
-    const c = t < 0.1 ? paint({ t: 0.11, a: na, side: 1, p: b.at(0.11, na, 1), snout: true }) : paint({ t, a, side, p: mid });
-    const k = contrast * sm(0.24, 0.3, t);
-    const jit = 1 + (hash(i, j, side) - 0.5) * 0.06;
-    const fore = i === 0 ? tip : v(i - 1, j + o);
-    const aft = i === last ? null : v(i + 1, j + o);
-    const [cf, ca] = [gain(c, (1 - k) * jit), gain(c, (1 + k * 0.6) * jit)];
-    const h = pearl * sm(0.27, 0.34, t) * (1 - sm(0.9, 0.99, t)) * (0.35 + 0.65 * Math.sin(a) ** 0.6);
-    if (h > 0.0005 && aft) {
-      // パールうろこ：まん中を盛り上げ、白い石灰質の粒に見せる
-      const peak = add([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], b.nrm(t, a, side), h + 0.004);
-      const w = mixc(c, 0xfffaf0, 0.5);
-      m.tri(p, peak, fore, mixc(cf, w, 0.35)); m.tri(peak, q, fore, cf); m.tri(q, peak, aft, ca); m.tri(peak, p, aft, w);
-      continue;
-    }
-    m.tri(p, q, fore, cf);
-    if (aft) m.tri(q, p, aft, ca);
-  }
 }
 
 /**

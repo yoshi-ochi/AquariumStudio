@@ -37,7 +37,7 @@ export const calico = ({ seed = 1, blue = 0.6, red = 0.4, ink = 0.3, base = C.wh
 export const cap = ({ red = C.red, white = C.pearl, t1 = 0.25, a1 = 1.02 }) => ({ t, a, p }) => shade(mixc(white, red, (1 - sm(t1 - 0.02, t1 + 0.01, t)) * (1 - sm(a1 - 0.08, a1 + 0.08, a)) * sm(0.03, 0.05, t)), a, 0.1);
 
 /** 六鱗：体は白く、口とひれが赤い（口は lip、ひれは fin で赤くする）。cheek はえらぶたの赤（南京） */
-export const rokurin = ({ red = C.red, white = C.pearl, cheek = 0 }) => ({ t, a }) => shade(mixc(white, red, cheek * (1 - sm(0.045, 0.06, Math.hypot(t - 0.205, (a - 1.55) * 0.09)))), a, 0.1);
+export const rokurin = ({ red = C.red, white = C.pearl, cheek = 0 }) => ({ t, a }) => shade(mixc(white, red, cheek * (1 - sm(0.026, 0.066, Math.hypot(t - 0.205, (a - 1.55) * 0.1)))), a, 0.1);
 
 /** 白黒（パンダ）・赤黒など2色の大きな塗り分け。黒は目のまわりと背・尾に寄る */
 export const panda = ({ dark = C.black, light = C.pearl, seed = 1, amount = 0.5 }) => ({ t, a, p }) => {

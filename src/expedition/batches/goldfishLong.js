@@ -5,7 +5,6 @@ const RED_FIN = [C.red, 0xf7b48e, { from: 0.1, to: 0.95 }];
 const WHITE_FIN = [0xfaf3ea, 0xfdf9f4];
 /** 条に沿って流れる墨（朱文金のひれ） */
 const inkRay = (amount, seed) => ({ color: C.ink, amount, seed, scale: 5, vs: 3.4, ss: 0.7, k: 0.85 });
-const inkBlot = (amount, seed) => ({ color: C.ink, amount, seed, scale: 7 });
 
 export const LONG = {
   // コメット：細い流線形。深く切れ込む長い吹き流し尾。体高 0.35・尾 0.75（英国基準）。背びれは高く、先がとがる
@@ -56,10 +55,10 @@ export const LONG = {
   },
   // 丹頂：オランダ型で白く、頭頂の肉瘤だけ赤い
   kingyotancho: {
-    shape: 'lion', D: 0.52, W: 0.84, paint: cap({ red: 0xe0301c }), fin: WHITE_FIN, lip: 0xf0c4b8,
+    shape: 'lion', D: 0.59, W: 0.8, paint: cap({ red: 0xe0301c }), fin: WHITE_FIN, lip: 0xf0c4b8,
     hood: { high: 1, cheek: 0.05, snout: 0.1, end: 0.27, amp: 0.075 },
-    tail: { type: 'long', len: 0.81, droop: 0.2 }, dor: { t0: 0.35, t1: 0.76, h: 0.32, lean: 0.5 },
-    ana: { h: 0.23, droop: 0.02 }, pec: { h: 0.2 }, pel: { h: 0.23 }, eye: { iris: 0xc8b8a0 },
+    tail: { type: 'long', len: 0.81, droop: 0.2 }, dor: { t0: 0.39, t1: 0.81, h: 0.32, lean: 0.5 },
+    ana: { h: 0.23, droop: 0.02 }, pec: { len: 0.24 }, pel: { len: 0.276 }, eye: { iris: 0xc8b8a0 },
   },
 };
-export { RED_FIN, WHITE_FIN, inkBlot };
+export { RED_FIN, WHITE_FIN, inkRay };
