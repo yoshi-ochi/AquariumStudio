@@ -76,6 +76,7 @@ export default {
   '★4の生き物を5種、水槽に展示しましょう。遠い採取地や合同調査でも捕れます。': 'Exhibe 5 especies de criaturas ★4. También se capturan en zonas lejanas y en expediciones conjuntas.',
   'チュートリアル': 'Tutorial',
   'チュートリアルを終えてから案内します': 'La guía comienza al terminar el tutorial',
+  '案内を終えてから歩けます': 'Termina la guía primero y luego podrás pasear',
   '目標：{0}': 'Objetivo: {0}',
   '目標を達成したら、左上のミッションから報酬を受け取りましょう': 'Cuando cumplas un objetivo, recibe el premio en las misiones de arriba a la izquierda',
   '{0}日': '{0} d',

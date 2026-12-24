@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BASEMENT, floorLabel, floorLevel, floorOrder, isExtraFloor as isWing, wingCount, slugCount, CELL_SIZE, ZONE_TYPE, zoneAt } from './blueprint.js';
 import { buildFloorModel } from './floorModel.js';
 import { Exterior, wingCenter } from './exterior.js';
+import { icon } from '../ui/icons.js';
 import { t as tr } from '../i18n/i18n.js';
 
 /** フロアを上下に離して並べる全館ビューの階の間隔(m) */
@@ -19,8 +20,8 @@ const OPEN_AIR = (zone) => !!zone && (zone.type === ZONE_TYPE.OUTDOOR || zone.id
  * 全館ビューでは階をタップするとその階へ移動する。
  */
 export class ViewModes {
-  constructor({ sceneMgr, cameraCtl, room, manager, labels, pool, scenery, railEl, getFloor, getUnlocked, onFloor, onModeChange }) {
-    Object.assign(this, { sceneMgr, cameraCtl, room, manager, labels, pool, scenery, railEl, getFloor, getUnlocked, onFloor, onModeChange });
+  constructor({ sceneMgr, cameraCtl, room, manager, labels, pool, scenery, railEl, getFloor, getUnlocked, onFloor, onModeChange, onWalk }) {
+    Object.assign(this, { sceneMgr, cameraCtl, room, manager, labels, pool, scenery, railEl, getFloor, getUnlocked, onFloor, onModeChange, onWalk });
     this.mode = 'floor';
     this.exterior = new Exterior(sceneMgr.scene);
     this.stack = new THREE.Group();
@@ -35,6 +36,7 @@ export class ViewModes {
       if (!b) return;
       if (b.classList.contains('vr-cur')) return this._openList(this.railEl.querySelector('.vr-list').hidden);
       this._openList(false);
+      if (b.classList.contains('vr-walk')) return this.onWalk();
       if (b.dataset.view) this.setMode(b.dataset.view);
       else this.goFloor(+b.dataset.floor);
     });
@@ -54,7 +56,7 @@ export class ViewModes {
     const key = floors.join(',');
     if (key === this.railKey) return;
     this.railKey = key;
-    this.railEl.innerHTML = `<button class="vr-cur" aria-haspopup="listbox" aria-label="${tr('表示の切り替え')}"></button>
+    this.railEl.innerHTML = `<div class="vr-top"><button class="vr-cur" aria-haspopup="listbox" aria-label="${tr('表示の切り替え')}"></button><button class="vr-walk">${tr('{0}館内を歩く', [icon('people', 16)])}</button></div>
       <div class="vr-list" role="listbox" hidden><button data-view="stack">${tr('全館')}</button><button data-view="exterior">${tr('外観')}</button>
       ${floors.map((f) => `<button data-floor="${f}" class="${isWing(f) ? 'wing' : ''}">${floorLabel(f)}</button>`).join('')}</div>`;
   }
