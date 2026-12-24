@@ -20,6 +20,7 @@
     "species:pull": "node tools/species-pull.mjs",
     "model:redo": "node tools/model-redo.mjs",
     "species:add": "node tools/species-add.mjs",
+    "species:groups": "node tools/species-groups.mjs",
     "sns:add": "node tools/sns/add.mjs",
     "share:deploy": "node tools/share-deploy.mjs",
     "app:build": "vite build --mode app && cap sync ios",
