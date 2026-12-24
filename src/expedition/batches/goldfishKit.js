@@ -52,20 +52,24 @@ export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * 
 export const unit = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
 const K = new THREE.Color();
-/** 三角形ごとに1色の面。fin を渡すと、泳ぎのシェーダーがひれとして動かす（kind は finTag.js の FIN、w は頂点ごとの振れ幅 0〜1） */
+/** 三角形の面の入れ物（色は1面1色か、頂点ごと）。fin を渡すと、泳ぎのシェーダーがひれとして動かす（kind は finTag.js の FIN、w は頂点ごとの振れ幅 0〜1） */
 export class Mesh {
   pos = [];
   col = [];
   w = [];
   constructor(kind = 0) { this.kind = kind; }
+  /** hex は1色か、頂点ごとの3色（うろこの中で色をなめらかに変える） */
   tri(a, b, c, hex, w = [0, 0, 0]) {
-    // 白に近い色は彩度を抜く（陰影を付けたとき、影の面が黄色に転ばないように）
-    const q = rgb(hex);
-    const mid = (Math.max(...q) + Math.min(...q)) / 2;
-    const k = 0.8 * sm(200, 238, mid);
-    const [r, g, bl] = q.map((v) => v + (mid - v) * k);
-    K.setRGB(r / 255, g / 255, bl / 255, THREE.SRGBColorSpace);
-    [a, b, c].forEach((p, i) => { this.pos.push(p[0], p[1], p[2]); K.toArray(this.col, this.col.length); this.w.push(w[i]); });
+    const each = Array.isArray(hex) && Array.isArray(hex[0]) ? hex : [hex, hex, hex];
+    [a, b, c].forEach((p, i) => {
+      // 白に近い色は彩度を抜く（陰影を付けたとき、影の面が黄色に転ばないように）
+      const q = rgb(each[i]);
+      const mid = (Math.max(...q) + Math.min(...q)) / 2;
+      const k = 0.8 * sm(200, 238, mid);
+      const [r, g, bl] = q.map((v) => v + (mid - v) * k);
+      K.setRGB(r / 255, g / 255, bl / 255, THREE.SRGBColorSpace);
+      this.pos.push(p[0], p[1], p[2]); K.toArray(this.col, this.col.length); this.w.push(w[i]);
+    });
   }
   build(k = 1, dx = 0) {
     const g = new THREE.BufferGeometry();
@@ -75,6 +79,7 @@ export class Mesh {
     g.setAttribute('aFin', new THREE.Float32BufferAttribute(new Float32Array(n).fill(this.kind), 1));
     g.setAttribute('aFinT', new THREE.Float32BufferAttribute(this.w, 1));
     g.userData.photo = true; // 品種の色なので、陰影で色相を動かさない
+    g.userData.blend = true; // 頂点ごとの色を残す（うろこ1枚の中の濃淡）
     return g;
   }
 }

@@ -607,7 +607,7 @@ export function shapeOf(c, variant = null) {
         g.deleteAttribute('normal');
         return ensureFinAttrs(g);
       }), false);
-      bakeFacets(geo, Boolean(a?.cells) || list.some((g) => g.userData.photo), list.every((g) => g.userData.wound), Boolean(real)); // photo：写真から決めた色の部品（輪切り式のウミウシ）は色相を動かさない
+      bakeFacets(geo, Boolean(a?.cells) || list.some((g) => g.userData.photo), list.every((g) => g.userData.wound), Boolean(real), list.every((g) => g.userData.blend)); // photo：写真から決めた色の部品（輪切り式のウミウシ）は色相を動かさない
       geo.userData.shared = true;
       return geo;
     };

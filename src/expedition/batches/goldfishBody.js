@@ -74,35 +74,61 @@ export function headSkin(m, b, paint, { lip, dark = 0.8, lite = false }) {
   }
 }
 
-/** うろこの胴：えらぶたの下から尾の付け根まで。ひし形1枚＝うろこ1枚（N は胴まわりの数で、側線を引くため4の倍数）。パールうろこは goldfishPearl.js。後ろの端は、尾びれの根元へ丸く入る */
-export function scaleSkin(m, b, paint, { N = 16, rows = 36, contrast = 0.07 } = {}) {
+/**
+ * 胴の面の座標。u 前後（0 えらぶたの下 → 1 尾の付け根）、w まわり（0〜1、0 が背）→ { t, a, side, p }。
+ * u は t ではなく面に沿った長さで等分する（肩や腹の後ろの急な面で、うろこが伸びないように）。後ろの端は、尾びれの根元へ丸く入る
+ */
+export function trunk(b) {
   const edge = edgeOf(b);
-  const spot = (i, j) => {
-    const w = ((j + (i % 2 ? 0.5 : 0)) / N) * 2 * PI;
-    let a = ((w % (2 * PI)) + 2 * PI) % (2 * PI);
-    const side = a > PI ? -1 : 1;
-    if (side < 0) a = 2 * PI - a;
-    const from = edge(a) - 0.022;
-    const to = 0.985 + 0.04 * Math.sin(a) ** 2;
-    return [from + (to - from) * (i / rows), a, side];
-  };
-  const pt = (i, j) => {
-    const [t, a, side] = spot(i, j);
+  const surf = (t, a, side) => {
     const p = b.at(Math.min(t, 1), a, side);
     if (t > 1) { p[0] -= (t - 1) * b.SL; p[2] *= 1 - 26 * (t - 1); }
     return p;
   };
+  const cache = new Map();
+  const line = (a) => {
+    const id = a.toFixed(4);
+    if (cache.has(id)) return cache.get(id);
+    const [from, to, K] = [edge(a) - 0.022, 0.985 + 0.04 * Math.sin(a) ** 2, 48];
+    const sum = [0];
+    let last = surf(from, a, 1);
+    for (let k = 1; k <= K; k++) { const p = surf(from + ((to - from) * k) / K, a, 1); sum.push(sum[k - 1] + Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2])); last = p; }
+    const at = (u) => {
+      const s = clamp(u) * sum[K];
+      let k = 1;
+      while (k < K && sum[k] < s) k++;
+      return from + ((to - from) * (k - 1 + (s - sum[k - 1]) / (sum[k] - sum[k - 1] || 1))) / K;
+    };
+    cache.set(id, at);
+    return at;
+  };
+  return (u, w) => {
+    let a = (((w % 1) + 1) % 1) * 2 * PI;
+    const side = a > PI ? -1 : 1;
+    if (side < 0) a = 2 * PI - a;
+    const t = line(a)(u);
+    return { t, a, side, p: surf(t, a, side) };
+  };
+}
+
+/**
+ * うろこの胴：ひし形1枚＝うろこ1枚（N は胴まわりの数で、側線を引くため4の倍数）。
+ * 1枚の中で、前（前のうろこの下）から後ろの縁へ、暗い色から明るい色へなめらかに変える。パールうろこは goldfishPearl.js
+ */
+export function scaleSkin(m, b, paint, { N = 16, rows = 36, contrast = 0.07 } = {}) {
+  const at = trunk(b);
+  const g = (i, j) => at(i / rows, (j + (i % 2 ? 0.5 : 0)) / N).p;
   for (let i = 1; i <= rows; i++) for (let j = 0; j < N; j++) {
     const o = i % 2;
-    const [t, a, side] = spot(i, j + 0.5);
-    const [p, q, fore] = [pt(i, j), pt(i, j + 1), pt(i - 1, j + o)];
-    const mid = b.at(Math.min(t, 1), a, side);
-    const c = paint({ t, a, side, p: mid });
-    const k = contrast * (0.75 + 0.5 * Math.sin(a));
-    const jit = 1 + (hash(i, j, side) - 0.5) * 0.05;
-    const line = Math.abs(a - PI / 2) < 0.02 ? 0.86 : 1; // 側線：孔のあるうろこの列
-    m.tri(p, q, fore, gain(c, (1 - k) * jit * line));
-    if (i < rows) m.tri(q, p, pt(i + 1, j + o), gain(c, (1 + k * 0.6) * jit));
+    const s = at(i / rows, (j + 0.5 + (o ? 0.5 : 0)) / N);
+    const [p, q] = [g(i, j), g(i, j + 1)];
+    const jit = 1 + (hash(i, j, s.side) - 0.5) * 0.04;
+    const line = Math.abs(s.a - PI / 2) < 0.02 ? 0.9 : 1; // 側線：孔のあるうろこの列
+    const c = gain(paint(s), jit * line);
+    const k = contrast * (0.8 + 0.4 * Math.sin(s.a));
+    const [fore, mid, aft] = [gain(c, 1 - 2.6 * k), c, gain(c, 1 + 0.9 * k)];
+    m.tri(p, q, g(i - 1, j + o), [mid, mid, fore]);
+    if (i < rows) m.tri(q, p, g(i + 1, j + o), [mid, mid, aft]);
   }
 }
 

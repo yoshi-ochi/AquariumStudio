@@ -20,7 +20,7 @@ export function goldfish(s) {
   const tone = (c) => { const [root, tip, o] = c ?? s.fin; return finTone(root, tip, o); };
   const body = new Mesh(FIN.BODY);
   if (s.pearl) pearlSkin(body, b, s.paint, s.pearl);
-  else scaleSkin(body, b, s.paint, { N: slim ? 16 : 20, rows: slim ? 36 : 24, contrast: s.contrast });
+  else scaleSkin(body, b, s.paint, { N: slim ? 20 : 24, rows: slim ? 30 : 20, contrast: s.contrast });
   headSkin(body, b, s.paint, { lip: s.lip ?? 0xe8a898, dark: s.gillDark, lite: !!(s.hood || s.pearl || s.bag) });
   if (s.hood) wen(body, b, s.hood.col ?? s.paint, { ...s.hood, cap: hood(s.hood) });
   for (const side of s.domes ? [1, -1] : []) {

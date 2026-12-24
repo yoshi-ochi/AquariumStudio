@@ -61,8 +61,9 @@ function shadePhoto(out, base, light, seed) {
  * 非インデックスの形状へ、三角形単位の色を焼き込む（各面の色は1頂点目の色を基準にする）。
  * wound：面がすべて外向きにそろっている形（creatureKit の wound）。向きを推し量らず、高さによる明暗も弱める（立ち姿の生き物）
  * pale：変色個体（src/morphs/）。淡い色の面は、暖色へ寄せずに明暗だけを足す（白いひれが橙に濁らないように）
+ * blend：頂点ごとの色を残し、面の中でなめらかに変える（金魚のうろこ）。明暗は面ごとに付ける
  */
-export function bakeFacets(geo, photo = false, wound = false, pale = false) {
+export function bakeFacets(geo, photo = false, wound = false, pale = false, blend = false) {
   const pos = geo.attributes.position;
   const col = geo.attributes.color;
   const [a, b, c, ab, ac, n, center] = Array.from({ length: 7 }, () => new THREE.Vector3());
@@ -85,11 +86,15 @@ export function bakeFacets(geo, photo = false, wound = false, pale = false) {
     const raw = 0.5 + 0.5 * n.dot(LIGHT);
     const hK = wound ? 0.12 : 0.4;
     const light = Math.min(1, Math.max(0, 0.5 + ((raw * (1 - hK) + height * hK) - 0.52) * 2.1));
-    base.setRGB(col.getX(i), col.getY(i), col.getZ(i));
-    if (pale && base.getHSL(paleHsl, THREE.SRGBColorSpace).l > 0.68) shadePale(out, base, light, i);
-    else if (photo) shadePhoto(out, base, light, i);
-    else shade(out, base, light, i);
-    for (let k = 0; k < 3; k++) col.setXYZ(i + k, out.r, out.g, out.b);
+    for (let k = 0; k < 3; k++) {
+      if (k === 0 || blend) {
+        base.setRGB(col.getX(i + k), col.getY(i + k), col.getZ(i + k));
+        if (pale && base.getHSL(paleHsl, THREE.SRGBColorSpace).l > 0.68) shadePale(out, base, light, i);
+        else if (photo) shadePhoto(out, base, light, i);
+        else shade(out, base, light, i);
+      }
+      col.setXYZ(i + k, out.r, out.g, out.b);
+    }
   }
   col.needsUpdate = true;
 }
