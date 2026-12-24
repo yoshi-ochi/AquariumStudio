@@ -1,89 +1,93 @@
 import { eyeRings } from '../creatureCephKit.js';
+import { fitLength } from '../creatureSpineKit.js';
 import { hash3, headKeys, leanLeg, mix, pathFrame, pipe, pit, settle, skin, span, surface, thorns, trunk } from './reptile84.js';
 import { FRONT, HIND, V, lizard, scaleToes, sheet } from './lizardKit84.js';
 
 /** 第84弾のトカゲ（ジャクソンカメレオン・アルマジロトカゲ・エダハヘラオヤモリ）。数値と出典は docs/model/batches/84.md */
 
-/** ジャクソンカメレオン：オスの3本角、後ろの高い頭、縦に平たく背の丸い体、のこぎり状の背、巻いた尾、2本ずつ束になった足 */
+/** ジャクソンカメレオン：オスの3本角、後ろへそり上がる高い頭、木の葉のように縦に高く薄い体、のこぎり状の背、渦に巻いた尾、細いあしと束になった指 */
 export function jacksonchameleon(c) {
-  const green = c.colors.body;
-  const deep = mix(green, 0x1f5a28, 0.6);
-  const lime = c.colors.belly;
+  const green = mix(c.colors.body, 0x58a83c, 0.3);
+  const deep = mix(green, 0x1f5a2c, 0.6);
+  const lime = mix(c.colors.belly, 0xc8dc70, 0.4);
   const horn = mix(c.colors.fin, 0x6a5434, 0.4);
-  const path = [[-0.268, 0, 0.092], [-0.292, 0, 0.106], [-0.316, 0, 0.09], [-0.303, 0, 0.066], [-0.27, 0, 0.056], [-0.238, 0, 0.078], [-0.236, 0, 0.118], [-0.268, 0, 0.146], [-0.318, 0, 0.142], [-0.352, 0, 0.1], [-0.334, 0, 0.044], [-0.27, 0, 0.022], [-0.2, 0, 0.05], [-0.165, 0, 0.115], [-0.125, 0, 0.175], [-0.06, 0, 0.208], [0.03, 0, 0.222], [0.11, 0, 0.232], [0.17, 0, 0.246], [0.225, 0, 0.255], [0.315, 0, 0.238]];
-  const frame = pathFrame(path, undefined, true, true);
-  // s は尾の先 0 〜 鼻先 1。体は s 0.63 から、頭は s 0.89 から
-  const R = [[0, 2.5, 2.5, 2.5], [0.2, 6, 6, 6], [0.4, 10, 10, 9.5], [0.54, 15, 14, 13], [0.6, 24, 22, 17], [0.67, 46, 42, 24], [0.74, 58, 53, 29], [0.8, 52, 51, 28], [0.86, 37, 40, 23]];
-  const hs = 0.885;
+  // 尾：先から外へほどける渦。渦の上で体の後ろへつながる
+  const coil = Array.from({ length: 27 }, (_, i) => { const u = i / 26; const a = Math.PI * (0.5 + 3.7 * (1 - u)); const r = 0.016 + 0.07 * Math.pow(u, 0.85); return [-0.275 + r * Math.cos(a), 0, 0.104 + r * Math.sin(a)]; });
+  const frame = pathFrame([...coil, [-0.215, 0, 0.187], [-0.13, 0, 0.19], [-0.03, 0, 0.192], [0.07, 0, 0.194], [0.15, 0, 0.202], [0.22, 0, 0.22], [0.375, 0, 0.21]], undefined, true, true);
+  const at = (x) => { let s = 1; while (s > 0.3 && frame(s).o.x > x) s -= 0.004; return s; }; // 前後の位置 → 体に沿った割合（渦を抜けた所から先）
+  const s0 = at(-0.215);
+  const hs = at(0.205);
   const h = (k) => hs + (1 - hs) * k;
-  const HEAD = [[0.02, 0.8, 1.02, 0.95], [0.22, 0.95, 1.12, 1], [0.44, 1, 0.92, 0.98], [0.64, 0.8, 0.66, 0.84], [0.84, 0.56, 0.42, 0.6], [1, 0.24, 0.14, 0.3]]; // 後ろほど高いかぶと形の頭
-  const { S, on, mouth } = surface(frame, [...R.map(([s, a, b, w]) => [s, trunk(a, b, w, 1.05, 1.05)]), ...headKeys(hs, 1, 30, 43, 35, HEAD, { sq: 0.7 })]);
-  const RN = [...span(0, 0.56, 23), ...span(0.6, 0.875, 11), ...[0.06, 0.22, 0.38, 0.52, 0.68, 0.84, 1].map(h)];
+  const R = [[0, 3, 3, 3], [s0 * 0.35, 8, 8, 8], [s0 * 0.75, 14, 14, 12], [s0, 24, 22, 17], ...[[-0.15, 47, 42, 24], [-0.08, 72, 62, 32], [0, 84, 72, 37], [0.07, 77, 71, 36], [0.14, 55, 58, 31], [0.185, 42, 46, 27]].map(([x, ...r]) => [at(x), ...r])];
+  const HEAD = [[0.02, 0.74, 1.2, 1], [0.12, 0.84, 1.5, 1.02], [0.3, 0.98, 1.24, 1], [0.5, 1, 0.9, 0.96], [0.68, 0.8, 0.66, 0.8], [0.86, 0.58, 0.44, 0.6], [1, 0.28, 0.16, 0.32]]; // 後ろほど高いかぶと形の頭
+  const { S, on, mouth } = surface(frame, [...R.map(([s, a, b, w]) => [s, trunk(a, b, w, 1.12, 1.18)]), ...headKeys(hs, 1, 38, 49, 42, HEAD, { sq: 0.7 })]);
+  const RN = [...span(0, s0 * 0.96, 25), ...span(s0, at(0.19), 12), ...[0.02, 0.12, 0.26, 0.4, 0.54, 0.7, 0.86, 1].map(h)];
+  const ring = (j) => j % 4 < 2;
   const parts = [skin(S, RN, [
-    { n: 2, to: () => 62, hex: (s, d, k, q, j) => (s < 0.58 ? mix(green, j % 4 < 2 ? deep : lime, 0.3 + 0.2 * k) : mix(green, deep, 0.75 * k)) },
-    { n: 2, to: (s) => (s > hs ? 102 : 120), hex: (s, d, k, q, j) => (s < 0.58 ? mix(green, deep, j % 4 < 2 ? 0.45 : 0.1) : mix(green, k > 0.62 ? lime : deep, k > 0.62 ? 0.5 : 0.6 * k)) },
-    { n: 2, to: () => 180, hex: (s, d, k) => mix(lime, green, 0.35 + 0.4 * k) },
+    { n: 2, to: () => 48, hex: (s, d, k, q, j) => (s < s0 ? mix(green, ring(j) ? deep : lime, 0.25 + 0.25 * k) : mix(green, deep, 0.2 + 0.5 * k)) },
+    { n: 3, to: (s) => (s > hs ? 102 : 124), hex: (s, d, k, q, j) => (s < s0 ? mix(green, deep, ring(j) ? 0.45 : 0.1) : s < hs && Math.abs(d - 88) < 20 && j % 3 === 0 ? mix(lime, green, 0.25 * k) : mix(green, k > 0.55 ? 0x86c850 : deep, 0.45 * k)) }, // 脇に淡い斑の列
+    { n: 2, to: () => 180, hex: (s, d, k) => mix(lime, green, 0.3 + 0.35 * k) },
   ])];
   const pins = [];
-  for (let k = 0; k < 17; k++) { const q = on(0.862 - k * 0.0162, 0, 1, -0.003); pins.push({ p: q.p, n: q.f, dir: q.n.clone().addScaledVector(q.f, -0.35), len: 0.0145 - k * 0.0003, w: 0.0062, hex: mix(green, lime, 0.4), flat: 1 }); } // のこぎり状の背
-  for (let k = 0; k < 10; k++) for (const q of [1, -1]) { const p = on(h(0.02 + k * 0.05), 52 - k * 1.2, q, -0.0015); pins.push({ p: p.p, n: p.n, dir: p.n.clone().addScaledVector(p.f, -0.8), len: 0.0055, w: 0.0032, hex: mix(lime, green, 0.3), flat: 1 }); } // 頭の稜の粒
+  for (let k = 0; k < 19; k++) { const q = on(at(0.185 - k * 0.0205), 0, 1, -0.004); pins.push({ p: q.p, n: q.f, dir: q.n.clone().addScaledVector(q.f, -0.45), len: 0.024 - k * 0.0006, w: 0.0098, hex: mix(green, lime, 0.45), flat: 0.7 }); } // のこぎり状の背
+  for (let k = 0; k < 9; k++) for (const q of [1, -1]) { const p = on(h(0.03 + k * 0.055), 44 - k * 0.6, q, -0.002); pins.push({ p: p.p, n: p.n, dir: p.n.clone().addScaledVector(p.f, -0.7), len: 0.009, w: 0.0052, hex: mix(lime, green, 0.25), flat: 0.8 }); } // かぶとの縁の粒
   parts.push(thorns(pins));
   // 3本の角：鼻先に1本、目の前に2本。前へ伸びて少し上へ反る。輪のすじ
-  const ringed = (o, d, L, r) => { const P = span(0, 1, 6).map((u) => V(o.x + d.x * L * u, o.y + d.y * L * u + 0.012 * u * u, o.z + d.z * L * u)); return pipe(P.map((p) => p.toArray()), [r, r * 0.92, r * 0.8, r * 0.64, r * 0.42, r * 0.08], (j) => (j % 2 ? horn : mix(horn, 0x3a2c1a, 0.4)), { steps: 6, seg: 5 }); };
-  parts.push(ringed(on(h(0.93), 0, 1, -0.004).p, V(0.93, 0.36, 0), 0.092, 0.0078));
+  const ringed = (o, d, L, r) => { const P = span(0, 1, 7).map((u) => V(o.x + d.x * L * u, o.y + d.y * L * u + 0.02 * u * u, o.z + d.z * L * u)); return pipe(P.map((p) => p.toArray()), [r, r * 0.94, r * 0.84, r * 0.7, r * 0.54, r * 0.34, r * 0.06], (j) => (j % 2 ? horn : mix(horn, 0x3a2c1a, 0.45)), { steps: 7, seg: 6 }); };
+  parts.push(ringed(on(h(0.95), 0, 1, -0.005).p, V(0.96, 0.26, 0), 0.125, 0.0105));
   for (const q of [1, -1]) {
-    parts.push(ringed(on(h(0.66), 32, q, -0.005).p, V(0.95, 0.3, q * 0.12), 0.1, 0.0074));
-    const e = on(h(0.5), 66, q, -0.004); // 目：うろこに覆われた円すいの先に、小さなひとみ
-    e.n.x += 0.18; e.n.normalize();
-    parts.push(eyeRings(e.p, e.n, [[0.0205, 0, mix(green, deep, 0.5)], [0.0172, 0.0095, mix(green, lime, 0.45)], [0.0098, 0.0162, mix(lime, 0xd8a850, 0.5)], [0.0046, 0.0182, 0x0c0b08]], { k: 9, glint: 0.0012 }));
-    parts.push(pit(on(h(0.9), 58, q, 0.0002), 0.0019, deep, 0x10140c, 5));
-    const tone = (j, i) => mix(green, deep, 0.15 + 0.6 * hash3(j, i, 3));
-    // あし：体の下へ立ち、足は前向きと後ろ向きの2つの束でつかむ
-    const grip = [[-14, 0.036], [8, 0.036], [166, 0.03], [188, 0.03]];
-    const opt = { r: 0.0072, hex: mix(green, lime, 0.2), claw: 0.006, clawHex: 0x3a3020, steps: 7, knuckle: 1.7 };
-    const [a, b] = [on(0.835, 118, q).p, on(0.655, 112, q).p];
-    parts.push(...leanLeg([[a.x, a.y + 0.012, a.z * 0.6], [a.x - 0.034, a.y - 0.03, q * 0.056], [a.x + 0.012, 0.075, q * 0.064], [a.x + 0.02, 0.0135, q * 0.06]], [0.0165, 0.0125, 0.0098, [0.0115, 0.0135]], tone, q, grip, opt));
-    parts.push(...leanLeg([[b.x, b.y + 0.012, b.z * 0.6], [b.x + 0.05, b.y - 0.034, q * 0.056], [b.x + 0.004, 0.07, q * 0.066], [b.x + 0.012, 0.0135, q * 0.062]], [0.018, 0.0135, 0.0102, [0.0115, 0.0135]], tone, q, grip, opt));
+    parts.push(ringed(on(h(0.68), 34, q, -0.006).p, V(0.95, 0.28, q * 0.16), 0.145, 0.0105));
+    const e = on(h(0.48), 70, q, -0.006); // 目：うろこに覆われた円すいの先に、小さなひとみ
+    e.n.x += 0.2; e.n.normalize();
+    parts.push(eyeRings(e.p, e.n, [[0.0285, 0, mix(green, deep, 0.6)], [0.0245, 0.012, mix(green, lime, 0.3)], [0.0165, 0.0215, mix(green, lime, 0.7)], [0.0098, 0.0245, mix(lime, 0xe0a040, 0.6)], [0.0056, 0.0256, 0x0c0b08]], { k: 10, glint: 0.0016 }));
+    parts.push(pit(on(h(0.92), 58, q, 0.0002), 0.0026, deep, 0x10140c, 5));
+    const tone = (j, i) => mix(green, i % 3 ? deep : lime, 0.15 + 0.45 * hash3(j, i, 3));
+    // あし：ひじ・ひざを外へ張り、足は前向きと後ろ向きの束でつかむ
+    const opt = { r: 0.0098, hex: mix(green, lime, 0.3), claw: 0.009, clawHex: 0x3a3020, steps: 8, knuckle: 1.8 };
+    const [a, b] = [on(at(0.13), 112, q).p, on(at(-0.13), 108, q).p];
+    parts.push(...leanLeg([[a.x, a.y + 0.02, a.z * 0.5], [a.x - 0.05, a.y - 0.03, q * 0.088], [a.x + 0.012, 0.06, q * 0.1], [a.x + 0.034, 0.017, q * 0.096]], [0.023, 0.0155, 0.0122, [0.015, 0.018]], tone, q, [[-16, 0.044], [2, 0.047], [20, 0.044], [160, 0.036], [182, 0.036]], opt));
+    parts.push(...leanLeg([[b.x, b.y + 0.02, b.z * 0.5], [b.x + 0.062, b.y - 0.034, q * 0.09], [b.x + 0.004, 0.058, q * 0.104], [b.x + 0.022, 0.017, q * 0.1]], [0.026, 0.017, 0.0126, [0.015, 0.018]], tone, q, [[-8, 0.045], [12, 0.045], [160, 0.038], [178, 0.04], [196, 0.038]], opt));
   }
-  parts.push(mouth([[1, 102], [h(0.9), 102], [h(0.7), 102], [h(0.5), 100], [h(0.3), 95]], 0.0024, mix(deep, 0x1a2a14, 0.6), 0.0008));
+  parts.push(mouth([[1, 102], [h(0.9), 102], [h(0.7), 102], [h(0.5), 99], [h(0.3), 92]], 0.003, mix(deep, 0x1a2a14, 0.6), 0.001));
+  fitLength(parts, 0.8); // 尾を巻いているので、前後は全長より短い
   return settle(parts);
 }
 
-/** アルマジロトカゲ：平たく幅広い体、背から尾までのとげのうろこの環、後頭部のとげ、三角の平たい頭。四つ足で歩ける姿 */
+/** アルマジロトカゲ：平たく幅広い体を、かわらのように重なる大きなとげのうろこが覆う。太い尾の環のとげ、後頭部のとげ、三角の平たい頭、がっしりしたあし */
 export function armadillotokage(c) {
-  const tan = c.colors.body;
-  const dark = mix(c.colors.fin, 0x3e2a16, 0.5);
-  const pale = c.colors.belly;
-  const skinHex = (j, i) => mix(tan, dark, 0.15 + 0.5 * hash3(j, i, 2));
+  const tan = mix(c.colors.body, 0xb08a4a, 0.3);
+  const dark = mix(c.colors.fin, 0x3e2a16, 0.55);
+  const pale = mix(c.colors.belly, 0xe8c878, 0.4);
+  const skinHex = (j, i) => mix(tan, dark, 0.2 + 0.5 * hash3(j, i, 2));
   const barbs = (g, pts, q, key) => { // あしのうろこのとげ
     const list = [];
-    for (let k = 0; k < 6; k++) { const [a, b] = k < 3 ? [pts[0], pts[1]] : [pts[1], pts[2]]; const u = (k % 3) * 0.3 + 0.25; list.push({ p: V(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + 0.014 - (k > 2 ? 0.004 : 0), a[2] + (b[2] - a[2]) * u), n: V(0, 1, 0), dir: V(key === 'f' ? -0.7 : -0.9, 0.75, q * 0.5), len: 0.016, w: 0.0062, hex: mix(tan, pale, 0.25), flat: 0.8 }); }
+    for (let k = 0; k < 8; k++) { const [a, b] = k < 4 ? [pts[0], pts[1]] : [pts[1], pts[2]]; const u = (k % 4) * 0.24 + 0.2; list.push({ p: V(a[0] + (b[0] - a[0]) * u - 0.006, a[1] + (b[1] - a[1]) * u + (k > 3 ? 0.012 : 0.022), a[2] + (b[2] - a[2]) * u), n: V(0, 1, 0), dir: V(key === 'f' ? -0.8 : -0.95, 0.5, q * 0.4), len: 0.027, w: 0.0115, hex: mix(tan, pale, 0.25 + 0.25 * (k % 2)), flat: 0.6 }); }
     return [thorns(list)];
   };
-  const opt = { r: 0.0056, hex: mix(tan, dark, 0.4), claw: 0.009, steps: 6, dress: barbs };
+  const opt = { r: 0.0074, hex: mix(tan, dark, 0.35), claw: 0.012, steps: 6, dress: barbs };
   return lizard({
-    path: [[-0.49, 0.05, 0.014], [-0.4, 0.045, 0.02], [-0.28, 0.012, 0.032], [-0.14, -0.006, 0.046], [0, 0, 0.056], [0.12, 0, 0.06], [0.24, 0, 0.066], [0.34, 0, 0.076], [0.5, 0, 0.077]],
-    R: [[0, 5, 5, 5], [0.08, 12, 11, 12.5], [0.2, 19, 17, 21], [0.34, 26, 23, 29], [0.44, 31, 29, 38, 0.8, 0.8], [0.54, 34, 35, 58, 0.7, 0.75], [0.64, 35, 36, 64, 0.7, 0.72], [0.74, 34, 34, 55, 0.75, 0.75], [0.8, 32, 31, 44], [0.832, 31, 29, 45]],
-    head: { L: 0.158, w: 57, t: 33, b: 28, type: [[0.08, 0.92, 0.98, 1], [0.26, 1, 1, 1], [0.46, 0.86, 0.95, 0.88], [0.68, 0.62, 0.76, 0.72], [0.88, 0.4, 0.52, 0.52], [1, 0.16, 0.2, 0.3]], opt: { sq: 1 } },
-    rings: span(0, 0.832, 29),
+    path: [[-0.49, 0.07, 0.02], [-0.4, 0.055, 0.027], [-0.28, 0.012, 0.042], [-0.14, -0.008, 0.056], [0, 0, 0.066], [0.12, 0, 0.07], [0.24, 0, 0.076], [0.34, 0, 0.086], [0.5, 0, 0.084]],
+    R: [[0, 7, 7, 7], [0.08, 16, 14, 17], [0.2, 25, 22, 28], [0.34, 33, 28, 38], [0.43, 38, 34, 46, 0.8, 0.8], [0.52, 42, 41, 73, 0.7, 0.75], [0.62, 44, 42, 83, 0.7, 0.72], [0.72, 42, 40, 70, 0.75, 0.75], [0.78, 38, 36, 54], [0.812, 37, 34, 56]],
+    head: { L: 0.178, w: 72, t: 40, b: 34, type: [[0.08, 0.94, 0.98, 1], [0.24, 1, 1, 1], [0.44, 0.88, 0.95, 0.88], [0.66, 0.64, 0.76, 0.72], [0.87, 0.42, 0.52, 0.52], [1, 0.18, 0.2, 0.3]], opt: { sq: 1 } },
+    rings: span(0, 0.812, 24),
     zones: () => [
-      { n: 2, to: () => 58, hex: (s, d, h, q, j) => mix(tan, dark, (j % 2 ? 0.42 : 0.1) + 0.25 * h) },
-      { n: 2, to: () => 102, hex: (s, d, h, q, j) => (s > 0.85 && d > 88 ? mix(dark, tan, 0.25) : mix(tan, dark, (j % 2 ? 0.35 : 0.05) + 0.25 * h)) },
-      { n: 2, to: () => 180, hex: (s, d, h) => (s > 0.8 && h > 0.6 ? mix(dark, pale, 0.25) : mix(pale, 0xe0b848, 0.3 * h + 0.15)) },
+      { n: 2, to: () => 58, hex: (s, d, h, q, j) => (s > 0.82 ? mix(tan, h > 0.5 ? dark : pale, 0.6 * Math.abs(h - 0.5) * 1.6) : mix(tan, dark, 0.6 + 0.35 * h)) }, // うろこの下は暗く、うろこの形を浮き立たせる
+      { n: 2, to: () => 102, hex: (s, d, h) => (s > 0.84 && d > 86 ? mix(dark, tan, 0.2) : mix(tan, dark, (s > 0.82 ? 0.1 : 0.45) + 0.3 * h)) },
+      { n: 2, to: () => 180, hex: (s, d, h) => (s > 0.8 && h > 0.55 ? mix(dark, pale, 0.25) : mix(pale, 0xe0b040, 0.35 * h + 0.2)) },
     ],
-    eye: { k: 0.52, deg: 60, r: 9, lid: dark, iris: 0x5a3a1c },
-    ear: { k: 0.1, deg: 80, r: 7.5, rim: tan },
+    eye: { k: 0.52, deg: 60, r: 11.5, lid: dark, iris: 0x6a4420, glint: 0.24 },
+    ear: { k: 0.08, deg: 80, r: 9, rim: tan },
     legs: {
-      f: { s: 0.755, pts: [[0, 0.056, 0.03], [-0.016, 0.054, 0.095], [0.022, 0.0095, 0.125]], radii: [0.026, 0.021, [0.0095, 0.0135]], toes: scaleToes(FRONT, 0.034), hex: skinHex, opt },
-      b: { s: 0.495, pts: [[0, 0.052, 0.03], [0.036, 0.052, 0.095], [-0.002, 0.0098, 0.128]], radii: [0.031, 0.025, [0.01, 0.0142]], toes: scaleToes(HIND, 0.046), hex: skinHex, opt },
+      f: { s: 0.735, pts: [[0, 0.066, 0.036], [-0.02, 0.066, 0.12], [0.03, 0.012, 0.152]], radii: [0.036, 0.029, [0.013, 0.019]], toes: scaleToes(FRONT, 0.043), hex: skinHex, opt },
+      b: { s: 0.475, pts: [[0, 0.062, 0.036], [0.046, 0.064, 0.122], [-0.004, 0.0125, 0.158]], radii: [0.042, 0.034, [0.0135, 0.02]], toes: scaleToes(HIND, 0.056), hex: skinHex, opt },
     },
     dress: ({ on, h, parts }) => {
       const list = [];
-      const pinsAt = (s, degs, len, w, lift, tone) => degs.forEach((d) => { for (const q of d === 0 ? [1] : [1, -1]) { const p = on(s, d, q, -0.002); list.push({ p: p.p, n: p.n, dir: p.f.clone().multiplyScalar(-1).addScaledVector(p.n, lift), len, w, hex: tone(d), flat: 0.7 }); } });
-      const tone = (d) => mix(tan, d % 2 ? 0xc89c5c : pale, 0.35);
-      for (let k = 0; k < 15; k++) pinsAt(0.806 - k * 0.0226, k % 2 ? [12, 34, 57, 80] : [0, 23, 46, 69], 0.0315, 0.0115, k < 2 ? 0.3 : 0.42, tone); // 背：とげのうろこの横の列
-      for (let k = 0; k < 12; k++) { const u = k / 11; pinsAt(0.448 - 0.4 * u, [18, 54, 90], 0.043 - 0.02 * u, 0.0105 - 0.0045 * u, 0.85, tone); } // 尾：とげの環
-      pinsAt(h(0.04), [14, 40, 66], 0.034, 0.0115, 0.45, tone); // 後頭部の6本
+      const pinsAt = (s, degs, len, w, lift, tone, flat = 0.42) => degs.forEach((d) => { for (const q of d === 0 ? [1] : [1, -1]) { const p = on(s, d, q, -0.003); list.push({ p: p.p, n: p.n, dir: p.f.clone().multiplyScalar(-1).addScaledVector(p.n, lift), len, w, hex: tone(d), flat }); } });
+      const tone = (d) => { const k = hash3(d, list.length, 4); return k < 0.35 ? mix(tan, dark, 0.45 - k) : mix(tan, pale, 0.75 * (k - 0.3)); };
+      for (let k = 0; k < 13; k++) pinsAt(0.79 - k * 0.0262, k % 2 ? [14, 39, 63, 86] : [0, 27, 51, 75], 0.05, 0.0195, k < 2 ? 0.26 : 0.36, tone); // 背：1枚ずつ重なる、とげのうろこの横の列
+      for (let k = 0; k < 12; k++) { const u = k / 11; pinsAt(0.447 - 0.41 * u, [0, 38, 78, 116], 0.062 - 0.03 * u, 0.0185 - 0.01 * u, 0.72, tone, 0.6); } // 尾：太いとげの環
+      pinsAt(h(0.05), [13, 40, 68], 0.052, 0.0175, 0.42, () => mix(tan, pale, 0.45), 0.6); // 後頭部の6本
       parts.push(thorns(list));
     },
   });

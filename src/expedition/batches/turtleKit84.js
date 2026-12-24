@@ -2,8 +2,10 @@ import { gaitLeg } from '../creatureHerpKit.js';
 import { EDGE, bigScutes, carapace, ring } from './shell73.js';
 import { Faces, V, curve, eyeOn, hash3, headKeys, leanLeg, mix, pathFrame, pipe, pit, settle, skin, smooth, span, surface, thorns, trunk } from './reptile84.js';
 
+const pick = (hex, ...a) => (typeof hex === 'function' ? hex(...a) : hex);
+
 /**
- * 第84弾のカメ7種の組み立て。口先から尾の先までを1、+X が頭、y = 0 が地面。
+ * 第84弾のカメ5種の組み立て。口先から尾の先までを1、+X が頭、y = 0 が地面。
  * 甲板の並びは shell73.js（椎5・肋4対・縁11対・臀・項）。種ごとに、甲の輪郭と高さ（shellForm）・塗り方（段か放射）・首と頭・あし（水かきか柱か）を変える。
  */
 
@@ -44,7 +46,7 @@ export function plates({ saw = () => 0, nuchal = true } = {}) {
 }
 
 /** 放射模様の甲羅：甲板の中心の淡い丸から、縁へ向かって色 a・b のくさびが交互に広がる。rays(sc) 本数、wide 明るい線の幅の割合 */
-export function starShell(list, dome, { rays, wide = 0.3, light, dark, seam, up = 0.006, core = 0.2, shift = () => [0, 0] }) {
+export function starShell(list, dome, { rays, wide = 0.3, light, dark, seam, up = 0.006, core = 0.2, hump = 0, shift = () => [0, 0] }) {
   const f = new Faces();
   for (const sc of list) for (const s of sc.mid ? [1] : [1, -1]) {
     const P = sc.pts.map(([x, z]) => [x, z * s]);
@@ -59,7 +61,8 @@ export function starShell(list, dome, { rays, wide = 0.3, light, dark, seam, up 
     cuts.sort((a, b) => a - b);
     const on = (u) => { const i = Math.floor(u) % n; const w = u - Math.floor(u); const [a, b] = [P[i], P[(i + 1) % n]]; return [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w]; };
     const at = ([x, z], k, h) => dome(c[0] + (x - c[0]) * k, c[1] + (z - c[1]) * k).add(V(0, h, 0));
-    const mid = at(c, 0, up * 1.25);
+    const mid = at(c, 0, up * 1.25 + hump);
+    const inner = up * 1.2 + hump * 0.9; // hump：甲板のまん中を盛り上げる高さ
     const flip = P.reduce((m, p, i) => m + p[0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * p[1], 0) > 0; // 面の向きは多角形の回り方から決める
     const tri = (a, b, k, hex) => (flip ? f.tri(a, k, b, hex) : f.tri(a, b, k, hex));
     for (let i = 0; i < cuts.length; i++) {
@@ -74,9 +77,9 @@ export function starShell(list, dome, { rays, wide = 0.3, light, dark, seam, up 
       if (big) {
         tri(at(a, 1, 0), at(b, 1, 0), at(a, 0.93, up), seam);
         tri(at(b, 1, 0), at(b, 0.93, up), at(a, 0.93, up), seam);
-        tri(at(a, 0.93, up), at(b, 0.93, up), at(a, core, up * 1.2), tone);
-        tri(at(b, 0.93, up), at(b, core, up * 1.2), at(a, core, up * 1.2), tone);
-        tri(at(a, core, up * 1.2), at(b, core, up * 1.2), mid, light);
+        tri(at(a, 0.93, up), at(b, 0.93, up), at(a, core, inner), tone);
+        tri(at(b, 0.93, up), at(b, core, inner), at(a, core, inner), tone);
+        tri(at(a, core, inner), at(b, core, inner), mid, light);
       } else tri(at(a, 1, 0), at(b, 1, 0), at(c, 0, up * 0.7), tone);
     }
   }
@@ -100,6 +103,14 @@ export function bowl({ dome, cx, A, B, y0 }, { hex, skinHex, seam, plan = [0.88,
     f.tri(R[j], P[j], P[i], c, out);
     f.tri(P[i], P[j], mid, i % 2 ? hex : mix(hex, seam, 0.35), V(0, -1, 0));
   }
+  return f.build(true);
+}
+
+/** 縁甲板の裏：甲の縁から内へ折れ返る帯 */
+export function brim(dome, hex, { n = 24, in: k = 0.93, down = 0.02 } = {}) {
+  const f = new Faces();
+  const P = Array.from({ length: n }, (_, i) => { const [x, z] = [Math.cos((i / n) * Math.PI * 2), Math.sin((i / n) * Math.PI * 2)]; return [dome(x, z), dome(x * k, z * k).setY(dome(x, z).y - down), V(x, -0.8, z)]; });
+  P.forEach(([a, b, out], i) => { const [c, d] = P[(i + 1) % n]; f.tri(a, c, b, pick(hex, i), out); f.tri(c, d, b, pick(hex, i), out); });
   return f.build(true);
 }
 

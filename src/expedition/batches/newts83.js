@@ -8,28 +8,31 @@ const FORE4 = [[-32, 0.024], [2, 0.031], [32, 0.031], [64, 0.022]];
 const HIND5 = [[-6, 0.02], [20, 0.029], [44, 0.034], [68, 0.032], [96, 0.022]];
 const back = (top, base, light, dark, k) => ({ n: 4, to: curve(top), hex: tone(base, light, dark, k) });
 
-/** オキナワイボイモリ：平たい胴、背中のまん中の隆条、体の脇に並んで張り出すろっ骨のこぶ、三角の頭、橙の足の裏と尾の下 */
+/** オキナワイボイモリ：幅の広いどっしりした胴、背のまん中の太い隆条、ろっ骨に沿ううねと、その先で横へ突き出すこぶ、大きな三角の頭、橙の足の裏と尾の下 */
 export function iboimori(c) {
-  const black = mix(c.colors.body, 0x241d1a, 0.4);
-  const [light, dark] = [mix(black, 0x6a5648, 0.5), mix(black, 0x0c0908, 0.5)];
+  const black = mix(c.colors.body, 0x2c231e, 0.45);
+  const [light, dark] = [mix(black, 0x7a6452, 0.5), mix(black, 0x0c0908, 0.5)];
   const orange = mix(c.colors.fin, 0xe88028, 0.4);
-  const leg = (t, i) => (i === 2 || i === 3 ? mix(orange, black, 0.3) : mix(black, light, 0.35 * (i % 2)));
+  const leg = (t, i) => (i === 2 || i === 3 ? mix(orange, black, 0.35) : mix(black, light, 0.45 * (i % 2)));
+  const ribs = Array.from({ length: 12 }, (_, i) => 0.265 - i * 0.0225);
   return newt({
-    vent: 0.0, neck: 0.36, sway: 13, waves: 1, pt: 0.72, pb: 0.7,
-    tail: [[0, 26, 24, 24], [0.12, 27, 24, 15], [0.35, 27, 24, 9], [0.65, 21, 18, 5.5], [0.88, 11, 9, 3], [1, 2.5, 2, 1]],
-    body: [[0, 27, 24, 37], [0.2, 28, 25, 54], [0.45, 29, 26, 64], [0.7, 28, 25, 59], [0.92, 25, 22, 42]],
-    head: { w: 57, top: 25, bot: 23, a: 1.75, b: 1.3, pinch: 0.92, my: -3 },
-    height: [[-0.5, 0.012], [-0.35, 0.024], [0, 0.034], [0.3, 0.036], [0.5, 0.034]],
-    zones: () => [back([[-0.5, 128], [-0.02, 126], [0.05, 96], [0.3, 98], [0.5, 101]], black, light, dark, 0.7), { n: 2, to: () => 180, hex: (s, d, h) => (s < 0.02 ? mix(orange, 0xf0a050, 0.4 * h) : mix(c.colors.belly, black, 0.3 + 0.4 * h)) }],
-    eye: { u: 0.52, deg: 58, r: 0.0105, lid: black, rim: light, iris: 0x2a1c14, inner: 0x1a120e, stretch: 1, size: 0.5, glint: 0.18 },
-    mouth: { hex: 0x0e0a08, end: 0.18 },
-    fore: { k: 1, th: 0.95, y: 0.03, list: FORE4, hex: leg, toeHex: (i, j) => (j > 0.6 ? orange : light) },
-    hind: { k: 1, th: 1, y: 0.03, list: HIND5, hex: leg, toeHex: (i, j) => (j > 0.6 ? orange : light) },
+    vent: -0.03, neck: 0.325, sway: 17, waves: 1, pt: 0.74, pb: 0.72, tp: 1.3,
+    tail: [[0, 38, 33, 29], [0.12, 40, 33, 18], [0.35, 41, 32, 10], [0.62, 33, 26, 6], [0.86, 17, 13, 3.4], [1, 3, 3, 1]],
+    body: [[0, 39, 34, 46], [0.2, 42, 36, 70], [0.45, 44, 37, 80], [0.7, 42, 36, 72], [0.92, 37, 33, 50]],
+    head: { w: 73, top: 37, bot: 31, a: 1.6, b: 1.25, pinch: 0.8, my: -4 },
+    height: [[-0.5, 0.014], [-0.35, 0.03], [-0.05, 0.05], [0.3, 0.054], [0.5, 0.05]],
+    zones: () => [back([[-0.5, 128], [-0.05, 126], [0.02, 96], [0.27, 98], [0.5, 101]], black, light, dark, 0.7), { n: 2, to: () => 180, hex: (s, d, h) => (s < -0.01 ? mix(orange, 0xf0a050, 0.4 * h) : mix(c.colors.belly, black, 0.3 + 0.4 * h)) }],
+    eye: { u: 0.55, deg: 56, r: 0.0135, lid: black, rim: light, iris: 0x3a281c, inner: 0x1a120e, stretch: 1, size: 0.5, glint: 0.2 },
+    mouth: { hex: 0x0e0a08, end: 0.16, w: 0.0024 },
+    fore: { k: 1.45, th: 1.95, y: 0.047, r: 0.006, list: FORE4.map(([d, l]) => [d, l * 1.3]), hex: leg, toeHex: (i, j) => (j > 0.6 ? orange : light) },
+    hind: { k: 1.45, th: 2.05, y: 0.045, r: 0.006, list: HIND5.map(([d, l]) => [d, l * 1.3]), hex: leg, toeHex: (i, j) => (j > 0.6 ? orange : light) },
     extras: (B) => [
-      ridge(B, [0.42, 0.36, 0.28, 0.18, 0.08, -0.02, -0.12].map((s) => [s, 0]), { w: 0.018, h: 0.009, hex: light }),
-      both((side) => Array.from({ length: 13 }, (_, i) => dome(B, { u: 0.31 - i * 0.024, deg: 74, ru: 0.0098, rd: 13, h: 0.013 - 0.0045 * Math.pow((i - 6) / 6, 2), side, n: 6, low: true, hex: (k) => mix(orange, light, 0.15 + k * 0.85) }))),
-      both((side) => ridge(B, [[0.47, 62], [0.44, 66], [0.41, 72], [0.375, 78]], { w: 0.012, h: 0.006, side, hex: light })), // 頭の両脇の稜
-      warts(B, scatter(44, [0.0, 0.34], [14, 60], 4), (o) => [0.0058, 0.004, o.h > 0.5 ? light : mix(light, black, 0.5)], 4),
+      ridge(B, [0.4, 0.33, 0.25, 0.15, 0.05, -0.05, -0.16].map((s) => [s, 0]), { w: 0.026, h: 0.014, hex: light }),
+      both((side) => ribs.map((u) => ridge(B, [[u + 0.012, 24], [u + 0.005, 48], [u, 68]], { w: 0.015, h: 0.0085, side, hex: (i) => mix(black, light, 0.35 + 0.4 * i) }))), // ろっ骨のうね
+      both((side) => ribs.map((u, i) => dome(B, { u, deg: 78, ru: 0.0104, rd: 12, h: 0.027 - 0.008 * Math.pow((i - 5.5) / 5.5, 2), side, n: 6, low: true, hex: (k) => mix(orange, light, 0.05 + k * 0.9) }))),
+      both((side) => ridge(B, [[0.455, 58], [0.42, 62], [0.385, 70], [0.345, 78]], { w: 0.018, h: 0.012, side, hex: light })), // 頭の両脇の稜
+      warts(B, scatter(26, [-0.24, -0.04], [12, 80], 4), (o) => [0.0062, 0.0048, o.h > 0.5 ? light : mix(light, black, 0.5)], 4),
+      warts(B, scatter(18, [0.31, 0.44], [12, 56], 9), (o) => [0.0056, 0.0042, light], 4),
     ],
   });
 }
@@ -114,32 +117,40 @@ export function tigersalamander(c) {
   });
 }
 
-/** マダライモリ（繁殖期のオス）：緑に黒の網目、黄白と黒の縦じまの波うつ背びれ、尾びれと銀の帯 */
+/** マダライモリ（繁殖期のオス）：緑に黒のつながったまだら、大きく波うつ、黄白と黒の縦じまの背びれ、幅の広い尾びれと銀の帯 */
 export function madaraimori(c) {
-  const green = mix(c.colors.body, 0x5cb43c, 0.3);
-  const leaf = mix(green, 0xa8dc5c, 0.45);
-  const black = mix(c.colors.belly, 0x141612, 0.5);
-  const cream = 0xe6dfae;
-  const leg = (t, i, j) => (i === 2 || i === 3 ? black : j === 2 || j === 4 ? black : i % 2 ? leaf : green);
-  const net = [[0.31, 30, 0.02, 24, 1, 0.5], [0.28, 72, 0.018, 24, 1], [0.3, 60, 0.02, 24, -1, -0.4], [0.24, 24, 0.018, 28, -1, 0.4], [0.2, 50, 0.024, 20, 1, 0.8], [0.18, 92, 0.018, 22, 1], [0.17, 66, 0.022, 26, -1, 0.5], [0.12, 26, 0.02, 26, 1, -0.5], [0.1, 74, 0.022, 28, 1], [0.1, 34, 0.02, 26, -1, 0.7], [0.07, 92, 0.018, 20, -1], [0.03, 44, 0.022, 24, 1, 0.6], [0.02, 62, 0.022, 28, -1, -0.5], [-0.03, 82, 0.018, 28, 1], [-0.04, 28, 0.018, 24, -1], [-0.09, 44, 0.018, 34, 1], [-0.1, 60, 0.018, 34, -1], [0.4, 34, 0.016, 18, 1, 0.5], [0.42, 60, 0.014, 18, -1], [0.38, 76, 0.018, 16, 1], [0.46, 20, 0.01, 22, -1], [0.37, 30, 0.016, 20, -1], [-0.17, 50, 0.014, 34, 1], [-0.19, 60, 0.014, 34, -1], [-0.27, 46, 0.012, 34, 1], [-0.3, 54, 0.012, 34, -1]];
-  const wavy = (k) => 1 + 0.16 * Math.sin(k * Math.PI * 9);
+  const green = mix(c.colors.body, 0x86ae48, 0.8);
+  const leaf = mix(green, 0xc0de78, 0.45);
+  const black = mix(c.colors.belly, 0x171a13, 0.55);
+  const cream = 0xe9dfa6;
+  const leg = (t, i, j) => (i === 2 || i === 3 ? black : j === 2 || j === 5 ? black : i % 2 ? leaf : green);
+  // 黒い斑：背から脇へ斜めに下りる列を、左右ずらして並べ、となりとつなげて網目にする
+  const net = [1, -1].flatMap((q) => Array.from({ length: 15 }, (_, i) => {
+    const u = 0.35 - i * 0.045 + (q > 0 ? 0 : 0.02);
+    const h = Math.sin(i * 12.9 + q * 4.1);
+    const g = (u < -0.06 ? 0.72 : 1) * (0.86 + 0.42 * Math.abs(Math.sin(i * 5.3 + q)));
+    return [[u, 31 + 10 * h, 0.022 * g, 24, q, 0.9 * h], [u - 0.017, 72 - 10 * h, (0.021 + 0.005 * h) * g, 23, q, -0.8 * h]];
+  }).flat()).filter(([u]) => u > -0.3);
+  const face = [[0.43, 34, 0.017, 17, 1, 0.5], [0.42, 24, 0.016, 15, -1, -0.4], [0.455, 66, 0.013, 16, 0], [0.395, 74, 0.017, 16, 0]];
+  const wavy = (k, n) => 0.88 + 0.12 * Math.sin(k * Math.PI * 2 * n);
+  const bars = (i) => (i % 4 === 0 ? black : i % 4 === 2 ? cream : mix(cream, green, 0.28));
   return newt({
-    vent: -0.03, neck: 0.375, sway: 12, waves: 0.95, tailRings: 10,
-    tail: [[0, 26, 25, 22], [0.12, 27, 25, 16], [0.35, 27, 24, 9], [0.65, 21, 19, 5.5], [0.88, 11, 10, 3], [1, 2, 2, 0.8]],
-    body: [[0, 27, 26, 29], [0.25, 30, 30, 37], [0.55, 31, 31, 39], [0.85, 28, 27, 33], [0.97, 25, 24, 30]],
-    head: { w: 39, top: 25, bot: 22, a: 2.5, b: 1.8, pinch: 0.86, my: -4 },
-    height: [[-0.5, 0.034], [-0.25, 0.037], [-0.05, 0.036], [0.2, 0.038], [0.4, 0.043], [0.5, 0.041]],
-    zones: () => [back([[-0.5, 118], [0, 108], [0.36, 104], [0.5, 101]], green, leaf, mix(green, black, 0.5), 0.55), { n: 2, to: () => 180, hex: (s, d, h) => (h > 0.86 ? mix(cream, black, 0.35) : mix(black, 0x34382c, 0.5 * h)) }],
-    eye: { u: 0.52, deg: 56, r: 0.012, lid: green, rim: black, iris: 0xb08c34, inner: 0xcaa84a, stretch: 1.2, size: 0.5 },
-    mouth: { hex: black, end: 0.16 },
-    fore: { k: 1.14, th: 0.92, y: 0.036, list: FORE4.map(([d, l]) => [d, l * 1.15]), hex: leg, toeHex: (i, j) => (j < 0.5 ? leaf : black) },
-    hind: { k: 1.14, th: 0.98, y: 0.036, list: HIND5.map(([d, l]) => [d, l * 1.12]), hex: leg, toeHex: (i, j) => (j < 0.5 ? leaf : black) },
+    vent: -0.03, neck: 0.36, sway: 15, waves: 0.95, tailRings: 10,
+    tail: [[0, 34, 32, 28], [0.12, 36, 33, 19], [0.35, 36, 32, 11], [0.65, 28, 25, 6.5], [0.88, 14, 13, 3.4], [1, 2.4, 2.4, 1]],
+    body: [[0, 35, 34, 37], [0.25, 40, 39, 49], [0.55, 42, 41, 52], [0.85, 37, 35, 43], [0.97, 32, 30, 37]],
+    head: { w: 50, top: 33, bot: 28, a: 2.4, b: 1.8, pinch: 0.82, my: -5 },
+    height: [[-0.5, 0.046], [-0.25, 0.05], [-0.05, 0.05], [0.2, 0.053], [0.4, 0.06], [0.5, 0.058]],
+    zones: () => [back([[-0.5, 118], [0, 108], [0.35, 104], [0.5, 101]], green, leaf, mix(green, 0x3e6a2c, 0.5), 0.6), { n: 2, to: () => 180, hex: (s, d, h) => (h > 0.82 ? mix(cream, black, 0.35) : mix(black, 0x34382c, 0.5 * h)) }],
+    eye: { u: 0.54, deg: 56, r: 0.0145, lid: green, rim: black, iris: 0xc09a3c, inner: 0xdcbc58, stretch: 1.15, size: 0.52 },
+    mouth: { hex: black, end: 0.16, w: 0.0024 },
+    fore: { k: 1.4, th: 1.25, y: 0.048, r: 0.0044, list: FORE4.map(([d, l]) => [d, l * 1.45]), hex: leg, toeHex: (i, j) => (j < 0.5 ? leaf : black) },
+    hind: { k: 1.4, th: 1.35, y: 0.047, r: 0.0046, list: HIND5.map(([d, l]) => [d, l * 1.35]), hex: leg, toeHex: (i, j) => (j < 0.5 ? leaf : black) },
     extras: (B) => [
-      blots(B, net.map(([u, d, ru, rd, ...r]) => [u, d, ru * 1.35, rd * 1.25, ...r]), black, { n: 7, wob: 0.42, lift: 0.0012 }),
-      crest(B, [-0.015, 0.36], 22, { h: (k) => 0.04 * Math.pow(Math.sin(Math.min(1, 0.08 + k * 0.9) * Math.PI), 0.6) * wavy(k), hex: (i) => (i % 3 === 0 ? black : i % 3 === 1 ? cream : mix(cream, green, 0.5)) }),
-      crest(B, [-0.498, -0.02], 18, { h: (k) => 0.03 * Math.pow(Math.sin(Math.min(1, 0.04 + k * 0.93) * Math.PI), 0.7) * wavy(k + 0.1), hex: (i) => (i % 3 === 0 ? black : mix(green, cream, 0.4 * (i % 2))) }),
-      crest(B, [-0.498, -0.09], 12, { deg: 180, h: (k) => 0.02 * Math.pow(Math.sin(Math.min(1, 0.04 + k * 0.96) * Math.PI), 0.7), hex: (i) => (i % 3 === 0 ? black : mix(green, 0x6a5a2c, 0.4)) }),
-      both((side) => ridge(B, [-0.06, -0.14, -0.22, -0.3, -0.38, -0.45].map((s) => [s, 94]), { w: 0.012, h: 0.0022, side, hex: 0xdce4e0 })), // 尾の銀白の帯
+      blots(B, [...net, ...face], black, { n: 6, wob: 0.4, lift: 0.0014 }),
+      crest(B, [-0.02, 0.35], 34, { w: 0.0055, h: (k) => 0.062 * Math.pow(Math.sin(Math.min(1, 0.05 + k * 0.93) * Math.PI), 0.55) * wavy(k, 4), hex: bars }),
+      crest(B, [-0.498, -0.02], 20, { h: (k) => 0.044 * Math.pow(Math.sin(Math.min(1, 0.04 + k * 0.93) * Math.PI), 0.65) * wavy(k + 0.1, 3.2), hex: (i) => (i % 4 === 0 ? black : mix(green, cream, 0.35 + 0.3 * (i % 2))) }),
+      crest(B, [-0.498, -0.08], 12, { deg: 180, h: (k) => 0.03 * Math.pow(Math.sin(Math.min(1, 0.04 + k * 0.96) * Math.PI), 0.7), hex: (i) => (i % 3 === 0 ? black : mix(green, 0x8a7434, 0.4)) }),
+      both((side) => ridge(B, [-0.08, -0.16, -0.24, -0.32, -0.4, -0.46].map((s) => [s, 94]), { w: 0.02, h: 0.0024, side, hex: 0xd4e0e0 })), // 尾の銀白の帯
     ],
   });
 }

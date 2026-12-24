@@ -1,6 +1,6 @@
-# 追加候補から残った148種（モデル作成の前のリスト）
+# 追加候補の一覧（モデル作成の前のリスト）
 
-作成：2026-12-23。**2026-12-24 にタイセイヨウオオカミウオ（118番）を除く164種を採用し、予定種（モデル待ち）に入れた**（`src/expedition/speciesPlanned81.js`・`speciesPlanned81Herp.js`・`speciesPlanned81Land.js`、行動は `herpDataLand.js`・`birdLife.js`・`batches/life81.js`）。
+作成：2026-12-23。**2026-12-24 にタイセイヨウオオカミウオ（118番）を除く164種を採用し、予定種（モデル待ち）に入れた**。同じ日の確認で17種を廃止し、残りは147種（下の「廃止した種」）（`src/expedition/speciesPlanned81.js`・`speciesPlanned81Herp.js`・`speciesPlanned81Land.js`、行動は `herpDataLand.js`・`birdLife.js`・`batches/life81.js`）。
 
 **2026-12-24 のモデル確認で、ユーザーが17種を廃止した**（下の表から消した。番号は欠番のまま）。147種が残る。
 

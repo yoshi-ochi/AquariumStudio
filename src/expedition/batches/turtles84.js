@@ -1,14 +1,14 @@
 import { specks } from './herp74.js';
 import { spikes } from './reptile84.js';
-import { Faces, V, bowl, carapace, column, hash3, leanLeg, mix, neckHead, plates, settle, shellForm, smooth, starShell, tail } from './turtleKit84.js';
+import { Faces, V, bowl, brim, carapace, column, hash3, leanLeg, mix, neckHead, plates, settle, shellForm, smooth, starShell, tail } from './turtleKit84.js';
 
 /** 第84弾のカメ5種。数値と出典は docs/model/batches/84.md */
 const both = (fn) => [1, -1].flatMap(fn);
 const isBig = (sc) => sc.kind === 'v' || sc.kind === 'c';
 /** 甲羅の上の線：[X, Z] の点列に沿う細い帯（正中の黄色い線など） */
-function ribbon(dome, pts, w, hex, lift) {
+function ribbon(dome, pts, w, hex, lift, edge = 0.55) {
   const f = new Faces();
-  const P = pts.map(([X, Z, k = 1]) => [-1, 0, 1].map((e) => dome(X, Z + e * w * k).add(V(0, lift * (e ? 0.55 : 1), 0))));
+  const P = pts.map(([X, Z, k = 1]) => [-1, 0, 1].map((e) => dome(X, Z + e * w * k).add(V(0, lift * (e ? edge : 1), 0))));
   for (let i = 0; i < P.length - 1; i++) for (let e = 0; e < 2; e++) {
     f.tri(P[i][e], P[i + 1][e], P[i][e + 1], hex, V(0, 1, 0));
     f.tri(P[i + 1][e], P[i + 1][e + 1], P[i][e + 1], hex, V(0, 1, 0));
@@ -58,62 +58,69 @@ export function yamagame(c) {
   return settle(parts, { fit: true });
 }
 
-/** セマルハコガメ：丸く高い甲。正中の黄色い線、甲板の中心から広がる黄の筋、頭の脇の黄色い帯。足もとは短い */
+/** セマルハコガメ：丸く高い甲。甲板ごとに年輪が重なり、中心は淡い赤褐色。正中の黄色い線、黄色い縁の裏、目の後ろから首へ続く黒ぶちの黄色い帯 */
 export function hakogame(c) {
   const shell = mix(c.colors.body, 0x4a2a1c, 0.4);
+  const [dark, warm, core] = [mix(shell, 0x170c08, 0.62), mix(shell, 0x7e4a2a, 0.45), mix(shell, 0xc08848, 0.6)];
   const yellow = c.colors.fin;
-  const hide = mix(c.colors.body, 0x5a4a34, 0.5);
-  const F = shellForm({ L: 0.765, W: 0.75, y0: 0.045, top: 0.425, cx: -0.05, pn: 2.15, e1: 2.05, e2: 0.66, rim: 0.06, lift: [0.03, 0.006], flare: 0.015, back: 0.03 });
+  const hide = mix(c.colors.body, 0x6a6048, 0.62);
+  const F = shellForm({ L: 0.75, W: 0.76, y0: 0.06, top: 0.45, cx: -0.06, pn: 2.2, e1: 2.25, e2: 0.86, rim: 0.05, lift: [0.034, 0.012], flare: 0.03, back: 0.04 });
+  const big = [[1, 0, dark], [0.93, 0.007, warm], [0.76, 0.0075, dark], [0.71, 0.0125, shell], [0.53, 0.013, dark], [0.48, 0.0175, mix(warm, core, 0.35)], [0.3, 0.018, core]];
+  const rim = [[1, 0, dark], [0.86, 0.006, warm], [0.5, 0.0085, mix(shell, core, 0.3)]];
   const parts = [
-    starShell(plates(), F.dome, { rays: (sc) => (sc.kind === 'v' || sc.kind === 'c' ? 6 : 0), wide: 0.17, light: mix(shell, 0xc08a4a, 0.62), dark: shell, seam: mix(shell, 0x140a08, 0.6), core: 0.26, up: 0.008 }),
-    ribbon(F.dome, Array.from({ length: 15 }, (_, i) => [0.84 - i * 0.12, 0, 0.55 + 0.45 * Math.sin((i / 14) * Math.PI)]), 0.042, yellow, 0.016),
-    bowl(F, { hex: mix(c.colors.belly, 0x1a1210, 0.3), skinHex: hide, seam: 0x4a3626, plan: [0.97, 0.76] }),
+    carapace(plates(), F.dome, (sc) => (isBig(sc) ? big : rim), { peak: (sc) => (isBig(sc) ? [-0.03, 0.004] : [0, 0.001]), paint: (hex, sc, h) => mix(hex, h < 0.5 ? 0x180c08 : 0xd09a60, 0.2 * Math.abs(h - 0.5)) }),
+    ribbon(F.dome, Array.from({ length: 15 }, (_, i) => [0.84 - i * 0.12, 0, 0.6 + 0.4 * Math.sin((i / 14) * Math.PI)]), 0.05, yellow, 0.027, 0.2),
+    brim(F.dome, (i) => mix(yellow, 0xd8a850, 0.15 + 0.2 * (i % 2)), { down: 0.024 }),
+    bowl(F, { hex: mix(c.colors.belly, 0x1a1210, 0.3), skinHex: mix(hide, 0x120c08, 0.7), seam: 0x4a3626, plan: [0.84, 0.72], up: 0.01 }),
   ];
   const nk = neckHead({
-    path: [[0.2, 0, 0.15], [0.29, 0, 0.165], [0.36, 0, 0.19], [0.42, 0, 0.205], [0.5, 0, 0.198]],
-    R: [[0, 50], [0.3, 43]], head: { L: 0.47, neck: 37, w: 43, t: 35, b: 32 },
+    path: [[0.18, 0, 0.15], [0.27, 0, 0.168], [0.34, 0, 0.205], [0.4, 0, 0.23], [0.5, 0, 0.222]],
+    R: [[0, 52], [0.3, 45]], head: { L: 0.49, neck: 40, w: 53, t: 42, b: 37 },
     zones: ({ hs, h }) => [
-      { n: 2, to: () => 46, hex: (s, d, k) => mix(s > hs ? 0x8a8a4a : hide, 0x5e6038, 0.3 + 0.4 * k) },
-      { n: 1, to: () => 70, hex: (s, d, k) => (s > hs - 0.2 && s < h(0.5) ? yellow : mix(0x8a7a44, hide, 0.4 * k)) },
-      { n: 1, to: () => 102, hex: (s, d, k) => (s > hs ? mix(0xd0a860, 0x9a7a48, 0.6 * k) : hide) },
-      { n: 2, to: () => 180, hex: (s, d, k) => (s > hs - 0.1 ? mix(0xe0b878, yellow, 0.4 * k) : mix(hide, 0xb89868, 0.4)) },
+      { n: 2, to: () => 46, hex: (s, d, k) => (s > hs - 0.05 ? mix(0xa8a458, 0x747838, 0.2 + 0.5 * k) : mix(hide, 0x5e6038, 0.4 * k)) },
+      { n: 1, to: () => 54, hex: (s) => (s < h(0.62) ? 0x2a2418 : mix(0xa8a458, yellow, 0.3)) },
+      { n: 1, to: () => 76, hex: (s) => (s < h(0.62) ? yellow : mix(0xa8a458, yellow, 0.4)) },
+      { n: 1, to: () => 102, hex: (s, d, k) => (s > hs ? mix(0xe4cc7c, 0xc8a858, 0.6 * k) : mix(hide, 0xc89c60, 0.3)) },
+      { n: 2, to: () => 180, hex: (s, d, k) => (s > hs - 0.1 ? mix(0xecc088, yellow, 0.35 * k) : mix(hide, 0xc09868, 0.5)) },
     ],
-    eye: { k: 0.6, deg: 58, r: 10.5, lid: 0x4a4228, iris: 0x8a9a48 }, lipHex: 0x3a2a1a,
+    eye: { k: 0.6, deg: 58, r: 13, lid: 0x4a4228, iris: 0xa8a448, glint: 0.24 }, lipHex: 0x4a3420,
   });
   parts.push(...nk.parts);
-  parts.push(...webLegs([[0.19, 0.12, 0.13], [0.26, 0.1, 0.215], [0.282, 0.032, 0.245]], [[-0.27, 0.12, 0.13], [-0.32, 0.095, 0.21], [-0.33, 0.03, 0.235]], [0.052, 0.04, [0.027, 0.031]], [0.058, 0.045, [0.028, 0.032]], (j, i) => mix(hide, 0x2e2018, 0.6 * hash3(j, i, 5)),
-    { r: 0.0088, hex: mix(hide, 0x2a1a14, 0.35), claw: 0.014, clawHex: 0x2a1d14, steps: 5 }, FIVE(0.03), FIVE(0.032).map(([a, l]) => [a + 8, l]).slice(0, 4)));
-  parts.push(tail([[-0.41, 0.1, 0], [-0.46, 0.08, 0.01], [-0.5, 0.062, 0.022]], [0.026, 0.015, 0.003], hide));
+  const scale = (g, pts, q) => [spikes([0, 1, 2, 3, 4, 5].map((k) => { const u = 0.15 + (k % 3) * 0.3; const [a, b] = [pts[1], pts[2]]; return { p: V(a[0] + (b[0] - a[0]) * u + 0.026, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u + q * (k > 2 ? 0.016 : -0.012)), n: V(1, 0.25, 0), long: V(0, -1, 0), len: 0.017, w: 0.013, h: 0.007, lean: 0.5, hex: mix(hide, 0xb89c68, 0.35 + 0.15 * (k % 2)) }; }))];
+  parts.push(...webLegs([[0.16, 0.135, 0.13], [0.235, 0.115, 0.215], [0.262, 0.034, 0.25]], [[-0.27, 0.135, 0.13], [-0.325, 0.11, 0.215], [-0.335, 0.032, 0.245]], [0.06, 0.046, [0.027, 0.034]], [0.064, 0.05, [0.028, 0.035]], (j, i) => mix(hide, 0x3a2e20, 0.6 * hash3(j, i, 5)),
+    { r: 0.0145, hex: mix(hide, 0x2a1a14, 0.25), claw: 0.019, clawHex: 0x2a1d14, steps: 5, seg: 7, dress: (g, pts) => scale(g, pts, Math.sign(pts[2][2])) }, FIVE(0.05), FIVE(0.052).map(([a, l]) => [a + 8, l]).slice(0, 4)));
+  parts.push(tail([[-0.41, 0.11, 0], [-0.46, 0.09, 0.01], [-0.5, 0.07, 0.022]], [0.028, 0.017, 0.003], hide));
   return settle(parts, { fit: true });
 }
 
-/** ホウシャガメ：高いドーム。甲板ごとに中心の黄から黄色い線が星のように広がる。黄色い頭と、頭の上の黒 */
+/** ホウシャガメ：高いドーム。中心が盛り上がった甲板から、黄色い線が星のように広がる。黄色い頭と頭の上の黒、うろこの厚い柱のようなあし */
 export function houshagame(c) {
-  const black = c.colors.body;
-  const line = mix(c.colors.belly, 0xf0d468, 0.5);
+  const black = mix(c.colors.body, 0x1a1612, 0.4);
+  const line = mix(c.colors.belly, 0xf0d060, 0.55);
   const yellow = mix(c.colors.fin, 0xdcbc62, 0.6);
-  const F = shellForm({ L: 0.8, W: 0.74, y0: 0.085, top: 0.485, cx: -0.075, pn: 2.3, e1: 2.15, e2: 0.6, rim: 0.075, lift: [0.045, 0.02], flare: 0.03, back: 0.05 });
+  const F = shellForm({ L: 0.78, W: 0.77, y0: 0.105, top: 0.505, cx: -0.075, pn: 2.35, e1: 2.6, e2: 0.82, rim: 0.055, lift: [0.05, 0.016], flare: 0.05, back: 0.05 });
   const parts = [
-    starShell(plates(), F.dome, { rays: (sc) => (sc.kind === 'v' ? 8 : sc.kind === 'c' ? 9 : 3), wide: 0.34, light: line, dark: black, seam: mix(black, 0x0c0a08, 0.5), core: 0.2, up: 0.012, shift: (sc) => (sc.kind === 'c' ? [0, -0.04] : [0, 0]) }),
-    bowl(F, { hex: mix(line, 0xa8925c, 0.6), skinHex: mix(yellow, 0x3a3020, 0.5), seam: black, plan: [0.9, 0.7] }),
+    starShell(plates(), F.dome, { rays: (sc) => (sc.kind === 'v' ? 8 : sc.kind === 'c' ? 10 : 4), wide: 0.27, light: line, dark: black, seam: mix(black, 0x0a0806, 0.5), core: 0.22, up: 0.01, hump: 0.017, shift: (sc) => (sc.kind === 'c' ? [0, -0.05] : [0, 0]) }),
+    brim(F.dome, mix(black, line, 0.35), { down: 0.022 }),
+    bowl(F, { hex: mix(line, 0xa8925c, 0.6), skinHex: mix(yellow, 0x1a140c, 0.78), seam: black, plan: [0.82, 0.68] }),
   ];
   const nk = neckHead({
-    path: [[0.2, 0, 0.2], [0.29, 0, 0.225], [0.36, 0, 0.27], [0.415, 0, 0.295], [0.5, 0, 0.288]],
-    R: [[0, 56], [0.3, 46]], head: { L: 0.44, neck: 38, w: 42, t: 37, b: 33 },
+    path: [[0.18, 0, 0.21], [0.27, 0, 0.235], [0.345, 0, 0.285], [0.405, 0, 0.315], [0.5, 0, 0.305]],
+    R: [[0, 58], [0.3, 48]], head: { L: 0.45, neck: 41, w: 50, t: 42, b: 38, opt: { sq: 0.7 } },
     zones: ({ hs, h }) => [
-      { n: 2, to: () => 48, hex: (s, d, k) => (s > hs + 0.03 && s < h(0.72) ? mix(black, 0x3a3222, 0.4 * k) : mix(yellow, 0xb89a50, 0.5 * k)) },
+      { n: 2, to: () => 50, hex: (s, d, k) => (s > hs + 0.02 && s < h(0.66) ? mix(black, 0x3a3222, 0.4 * k) : mix(yellow, 0xb89a50, 0.5 * k)) },
       { n: 2, to: () => 102, hex: (s, d, k) => mix(yellow, 0xc8a458, 0.5 * k) },
       { n: 2, to: () => 180, hex: (s, d, k) => mix(yellow, 0xa88c50, 0.2 + 0.4 * k) },
     ],
-    eye: { k: 0.6, deg: 60, r: 9, lid: 0x5a4a2a, iris: 0x2a2018 }, lipHex: 0x5a4424,
+    eye: { k: 0.58, deg: 62, r: 11.5, lid: 0x5a4a2a, iris: 0x2e241a, glint: 0.26 }, lipHex: 0x5a4424,
   });
   parts.push(...nk.parts);
-  const leg = { hex: (j, i) => mix(yellow, 0x9a7e44, 0.6 * hash3(j, i, 1)), scaleHex: (k) => mix(yellow, 0xf0d890, 0.25 * (k % 3)), nailHex: 0x4a3c28 };
+  const leg = { hex: (j, i) => mix(yellow, 0x8e7440, 0.7 * hash3(j, i, 1)), scaleHex: (k) => mix(yellow, 0xf4e0a0, 0.3 + 0.2 * (k % 3)), nailHex: 0x4a3c28, size: 0.024 };
   parts.push(...both((q) => [
-    ...column([[0.17, 0.19, q * 0.14], [0.225, 0.15, q * 0.215], [0.235, 0.075, q * 0.225], [0.238, 0, q * 0.225]], [0.066, 0.056, 0.047, 0.05], q, { ...leg, nails: 5 }),
-    ...column([[-0.32, 0.19, q * 0.13], [-0.35, 0.145, q * 0.195], [-0.352, 0.07, q * 0.2], [-0.35, 0, q * 0.2]], [0.07, 0.06, 0.049, 0.052], q, { ...leg, nails: 4, scales: 4 }),
+    ...column([[0.15, 0.2, q * 0.14], [0.215, 0.165, q * 0.22], [0.232, 0.085, q * 0.235], [0.24, 0, q * 0.23]], [0.07, 0.06, 0.05, 0.056], q, { ...leg, nails: 5, scales: 12 }),
+    ...column([[-0.31, 0.2, q * 0.13], [-0.35, 0.16, q * 0.2], [-0.345, 0.08, q * 0.21], [-0.34, 0, q * 0.21]], [0.078, 0.068, 0.054, 0.059], q, { ...leg, nails: 4, scales: 8 }),
   ]));
-  parts.push(tail([[-0.42, 0.16, 0], [-0.46, 0.125, 0.004], [-0.49, 0.09, 0.01]], [0.034, 0.022, 0.006], yellow));
+  parts.push(tail([[-0.42, 0.17, 0], [-0.46, 0.135, 0.004], [-0.485, 0.1, 0.01]], [0.036, 0.024, 0.006], yellow));
   return settle(parts, { fit: true });
 }
 
