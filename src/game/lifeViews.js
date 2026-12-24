@@ -166,7 +166,7 @@ export class ZukanView {
     const reward = [...RARITY_LIST].reverse().map((r) => `${RARITY_NAME[r]} ${yen(DISCOVERY_REWARD[r])}`).join(tr(' ・ '));
     const gGot = genre ? genre.ids.filter((id) => seen(id) && counted(getCreature(id))).length : 0;
     const gAll = genre ? genre.ids.filter((id) => counted(getCreature(id))).length : 0;
-    const head = `<p class="gs-empty zk-head"><b>${tr('{0} {1}/{2}種', [genre?.name ?? '', gGot, gAll])}</b> ${tr('・ 全体 {0}/{1}種 ・ 新種の報酬（{2}）', [total, CREATURES.filter(counted).length, reward])}</p>`;
+    const head = `<p class="gs-empty zk-head"><b>${gAll ? tr('{0} {1}/{2}種', [genre?.name ?? '', gGot, gAll]) : tr('{0} {1}種', [genre?.name ?? '', genre?.ids.length ?? 0])}</b> ${tr('・ 全体 {0}/{1}種 ・ 新種の報酬（{2}）', [total, CREATURES.filter(counted).length, reward])}</p>`;
     return `${tabs}${head}${mode === 'grow' ? hint : ''}${sections.join('')}`;
   }
 

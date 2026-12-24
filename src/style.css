@@ -736,15 +736,17 @@ body.sheet-full #view-rail, body.sheet-full #side-actions, body.sheet-full #goal
 .zk-up { position: absolute; right: 4px; bottom: 22px; width: 9px; height: 9px; border: 1.5px solid #fff; border-radius: 50%; background: #ef3b3b; }
 /* 図鑑のジャンルのタブ（代表の生き物のシルエットと名前） */
 /* 大分類は全部を1行に収める（数は --n） */
+.zk-genres, .zk-subs { container-type: inline-size; } /* 名前の文字の大きさを、置いた場所の幅（cqw）に合わせる */
 .zk-genres { flex: none; display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); gap: 2px; margin-bottom: 6px; padding: 2px 0 0; }
 .zk-genre { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: auto; min-width: 0; min-height: 0; padding: 3px 0; background: #fff; border: 2px solid var(--border); border-radius: 10px; }
 .zk-genre span { display: grid; place-items: center; flex: 1; max-width: 100%; color: var(--muted); font-size: 9px; font-weight: 700; line-height: 1.15; text-align: center; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.zk-genres .zk-genre span { font-size: clamp(8px, 2.6cqw, 10px); }
 /* シルエット：サムネイル（背景が透明）を型にして単色で塗る */
 .zk-sil { flex: none; display: block; width: 100%; height: 26px; background: #7f8f9a; -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; }
 /* 小分類は4列。一覧と一緒に動く（上に固定するのは大分類と並べ方だけ） */
 .zk-subs { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
 .zk-subs .zk-genre { padding: 3px 1px; border-radius: 8px; }
-.zk-subs .zk-genre span { font-size: clamp(9px, 2.5vw, 10px); }
+.zk-subs .zk-genre span { font-size: clamp(8px, 2.75cqw, 10px); }
 .zk-genre.active { background: #e3f3ff; border-color: #2f8fd0; }
 .zk-genre.active span { color: #2f6f9c; }
 .zk-genre.active .zk-sil { background: #2f6f9c; }
