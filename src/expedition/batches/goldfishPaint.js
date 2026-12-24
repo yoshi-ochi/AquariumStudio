@@ -55,10 +55,10 @@ export const fading = ({ seed = 1 }) => ({ t, a, p }) => {
   return shade(mixc(warm, 0x6a5a34, clamp(cut(n + 0.3 * (0.42 - a / PI) + 0.1 * (0.3 - t), 0.55, 0.1)) * 0.88), a);
 };
 
-/** ひれの色：根元 a → 先 b。edge で先だけ別の色、ray で条の濃淡、blot で墨などの斑（{ color, amount, seed, scale }） */
+/** ひれの色：根元 a → 先 b。edge で先だけ別の色、ray で条の濃淡、blot で墨などの斑（{ color, amount, seed, scale, vs・ss 条を横切る向きと条に沿う向きの細かさ }） */
 export const finTone = (root, tip, { from = 0.05, to = 0.8, edge = null, edgeAt = 0.84, blot = null, ray = 0.05 } = {}) => ({ v, s, i, side, p }) => {
   let c = mixc(root, tip, sm(from, to, s));
-  if (blot) for (const q of Array.isArray(blot) ? blot : [blot]) c = mixc(c, q.color, cut(noise([v * 1.4 + p[0] * 0.3, s * 1.1, side * 0.7], q.scale ?? 4, (q.seed ?? 1) + side), 1 - q.amount, 0.04) * (q.k ?? 0.92));
+  if (blot) for (const q of Array.isArray(blot) ? blot : [blot]) c = mixc(c, q.color, cut(noise([v * (q.vs ?? 1.4) + p[0] * 0.3, s * (q.ss ?? 1.1), side * 0.7], q.scale ?? 4, (q.seed ?? 1) + side), 1 - q.amount, 0.04) * (q.k ?? 0.92));
   if (edge !== null) c = mixc(c, edge, sm(edgeAt - 0.06, edgeAt + 0.06, s));
   return gain(c, 1 + (hash(i, 5) - 0.5) * 2 * ray);
 };

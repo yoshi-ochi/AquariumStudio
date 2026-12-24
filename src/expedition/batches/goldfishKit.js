@@ -83,11 +83,11 @@ export class Mesh {
 export const T = [0, 0.03, 0.07, 0.12, 0.18, 0.25, 0.33, 0.42, 0.52, 0.62, 0.72, 0.81, 0.89, 0.95, 1];
 
 /**
- * 胴。s = { SL 標準体長, D 体高, W 体幅, top・bot 体高に対する高さの列, wid 体幅の列, low 腹の張り, box 断面の角ばり }
+ * 胴。s = { T 列の位置（省くと上の T）, SL 標準体長, D 体高, W 体幅, top・bot 体高に対する高さの列, wid 体幅の列, low 腹の張り, box 断面の角ばり }
  * at(t, a, side) → 面の点（t 0 吻端〜1 尾の付け根、a 0 背〜π 腹）、nrm → 外向きの法線
  */
 export function makeBody(s) {
-  const [top, bot, wid] = ['top', 'bot', 'wid'].map((k) => curve(T.map((t, i) => [t, s[k][i]])));
+  const [top, bot, wid] = ['top', 'bot', 'wid'].map((k) => curve((s.T ?? T).map((t, i) => [t, s[k][i]])));
   const [low, box] = [s.low ?? 1.1, s.box ?? 0.92];
   const x = (t) => 0.5 - t * s.SL;
   const yt = (t) => top(t) * s.D;
