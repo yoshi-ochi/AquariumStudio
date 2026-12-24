@@ -16,7 +16,7 @@
 | `docs/model/fish.md`・`slug.md`・`creature.md` | モデルの作り方の蓄積とユーザーの指示（分類ごと） |
 | `docs/model/morphs.md` | 実在の変色個体・品種（97種191点）のしくみ・塗り方・出典の確かさ |
 | `docs/model/batch70-80.md` | 第70〜80弾（新種60種）の分担・組み立ての口・確認の道具（作り方のメモは `docs/model/batches/NN.md`） |
-| `docs/model/batch81-94.md` | 第81〜94弾（新種240種）の分担・弾と種の表（作り方は `batch70-80.md` と同じ） |
+| `docs/model/batch87-106.md` | 第87〜94・101〜106弾（新種202種）の分担・弾と種の表（作り方は `batch70-80.md` と同じ） |
 | `docs/model/fish-dive.md` | ダイビングで人気の93種（第60〜69弾）の数値と出典・推定の表 |
 | `docs/stamps-species.md` | 水族館スタンプの代表種（38館）の表。選んだ理由・出典・確認日・確かさ |
 | `docs/species-add.md` | 和名だけで仮登録した種の情報を補う手順（`npm run species:add`） |

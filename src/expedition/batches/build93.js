@@ -9,5 +9,5 @@ import { redhandfish } from './hand93.js';
 import { sacabambaspis } from './sacaba93.js';
 import { vaquita } from './iruka93.js';
 
-/** 第93弾（話題の生き物A）の組み立て（id → (c, helpers) => 部品）。書き方は build.js の先頭と docs/model/batch81-94.md */
+/** 第93弾（話題の生き物A）の組み立て（id → (c, helpers) => 部品）。書き方は build.js の先頭と docs/model/batch87-106.md */
 export default { sacabambaspis, blobfish, minamizouazarashi, bumpysnailfish, lungfish, ashika, kaluga, vaquita, redhandfish, finifenmaa };

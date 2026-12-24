@@ -1,7 +1,7 @@
 import { line } from '../creatureZone.js';
 import { hairRows, foreFlipper, hindFlipper, stub } from './azarashi72.js';
 import { whiskers } from '../creatureSoftPinniped.js';
-import { scratches } from './kit83.js';
+import { scratches } from './kit103.js';
 import { done } from './sea72.js';
 import { eyeball } from '../creatureReliefKit.js';
 import { V, X, cone, degrees, disc, ell, mix, mold, skin, smooth } from './kit93.js';

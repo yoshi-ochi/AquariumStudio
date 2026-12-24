@@ -1,4 +1,4 @@
-import { THREE, V, Faces, hash3, mix, noise, peg, TAU, smooth, sheet, whisker, ball } from './kit87.js';
+import { THREE, V, hash3, mix, noise, peg, TAU, smooth, sheet, whisker, ball } from './kit87.js';
 
 /**
  * 第87弾：二枚貝の部品。殻の座標は、ちょうつがいの線を x、ちょうつがいから腹のふちへ向かう向きを y、殻の外を z（左右 side ＝ ±1）とする。

@@ -7,7 +7,7 @@ export const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 /** 引数（弾の番号か id。混ぜてよい。空なら全部）を id の一覧にする。弾の id は batches/lifeNN.js の beh の並び */
 export async function idsOf(args) {
-  const nums = Array.from({ length: 25 }, (_, i) => String(70 + i));
+  const nums = Array.from({ length: 37 }, (_, i) => String(70 + i)).filter((n) => fs.existsSync(path.join(ROOT, `src/expedition/batches/life${n}.js`)));
   const of = async (n) => Object.keys((await import(new URL(`../../src/expedition/batches/life${n}.js`, import.meta.url))).default.beh);
   const list = [];
   for (const a of args.length ? args : nums) list.push(...(nums.includes(a) ? await of(a) : [a]));

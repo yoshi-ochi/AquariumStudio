@@ -1,8 +1,8 @@
 import { smooth } from '../creatureKit.js';
 import { Faces, V, lips } from '../creatureZone.js';
-import { X, at, cuts, line, mix, outline, oval, skin, strip, whale } from './kit83.js';
+import { X, at, cuts, line, mix, outline, oval, skin, strip, whale } from './kit103.js';
 
-/** コガシラネズミイルカ（kit83 の部品）：目のまわりと唇が黒い、くちばしの無い丸い頭、体に対して高い三角の背びれと大きな胸びれ */
+/** コガシラネズミイルカ（kit103 の部品）：目のまわりと唇が黒い、くちばしの無い丸い頭、体に対して高い三角の背びれと大きな胸びれ */
 const INK = 0x1c1e21;
 /** 吻の先の、左右の唇の黒をつなぐ面 */
 function front(P) {

@@ -12,7 +12,7 @@ function glasscat(c) {
   return { parts, mode: 0 };
 }
 
-/** 第90弾（淡水魚B（金魚・グッピー・グラミー・コイの仲間・フグなど））の組み立て（id → (c, helpers) => 部品）。書き方は build.js の先頭と docs/model/batch81-94.md。ほかの24種は輪郭のデータ（creatureAnatomyPhoto90.js） */
+/** 第90弾（淡水魚B（金魚・グッピー・グラミー・コイの仲間・フグなど））の組み立て（id → (c, helpers) => 部品）。書き方は build.js の先頭と docs/model/batch87-106.md。ほかの24種は輪郭のデータ（creatureAnatomyPhoto90.js） */
 export default {
   glasscat,
 };

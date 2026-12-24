@@ -1,9 +1,8 @@
-import { V, Faces, TAU, mix, noise, rng, bend, sides, skin, pipe, bloom, done, clamp, lerp } from './kit88.js';
+import { V, Faces, TAU, mix, rng, bend, sides, skin, pipe, bloom, done, lerp } from './kit88.js';
 
 /**
  * 第88弾：骨のかたくない八放サンゴ3種（参照なし型）。数値の出どころは docs/model/batches/88.md
  *   ootogetosaka オオトゲトサカ：透ける太い幹と枝、枝先に丸く固まる赤〜桃のポリプの房、突き出す白い骨片
- *   umisaboten   ウミサボテン：こん棒形の体の全面から、8本の羽状触手をもつポリプが開く。下の柄は砂にささる
  *   togeumiera   トゲウミエラ：羽ペン形。軸の両側に約30対の扇形の葉、そのふちから針のような骨片が突き出す
  */
 export function ootogetosaka(c) {
@@ -74,43 +73,6 @@ export function ootogetosaka(c) {
   }
   pipe(f, [V(0, -0.004, 0), V(0, 0.01, 0), V(0, 0.04, 0)], [0.17, 0.155, 0.11], () => mix(rose, 0x9a6a68, 0.25 + 0.2 * r()), { n: 11 });
   return done([f, t], [q, 0.42]);
-}
-
-export function umisaboten(c) {
-  const { body, belly, fin } = c.colors;
-  const [f, t] = [new Faces(), new Faces()];
-  const r = rng(8805);
-  const gold = mix(body, 0xf0962a, 0.6);
-  const prof = [[0, 0.062], [0.05, 0.07], [0.12, 0.072], [0.18, 0.078], [0.23, 0.098], [0.32, 0.118], [0.44, 0.132], [0.57, 0.138], [0.69, 0.13], [0.79, 0.108], [0.86, 0.074], [0.895, 0.034]];
-  const axis = (y) => V(0.05 * Math.sin(y * 2.6), y, 0.018 * Math.sin(y * 4));
-  const R = (y) => { let k = prof.findIndex(([h]) => h > y); if (k < 0) k = prof.length - 1; k = Math.max(1, k); const [a, b] = [prof[k - 1], prof[k]]; return lerp(a[1], b[1], clamp((y - a[0]) / (b[0] - a[0]))); };
-  const n = 16;
-  skin(f, prof.map(([y, m], j) => Array.from({ length: n }, (_, i) => { const a = ((i + (j % 2) * 0.5) / n) * TAU; const k = m * (1 + 0.05 * (noise(Math.cos(a) * 2 + 4, y * 8, Math.sin(a) * 2) - 0.5)); return axis(y).add(V(Math.cos(a) * k, 0, Math.sin(a) * k)); })), (j, i) => (j < 4 ? mix(mix(body, belly, 0.55), 0xc89058, (i % 2) * 0.14 + 0.1 * r()) : mix(gold, belly, 0.12 + 0.3 * r())), { capA: true, capB: true });
-  // 管状個員：ポリプの間に散る小さい点
-  for (let k = 0; k < 150; k++) {
-    const y = 0.23 + 0.62 * ((k + 0.5) / 150);
-    const a = k * 2.39996 + 1;
-    const o = V(Math.cos(a), 0.1, Math.sin(a)).normalize();
-    const p = axis(y).addScaledVector(V(Math.cos(a), 0, Math.sin(a)), R(y) * 1.012);
-    const e = V(-o.z, 0, o.x).multiplyScalar(0.0052);
-    f.tri(p.clone().add(e), p.clone().sub(e), p.clone().add(V(0, 0.009, 0)), mix(belly, 0xffffff, 0.3), o);
-  }
-  // 通常個員：長くのびる透けた筒と、8本の触手
-  const N = 108;
-  const crown = N - 7; // 頂をおおう分は真上へ向ける
-  for (let k = 0; k < N; k++) {
-    const y = k >= crown ? 0.884 : 0.215 + 0.665 * ((k + 0.5) / crown) ** 0.96;
-    const a = k * 2.39996 + 0.5 * (r() - 0.5);
-    const up = k >= crown ? 2.2 + 3 * r() : clamp((y - 0.7) / 0.19) * 1.5 + 0.12 + 0.3 * r();
-    const o = V(Math.cos(a), up, Math.sin(a)).normalize();
-    const p = axis(y).addScaledVector(V(Math.cos(a), 0, Math.sin(a)), R(y) * (k >= crown ? 0.25 + 0.1 * (k - crown) : 0.93));
-    const L = (0.07 + 0.045 * r()) * (y < 0.26 ? 0.6 : 1);
-    const e = p.clone().addScaledVector(o, L).add(V(0, 0.012 * (r() - 0.3), 0));
-    pipe(t, [p, e], [0.0115, 0.0092], (_, i) => mix(belly, i % 2 ? gold : 0xffffff, 0.35), { n: 4, capB: false, turn: k });
-    bloom(t, e, o, { R: 0.044 + 0.008 * r(), h: 0.017, r0: 0.0092, n: 8, w: 0.86, turn: r() * 3, hex: (i) => (i % 2 ? mix(fin, 0xffffff, 0.5) : mix(fin, belly, 0.5)) });
-    bloom(t, e, o, { R: 0.0092, h: 0.004, r0: 0.0001, n: 3, w: 2.9, turn: 1, hex: mix(gold, 0xffffff, 0.2) });
-  }
-  return done([f, t]);
 }
 
 export function togeumiera(c) {

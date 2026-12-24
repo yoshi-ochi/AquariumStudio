@@ -1,4 +1,4 @@
-import { V, Faces, TAU, mix, noise, rng, pipe, bloom, bud, colonize, chains, done, clamp, sides } from './kit88.js';
+import { V, Faces, mix, noise, rng, pipe, bloom, bud, colonize, chains, done, clamp } from './kit88.js';
 
 /**
  * 第88弾：扇の形の3種（参照なし型）。数値の出どころは docs/model/batches/88.md

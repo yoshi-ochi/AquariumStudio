@@ -1,10 +1,9 @@
-import { V, Faces, TAU, mix, noise, rng, bend, sides, skin, pipe, done, clamp, lerp } from './kit88.js';
+import { V, Faces, TAU, mix, noise, rng, sides, skin, pipe, done, clamp, lerp } from './kit88.js';
 
 /**
  * 第88弾：カイメン・ホヤ・ケヤリ（参照なし型）。数値の出どころは docs/model/batches/88.md
  *   mizugamekaimen ミズガメカイメン：縦のひだが走る、厚い壁の大きなつぼ。口のふちと内側は淡い
  *   maboya         マボヤ：赤橙の卵形の体、先のとがったいぼ、頂の2つの水管（入水孔は＋、出水孔は−）、根のような突起
- *   keyarimushi    ケヤリムシ：革質の管の先に、2重の輪になって開く羽のえら。白と茶の帯が同心の輪にそろう
  */
 const polar = (a, r, y) => V(Math.cos(a) * r, y, Math.sin(a) * r);
 
@@ -105,45 +104,3 @@ export function maboya(c) {
   return done([f, t]);
 }
 
-export function keyarimushi(c) {
-  const { body, belly, fin } = c.colors;
-  const [f, t] = [new Faces(), new Faces()];
-  const r = rng(8818);
-  // 管：砂と泥のついた革質の筒。根元は砂の中で曲がり、上はまっすぐ立つ
-  const P = bend([V(-0.12, 0, 0.02), V(-0.1, 0.1, 0.016), V(-0.045, 0.24, 0), V(-0.008, 0.4, -0.006), V(0, 0.55, 0)], 12);
-  const n = 10;
-  const mud = mix(body, 0x5e5448, 0.35);
-  const frames = P.map((p, k) => { const d = P[Math.min(12, k + 1)].clone().sub(P[Math.max(0, k - 1)]).normalize(); return { p, d, e: sides(d, V(1, 0, 0)) }; });
-  const ring = (k, R) => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU; const m = R * (1 + 0.16 * (noise(i * 1.7, k * 1.9, 6) - 0.5)); return frames[k].p.clone().addScaledVector(frames[k].e[0], Math.cos(a) * m).addScaledVector(frames[k].e[1], Math.sin(a) * m); });
-  skin(f, [...P.map((_, k) => ring(k, 0.039 + 0.007 * (k / 12) + 0.004 * (k % 2))), Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU; return polar(a, 0.036, 0.535); })], (k, i) => (k > 11 ? 0x3a2c26 : mix(mix(mud, belly, 0.35 * noise(i * 0.8, k * 0.7, 2) + 0.08 * r()), 0x4a4038, 0.22 * (k % 2))), { capA: true });
-  // えり：管の口からのぞく体
-  const flesh = mix(belly, 0xd89a78, 0.45);
-  skin(f, [[0.032, 0.53], [0.034, 0.572], [0.046, 0.59], [0.036, 0.604], [0.012, 0.598]].map(([R, y]) => Array.from({ length: 12 }, (_, i) => polar((i / 12) * TAU, R, y))), (j, i) => mix(flesh, i % 2 ? fin : 0xffffff, 0.22), { capB: true });
-  // えら：左右2つの半円が、それぞれ内へ巻きこんで2重の輪になる。帯の位置は全部の鰓糸でそろう
-  const brown = mix(fin, 0x5a2a1e, 0.45);
-  const cream = mix(belly, 0xffffff, 0.35);
-  const stripe = (q) => { const s = (q * 3.5) % 1; return s < 0.55 ? mix(brown, fin, 0.4 * q) : cream; };
-  const put = (a, R0, L, rise, bow) => {
-    const o = polar(a, 1, 0);
-    const s = polar(a + Math.PI / 2, 1, 0);
-    const sway = (r() - 0.5) * 0.05;
-    const at = (q) => o.clone().multiplyScalar(R0 + L * (0.3 * q + 0.62 * q * q * bow)).add(V(0, 0.6 + L * rise * (q - 0.3 * bow * q ** 3), 0)).addScaledVector(s, sway * q * q);
-    const M = 6;
-    const Q = Array.from({ length: M + 1 }, (_, k) => at(k / M));
-    pipe(f, Q, (q) => (q === 1 ? 0 : 0.0068 * (1 - 0.45 * q)), (k, i) => mix(stripe((k + 0.5) / M), brown, i ? 0.1 : 0.35), { n: 3 });
-    const J = 13;
-    for (let k = 0; k < J; k++) { // 羽枝
-      const q = 0.12 + (0.85 * (k + 0.5)) / J;
-      const p = at(q);
-      const d = at(q + 0.02).sub(at(q - 0.02)).normalize();
-      const u = s.clone().cross(d).normalize();
-      if (u.y < 0) u.negate();
-      const l = 0.05 * Math.sin(Math.PI * (0.16 + 0.76 * q)) ** 0.7;
-      for (const g of [-1, 1]) t.tri(p.clone().addScaledVector(d, -0.0135), p.clone().addScaledVector(s, g * l * 0.72).addScaledVector(d, l * 0.55).addScaledVector(u, l * 0.42), p.clone().addScaledVector(d, 0.0135), mix(stripe(q), g > 0 ? 0xffffff : fin, 0.12), u);
-    }
-  };
-  const N = 34;
-  for (let i = 0; i < N; i++) put(((i + 0.3 * (r() - 0.5)) / N) * TAU, 0.036, 0.36 * (0.94 + 0.12 * r()), 0.86, 1.02);
-  for (let i = 0; i < 24; i++) put(((i + 0.5 + 0.3 * (r() - 0.5)) / 24) * TAU, 0.026, 0.33 * (0.92 + 0.14 * r()), 1.12, 0.5);
-  return done([f, t]);
-}

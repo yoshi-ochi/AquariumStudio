@@ -149,13 +149,6 @@ export function stalkEye(f, pts, w, r, rings, skin, { feeler = 0.06, band = null
   if (feeler) { const q = P[P.length - 1].clone().addScaledVector(a, w * 0.6); peg(f, [q, q.clone().addScaledVector(d, feeler * 0.6).addScaledVector(a, feeler * 0.5), q.clone().addScaledVector(d, feeler).addScaledVector(a, feeler * 0.7)], [w * 0.4, w * 0.3, 0], () => skin, 4); }
 }
 
-/** 面に沿う丸い斑。at(x, deg, side, lift) は hull の at。r は長さの単位、girth は面の1度の長さ */
-export function spot(f, at, x, deg, side, r, girth, hex, { n = 7, lift = 0.0035, seed = 0, squash = 1 } = {}) {
-  const c = at(x, deg, side, lift * 1.4);
-  const ring = Array.from({ length: n }, (_, i) => { const w = (i / n) * TAU + seed; const k = r * (0.84 + 0.32 * hash3(i + 1, seed * 7 + 1, x * 9)); return at(x + Math.cos(w) * k * squash, clampN(deg + (Math.sin(w) * k) / girth, -179, 179), side, lift).p; });
-  for (let i = 0; i < n; i++) f.tri(c.p, ring[i], ring[(i + 1) % n], hex, c.n);
-}
-
 /** 腹足の体：足（尾 x0 → 前 x1、幅 w、背の高さ h）と、殻の口までの首。under は足の裏の色 */
 export function crawl({ x0, x1, w, h, skin, pale, under, k = 11, peak = 0.55, ruffle = 0.05, tail = 0.05, xs = 14, z = 0 }) {
   const L = x1 - x0;

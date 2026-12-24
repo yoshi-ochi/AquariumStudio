@@ -1,6 +1,6 @@
 import { GACHA_BIRDS } from './gachaBirds.js';
 import { GACHA_70 } from '../expedition/speciesPlanned70Gacha.js';
-import { GACHA_81 } from '../expedition/speciesPlanned81Gacha.js';
+import { GACHA_87 } from '../expedition/speciesPlanned87Gacha.js';
 
 /**
  * 生き物ガチャでしか手に入らない生き物（データのみ。モデル待ち）。
@@ -69,5 +69,5 @@ export const GACHA_PLANNED = [
   { ...g('mammal', 'kamonohashi', 'カモノハシ', 'whale', 0.5, 4, 85, 0x50321f, 0xb8a68a, 0x57555e, 'Ornithorhynchus anatinus', 'shore', 'temperate', '卵を産む哺乳類。カモのようなくちばしで、水の底の小さな生き物が出す弱い電気を感じ取る。'), model: true, kind: 'platypus' },
   ...GACHA_BIRDS, // 第56弾の50種
   ...GACHA_70, // 第70〜80弾の11種
-  ...GACHA_81, // 第81〜94弾（カエル・ヘビ・鳥・観賞魚）
+  ...GACHA_87, // 第87〜94・101〜106弾（カエル・ヘビ・鳥・観賞魚）
 ];

@@ -1,4 +1,4 @@
-/** 第92弾（クラゲB（ヒドロクラゲ・箱クラゲ・クシクラゲ・管クラゲなど））の組み立て（id → (c, helpers) => 部品）。書き方は build.js の先頭と docs/model/batch81-94.md */
+/** 第92弾（クラゲB（ヒドロクラゲ・箱クラゲ・クシクラゲ・管クラゲなど））の組み立て（id → (c, helpers) => 部品）。書き方は build.js の先頭と docs/model/batch87-106.md */
 import { kabutokurage, urikurage } from './cteno92.js';
 import { fuusenkurage, choukurage } from './cteno92b.js';
 import { dofleinkurage, kamikurage } from './hydro92.js';

@@ -1,4 +1,4 @@
-import { V, Faces, TAU, mix, noise, rng, bend, sides, skin, pipe, bloom, bud, done, clamp, lerp } from './kit88.js';
+import { V, Faces, TAU, mix, noise, rng, bend, sides, skin, pipe, bud, done, clamp, lerp } from './kit88.js';
 
 /**
  * 第88弾：イソギンチャクの仲間とイボヤギ（参照なし型）。数値の出どころは docs/model/batches/88.md

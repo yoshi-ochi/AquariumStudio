@@ -1,56 +1,9 @@
 import { Faces, V, hash3, mix, noise, peg, TAU, smooth, settle, finish } from './kit87.js';
-import { bivalve, lay, FLAT, HANG, tentacle, siphon, ball, sheet } from './bivalve87.js';
+import { bivalve, lay, HANG, siphon, sheet } from './bivalve87.js';
 
-/** 第87弾：砂地の二枚貝（ホタテガイ・ハマグリ・アサリ）。参照なし型。値と出典は docs/model/batches/87.md */
+/** 第87弾：砂地の二枚貝（ハマグリ・アサリ）。参照なし型。値と出典は docs/model/batches/87.md */
 
 const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
-
-export function hotategai(c) {
-  const f = new Faces();
-  const { body, belly, fin } = c.colors;
-  const RIBS = 20;
-  const A = (125 * Math.PI) / 180;
-  const margin = (u) => { const t = (u * 2 - 1) * A; return [0.495 * Math.sin(t), 0.47 + 0.47 * Math.cos(t)]; };
-  const wave = (u) => Math.cos(u * RIBS * TAU);
-  const M = bivalve({
-    margin, gape: 0.18, theta: 0.45, side: { [-1]: { theta: 0.78 } }, thick: 0.022, round: 0.1, edge: 0.05, // 右殻（下）はふくらみ、左殻（上）は平たい
-    bump: (u, s, side) => [0.012 * -wave(u) * s, 0.0125 * -wave(u) * smooth(0.05, 0.6, s) * (side > 0 ? 1 : 1.2)],
-  });
-  const plum = mix(body, 0x7a4a48, 0.6);
-  const white = mix(belly, 0xf4ece0, 0.7);
-  const ring = (s) => [0.36, 0.55, 0.74, 0.89].some((k) => Math.abs(s - k) < 0.055);
-  const Mf = bivalve({ margin, gape: 0.18, theta: 0.45, side: { [-1]: { theta: 0.78 } }, round: 0.1, edge: 0.05 }); // 肋のない面：膜の奥のふちに使う
-  for (const side of [1, -1]) {
-    M.shell(f, side, {
-      nu: RIBS * 2, ss: [0, 0.16, 0.34, 0.52, 0.7, 0.86, 1], inner: [1, 0.72, 0.2],
-      hex: (u, s) => { const top = Math.cos(u * RIBS * TAU) < 0; const h = hash3(Math.floor(u * 40), Math.floor(s * 7), side); return side > 0 ? mix(mix(plum, top ? 0xb88a7c : 0x5c3438, 0.45), 0xd8b8a8, (ring(s) ? 0.26 : 0) + 0.12 * h) : mix(white, fin, (top ? 0.1 : 0.28) + 0.12 * h); },
-      inHex: (u, s) => mix(0xf8f2ea, 0xd8b8b0, s > 0.86 ? 0.45 : 0.05),
-    });
-    // 耳：殻頂の両わきの三角の板
-    for (const e of [-1, 1]) {
-      const p = (x, y, z) => { const g = 0.09 * side; return V(e * x, y * Math.cos(g), z * side + y * Math.sin(g)); };
-      const hexE = side > 0 ? [mix(plum, 0xb88a7c, 0.3), mix(plum, 0x5c3438, 0.3)] : [white, mix(white, fin, 0.5)];
-      const q = [p(0, 0, 0.028), p(0.14, -0.004, 0.02), p(0.27, 0, 0.008), p(0.285, 0.1, 0.004), p(0.31, 0.205, 0.02), p(0.17, 0.11, 0.052)];
-      [[0, 1, 5], [1, 2, 3], [1, 3, 5], [3, 4, 5]].forEach(([a, b, d], k) => { f.tri(q[a], q[b], q[d], hexE[k % 2], V(0, 0, side)); const lo = (v) => v.clone().add(V(0, 0, -0.012 * side)); f.tri(lo(q[a]), lo(q[b]), lo(q[d]), 0xf0e6dc, V(0, 0, -side)); });
-    }
-    // 外套膜のふち（ひも）と触手、目
-    const us = steps(0.03, 0.97, 36);
-    const veil = (u, k) => M.point(u, 0.965, side, 0.028).lerp(Mf.point(u, 0.95, side, 0.03).lerp(Mf.point(u, 0.95, -side, 0.03), 0.19 * k), Math.min(1, k * 1.4)); // 上下の殻に1枚ずつの幕。まん中は開いている
-    sheet(f, [0, 1, 2].map((k) => us.map((u) => veil(u, k))), (k, i, q) => mix(k ? 0x9a6c50 : i % 4 ? 0xd8b08a : 0x8a5c44, 0xf0d8b8, q * 0.15), (m) => m.sub(V(0, 0.4, 0)));
-    us.forEach((u, i) => {
-      const p = veil(u, 0.15);
-      const m = margin(u);
-      const d = V(m[0], m[1] - 0.47, side * 0.3).normalize();
-      const L = 0.05 + 0.06 * hash3(i, side, 3);
-      tentacle(f, p, d, L, 0.0075, (t) => mix(0xe8cfae, 0x9a6a50, t * 0.6), { bend: V(0.2 * (hash3(i, 2, side) - 0.5), 0, -side * 0.35), seg: 2 });
-      if (i < us.length - 1) { const q = veil((u + us[i + 1]) / 2, 0.5).addScaledVector(d, 0.006); ball(f, q, 0.0095, (o) => (o.dot(d) > 0.55 ? 0x0e1626 : 0x3a5a78), 0); }
-    });
-  }
-  // 身：幕の奥をふさぐ、暗い色の面（上下の殻の内側のあいだ）
-  sheet(f, [-1, -0.4, 0.4, 1].map((w) => steps(0, 1, 26).map((u) => Mf.point(u, 0.91, -1, 0.045).lerp(Mf.point(u, 0.91, 1, 0.045), (w + 1) / 2))), (j, i) => mix(0x2c1a1a, 0x4a2c28, 0.6 * hash3(i, j, 1)), (m) => m.sub(V(0, 0.4, 0)));
-  const g = lay([f.build(true)], FLAT, [0, 0, 0], [0, 0, 0.05]);
-  return finish(settle(g, { len: 1, axis: 'x' }), []);
-}
 
 /** 立てた二枚貝（ハマグリ・アサリ）：殻頂を上、水管を +X、足を下の前へ出す */
 function clam(T) {

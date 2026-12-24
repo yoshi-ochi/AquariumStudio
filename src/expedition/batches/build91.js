@@ -3,7 +3,7 @@ import { murasakikurage, colorjelly, cannonball, bizenkurage, barreljelly } from
 import { cotylorhiza, ebikurage, ibokurage } from './cepheid91.js';
 import { kitamizukurage, atolla, kurokamuri } from './corona91.js';
 
-/** 第91弾（クラゲA（鉢クラゲ））の組み立て（id → (c, helpers) => 部品）。書き方は build.js の先頭と docs/model/batch81-94.md */
+/** 第91弾（クラゲA（鉢クラゲ））の組み立て（id → (c, helpers) => 部品）。書き方は build.js の先頭と docs/model/batch87-106.md */
 export default {
   pelagia, atlanticnettle, compassjelly, blacknettle,
   murasakikurage, colorjelly, cannonball, bizenkurage, barreljelly,

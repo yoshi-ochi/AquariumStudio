@@ -72,7 +72,7 @@ export const SEAL = {
   // セイウチ【未】：重いので動きは遅く、寝る・寝そべる時間が長い
   seiuchi: { swim: [20, 50], breathe: [6, 14], bottle: [30, 70], sleep: [25, 60], belly: 0.1, haul: 1.2, slow: 0.75, climb: 0.25, scoot: 0.22 }, // slow は欲求が満ちる速さの倍率
 };
-addBatch(SEAL, 'seal'); // 第70〜94弾（batches/lifeNN.js）
+addBatch(SEAL, 'seal'); // 第70〜106弾（batches/lifeNN.js）
 addBatch(DIVER, 'diver');
 /** アザラシの欲求。秒は 0→1 に満ちるまで、負は 1→0 に消えるまで（lifeMind.js の urge）。land 陸・rest 立って浮いて眠る・sleep 水底で眠る・up 息つぎ・swim ほか */
 export const SEAL_NEED = {
@@ -156,4 +156,4 @@ export const WADER = {
     strike: 0.25, // 待ったあと、倒れ込むように捕りにいく割合
   },
 };
-addBatch(WADER, 'wade'); // 第84弾の鳥（batches/life84.js）
+addBatch(WADER, 'wade'); // 第104弾の鳥（batches/life104.js）
