@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { buildCreature } from '../../src/expedition/creatureBuilder.js';
 import { MEDAKA, registerMedaka } from '../../src/expedition/medakaBreeds.js';
+import { medakaCounts } from '../../src/expedition/medaka/model.js';
 
 registerMedaka();
 const $ = (id) => document.getElementById(id);
@@ -31,7 +32,7 @@ function frame(camera, box, dir, top) {
 }
 const drop = (obj) => obj.traverse((m) => m.material?.dispose());
 
-const [W, H] = [480, 240];
+const [W, H] = [960, 480];
 const small = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
 small.setSize(W, H, false);
 function shots(c) {
@@ -64,7 +65,7 @@ function card(c, no) {
   const cap = el('figcaption');
   const title = el('b', `${no}. ${c.name}`);
   title.prepend(el('span', c.shape, 'tag'));
-  cap.append(title, el('small', c.trait), el('small', c.account), el('small', `根拠：${c.why}`));
+  cap.append(title, el('small', c.trait), el('small', medakaCounts(c.id)), el('small', c.account), el('small', `根拠：${c.why}`));
   if (c.guess) cap.append(el('small', `推定：${c.guess}`, 'guess'));
   cap.append(el('small', `三角形 ${tri} 枚`));
   fig.append(open, cap);
@@ -72,12 +73,14 @@ function card(c, no) {
 }
 
 // 拡大：開いている間だけ描く
-let big, scene, camera, fish, box, raf, view = 'spin', angle = 0, now;
+let big, scene, camera, fish, box, raf, view = 'spin', angle = 0, zoom = 1, now;
 function draw(ms) {
   raf = requestAnimationFrame(draw);
   if (fish.userData.uni) fish.userData.uni.uTime.value = ms / 1000;
   if (view === 'spin') angle = ms / 2600;
   frame(camera, box, view === 'spin' ? [Math.sin(angle), 0.32, Math.cos(angle)] : DIRS[view], view === 'top');
+  camera.zoom = zoom;
+  camera.updateProjectionMatrix();
   big.render(scene, camera);
 }
 function show(c) {
@@ -100,6 +103,10 @@ function show(c) {
 }
 const shown = () => [...$('md-list').children].filter((f) => !f.hidden).map((f) => f.breed);
 const step = (d) => { const l = shown(); show(l[(l.indexOf(now) + d + l.length) % l.length]); };
+const near = (k) => (zoom = Math.min(8, Math.max(1, zoom * k)));
+$('md-in').onclick = () => near(1.5);
+$('md-out').onclick = () => near(1 / 1.5);
+$('md-canvas').addEventListener('wheel', (e) => { e.preventDefault(); near(e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
 $('md-prev').onclick = () => step(-1);
 $('md-next').onclick = () => step(1);
 $('md-close').onclick = () => $('md-big').close();
