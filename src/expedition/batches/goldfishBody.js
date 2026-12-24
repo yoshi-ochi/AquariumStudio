@@ -1,4 +1,4 @@
-import { PI, add, clamp, curve, gain, hash, mixc, sm, veil } from './goldfishKit.js';
+import { PI, add, clamp, curve, gain, hash, sm, veil } from './goldfishKit.js';
 import { blob } from './goldfishParts.js';
 
 /**
@@ -7,7 +7,7 @@ import { blob } from './goldfishParts.js';
  */
 /** 頭の後ろの縁（えらぶたの縁）の位置：背 → えらぶたのいちばん後ろ → のど */
 const EDGE = curve([[0, 0.232], [0.55, 0.236], [1.05, 0.272], [1.5, 0.29], [1.95, 0.282], [2.4, 0.245], [2.8, 0.2], [PI, 0.185]]);
-const edgeOf = (b) => (a) => EDGE(a) * (b.hl ?? 1);
+export const edgeOf = (b) => (a) => EDGE(a) * (b.hl ?? 1);
 /** えらぶたの盛り上がり（縁で止まる）。背とのどでは体の面に沿う */
 const lift = (a) => sm(0.7, 1.15, a) * (1 - sm(2.2, 2.75, a));
 
@@ -74,8 +74,8 @@ export function headSkin(m, b, paint, { lip, dark = 0.8, lite = false }) {
   }
 }
 
-/** うろこの胴：えらぶたの下から尾の付け根まで。ひし形1枚＝うろこ1枚（N は胴まわりの数で、側線を引くため4の倍数）。pearl はうろこの盛り上がり。後ろの端は、尾びれの根元へ丸く入る */
-export function scaleSkin(m, b, paint, { N = 16, rows = 36, contrast = 0.07, pearl = 0 } = {}) {
+/** うろこの胴：えらぶたの下から尾の付け根まで。ひし形1枚＝うろこ1枚（N は胴まわりの数で、側線を引くため4の倍数）。パールうろこは goldfishPearl.js。後ろの端は、尾びれの根元へ丸く入る */
+export function scaleSkin(m, b, paint, { N = 16, rows = 36, contrast = 0.07 } = {}) {
   const edge = edgeOf(b);
   const spot = (i, j) => {
     const w = ((j + (i % 2 ? 0.5 : 0)) / N) * 2 * PI;
@@ -101,15 +101,6 @@ export function scaleSkin(m, b, paint, { N = 16, rows = 36, contrast = 0.07, pea
     const k = contrast * (0.75 + 0.5 * Math.sin(a));
     const jit = 1 + (hash(i, j, side) - 0.5) * 0.05;
     const line = Math.abs(a - PI / 2) < 0.02 ? 0.86 : 1; // 側線：孔のあるうろこの列
-    const h = pearl * sm(1, 3, i) * (1 - sm(0.9, 0.99, t)) * (0.35 + 0.65 * Math.sin(a) ** 0.6);
-    if (h > 0.0005 && i < rows) {
-      // パールうろこ：まん中を盛り上げ、白い石灰質の粒に見せる
-      const aft = pt(i + 1, j + o);
-      const peak = add([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], b.nrm(t, a, side), h + 0.004);
-      const w = mixc(c, 0xfffaf0, 0.5);
-      m.tri(p, peak, fore, mixc(gain(c, (1 - k) * jit), w, 0.35)); m.tri(peak, q, fore, gain(c, (1 - k) * jit)); m.tri(q, peak, aft, gain(c, (1 + k * 0.6) * jit)); m.tri(peak, p, aft, w);
-      continue;
-    }
     m.tri(p, q, fore, gain(c, (1 - k) * jit * line));
     if (i < rows) m.tri(q, p, pt(i + 1, j + o), gain(c, (1 + k * 0.6) * jit));
   }

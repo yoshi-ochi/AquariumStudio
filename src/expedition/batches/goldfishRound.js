@@ -4,19 +4,22 @@ import { RED_FIN, WHITE_FIN, inkRay } from './goldfishLong.js';
 /** 背びれのある丸い体（琉金・出目金・オランダ・珍珠鱗の型）の品種 */
 const CALICO_FIN = (seed, ink = 0.32, red = 0.3) => [0xe6e6e4, 0xf6f6f4, { blot: [{ color: C.orange, amount: red, seed: seed + 3, scale: 3, k: 0.7 }, inkRay(ink, seed)] }];
 
+/** 胸びれ：丸くふくらんだ胴に埋まらないよう、えらぶたのすぐ後ろから外へ開く */
+const OUT = { t: 0.255, a: 2.0, dir: [-0.42, -0.34, 1] };
+
 export const ROUND = {
   // 玉サバ：琉金の丸い体に、長い一枚尾（吹き流し）。錦鯉のような紅白
   tamasaba: {
-    shape: 'hump', D: 0.68, W: 0.72, paint: sarasa({ seed: 5, amount: 0.5, high: 0.4, scale: 4.2, red: 0xd8301a }),
+    shape: 'hump', D: 0.72, W: 0.66, paint: sarasa({ seed: 5, amount: 0.5, high: 0.4, scale: 4.2, red: 0xd8301a }),
     fin: WHITE_FIN, dorC: [0xe85030, 0xfaeae0], tailC: [0xf4b8a0, 0xfdf6f0, { to: 0.4 }],
     tail: { one: true, len: 0.84, mid: 0.26, up: 0.58, round: 0.08, sweep: 0.14, droop: 0.04 },
-    dor: { t0: 0.39, t1: 0.81, h: 0.3, back: 0.4, lean: 0.55 }, ana: { pair: false, h: 0.22 }, pec: { len: 0.228 }, pel: { len: 0.252 },
+    dor: { t0: 0.42, t1: 0.92, h: 0.3, back: 0.4, lean: 0.55 }, ana: { t: 0.86, w: 0.07, pair: false, h: 0.22 }, pec: { len: 0.228 }, pel: { t: 0.52, len: 0.252 },
   },
   // キャリコ：琉金の体形に、赤・墨・浅葱のまだら。長い開き尾
   calicoryukin: {
-    shape: 'hump', D: 0.78, W: 0.74, paint: calico({ seed: 17, blue: 0.75, red: 0.42, ink: 0.42, rouge: 0xe86a28 }), fin: CALICO_FIN(6, 0.4, 0.34),
-    tail: { type: 'long', len: 0.81, droop: 0.14 }, dor: { t0: 0.39, t1: 0.81, h: 0.36, back: 0.4, lean: 0.45 },
-    ana: { h: 0.23, droop: 0.02 }, pec: { len: 0.24 }, pel: { len: 0.288 }, eye: { iris: 0x4a4038 },
+    shape: 'hump', D: 0.8, W: 0.66, paint: calico({ seed: 17, blue: 0.75, red: 0.42, ink: 0.42, rouge: 0xe86a28 }), fin: CALICO_FIN(6, 0.4, 0.34),
+    tail: { type: 'long', len: 0.81, droop: 0.14 }, dor: { t0: 0.42, t1: 0.92, h: 0.36, back: 0.4, lean: 0.45 },
+    ana: { t: 0.86, w: 0.07, h: 0.23, droop: 0.02 }, pec: { len: 0.24 }, pel: { t: 0.52, len: 0.288 }, eye: { iris: 0x4a4038 },
   },
   // 土佐錦魚：とがった口先と丸い胴。水平に開いた尾の先が前へ反転する
   tosakin: {
@@ -65,21 +68,21 @@ export const ROUND = {
   },
   // 浜錦：パールうろこの丸い体と、頭の上の左右2つの水ぶくれのようなこぶ
   hamanishiki: {
-    shape: 'ball', D: 0.76, W: 0.88, paint: sarasa({ seed: 61, amount: 0.46, high: 0.3, red: 0xe2482a }), pearl: 0.022, fin: [0xf4c8b4, 0xfdf4ee],
-    domes: { t: 0.13, r: 0.098, out: 0.03, col: 0xee6a40 }, tail: { type: 'long', len: 0.55, droop: 0.07, rows: 4 },
-    dor: { t0: 0.39, t1: 0.81, h: 0.26, lean: 0.5 }, ana: { h: 0.16 }, pec: { len: 0.192 }, pel: { len: 0.204 }, eye: { t: 0.13, a: 1.42, r: 0.027 },
+    shape: 'ball', D: 0.78, W: 1.04, low: 1, box: 1, paint: sarasa({ seed: 61, amount: 0.46, high: 0.3, red: 0xe2482a }), pearl: { N: 18, rows: 10 }, fin: [0xf4c8b4, 0xfdf4ee],
+    domes: { t: 0.145, r: 0.085, out: 0.035, col: 0xee6a40 }, tail: { type: 'long', len: 0.55, droop: 0.07, rows: 3 },
+    dor: { t0: 0.45, t1: 0.92, h: 0.26, lean: 0.5 }, ana: { t: 0.9, w: 0.06, h: 0.16 }, pec: { ...OUT, len: 0.192 }, pel: { t: 0.55, len: 0.204 }, eye: { t: 0.13, a: 1.42, r: 0.027 },
   },
   // 珍珠鱗（ピンポンパール）：球の体に短いひれ。うろこ1枚ずつが白く盛り上がる
   chinshurin: {
-    shape: 'sphere', D: 0.84, W: 0.98, low: 1.02, box: 1, paint: plain(0xee7a1e, 0xfbe0b4, 1.3, 2.5), pearl: 0.026, fin: [0xf09040, 0xfbe4c8],
-    tail: { type: 'short', len: 0.34, open: 0.8, n: 12, rows: 3, pleat: 0.03 }, dor: { t0: 0.4, t1: 0.76, h: 0.2, lean: 0.5, n: 10 },
-    ana: { h: 0.11 }, pec: { len: 0.156 }, pel: { len: 0.144 }, eye: { t: 0.115, r: 0.027 },
+    shape: 'sphere', D: 0.93, W: 1.04, low: 1, box: 1, paint: plain(0xee7a1e, 0xfbe0b4, 1.3, 2.5), pearl: { N: 20, rows: 12 }, fin: [0xf09040, 0xfbe4c8],
+    tail: { type: 'short', len: 0.42, open: 0.8, n: 12, rows: 3, pleat: 0.03 }, dor: { t0: 0.45, t1: 0.92, h: 0.25, lean: 0.55, n: 14 },
+    ana: { t: 0.9, w: 0.06, h: 0.14 }, pec: { ...OUT, len: 0.19 }, pel: { t: 0.55, len: 0.19 }, eye: { t: 0.115, r: 0.027 },
   },
   // 穂竜：銀青の地に金の更紗。パールうろこ・出目・軽い肉瘤
   horyu: {
-    shape: 'ball', D: 0.74, W: 0.9, paint: horyu({ seed: 8, amount: 0.44 }), pearl: 0.018, fin: [0x9aa6ac, 0xe8dcc0, { blot: { color: 0xe0a848, amount: 0.36, seed: 3, scale: 3, k: 0.7 } }],
+    shape: 'ball', D: 0.76, W: 1.04, low: 1, box: 1, paint: horyu({ seed: 8, amount: 0.44 }), pearl: { N: 16, rows: 10 }, fin: [0x9aa6ac, 0xe8dcc0, { blot: { color: 0xe0a848, amount: 0.36, seed: 3, scale: 3, k: 0.7 } }],
     hood: { high: 0.9, cheek: 0.15, snout: 0.1, end: 0.24, amp: 0.055, nt: 7, na: 8, col: plain(0xdc9c38, 0xe8c070) }, lip: 0xc8a888,
-    tail: { type: 'long', len: 0.59, droop: 0.1, rows: 4 }, dor: { t0: 0.39, t1: 0.81, h: 0.29, lean: 0.45 }, ana: { h: 0.17 }, pec: { len: 0.204 }, pel: { len: 0.216 },
+    tail: { type: 'long', len: 0.59, droop: 0.1, rows: 3 }, dor: { t0: 0.45, t1: 0.92, h: 0.29, lean: 0.45, n: 14 }, ana: { t: 0.9, w: 0.06, h: 0.17 }, pec: { ...OUT, len: 0.204 }, pel: { t: 0.55, len: 0.216 },
     eye: { kind: 'tele', t: 0.14, a: 1.2, r: 0.054, out: 0.085, iris: 0xb89040, pup: 0.52 },
   },
 };
