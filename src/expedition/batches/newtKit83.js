@@ -8,12 +8,12 @@ import { Faces, V, centerZ, curve, done, floating, legOf, limbTube, skull, spine
  * 全長1、+X が頭、y = 0 が地面（アシナシイモリは体の中心が原点）。種は newts83.js の表で分ける。長さの値は全長の 1/1000。
  *   vent 尾の付け根の位置、neck 頭の付け根の位置
  *   tail [付け根からの割合, 背まで, 腹まで, 半幅]、trunk [尾の付け根から首までの割合, 背まで, 腹まで, 半幅]
- *   head { w 半幅, top, bot, a, b 口先の丸み, my 口の高さ, neck 首のくびれ }
+ *   head { w 半幅, top, bot, a, b 口先の丸み, my 口の高さ, pinch 首のくびれ, nose 口先の幅の下限, blunt 口先の厚み（0 薄い 〜 1 鈍く丸い） }
  */
 const pick = (h, ...x) => (typeof h === 'function' ? h(...x) : h);
 
 export function newtBody({ vent, neck, tail, body, head, height, sway = 16, waves = 1.05, grooves = 0, depth = 0.07, line = 0, tailRings = 8, pt = 0.95, pb = 0.9, tp = 1.15 }) {
-  const { w, top, bot, a = 2.6, b = 1.9, my = -4, pinch = 0.9, nose = 0.12 } = head;
+  const { w, top, bot, a = 2.6, b = 1.9, my = -4, pinch = 0.9, nose = 0.12, blunt = 0 } = head;
   const keys = [
     ...tail.slice().reverse().map(([k, t, d, h]) => [vent - k * (vent + 0.5), trunk(t, d, h, tp, tp)]),
     ...body.map(([k, t, d, h]) => [vent + 0.012 + k * (neck - vent - 0.03), trunk(t, d, h, pb, pt)]),
@@ -22,8 +22,8 @@ export function newtBody({ vent, neck, tail, body, head, height, sway = 16, wave
   const hl = 0.5 - neck;
   for (const u of [0.08, 0.3, 0.52, 0.7, 0.84, 0.94, 1]) {
     const L = w * Math.max(nose, prof(u, a, b)) * (1 - (1 - pinch) * smooth(0.3, 0, u));
-    const t = my + (top - my) * Math.max(0.14, prof(u, 2.4, 1.7));
-    const d = my - (bot + my) * (1 - 0.35 * u) * Math.max(0.2, prof(u, 6, 1.7));
+    const t = my + (top - my) * Math.max(0.14 + 0.2 * blunt, prof(u, 2.4 + 2.6 * blunt, 1.7 + 0.8 * blunt));
+    const d = my - (bot + my) * (1 - 0.35 * u) * Math.max(0.2 + 0.1 * blunt, prof(u, 6, 1.7 + 0.5 * blunt));
     keys.push([neck + u * hl, skull(t, [L * 0.68, my + (t - my) * 0.76], [L * 0.97, my + (t - my) * 0.25], [L, my], [L * 0.86, my - (my - d) * 0.5], d)]);
   }
   const yaw = (s) => sway * Math.sin((neck - s) * Math.PI * 2 * waves) * smooth(neck + 0.04, neck - 0.1, s);
@@ -123,7 +123,7 @@ export function newt(o) {
       const { u, deg, r, sink = 0.45, ...e } = o.eye;
       parts.push(...eye(B.on(B.u(u), deg, q, -r * sink), r, { k: 8, turn: [0.1, -0.2, 0], ...e }));
     }
-    const m = B.on(B.u(0.95), o.nostril?.deg ?? 62, q, 0.0003);
+    const m = B.on(B.u(0.95), o.nostril?.deg ?? 62, q, 0.0003 + 0.0012 * (o.head.blunt ?? 0));
     parts.push(eyeRings(m.p, m.n, [[o.nostril?.r ?? 0.002, 0, 0x0c0a09]], { k: 5 }));
     if (o.fore) parts.push(...walker(B, q, { s: B.neck - 0.045, ...o.fore }));
     if (o.hind) parts.push(...walker(B, q, { s: B.vent + 0.02, back: true, ...o.hind }));
