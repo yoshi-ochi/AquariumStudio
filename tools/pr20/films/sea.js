@@ -87,9 +87,9 @@ export const SEA = [
     sets: () => ({ sea: makeField({ id: 'whale', creatures: { zatoukujira: 3, bandou: 8 } }) }),
     grade: { con: 1.15, sat: 1.3 },
     shots: [
-      { d: 7, on: solo('zatoukujira', 0), until: running('zatoukujira', 0), make: () => above({ id: 'zatoukujira', d: 27, az: 75, h: 2.2, fov: 60, up: 3 }) },
+      { d: 7, rate: 0.5, on: solo('zatoukujira', 0), until: running('zatoukujira', 0, 52), make: () => above({ id: 'zatoukujira', d: 27, az: 75, h: 2.2, fov: 60, up: 3 }) },
       { d: 10, make: () => follow({ id: 'zatoukujira', i: 2, d: [19, 14], az: [40, 70], el: -16, fov: 60 }) },
-      { d: 7, on: solo('zatoukujira', 1), until: running('zatoukujira', 1), make: () => above({ id: 'zatoukujira', i: 1, d: [24, 28], az: 50, h: 1.6, fov: 60, up: 3 }) },
+      { d: 7, rate: 0.5, on: solo('zatoukujira', 1), until: running('zatoukujira', 1), make: () => above({ id: 'zatoukujira', i: 1, d: [24, 28], az: 50, h: 1.6, fov: 60, up: 3 }) },
       { d: 11, make: () => follow({ id: 'bandou', d: 6.5, az: [40, 70], el: -8, fov: 55 }) },
       { d: 10, make: () => follow({ id: 'zatoukujira', i: 2, d: [14, 22], az: [0, 20], el: -35, fov: 62 }) },
     ],

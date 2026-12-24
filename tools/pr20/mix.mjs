@@ -12,6 +12,8 @@ import { writeSound } from './sound.mjs';
 const [OUT, REPO, DEST, ...ONLY] = process.argv.slice(2);
 const BGM = { loop: 'docs/sns/play-01/bgm_loop.wav', dreamy: 'docs/sns/reel-01/bgm_dreamy.wav', hikari: 'tools/audio/out/bgm-hikari.wav' };
 const VOL = { loop: 0.32, dreamy: 0.4, hikari: 0.6 };
+/** 映像の上限（kbps）。保存先は無料の 1GB なので控えめにし、細かい物が一斉に動く回だけ上げる（1本 50MB まで） */
+const RATE = { '01': 7500, 14: 5500, 16: 5500 };
 const run = (args) => {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-y', ...args], { encoding: 'utf8', maxBuffer: 2 ** 26 });
   if (r.status) throw new Error(r.stderr.slice(-1500));
@@ -45,6 +47,6 @@ for (const [i, p] of POSTS.entries()) {
   const lufs = Number(run(['-i', wav, '-af', 'ebur128', '-f', 'null', '-']).match(/I:\s+(-?[\d.]+) LUFS(?![\s\S]*I:\s)/)[1]);
   const gain = (no === '04' ? -19 : -15) - lufs;
   const mp4 = path.join(DEST, `${p.id}.mp4`);
-  run(['-i', f(`${p.id}.raw.mp4`), '-i', wav, '-map', '0:v', '-map', '1:a', '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.89:level=false`, '-c:v', 'libx264', '-preset', 'medium', '-threads', '3', '-crf', '21', '-maxrate', '3500k', '-bufsize', '7M', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '60', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-t', '45', '-movflags', '+faststart', mp4]);
+  run(['-i', f(`${p.id}.raw.mp4`), '-i', wav, '-map', '0:v', '-map', '1:a', '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.79:level=false`, '-c:v', 'libx264', '-preset', 'medium', '-threads', '3', '-crf', '21', '-maxrate', `${RATE[no] ?? 3500}k`, '-bufsize', `${2 * (RATE[no] ?? 3500)}k`, '-pix_fmt', 'yuv420p', '-r', '30', '-g', '60', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-t', '45', '-movflags', '+faststart', mp4]);
   console.log(p.id, `${(fs.statSync(mp4).size / 1048576).toFixed(1)}MB`, `${lufs} → ${(lufs + gain).toFixed(1)} LUFS`, `音の合図 ${cues.length}`, `声 ${voice.length}`);
 }
