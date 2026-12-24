@@ -7,6 +7,6 @@ import { POSTS } from './posts.mjs';
 const [OUT, DEST, ...ONLY] = process.argv.slice(2);
 for (const p of POSTS) {
   if (ONLY.length && !ONLY.includes(p.id.slice(0, 2))) continue;
-  execFileSync('py', ['tools/reel/cover.py', path.join(OUT, `${p.id}-still.jpg`), OUT, ...p.cover], { stdio: 'inherit' });
+  execFileSync('py', ['tools/reel/cover.py', path.join(OUT, `${p.id}-still.jpg`), OUT, ...p.cover, '--bold'], { stdio: 'inherit' });
   fs.copyFileSync(path.join(OUT, 'cover.jpg'), path.join(DEST, `${p.id}-cover.jpg`));
 }

@@ -65,8 +65,8 @@ export const TANKS = [
     shots: [
       { d: 9, cam: tunnelWalk(12.5, [1.6, 1.5, -4], [-1.2, 1.7, -4]) },
       { d: 9, make: () => breathe(watch({ id: 'madaraotobi', i: 2, p: [[0, 1.5, 5], [0, 1.5, -2]], fov: 70, lag: 1.2, home: [0, 4, -4], mix: 0.75 })) },
-      { d: 9, cam: tunnelWalk(3, [3, 0.7, -2.6], [3, 1.1, -3]) },
-      { d: 9, cam: tunnelWalk(-1.5, [-3, 1.1, -3], [-2.2, 1.7, -3.6]) },
+      { d: 9, make: () => breathe(watch({ id: 'manta', i: 'near', p: [[0, 1.5, 2.5], [0, 1.5, -2.5]], fov: 72, lag: 1.4 })) },
+      { d: 9, make: () => breathe(watch({ id: 'aoumigame', i: 'near', p: [[0, 1.5, -2], [0, 1.5, -2.8]], fov: 56, lag: 1.4 })) },
       { d: 9, cam: tunnelWalk(9, [-2, 1.2, -4], [0.6, 1.9, -4]) },
     ],
     lines: [],

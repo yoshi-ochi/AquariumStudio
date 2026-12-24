@@ -86,7 +86,7 @@ const SEAWARD = (225 * Math.PI) / 180;
  * front：水槽の正面のガラス側（±49度）から撮る
  * sea：岸のある海で、カメラをいつも陸側に置いて沖を向ける（岸の坂を背景に入れない）
  */
-export function follow({ id, i = 0, d = 3, az = 90, el = 8, rel = true, fov = 40, lag = 3, up = 0, keep = null, lead = 0, sea = false, front = false, fill = 0.92, pick = null }) {
+export function follow({ id, i = 0, d = 3, az = 90, el = 8, rel = true, fov = 40, lag = 3, up = 0, keep = null, lead = 0, sea = false, under = false, front = false, fill = 0.92, pick = null }) {
   let s = null;
   let who = i;
   const at = (v, u) => (Array.isArray(v) ? lerp(v[0], v[1], u) : v);
@@ -123,10 +123,10 @@ export function follow({ id, i = 0, d = 3, az = 90, el = 8, rel = true, fov = 40
     }
     const p = [s.t[0] + Math.sin(a) * Math.cos(e) * D, s.t[1] + Math.sin(e) * D, s.t[2] + Math.cos(a) * Math.cos(e) * D];
     if (keep) for (let n = 0; n < 3; n++) p[n] = Math.min(keep[n * 2 + 1], Math.max(keep[n * 2], p[n]));
-    // 海：潜っている相手を追うときは、カメラを水面より上へ出さない
+    // 海：潜っている相手を追うときは、カメラを水面より上へ出さない（under は相手が水面のそばへ来ても守る）
     if (ctx.stage) {
       const top = ctx.stage.waterAt(p[0], p[2], window.vt / 1000) - 0.9;
-      if (w[1] < top - 0.3) p[1] = Math.min(p[1], top);
+      if (under || w[1] < top - 0.3) p[1] = Math.min(p[1], top);
     }
     const L = (rel ? lead : 0);
     return { p, t: [s.t[0] + Math.sin(s.h ?? 0) * L, s.t[1] + up, s.t[2] + Math.cos(s.h ?? 0) * L], fov: at(fov, u) };
@@ -181,10 +181,12 @@ export function above({ id, i = 0, d = 20, az = 80, h = 2.5, fov = 50, lag = 1.6
     return { p: [s.t[0] + (s.o[0] * D) / s.d, surf + h, s.t[1] + (s.o[1] * D) / s.d], t: [s.t[0], lerp(surf, s.y, 0.6) + up, s.t[1]], fov };
   };
 }
-/** 決めた所に立つ人が、泳ぐ個体を目で追う（水槽の外から） */
+/** 決めた所に立つ人が、泳ぐ個体を目で追う（水槽の外から）。i が 'near' なら、始めの立ち位置にいちばん近い個体 */
 export function watch({ id, i = 0, p, fov = 60, lag = 1, mix = 1, home = null }) {
   let s = null;
+  const near = (m, f) => -Math.hypot(f.position.x - p[0][0], f.position.z - p[0][2]);
   return (u, dt, ctx) => {
+    if (i === 'near') i = best(ctx.tank, id, near);
     const w = whereIs(ctx.tank, id, i) ?? [0, 1, 0];
     const g = home ? mix3(home, w, mix) : w;
     s = s ? mix3(s, g, 1 - Math.exp(-lag * dt)) : g;
@@ -195,15 +197,43 @@ export function watch({ id, i = 0, p, fov = 60, lag = 1, mix = 1, home = null })
 /** 群れ（インスタンス描画）の中心を追う。az は世界の向き */
 export function followSchool({ n = 0, d = 12, az = [0, 40], el = 0, fov = 50, lag = 1.2, summary }) {
   let s = null;
+  let last = null;
   const at = (v, u) => (Array.isArray(v) ? lerp(v[0], v[1], u) : v);
   return (u, dt, ctx) => {
-    const g = ctx.schools()[n];
+    // 群れの並び順は変わるので、前のコマの場所にいちばん近い群れを追い続ける
+    const all = ctx.schools();
+    const g = last ? all.reduce((a, b) => (Math.hypot(b.x - last.x, b.y - last.y, b.z - last.z) < Math.hypot(a.x - last.x, a.y - last.y, a.z - last.z) ? b : a), all[0]) : all[n];
+    if (g) last = { x: g.x, y: g.y, z: g.z };
     const w = g ? [g.x, g.y, g.z] : [0, 8, 0];
     s = s ? mix3(s, w, 1 - Math.exp(-lag * dt)) : w;
     const a = (at(az, u) * Math.PI) / 180;
     const e = (at(el, u) * Math.PI) / 180;
     const D = at(d, u);
     return { p: [s[0] + Math.sin(a) * Math.cos(e) * D, s[1] + Math.sin(e) * D, s[2] + Math.cos(a) * Math.cos(e) * D], t: s, fov: at(fov, u) };
+  };
+}
+
+/** 群れのいちばん近くを泳ぐ個体を、群れを背にして撮る（az … 群れの正面から横へずらす角度） */
+export function atSchool({ id, d = 9, az = 8, fov = 60, lag = 1.4 }) {
+  let who = null;
+  let c = null;
+  let s = null;
+  const at = (v, u) => (Array.isArray(v) ? lerp(v[0], v[1], u) : v);
+  return (u, dt, ctx) => {
+    const near = (p, g) => Math.hypot(p[0] - g.x, p[1] - g.y, p[2] - g.z) - (g.r ?? 0);
+    const all = ctx.schools().filter((g) => g.n > 150 || g === ctx.schools()[0]);
+    if (who == null) who = best(ctx.tank, id, (m, f) => -Math.min(...all.map((g) => near([f.position.x, f.position.y, f.position.z], g))));
+    const w = whereIs(ctx.tank, id, who) ?? [0, 8, 0];
+    const from = c ?? w;
+    const g = all.reduce((a, b) => (near(from, b) < near(from, a) ? b : a), all[0]);
+    c = c ? mix3(c, [g.x, g.y, g.z], 1 - Math.exp(-0.8 * dt)) : [g.x, g.y, g.z];
+    s = s ? mix3(s, w, 1 - Math.exp(-lag * dt)) : w;
+    // 群れ・個体・カメラを一直線に並べる（上下も）
+    const a = Math.atan2(s[0] - c[0], s[2] - c[2]) + (at(az, u) * Math.PI) / 180;
+    const [e, D] = [Math.max(-0.6, Math.min(0.6, Math.atan2(s[1] - c[1], Math.hypot(s[0] - c[0], s[2] - c[2])))), at(d, u)];
+    const p = [s[0] + Math.sin(a) * Math.cos(e) * D, s[1] + Math.sin(e) * D, s[2] + Math.cos(a) * Math.cos(e) * D];
+    if (ctx.stage) p[1] = Math.min(p[1], ctx.stage.waterAt(p[0], p[2], window.vt / 1000) - 0.9);
+    return { p, t: s, fov: at(fov, u) };
   };
 }
 
@@ -223,8 +253,13 @@ export const breathe = (c, amp = 0.012) => (u, dt, ctx, lt) => {
   return { ...v, p: [v.p[0] + Math.sin(lt * 0.7) * amp, v.p[1] + Math.sin(lt * 1.1 + 1) * amp * 0.7, v.p[2]] };
 };
 
+/** n コマだけ、描かずに進める（studio.js の until。on の合図が効くのを待つ） */
+export const after = (n) => () => n-- <= 0;
 /** 合図のあと、助走を始めるまで（描かずに進める条件。studio.js の until） */
-export const running = (id, i) => (s) => !!motions(s, id)[i]?.ev?.plan;
+export const running = (id, i, wait = 0) => {
+  let n = -1; // wait … 助走を始めてから、さらに待つコマ数。-1 … 前の跳躍が終わるのを待っている
+  return (s) => (motions(s, id)[i]?.ev?.plan ? n >= 0 && n++ >= wait : ((n = 0), false));
+};
 
 /** 個体の動きの状態を、ゲームにある別の状態へ進める（例：ラッコを食事の状態に） */
 export const act = (s, id, i, state) => Object.assign(motions(s, id)[i] ?? {}, state);
@@ -252,5 +287,19 @@ const orbitDeg = ({ c, d, az, el, up, fov }) => (u) => {
   const [a, e, D] = [(at(az) * Math.PI) / 180, (at(el) * Math.PI) / 180, at(d)];
   return { p: [c[0] + Math.sin(a) * Math.cos(e) * D, c[1] + up + Math.sin(e) * D, c[2] + Math.cos(a) * Math.cos(e) * D], t: [c[0], c[1] + up, c[2]], fov: at(fov) };
 };
-/** 陸の仲間に、いっせいに飛び込む合図を出す（ゲームの「1羽が飛び込むとつられて続く」と同じ合図） */
-export const plunge = (s, time, ids) => ids.forEach((id) => { const m = motions(s, id)[0]; if (m) m.sh.plunge = time; });
+/** 撮る前に群れを陸へ集める条件（studio.js の until）：陸の仲間は留まらせ、泳いでいる仲間は陸へ上がりたくさせる。1か所に n 羽集まるまで */
+export const gathered = (ids, n, r = 5) => (s) => {
+  for (const m of ids.flatMap((id) => motions(s, id))) {
+    if (m.st === 'ashore') Object.assign(m, { t: Infinity, bump: 0 }).need.stay = 0;
+    else Object.assign(m.need, { cold: 1, tired: 1 });
+  }
+  return crowd(s, ids, r).n >= n;
+};
+/** 集まった群れを、水ぎわに近い順に飛び込ませる。先頭が1羽で跳び、少し置いて次々に続く（跳ぶ動きはゲームのまま） */
+export function plunge(s, ids, { r = 5, lead = 1.3, gap = 0.22 } = {}) {
+  const c = crowd(s, ids, r).p;
+  const all = ids.flatMap((id) => motions(s, id)).filter((m) => m.st === 'ashore').sort((p, q) => p.spot.d - q.spot.d);
+  const inside = all.filter((m) => Math.hypot(m.rx - c[0], m.rz - c[2]) < r);
+  all.filter((m) => !inside.includes(m)).forEach((m, i) => (m.t = lead + 1 + (i % 9) * 0.5));
+  inside.forEach((m, i) => (m.t = i ? lead + i * gap : 0));
+}

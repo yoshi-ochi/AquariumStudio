@@ -1,6 +1,6 @@
 /** 環境保護区のフィールドで撮る回（開発用） */
 import { makeField } from '../sets.js';
-import { above, act, best, crowdCam, cue, farOut, follow, followSchool, motions, plunge, running } from '../kit.js';
+import { above, act, after, atSchool, best, crowdCam, cue, farOut, follow, followSchool, gathered, motions, plunge, running } from '../kit.js';
 
 /** 胸の上で貝を割って食べているところから始める（lifeRaft.js の eat） */
 const EATING = { st: 'eat', t: 40, p: 0, snack: 1, roll: 0, spin: null };
@@ -20,6 +20,14 @@ const solo = (id, i) => (s) => {
 /** 水面から 4m ほどの所を泳いでいる個体 */
 const diving = (m, f) => -Math.abs(f.parent.userData.ctx.box.surf - f.position.y - 4) + Math.min(3, m.v ?? 0);
 const BIRDS = ['adelie', 'emperorpenguin'];
+/** まわりをいちばん多くの仲間が泳いでいる個体 */
+const flocking = (m, f) => (m.st === 'swim' ? f.parent.children.filter((o) => o.userData.motion?.st === 'swim' && o.position.distanceTo(f.position) < 7).length : -9);
+/** 集めるために寒がらせた群れを、元の気分に戻して海へ帰す */
+const letGo = (s) => {
+  for (const m of BIRDS.flatMap((id) => motions(s, id))) Object.assign(m.need, { cold: 0, tired: 0 });
+  plunge(s, BIRDS, { r: 3 });
+};
+const flying = (m, f) => (m.st === 'swim' ? 0 : -9) - Math.abs(f.parent.userData.ctx.box.surf - f.position.y - 2.5);
 
 export const SEA = [
   {
@@ -41,12 +49,12 @@ export const SEA = [
     sets: () => ({ sea: makeField({ id: 'icefloe', creatures: { adelie: 80, emperorpenguin: 40 } }) }),
     grade: { con: 1.1, sat: 1.2 },
     shots: [
-      { d: 7, on: (s) => (s.go = 0), each: (s, u, lt, time) => lt > 1.2 && !s.go && ((s.go = 1), plunge(s, time, BIRDS)), make: () => crowdCam(BIRDS, { d: [15, 12], az: [232, 245], el: 13, up: 0.4, fov: 50, r: 8 }) },
-      { d: 6, make: () => follow({ id: 'adelie', i: 6, d: [2.8, 2.3], az: [70, 100], el: -4, fov: 52, sea: true }) },
+      { d: 7, on: (s) => (s.go = 0), until: gathered(BIRDS, 11, 3), each: (s, u, lt) => lt > 0.2 && !s.go && ((s.go = 1), plunge(s, BIRDS, { r: 3 })), make: () => crowdCam(BIRDS, { d: [9.5, 8], az: [232, 245], el: 12, up: 0.3, fov: 50, r: 3 }) },
+      { d: 6, make: () => follow({ id: 'adelie', pick: flying, d: [2.8, 2.3], az: [70, 100], el: -4, fov: 52, sea: true }) },
       { d: 8, make: () => follow({ id: 'adelie', pick: diving, d: [3.2, 4.6], az: [30, 70], el: [-34, -26], fov: 72, sea: true }) },
-      { d: 7, make: () => crowdCam(['emperorpenguin'], { d: [5, 4], az: [215, 235], el: 6, up: 0.5, fov: 46, r: 3 }) },
-      { d: 6, make: () => follow({ id: 'emperorpenguin', i: 9, d: [3.4, 2.8], az: [40, 70], el: -6, fov: 54, sea: true }) },
-      { d: 11, make: () => follow({ id: 'adelie', pick: diving, d: [2, 5], az: [60, 100], el: [-6, -16], fov: 58, sea: true }) },
+      { d: 7, until: gathered(BIRDS, 9, 3), make: () => crowdCam(BIRDS, { d: [7.5, 6.2], az: [215, 235], el: 7, up: 0.45, fov: 46, r: 3 }) },
+      { d: 6, on: letGo, until: after(180), make: () => follow({ id: 'emperorpenguin', pick: flying, d: [3.4, 2.8], az: [40, 70], el: -6, fov: 54, sea: true }) },
+      { d: 11, make: () => follow({ id: 'adelie', pick: flocking, d: [2, 5], az: [60, 100], el: [-6, -16], fov: 58, sea: true }) },
     ],
     lines: [],
   },
@@ -66,11 +74,11 @@ export const SEA = [
     id: '11-manta', field: true, pre: 20,
     sets: () => ({ sea: makeField({ id: 'reef', creatures: { nanyoumanta: 6, kiirohagi: 30, hanagoi: 40, gingame: 500 } }) }),
     shots: [
-      { d: 6, make: () => follow({ id: 'nanyoumanta', pick: farOut, d: [6.5, 4.8], az: [20, 45], el: -18, fov: 58, sea: true }) },
-      { d: 10, on: cueFar('nanyoumanta', 'loop'), make: () => follow({ id: 'nanyoumanta', i: K, d: 5.6, az: 90, el: -4, fov: 60, sea: true }) },
-      { d: 7, make: () => follow({ id: 'nanyoumanta', pick: farOut, d: [5.2, 4.2], az: [165, 140], el: 14, fov: 55, sea: true }) },
-      { d: 10, on: cueFar('nanyoumanta', 'loop'), make: () => follow({ id: 'nanyoumanta', i: K, d: 5, az: 60, el: 0, fov: 60, sea: true }) },
-      { d: 12, make: () => follow({ id: 'nanyoumanta', pick: farOut, d: [5, 8.5], az: [10, 40], el: -30, fov: 60, sea: true }) },
+      { d: 6, make: () => follow({ id: 'nanyoumanta', pick: farOut, d: [6.5, 4.8], az: [20, 45], el: -18, fov: 58, sea: true, under: true }) },
+      { d: 10, on: cueFar('nanyoumanta', 'loop'), make: () => follow({ id: 'nanyoumanta', i: K, d: 5.6, az: 90, el: -4, fov: 60, sea: true, under: true }) },
+      { d: 7, make: () => follow({ id: 'nanyoumanta', pick: farOut, d: [5.2, 4.2], az: [165, 140], el: 14, fov: 55, sea: true, under: true }) },
+      { d: 10, on: cueFar('nanyoumanta', 'loop'), make: () => follow({ id: 'nanyoumanta', i: K, d: 5, az: 60, el: 0, fov: 60, sea: true, under: true }) },
+      { d: 12, make: () => follow({ id: 'nanyoumanta', pick: farOut, d: [5, 8.5], az: [10, 40], el: -30, fov: 60, sea: true, under: true }) },
     ],
     lines: [],
   },
@@ -105,8 +113,9 @@ export const SEA = [
     grade: { con: 1.15, sat: 1.25 },
     shots: [
       { d: 9, make: () => follow({ id: 'shachi', d: [10, 7], az: [30, 55], el: -8, fov: 55 }) },
-      { d: 9, make: () => followSchool({ d: 9, az: [0, 50], el: -10, fov: 62 }) },
-      { d: 6, on: solo('shachi', 0), until: running('shachi', 0), make: () => above({ id: 'shachi', d: 15, az: 70, h: 1.4, fov: 56, up: 1.5 }) },
+      { d: 3.8, make: () => followSchool({ d: 9, az: [0, 30], el: -10, fov: 62 }) },
+      { d: 6.2, make: () => atSchool({ id: 'shachi', d: [13, 10], fov: 62 }) },
+      { d: 5, rate: 0.5, on: solo('shachi', 0), until: running('shachi', 0, 21), make: () => above({ id: 'shachi', d: 15, az: 70, h: 1.4, fov: 56, up: 1.5 }) },
       { d: 12, make: () => follow({ id: 'shachi', i: 2, d: [6, 4.5], az: [25, 50], el: 2, fov: 52, fill: 1.35 }) },
       { d: 9, make: () => follow({ id: 'shachi', i: 4, d: [7, 13], az: [10, 40], el: -25, fov: 58 }) },
     ],
