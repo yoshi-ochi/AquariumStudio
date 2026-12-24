@@ -1,8 +1,7 @@
 /** 両生類の幼生・子と、爬虫類の子（形の作り方は reptile.js）。色と大きさの元は docs/model/juvenile.md */
 const axo = (c, gill, o = {}) => ({ plan: 'newt', stage: '幼体', len: 0.04, c, slim: 0.062, headW: 0.105, gill, gillL: 0.15, fin: c[1], finH: 0.07, finTo: 0.24, eye: 0.017, ex: 0.24, legL: 0.085, ...o });
 const larva = (len, c, o = {}) => ({ plan: 'newt', stage: '幼生', len, c, gill: 0xc05848, fin: c[2], finH: 0.06, eye: 0.018, legL: 0.085, legR: 0.85, ...o });
-const seaTurtle = (len, c, o = {}) => ({ plan: 'turtle', stage: '子ガメ', len, limb: 'flipper', shell: [0.27, 0.22, 0.1], head: 0.088, neck: 0.75, c, flip: 1, tail: 0.03, ...o });
-const pond = (len, c, o = {}) => ({ plan: 'turtle', stage: '子ガメ', len, shell: [0.27, 0.25, 0.13], stand: 0.1, head: 0.085, c, ...o });
+const young = (stage, len, o) => ({ plan: 'derive', stage, len, ...o });
 
 export const REPTILES = {
   // ---- 両生類 ----
@@ -19,23 +18,23 @@ export const REPTILES = {
   akameamagaeru: { plan: 'tadpole', stage: 'オタマジャクシ', len: 0.045, c: [0x8a7c64, 0xa09078, 0xd8d0bc], fin: 0xc8bca0, th: 0.12, iris: 0xf0d040, eye: 0.036, legs: 0x8aa060 },
   dartfrog: { plan: 'tadpole', stage: 'オタマジャクシ', len: 0.025, c: [0x343438, 0x424246, 0x6a6a6e], fin: 0x6a6a72, th: 0.095, fat: 0.14, iris: 0x8a8a90, legs: 0x3a4a7a },
   komorigaeru: { plan: 'froglet', stage: '子ガエル', len: 0.025, c: [0x6a5642, 0x7e6a54, 0xb8a488], flat: 2.2, star: true, legs: 0x6a5642, web: 0x8a7660, eye: 0.018, ex: 0.12, et: 0.86, iris: 0x2a221c, d: [[12, 0.014, 0x4a3a2c]] },
-  // ---- トカゲ・ワニ ----
-  yamori: { plan: 'lizard', stage: '幼体', len: 0.05, c: [0x8a8072, 0x9c9284, 0xdcd6ca], tail: 0.42, tr: 0.5, f: 0.05, head: [0.19, 0.078, 0.048], legL: 0.12, pad: 0xc8beae, z: [[0.06, 0.12, 0, 0.7, 0x4a4238], [0.19, 0.25, 0, 0.7, 0x4a4238], [0.32, 0.37, 0, 0.7, 0x4a4238], [0.46, 0.5, 0, 0.5, 0x5a5044], [0.6, 0.64, 0, 0.5, 0x5a5044], [0.74, 0.77, 0, 0.5, 0x5a5044]], eye: 0.028, iris: 0xc8b890 },
-  leopa: { plan: 'lizard', stage: '幼体', len: 0.09, c: [0xf0c838, 0xf4d458, 0xfaf4e4], tail: 0.38, tr: 0.95, f: 0.056, head: [0.21, 0.08, 0.058], legL: 0.12, legs: 0xf0dca0, z: [[0, 0.06, 0, 1, 0xf4f0ea], [0.06, 0.13, 0, 0.8, 0x32242c], [0.13, 0.2, 0, 1, 0xf4f0ea], [0.2, 0.28, 0, 0.8, 0x32242c], [0.28, 0.34, 0, 1, 0xf4f0ea], [0.42, 0.52, 0, 0.62, 0x3a2830], [0.62, 0.72, 0, 0.62, 0x3a2830], [0.84, 0.93, 0, 0.42, 0x3a2830]], eye: 0.027, iris: 0xc8b088 },
-  futoago: { plan: 'lizard', stage: '幼体', len: 0.1, c: [0xa08c70, 0xb4a084, 0xe8dcc4], tail: 0.5, tr: 0.55, f: 0.06, head: [0.17, 0.088, 0.058], legL: 0.13, z: [[0.52, 0.56, 0, 0.4, 0x6a5640], [0.63, 0.67, 0, 0.4, 0x6a5640], [0.74, 0.78, 0, 0.4, 0x6a5640], [0.1, 0.16, 0, 0.6, 0x7a664e], [0.24, 0.3, 0, 0.6, 0x7a664e], [0.38, 0.43, 0, 0.6, 0x7a664e]], s: [[0.6, 0.2, 0.012, 0xecdcb8], [0.7, 0.2, 0.012, 0xecdcb8], [0.79, 0.2, 0.01, 0xecdcb8]], beard: 0xc8b494, eye: 0.022, iris: 0xd89848 },
-  mizuootokage: { plan: 'lizard', stage: '幼体', len: 0.3, c: [0x26241f, 0x302c26, 0xd8c890], tail: 0.56, tr: 0.6, f: 0.042, head: [0.15, 0.044, 0.038], neck: 0.03, legL: 0.11, z: [[0.05, 0.085, 0, 1, 0xecc840], [0.14, 0.175, 0, 1, 0xecc840], [0.23, 0.265, 0, 1, 0xecc840], [0.32, 0.355, 0, 1, 0xecc840], [0.41, 0.445, 0, 1, 0xecc840], [0.955, 0.97, 0, 0.7, 0xe8d8a0]], d: [], s: [0.56, 0.62, 0.68, 0.74].flatMap((t) => [[t, 0.12, 0.009, 0xf0d050], [t, 0.34, 0.01, 0xf0d050], [t, 0.56, 0.009, 0xf0d050]]), eye: 0.015, iris: 0x8a5a30 },
-  saltwatercroc: { plan: 'lizard', stage: '子ワニ', len: 0.28, c: [0xc8b468, 0xd8c680, 0xf4ecc8], croc: 0xa89858, tail: 0.47, tr: 0.7, f: 0.056, head: [0.21, 0.068, 0.056], legL: 0.11, z: [[0.08, 0.12, 0, 0.75, 0x3a3420], [0.2, 0.24, 0, 0.75, 0x3a3420], [0.32, 0.36, 0, 0.75, 0x3a3420], [0.44, 0.48, 0, 0.7, 0x3a3420], [0.58, 0.62, 0, 0.7, 0x3a3420]], d: [[14, 0.009, 0x3a3420, 0.3, 0.8, 0.1, 0.6]], eye: 0.021, iris: 0xd8c050 },
-  mississippiwani: { plan: 'lizard', stage: '子ワニ', len: 0.2, c: [0x26261f, 0x32322a, 0xeee6c4], croc: 0x1e1e1a, tail: 0.47, tr: 0.7, f: 0.054, head: [0.2, 0.076, 0.054], legL: 0.105, z: [[0.09, 0.115, 0, 0.8, 0xe4cc50], [0.18, 0.205, 0, 0.8, 0xe4cc50], [0.27, 0.295, 0, 0.8, 0xe4cc50], [0.36, 0.385, 0, 0.8, 0xe4cc50], [0.46, 0.485, 0, 0.72, 0xe4cc50], [0.57, 0.595, 0, 0.72, 0xe4cc50], [0.68, 0.7, 0, 0.72, 0xe4cc50]], eye: 0.021, iris: 0xc8b048 },
+  // ---- トカゲ・ワニ（ここから下は成体の立体モデルから作る。書き方は derive.js。比率は、頭が相対的に大きく吻が短い向きに1〜2割までの推定） ----
+  yamori: young('幼体', 0.05, { head: [0.3, 1.1, 0.03, 0.01], ramp: [0x5a5248, 0x8f8678, 0xd8d0c2], z: [[0.06, 0.1, 0, 0.7, 0x4a4238], [0.17, 0.21, 0, 0.7, 0x4a4238], [0.28, 0.32, 0, 0.7, 0x4a4238]] }),
+  leopa: young('幼体', 0.09, { head: [0.28, 1.1, 0.04, 0.01], tail: [-0.12, 0.92], tiny: 0.08, c: [0xe8c034, 0xeccb52, 0xf0e8d8], z: [[0, 0.05, 0, 1, 0xe8e4de], [0.05, 0.12, 0, 0.85, 0x32242c], [0.12, 0.19, 0, 1, 0xe8e4de], [0.19, 0.26, 0, 0.85, 0x32242c], [0.26, 0.32, 0, 1, 0xe8e4de], [0.4, 0.49, 0, 0.6, 0x3a2830], [0.59, 0.68, 0, 0.6, 0x3a2830], [0.79, 0.83, 0, 0.5, 0x3a2830]] }),
+  futoago: young('幼体', 0.1, { head: [0.28, 1.08, 0.1, 0.05], ramp: [0x7a664e, 0xb0a084, 0xe4d8c0] }),
+  mizuootokage: young('幼体', 0.3, { head: [0.32, 1.1, 0.05, 0.02], ramp: [0x1e1d1a, 0x3a362c, 0xecc840] }),
+  saltwatercroc: young('子ワニ', 0.28, { head: [0.28, 1.1, 0.03, 0.01], snout: [0.36, 0.82], ramp: [0x7a6c40, 0xb8a560, 0xece4c0], z: [0.06, 0.15, 0.24, 0.33, 0.42, 0.52, 0.62, 0.72].map((t) => [t, t + 0.035, 0, 0.7, 0x3a3420]), d: [[14, 0.007, 0x3a3420, 0.4, 0.78, 0.2, 0.6]] }),
+  mississippiwani: young('子ワニ', 0.2, { head: [0.28, 1.1, 0.03, 0.01], snout: [0.36, 0.85], ramp: [0x1e1e19, 0x2e2e27, 0xe0d8b8], z: [0.05, 0.12, 0.19, 0.26, 0.33, 0.4, 0.49, 0.58, 0.67].map((t) => [t, t + 0.016, 0, 0.75, 0xdcc44c]) }),
   // ---- ヘビ ----
-  seguroumihebi: { plan: 'snake', stage: '幼体', len: 0.25, c: [0x1e1e22, 0xe8cc48, 0xeed868], paddle: [0xeed868, 0x26262a], f: 0.022, headW: 1.15 },
-  seakrait: { plan: 'snake', stage: '幼体', len: 0.4, c: [0x7aa4c4, 0x90b4d0, 0xe8e4d0], bands: [22, 0x1e222c, 0.45], paddle: [0x7aa4c4, 0x1e222c], seg: 44, f: 0.02, snout: 0xd8d8c0, headW: 1.1 },
-  ooanaconda: { plan: 'snake', stage: '幼体', len: 0.75, c: [0x5a6238, 0x6e7444, 0xd8c880], d: [[18, 0.014, 0x23231a, 0.12], [16, 0.01, 0x23231a, 0.5], [16, 0.005, 0xe0c040, 0.5]], f: 0.022, headW: 1.4, head: 0x6e6a40, waves: 1.6, mode: 0 },
-  // ---- カメ ----
-  akaumigame: seaTurtle(0.046, [0x6e4e34, 0x7e5c40, 0xc8b08c], { keel: 0x8c6a4c, keels: 3, keelH: 0.024, skin: 0x5e4634, head: 0.1, seam: 0x5a4030, edge: 0x8a6c50 }),
-  aoumigame: seaTurtle(0.05, [0x26282c, 0x32363a, 0xf4f2ea], { skin: 0x2a2c30, edge: 0xf0ede4, flipEdge: 0xf0ede4, plastron: 0xf4f2ea, beak: 0x3a3c40, seam: 0x1e2024, flip: 1.1 }),
-  osagame: { ...seaTurtle(0.061, [0x202226, 0x202226, 0x3a3c40]), shell: [0.27, 0.2, 0.095], taper: 0.3, lines: [0xf0ede6, [-0.66, -0.33, 0, 0.33, 0.66]], pyramid: 0, edge: 0xe8e6de, flipEdge: 0xf0ede6, flip: 1.5, skin: 0x26282c, plastronSpot: 0xd8d4cc, head: 0.082 },
-  ishigame: pond(0.035, [0xb07c3c, 0xc08c48, 0x2a2622], { keel: 0xd8a050, keelH: 0.02, edge: 0xe09a40, edge2: 0x3a302a, saw: 0.05, tail: 0.17, skin: 0x5a4a38, cheek: 0xe0b060, seam: 0x8a5c2c, iris: 0x2a221c }),
-  kamitsukigame: pond(0.03, [0x2e2a26, 0x3a342e, 0x3a342e], { shell: [0.24, 0.225, 0.12], keel: 0x4a423a, keels: 3, keelH: 0.05, saw: 0.09, tail: 0.3, tailSaw: 0x4a423a, skin: 0x322c28, head: 0.115, beak: 0x4a4238, edge: 0x4a4238, plastronSpot: 0xd8d0c0, iris: 0xc8a860, eye: 0.26 }),
-  kezume: pond(0.044, [0xdcc08a, 0xe8d2a2, 0xe8d8b0], { shell: [0.33, 0.29, 0.2], column: true, legR: 0.055, seam: 0xb8945c, edge: 0xc8a46c, saw: 0.035, skin: 0xdcc494, claw: 0xf0e4c8, ribs: 0xf0deb4, tail: 0.03, pyramid: 0.02, stand: 0.12, head: 0.09, iris: 0x2a221c }),
-  aldabrazougame: pond(0.07, [0x3a3a3c, 0x4a4a4c, 0x4a4a4c], { shell: [0.33, 0.28, 0.23], column: true, legR: 0.06, seam: 0x2a2a2c, skin: 0x4c4a48, claw: 0x2e2c2a, ribs: 0x505052, tail: 0.03, pyramid: 0.025, stand: 0.14, head: 0.088, neck: 1.1, iris: 0x1e1a18 }),
+  seguroumihebi: young('幼体', 0.25, { head: [0.44, 1.12] }),
+  seakrait: young('幼体', 0.4, { head: [0.44, 1.12] }),
+  ooanaconda: young('幼体', 0.75, { head: [0.4, 1.12], tiny: 0.001 }),
+  // ---- カメ（ウミガメのふ化子は、甲羅に対して頭と前ひれが大きい：アカウミガメの計測） ----
+  akaumigame: young('子ガメ', 0.046, { sub: 1, head: [0.24, 1.18], out: [[0.05, 0.4, 0.2, 1.12]], ramp: [0x4a3428, 0x6e4e34, 0x8e6c4c] }),
+  aoumigame: young('子ガメ', 0.05, { sub: 1, head: [0.24, 1.15], out: [[0.05, 0.4, 0.2, 1.15]], c: [0x26282c, 0x3a3c40, 0xeae6dc], part: { 1: 0x2a2c30, 3: 0x2a2c30, 5: 0x2a2c30, 7: 0x2a2c30, 2: 0xe6e2d8, 4: 0xe6e2d8, 6: 0xe6e2d8, 8: 0xe6e2d8 } }),
+  osagame: young('子ガメ', 0.061, { head: [0.3, 1.12], out: [[0.0, 0.45, 0.18, 1.2]] }),
+  ishigame: young('子ガメ', 0.035, { head: [0.3, 1.15, 0.12, 0.06], tail: [-0.36, 1.3], ramp: [0x6a4a26, 0xb07c3c, 0xdca654] }),
+  kamitsukigame: young('子ガメ', 0.03, { head: [0.26, 1.12, 0.1, 0.05], tail: [-0.26, 1.25], ramp: [0x242120, 0x37322c, 0x5a5444] }),
+  kezume: young('子ガメ', 0.044, { head: [0.36, 1.15, 0.15, 0.1], h: 0.92, ramp: [0xa07c4c, 0xdcc08a, 0xf0e0ba] }),
+  aldabrazougame: young('子ガメ', 0.07, { head: [0.34, 1.12, 0.3, 0.2], h: 0.95, ramp: [0x262628, 0x3e3e40, 0x5a5a5c] }),
 };

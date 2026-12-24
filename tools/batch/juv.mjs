@@ -12,7 +12,7 @@ import { ROOT, openVite, dropCache } from './ids.mjs';
 const args = process.argv.slice(2);
 const opt = (k, d) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const has = (k) => args.includes(`--${k}`);
-const MAX = 2000; // 三角形の上限
+const MAX = 2999; // 三角形の上限（3,000 未満）
 const s = await openVite({ host: '127.0.0.1', port: 5400 + (process.pid % 400), strictPort: false });
 let code = 0;
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'juv-sheet-'));

@@ -18,6 +18,6 @@ export const juvenileInfo = (id) => (JUVENILE[id] ? { len: JUVENILE[id].len, sta
 export function buildJuvenile(id, def = getCreature(id)) {
   const S = JUVENILE[id];
   if (!S || !def) return null;
-  const make = () => PLANS[S.plan ?? 'fish'](def, S, ANATOMY[S.like ?? id]);
+  const make = () => PLANS[S.plan ?? 'fish'](S.like ? getCreature(S.like) : def, S, ANATOMY[S.like ?? id]);
   return buildCreature({ ...def, id: `${id}__juv`, base: undefined, look: undefined, kind: undefined, len: S.len, make });
 }
