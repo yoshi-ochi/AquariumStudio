@@ -1,0 +1,45 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-37/reel-37.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-37/reel-37-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "深海の光る魚、追加。"
+    },
+    {
+      "at": 2.8,
+      "text": "ホウライエソ。",
+      "speed": 1.45
+    },
+    {
+      "at": 4.5,
+      "text": "腹の発光器で影を消す。"
+    },
+    {
+      "at": 7.5,
+      "text": "ミツマタヤリウオ。",
+      "speed": 1.45
+    },
+    {
+      "at": 9.2,
+      "text": "オスは餌をとれない仲間。"
+    },
+    {
+      "at": 12.1,
+      "text": "チョウチンアンコウ。",
+      "speed": 1.45
+    },
+    {
+      "at": 13.3,
+      "text": "頭の疑似餌が光る。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}

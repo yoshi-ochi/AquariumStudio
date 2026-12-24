@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-14T10:00+09:00",
+      "media": [
+        "docs/sns/reel-39/reel-39-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-39/cover.jpg",
+      "caption": "Day 38｜冬のカニが追加されたよ🦀\n\n・ズワイガニ：ズワイガニのメスは成熟して産卵すると脱皮をやめ、オスより小さいまま育ちます。\n・タラバガニ：タラバガニは分類上カニではなくヤドカリの仲間で、見える歩脚は3対です。\n・ケガニ：ケガニは甲の形が雌雄で違い、オスは縦長の楕円形、メスは円形に近い形です。\n\n会える場所（入手方法は種ごとに違います）\n・ズワイガニ：三陸沖・富山湾・男鹿半島\n・タラバガニ：オホーツク海\n・ケガニ：オホーツク海\n※動画の大きさは実物の比ではなく、水槽の見せ方は演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #カニ #水族館",
+      "note": "reel-39（Day 38 ズワイガニ・タラバガニ・ケガニ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-14T10:00+09:00",
+      "media": [
+        "docs/sns/reel-39/threads.jpg"
+      ],
+      "caption": "冬のカニが追加されたよ🦀\n冬のカニ3種が仲間入り。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-39（Day 38 ズワイガニ・タラバガニ・ケガニ）（Threads）"
+    }
+  ]
+}

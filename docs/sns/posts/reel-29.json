@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-04T10:00+09:00",
+      "media": [
+        "docs/sns/reel-29/reel-29-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-29/cover.jpg",
+      "caption": "Day 28｜イルカの仲間が追加されたよ🐬\n\n・バンドウイルカ：バンドウイルカの仲間は、自分を示す「名前」のような音（シグネチャーホイッスル）を出し合います。\n・シロイルカ：シロイルカは首を曲げられ、背びれがありません。生まれたときは灰色で、成長とともに白くなります。\n・スナメリ：スナメリには背びれがなく、背中にイボ状の突起のある隆起が走ります。体長は1.5mほどです。\n\n会える場所（入手方法は種ごとに違います）\n・バンドウイルカ：海獣ガチャ\n・シロイルカ：水族館スタンプで入手\n・スナメリ：海獣ガチャ\n※動画の大きさは実物の比ではなく、水槽の見せ方は演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #イルカ #水族館",
+      "note": "reel-29（Day 28 バンドウイルカ・シロイルカ・スナメリ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-04T10:00+09:00",
+      "media": [
+        "docs/sns/reel-29/threads.jpg"
+      ],
+      "caption": "イルカの仲間が追加されたよ🐬\nイルカの仲間3種が仲間入り。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-29（Day 28 バンドウイルカ・シロイルカ・スナメリ）（Threads）"
+    }
+  ]
+}

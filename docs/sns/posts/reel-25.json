@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-31T10:00+09:00",
+      "media": [
+        "docs/sns/reel-25/reel-25-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-25/cover.jpg",
+      "caption": "Day 24｜北の海の生き物が追加されたよ🐻‍❄️\n\n・ホッキョクグマ：ホッキョクグマの毛は1本ずつ透明で中が空洞。白く見えるのは光の屈折のためで、皮膚は黒色です。\n・ワモンアザラシ：ワモンアザラシは前足の太い爪で氷に呼吸穴を保ち、ほかのアザラシが使えない氷上でも暮らせます。\n・シャチ：シャチは最大のイルカの仲間。定住型では、近い家族の群れが似た鳴き声（方言）を共有します。\n\n会える場所（入手方法は種ごとに違います）\n・ホッキョクグマ：海獣ガチャ\n・ワモンアザラシ：海獣ガチャ\n・シャチ：海獣ガチャ\n※動画の大きさは実物の比ではなく、水槽の見せ方は演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #ホッキョクグマ #シャチ #水族館",
+      "note": "reel-25（Day 24 ホッキョクグマ・ワモンアザラシ・シャチ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-31T10:00+09:00",
+      "media": [
+        "docs/sns/reel-25/threads.jpg"
+      ],
+      "caption": "北の海の生き物が追加されたよ🐻‍❄️\n北の海の3種が仲間入り。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-25（Day 24 ホッキョクグマ・ワモンアザラシ・シャチ）（Threads）"
+    }
+  ]
+}
