@@ -18,8 +18,9 @@ import b77 from './build77.js';
 import b78 from './build78.js';
 import b79 from './build79.js';
 import b80 from './build80.js';
+import b95 from './build95.js';
 
-const BUILD = { ...b70, ...b71, ...b72, ...b73, ...b74, ...b75, ...b76, ...b77, ...b78, ...b79, ...b80 };
+const BUILD = { ...b70, ...b71, ...b72, ...b73, ...b74, ...b75, ...b76, ...b77, ...b78, ...b79, ...b80, ...b95 };
 
 /** この弾の組み立てがある種か（あれば、体形の魚の形は使わない） */
 export const hasBatch = (c) => !!BUILD[c.id];
