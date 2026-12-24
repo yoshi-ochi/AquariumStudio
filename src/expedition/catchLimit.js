@@ -50,7 +50,7 @@ export function recordRange(creatures, places, min) {
   const open = [...places.filter((d) => d.pool.length >= min), ...places.filter((d) => d.pool.length < min)];
   for (const c of creatures.filter(isWild)) {
     const at = c.range ? [] : open.filter((d) => d.pool.includes(c.id)).map((d) => d.id);
-    if (at.length) c.range = at;
+    if (at.length) Object.defineProperty(c, 'range', { value: at, writable: true, configurable: true }); // 列挙しない：種のデータの中身から決める配信サムネイルの版（thumbCache.js）を変えないため
   }
 }
 
