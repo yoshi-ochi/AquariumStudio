@@ -89,7 +89,7 @@ export class FieldView {
       uid: seed,
       creatures: {},
       interior: fieldInterior(f),
-      field: { schoolMax: fieldSchoolMax(), footing: this.stage.footing },
+      field: { schoolMax: fieldSchoolMax(), footing: this.stage.footing, waterAt: this.stage.waterAt },
     };
     this.stage.scene.add(tank);
     this.nabura = new Nabura(this.stage, f, tank, seed);

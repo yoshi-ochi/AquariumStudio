@@ -8,6 +8,7 @@ import { WAVE_PARAMS } from './waveBaker.js';
  *   水面ジオメトリ（矩形・円・トンネル上面…）の形でそのまま切り取られる
  * - 大きさの違う2オクターブを重ねてタイルの繰り返し感を消す
  * - フレネル反射・空のグラデーション・太陽のハイライトだけの軽量シェーダー
+ * - 水の中から見上げたときは、真上だけ外が見える明るい円（臨界角 48.6°）になり、その外は全反射で水の色が映る
  */
 
 const TILE = 0.6; // 波テクスチャ1枚が覆う一辺（m）
@@ -72,6 +73,22 @@ const fragmentShader = /* glsl */ `
     vec3 n = normalize(vec3(-slope.x * k, 1.0, -slope.y * k));
 
     vec3 V = normalize(cameraPosition - vWorld);
+    if (V.y < 0.0) {
+      // 下から見た面：波の傾きで円のふちが揺れる。遠いほど斜めになり、全反射の側へ入る。
+      // 広い水面では細かい波の繰り返しが縞に見えるので、離れるほど大きなうねり（同じ模様を引き伸ばしたもの）に替える
+      vec4 w1 = waveAt(uv * 0.21 + vec2(0.13, 0.47), uFrame);
+      vec4 w2 = waveAt(vec2(uv.y, -uv.x) * 0.083 + vec2(0.61, 0.29), uFrame + uFrames * 0.37);
+      float far = smoothstep(1.5, 9.0, distance(cameraPosition, vWorld));
+      vec2 sl = mix(slope, (w1.xy - 0.5) * 1.6 + (w2.xy - 0.5) * 1.6, far) * k * 0.55;
+      float up = dot(-V, normalize(vec3(-sl.x, 1.0, -sl.y))); // 真上を見て 1、水平で 0
+      float win = smoothstep(0.6, 0.74, up); // cos(48.6°) = 0.661
+      float crest = clamp((mix(a.z * 0.6 + b.z * 0.4, w1.z * 0.55 + w2.z * 0.45, far) - 0.5) * 2.6 + 0.5, 0.0, 1.0);
+      vec3 mirror = mix(uDeep * 0.55, uShallow * 0.8, crest * crest * (0.25 + 0.75 * up)); // 水の色が映り、波の山が明るい筋になる
+      vec3 under = mix(mirror, mix(uShallow, uSkyTop, 0.35 + 0.65 * smoothstep(0.7, 1.0, up)), win * (0.55 + 0.45 * crest));
+      gl_FragColor = vec4(under, mix(0.86, 0.72, win));
+      #include <colorspace_fragment>
+      return;
+    }
     float ndv = max(dot(n, V), 0.0);
     float fresnel = 0.03 + 0.97 * pow(1.0 - ndv, 5.0);
 
