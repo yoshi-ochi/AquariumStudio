@@ -2,7 +2,7 @@ import { specks } from './herp74.js';
 import { spikes } from './reptile84.js';
 import { Faces, V, bowl, carapace, column, hash3, leanLeg, mix, neckHead, plates, settle, shellForm, smooth, starShell, tail } from './turtleKit84.js';
 
-/** 第84弾のカメ7種。数値と出典は docs/model/batches/84.md */
+/** 第84弾のカメ5種。数値と出典は docs/model/batches/84.md */
 const both = (fn) => [1, -1].flatMap(fn);
 const isBig = (sc) => sc.kind === 'v' || sc.kind === 'c';
 /** 甲羅の上の線：[X, Z] の点列に沿う細い帯（正中の黄色い線など） */
@@ -117,36 +117,6 @@ export function houshagame(c) {
   return settle(parts, { fit: true });
 }
 
-/** パンケーキリクガメ：甲長の2割ほどしかない平たい甲。甲板は淡い中心と、縁へ広がる濃い放射の線。細めのあしで歩く */
-export function pancakegame(c) {
-  const tan = mix(c.colors.body, 0xc09a5a, 0.35);
-  const dark = mix(c.colors.fin, 0x3a2a1a, 0.5);
-  const hide = mix(c.colors.body, 0xc4a468, 0.5);
-  const F = shellForm({ L: 0.78, W: 0.77, y0: 0.075, top: 0.248, cx: -0.075, pn: 2.9, e1: 5.5, e2: 0.62, rim: 0.05, lift: [0.008, 0.012], flare: 0.05, back: 0.07 });
-  const parts = [
-    starShell(plates({ saw: (k) => (k > 7 && k < 11 ? 0.035 : 0) }), F.dome, { rays: (sc) => (sc.kind === 'v' ? 8 : sc.kind === 'c' ? 8 : 2), wide: 0.56, light: tan, dark, seam: mix(dark, 0x1e140c, 0.4), core: 0.42, up: 0.005 }),
-    bowl(F, { hex: c.colors.belly, skinHex: mix(hide, dark, 0.4), seam: dark, plan: [0.92, 0.72] }),
-  ];
-  const nk = neckHead({
-    path: [[0.2, 0, 0.13], [0.29, 0, 0.145], [0.36, 0, 0.18], [0.42, 0, 0.205], [0.5, 0, 0.2]],
-    R: [[0, 40], [0.3, 34]], head: { L: 0.44, neck: 29, w: 35, t: 28, b: 25 },
-    zones: () => [
-      { n: 2, to: () => 56, hex: (s, d, k) => mix(hide, dark, 0.15 + 0.3 * k) },
-      { n: 2, to: () => 102, hex: (s, d, k) => mix(hide, 0xd8bc80, 0.5 * k) },
-      { n: 2, to: () => 180, hex: (s, d, k) => mix(hide, c.colors.belly, 0.3 + 0.3 * k) },
-    ],
-    eye: { k: 0.6, deg: 60, r: 8.5, lid: dark, iris: 0x3a2a1a }, lipHex: dark,
-  });
-  parts.push(...nk.parts);
-  const leg = { hex: (j, i) => mix(hide, dark, 0.35 * hash3(j, i, 1)), scaleHex: (k) => mix(hide, 0xe0c890, 0.3 + 0.2 * (k % 3)), nailHex: 0x3a2c1c, size: 0.014 };
-  parts.push(...both((q) => [ // 平たい体を低く保ち、あしは横へ張り出す
-    ...column([[0.17, 0.125, q * 0.15], [0.245, 0.12, q * 0.26], [0.27, 0.06, q * 0.3], [0.285, 0, q * 0.305]], [0.05, 0.043, 0.034, 0.037], q, { ...leg, nails: 5 }),
-    ...column([[-0.32, 0.125, q * 0.14], [-0.37, 0.12, q * 0.24], [-0.39, 0.06, q * 0.265], [-0.385, 0, q * 0.27]], [0.052, 0.046, 0.036, 0.039], q, { ...leg, nails: 4, scales: 4 }),
-  ]));
-  parts.push(tail([[-0.43, 0.11, 0], [-0.47, 0.09, 0], [-0.5, 0.07, 0.006]], [0.024, 0.016, 0.004], hide));
-  return settle(parts, { fit: true });
-}
-
 /** チリメンナガクビガメ：甲と同じほど長い首を横へ曲げる。平たい頭、細長い卵形で低い甲、細かいしわ、大きな水かき */
 export function nagakubigame(c) {
   const shell = c.colors.body;
@@ -187,41 +157,6 @@ export function nagakubigame(c) {
   parts.push(...webLegs([[0.03, 0.11, 0.1], [0.075, 0.1, 0.2], [0.115, 0.025, 0.245]], [[-0.34, 0.11, 0.1], [-0.36, 0.09, 0.2], [-0.4, 0.024, 0.235]], [0.04, 0.032, [0.016, 0.032]], [0.045, 0.037, [0.016, 0.035]], (j, i) => mix(hide, dark, 0.15 + 0.5 * hash3(j, i, 3)),
     { r: 0.0068, hex: mix(hide, dark, 0.3), claw: 0.014, clawHex: 0x1e1810, web: mix(hide, dark, 0.35), steps: 5 }, FIVE(0.062), FIVE(0.068).map(([a, l]) => [a + 18, l])));
   parts.push(tail([[-0.43, 0.085, 0], [-0.47, 0.07, 0], [-0.5, 0.058, 0.004]], [0.02, 0.012, 0.003], hide));
-  return settle(parts, { fit: true });
-}
-
-/** オオアタマガメ：甲に入らない三角の大きな頭とかぎ形のくちばし、平たい小さな甲、甲と同じほど長い、うろこの輪の尾 */
-export function ooatamagame(c) {
-  const shell = mix(c.colors.body, 0x6a4e2e, 0.35);
-  const [dark, light] = [mix(shell, 0x241a0e, 0.6), mix(shell, 0xa07c4c, 0.45)];
-  const hide = mix(c.colors.fin, 0x6a5a40, 0.4);
-  const F = shellForm({ L: 0.42, W: 0.78, y0: 0.055, top: 0.188, cx: 0.045, pn: 2.6, e1: 3.2, e2: 0.6, rim: 0.045, lift: [0.004, 0.004], flare: 0.05, back: 0.02 });
-  const parts = [
-    carapace(plates({ saw: (k) => (k > 7 ? 0.05 : 0) }), F.dome, (sc) => (isBig(sc) ? [[1, 0, dark], [0.92, 0.003, shell], [0.6, 0.0045, light]] : [[1, 0, dark], [0.84, 0.003, mix(shell, light, 0.5)]]), {
-      peak: (sc) => (sc.kind === 'v' ? [-0.04, 0.006] : [0, 0.001]), paint: (hex, sc, h) => mix(hex, h < 0.5 ? 0x1c140a : 0xc09a60, 0.2 * Math.abs(h - 0.5) * 2) }),
-    bowl(F, { hex: c.colors.belly, skinHex: hide, seam: 0x8a6838, plan: [0.88, 0.68] }),
-  ];
-  const nk = neckHead({
-    path: [[0.17, 0, 0.115], [0.24, 0, 0.125], [0.3, 0, 0.14], [0.38, 0, 0.152], [0.5, 0, 0.142]],
-    R: [[0, 46], [0.2, 48]], head: { L: 0.66, neck: 50, w: 78, t: 50, b: 44, type: [[0.1, 0.84, 0.9, 0.9], [0.27, 1, 1, 1], [0.48, 0.9, 0.96, 0.95], [0.7, 0.62, 0.78, 0.82], [0.9, 0.34, 0.52, 0.66], [1, 0.14, 0.3, 0.46]], opt: { sq: 0.9 } }, n: 4,
-    zones: ({ hs }) => [
-      { n: 2, to: () => 62, hex: (s, d, k) => (s > hs ? mix(shell, dark, 0.15 + 0.35 * k) : mix(hide, dark, 0.35 * k)) },
-      { n: 1, to: () => 88, hex: (s, d, k) => mix(light, shell, 0.45 * k) },
-      { n: 1, to: () => 102, hex: (s, d, k) => mix(light, 0xd8b878, 0.35 + 0.25 * k) },
-      { n: 2, to: () => 180, hex: (s, d, k) => mix(c.colors.belly, hide, 0.2 + 0.35 * k) },
-    ],
-    eye: { k: 0.72, deg: 56, r: 10, lid: dark, iris: 0xa88a3a }, lipHex: 0x2a1c0e,
-    beak: { len: 0.026, w: 0.012, hex: mix(light, 0xe0c48a, 0.4) },
-  });
-  parts.push(...nk.parts);
-  parts.push(...webLegs([[0.17, 0.1, 0.09], [0.22, 0.095, 0.175], [0.25, 0.03, 0.215]], [[-0.09, 0.1, 0.09], [-0.12, 0.092, 0.17], [-0.135, 0.03, 0.205]], [0.04, 0.034, [0.022, 0.026]], [0.044, 0.038, [0.022, 0.028]], (j, i) => mix(hide, dark, 0.15 + 0.5 * hash3(j, i, 7)),
-    { r: 0.0074, hex: mix(hide, dark, 0.3), claw: 0.018, clawHex: 0x2a1e12, steps: 5, web: mix(hide, dark, 0.4), reach: 0.55 }, FIVE(0.036), FIVE(0.038).map(([a, l]) => [a + 14, l])));
-  // 尾：四角いうろこの輪が並び、先まで太さがゆっくり減る
-  const T = [[-0.13, 0.1, 0], [-0.22, 0.075, -0.01], [-0.34, 0.036, -0.03], [-0.44, 0.02, -0.01], [-0.5, 0.012, 0.03]];
-  parts.push(tail(T, [0.03, 0.026, 0.019, 0.011, 0.003], (j, i) => mix(j % 2 ? hide : dark, light, 0.15 + 0.25 * hash3(j, i, 2)), 14, 6));
-  const crest = [];
-  for (let k = 0; k < 9; k++) { const u = k / 9; crest.push({ p: V(-0.17 - u * 0.27, 0.115 - 0.088 * smooth(0, 0.85, u) - u * 0.008, -0.004 - 0.026 * Math.sin(u * 2.6)), n: V(0, 1, 0), len: 0.012, w: 0.008 * (1 - u * 0.5), h: 0.009 * (1 - u * 0.4), lean: -0.6, hex: dark }); }
-  parts.push(spikes(crest));
   return settle(parts, { fit: true });
 }
 

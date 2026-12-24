@@ -3,9 +3,9 @@ import { amimenishiki, ballpython, emeraldboa, garagarahebi, kingcobra, muchiheb
 import { caimantokage, erimakitokage, hokaketokage, kanahebi, komodo, nihontokage } from './lizards84a.js';
 import { armadillotokage, hederaoyamori, jacksonchameleon } from './lizards84b.js';
 import { kobitocaiman, malaygavial } from './crocs84.js';
-import { hakogame, houshagame, nagakubigame, ooatamagame, pancakegame, terrapin, yamagame } from './turtles84.js';
+import { hakogame, houshagame, nagakubigame, terrapin, yamagame } from './turtles84.js';
 
-/** 第84弾（爬虫類30種）の組み立て（id → 関数）。書き方は build.js の先頭。種の数値と出典は docs/model/batches/84.md */
+/** 第84弾（爬虫類28種）の組み立て（id → 関数）。書き方は build.js の先頭。種の数値と出典は docs/model/batches/84.md */
 export default {
   aodaishou,
   yamakagashi,
@@ -22,9 +22,7 @@ export default {
   yamagame,
   hakogame,
   houshagame,
-  pancakegame,
   nagakubigame,
-  ooatamagame,
   terrapin,
   nihontokage,
   kanahebi,

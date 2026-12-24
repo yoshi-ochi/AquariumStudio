@@ -12,17 +12,16 @@ const TOADS = 'ottongaeru hikigaeru sauvage tomatogaeru amefukura oohiki'; // �
 const SITTERS = 'konohagaeru afurikaushi tapioka';
 const NEWTS = 'iboimori tokyosanshouuo ezosanshouuo tigersalamander'; // 陸の物かげで暮らす
 const SNAKES = 'aodaishou yamakagashi mamushi habu amimenishiki ballpython emeraldboa muchihebi kingcobra garagarahebi';
-const LAND_TURTLES = 'yamagame hakogame houshagame pancakegame';
-const WATER_TURTLES = 'nagakubigame ooatamagame terrapin';
+const LAND_TURTLES = 'yamagame hakogame houshagame';
+const WATER_TURTLES = 'nagakubigame terrapin';
 const LIZARDS = 'nihontokage kanahebi komodo erimakitokage jacksonchameleon armadillotokage';
 const WATER_LIZARDS = 'caimantokage hokaketokage kobitocaiman malaygavial';
 
 export default {
   /** 弾81（魚類）の種。81〜86 の行動はすべてこのファイルに置き、形の有無（ready）は弾ごとのファイルに書く */
   ids: `
-    greensawfish bonnethead swellshark pajamashark arafuraoose cownoseray batray tongarisakata motoro giantseabass
-    lingcod lumpsucker bigbelly redroman greenmoray porkfish bluehead lookdown spadefish nassau
-    itajara barramundi amanogawa manjuuishimochi shichisenbera hikarikinmedai lakesturgeon colossoma blindcave
+    tongarisakata lumpsucker bigbelly porkfish bluehead nassau
+    itajara barramundi amanogawa manjuuishimochi shichisenbera hikarikinmedai lakesturgeon blindcave
   `,
   ready: ['lumpsucker', 'bigbelly'],
   beh: {
@@ -53,23 +52,12 @@ export default {
     // 採取地の種のうち、体形の標準と違うもの
     // 二枚貝は、はって歩かない（岩やサンゴに付く・砂の上に横たわる）
     ...all('shoujougai himejako ukonhanegai hotategai', () => ['burrow', 0, { fixed: true, sand: true }]),
-    swellshark: ['rest', 0.4, { rest: [30, 90] }], // 昼は岩の間で休む
-    pajamashark: ['rest', 0.4, { rest: [30, 80] }],
-    arafuraoose: ['rest', 0.25, { bury: 0.1, rest: [60, 180] }], // 底で待ち伏せる
-    greensawfish: ['rest', 0.4, { rest: [30, 90] }],
     tongarisakata: ['rest', 0.5, { rest: [25, 70] }],
-    cownoseray: ['cruise', 0.4, { school: true, layer: [0.3, 0.85] }], // 群れで羽ばたき続ける
-    batray: ['wander', 0.4, { pause: 0.3, layer: [0.05, 0.6], events: ['peck'] }], // 泳いでは底を掘って貝を探す
-    motoro: ['rest', 0.4, { bury: 0.4, rest: [25, 70] }],
-    giantseabass: ['wander', 0.25, { pause: 0.5, layer: [0.1, 0.6] }], // 大きな体でケルプの間に浮かぶ
     lakesturgeon: ['wander', 0.35, { layer: [0.02, 0.2], events: ['peck'] }], // 底を泳いで口で探る
     blindcave: ['wander', 0.9, { kick: 0.4, layer: [0.1, 0.8] }], // 目が無く、止まらずに泳いでまわりを探る
     hikarikinmedai: ['wander', 0.6, { school: true, layer: [0.2, 0.7], pause: 0.2 }],
-    lookdown: ['wander', 0.8, { school: true, layer: [0.3, 0.8] }],
-    spadefish: ['wander', 0.6, { school: true, layer: [0.3, 0.8] }],
     porkfish: ['wander', 0.6, { school: true, layer: [0.1, 0.5], pause: 0.3 }],
     amanogawa: ['wander', 0.4, { school: true, home: 0.3, layer: [0.1, 0.4], pause: 0.6 }], // ガンガゼなどの近くに群れて浮かぶ
-    colossoma: ['wander', 0.5, { school: true, layer: [0.3, 0.8] }],
     barramundi: ['wander', 0.4, { pause: 0.5, layer: [0.2, 0.7], hunt: 80 }],
   },
   herp: {

@@ -1,11 +1,16 @@
-# 追加候補の165種（モデル作成の前のリスト）
+# 追加候補から残った148種（モデル作成の前のリスト）
 
 作成：2026-12-23。**2026-12-24 にタイセイヨウオオカミウオ（118番）を除く164種を採用し、予定種（モデル待ち）に入れた**（`src/expedition/speciesPlanned81.js`・`speciesPlanned81Herp.js`・`speciesPlanned81Land.js`、行動は `herpDataLand.js`・`birdLife.js`・`batches/life81.js`）。
+
+**2026-12-24 のモデル確認で、ユーザーが17種を廃止した**（下の表から消した。番号は欠番のまま）。147種が残る。
+
+## 廃止した種（再び候補に入れない・作らない）
+グリーンソーフィッシュ、ウチワシュモクザメ、スウェルシャーク、パジャマシャーク、アラフラオオセ、カウノーズレイ、カリフォルニアトビエイ、ポタモトリゴン・モトロ、ジャイアントシーバス、リングコッド、レッドローマン、グリーンモレイ、ルックダウン、アトランティックスペードフィッシュ、コロソマ（タンバキ）、パンケーキリクガメ、オオアタマガメ
 
 ## 選び方
 - 本番の種・追加予定種（main）と、作業中の第70〜80弾（ブランチ `fish/batch70-80` の60種）に、和名も学名も重ならない種だけを選んだ（スクリプトで照合し、重複0）。
 - 候補出しは Gemini。学名は GBIF（海の無脊椎動物は WoRMS も）で、実在と有効名かを照合した。食い違う種は備考に書いた。
-- 魚類は「海外の大きな水族館で定番の種」。30種とも、海外の水族館のページなどで扱いを確かめた（表のリンク）。いま展示中かは未確認。
+- 魚類は「海外の大きな水族館で定番の種」。どれも、海外の水族館のページなどで扱いを確かめた（表のリンク）。いま展示中かは未確認。
 - **大きさと特徴は Gemini の調べと一般的な値で、原典とは照合していない**（モデルを作るときに調べ直す）。
 
 ## 決まったこと
@@ -47,7 +52,7 @@
 | 29 | マッドパピー | *Necturus maculosus* | 全長20〜40 | 北米東部〜中西部 | 生涯赤い外鰓を残す水棲種で水中映え抜群 |  |
 | 30 | コロンビアミズアシナシイモリ | *Typhlonectes natans* | 全長35〜55 | コロンビア・ベネズエラ | 四肢がない完全水棲両生類で泳ぎが独特 |  |
 
-## 爬虫類（ヘビを含む）（30種）
+## 爬虫類（ヘビを含む）（28種）
 | # | 和名 | 学名 | 大きさ cm | 分布 | 特徴 | 備考 |
 |---|---|---|---|---|---|---|
 | 31 | アオダイショウ | *Elaphe climacophora* | 全長100〜200 | 日本（北海道〜九州等） | 日本本土最大の身近なヘビで樹上性も高い |  |
@@ -65,9 +70,7 @@
 | 43 | リュウキュウヤマガメ | *Geoemyda japonica* | 甲長12〜16 | 日本（沖縄諸島） | 橙色の頭と扁平な甲羅が美しい固有種 |  |
 | 44 | セマルハコガメ | *Cuora flavomarginata* | 甲長15〜19 | 日本（八重山）・台湾・中国 | 腹甲の蝶番で完全に蓋を閉じる愛嬌ある陸棲種 |  |
 | 45 | ホウシャガメ | *Astrochelys radiata* | 甲長30〜40 | マダガスカル南部 | 黒甲羅に黄色の放射模様が映える美種 |  |
-| 46 | パンケーキリクガメ | *Malacochersus tornieri* | 甲長14〜18 | 東アフリカ（ケニア・タンザニア） | 驚くほど平たく柔らかい甲羅がユニーク |  |
 | 47 | チリメンナガクビガメ | *Chelodina rugosa* | 甲長25〜40 | ニューギニア・豪州北部 | 甲羅に匹敵する超ロングネックが水中で映える |  |
-| 48 | オオアタマガメ | *Platysternon megacephalum* | 甲長15〜20 | 中国南部〜インドシナ半島 | 甲羅に収まらない巨頭と長尾で岩場を登る |  |
 | 49 | ダイヤモンドバックテラピン | *Malaclemys terrapin* | 甲長15〜23 | 北米大西洋岸・メキシコ湾岸 | 白い肌に黒点と同心円甲羅が映える、希少な汽水棲の美麗なカメ |  |
 | 50 | ニホントカゲ | *Plestiodon japonicus* | 全長15〜25 | 日本（西日本中心） | 金属光沢と幼体の青い尾が美しい固有種 |  |
 | 51 | ニホンカナヘビ | *Takydromus tachydromoides* | 全長18〜27 | 日本（北海道〜九州） | 乾いた鱗と極めて長い尾が特徴の身近な固有種 |  |
@@ -134,29 +137,15 @@
 | 104 | ウミサボテン | *Cavernularia obesa* | 全長15〜30 | インド・西太平洋（房総半島以南） | 砂底から膨らみ刺激で緑色に発光する |  |
 | 105 | ケヤリムシ | *Sabellastarte japonica* | 棲管長10〜15（鰓冠径5〜8） | 本州〜九州の浅海 | 羽毛状の鰓冠が花のように広がり一瞬で引っ込む |  |
 
-## 魚類（30種）
+## 魚類（15種）
 | # | 和名・流通名 | 学名 | 大きさ cm | 分布 | 採取地の候補 | 特徴 | 海外の水族館など |
 |---|---|---|---|---|---|---|---|
-| 106 | グリーンソーフィッシュ | *Pristis zijsron* | 500〜600 | インド・西太平洋 | グレートバリアリーフ | のこぎり状の長い吻をもつエイ | [ジョージア](https://www.georgiaaquarium.org/animal/longcomb-sawfish/) |
-| 107 | ウチワシュモクザメ | *Sphyrna tiburo* | 100〜130 | 南北アメリカ沿岸 | カリブ海 | シャベル形の頭をもつ小型のシュモクザメ | [シェッド](https://www.sheddaquarium.org/stories/baby-bonnet-bonnethead-shark-that-is) |
-| 108 | スウェルシャーク | *Cephaloscyllium ventriosum* | 90〜110 | 東太平洋 | モントレー湾 | 水をのんで体をふくらませ、岩の間に身を固定する | [モントレーベイ](https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/swell-shark) |
-| 109 | パジャマシャーク | *Poroderma africanum* | 90〜100 | 南アフリカ | なし | 体に沿う黒い縦じま | [トゥーオーシャンズ](https://www.aquarium.co.za/news/shark-showcase-pyjama-sharks) |
-| 110 | アラフラオオセ | *Eucrossorhinus dasypogon* | 100〜130 | オーストラリア北部・ニューギニア | グレートバリアリーフ | 口のまわりに枝分かれした皮弁が並ぶ平たいサメ | [ジョージア](https://www.georgiaaquarium.org/animal/tasselled-wobbegong/) |
-| 111 | カウノーズレイ | *Rhinoptera bonasus* | 幅60〜100 | 西大西洋 | カリブ海 | 牛の鼻のような頭で、群れて泳ぐ | [ジョージア](https://www.georgiaaquarium.org/animal/cownose-ray/) |
-| 112 | カリフォルニアトビエイ | *Myliobatis californica* | 幅90〜180 | 東太平洋 | モントレー湾 | ケルプの森と砂地を羽ばたくように泳ぐ | [モントレーベイ](https://www.montereybayaquarium.org/visit/exhibits/monterey-bay-habitats) |
 | 113 | トンガリサカタザメ | *Rhynchobatus australiae* | 200〜300 | インド・西太平洋 | グレートバリアリーフ | サメとエイの中間のような体 | [リスボン](https://oceanario.pt/en/animais/whitespotted-wedgefish/) |
-| 114 | ポタモトリゴン・モトロ | *Potamotrygon motoro* | 幅50〜60 | 南米の川 | アマゾン川 | 橙色の目玉模様が並ぶ淡水エイ | [ジョージア](https://www.georgiaaquarium.org/animal/motoro-ray-2/) |
-| 115 | ジャイアントシーバス | *Stereolepis gigas* | 150〜230 | 北東太平洋 | モントレー湾 | ケルプの森の巨大魚。50年以上生きる | [モントレーベイ](https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/giant-sea-bass) |
-| 116 | リングコッド | *Ophiodon elongatus* | 100〜150 | 北東太平洋 | モントレー湾 | 大きな口で待ち伏せるアイナメの仲間 | [モントレーベイ](https://montereybayaquarium.org/animals/animals-a-to-z/lingcod) |
 | 117 | ランプサッカー | *Cyclopterus lumpus* | 35〜50 | 北大西洋 | メイン湾※ | 丸い体に、いぼの列と腹の吸盤 | [ニューイングランドほか（飼育の論文）](https://www.neaq.org/publication/phaeohyphomycosis-due-to-exophiala-in-aquarium-housed-lumpfish-cyclopterus-lumpus-clinical-diagnosis-and-description/) |
 | 118 | タイセイヨウオオカミウオ | *Anarhichas lupus* | 90〜150 | 北大西洋 | メイン湾※ | 青灰色に横帯。太い歯で貝やウニを砕く | [ウッズホール](https://www.fisheries.noaa.gov/gallery/woods-hole-science-aquarium-photos) |
 | 119 | ビッグベリーシーホース | *Hippocampus abdominalis* | 18〜30 | オーストラリア南東部・ニュージーランド | オーストラリア東岸 | 世界最大級のタツノオトシゴ | [モントレーベイ](https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/big-belly-seahorse) |
-| 120 | レッドローマン | *Chrysoblephus laticeps* | 30〜50 | 南アフリカ | なし | 赤い体に白い帯が入るタイの仲間 | [トゥーオーシャンズ](https://www.aquarium.co.za/blog/entry/two-oceans-aquarium-reopens-kelp-forest-exhibit-2018) |
-| 121 | グリーンモレイ | *Gymnothorax funebris* | 150〜250 | 西大西洋 | カリブ海 | 全身が緑色に見える大型のウツボ | [ジョージア](https://www.georgiaaquarium.org/animal/green-moray-eel/) |
 | 122 | ポークフィッシュ | *Anisotremus virginicus* | 25〜38 | 西大西洋 | カリブ海 | 黄と青の縦じま、顔に2本の黒帯 | [ジョージア](https://www.georgiaaquarium.org/animal/porkfish/) |
 | 123 | ブルーヘッドラス | *Thalassoma bifasciatum* | 15〜25 | 西大西洋 | カリブ海 | オスは青い頭と、白黒の帯 | [ジョージア](https://www.georgiaaquarium.org/animal/bluehead-wrasse/) |
-| 124 | ルックダウン | *Selene vomer* | 25〜40 | 西大西洋 | カリブ海 | 極端に平たい銀色の体と、高い額 | [ニューイングランド](https://www.neaq.org/animal/lookdown/) |
-| 125 | アトランティックスペードフィッシュ | *Chaetodipterus faber* | 30〜60 | 西大西洋 | カリブ海 | 白黒の帯をもつ円盤形。群れで泳ぐ | [ナショナル](https://aqua.org/explore/animals/atlantic-spadefish) |
 | 126 | ナッソーグルーパー | *Epinephelus striatus* | 60〜100 | カリブ海 | カリブ海 | 5本の帯と尾の付け根の黒斑。絶滅が心配される | [ニューイングランド](http://galleries.neaq.org/2014_11_01_archive.html) |
 | 127 | イタヤラ | *Epinephelus itajara* | 150〜250 | 大西洋の熱帯 | カリブ海 | 大西洋最大のハタ | [ニューイングランド](https://www.neaq.org/animal/goliath-grouper/) |
 | 128 | バラマンディ | *Lates calcarifer* | 80〜150 | インド・西太平洋 | グレートバリアリーフ | 川と海を行き来する大型魚。オスからメスに変わる | [ナショナル](https://aqua.org/explore/animals/barramundi) |
@@ -165,7 +154,6 @@
 | 131 | シチセンベラ | *Choerodon fasciatus* | 20〜30 | 西太平洋 | 慶良間諸島・グレートバリアリーフ | 橙と青の帯、青い牙 | [ナショナル](https://aqua.org/explore/animals/harlequin-tuskfish) |
 | 132 | ヒカリキンメダイ | *Anomalops katoptron* | 15〜30 | 西・中部太平洋 | パラオ | 目の下の発光器を点滅させ、群れで光る | [ジョージア](https://www.georgiaaquarium.org/animal/flashlight-fish/) |
 | 133 | レイクスタージョン | *Acipenser fulvescens* | 120〜200 | 北米の五大湖・ミシシッピ川 | ミシシッピ川 | 五大湖を代表するチョウザメ | [ジョージア](https://www.georgiaaquarium.org/animal/lake-sturgeon/) |
-| 134 | コロソマ（タンバキ） | *Colossoma macropomum* | 70〜108 | アマゾン川・オリノコ川 | アマゾン川 | 木の実を砕く大型のカラシン | [シェッド](https://www.sheddaquarium.org/tambaqui) |
 | 135 | ブラインドケーブ・カラシン | *Astyanax mexicanus* | 8〜12 | メキシコの洞窟 | なし | 目のない洞窟魚。側線で周りを感じる | [ナショナル](https://aqua.org/explore/animals/blind-cavefish) |
 
 ## 鳥類（30種）

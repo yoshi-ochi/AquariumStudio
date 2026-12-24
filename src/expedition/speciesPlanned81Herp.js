@@ -59,9 +59,7 @@ export const GACHA_81_HERP = [
   re('yamagame', 'リュウキュウヤマガメ', 0.15, 3, 16, 0x8a4a2a, 0x2e2420, 0xd8682e, 'Geoemyda japonica', 'land', 'tropical', '沖縄島などの森だけにすむ小さなカメ。甲羅の後ろのふちが、のこぎりのようにぎざぎざしている。国の天然記念物。'),
   re('hakogame', 'セマルハコガメ', 0.17, 3, 14, 0x4a2e22, 0x2a201c, 0xe8d06a, 'Cuora flavomarginata', 'land', 'tropical', '腹の甲羅がちょうつがいのように動き、頭も足もしまって完全にふたを閉じるカメ。八重山の亜種は国の天然記念物。'),
   re('houshagame', 'ホウシャガメ', 0.38, 4, 42, 0x2a241c, 0xe0c45a, 0xd8c890, 'Astrochelys radiata', 'land', 'tropical', '黒い甲羅に黄色い線が星のように広がる、マダガスカル南部のリクガメ。密猟などで減り、絶滅が心配されている。'),
-  re('pancakegame', 'パンケーキリクガメ', 0.16, 3, 16, 0xa8824a, 0xe0cc94, 0x6a5030, 'Malacochersus tornieri', 'land', 'tropical', 'パンケーキのように平たく、しなやかな甲羅のリクガメ。甲羅に隠れず走って逃げ、岩のすき間にもぐりこむ。'),
   re('nagakubigame', 'チリメンナガクビガメ', 0.35, 3, 16, 0x4a3e2e, 0xe0d4b4, 0x6a6250, 'Chelodina rugosa', 'water', 'tropical', '甲羅ほどもある長い首を、横に曲げてしまうカメ。首をさっとのばして魚を吸いこむ。水につかった土の中に卵を産む。'),
-  re('ooatamagame', 'オオアタマガメ', 0.18, 4, 38, 0x5a4a34, 0xd8b878, 0x7a6248, 'Platysternon megacephalum', 'shore', 'temperate', '頭が大きすぎて、甲羅にしまえないカメ。渓流にすみ、くちばしと長い尾も使って、岩をよじ登る。'),
   re('terrapin', 'ダイヤモンドバックテラピン', 0.19, 3, 16, 0x5a5a48, 0xd8cca0, 0xc8d0d0, 'Malaclemys terrapin', 'shore', 'temperate', '川の水と海の水が混じる所で暮らすカメ。甲羅には輪の模様、白っぽい肌には黒い点がある。貝やカニを食べる。'),
   // ---- トカゲ・ワニ ----
   re('nihontokage', 'ニホントカゲ', 0.2, 1, 3, 0x7a5e3a, 0xe0d8c0, 0x2a6ac8, 'Plestiodon japonicus', 'land', 'temperate', 'つやのあるうろこのトカゲ。子どもは尾があざやかな青色で、敵の目を尾に引きつける。尾は切れてもまた生える。'),
