@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>改良メダカの一覧｜モデル確認</title>
+    <link rel="stylesheet" href="./morphs.css" />
+    <link rel="stylesheet" href="./medaka.css" />
+  </head>
+  <body>
+    <header>
+      <h1>改良メダカの一覧 <small id="md-count"></small></h1>
+      <input id="md-search" type="search" placeholder="品種・特徴・アカウントで絞り込み" aria-label="品種・特徴・アカウントで絞り込み" />
+      <select id="md-shape" aria-label="体型"></select>
+    </header>
+    <main><section><div class="row" id="md-list"></div></section></main>
+    <dialog id="md-big" aria-label="拡大して回す">
+      <canvas id="md-canvas"></canvas>
+      <div class="bar">
+        <b id="md-name"></b>
+        <button data-view="side">横</button><button data-view="top">上</button><button data-view="front">正面</button><button data-view="spin">回す</button>
+        <button id="md-prev">前へ</button><button id="md-next">次へ</button><button id="md-close">閉じる</button>
+      </div>
+    </dialog>
+    <script type="module" src="./medaka.js"></script>
+  </body>
+</html>

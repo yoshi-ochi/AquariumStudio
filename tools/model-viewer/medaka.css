@@ -1,0 +1,11 @@
+.pair { display: grid; background: #0f3d55; }
+.pair img { aspect-ratio: 2 / 1; }
+figure button.open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+figcaption .guess { color: #e6c98a; }
+#md-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+dialog { width: min(1000px, 94vw); padding: 0; border: 1px solid #2b5c74; border-radius: 10px; background: #0f3d55; color: inherit; overflow: hidden; }
+dialog::backdrop { background: rgb(0 0 0 / 60%); }
+#md-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; touch-action: none; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; background: #082230; }
+.bar b { margin-right: auto; }
+.bar button { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid #2b5c74; border-radius: 6px; background: #0f3d55; color: inherit; cursor: pointer; }

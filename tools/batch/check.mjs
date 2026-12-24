@@ -64,6 +64,8 @@ function winding(g) {
 try {
   const { CREATURES } = await load('/src/expedition/creatureData.js');
   const { PLANNED } = await load('/src/expedition/speciesRoster.js');
+  const { MEDAKA, registerMedaka } = await load('/src/expedition/medakaBreeds.js');
+  registerMedaka(); // 改良メダカ（ゲームには未接続）
   const { buildCreature, bodyBox, shapeOf, softParts } = await load('/src/expedition/creatureBuilder.js');
   const { ANATOMY } = await load('/src/expedition/creatureAnatomy.js');
   const { hasBatch } = await load('/src/expedition/batches/build.js');
@@ -76,7 +78,7 @@ try {
   if (move) (await load('/src/tanks/customTanks.js')).registerCustomIds(['cx_box_500_250_300']);
 
   for (const id of ids) {
-    const def = CREATURES.find((c) => c.id === id) ?? PLANNED.find((c) => c.id === id);
+    const def = CREATURES.find((c) => c.id === id) ?? PLANNED.find((c) => c.id === id) ?? MEDAKA.find((c) => c.id === id);
     if (!def) { console.log(`✗ ${id}：種のデータに無い`); bad++; continue; }
     const ng = [];
     try {
