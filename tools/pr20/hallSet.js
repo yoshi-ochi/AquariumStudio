@@ -9,14 +9,14 @@ import { BUILDING_VERSION } from '/src/building/blueprint.js';
 import { wingCenter } from '/src/building/exterior.js';
 import { CREATURE_RESET } from '/src/online/betaReset.js';
 
-const DARK = { floor: '#10161f', wall: '#0f1520' };
+const DARK = { floor: '#2a3646', wall: '#223047' };
 const NIGHT = 0x04070d;
 /** 見せ場の大きな円柱に入れる生き物（ほかの水槽は見本のまま） */
 const STOCK = { cx_cylinder_800_600_800: { shirowani: 1, manta: 1, aoumigame: 2, madaraotobi: 3, gingame: 40 }, cx_cylinder_400_400_400: { mizukurage: 50 } };
 /** 見本の階 → 置く階（別館 4F・3F） */
 const FLOOR = { 10: 13, 11: 12 };
 
-export async function makeHall({ dim = 0.22, glow = 0.55 } = {}) {
+export async function makeHall({ dim = 0.45, glow = 0.7 } = {}) {
   const app = window.__app;
   const { sceneMgr, manager, room, views } = app;
   const { scene, camera } = sceneMgr;

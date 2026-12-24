@@ -9,16 +9,18 @@ export function reefTriangle(manager, tank, rand) {
   const { halfW: W, halfD: D } = S.I;
   const H = S.I.waterTop - S.I.floorY;
   const h = (x, z) => (Math.abs(x) > W - 0.04 || Math.abs(z) > D - 0.04 ? 0 : Math.max(bump(x, z, -W * 0.5, -D * 0.25, H * 0.62, W * 0.42), bump(x, z, W * 0.62, -D * 0.35, H * 0.3, W * 0.22)));
-  S.terrain(h, { x0: -W + 0.08, x1: W - 0.08, z0: -D + 0.07, z1: D * 0.45, step: 0.13, rocks: ['rock30', 'rock30_base', 'rock10', 'rock30_gray'], rh: 0.13, fill: 0.1 });
+  S.terrain(h, { x0: -W + 0.08, x1: W - 0.08, z0: -D + 0.07, z1: D * 0.12, step: 0.13, rocks: ['rock30', 'rock30_base', 'rock10', 'rock30_gray'], rh: 0.13, fill: 0.1 });
   const zOf = (x) => S.span(-D * 0.75, D * 0.3);
-  for (let x = -W + 0.12; x < W - 0.1; x += 0.075) {
+  for (let k = 0; k < 2; k++) for (let x = -W + 0.12; x < W - 0.1; x += 0.07) {
     const z = zOf(x);
     const v = h(x, z);
     if (v > H * 0.35) S.grow(S.pick(['acropora', 'umieda', 'montipora', 'seriatopora']), x, z, S.span(0.12, 0.2));
     else if (v > H * 0.1) S.grow(S.pick(['pocillopora', 'brain', 'goniopora', 'euphyllia', 'sarcophyton', 'tosaka', 'turbinaria']), x, z, S.span(0.09, 0.16));
   }
-  for (const [x, z] of [[-W * 0.62, D * 0.25], [-W * 0.2, D * 0.2], [W * 0.55, 0]]) S.cover(S.pick(['xenia', 'discosoma', 'gsp']), x, z, 14);
-  for (const x of [-W * 0.5, W * 0.6]) S.growOnFace('akayagi', x, S.I.floorY + H * 0.35, D - 0.05, 0, -1, 0.2);
+  // 手前の斜面にも、低いサンゴとソフトコーラルを散らす（白い岩肌を残しすぎない）
+  for (let k = 0; k < 15; k++) S.cover(S.pick(['xenia', 'discosoma', 'gsp']), W * (k < 10 ? S.span(-0.85, -0.05) : S.span(0.35, 0.85)), D * S.span(-0.05, 0.4), 10);
+  for (let k = 0; k < 22; k++) S.grow(S.pick(['brain', 'goniopora', 'pocillopora', 'euphyllia', 'tubastraea']), W * (k < 14 ? S.span(-0.85, -0.05) : S.span(0.35, 0.85)), D * S.span(-0.1, 0.42), S.span(0.09, 0.16));
+  for (const [x, z] of [[-W * 0.78, -D * 0.4], [W * 0.68, -D * 0.4]]) S.grow('akayagi', x, z, 0.26);
   S.grow('heteractis', -W * 0.18, D * 0.12, 0.2);
   S.grow('entacmaea', -W * 0.42, D * 0.3, 0.16);
   S.grow('shakogai', W * 0.3, D * 0.2, 0.16);

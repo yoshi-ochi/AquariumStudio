@@ -157,7 +157,7 @@ async function play(film, { want = () => true, each, bare = false, from = 0, to 
         if (!s.selfDraw) renderer.toneMappingExposure = v.exp ?? shot.exp ?? film.exp ?? 1;
         if (!s.selfDraw) renderer.render(s.scene, cam);
         compose(film, t, shot, lt, bare);
-        await each(k, t, s);
+        await each(k, t, s, (b) => compose(film, t, shot, lt, b));
       }
     }
     t0 += shot.d;
@@ -202,7 +202,7 @@ async function still(id, t, name, bare = true) {
 }
 
 /** 本撮影：MP4（音なし）を受け取りサーバーへ送る */
-async function record(id, { from = 0, to = DUR, name = null, bitrate = 16e6, stills = [] } = {}) {
+async function record(id, { from = 0, to = DUR, name = null, bitrate = 16e6, stills = null } = {}) {
   const film = find(id);
   const target = new ArrayBufferTarget();
   const muxer = new Muxer({ target, fastStart: 'in-memory', video: { codec: 'avc', width: W, height: H, frameRate: FPS }, firstTimestampBehavior: 'offset' });
@@ -211,14 +211,17 @@ async function record(id, { from = 0, to = DUR, name = null, bitrate = 16e6, sti
   enc.configure({ codec: 'avc1.64002a', width: W, height: H, framerate: FPS, bitrate, bitrateMode: 'variable', latencyMode: 'quality' });
   const t0 = realNow();
   window.prog = 0;
-  const ks = new Set(stills.map((s) => Math.round(s * FPS)));
-  const cues = await play(film, { from, to, each: async (k) => {
+  const ks = new Set((stills ?? [film.cover ?? 3]).map((s) => Math.round(s * FPS)));
+  const cues = await play(film, { from, to, each: async (k, t, s, again) => {
     if (err) throw err;
     const f = new VideoFrame(out, { timestamp: Math.round((k * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
     enc.encode(f, { keyFrame: k % 60 === 0 });
     f.close();
     window.prog = k;
-    if (ks.has(k)) await post(`${name ?? film.id}-still-${k}.jpg`, await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.95)));
+    if (ks.has(k)) {
+      again(true); // 字幕なし（表紙用）
+      await post(`${name ?? film.id}-still.jpg`, await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.95)));
+    }
     while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 4));
     if (k % 15 === 0) await new Promise((r) => setTimeout(r, 0));
   } });

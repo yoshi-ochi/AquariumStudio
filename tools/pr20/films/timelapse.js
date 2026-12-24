@@ -32,17 +32,16 @@ function stage(s, t) {
   if (b.fish) s.life().forEach((f, i) => f.scale.setScalar((f.userData.full ??= f.scale.x) * pop((t - T.fish[0] - i * 0.055) / 0.5)));
 }
 
-const Z = { p: [-0.7, 0.62, 2.3], t: [0, 0.3, 0], fov: 44 };
 export const buildUp = {
   id: '08-tachiage', pre: 0.2,
-  sets: () => ({ a: makeTank({ spec: 'tank180', look: { back: { color: '#0b4f96', alpha: 1 }, sand: { on: true, type: 'coral', depth: 0.05 }, light: { on: true, type: 'pendant', color: '#eaf4ff', intensity: 1.0 } }, layout: reefTriangle, creatures: {}, level: 0 }) }),
+  sets: () => ({ a: makeTank({ spec: { shape: 'box', w: 160, h: 115, d: 90 }, look: { back: { color: '#0b4f96', alpha: 1 }, sand: { on: true, type: 'coral', depth: 0.06 }, light: { on: true, type: 'rim', color: '#eaf4ff', intensity: 1.0 } }, layout: reefTriangle, creatures: {}, level: 0 }) }),
   grade: { con: 1.1, sat: 1.3 },
   shots: [
-    { d: 12, each: (s, u, lt) => stage(s, lt), cam: dolly(Z, { p: [-0.2, 0.55, 2.1], t: [0, 0.3, 0], fov: 44 }, 'lin') },
-    { d: 7.5, each: (s, u, lt) => stage(s, 12 + lt), cam: dolly({ p: [0.6, 0.42, 1.7], t: [0, 0.32, 0], fov: 46 }, { p: [0.2, 0.42, 1.6], t: [0, 0.32, 0], fov: 46 }, 'lin') },
-    { d: 11, each: (s, u, lt) => stage(s, 19.5 + lt), cam: dolly({ p: [-0.75, 0.5, 1.15], t: [-0.4, 0.32, 0], fov: 44 }, { p: [0.45, 0.45, 1.35], t: [0.2, 0.28, 0], fov: 44 }, 'lin') },
-    { d: 6.5, each: (s, u, lt) => stage(s, 30.5 + lt), cam: dolly({ p: [0.1, 0.45, 1.7], t: [0, 0.32, 0], fov: 46 }, { p: [-0.15, 0.42, 1.35], t: [-0.1, 0.32, 0], fov: 46 }, 'lin') },
-    { d: 8, each: (s, u, lt) => stage(s, 37 + lt), cam: breathe(dolly({ p: [-0.4, 0.42, 0.95], t: [-0.35, 0.3, 0], fov: 46 }, { p: [-0.1, 0.55, 2.2], t: [0, 0.3, 0], fov: 44 }), 0.004) },
+    { d: 12, each: (s, u, lt) => stage(s, lt), cam: dolly({ p: [-0.4, 0.78, 2.15], t: [0, 0.52, 0], fov: 44 }, { p: [-0.1, 0.66, 1.95], t: [0, 0.5, 0], fov: 44 }, 'lin') },
+    { d: 7.5, each: (s, u, lt) => stage(s, 12 + lt), cam: dolly({ p: [0.4, 0.55, 1.8], t: [0, 0.52, 0], fov: 46 }, { p: [0.1, 0.55, 1.65], t: [0, 0.52, 0], fov: 46 }, 'lin') },
+    { d: 11, each: (s, u, lt) => stage(s, 19.5 + lt), cam: dolly({ p: [-0.55, 0.72, 1.25], t: [-0.35, 0.52, 0], fov: 46 }, { p: [0.4, 0.6, 1.45], t: [0.15, 0.45, 0], fov: 46 }, 'lin') },
+    { d: 6.5, each: (s, u, lt) => stage(s, 30.5 + lt), cam: dolly({ p: [0.1, 0.62, 1.75], t: [0, 0.5, 0], fov: 46 }, { p: [-0.15, 0.58, 1.45], t: [-0.1, 0.5, 0], fov: 46 }, 'lin') },
+    { d: 8, each: (s, u, lt) => stage(s, 37 + lt), cam: breathe(dolly({ p: [-0.4, 0.62, 1.05], t: [-0.32, 0.52, 0], fov: 46 }, { p: [-0.1, 0.66, 2.05], t: [0, 0.51, 0], fov: 44 }), 0.004) },
   ],
   lines: [],
 };

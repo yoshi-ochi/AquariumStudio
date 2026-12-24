@@ -45,6 +45,6 @@ for (const [i, p] of POSTS.entries()) {
   const lufs = Number(run(['-i', wav, '-af', 'ebur128', '-f', 'null', '-']).match(/I:\s+(-?[\d.]+) LUFS(?![\s\S]*I:\s)/)[1]);
   const gain = (no === '04' ? -19 : -15) - lufs;
   const mp4 = path.join(DEST, `${p.id}.mp4`);
-  run(['-i', f(`${p.id}.raw.mp4`), '-i', wav, '-map', '0:v', '-map', '1:a', '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.89:level=false`, '-c:v', 'libx264', '-preset', 'fast', '-threads', '3', '-crf', '21', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '60', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-t', '45', '-movflags', '+faststart', mp4]);
+  run(['-i', f(`${p.id}.raw.mp4`), '-i', wav, '-map', '0:v', '-map', '1:a', '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.89:level=false`, '-c:v', 'libx264', '-preset', 'medium', '-threads', '3', '-crf', '21', '-maxrate', '3500k', '-bufsize', '7M', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '60', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-t', '45', '-movflags', '+faststart', mp4]);
   console.log(p.id, `${(fs.statSync(mp4).size / 1048576).toFixed(1)}MB`, `${lufs} → ${(lufs + gain).toFixed(1)} LUFS`, `音の合図 ${cues.length}`, `声 ${voice.length}`);
 }
