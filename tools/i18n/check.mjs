@@ -18,7 +18,7 @@ const SKIP = [/^src[\\/]admin[\\/]/];
 const NO_COUNT = [
   // 生き物・採取地・合同調査の名前と解説は id で訳す（src/i18n/dataLocale.js）
   /^src[\\/]expedition[\\/](creatureData|creatureNotes|speciesRoster|speciesSci|speciesPlanned\w*)\.js$/,
-  /^src[\\/]gacha[\\/]gachaSpecies\.js$/,
+  /^src[\\/]gacha[\\/]gacha(Species|Goldfish)\.js$/,
   // 隠しメニューの試作（群れの描き方）と、和名で引く表
   /^src[\\/]expedition[\\/]school[\\/]schoolLab\.js$/,
   /^src[\\/]expedition[\\/]speciesCategories\.js$/,
