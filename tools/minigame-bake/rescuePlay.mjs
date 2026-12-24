@@ -1,5 +1,5 @@
 /**
- * レスキュー基地を、画面なしで3分通す（つり合いの確認）。
+ * レスキュー号を、画面なしで3分通す（つり合いの確認）。
  *   node tools/minigame-bake/rescuePlay.mjs [人の腕前 0.5〜1] [回数]
  * 案内（guide.js）のとおりに動く。腕前は、進む速さと、次の行き先を決めるまでの間に効く。
  */
@@ -13,6 +13,8 @@ const scores = [];
 for (let r = 0; r < runs; r++) {
   const s = new RescueSim(1000 + r);
   const log = [];
+  const ups = [];
+  let rush = 0;
   let goal = null;
   let think = 0;
   while (s.time > 0) {
@@ -20,17 +22,20 @@ for (let r = 0; r < runs; r++) {
     const dx = goal.x - s.p.x;
     const dz = goal.z - s.p.z;
     const d = Math.hypot(dx, dz);
-    const stop = goal.why === 'cut' || goal.why === 'free' ? 1.4 : goal.why === 'boss' ? 4.2 : 0.4;
+    const stop = goal.why === 'boss' ? 3.5 : 0.2;
     s.step(DT, d < stop ? { x: 0, z: 0 } : { x: (dx / d) * skill, z: (dz / d) * skill });
     for (const e of s.events) {
-      if (e.type === 'up') log.push(`${(180 - s.time).toFixed(0)}s ${e.id}${e.lv}`);
-      if (e.type === 'boss') log.push(`${(180 - s.time).toFixed(0)}s BOSS`);
+      const at = 180 - s.time;
+      if (e.type === 'up') ups.push(at);
+      if (e.type === 'rush') rush++;
+      if (e.type === 'sail') log.push(`${at.toFixed(0)}s 海${e.area + 1}`);
+      if (e.type === 'boss') log.push(`${at.toFixed(0)}s BOSS`);
     }
     s.events.length = 0;
-    if (![s.p.x, s.p.z, s.coins, s.till, s.score].every(Number.isFinite) || s.coins < 0 || s.stack.length > s.cap) throw new Error('状態が壊れた');
+    if (![s.p.x, s.p.z, s.coins, s.pile, s.score].every(Number.isFinite) || s.coins < 0 || s.bag > s.cap) throw new Error('状態が壊れた');
   }
   scores.push(s.score);
-  if (r === 0) console.log(log.join(' / '), '\n', JSON.stringify(s.stats), '残りコイン', s.coins, 'Lv', JSON.stringify(s.lv));
+  if (r === 0) console.log(`腕前 ${skill}：${log.join(' / ')}\n  強化 ${ups.length} 回（はじめ ${ups.slice(0, 8).map((v) => v.toFixed(0)).join('・')} 秒、いちばん長い間 ${Math.max(...ups.map((v, i) => v - (ups[i - 1] ?? 0))).toFixed(0)} 秒）　ラッシュ ${rush} 回　${JSON.stringify(s.stats)}　Lv ${JSON.stringify(s.lv)}　残り ${s.coins}`);
 }
 scores.sort((a, b) => a - b);
 console.log(`腕前 ${skill}：${runs} 回　最低 ${scores[0]}　中央 ${scores[runs >> 1]}　最高 ${scores.at(-1)}`);

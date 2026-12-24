@@ -12,7 +12,7 @@ import { ROOT, openVite, dropCache } from '../batch/ids.mjs';
 /** 採取地で捕れる種だけ（ガチャ・スタンプ限定の種は、手に入ると誤解されるので使わない） */
 const IDS = ['onihitode', 'aoumigame', 'mola', 'manta', 'jinbei'];
 /** 面の多い種は、頂点をこの格子（全長比）に寄せて粗くする（一度に何十匹も出る・遠くから見る） */
-const COARSE = { onihitode: 0.055, manta: 0.03, jinbei: 0.028 };
+const COARSE = { onihitode: 0.075, manta: 0.03, jinbei: 0.028 };
 const OUT = path.join(ROOT, 'src/minigames/rescue/models.json');
 
 const b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64');

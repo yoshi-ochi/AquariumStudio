@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import * as D from './data.js';
-import { makeCreature, creatureGeo, trashGeo, jellyGeo, diver, person, solid, flat, box, cyl, ico } from './models.js';
-import { Pad, Tag, floorSign } from './labels.js';
+import { SEA_Y } from './world.js';
+import { makeCreature, creatureGeo, trashGeo, diver, solid, flat, box, cyl, ico } from './models.js';
+import { Pad, Tag } from './labels.js';
 import { t } from '../../i18n/i18n.js';
 
 const M = new THREE.Matrix4();
@@ -22,168 +23,158 @@ export function instanced(scene, geo, mat, max) {
 }
 const face = (yaw) => yaw - Math.PI / 2; // 進む向き → 頭が +x のモデルの回転
 const netMat = (hex, o) => new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: o, depthWrite: false });
+const turn = (from, to, k) => { const d = to - from; return from + Math.atan2(Math.sin(d), Math.cos(d)) * k; };
 
 /** 進行（sim.js）の中身を、そのまま3Dに映す */
 export class View {
   constructor(scene) {
     this.scene = scene;
-    const starMat = new THREE.MeshBasicMaterial({ vertexColors: true });
-    this.stars = instanced(scene, creatureGeo('onihitode'), starMat, 48);
-    this.trash = instanced(scene, trashGeo(), flat, 24);
-    this.jelly = instanced(scene, jellyGeo(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, transparent: true, opacity: 0.78, depthWrite: false }), D.JELLY.n);
-    this.netGeo = new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1, 2));
-    this.animals = new Map(); // id → { root, net, tag }
+    this.stars = instanced(scene, creatureGeo('onihitode'), new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(2.3, 1.15, 1.5) }), 110); // 海の色に沈まないよう、赤紫に明るくする
+    this.trash = instanced(scene, trashGeo(), flat, 50);
+    this.netGeo = new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1, 1));
+    this.animals = new Map(); // id → { root, net }
     this.leaving = [];
+    this.pop = 0; // 強化したときの、体のはずみ
 
-    // 潜水士と、切る刃
     this.player = new THREE.Mesh(diver(), flat);
+    this.player.rotation.order = 'YXZ';
     scene.add(this.player);
-    this.blade = new THREE.Group();
-    const arc = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
-    for (let i = 0; i < 3; i++) {
-      const g = new THREE.RingGeometry(0.8, 1, 10, 1, i * 2.094, 1.15);
-      this.blade.add(new THREE.Mesh(g.rotateX(-Math.PI / 2), arc));
-    }
-    this.bladeMat = arc;
-    this.blade.position.y = 0.35;
-    scene.add(this.blade);
-    this.rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#fff3c4' }));
+    this.crew = instanced(scene, diver('#7a5cff'), flat, 8);
+    this._blade(scene);
+    this.rope = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(30), 3)), new THREE.LineBasicMaterial({ color: '#fff3c4' }));
     this.rope.frustumCulled = false;
     scene.add(this.rope);
-    this.arrow = new THREE.Mesh(solid([[cyl(0, 0.42, 0.75, 4), '#ffe05c', 0, 0.1, 0.35, Math.PI / 2]]), new THREE.MeshBasicMaterial({ vertexColors: true }));
-    scene.add(this.arrow);
-    this.mark = new THREE.Mesh(solid([[cyl(0.42, 0, 0.8, 4), '#ffe05c']]), new THREE.MeshBasicMaterial({ vertexColors: true }));
-    scene.add(this.mark);
-    this.fullTag = new Tag(scene, 1.7);
-
-    this._base(scene);
+    this.arrow = new THREE.Mesh(solid([[cyl(0, 0.5, 0.9, 4), '#ffe05c', 0, 0.1, 0.35, Math.PI / 2]]), new THREE.MeshBasicMaterial({ vertexColors: true }));
+    this.mark = new THREE.Mesh(solid([[cyl(0.45, 0, 0.85, 4), '#ffe05c']]), new THREE.MeshBasicMaterial({ vertexColors: true }));
+    scene.add(this.arrow, this.mark);
+    this.fullTag = new Tag(scene, 1.9);
+    this._deckGear(scene);
     this._boss(scene);
   }
 
-  _base(scene) {
+  /** 回る刃：3枚の弧と、うすい円 */
+  _blade(scene) {
+    this.blade = new THREE.Group();
+    this.bladeMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide });
+    this.discMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.12, depthWrite: false });
+    for (let i = 0; i < 3; i++) {
+      this.blade.add(new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 10, 1, i * 2.094, 1.25).rotateX(-Math.PI / 2), this.bladeMat));
+      this.blade.add(new THREE.Mesh(new THREE.RingGeometry(0.5, 0.58, 8, 1, i * 2.094 + 0.7, 0.9).rotateX(-Math.PI / 2), this.bladeMat));
+    }
+    this.blade.add(new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), this.discMat));
+    scene.add(this.blade);
+  }
+
+  _deckGear(scene) {
     this.bench = new THREE.Mesh(solid([
-      [box(2.6, 0.9, 1.3), '#2f8fbf', 0, 0.45], [box(2.8, 0.14, 1.5), '#e8f7ff', 0, 0.95], [cyl(0.34, 0.42, 0.7), '#ffb347', -0.75, 1.35], [cyl(0.12, 0.12, 0.5), '#5b6b7a', -0.75, 1.9], [box(0.9, 0.5, 0.8), '#ff7a2f', 0.6, 1.25],
+      [box(3, 0.9, 1.3), '#2f8fbf', 0, 0.45], [box(3.2, 0.14, 1.5), '#e8f7ff', 0, 0.95], [cyl(0.4, 0.55, 0.7), '#ffb347', -0.8, 1.35], [box(1, 0.6, 0.9), '#ff7a2f', 0.7, 1.3], [box(0.5, 0.3, 0.92), '#2fbf5b', 0.7, 1.3],
     ]), flat);
     this.bench.position.set(D.BENCH.x, 0, D.BENCH.z);
-    this.till = new THREE.Mesh(solid([[box(3.2, 0.12, 2.4), '#2fae7a', 0, 0.06], [box(3.4, 0.08, 2.6), '#ffffff', 0, 0.03]]), flat);
-    this.till.position.set(D.TILL.x, 0, D.TILL.z);
-    scene.add(this.bench, this.till);
-    floorSign(scene, t('加工台'), D.BENCH.x, D.BENCH.z + 1.5);
-    floorSign(scene, t('受付'), D.TILL.x, D.TILL.z + 1.7);
+    const mat = new THREE.Mesh(solid([[box(4, 0.06, 2.7), '#ffffff', 0, 0.05], [box(3.8, 0.08, 2.5), '#2fae7a', 0, 0.06]]), flat);
+    mat.position.set(D.PILE.x, 0, D.PILE.z);
+    scene.add(this.bench, mat);
     this.pools = D.POOLS.map((q) => {
-      const g = new THREE.Group();
-      const rim = new THREE.Mesh(solid([[new THREE.TorusGeometry(1.72, 0.24, 6, 18), '#ffffff', 0, 0.28, 0, Math.PI / 2], [cyl(1.7, 1.7, 0.1, 18), '#1d86b8', 0, 0.08]]), flat);
+      const rim = new THREE.Mesh(solid([[new THREE.TorusGeometry(1.75, 0.24, 6, 18), '#ffffff', 0, 0.28, 0, Math.PI / 2], [cyl(1.7, 1.7, 0.1, 18), '#1d86b8', 0, 0.08]]), flat);
       const water = new THREE.Mesh(new THREE.CircleGeometry(1.6, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#7fe9ff', transparent: true, opacity: 0.45, depthWrite: false }));
-      water.position.y = 0.42;
-      g.add(rim, water);
-      g.position.set(q.x, 0, q.z);
-      scene.add(g);
-      return { g, tag: new Tag(scene) };
+      water.position.set(q.x, 0.42, q.z);
+      rim.position.set(q.x, 0, q.z);
+      scene.add(rim, water);
+      return new Tag(scene);
     });
-    this.pads = [...D.UPGRADES, D.GATE].map((u) => new Pad(scene, u));
-    this.staff = [person('#2fae7a', '#ffffff'), person('#ffffff', '#ff9db0'), person('#6a5cff', '#ffd23f')].map((g) => {
-      const m = new THREE.Mesh(g, flat);
-      scene.add(m);
-      return m;
-    });
+    this.pads = D.UPGRADES.map((u) => new Pad(scene, u));
   }
 
   _boss(scene) {
-    this.boss = new THREE.Group();
     const r = D.BOSS.r;
-    this.shark = makeCreature('jinbei', 5.6);
+    this.boss = new THREE.Group();
+    this.shark = makeCreature('jinbei', 5.8);
     this.shark.position.y = 1;
-    const a = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(r, 3)), netMat('#c9f2d0', 0.8));
-    const b = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(r * 0.9, 2)), netMat('#5fc7a0', 0.7));
+    const a = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(r, 3)), netMat('#e2ffe4', 0.85));
+    const b = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(r * 0.9, 2)), netMat('#7fe0b5', 0.7));
     a.scale.y = b.scale.y = 0.5;
     a.position.y = b.position.y = 1;
     const bits = [];
     for (let i = 0; i < 14; i++) { const k = i * 0.449; bits.push([ico(i % 3 ? 0.28 : 0.42, 1), i % 2 ? '#ff6b3d' : '#ffd23f', Math.cos(k) * r, 0.5 + (i % 4) * 0.35, Math.sin(k) * r]); }
-    const junk = new THREE.Mesh(solid(bits), flat);
-    this.boss.add(this.shark, a, b, junk);
-    this.boss.position.set(D.BOSS.x, 0, D.BOSS.z);
-    this.bossNet = [a, b, junk];
+    this.bossNet = [a, b, new THREE.Mesh(solid(bits), flat)];
+    this.boss.add(this.shark, ...this.bossNet);
+    this.boss.visible = false;
     scene.add(this.boss);
   }
 
   /** 新しい回を始める */
   reset() {
-    for (const v of this.animals.values()) this._dropAnimal(v);
+    for (const v of this.animals.values()) this._drop(v);
     this.animals.clear();
     for (const l of this.leaving) this._free(l.root);
     this.leaving = [];
-    this.boss.visible = true;
-    for (const n of this.bossNet) n.visible = true;
-    this.shark.position.set(0, 1, 0);
-    this.shark.rotation.y = 0;
+    this.boss.visible = false;
+    this.escape = false;
   }
 
   _free(root) { this.scene.remove(root); root.userData.mat.dispose(); }
-  _dropAnimal(v) {
-    this._free(v.root);
-    this.scene.remove(v.net, v.tag.sprite);
-    v.net.material.dispose();
-    v.tag.tex.dispose();
-    v.tag.sprite.material.dispose();
-  }
+  _drop(v) { this._free(v.root); this.scene.remove(v.net); v.net.material.dispose(); }
 
   /** 元気になった生き物が、プールから海へ跳んで帰る */
   release(e) {
     const root = makeCreature(e.kind, D.ANIMALS[e.kind].len);
-    root.position.set(e.x, 0.6, e.z);
     this.scene.add(root);
-    this.leaving.push({ root, t: 0, x: e.x, z: e.z });
+    this.leaving.push({ root, t: 0, x: e.x, z: e.z, x1: Math.sign(e.x) * 9.6 });
   }
 
   tick(sim, dt, T, goal) {
-    this._targets(sim, T);
+    this.pop = Math.max(0, this.pop - dt * 3.2);
+    this._sea(sim, T);
     this._animals(sim, dt, T);
     this._player(sim, dt, T, goal);
-    this.pools.forEach((q, i) => {
-      q.g.visible = i < sim.poolCount;
-      const a = sim.pools[i].animal;
-      if (!a || !q.g.visible) return q.tag.hide();
-      const need = D.ANIMALS[a.kind].kits;
-      q.tag.show(q.g.position.x, 2.5, q.g.position.z, a.state === 'well' ? '♥' : `${a.kits}/${need}`, a.kits / need, a.state === 'well' ? '#ff6f91' : '#40cd78');
+    this.pools.forEach((tag, i) => {
+      const list = sim.animals.filter((a) => a.pool === i);
+      if (!list.length) return tag.hide();
+      const need = list.reduce((n, a) => n + D.ANIMALS[a.kind].kits * D.grow.mats(a.area), 0);
+      const got = list.reduce((n, a) => n + a.kits, 0);
+      tag.show(D.POOLS[i].x, 2.4, D.POOLS[i].z, `♥ ${list.length}`, Math.min(1, got / need), '#40cd78');
     });
     for (const p of this.pads) p.update(sim, dt);
-    this._staff(sim, T);
-    // ボス
-    if (sim.boss.alive) {
-      const k = 0.72 + 0.28 * (sim.boss.hp / sim.boss.max);
-      this.boss.scale.setScalar(k + (sim.cutting && sim.boss.hp < sim.boss.max ? Math.sin(T * 40) * 0.012 : 0));
-      this.bossNet[0].rotation.y = T * 0.12;
-      this.bossNet[1].rotation.y = -T * 0.16;
-      this.shark.rotation.y = Math.sin(T * 0.7) * 0.25;
-    } else if (this.boss.visible) {
-      for (const n of this.bossNet) n.visible = false;
-      this.boss.scale.setScalar(1);
-      this.shark.position.x += dt * 5;
-      this.shark.position.y += dt * 0.5;
-      if (this.shark.position.x > 26) this.boss.visible = false;
-    }
-    this.shark.userData.uT.value += dt * (sim.boss.alive ? 0.6 : 1.6);
+    const work = sim.mats > 0 ? 1 : 0;
+    this.bench.scale.set(1 + work * Math.sin(T * 42) * 0.03, 1 + work * Math.sin(T * 38) * 0.07, 1);
+    this._bossTick(sim, dt, T);
   }
 
-  _targets(sim, T) {
-    let s = 0;
-    let k = 0;
+  _bossTick(sim, dt, T) {
+    const b = sim.boss;
+    if (b) {
+      this.escape = false;
+      this.boss.visible = true;
+      for (const n of this.bossNet) n.visible = true;
+      this.boss.position.set(b.x, SEA_Y, b.z);
+      this.boss.scale.setScalar(0.72 + 0.28 * Math.max(0, b.hp / b.max) + (sim.cutting && b.hp < b.max ? Math.sin(T * 40) * 0.015 : 0));
+      this.bossNet[0].rotation.y = T * 0.12;
+      this.bossNet[1].rotation.y = -T * 0.16;
+      this.shark.position.set(0, 1, 0);
+      this.shark.rotation.y = Math.sin(T * 0.7) * 0.25;
+    } else if (this.boss.visible) {
+      // ほどけた：ジンベエザメは、船の先を泳いで帰る
+      for (const n of this.bossNet) n.visible = false;
+      this.boss.scale.setScalar(1);
+      this.shark.rotation.y = turn(this.shark.rotation.y, Math.PI / 2, Math.min(1, dt * 3));
+      this.shark.position.z -= dt * 9;
+      if (this.shark.position.z < -26) this.boss.visible = false;
+    }
+    this.shark.userData.uT.value += dt * (b ? 0.6 : 2);
+  }
+
+  _sea(sim, T) {
+    const n = [0, 0];
     for (const o of sim.targets) {
       if (o.hp <= 0) continue;
       const hurt = o.hp / o.max;
-      const shake = hurt < 1 ? Math.sin(T * 50 + o.id) * 0.06 : 0;
-      const big = o.zone ? 1.4 : 1;
-      if (o.kind.startsWith('star')) put(this.stars, s++, o.x + shake, 0.05, o.z, o.yaw + T * 0.1, 1.25 * big * (0.75 + 0.25 * hurt));
-      else put(this.trash, k++, o.x + shake, 0.05 + Math.sin(T * 1.6 + o.id) * 0.05, o.z, o.yaw, big * (0.75 + 0.25 * hurt));
+      const shake = hurt < 1 ? Math.sin(T * 50 + o.id) * 0.09 : 0;
+      const k = (o.kind === 'big' ? 2.3 : 1) * (0.7 + 0.3 * hurt);
+      if (o.kind === 'trash') { if (n[1] < 50) put(this.trash, n[1]++, o.x + shake, SEA_Y + 0.05 + Math.sin(T * 1.6 + o.id) * 0.06, o.z, o.yaw, k); } else if (n[0] < 110) put(this.stars, n[0]++, o.x + shake, SEA_Y, o.z, o.yaw + T * 0.15, 1.4 * k);
     }
-    sim.jellies.forEach((j, i) => {
-      const pulse = Math.sin(T * 2.6 + j.ph);
-      put(this.jelly, i, j.x, 0.35 + pulse * 0.12, j.z, 0, 1.1 - pulse * 0.08, 1.1 + pulse * 0.12);
-    });
-    for (const [m, n] of [[this.stars, s], [this.trash, k], [this.jelly, sim.jellies.length]]) {
-      m.count = n;
-      m.instanceMatrix.needsUpdate = true;
-    }
+    [this.stars, this.trash].forEach((m, i) => { m.count = n[i]; m.instanceMatrix.needsUpdate = true; });
+    sim.crew.forEach((c, i) => put(this.crew, i, c.x, sim.cruise > 0 || c.z > D.deckZ(c.x) ? 0 : SEA_Y + 0.15 + Math.sin(T * 4 + i) * 0.08, sim.cruise > 0 ? Math.max(c.z, D.deckZ(c.x) + 0.8) : c.z, c.yaw, 0.9, 0.9, 0.5));
+    this.crew.count = sim.crew.length;
+    this.crew.instanceMatrix.needsUpdate = true;
   }
 
   _animals(sim, dt, T) {
@@ -193,38 +184,36 @@ export class View {
       let v = this.animals.get(a.id);
       const d = D.ANIMALS[a.kind];
       if (!v) {
-        v = { root: makeCreature(a.kind, d.len), net: new THREE.LineSegments(this.netGeo, netMat('#e6ffe9', 0.85)), tag: new Tag(this.scene, 1.8) };
+        v = { root: makeCreature(a.kind, d.len), net: new THREE.LineSegments(this.netGeo, netMat('#ffffff', 0.9)), y: SEA_Y + 0.6 };
         this.scene.add(v.root, v.net);
         this.animals.set(a.id, v);
       }
-      const show = a.wait <= 0;
-      v.root.visible = show;
-      v.net.visible = show && a.state === 'net';
-      const netted = a.state === 'net';
+      const { root, net } = v;
       const inPool = a.state === 'pool' || a.state === 'well';
-      v.root.position.set(a.x, inPool ? 0.55 : 0.7 + Math.sin(T * 1.8 + a.id) * 0.08, a.z);
-      v.root.rotation.y = inPool ? T * (a.state === 'well' ? 6 : 0.5) + a.id : face(a.yaw);
-      v.root.scale.setScalar(inPool ? Math.min(1, 2.5 / d.len) : 1);
-      v.root.userData.uT.value += dt * (netted ? 0.5 : a.state === 'well' ? 2.4 : 1);
-      if (v.net.visible) {
-        const k = 0.8 + 0.2 * (a.net / d.net);
-        v.net.position.copy(v.root.position);
-        v.net.scale.set(d.len * 0.62 * k, 0.75 * k, d.len * 0.62 * k);
-        v.net.rotation.y = a.id + (a.net < d.net ? Math.sin(T * 45) * 0.05 : 0);
-      }
-      if (show && netted) v.tag.show(a.x, 2.3, a.z, 'SOS', 1 - a.net / d.net, '#ff5a3c');
-      else v.tag.hide();
+      const hop = inPool ? Math.min(1, a.t / 0.35) : 1;
+      const from = inPool && a.from ? a.from : a;
+      const wantY = inPool ? 0.55 + a.slot * 0.12 : a.z > D.deckZ(a.x) ? 0.6 : SEA_Y + 0.65;
+      v.y += (wantY - v.y) * Math.min(1, dt * 12);
+      root.position.set(from.x + (a.x - from.x) * hop, v.y + (inPool ? Math.sin(hop * Math.PI) * 2.2 : Math.sin(T * 1.8 + a.id) * 0.08), from.z + (a.z - from.z) * hop);
+      root.rotation.y = inPool ? T * (a.state === 'well' ? 9 : 0.6) + a.id : a.state === 'net' ? face(a.yaw) : turn(root.rotation.y, face(a.yaw), Math.min(1, dt * 12));
+      const size = inPool ? Math.min(1, 1.7 / d.len) : 1;
+      root.scale.setScalar(root.scale.x + (size - root.scale.x) * Math.min(1, dt * 10));
+      root.userData.uT.value += dt * (a.state === 'net' ? 0.5 : a.state === 'tow' ? 2.2 : 1);
+      net.visible = a.state === 'net';
+      if (!net.visible) continue;
+      const k = 0.75 + 0.25 * (a.net / a.max);
+      net.position.copy(root.position);
+      net.scale.set(d.len * 0.62 * k, 0.8 * k, d.len * 0.62 * k);
+      net.rotation.y = a.id + (a.net < a.max ? Math.sin(T * 45) * 0.08 : 0);
     }
-    for (const [id, v] of this.animals) if (!seen.has(id)) { this._dropAnimal(v); this.animals.delete(id); }
+    for (const [id, v] of this.animals) if (!seen.has(id)) { this._drop(v); this.animals.delete(id); }
     for (const l of this.leaving) {
       l.t += dt;
-      const hop = Math.min(1, l.t / 0.9);
-      const z1 = -3;
-      l.root.position.set(l.x, 0.6 + Math.sin(hop * Math.PI) * 3.2, hop < 1 ? l.z + (z1 - l.z) * hop : z1 - (l.t - 0.9) * 7);
-      l.root.rotation.y = Math.PI / 2;
-      l.root.rotation.z = hop < 1 ? Math.cos(hop * Math.PI) * 0.7 : 0;
-      l.root.userData.uT.value += dt * 2;
-      if (l.t > 3.4) { l.gone = true; this._free(l.root); }
+      const h = Math.min(1, l.t / 0.7);
+      l.root.position.set(l.x + (l.x1 - l.x) * h, (h < 1 ? 0.6 : SEA_Y + 0.4) + Math.sin(h * Math.PI) * 3.4, l.z - h * 6 - Math.max(0, l.t - 0.7) * 13);
+      l.root.rotation.set(0, Math.PI / 2, h < 1 ? Math.cos(h * Math.PI) * 0.8 : 0);
+      l.root.userData.uT.value += dt * 3;
+      if (l.t > 2.8) { l.gone = true; this._free(l.root); }
     }
     this.leaving = this.leaving.filter((l) => !l.gone);
   }
@@ -232,63 +221,50 @@ export class View {
   _player(sim, dt, T, goal) {
     const p = sim.p;
     const v = Math.hypot(p.vx, p.vz);
-    const sea = p.z < -0.6;
+    const run = Math.min(1, v / 8);
+    const sea = !sim.aboard && !p.hop;
     const m = this.player;
-    m.position.set(p.x, (sea ? 0.18 + Math.sin(T * 3) * 0.06 : Math.abs(Math.sin(T * 11)) * 0.16 * Math.min(1, v / 4)), p.z);
-    let turn = p.yaw - m.rotation.y;
-    turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-    m.rotation.y += turn * Math.min(1, dt * 14);
-    m.rotation.z = p.stun > 0 ? Math.sin(T * 60) * 0.18 : Math.sin(T * 11) * 0.06 * Math.min(1, v / 4);
-    m.scale.setScalar(1.15);
+    const y = p.hop ? SEA_Y * (1 - p.hop.t) + Math.sin(p.hop.t * Math.PI) * 3 : sea ? SEA_Y + 0.2 + Math.sin(T * 4) * 0.06 : Math.abs(Math.sin(T * 14)) * 0.22 * run;
+    this.y = p.hop ? y : (this.y ?? 0) + (y - (this.y ?? 0)) * Math.min(1, dt * 18);
+    m.position.set(p.x, this.y, p.z);
+    m.rotation.y = turn(m.rotation.y, p.yaw, Math.min(1, dt * 20));
+    m.rotation.x = sea ? 0.25 + run * 0.5 : run * 0.22; // 進む向きへ前のめりになる
+    m.rotation.z = Math.sin(T * 14) * 0.07 * run;
+    const spring = Math.sin(this.pop * Math.PI * 2) * 0.28 * this.pop;
+    m.scale.set(1.2 - spring * 0.5, 1.2 + spring, 1.2 - spring * 0.5);
+
+    const rush = sim.rush > 0;
     this.blade.visible = sea;
-    this.blade.position.set(p.x, 0.35, p.z);
-    this.blade.scale.setScalar(sim.reach);
-    this.blade.rotation.y -= dt * (sim.cutting ? 15 : 5);
-    this.bladeMat.opacity = sim.cutting ? 0.75 : 0.28;
-    const tow = sim.towed;
-    this.rope.visible = Boolean(tow);
-    if (tow) {
-      const a = this.rope.geometry.attributes.position;
-      a.setXYZ(0, p.x, 0.9, p.z);
-      a.setXYZ(1, tow.x, 0.8, tow.z);
-      a.needsUpdate = true;
-    }
-    if (sim.full) this.fullTag.show(p.x, 3.4 + Math.min(1.6, sim.stack.length * 0.03), p.z, t('満杯'), null, '#ff5a3c');
+    this.blade.position.set(p.x, SEA_Y + 0.5, p.z);
+    const want = sim.reach * (1 + (sim.cutting ? Math.sin(T * 40) * 0.03 : 0));
+    this.blade.scale.setScalar(this.blade.scale.x + (want - this.blade.scale.x) * Math.min(1, dt * 12));
+    this.blade.rotation.y -= dt * (rush ? 26 : sim.cutting ? 19 : 11);
+    const lv = sim.lv.cutter;
+    this.bladeMat.color.set(rush ? '#ffd23f' : lv > 9 ? '#ff8fe0' : lv > 5 ? '#9dffb0' : lv > 2 ? '#8ff0ff' : '#ffffff');
+    this.bladeMat.opacity = sim.cutting ? 0.95 : 0.6;
+    this.discMat.color.copy(this.bladeMat.color);
+    this.discMat.opacity = rush ? 0.3 : 0.13;
+
+    const line = this.rope.geometry.attributes.position;
+    let n = 1;
+    line.setXYZ(0, p.x, this.y + 0.8, p.z);
+    for (const a of sim.animals) if (a.state === 'tow' && n < 10) line.setXYZ(n++, a.x, a.z > D.deckZ(a.x) ? 0.6 : SEA_Y + 0.6, a.z);
+    line.needsUpdate = true;
+    this.rope.geometry.setDrawRange(0, n);
+    this.rope.visible = n > 1;
+    if (sim.full && sea) this.fullTag.show(p.x, 3.6, p.z + 0.6, t('満杯'), null, '#ff5a3c');
     else this.fullTag.hide();
-    // 次の行き先：遠いときは足もとの矢印、近いときは真上の印
+
+    // 次の行き先：遠いときは足もとの矢印、設備と生き物には真上の印
     const dx = goal ? goal.x - p.x : 0;
     const dz = goal ? goal.z - p.z : 0;
-    const far = Math.hypot(dx, dz);
-    this.arrow.visible = Boolean(goal) && far > 3;
-    this.mark.visible = Boolean(goal) && goal.why !== 'cut';
-    if (this.arrow.visible) {
-      const a = Math.atan2(dx, dz);
-      const r = 1.75 + Math.sin(T * 6) * 0.12;
-      this.arrow.position.set(p.x + Math.sin(a) * r, 0.3, p.z + Math.cos(a) * r);
-      this.arrow.rotation.y = a;
-    }
-    if (this.mark.visible) {
-      this.mark.position.set(goal.x, 3.5 + Math.sin(T * 5) * 0.25, goal.z);
-      this.mark.rotation.y = T * 2;
-    }
-  }
-
-  /** スタッフ（見た目だけ。働きは sim.js の _staff） */
-  _staff(sim, T) {
-    const [a, b, c] = this.staff;
-    const lv = sim.lv.staff;
-    const walk = (m, on, x0, z0, x1, z1, sec) => {
-      m.visible = on;
-      if (!on) return;
-      const k = (T / sec) % 2;
-      const u = k < 1 ? k : 2 - k;
-      m.position.set(x0 + (x1 - x0) * u, Math.abs(Math.sin(T * 10)) * 0.12, z0 + (z1 - z0) * u);
-      m.rotation.y = Math.atan2((x1 - x0) * (k < 1 ? 1 : -1), (z1 - z0) * (k < 1 ? 1 : -1));
-    };
-    a.visible = lv >= 1;
-    a.position.set(D.TILL.x - 2.3, Math.abs(Math.sin(T * 5)) * 0.08, D.TILL.z);
-    a.rotation.y = Math.PI / 2;
-    walk(b, lv >= 2, D.BENCH.x + 1.9, D.BENCH.z, D.POOLS[0].x - 2.1, D.POOLS[0].z, 1.3);
-    walk(c, lv >= 3, D.BENCH.x + 1, D.BENCH.z - 1.6, D.BENCH.x + 3.4, -3, 1.6);
+    this.arrow.visible = Boolean(goal) && goal.why !== 'cut' && Math.hypot(dx, dz) > 3;
+    this.mark.visible = Boolean(goal) && goal.why !== 'cut' && goal.why !== 'home';
+    const a = Math.atan2(dx, dz);
+    const r = 2 + Math.sin(T * 7) * 0.15;
+    this.arrow.position.set(p.x + Math.sin(a) * r, this.y + 0.5, p.z + Math.cos(a) * r);
+    this.arrow.rotation.y = a;
+    if (goal) this.mark.position.set(goal.x, 3.2 + Math.sin(T * 6) * 0.3, goal.z);
+    this.mark.rotation.y = T * 3;
   }
 }

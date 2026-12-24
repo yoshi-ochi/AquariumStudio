@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { t } from '../../i18n/i18n.js';
-import * as D from './data.js';
 
 const FONT = '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic UI", sans-serif';
+
+/** 大きい数を短く（12.3K） */
+export const short = (n) => (n < 10000 ? String(Math.floor(n)) : n < 1e6 ? `${(n / 1000).toFixed(n < 1e5 ? 1 : 0)}K` : `${(n / 1e6).toFixed(1)}M`);
 
 /** 幅に収まる大きさで字を書く */
 function fit(g, text, x, y, size, width) {
@@ -28,7 +30,7 @@ export class Pad {
     Object.assign(this, { g, tex, key: '' });
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
     this.mesh.rotation.x = -Math.PI / 2;
-    this.mesh.position.set(u.x, 0.07, u.z);
+    this.mesh.position.set(u.x, 0.08, u.z);
     this.mesh.renderOrder = 1;
     this.pop = 0;
     scene.add(this.mesh);
@@ -36,8 +38,6 @@ export class Pad {
 
   update(sim, dt) {
     const { u, g } = this;
-    this.mesh.visible = sim.pads.includes(u);
-    if (!this.mesh.visible) return;
     this.pop = Math.max(0, this.pop - dt * 3);
     this.mesh.scale.setScalar(1 + Math.sin(this.pop * Math.PI) * 0.22);
     const cost = sim.costOf(u);
@@ -49,7 +49,7 @@ export class Pad {
     g.clearRect(0, 0, 256, 256);
     g.beginPath();
     g.roundRect(8, 8, 240, 240, 34);
-    g.fillStyle = cost == null ? 'rgba(40,70,90,.55)' : 'rgba(16,62,92,.82)';
+    g.fillStyle = cost == null ? 'rgba(40,70,90,.7)' : 'rgba(16,62,92,.82)';
     g.fill();
     if (cost != null) {
       g.save();
@@ -67,7 +67,7 @@ export class Pad {
     g.textAlign = 'center';
     g.fillStyle = '#fff';
     fit(g, u.name, 128, 74, 46, 216);
-    if (u.id !== 'gate') fit(g, `Lv ${sim.lv[u.id] + 1}`, 128, 122, 34, 200);
+    fit(g, `Lv ${sim.lv[u.id] + 1}`, 128, 122, 34, 200);
     if (cost == null) fit(g, 'MAX', 128, 200, 60, 200);
     else {
       g.fillStyle = '#ffc928';
@@ -80,7 +80,7 @@ export class Pad {
       g.fill();
       g.fillStyle = '#fff';
       g.textAlign = 'left';
-      fit(g, String(left), 98, 206, 62, 136);
+      fit(g, short(left), 98, 206, 62, 136);
     }
     this.tex.needsUpdate = true;
   }
@@ -130,30 +130,13 @@ export class Tag {
   }
 }
 
-/** 床に書く設備の名前 */
-export function floorSign(scene, text, x, z, w = 3) {
-  const { g, tex } = canvasTex(256, 64);
-  g.textAlign = 'center';
-  g.fillStyle = 'rgba(16,62,92,.9)';
-  fit(g, text, 128, 46, 42, 250);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2;
-  m.position.set(x, 0.05, z);
-  scene.add(m);
-}
-
 /** 次にすることの一言 */
 export function goalText(goal) {
   switch (goal.why) {
-    case 'gate': return t('コインの床に立って、沖の海域を開こう');
-    case 'pad': return t('コインの床に立って「{0}」を強化しよう', [goal.o.name]);
-    case 'till': return t('受付のコインを受け取ろう');
-    case 'admit': return t('空いているプールへ連れていこう');
-    case 'treat': return t('プールに治療キットを届けよう');
-    case 'kit': return t('加工台で治療キットを受け取ろう');
-    case 'craft': return t('素材を加工台に渡そう');
-    case 'boss': return t('奥の巨大漁網を切ろう');
-    case 'free': return t('網に絡まった{0}を助けよう', [goal.o ? D.ANIMALS[goal.o.kind].name : '']);
-    default: return t('ゴミとオニヒトデを片づけて素材を集めよう');
+    case 'pad': return t('コインの床に乗って強化しよう');
+    case 'home': return t('船に戻って荷物を降ろそう');
+    case 'boss': return t('巨大漁網を切って道を開こう');
+    case 'free': return t('絡まった生き物を助けよう');
+    default: return t('群れの中を泳ぎ抜けよう');
   }
 }

@@ -1,69 +1,80 @@
 import { t } from '../../i18n/i18n.js';
-// レスキュー基地の数値（データのみ）。長さは m、時間は秒。x は右、z は手前が正。基地は z 0〜17、海は z が負
+// レスキュー号の数値（データのみ）。長さは m、時間は秒。x は右、z は手前が正。船は z 0〜14.5、海は z が負
 // 本編の生き物・コイン・図鑑とはつながない。ここのコインはその回だけのもの
 
 export const TIME = 180;
-export const HALF_W = 11; // 海の幅の半分
-export const BASE = { x: 8.6, z1: 17 };
-export const ZONES = [{ z0: -20, z1: -1.5 }, { z0: -42, z1: -21.5 }];
+export const HALF_W = 10.5; // 海の幅の半分
+export const SEA_Z = -25; // 海の奥の端
+export const DECK = { x: 8.2, z1: 14.2 };
+/** 船の先の線（真ん中がとがる）。これより手前（大きい z）が甲板 */
+export const deckZ = (x) => -2.2 + 3.2 * Math.min(1, Math.abs(x) / 8.8) ** 2;
 
-/** 基地の設備（r：近づいたとみなす距離） */
-export const BENCH = { x: -5, z: 3.8, r: 2.7, solid: 1.6 };
-export const TILL = { x: -5, z: 8.6, r: 2.3 };
-export const POOLS = [{ x: 2.4, z: 3.8 }, { x: 6.6, z: 3.8 }, { x: 2.4, z: 8.4 }, { x: 6.6, z: 8.4 }];
-export const POOL_R = 2.2;
-export const SHELF_MAX = 30;
+/** 甲板の設備。甲板に乗れば、離れていても荷物とコインは勝手に飛んでいく */
+export const BENCH = { x: 0, z: 2.4 };
+export const PILE = { x: 0, z: 5.4 };
+export const POOLS = [{ x: -5.9, z: 3.2 }, { x: 5.9, z: 3.2 }, { x: -5.9, z: 7 }, { x: 5.9, z: 7 }];
+export const POOL_MAX = 3;
 
-/** 強化の床。cost は Lv を1つ上げるごとの値段 */
-export const PAD_R = 1.35;
+/** 強化の床。値段は cost × 倍率^Lv */
+export const PAD_R = 1.5;
+export const PAD_UP = 1.75;
 export const UPGRADES = [
-  { id: 'cutter', name: t('カッター'), x: -4, z: 12.4, cost: [40, 90, 220, 450] },
-  { id: 'bag', name: t('バッグ'), x: 0, z: 12.4, cost: [30, 90, 200, 400] },
-  { id: 'fins', name: t('フィン'), x: 4, z: 12.4, cost: [40, 120, 280] },
-  { id: 'pool', name: t('プール増設'), x: 4, z: 15.6, cost: [50, 140, 300] },
-  { id: 'bench', name: t('加工台'), x: -4, z: 15.6, cost: [40, 120, 260] },
-  { id: 'staff', name: t('スタッフ'), x: 0, z: 15.6, cost: [60, 160, 320] },
+  { id: 'cutter', name: t('カッター'), x: -3.9, z: 9.6, cost: 24, max: 14 },
+  { id: 'fins', name: t('フィン'), x: 0, z: 9.6, cost: 28, max: 7 },
+  { id: 'bag', name: t('バッグ'), x: 3.9, z: 9.6, cost: 24, max: 10 },
+  { id: 'rope', name: t('ロープ'), x: -3.9, z: 12.7, cost: 30, max: 7 },
+  { id: 'crew', name: t('仲間'), x: 0, z: 12.7, cost: 60, max: 6 },
+  { id: 'bench', name: t('加工台'), x: 3.9, z: 12.7, cost: 40, max: 10 },
 ];
-/** 次の海域を開く床（海の奥のブイの手前） */
-export const GATE = { id: 'gate', name: t('沖の海域'), x: 0, z: -17.2, cost: [150] };
 
-// Lv ごとの性能（添字が Lv）
-export const DPS = [4, 7, 12, 20, 34];
-export const REACH = [1.9, 2.2, 2.5, 2.9, 3.4];
-export const CAP = [8, 14, 22, 34, 50];
-export const SPEED = [6.8, 8, 9.4, 11];
-export const POOL_N = [1, 2, 3, 4];
-export const KIT_SEC = [0.42, 0.24, 0.14, 0.08];
-/** スタッフ：Lv1 受付（コインを自動で受け取る）、Lv2 治療係（キットをプールへ運ぶ）、Lv3 潜水係（素材を加工台へ運ぶ） */
-export const STAFF_TILL = 60;
-export const STAFF_KIT_SEC = 0.3;
-export const STAFF_MAT_SEC = 0.5;
+// Lv ごとの性能
+export const speedOf = (lv) => 10.5 + lv * 0.9;
+export const reachOf = (lv) => 2.3 + lv * 0.24;
+export const powerOf = (lv) => 20 * 1.5 ** lv; // 1秒に与える量
+export const capOf = (lv) => Math.round(20 * 1.42 ** lv);
+export const towOf = (lv) => 2 + lv;
+export const valueOf = (lv) => 1 + lv * 0.3; // 素材1つのコイン
 
-/** 切って集めるもの。mats：出る素材の数、pts：点 */
+/** 連続で切ると貯まり、いっぱいになると始まる。甲板にいる間は途切れない */
+export const COMBO_KEEP = 1.5;
+export const RUSH = { need: 40, sec: 5, speed: 1.35, reach: 1.5, power: 4, pts: 2 };
+
+/** 切って集めるもの。海域が進むほど hp・素材・点が増える（下の grow） */
 export const TARGETS = {
-  star: { hp: 2, mats: 1, pts: 10, r: 0.6 },
-  trash: { hp: 3, mats: 2, pts: 15, r: 0.7 },
-  star2: { hp: 7, mats: 2, pts: 25, r: 0.8 },
-  trash2: { hp: 10, mats: 4, pts: 35, r: 0.9 },
+  star: { hp: 1, mats: 1, pts: 10, go: 1, r: 0.6 },
+  trash: { hp: 2.5, mats: 2, pts: 15, go: 1, r: 0.7 },
+  big: { hp: 22, mats: 12, pts: 100, go: 5, r: 1.3 },
 };
-/** 海域ごとに置く数。離れた所にだけ、しばらくすると湧き直す */
-export const SPAWN = [{ star: 20, trash: 6 }, { star2: 20, trash2: 7 }];
-export const RESPAWN = 7;
+export const grow = { hp: (a) => 1.9 ** a, mats: (a) => 1 + a * 0.3, coin: (a) => 1.3 ** a, pts: (a) => 1 + a };
+export const SPAWN = { star: 46, trash: 16, big: 3 };
+export const RESPAWN = 2.6;
+
+/** 海域。ゲージ（go）が need まで貯まると、船が次の海へ進む。4つごとに巨大漁網が道をふさぐ */
+const AREAS = [
+  { name: t('浅瀬'), kinds: ['aoumigame'], sea: ['#58d6cf', '#2fb3c6'] },
+  { name: t('サンゴ礁'), kinds: ['aoumigame', 'mola'], sea: ['#3fc0dc', '#2393c9'] },
+  { name: t('沖の海'), kinds: ['mola', 'manta'], sea: ['#2f95d6', '#1c66b0'] },
+  { name: t('巨大漁網の海'), kinds: ['manta'], sea: ['#2f7f9c', '#174f7c'], boss: true },
+  { name: t('夕焼けの海'), kinds: ['mola', 'manta'], sea: ['#e58f7a', '#8a5aa6'] },
+  { name: t('月夜の海'), kinds: ['aoumigame', 'manta'], sea: ['#4a57b8', '#2a2f7d'] },
+  { name: t('光る深海'), kinds: ['manta'], sea: ['#1f8f8a', '#0f3f66'] },
+  { name: t('巨大漁網の海'), kinds: ['manta'], sea: ['#7a3f86', '#33235f'], boss: true },
+];
+export const areaOf = (a) => AREAS[a % AREAS.length];
+export const needOf = (a) => 60 + a * 26;
+export const CRUISE = 1.5; // 次の海へ進む時間
+export const CRUISE_LEN = 34;
 
 /** 助ける生き物（採取地で捕れる種だけ。モデルは tools/minigame-bake/rescue.mjs で焼き出す）。len は見た目の大きさ */
 export const ANIMALS = {
-  aoumigame: { name: t('アオウミガメ'), net: 5, kits: 3, coin: 100, pts: 100, len: 2.1 },
-  mola: { name: t('マンボウ'), net: 12, kits: 5, coin: 190, pts: 220, len: 2.3 },
-  manta: { name: t('オニイトマキエイ'), net: 26, kits: 8, coin: 380, pts: 450, len: 3.2 },
+  aoumigame: { name: t('アオウミガメ'), net: 9, kits: 6, coin: 26, pts: 100, len: 2.1 },
+  mola: { name: t('マンボウ'), net: 14, kits: 9, coin: 40, pts: 180, len: 2.2 },
+  manta: { name: t('オニイトマキエイ'), net: 20, kits: 12, coin: 60, pts: 300, len: 2.9 },
 };
-/** 海域ごとに網に絡まっている生き物（順に入れ替わる） */
-export const CASES = [
-  { n: 2, order: ['aoumigame', 'aoumigame', 'mola'] },
-  { n: 3, order: ['mola', 'manta', 'manta'] },
-];
+export const CASES = 4; // 海にいる、絡まった生き物の数
+export const ANIMAL_GO = 4;
 
 /** ボス：巨大な漁網。ほどくとジンベエザメが泳いで帰る */
-export const BOSS = { x: 0, z: -37.5, r: 3.2, hp: 300, coin: 400, pts: 1500, mats: 20 };
-
-/** クラゲ：触れるとしびれて、背中の荷物を落とす（倒す相手ではない） */
-export const JELLY = { n: 7, r: 1.0, slow: 0.9, safe: 2.5, drop: 3 };
+export const BOSS = { x: 0, z: -16, r: 3.4, hp: 200, coin: 160, pts: 2000, mats: 40 };
+/** 仲間の潜水士：自分で切って、素材を加工台へ送る */
+export const CREW = { speed: 9.5, reach: 1.9, power: 0.14 };
