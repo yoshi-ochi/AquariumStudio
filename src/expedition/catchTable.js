@@ -46,10 +46,10 @@ export const CATCH = {
   },
   // グレートバリアリーフ
   gbr: {
-    gill: 'greensawfish barramundi tongarisakata tsumaguro shinonome oguromejirozame torafuzame',
+    gill: 'barramundi tongarisakata tsumaguro shinonome oguromejirozame torafuzame',
     oikomi: 'hagi2 rokusenyakko hashinagachou gomamongara sazanamiyakko somewakeyakko ruriyakko nettaisuzume otomebera kanmuribudai',
-    longline: 'shinonome oguromejirozame tsumaguro sujiara torafuzame tamakai greensawfish tongarisakata',
-    pots: 'onihitode moyoufugu shimakinchakufugu sarasahata arafuraoose nishikiebi umiusagi suijigai hoshidakara sazanamihagi',
+    longline: 'shinonome oguromejirozame tsumaguro sujiara torafuzame tamakai tongarisakata',
+    pots: 'onihitode moyoufugu shimakinchakufugu sarasahata nishikiebi umiusagi suijigai hoshidakara sazanamihagi',
     diving: 'mimicoctopus adeyakko perculaclown tamakai isoginchakuebi mejirodako anboina hanabirakumanomi hanahige tsubame accordion colemani shiraito elisabeth otohimeumiushi hyomon shiranamiiro fujiiro akateniro merenge',
   },
   // 駿河湾の深海
@@ -137,25 +137,25 @@ export const CATCH = {
   monterey: {
     trawl: 'mizuhikiika shigiunagi pelicanankou senjunamako vampire fukurounagi yumenamako mitsumatayariuo',
     setnet: 'seanettle kuromaguro mola ginzake masunosuke mizukurage purplestriped',
-    longline: 'leopardshark whitesturgeon batray giantseabass lingcod swellshark kuromaguro',
+    longline: 'leopardshark whitesturgeon kuromaguro',
     squid: 'humboldtsquid mizuhikiika',
     diving: 'wolfeel garibaldi purplestriped cabezon kelpbass sheephead mizukurage nobilis janboamefurashi catalinae spanishshawl opalescens lionmeribe hanayagi akebonoumiushi oomino shirohokuyo',
   },
   // カリブ海
   caribbean: {
-    setnet: 'cownoseray lookdown taimai shiira hammer jinbei aoumigame harisenbon madaraotobi',
-    oikomi: 'queenangel spadefish frenchangel rockbeauty foureye queentrigger bluetang frenchgrunt shiira porkfish',
-    longline: 'komorizame oomejirozame lemonshark reefshark bonnethead itajara hirashumoku madaraotobi itachizame bashou',
-    pots: 'daiougusoku spinylobster greenmoray porkfish bluehead nassau hanaokoze vulgaris limulus shiira',
+    setnet: 'taimai shiira hammer jinbei aoumigame harisenbon madaraotobi',
+    oikomi: 'queenangel frenchangel rockbeauty foureye queentrigger bluetang frenchgrunt shiira porkfish',
+    longline: 'komorizame oomejirozame lemonshark reefshark itajara hirashumoku madaraotobi itachizame bashou',
+    pots: 'daiougusoku spinylobster porkfish bluehead nassau hanaokoze vulgaris limulus shiira',
     diving: 'frenchangel rockbeauty foureye queentrigger bluetang southernray frenchgrunt royalgramma spotteddrum hogfish lettuce nishikitsubame iromino',
   },
   // アマゾン川
   amazon: {
     setnet: 'arapaima arowana piranha polkadot denkiunagi oscar angelfish redtail discus neontetra',
-    gill: 'arowana piranha denkiunagi arapaima colossoma corydoras royalpleco redtail angelfish polkadot',
-    longline: 'redtail piraiba motoro corydoras royalpleco',
+    gill: 'arowana piranha denkiunagi arapaima corydoras royalpleco redtail angelfish polkadot',
+    longline: 'redtail piraiba corydoras royalpleco',
     pots: 'redtail corydoras royalpleco',
-    diving: 'polkadot angelfish oscar matamata discus neontetra cardinaltetra hatchet rummynose motoro',
+    diving: 'polkadot angelfish oscar matamata discus neontetra cardinaltetra hatchet rummynose',
   },
   // 四万十川
   shimanto: {
@@ -267,10 +267,9 @@ export const CATCH = {
   // 南アフリカ・ケープ
   southafrica: {
     setnet: 'osagame mola hammer aoumigame shiira',
-    gill: 'katsuo mola hammer aoumigame shiira ebisuzame osagame yoshikirizame hohojirozame pajamashark',
-    pole: 'redroman shiira kihada binnaga katsuo',
+    gill: 'katsuo mola hammer aoumigame shiira ebisuzame osagame yoshikirizame hohojirozame',
+    pole: 'shiira kihada binnaga katsuo',
     longline: 'maonaga aozame shiroshumoku ebisuzame yoshikirizame hohojirozame yogore mebachi mekajiki kurokajiki',
-    pots: 'pajamashark shiira redroman',
     diving: 'aomino',
   },
   // メキシコの川と洞窟

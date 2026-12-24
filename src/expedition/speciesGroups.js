@@ -55,7 +55,7 @@ export const GROUPS = [
     sub('invert.crab', t('カニ・ヤドカリ'), 'shiomaneki:side'),
     sub('invert.star', t('ヒトデ・ウニ・ナマコ'), 'aohitode:up'),
     sub('invert.shell', t('貝'), 'horagai:side'),
-    sub('invert.coral', t('サンゴの仲間')),
+    sub('invert.coral', t('サンゴの仲間'), 'umisaboten:side'),
     sub('invert.other', t('ホヤ・カイメンなど'), 'satsumahaorimushi:side'),
   ] },
   { key: 'mammal', name: t('哺乳類'), icon: 'bandou:side', subs: [
@@ -64,7 +64,7 @@ export const GROUPS = [
     sub('mammal.seal', t('アザラシ・アシカ'), 'gomafuazarashi:side'),
     sub('mammal.sirenia', t('ジュゴン・マナティー'), 'manatee:side'),
     sub('mammal.water', t('水辺の動物'), 'kapibara:side'),
-    sub('mammal.land', t('陸の動物')),
+    sub('mammal.land', t('陸の動物'), 'tonakai:side'),
   ] },
   { key: 'bird', name: t('鳥類'), icon: 'flamingo:side', subs: [
     sub('bird.penguin', t('ペンギン'), 'emperorpenguin:side'),

@@ -43,27 +43,13 @@ export const PLANNED_81 = [
   q('keyarimushi', 'ケヤリムシ', 'Sabellastarte japonica', 'tubeworm', 0.12, 1, 4, 0x8a5a44, 0xf0e4d4, 0xb8806a, 'diving', 'iso kushimoto seto', '管の中にすむゴカイの仲間。花のように開くえらで呼吸し、餌も集める。影がさすと一瞬で引っこむ。'),
 
   // ---- サメ・エイ ----
-  q('greensawfish', 'グリーンソーフィッシュ', 'Pristis zijsron', 'shark', 5, 4, 70, 0x8a8a5e, 0xe8e6d8, 0x7a7a54, 'gill longline', 'gbr', '歯のような突起が並ぶ、のこぎり形の長い吻をもつエイ。吻を振って魚を打ち、底の獲物を探る。絶滅が心配されている。'),
-  q('bonnethead', 'ウチワシュモクザメ', 'Sphyrna tiburo', 'shark', 1, 3, 16, 0x8a9094, 0xeceae4, 0x747a7e, 'gill longline', 'caribbean', '頭がシャベルのように丸い、小さなシュモクザメ。カニやエビをよく食べ、海草も消化できることが知られている。'),
-  q('swellshark', 'スウェルシャーク', 'Cephaloscyllium ventriosum', 'shark', 0.9, 2, 7, 0x8a6e4a, 0xd8c8a4, 0x5a4430, 'pots gill', 'monterey', '敵におそわれると水をのんで体をふくらませ、岩のすき間にはまりこむサメ。青い光を受けると緑色の蛍光を出す。'),
-  q('pajamashark', 'パジャマシャーク', 'Poroderma africanum', 'shark', 0.95, 3, 14, 0xc8c4b8, 0xf0ece0, 0x2a2826, 'pots longline', 'southafrica', '頭から尾まで黒い縦じまが走る、南アフリカのサメ。昼は岩穴で休み、夜にタコやイカなどを探す。'),
-  q('arafuraoose', 'アラフラオオセ', 'Eucrossorhinus dasypogon', 'shark', 1.2, 4, 45, 0x9a8a6a, 0xd8ccb0, 0x5a4c38, 'diving pots', 'gbr', '口のまわりに、枝分かれしたひげ状の皮ふが並ぶ平たいサメ。サンゴにまぎれて動かず、近づいた魚を丸のみにする。'),
-  q('cownoseray', 'カウノーズレイ', 'Rhinoptera bonasus', 'ray', 0.9, 2, 9, 0x7a6248, 0xeee8dc, 0x64503a, 'setnet gill', 'caribbean', '頭の先がくぼみ、牛の鼻のように見えるエイ。大きな群れで泳ぎ、かたい歯で貝をかみくだく。'),
-  q('batray', 'カリフォルニアトビエイ', 'Myliobatis californica', 'ray', 1.2, 2, 9, 0x4a4238, 0xe8e2d6, 0x3a342c, 'gill longline', 'monterey', 'ケルプの森や砂地を、はばたくように泳ぐエイ。ひれと鼻先で砂を掘り、貝やカニを探して食べる。'),
   q('tongarisakata', 'トンガリサカタザメ', 'Rhynchobatus australiae', 'shark', 2.3, 3, 26, 0x9a9484, 0xece8dc, 0x868070, 'gill longline trawl', 'gbr philippines', '前半分はエイ、後ろ半分はサメのように見えるエイの仲間。砂底で貝やカニを食べる。絶滅が心配されている。'),
-  q('motoro', 'ポタモトリゴン・モトロ', 'Potamotrygon motoro', 'ray', 0.55, 3, 14, 0x7a5c3a, 0xeee4d0, 0xe89a3a, 'diving longline', 'amazon', '黒くふちどられた橙色の目玉模様が並ぶ、南アメリカの淡水エイ。昼は川底の砂にもぐる。尾に毒のとげをもつ。'),
   // ---- 東太平洋・北大西洋・南半球の魚 ----
-  q('giantseabass', 'ジャイアントシーバス', 'Stereolepis gigas', 'grouper', 1.9, 4, 55, 0x3a3c3e, 0x9a9c98, 0x2a2c2e, 'longline pole', 'monterey', 'カリフォルニアのケルプの森にすむ巨大魚。50年以上生きる。とりすぎで減り、いまは守られている。'),
-  q('lingcod', 'リングコッド', 'Ophiodon elongatus', 'grouper', 1.1, 2, 9, 0x6a6a4a, 0xb8b494, 0x54543a, 'pole longline', 'monterey', '大きな口と鋭い歯をもつアイナメの仲間。身が青緑色の個体もいる。冬はオスが岩場で卵を守る。'),
   q('lumpsucker', 'ランプサッカー', 'Cyclopterus lumpus', 'lump', 0.4, 3, 12, 0x5a7a7a, 0xb8c4b0, 0x4a6668, 'gill trawl', 'maine', 'こぶの列がある丸い体の魚。腹の吸盤で岩にはりつく。オスは春に赤くなり、メスが去ったあとの卵を守る。'),
   q('bigbelly', 'ビッグベリーシーホース', 'Hippocampus abdominalis', 'seahorse', 0.25, 3, 14, 0xd8b04a, 0xf0dca0, 0x8a6a2a, 'diving beachseine', 'eastaus', 'おなかが大きくふくらんだ、世界最大級のタツノオトシゴ。オスは腹の袋をふくらませてメスに見せ、中で子を育てる。'),
-  q('redroman', 'レッドローマン', 'Chrysoblephus laticeps', 'perch', 0.4, 2, 7, 0xd85a34, 0xf4d8c4, 0xc84a2a, 'pole pots', 'southafrica', '赤い体に白い帯が入る、南アフリカだけにすむタイの仲間。メスとして育ち、大きくなるとオスに変わる。'),
   // ---- 西大西洋の魚 ----
-  q('greenmoray', 'グリーンモレイ', 'Gymnothorax funebris', 'eel', 1.8, 3, 16, 0x6a8a3a, 0x8aa04e, 0x56722e, 'pots diving', 'caribbean', '全身が緑色に見える大型のウツボ。皮ふは青っぽく、体をおおう黄色い粘液と重なって緑色になる。'),
   q('porkfish', 'ポークフィッシュ', 'Anisotremus virginicus', 'perch', 0.3, 2, 5, 0xe8c83a, 0xc8d8e0, 0xf0d040, 'pots oikomi', 'caribbean', '黄と青の細い縦じまに、顔の2本の黒い帯が目立つイサキの仲間。若い魚はほかの魚の寄生虫を食べる。'),
   q('bluehead', 'ブルーヘッドラス', 'Thalassoma bifasciatum', 'perch', 0.15, 2, 4, 0x3a9a5a, 0x5ac07a, 0x2a4ac8, 'pots diving', 'caribbean', '大きなオスだけが青い頭になるベラ。群れからオスがいなくなると、大きなメスが数日のうちにオスへ変わり始める。'),
-  q('lookdown', 'ルックダウン', 'Selene vomer', 'disc', 0.3, 2, 6, 0xc8d0d8, 0xe8eef2, 0xb0b8c0, 'setnet pole', 'caribbean', '紙のように薄い銀色の体と、高く切り立ったひたいをもつアジの仲間。正面から見ると、ほとんど線にしか見えない。', { school: true }),
-  q('spadefish', 'アトランティックスペードフィッシュ', 'Chaetodipterus faber', 'bat', 0.45, 2, 6, 0xc0c8cc, 0xe4e8ea, 0x3a4048, 'pole oikomi', 'caribbean', '銀色の丸い体に黒い帯が入る、大西洋のツバメウオの仲間。大きな群れで泳ぎ、クラゲなどを食べる。'),
   q('nassau', 'ナッソーグルーパー', 'Epinephelus striatus', 'grouper', 0.7, 3, 12, 0xb08a64, 0xe4d4bc, 0x7a5a40, 'pots pole', 'caribbean', '体の5本の帯と、尾の付け根の黒い斑が目印のハタ。冬の満月のころ、決まった場所に集まって卵を産む。絶滅が心配されている。'),
   q('itajara', 'イタヤラ', 'Epinephelus itajara', 'grouper', 2, 4, 55, 0x8a7a54, 0xc8bc98, 0x6e6042, 'longline pole', 'caribbean', '体重300kgを超える、大西洋で最大のハタ。若い魚はマングローブで育つ。浮き袋を震わせて低い音を出す。'),
   // ---- 西太平洋の魚 ----
@@ -74,6 +60,5 @@ export const PLANNED_81 = [
   q('hikarikinmedai', 'ヒカリキンメダイ', 'Anomalops katoptron', 'perch', 0.18, 4, 40, 0x2a2628, 0x3e383a, 0xa8f0e8, 'diving', 'palau philippines sulawesi', '目の下の発光器を裏返して、光を点滅させる魚。光は中にすむ細菌が出す。月のない夜に群れで浅場へ上がる。'),
   // ---- 淡水魚 ----
   q('lakesturgeon', 'レイクスタージョン', 'Acipenser fulvescens', 'cod', 1.5, 3, 26, 0x6a6452, 0xd8d0bc, 0x565040, 'gill longline', 'mississippi', '北アメリカの湖と川にすむチョウザメ。口のひげで底の餌を探し、吸いこんで食べる。メスは100年以上生きることがある。'),
-  q('colossoma', 'コロソマ', 'Colossoma macropomum', 'disc', 0.75, 2, 9, 0x4a4a3a, 0xa89a6a, 0x2e2e26, 'gill pole', 'amazon', '「タンバキ」ともよばれる大型のカラシンの仲間。水につかった森で、落ちてきた木の実や種を丈夫な歯でかみくだく。'),
   q('blindcave', 'ブラインドケーブ・カラシン', 'Astyanax mexicanus', 'perch', 0.08, 2, 8, 0xf0c8bc, 0xf8e4dc, 0xe8b0a4, 'diving', 'mexcave', 'メキシコの洞窟にすむ、目がなく色のうすい魚。体の側線で水の動きを感じ、暗闇でもぶつからずに泳ぐ。', { school: true }),
 ];

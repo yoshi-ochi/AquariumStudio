@@ -1,7 +1,7 @@
 /**
  * 陸上動物（陸上動物ガチャ）と、2026-12-24 に足した水辺の哺乳類の行動の値（herpData.js の表に足す。読み方は herpData.js・herpDataMammal.js）。
  * 歩く速さは behaviorData.js の行ではなく、下の LAND_BEH。体つきに合わせる値（step・rear・hop）は、モデルを作るときに見直す。
- *   rear … 立ち上がるときに体を起こす角度（ラジアン）。sign: 'stand' の行動のあいだ、後ろ足で立つ（lifeHerpBody.js）
+ *   rear … 立ち上がるときに体を起こす角度（ラジアン）。尾が床へ潜らない角度まで（尾を床につけて立つ parmawallaby は、もともと起きた姿なので少しだけ）。sign: 'stand' の行動のあいだ、後ろ足で立つ（lifeHerpBody.js）
  *
  * 習性の出典は docs/model/candidates.md の各種の行。【未】行動の割合・秒数・速さ・角度（習性の記載に合わせて、見た目で決めた値）
  */
@@ -62,7 +62,7 @@ const CLIMBER = {
 
 export const HERP_LAND = {
   /** レッサーパンダ：竹を食べ、高い所で寝る。おどろくと立ち上がる */
-  lesserpanda: { ...CLIMBER, step: 0.12, turn: 1.5, rear: 1.1, acts: [...CLIMBER.acts.slice(0, 3), act('look', 'restless', 0.7, [4, 9], { sign: 'stand' })] },
+  lesserpanda: { ...CLIMBER, step: 0.12, turn: 1.5, rear: 0.75, acts: [...CLIMBER.acts.slice(0, 3), act('look', 'restless', 0.7, [4, 9], { sign: 'stand' })] },
   meerkat: SENTRY,
   /** フタユビナマケモノ：1日の大半を休み、ごくゆっくり動く（枝に下がる姿は、木のある水槽と一緒にモデルを作るときに足す） */
   namakemono: {
@@ -97,7 +97,7 @@ export const HERP_LAND = {
   /** パルマワラビー：両足で跳ねて進み、止まって草を食べ、体を起こして見回す */
   parmawallaby: {
     ...GRAZER,
-    turn: 4, climb: 1.5, rear: 0.7, hop: { d: 1.1, h: 0.32, gap: [0.05, 0.5] },
+    turn: 4, climb: 1.5, rear: 0.1, hop: { d: 1.1, h: 0.32, gap: [0.05, 0.5] },
     acts: [
       act('graze', 'hungry', 1.3, [25, 55], { roam: true, snap: 0.8, pause: [4, 11], leg: [1, 3] }),
       act('look', 'restless', 0.9, [4, 10], { sign: 'stand' }),
@@ -107,7 +107,7 @@ export const HERP_LAND = {
   },
   /** マーラ：草を食べ、日なたで休む */
   mara: { ...GRAZER, turn: 1.6, acts: [...GRAZER.acts.slice(0, 1), act('lie', 'tired', 1, [30, 65], { place: 'sun', base: 0.1 }), ...GRAZER.acts.slice(2)] },
-  prairiedog: { ...SENTRY, step: 0.09, turn: 3, rear: 1.2, acts: [act('graze', 'hungry', 1.3, [16, 34], { roam: true, snap: 0.85, pause: [3, 8] }), ...SENTRY.acts.slice(1)], need: { ...SENTRY.need, hungry: { graze: -26, else: 40 } } },
+  prairiedog: { ...SENTRY, step: 0.09, turn: 3, rear: 0.8, acts: [act('graze', 'hungry', 1.3, [16, 34], { roam: true, snap: 0.85, pause: [3, 8] }), ...SENTRY.acts.slice(1)], need: { ...SENTRY.need, hungry: { graze: -26, else: 40 } } },
   yamaarashi: { ...CLIMBER, step: 0.08, turn: 0.9 },
   /** ホッキョクギツネ：よく歩き回って獲物を探し、丸くなって休む */
   hokkyokugitsune: {
@@ -138,7 +138,7 @@ export const HERP_LAND = {
   /** マレーバク：葉を食べ、よく水に入って泳ぐ・浸かる */
   malaybaku: {
     home: 'both',
-    step: 0.12, turn: 0.8, wave: 0, swim: 0.35, beat: 1.1, swimWave: 0, paddle: 0.1, climb: 0.35, low: 0.84,
+    step: 0.12, turn: 0.8, wave: 0, swim: 0.35, beat: 1.1, swimWave: 0, paddle: 0.1, climb: 0.35, low: 0.7,
     acts: [
       act('graze', 'hungry', 1.2, [25, 55], { at: 'land', roam: true, snap: 0.8, pause: [5, 12], leg: [0.6, 2] }),
       act('lie', 'tired', 1, [30, 70], { at: 'land', base: 0.1 }),
@@ -150,7 +150,7 @@ export const HERP_LAND = {
   /** テングザル：座って葉を食べ、休む時間が長い。水に入って渡る */
   tenguzaru: {
     home: 'both',
-    step: 0.13, turn: 1.4, wave: 0, swim: 0.4, beat: 1.3, swimWave: 0, paddle: 0.12, climb: 1.5, low: 0.8, rear: 0.9,
+    step: 0.13, turn: 1.4, wave: 0, swim: 0.4, beat: 1.3, swimWave: 0, paddle: 0.12, climb: 1.5, low: 0.72, rear: 0.85,
     acts: [
       act('lie', 'tired', 1.2, [30, 70], { at: 'land', sign: 'stand', base: 0.1 }),
       act('graze', 'hungry', 1.1, [18, 40], { at: 'land', roam: true, snap: 0.8, pause: [4, 10], leg: [0.6, 2] }),
@@ -163,7 +163,7 @@ export const HERP_LAND = {
   sitatunga: {
     ...GRAZER,
     home: 'both',
-    swim: 0.4, beat: 1.2, swimWave: 0, paddle: 0.12, low: 0.9,
+    swim: 0.4, beat: 1.2, swimWave: 0, paddle: 0.12, low: 0.58, // 高さは角の先まで数えるので、背が水面に来る値
     acts: [
       act('graze', 'hungry', 1.2, [25, 55], { roam: true, snap: 0.85, pause: [5, 12], leg: [0.6, 2] }),
       act('lie', 'tired', 0.9, [30, 60], { at: 'land', base: 0.1 }),

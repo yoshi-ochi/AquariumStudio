@@ -20,6 +20,8 @@ const s = await openVite({ middlewareMode: true });
 const load = (p) => s.ssrLoadModule(p);
 const f3 = (v) => v.toFixed(3);
 let bad = 0;
+const MAX_TRIS = 3300; // 第81〜86弾の上限（目標は 2,000 枚。2026-12-24 のユーザーの指示）
+const LIMITED = new Set(await idsOf(['81', '82', '83', '84', '85', '86']));
 
 /** 部品ごとに、裏返った塊と逆目を数える（頂点は位置でまとめる） */
 function winding(g) {
@@ -105,6 +107,7 @@ try {
         if (strict && (sum('inside') || clash)) ng.push('面の向き');
       }
       if (nan) ng.push('NaN');
+      if (real && LIMITED.has(id) && tris > MAX_TRIS) ng.push(`面が ${MAX_TRIS} 枚を超える`);
       if (real && (size[0] > 1.6 || size[0] < 0.4)) ng.push('長さ');
       const ready = isModeled(def) || !BATCH_BEH[id];
       if (ready && !real) ng.push('ready なのに形が無い');

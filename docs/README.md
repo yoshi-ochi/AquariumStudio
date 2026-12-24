@@ -18,7 +18,7 @@
 | `docs/model/batch70-80.md` | 第70〜80弾（新種60種）の分担・組み立ての口・確認の道具（作り方のメモは `docs/model/batches/NN.md`） |
 | `docs/model/fish-dive.md` | ダイビングで人気の93種（第60〜69弾）の数値と出典・推定の表 |
 | `docs/stamps-species.md` | 水族館スタンプの代表種（38館）の表。選んだ理由・出典・確認日・確かさ |
-| `docs/model/candidates.md` | 追加候補の165種の一覧（出典・大きさ・特徴）。164種を予定種に採用済み（タイセイヨウオオカミウオだけ除く） |
+| `docs/model/candidates.md` | 追加候補の一覧（出典・大きさ・特徴）。147種を採用済み。廃止した17種もここ（再び候補に入れない） |
 | `docs/species-add.md` | 和名だけで仮登録した種の情報を補う手順（`npm run species:add`） |
 
 ## 領域ごとの資料（セッションはこの1つだけ読む）
