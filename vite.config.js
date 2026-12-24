@@ -18,7 +18,7 @@ const woff2Only = {
 
 const page = (name) => fileURLToPath(new URL(`./${name}`, import.meta.url));
 /** ミニゲーム（イベントのミニゲームのタブから全画面の枠で開く。ゲームごとに別ページ） */
-const MINIGAMES = ['dolphin', 'toami', 'amiage', 'katsuo', 'rov'];
+const MINIGAMES = ['dolphin', 'toami', 'amiage', 'katsuo', 'rov', 'rescue']; // rescue は試作（URL を直接開いたときだけ。minigameData.js には未登録）
 const minigamePages = Object.fromEntries(MINIGAMES.map((id) => [`mg_${id}`, page(`minigames/${id}.html`)]));
 
 /** 開発サーバーが見張らない所：本体のフォルダの中のワークツリー（数十個分のファイルを見張ると、応答が止まる）と、git 管理外の素材 */
