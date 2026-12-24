@@ -3,12 +3,14 @@ import * as THREE from 'three';
 import { CREATURES } from '/src/expedition/creatureData.js';
 import { PLANNED } from '/src/expedition/speciesRoster.js';
 import { buildCreature } from '/src/expedition/creatureBuilder.js';
+import { MEDAKA, registerMedaka } from '/src/expedition/medakaBreeds.js';
 
 const q = new URLSearchParams(location.search);
 const ids = q.get('ids').split(',');
 const [W, H] = [Number(q.get('w')), Math.round(Number(q.get('w')) * 0.7)];
 const VIEWS = [['横', [0, 0, 1]], ['上', [0, 1, 0.0001]], ['正面', [1, 0.06, 0.0001]], ['斜め', [0.75, 0.45, 0.8]]];
 const HEAD = 26;
+registerMedaka(); // 改良メダカ（ゲームには未接続）
 
 function run() {
   const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -19,7 +21,7 @@ function run() {
   g.fillStyle = '#08202e';
   g.fillRect(0, 0, out.width, out.height);
   ids.forEach((id, row) => {
-    const c = CREATURES.find((x) => x.id === id) ?? PLANNED.find((x) => x.id === id);
+    const c = CREATURES.find((x) => x.id === id) ?? PLANNED.find((x) => x.id === id) ?? MEDAKA.find((x) => x.id === id);
     const top = row * (H + HEAD);
     g.fillStyle = '#fff';
     g.font = '16px "Yu Gothic UI", Meiryo, sans-serif';

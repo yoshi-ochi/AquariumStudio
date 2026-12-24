@@ -595,8 +595,8 @@ export function shapeOf(c, variant = null) {
   let s = SHAPES.get(key);
   if (s) return s;
   const f = c.kind === 'salamander' || c.kind === 'catfish' || c.kind === 'dango' || c.kind === 'chaunax' || c.kind === 'akagutsu' || c.kind === 'megamouth' || c.kind === 'iguana' || RELIEF[c.id] || hasBatch(c) ? null : FORMS[c.form]; // オオサンショウウオ（体形 eel）・メコンオオナマズ（cod）・サクラダンゴウオ（lump）は、組み立てで作る
-  const make = (a) => {
-    const { parts, mode = 0, opacity = 1, rest = 0 } = a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
+  const make = (a, made) => {
+    const { parts, mode = 0, opacity = 1, rest = 0, lite: far } = made ? made : a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
     const real = morphOf(c.id, variant); // 実在の変色個体・品種（src/morphs/）
     if (real) applyMorph(parts, real, a?.eye);
     else if (variant) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
@@ -607,7 +607,7 @@ export function shapeOf(c, variant = null) {
         g.deleteAttribute('normal');
         return ensureFinAttrs(g);
       }), false);
-      bakeFacets(geo, Boolean(a?.cells) || list.some((g) => g.userData.photo), list.every((g) => g.userData.wound), Boolean(real)); // photo：写真から決めた色の部品（輪切り式のウミウシ）は色相を動かさない
+      if (!list.every((g) => g.userData.baked)) bakeFacets(geo, Boolean(a?.cells) || list.some((g) => g.userData.photo), list.every((g) => g.userData.wound), Boolean(real)); // photo：写真から決めた色の部品（輪切り式のウミウシ）は色相を動かさない
       geo.userData.shared = true;
       return geo;
     };
@@ -618,12 +618,13 @@ export function shapeOf(c, variant = null) {
     const clearGeo = clear.length ? merge(clear) : null;
     const glowGeo = glow.length ? merge(glow) : null;
     parts.forEach((g) => g.dispose());
-    return { geo, clearGeo, clearAlpha, glowGeo, mode, opacity, rest };
+    return { geo, clearGeo, clearAlpha, glowGeo, mode, opacity, rest, far };
   };
   const aid = ANATOMY[c.id] ? c.id : c.base ?? c.id;
   s = make(ANATOMY[aid]);
   const lite = ANATOMY[`${aid}__lite`];
   if (lite) s.lite = make(lite);
+  else if (s.far) s.lite = make(null, s.far()); // 組み立てが、離れて見る形も持つ種
   s.wave = f?.wave ?? 1;
   SHAPES.set(key, s);
   return s;

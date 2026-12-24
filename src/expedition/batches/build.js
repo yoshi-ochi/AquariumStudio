@@ -21,6 +21,9 @@ import b80 from './build80.js';
 
 const BUILD = { ...b70, ...b71, ...b72, ...b73, ...b74, ...b75, ...b76, ...b77, ...b78, ...b79, ...b80 };
 
+/** まだゲームに出していない組み立てを、確認用の道具から足す（medakaBreeds.js） */
+export const registerBuild = (more) => Object.assign(BUILD, more);
+
 /** この弾の組み立てがある種か（あれば、体形の魚の形は使わない） */
 export const hasBatch = (c) => !!BUILD[c.id];
 
