@@ -30,7 +30,9 @@ export function zoneOf(id) {
   const z = getCreature(id)?.zone; // 管理者が設定した生息環境
   if (WATER[z]) return z;
   if (JOINT_ZONE[id]) return JOINT_ZONE[id];
-  const d = DESTINATIONS.find((x) => x.pool.includes(id)) ?? getDestination(getCreature(id)?.home); // スタンプ限定種・ガチャの種は、もといた採取地
+  // 分布する最初の採取地（捕れる採取地は上限で絞るので、分布で決める。catchLimit.js）。スタンプ限定種・ガチャの種は、もといた採取地
+  const c = getCreature(id);
+  const d = getDestination(c?.range?.[0]) ?? DESTINATIONS.find((x) => x.pool.includes(id)) ?? getDestination(c?.home);
   return (WATER[d?.zone] && d.zone) || REGION_ZONE[d?.id] || 'temperate';
 }
 

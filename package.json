@@ -19,6 +19,7 @@
     "species:release": "node tools/species-release.mjs",
     "species:pull": "node tools/species-pull.mjs",
     "model:redo": "node tools/model-redo.mjs",
+    "catch:plan": "node tools/catch-plan.mjs",
     "species:add": "node tools/species-add.mjs",
     "species:groups": "node tools/species-groups.mjs",
     "sns:add": "node tools/sns/add.mjs",

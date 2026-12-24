@@ -30,6 +30,16 @@ export const places = {
   antarctic: ['Océano Austral', 'Mar gélido con icebergs, hogar de pingüinos y peces de hielo'],
   ariake: ['Mar de Ariake', 'Mar de extensas planicies de marea, donde el nivel sube y baja hasta 6 m'],
   maine: ['Golfo de Maine', 'Un golfo frío en la costa este de Norteamérica. Las langostas se ocultan entre las rocas y pasa el atún rojo del Atlántico'],
+  kushimoto: ['Kushimoto, península de Kii', 'El extremo sur de Honshu, donde choca la corriente de Kuroshio. Peces templados y de arrecife de coral conviven en las mismas rocas'],
+  seto: ['Mar Interior de Seto', 'Un tranquilo mar interior salpicado de islas. Sus rápidas mareas nutren un rico mar sobre fondos de arena y lodo'],
+  hachijo: ['Isla Hachijo', 'Una isla volcánica en plena corriente de Kuroshio. En su mar de lava se reúnen peces del sur y nudibranquios'],
+  yaeyama: ['Islas Yaeyama', 'En torno a las islas Ishigaki e Iriomote se extienden los mayores arrecifes de coral y manglares de Japón'],
+  yakushima: ['Isla Yakushima', 'Isla Patrimonio de la Humanidad bañada por el Kuroshio. En el límite entre lo templado y lo tropical se mezclan animales del norte y del sur'],
+  bali: ['Bali, Indonesia', 'Isla de corales donde el agua fría asciende desde un estrecho profundo y se ven parientes del pez luna y nudibranquios'],
+  philippines: ['Anilao, Filipinas', 'Una de las zonas marinas con más especies del mundo. Conocida como un paraíso de nudibranquios'],
+  sulawesi: ['Isla de Célebes, Indonesia', 'Mar de coral cuyas islas Banggai, al este, albergan un pez cardenal que solo vive allí'],
+  southafrica: ['El Cabo, Sudáfrica', 'El mar de un cabo donde se encuentran corrientes frías y cálidas. En sus bosques de kelp viven tiburones'],
+  mexcave: ['Ríos y cuevas de México', 'Ríos que recorren montañas de caliza. En las aguas de cuevas sin luz viven peces sin ojos'],
 };
 
 export const joint = {

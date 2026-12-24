@@ -11,7 +11,7 @@ import { DECOR_IDS } from '../decor/decorThemes.js';
  * }
  * from・until は時刻（ミリ秒）。無ければ、始まり・終わりを決めない。有償ダイヤの回はサーバー（supabase/gacha.sql）も同じ設定を見る。
  */
-export const BASE_MACHINES = ['bird', 'reptile', 'amphibian', 'mammal', 'fish', ...DECOR_IDS];
+export const BASE_MACHINES = ['bird', 'reptile', 'amphibian', 'land', 'mammal', 'fish', ...DECOR_IDS];
 
 let base = [];
 let limited = [];

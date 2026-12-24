@@ -1,4 +1,5 @@
 import { HERP_MAMMAL } from './herpDataMammal.js';
+import { HERP_LAND } from './herpDataLand.js';
 import { addBatch } from './batches/life.js';
 
 /**
@@ -24,7 +25,7 @@ import { addBatch } from './batches/life.js';
  *   at 'land'／'water'（決まっていれば、そこへ移ってから行う）・place 'cover' 物かげ／'sun' 明るく高い所
  *   roam 歩き回る（少し進んでは止まる）・swim 泳ぐ・float 水面に浮く・wall ガラスを登る
  *   pause 歩き回る途中で1回に止まる時間・leg 止まるまでに進む距離
- *   snap 止まったとき、餌に食いつく割合・sign しぐさ（bob 頭を上下に振る・wag 尾を振る）
+ *   snap 止まったとき、餌に食いつく割合・sign しぐさ（bob 頭を上下に振る・wag 尾を振る・stand 後ろ足で立つ）
  */
 
 const act = (st, need, w, t, o = {}) => ({ st, need, w, t, ...o });
@@ -267,4 +268,4 @@ export const HERP = {
 addBatch(HERP, 'herp', { ...HERP_MAMMAL, ...HERP }); // 第70〜80弾（batches/lifeNN.js）
 
 /** 種の値（配布の色ちがい axolotl_gold などは、もとの種の値） */
-export const herpOf = (c) => HERP[c.id] ?? HERP_MAMMAL[c.id] ?? HERP[c.base] ?? HERP[c.id.split('_')[0]] ?? LEOPA;
+export const herpOf = (c) => HERP[c.id] ?? HERP_MAMMAL[c.id] ?? HERP_LAND[c.id] ?? HERP[c.base] ?? HERP[c.id.split('_')[0]] ?? LEOPA;
