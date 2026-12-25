@@ -2,7 +2,7 @@
 export default {
   ready: [
     'kumogai', 'yakougai',
-    'pinkugai', 'magakigai', 'hizaragai', 'oojakogai', 'hirejako',
+    'pinkugai', 'magakigai', 'hizaragai', 'hirejako',
     'hamaguri', 'asari', 'magaki', 'murasakiigai',
   ],
   beh: {
@@ -11,7 +11,6 @@ export default {
     pinkugai: ['walk', 0.006, { sand: true }],
     magakigai: ['walk', 0.012, { sand: true }],
     hizaragai: ['walk', 0.004, { sand: true }],
-    oojakogai: ['burrow', 0, { fixed: true, sand: true }],
     hirejako: ['burrow', 0, { fixed: true, sand: true }],
     hamaguri: ['burrow', 0, { fixed: true, sand: true }],
     asari: ['burrow', 0, { fixed: true, sand: true }],

@@ -48,7 +48,7 @@ export const CATCH = {
     gill: 'tongarisakata barramundi tsumaguro shinonome oguromejirozame torafuzame',
     oikomi: 'hagi2 gomamongara sazanamiyakko rokusenyakko somewakeyakko ruriyakko hashinagachou nettaisuzume otomebera kanmuribudai',
     longline: 'tsumaguro sujiara oguromejirozame shinonome torafuzame tamakai tongarisakata',
-    pots: 'moyoufugu shimakinchakufugu sarasahata onihitode hoshidakara umiusagi suijigai oojakogai sazanamihagi nishikiebi',
+    pots: 'moyoufugu shimakinchakufugu sarasahata onihitode hoshidakara umiusagi suijigai sazanamihagi nishikiebi shichisenbera',
     diving: 'tsubame tamakai hanahige adeyakko hanabirakumanomi perculaclown isoginchakuebi mimicoctopus mejirodako anboina madarairo accordion elisabeth renge kurosujiryugu lemonumiushi misujiaoiro hososujiiro toumonryugu sashakoyanagi',
   },
   // 駿河湾の深海
@@ -73,7 +73,7 @@ export const CATCH = {
     pole: 'akamebaru shiromebaru isaki kidai chidai hiramasa kasago kurodai madai kijihata',
     squid: 'aoriika kensakiika surume',
     pots: 'hizaragai ira ishidai umazura uchiwaebi aoigai itomakihitode kasago kawahagi kijihata',
-    diving: 'ishigakidai kuroawabi sazae nihonkumohitode nipponumishida ootogetosaka minokasago hirasuzuki suzumedai kawahagi gomafubirodo fujieramino chigomino tsurugachigomino matsukasa yamatomeribe kiiroumikocho akaonimino kosodeumiushi pacificaomino',
+    diving: 'ishigakidai kuroawabi sazae nihonkumohitode nipponumishida minokasago hirasuzuki suzumedai kawahagi umeboshiisoginchaku gomafubirodo fujieramino chigomino tsurugachigomino matsukasa yamatomeribe kiiroumikocho akaonimino kosodeumiushi pacificaomino',
   },
   // 富山湾
   toyama: {
@@ -262,22 +262,22 @@ export const CATCH = {
     gill: 'ikegatsuo soushihagi chouchouuo korodai aigo aoyagara',
     oikomi: 'honsomewake yamabukibera sorasuzume oyabiccha murehatatate chouchouuo soushihagi korodai aigo',
     pots: 'semiebi somenyadokari soushihagi murehatatate rappauni gangaze zourieb kongoufugu kaeruankou hanaokoze',
-    diving: 'magakigai isobana iboyagi murasakikurage karakasakurage choukurage sorasuzume oyabiccha torautsubo hanahaze udefuritsunozaya enbinoaruda konekoumiushi sagamiryugu setoryugu ryuguumiushi akaboshiumiushi sesujimino tsutsuishimino hanamidorigai',
+    diving: 'magakigai isobana murasakikurage karakasakurage choukurage sorasuzume oyabiccha torautsubo hanahaze hanaika udefuritsunozaya enbinoaruda konekoumiushi sagamiryugu setoryugu ryuguumiushi akaboshiumiushi sesujimino tsutsuishimino hanamidorigai',
   },
   // インドネシア・バリ島
   bali: {
     gill: 'harisenbon ojisan umeiromodoki torafuzame tenguhagi yosujifuedai onidarumaokoze madaraei onihiraaji taimai',
     oikomi: 'budai mongara nanyouhagi mitsuboshikuro heraldkogane ruriyakko nanyoutsubame akakukuri yosujiryukyu sazanamiyakko',
     pole: 'kasumiaji isomaguro kokutenfugu sazanamifugu kugibera kanmuribera akahimeji sumirenagahanadai moyoufugu shimakinchakufugu',
-    pots: 'gosikiebi yashigani shichisenbera namidakurohagi tatejimayakko mizorechou zebrautsubo dokuutsubo horagai kumogai',
-    diving: 'kakure hirejako muchiyagi muchikaramatsu gomahagi aburayakko kirinmino nettaimino hagebudai yakkoei tosakaryugu annaumiushi tengumo senhime hiodoshiyubi uchiwamidorigai sweetjelly kimadarakocho konayukitsubame kurosujiuroko',
+    pots: 'gosikiebi yashigani shichisenbera namidakurohagi tatejimayakko mizorechou zebrautsubo dokuutsubo horagai yakougai',
+    diving: 'kakure hirejako muchikaramatsu gomahagi aburayakko kirinmino nettaimino hagebudai yakkoei takokurage tosakaryugu annaumiushi tengumo senhime hiodoshiyubi uchiwamidorigai sweetjelly kimadarakocho konayukitsubame kurosujiuroko',
   },
   // フィリピン・アニラオ
   philippines: {
     trawl: 'vaderi tongarisakata kobuhitode onihitode paipuuni baikanamako irokaeruankou kumadorikaeruankou aohitode manjuuhitode',
     gill: 'harisenbon ojisan tenguhagi yosujifuedai madaraei onidarumaokoze umeiromodoki kasumiaji isomaguro torafuzame',
     oikomi: 'budai mongara nanyouhagi yosujiryukyu nijihagi miyakotenguhagi misujichou nisefuurai heraldkogane ruriyakko',
-    pots: 'umiusagi gosikiebi yashigani shichisenbera sazanamiyakko somewakeyakko chouhan onihatatate monhanashako oojakogai',
+    pots: 'umiusagi gosikiebi yashigani shichisenbera sazanamiyakko somewakeyakko chouhan onihatatate monhanashako kumogai',
     diving: 'namidakurohagi himejako ukonhanegai hanaumishida ryuukyuuumishida manjuuishimochi hikarikinmedai kumadori kobushime akashimashirahige minamiaomo colemani shiraito otohimeumiushi merenge internet shimofurikamesan kannatsunozaya seguroryugu ishigakiryugu',
   },
   // インドネシア・スラウェシ島
@@ -286,7 +286,7 @@ export const CATCH = {
     oikomi: 'tsubame hagi2 gomamongara budai mongara nanyouhagi hashinagachou irobudai namidakurohagi somewakeyakko',
     pole: 'kasumiaji isomaguro moyoufugu shimakinchakufugu tsuyubera nokogiridai azahata sarasahata kokutenfugu sazanamifugu',
     pots: 'hanahige gosikiebi yashigani shichisenbera rokusenyakko seguro akanehanagoi futairohanagoi suijigai tatejimayakko',
-    diving: 'kamisoriuo kobuhitode amanogawa kumogai yakougai hatagoisoginchaku mizugamekaimen ukonhanegai ryuukyuuumishida manjuuishimochi mukademino murasakiumikocho hohobenimo mizoreumiushi miamira chirimen hyomon adeyakamino ookonohamino konohamidorigai',
+    diving: 'kamisoriuo kobuhitode amanogawa kumogai yakougai mizugamekaimen ukonhanegai ryuukyuuumishida manjuuishimochi kakure mukademino murasakiumikocho hohobenimo mizoreumiushi miamira chirimen hyomon adeyakamino ookonohamino konohamidorigai',
   },
   // 南アフリカ・ケープ
   southafrica: {

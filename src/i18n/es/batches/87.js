@@ -1,6 +1,5 @@
 /** 第87弾（貝）の名前と解説のスペイン語訳 */
 export default {
-  oojakogai: ['Almeja gigante', 'El bivalvo más grande del mundo. Crece con los nutrientes que las algas de su cuerpo producen con la luz, y puede vivir más de 100 años.'],
   hirejako: ['Almeja gigante escamosa', 'Una almeja gigante con hileras de placas en forma de aleta sobre la concha. El dibujo del manto es distinto en cada una.'],
   hamaguri: ['Almeja hamaguri', 'Un bivalvo de concha brillante. Cada valva solo encaja con su pareja, y por eso en Japón es desde antiguo un símbolo de matrimonio feliz.'],
   asari: ['Almeja japonesa', 'Un bivalvo muy conocido por quienes buscan almejas en la playa. Cada concha tiene un dibujo distinto. Filtra unos diez litros de agua al día.'],

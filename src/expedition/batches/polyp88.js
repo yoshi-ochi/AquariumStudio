@@ -1,97 +1,11 @@
-import { V, Faces, TAU, mix, noise, rng, bend, sides, skin, pipe, bud, done, clamp, lerp } from './kit88.js';
+import { V, Faces, TAU, mix, noise, rng, bend, skin, pipe, bud, done, clamp } from './kit88.js';
 
 /**
- * 第88弾：イソギンチャクの仲間とイボヤギ（参照なし型）。数値の出どころは docs/model/batches/88.md
- *   iboyagi             イボヤギ：低い塊から立つ橙の筒と、満開の黄色い触手
- *   hatagoisoginchaku   ハタゴイソギンチャク：深く波打つ大きな口盤を、短い触手がすき間なく覆う
+ * 第88弾：イソギンチャクの仲間（参照なし型）。数値の出どころは docs/model/batches/88.md
  *   umeboshiisoginchaku ウメボシイソギンチャク：赤い円柱の体、ふちの青い粒の輪、6重の触手
  *   murasakihanaginchaku ムラサキハナギンチャク：革のような管から、長い縁の触手と短い口の触手が2重に開く
  */
 const circle = (R, y, n, turn = 0) => Array.from({ length: n }, (_, i) => { const a = turn + (i / n) * TAU; return V(Math.cos(a) * R, y, Math.sin(a) * R); });
-
-export function iboyagi(c) {
-  const { body, belly, fin } = c.colors;
-  const [f, t] = [new Faces(), new Faces()];
-  const r = rng(8808);
-  const H = (x, z) => { const q = (x / 0.38) ** 2 + (z / 0.32) ** 2; return 0.15 * Math.sqrt(Math.max(0, 1 - q)) * (0.9 + 0.25 * noise(x * 6 + 3, 1, z * 6)); };
-  // 群体の土台：低い塊
-  const rows = [1, 0.985, 0.9, 0.74, 0.52, 0.26];
-  skin(f, [circle(1, 0, 18), ...rows.slice(1).map((k, j) => circle(k, 1, 18, (j % 2) * 0.17))].map((ring, j) => ring.map((p) => V(p.x * 0.38, j ? Math.max(0.02, H(p.x * 0.38, p.z * 0.32)) : 0, p.z * 0.32))), () => mix(body, 0xa8401a, 0.5 * r()), { capA: true, capB: true });
-  // 筒：中心から黄金角で並べ、外側ほど倒す。大きさはふぞろい
-  const N = 20;
-  for (let k = 0; k < N; k++) {
-    const q = Math.sqrt((k + 0.35) / N);
-    const a = k * 2.39996 + 0.25 * (r() - 0.5);
-    const [x, z] = [Math.cos(a) * q * 0.33, Math.sin(a) * q * 0.275];
-    const d = V(x * 2.5, 1.02 - q * 0.42, z * 2.7).normalize();
-    const p = V(x, Math.max(0.015, H(x, z) - 0.03), z);
-    const s = 0.84 + 0.3 * r();
-    const [w, L] = [0.052 * s, 0.115 + 0.05 * r()];
-    const [e1, e2] = sides(d);
-    const at = (i, n, R, y) => { const b = (i / n) * TAU; return p.clone().addScaledVector(d, y).addScaledVector(e1, Math.cos(b) * R).addScaledVector(e2, Math.sin(b) * R); };
-    const ring = (R, y, n = 8) => Array.from({ length: n }, (_, i) => at(i, n, R, y));
-    const deep = mix(body, 0xb83a12, 0.5);
-    // 外の壁 → ふち → くぼんだ口盤
-    skin(f, [ring(w * 1.02, 0), ring(w * 0.94, L * 0.6), ring(w * 1.1, L), ring(w * 0.72, L + 0.006), ring(w * 0.3, L - 0.008)], (j, i) => (j < 2 ? mix(body, i % 2 ? deep : belly, 0.35) : j === 2 ? mix(body, belly, 0.55) : mix(body, 0xd84a14, 0.4)));
-    const m = ring(w * 0.3, L - 0.008);
-    for (let i = 0; i < 8; i++) f.tri(m[i], p.clone().addScaledVector(d, L + 0.012), m[(i + 1) % 8], mix(0xe04a12, belly, 0.3 * (i % 2)));
-    // 触手：外の輪は長く外へ反り、内の輪は短く立つ
-    const open = k % 7 === 5 ? 0.5 : 1; // いくつかは半開き
-    for (const [n, R0, R1, h1, R2, h2, off] of [[11, 1.0, 1.75, 0.6, 2.45, 0.5, 0], [9, 0.78, 1.15, 0.95, 1.65, 1.5, 0.5]]) for (let i = 0; i < n; i++) {
-      const b = i + off + 0.25 * (r() - 0.5);
-      const l = 0.88 + 0.28 * r();
-      const P = [at(b, n, w * R0, L), at(b, n, w * lerp(R0, R1, open), L + w * h1 * l), at(b, n, w * lerp(R0, R2, open) * l, L + w * (h2 + (1 - open) * 0.9) * l)];
-      if (!off) pipe(t, P, [0.0105, 0.0088, 0], (j) => mix(fin, j ? 0xffe070 : belly, j ? 0.55 : 0.25), { n: 3, turn: i });
-      else pipe(t, [P[0], P[2]], [0.0105, 0], (j) => mix(fin, j ? 0xffe070 : belly, j ? 0.55 : 0.25), { n: 3, turn: i });
-    }
-  }
-  return done([f, t]);
-}
-
-export function hatagoisoginchaku(c) {
-  const { body, belly, fin } = c.colors;
-  const [f, t] = [new Faces(), new Faces()];
-  const r = rng(8809);
-  // 口盤の面：ふちへ行くほど深く波打つ（波の間隔も深さもそろえない）
-  const S = (q, a) => {
-    const k = clamp((q - 0.28) / 0.72);
-    const wave = Math.sin(a * 5 + 0.7 + 0.5 * Math.sin(a * 2)) * 0.62 + 0.6 * Math.sin(a * 8 + 2.1) + 0.2 * Math.sin(a * 3 + 1);
-    const R = q * (0.5 + 0.025 * Math.sin(a * 3 + 1)) * (1 - 0.05 * k * k * Math.cos(a * 5 + 0.7));
-    const y = 0.225 + 0.02 * k - 0.075 * k ** 3 + wave * 0.112 * k ** 1.4 - 0.03 * Math.exp(-q * q * 40);
-    return V(Math.cos(a) * R, y, Math.sin(a) * R * 0.93);
-  };
-  const normal = (q, a) => S(q, a + 0.03).sub(S(q, a - 0.03)).cross(S(Math.min(1, q + 0.02), a).sub(S(Math.max(0.001, q - 0.02), a))).normalize();
-  const n = 44;
-  const ring = (q, off = 0) => Array.from({ length: n }, (_, i) => S(q, ((i + off) / n) * TAU));
-  const lower = (q, dy, k) => ring(q).map((p) => V(p.x * k, Math.max(0.012, p.y - dy), p.z * k));
-  // 足盤 → 体の柱 → 裏 → ふち → 口盤 → 口
-  const stalk = (R, y) => circle(R, y, n).map((p) => V(p.x, p.y, p.z * 0.95));
-  const under = mix(belly, 0xf0e6d0, 0.7);
-  skin(f, [stalk(0.2, 0), stalk(0.165, 0.03), stalk(0.175, 0.09), lower(0.62, 0.05, 1), lower(0.88, 0.024, 1), lower(1, 0.008, 1), ring(0.985), ring(0.8), ring(0.6), ring(0.4), ring(0.2), ring(0.07)], (j, i) => (j < 5 ? mix(under, body, 0.12 * (i % 2) + 0.1 * r() + (j < 2 ? 0.2 : 0)) : mix(mix(fin, body, 0.5), belly, 0.1 + 0.25 * r() + (j > 9 ? 0.3 : 0))), { capA: true });
-  const m = ring(0.07);
-  for (let i = 0; i < n; i++) f.tri(m[i], S(0, 0).add(V(0, -0.012, 0)), m[(i + 1) % n], mix(belly, 0xe8a088, 0.5));
-  // 柱の上の、いぼの縦の列（赤紫）
-  for (let i = 0; i < 20; i++) for (const [R, y] of [[0.24, 0.115], [0.3, 0.128]]) { const a = ((i + 0.5) / 20) * TAU; const s = S(0.62, a); const k = (R - 0.175) / (Math.hypot(s.x, s.z) - 0.175); const p = V(Math.cos(a) * R, lerp(0.09, Math.max(0.012, s.y - 0.05), k) - 0.002, Math.sin(a) * R * 0.94); bud(f, p, 0.0068, 0x9a4a8a); }
-  // 触手：黄金角ですき間なく。先は丸みのある淡い色
-  const N = 1010;
-  for (let k = 0; k < N; k++) {
-    const q = 0.11 + 0.885 * Math.sqrt((k + 0.5) / N);
-    const a = k * 2.39996;
-    const p = S(q, a);
-    const o = normal(q, a);
-    if (o.y < 0) o.negate();
-    const lean = o.clone().add(V((r() - 0.5) * 0.7, 0.15, (r() - 0.5) * 0.7)).add(V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(0.45 * q ** 4)).normalize();
-    const L = 0.034 + 0.017 * r();
-    const [e1, e2] = sides(o);
-    const w = 0.0112;
-    const tri = [0, 1, 2].map((i) => { const b = k + (i / 3) * TAU; return p.clone().addScaledVector(e1, Math.cos(b) * w).addScaledVector(e2, Math.sin(b) * w); });
-    const e = p.clone().addScaledVector(lean, L);
-    const patch = noise(p.x * 5 + 3, 1, p.z * 5 + 7); // 触手の色のゆるい濃淡
-    const hex = mix(mix(fin, body, 0.55 * patch), belly, 0.25 * r());
-    [0, 1, 2].forEach((i) => t.tri(tri[i], e, tri[(i + 1) % 3], i === 0 ? mix(hex, 0xf4f0d0, 0.42) : i === 1 ? hex : mix(hex, 0x4a4a2a, 0.22)));
-  }
-  return done([f, t]);
-}
 
 export function umeboshiisoginchaku(c) {
   const { body, belly, fin } = c.colors;

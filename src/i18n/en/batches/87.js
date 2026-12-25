@@ -1,6 +1,5 @@
 /** 第87弾（貝）の名前と解説の英語訳 */
 export default {
-  oojakogai: ['Giant clam', 'The largest bivalve in the world. It grows on food made from light by the algae in its body, and can live for more than 100 years.'],
   hirejako: ['Fluted giant clam', 'A giant clam with rows of fin-like plates on its shell. No two have the same pattern on their mantle.'],
   hamaguri: ['Hamaguri clam', 'A bivalve with a glossy shell. Each half fits only its own partner, so in Japan it has long been a symbol of a happy marriage.'],
   asari: ['Manila clam', 'A bivalve well known from clam digging. Every shell has a different pattern. It filters about ten liters of water a day.'],

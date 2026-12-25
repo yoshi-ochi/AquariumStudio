@@ -23,8 +23,7 @@ export const PLANNED_87 = [
   q('semiiruka', 'セミイルカ', 'Lissodelphis borealis', 'whale', 2.4, 4, 80, 0x1a1c20, 0xf2f2f0, 0x16181c, 'setnet', 'sanriku monterey', '背びれがなく、うなぎのようにすらりとした黒いイルカ。大きな群れで跳ねながら進む。', { zone: 'cold' }),
   q('maiiruka', 'マイルカ', 'Delphinus delphis', 'whale', 2.0, 3, 60, 0x33383e, 0xf0ecdc, 0x2c3036, 'setnet', 'iso mediterranean', '体の横に、砂時計のような黄色と灰色の模様があるイルカ。何百頭もの群れで船と並んで泳ぐ。', { zone: 'temperate' }),
   q('sujiiruka', 'スジイルカ', 'Stenella coeruleoalba', 'whale', 2.2, 3, 58, 0x3e4e62, 0xf2ecea, 0x34424f, 'setnet', 'iso mediterranean', '目から尾へ、青黒い線が1本走るイルカ。活発で、よく高く跳ねる。', { zone: 'temperate' }),
-  // ---- 第87弾：貝11 ----
-  q('oojakogai', 'オオシャコガイ', 'Tridacna gigas', 'shell', 1.0, 4, 45, 0xd8d0bc, 0x6a7a3a, 0x2a7aa8, 'diving', 'reef gbr palau', '世界最大の二枚貝。体の中の藻が光で作る栄養で育ち、100年以上生きることもある。'),
+  // ---- 第87弾：貝10 ----
   q('hirejako', 'ヒレジャコ', 'Tridacna squamosa', 'shell', 0.3, 3, 9, 0xf0e0b0, 0x7a5a2a, 0x3a8a9a, 'diving', 'reef palau maldives', 'ひれのような板が殻に並ぶシャコガイ。外套膜の模様は、1つずつ違う。'),
   q('hamaguri', 'ハマグリ', 'Meretrix lusoria', 'shell', 0.08, 1, 2, 0xc8a880, 0xf4ecdc, 0x7a5a3c, 'diving', 'iso ariake', 'つやのある殻の二枚貝。対の殻としか合わないので、昔から夫婦円満の印とされる。'),
   q('asari', 'アサリ', 'Ruditapes philippinarum', 'shell', 0.04, 1, 1.5, 0xa89c88, 0xf0ece0, 0x4a4a4c, 'diving', 'iso ariake', '殻の模様が1つずつ違う、潮干狩りでおなじみの二枚貝。1日に10リットルほどの水をこす。'),
@@ -35,15 +34,11 @@ export const PLANNED_87 = [
   q('pinkugai', 'ピンクガイ', 'Aliger gigas', 'shell', 0.25, 3, 10, 0xd8b890, 0xf08a98, 0xb8906a, 'diving', 'caribbean', '殻の口が桃色に広がるカリブ海の巻貝。まれに、桃色の真珠ができる。'),
   q('magakigai', 'マガキガイ', 'Conomurex luhuanus', 'shell', 0.05, 1, 2.5, 0xd8c8a4, 0xe0663a, 0xa87a4a, 'diving', 'reef iso', '長い目と口をのばして、水槽のコケを食べる巻貝。爪のようなふたで砂をけり、跳ねて逃げる。'),
   q('hizaragai', 'ヒザラガイ', 'Liolophura japonica', 'shell', 0.06, 1, 2, 0x5a5648, 0xc8b490, 0x3a382e, 'diving', 'iso oki', '8枚の殻を背中に並べた、岩場の貝の仲間。はがすとダンゴムシのように丸まる。歯は鉄をふくんで硬い。'),
-  // ---- 第88弾：底生生物13 ----
-  q('muchiyagi', 'ムチヤギ', 'Junceella juncea', 'coral', 0.8, 2, 5, 0xc85a3a, 0xf4f0e4, 0xf8f4ec, 'diving', 'reef palau', '枝分かれせず、鞭のようにまっすぐのびるサンゴの仲間。白いポリプを開いて、流れてくる餌をとる。'),
+  // ---- 第88弾：底生生物9 ----
   q('muchikaramatsu', 'ムチカラマツ', 'Cirrhipathes anguina', 'coral', 1.0, 2, 6, 0x9a7a3a, 0xd8c070, 0xe4d48a, 'diving', 'reef palau maldives', 'ゆるく曲がった1本の鞭のような、黒サンゴの仲間。ガラスハゼや小さなエビが、よくすみついている。'),
   q('isobana', 'イソバナ', 'Melithaea japonica', 'coral', 0.4, 2, 5, 0xc8281e, 0xf4e4c0, 0xf0d890, 'diving', 'iso reef', '扇のように枝を広げる赤いサンゴの仲間。流れに直角に立ち、小さなポリプで餌をこし取る。'),
-  q('ootogetosaka', 'オオトゲトサカ', 'Dendronephthya gigantea', 'coral', 0.4, 2, 6, 0xf0a0a8, 0xf8e8e8, 0xe8486a, 'diving', 'iso reef oki', '透ける幹に、桃色のポリプの束をつける柔らかいサンゴ。水を吸ってふくらみ、潮が止まるとしぼむ。'),
   q('togeumiera', 'トゲウミエラ', 'Pteroeides sparmannii', 'coral', 0.25, 2, 5, 0xd8c8b0, 0xf0e6d4, 0xb89a78, 'diving', 'iso', '羽ペンのような形で砂地に立つ、サンゴの仲間。葉のような部分に、小さなポリプが並ぶ。'),
   q('akasango', 'アカサンゴ', 'Corallium japonicum', 'coral', 0.25, 4, 35, 0xb81a20, 0xf8f0ec, 0xd83a3a, 'diving', 'deep ocean', '日本の深い海で、1年に1mmも太らずに育つ宝石サンゴ。かたい赤い骨は、昔から飾りに使われる。', { zone: 'cold' }),
-  q('iboyagi', 'イボヤギ', 'Tubastraea faulkneri', 'coral', 0.12, 2, 5, 0xe8702a, 0xf4a040, 0xf8b820, 'diving', 'iso reef', '夜に、黄色い花のようなポリプを開くサンゴ。体に藻をもたず、餌を食べて育つので暗い岩陰にすむ。'),
-  q('hatagoisoginchaku', 'ハタゴイソギンチャク', 'Stichodactyla gigantea', 'coral', 0.4, 2, 7, 0x8a8a5a, 0xc8b48a, 0xa8b070, 'diving', 'reef palau gbr', 'じゅうたんのように短い触手が並ぶ、大きなイソギンチャク。カクレクマノミがすみかにする。'),
   q('umeboshiisoginchaku', 'ウメボシイソギンチャク', 'Actinia equina', 'coral', 0.04, 1, 2.5, 0xb81e24, 0xc83a34, 0xd8403a, 'diving', 'iso oki mediterranean', '潮が引くと縮んで、梅干しのようになる赤いイソギンチャク。口から小さな子どもを出して増える。'),
   q('murasakihanaginchaku', 'ムラサキハナギンチャク', 'Cerianthus filiformis', 'coral', 0.3, 2, 5, 0x5a3a7a, 0x8a7a68, 0xa87ac8, 'diving', 'iso oki', '砂に埋まった管から、長い触手を花のように開く。驚くと、一瞬で管の中に引っこむ。'),
   q('mizugamekaimen', 'ミズガメカイメン', 'Xestospongia testudinaria', 'sponge', 1.0, 2, 8, 0x9a5a48, 0xc08a74, 0x7a4438, 'diving', 'reef palau gbr', '人が入れるほど大きくなる、つぼの形の海綿。体の穴から水を吸い、餌をこし取って上から出す。'),

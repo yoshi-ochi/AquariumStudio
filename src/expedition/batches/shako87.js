@@ -2,7 +2,7 @@ import { Faces, V, hash3, mix, noise, peg, TAU, smooth, settle, finish } from '.
 import { bivalve, lay, UP, sheet, tentacle } from './bivalve87.js';
 
 /**
- * 第87弾：シャコガイ（オオシャコガイ・ヒレジャコ）。参照なし型。値と出典は docs/model/batches/87.md。
+ * 第87弾：シャコガイ（ヒレジャコ）。参照なし型。値と出典は docs/model/batches/87.md。
  * ちょうつがいを下にして立ち、波形のふちのあいだから、色のある外套膜を上へ広げる。左右の殻の山と谷はかみ合う。
  */
 const steps = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
@@ -69,28 +69,6 @@ function clamUp(T) {
 const crests = (T, side) => { const out = []; for (let k = -1; k <= T.N; k++) { const u = T.u0 + ((k + (side > 0 ? 0.5 : 0)) / T.N) * (T.u1 - T.u0); if (u >= T.u0 - 0.03 && u <= T.u1 + 0.03) out.push(u); } return out; };
 
 const boat = (rx, h, cx = 0) => (u) => { const t = -2.05 + 4.1 * u; return [cx + rx * Math.sin(t) * (1 + 0.03 * Math.cos(t * 2)), h * 0.42 + h * 0.58 * Math.cos(t)]; };
-
-export function oojakogai(c) {
-  const { body, belly, fin } = c.colors;
-  const chalk = mix(body, 0xe8e2d0, 0.4);
-  const olive = mix(belly, 0x7a6a34, 0.45);
-  const blue = mix(fin, 0x2aa0b8, 0.4);
-  const T = {
-    N: 4, u0: 0.17, u1: 0.83, tooth: 0.12, amp: 0.08, theta: 1.05, gape: 0.3, beak: 0.02, margin: boat(0.5, 0.6), nu: 56,
-    ss: [0, 0.14, 0.28, 0.42, 0.55, 0.67, 0.78, 0.88, 1],
-    m0: 0.12, m1: 0.88, mu: 52, puff: 0.03, drape: 0.045, ruffle: 0.035, frill: 95, inU: 0.36, inW: 0.09, inR: 0.03, outU: 0.63, rim: mix(blue, 0x8ad8d0, 0.35), guard: false,
-    hex: (u, s, side, k) => mix(mix(chalk, 0x9a9478, k < -0.3 ? 0.5 : 0.08), 0x8a9a70, 0.45 * noise(u * 9, s * 7, side + 3) * (1 - s * 0.4) + (Math.round(s * 9) % 2 ? 0.08 : 0)),
-    skin: (u, w, k) => {
-      const a = Math.abs(w);
-      if (a > 1.15) return mix(blue, 0x7ae0d8, 0.4 * hash3(Math.floor(u * 60), w > 0, 2)); // ふちの青緑
-      const n = noise(u * 22, w * 3 + 7, 2);
-      return mix(mix(olive, 0x5a4218, 0.75 * smooth(0.35, 0.7, n)), 0xb0a050, a < 0.15 ? 0.35 : 0.1 * k);
-    },
-  };
-  T.spots = Array.from({ length: 64 }, (_, i) => { const s = i % 2 ? 1 : -1; return [0.17 + 0.66 * hash3(i, 1, 4), s * (0.45 + 0.6 * hash3(i, 2, 4) ** 0.6), 0.008 + 0.006 * hash3(i, 3, 4), mix(blue, 0x8af0e0, 0.5 * hash3(i, 5, 4))]; });
-  const { f } = clamUp(T);
-  return finish(settle(lay([f.build(true)], UP), { len: 1, axis: 'x' }), []);
-}
 
 export function hirejako(c) {
   const { body, belly, fin } = c.colors;

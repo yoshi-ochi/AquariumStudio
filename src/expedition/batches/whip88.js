@@ -1,45 +1,6 @@
-import { V, Faces, TAU, mix, noise, rng, bend, sides, pipe, bloom, bud, done, clamp } from './kit88.js';
+import { V, Faces, mix, rng, bend, sides, pipe, bloom, bud, done, clamp } from './kit88.js';
 
-/**
- * 第88弾：むちの形の2種（参照なし型）。数値の出どころは docs/model/batches/88.md
- *   muchiyagi      ムチヤギ：枝分かれしないまっすぐなむちの束。莢（さや）が斜めの列に並び、片側と反対側に細いすき間の線
- *   muchikaramatsu ムチカラマツ：1本の、らせん気味にうねるむち。引っこみきらないポリプが全周に並んで、毛羽立って見える
- */
-export function muchiyagi(c) {
-  const { body, belly } = c.colors;
-  const f = new Faces();
-  const r = rng(8801);
-  // [根元の x, z, 高さ, 傾き x, z, 曲がり]
-  const list = [[0, 0, 1, 0.05, 0.02, 0.035], [-0.045, 0.02, 0.84, -0.11, 0.05, -0.04], [0.045, -0.015, 0.7, 0.15, -0.05, 0.03], [0.012, 0.045, 0.5, 0.03, 0.13, -0.025]];
-  for (const [i, [x, z, h, lx, lz, w]] of list.entries()) {
-    const pt = (t) => V(x + lx * h * t ** 1.6 + w * Math.sin(t * 5 + i), h * t, z + lz * h * t ** 1.6 + w * 0.7 * Math.cos(t * 4 + i * 2) - w * 0.7 * Math.cos(i * 2));
-    const K = Math.round(20 * h) + 3;
-    const P = Array.from({ length: K + 1 }, (_, k) => pt(k / K));
-    const R = (t) => (0.0105 - 0.0035 * t) * (t > 0.97 ? 0.6 : 1) * (1 + 0.5 * clamp(1 - t * 14));
-    pipe(f, P, R, (k, a) => mix(mix(body, 0x7a2a1c, 0.35 * (a % 2)), 0xe8906a, 0.25 * (k / K) + 0.15 * r()), { n: 6 });
-    // 莢とポリプ：らせんの列。根元は裸、表裏の中央の線はあける
-    const n = Math.round(108 * h);
-    for (let k = 0; k < n; k++) {
-      const t = 0.07 + (0.925 * (k + 0.5)) / n;
-      const a = k * 2.39996;
-      if (Math.abs(Math.cos(a)) > 0.965) continue;
-      const d = pt(Math.min(1, t + 0.01)).sub(pt(t - 0.01)).normalize();
-      const [e1, e2] = sides(d, V(1, 0, 0));
-      const o = e1.multiplyScalar(Math.cos(a)).addScaledVector(e2, Math.sin(a)).addScaledVector(d, 0.55).normalize();
-      const p = pt(t).addScaledVector(o, R(t) * 0.8);
-      const L = 0.0095 + 0.003 * r();
-      pipe(f, [p, p.clone().addScaledVector(o, L)], [0.0052, 0.0036], () => mix(body, 0xe8906a, 0.35), { n: 3, capB: false, turn: k });
-      bloom(f, p.clone().addScaledVector(o, L), o, { R: 0.0135 + 0.003 * r(), h: 0.0045, r0: 0.003, n: 7, w: 0.95, turn: k, hex: (j) => mix(belly, 0xffffff, j % 2 ? 0.1 : 0.6) });
-    }
-  }
-  // 根元の付着部：平たく広がる
-  const ring = (R, y) => Array.from({ length: 11 }, (_, i) => { const a = (i / 11) * TAU; const k = R * (0.85 + 0.35 * noise(i * 1.7, 2, 5)); return V(Math.cos(a) * k, y, Math.sin(a) * k); });
-  const base = [ring(0.088, 0), ring(0.07, 0.012), ring(0.03, 0.026)];
-  for (let j = 0; j < 2; j++) for (let i = 0; i < 11; i++) { const k = (i + 1) % 11; const h = mix(body, 0x5a2a20, 0.4 + 0.25 * r()); f.tri(base[j][i], base[j + 1][i], base[j][k], h); f.tri(base[j][k], base[j + 1][i], base[j + 1][k], h); }
-  for (let i = 0; i < 11; i++) f.tri(base[2][i], V(0, 0.03, 0), base[2][(i + 1) % 11], mix(body, 0x5a2a20, 0.4));
-  return done([f]);
-}
-
+/** 第88弾：ムチカラマツ（参照なし型）。数値の出どころは docs/model/batches/88.md */
 export function muchikaramatsu(c) {
   const { body, fin } = c.colors;
   const f = new Faces();
