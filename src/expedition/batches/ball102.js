@@ -1,7 +1,7 @@
 import { bends, blot, boxy, hash3, headBand, headRings, mix, oval, smooth, snake, strip, wave } from './kit102.js';
 
 /**
- * ボールパイソン Python regius の6品種（参照なし型）。体の形は同じで、模様・色・姿勢が違う。数値と出典は docs/model/batches/102.md。
+ * ボールニシキヘビ Python regius の6品種（参照なし型）。体の形は同じで、模様・色・姿勢が違う。数値と出典は docs/model/batches/102.md。
  * 地（ground）と、脇の「宇宙人の顔」形の斑（blotch。中に点2つ）、背の淡い斑（dorsal）を重ねる。
  */
 const HEAD = {

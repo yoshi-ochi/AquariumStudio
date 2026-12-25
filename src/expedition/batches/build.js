@@ -26,8 +26,6 @@ import b85 from './build85.js';
 import b86 from './build86.js';
 import b87 from './build87.js';
 import b88 from './build88.js';
-import b89 from './build89.js';
-import b90 from './build90.js';
 import b91 from './build91.js';
 import b92 from './build92.js';
 import b93 from './build93.js';
@@ -39,7 +37,7 @@ import b104 from './build104.js';
 import b105 from './build105.js';
 import b106 from './build106.js';
 
-const BUILD = { ...b70, ...b71, ...b72, ...b73, ...b74, ...b75, ...b76, ...b77, ...b78, ...b79, ...b80, ...b81, ...b82, ...b83, ...b84, ...b85, ...b86, ...b87, ...b88, ...b89, ...b90, ...b91, ...b92, ...b93, ...b94, ...b101, ...b102, ...b103, ...b104, ...b105, ...b106 };
+const BUILD = { ...b70, ...b71, ...b72, ...b73, ...b74, ...b75, ...b76, ...b77, ...b78, ...b79, ...b80, ...b81, ...b82, ...b83, ...b84, ...b85, ...b86, ...b87, ...b88, ...b91, ...b92, ...b93, ...b94, ...b101, ...b102, ...b103, ...b104, ...b105, ...b106 };
 
 /** この弾の組み立てがある種か（あれば、体形の魚の形は使わない） */
 export const hasBatch = (c) => !!BUILD[c.id];

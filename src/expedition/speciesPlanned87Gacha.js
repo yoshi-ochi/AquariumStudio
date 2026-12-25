@@ -1,7 +1,7 @@
 /**
- * 第87〜94・101〜106弾のうち、生き物ガチャの種（カエル・ヘビ・鳥・観賞魚）。項目の並びは src/gacha/gachaSpecies.js の g と同じ（GACHA_PLANNED に入る）。
+ * 第87〜94・101〜106弾のうち、生き物ガチャの種（カエル・ヘビ・鳥）。項目の並びは src/gacha/gachaSpecies.js の g と同じ（GACHA_PLANNED に入る）。
  * 形ができたかどうかは batches/lifeNN.js の ready に書く。弾の分担は docs/model/batch87-106.md。
- * ヘビと金魚の品種は、ウーパールーパーの4系統と同じく、品種ごとに別の種として置く。
+ * ヘビの品種は、ウーパールーパーの4系統と同じく、品種ごとに別の種として置く。
  */
 const g = (gacha, form, habitat) => (id, name, sci, len, rarity, appeal, body, belly, fin, zone, note, extra = {}) =>
   ({ id, name, form, len, rarity, slots: 1, appeal, colors: { body, belly, fin }, gacha, sci, habitat, zone, note, ...extra });
@@ -9,7 +9,6 @@ const g = (gacha, form, habitat) => (id, name, sci, len, rarity, appeal, body, b
 const frog = g('amphibian', 'amphibian', 'land');
 const snake = g('reptile', 'reptile', 'land');
 const bird = g('bird', 'bird', 'shore');
-const fish = (form) => g('fish', form, 'water');
 
 export const GACHA_87 = [
   // ---- 第101弾：カエル7 ----
@@ -20,12 +19,12 @@ export const GACHA_87 = [
   frog('amazontsuno', 'アマゾンツノガエル', 'Ceratophrys cornuta', 0.1, 3, 14, 0x8a7a4a, 0xe8e0c8, 0x5a4428, 'tropical', '目の上に長い角のような突起が立つカエル。アマゾンの森の落ち葉にまぎれて獲物を待つ。'),
   frog('fleischmann', 'フライシュマンアマガエルモドキ', 'Hyalinobatrachium fleischmanni', 0.025, 3, 16, 0x9ad05a, 0xe8f4d8, 0xc8e48a, 'tropical', 'おなかが透けて心臓が見える「グラスフロッグ」。眠るときは赤い血を肝臓に隠し、もっと透明になる。'),
   frog('wallacetobi', 'ワラストビガエル', 'Rhacophorus nigropalmatus', 0.09, 4, 42, 0x3a9a3a, 0xf4f0d0, 0xe8b828, 'tropical', '大きな水かきを広げ、木から木へ滑空するカエル。ボルネオなどの高い木の上でくらす。'),
-  // ---- 第102弾：ヘビ19（ボールパイソンのノーマルは第84弾。ペットで人気の種と品種） ----
-  snake('ballpython_albino', 'ボールパイソン（アルビノ）', 'Python regius', 1.2, 2, 11, 0xf0c02a, 0xfaf6ec, 0xfaf4e8, 'tropical', '黒い色素をもたない品種。白い地に鮮やかな黄色の模様が浮かび、目は赤い。'),
-  snake('ballpython_piebald', 'ボールパイソン（パイボールド）', 'Python regius', 1.2, 3, 17, 0xfaf8f2, 0xfdfcf8, 0x8a5a2c, 'tropical', '真っ白な体に、ふつうの模様の部分がところどころ残る品種。白の入り方は1匹ずつ違う。'),
-  snake('ballpython_banana', 'ボールパイソン（バナナ）', 'Python regius', 1.2, 2, 12, 0xe8b440, 0xf8f2e2, 0xc09a94, 'tropical', '明るい黄色の模様と淡い紫の地色をもつ品種。育つと、小さな黒い点が増えてくる。'),
-  snake('ballpython_bel', 'ボールパイソン（ブルーアイリューシスティック）', 'Python regius', 1.2, 4, 45, 0xfcfaf6, 0xffffff, 0xf4f0ea, 'tropical', '全身が真っ白で、青い目をもつ品種。いくつかの遺伝子がそろったときに生まれる。'),
-  snake('ballpython_clown', 'ボールパイソン（クラウン）', 'Python regius', 1.2, 3, 16, 0xc08a44, 0xf2e8d2, 0x3a2418, 'tropical', '背中に太い線が1本通り、脇の模様が減った品種。頭には涙のような模様が入る。'),
+  // ---- 第102弾：ヘビ19（ボールニシキヘビのノーマルは第84弾。ペットで人気の種と品種） ----
+  snake('ballpython_albino', 'ボールニシキヘビ（アルビノ）', 'Python regius', 1.2, 2, 11, 0xf0c02a, 0xfaf6ec, 0xfaf4e8, 'tropical', '黒い色素をもたない品種。白い地に鮮やかな黄色の模様が浮かび、目は赤い。'),
+  snake('ballpython_piebald', 'ボールニシキヘビ（パイボールド）', 'Python regius', 1.2, 3, 17, 0xfaf8f2, 0xfdfcf8, 0x8a5a2c, 'tropical', '真っ白な体に、ふつうの模様の部分がところどころ残る品種。白の入り方は1匹ずつ違う。'),
+  snake('ballpython_banana', 'ボールニシキヘビ（バナナ）', 'Python regius', 1.2, 2, 12, 0xe8b440, 0xf8f2e2, 0xc09a94, 'tropical', '明るい黄色の模様と淡い紫の地色をもつ品種。育つと、小さな黒い点が増えてくる。'),
+  snake('ballpython_bel', 'ボールニシキヘビ（ブルーアイリューシスティック）', 'Python regius', 1.2, 4, 45, 0xfcfaf6, 0xffffff, 0xf4f0ea, 'tropical', '全身が真っ白で、青い目をもつ品種。いくつかの遺伝子がそろったときに生まれる。'),
+  snake('ballpython_clown', 'ボールニシキヘビ（クラウン）', 'Python regius', 1.2, 3, 16, 0xc08a44, 0xf2e8d2, 0x3a2418, 'tropical', '背中に太い線が1本通り、脇の模様が減った品種。頭には涙のような模様が入る。'),
   snake('cornsnake', 'コーンスネーク', 'Pantherophis guttatus', 1.2, 1, 4, 0xc86a34, 0xf0ece0, 0x9a2e1c, 'temperate', '橙色の体に赤い斑が並ぶ、北アメリカのヘビ。ネズミを食べ、畑や納屋の近くにもすむ。'),
   snake('cornsnake_amel', 'コーンスネーク（アメラニスティック）', 'Pantherophis guttatus', 1.2, 2, 9, 0xf08a3a, 0xfaf4ea, 0xd8301e, 'temperate', '黒い色素をもたない品種。橙色の地に、白くふちどられた赤い斑が鮮やかに並ぶ。'),
   snake('cornsnake_snow', 'コーンスネーク（スノー）', 'Pantherophis guttatus', 1.2, 3, 15, 0xf6e6e0, 0xfdf8f4, 0xf0d0b8, 'temperate', '黒と赤の色素をどちらももたない品種。雪のように白い体に、淡い桃色の斑がうっすら見える。'),
@@ -48,24 +47,4 @@ export const GACHA_87 = [
   bird('americaoshi', 'アメリカオシ', 'Aix sponsa', 0.48, 3, 28, 0x2a5a44, 0xd8b888, 0x7a2a28, 'temperate', '緑と紫に光る冠羽に、白い線が走る北アメリカのカモ。高い木の穴から、ひなが飛び降りて巣立つ。'),
   bird('shirokatsuodori', 'シロカツオドリ', 'Morus bassanus', 0.93, 3, 28, 0xf8f8f6, 0xf0f0ee, 0xe8c87a, 'cold', '時速100kmにもなる速さで海へ突っ込み、魚を捕る大きな海鳥。頭は淡い黄色に染まる。'),
   bird('nishitsunomedori', 'ニシツノメドリ', 'Fratercula arctica', 0.28, 3, 28, 0x1c1c1e, 0xf6f6f4, 0xe8602a, 'cold', '色あざやかな大きなくちばしの海鳥。一度に何匹もの小魚を、くちばしに並べて運ぶ。'),
-  // ---- 第89・90弾：採取地に合わない観賞魚 ----
-  fish('perch')('wakin', '金魚（和金）', 'Carassius auratus', 0.18, 1, 3, 0xe8482a, 0xf8e8d8, 0xf09a7a, 'temperate', 'フナに近いすらりとした体の、いちばん基本の金魚。赤と白のまだらは「更紗」と呼ばれる。', { school: true }),
-  fish('perch')('ryukin', '金魚（琉金）', 'Carassius auratus', 0.15, 2, 6, 0xe03a20, 0xf4e0d0, 0xf0a890, 'temperate', '丸く高い体と、長くひるがえる尾びれの金魚。江戸時代に琉球を通って伝わったとされる。'),
-  fish('perch')('demekin', '金魚（黒出目金）', 'Carassius auratus', 0.13, 2, 7, 0x201e22, 0x4a4240, 0x2a282c, 'temperate', '両目が横へ大きく飛び出した黒い金魚。目は、育つうちにだんだん出てくる。'),
-  fish('perch')('ranchu', '金魚（らんちゅう）', 'Carassius auratus', 0.14, 3, 14, 0xe85a24, 0xf6dcc0, 0xf4a878, 'temperate', '背びれがなく、頭に肉のこぶがある「金魚の王様」。上から眺めて楽しむように育てられてきた。'),
-  fish('perch')('oranda', '金魚（オランダ獅子頭）', 'Carassius auratus', 0.18, 2, 8, 0xe44a26, 0xf8ece0, 0xf6d8cc, 'temperate', '頭に獅子のような肉のこぶがあり、尾びれが長い金魚。名の「オランダ」は、珍しいという意味。'),
-  fish('perch')('guppy', 'グッピー', 'Poecilia reticulata', 0.035, 1, 3, 0x8a9aa0, 0xe0e4dc, 0x2a6ae0, 'tropical', 'オスの尾びれが扇のように大きく、色あざやかな魚。卵ではなく、泳げる子どもを産む。', { school: true }),
-  fish('perch')('platy', 'プラティ', 'Xiphophorus maculatus', 0.04, 1, 2, 0xe8421e, 0xf49a5a, 0xe03818, 'tropical', '丸みのある赤い体の、おだやかな小魚。メキシコの川の生まれで、子どもを直接産む。', { school: true }),
-  fish('perch')('swordtail', 'ソードテール', 'Xiphophorus hellerii', 0.09, 1, 3, 0xd8502a, 0xf4c890, 0xf0a030, 'tropical', 'オスの尾びれの下が、剣のように長くのびる魚。剣が長いオスほど、メスに好まれる。', { school: true }),
-  fish('perch')('blackmolly', 'ブラックモーリー', 'Poecilia sphenops', 0.06, 1, 2.5, 0x18181c, 0x2a2a2e, 0x141418, 'tropical', '全身が真っ黒な改良品種。水面の油膜や苔をよく食べ、薄い塩水でも暮らせる。', { school: true }),
-  fish('perch')('zebradanio', 'ゼブラダニオ', 'Danio rerio', 0.035, 1, 2, 0x2a4a8a, 0xe8e0b0, 0xd8d0a0, 'tropical', '体に青い縦じまが走る、インドの小魚。成長が早く体が透けて見えるため、世界中の研究で活躍する。', { school: true }),
-  fish('perch')('dwarfgourami', 'ドワーフグラミー', 'Trichogaster lalius', 0.06, 1, 3.5, 0x3a90c8, 0xd84a2a, 0xe06030, 'tropical', '青と赤の細い帯が並ぶ、小さなグラミー。糸のような腹びれで、まわりを触って確かめる。'),
-  fish('perch')('cherrybarb', 'チェリーバルブ', 'Puntius titteya', 0.045, 1, 2.5, 0xc8301e, 0xe8806a, 0xd04028, 'tropical', 'オスがさくらんぼのように赤く染まる、スリランカの小魚。体に黒い線が1本通る。', { school: true }),
-  fish('perch')('hanabi', 'ミクロラスボラ・ハナビ', 'Celestichthys margaritatus', 0.02, 2, 5, 0x20344a, 0xe0b080, 0xe0441e, 'tropical', '紺色の体に真珠のような点が散り、ひれは赤と黒のしま。2006年にミャンマーで見つかった。', { school: true }),
-  fish('perch')('akahire', 'アカヒレ', 'Tanichthys albonubes', 0.035, 1, 2, 0x7a6a4a, 0xf0e4c8, 0xd8301e, 'temperate', '尾びれの赤い中国の小魚。寒さに強く、とても飼いやすい。野生の数はごくわずかしかいない。', { school: true }),
-  fish('perch')('neondwarfrainbow', 'ネオンドワーフレインボー', 'Melanotaenia praecox', 0.06, 2, 5, 0x5a9ae0, 0xc8dcf0, 0xe03a24, 'tropical', '青く輝く体に赤いひれをもつ、ニューギニアの小魚。年を取るほど体が高くなる。', { school: true }),
-  fish('box')('abenypuffer', 'アベニーパファー', 'Carinotetraodon travancoricus', 0.025, 2, 6, 0xc8b84a, 0xf4f0d4, 0xb8a840, 'tropical', '世界で最も小さなフグの1つ。インドの川にすみ、一生を淡水で過ごす。目がくるくる動く。'),
-  fish('box')('midorifugu', 'ミドリフグ', 'Dichotomyctere nigroviridis', 0.12, 2, 7, 0x9ac83a, 0xf8f8f4, 0xc8d880, 'tropical', '黄緑の背に黒い水玉、おなかは真っ白なフグ。東南アジアの、川と海の境目にすむ。'),
-  fish('perch')('labido', 'イエローストライプシクリッド', 'Labidochromis caeruleus', 0.09, 2, 5, 0xf4cc1a, 0xf8e05a, 0x1c1a18, 'tropical', 'アフリカのマラウイ湖にすむ、レモン色のシクリッド。母親は卵と子どもを口の中で守る。', { school: true }),
-  fish('perch')('rachovii', 'ノソブランキウス・ラコヴィ', 'Nothobranchius rachovii', 0.045, 3, 12, 0x4ab0c8, 0xe85a28, 0xd8381c, 'tropical', '雨季の水たまりにすみ、数か月で一生を終える魚。卵は乾いた土の中で、次の雨を待つ。'),
 ];

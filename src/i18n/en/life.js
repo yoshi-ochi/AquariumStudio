@@ -111,7 +111,7 @@ export default {
   'ミズヒキイカ（大きなひれで浮く）': 'Bigfin squid (hovers with large fins)',
   // gacha/gachaData.js
   '魚類・古代魚': 'Fish & ancient fish',
-  '太古の古代魚と、金魚や熱帯魚': 'Ancient fish, goldfish and tropical pets',
+  '太古の姿を残す古代魚たち': 'Ancient fish that keep their primeval form',
   '両生類': 'Amphibians',
   '水と陸を行き来するイモリやカエル': 'Newts and frogs that live between water and land',
   '爬虫類': 'Reptiles',

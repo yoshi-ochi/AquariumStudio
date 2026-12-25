@@ -101,7 +101,7 @@ export default {
   'オキアミ（腹肢を順に漕ぐ）': 'Kril (rema con las patas del abdomen en secuencia)',
   'ミズヒキイカ（大きなひれで浮く）': 'Calamar de aletas grandes (flota con sus aletas)',
   '魚類・古代魚': 'Peces y peces antiguos',
-  '太古の古代魚と、金魚や熱帯魚': 'Peces antiguos, carpas doradas y peces tropicales',
+  '太古の姿を残す古代魚たち': 'Peces antiguos que conservan su forma primitiva',
   '両生類': 'Anfibios',
   '水と陸を行き来するイモリやカエル': 'Tritones y ranas que viven entre el agua y la tierra',
   '爬虫類': 'Reptiles',

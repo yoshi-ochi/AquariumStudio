@@ -28,8 +28,6 @@ import l85 from './life85.js';
 import l86 from './life86.js';
 import l87 from './life87.js';
 import l88 from './life88.js';
-import l89 from './life89.js';
-import l90 from './life90.js';
 import l91 from './life91.js';
 import l92 from './life92.js';
 import l93 from './life93.js';
@@ -41,7 +39,7 @@ import l104 from './life104.js';
 import l105 from './life105.js';
 import l106 from './life106.js';
 
-const ALL = [l70, l71, l72, l73, l74, l75, l76, l77, l78, l79, l80, l81, l82, l83, l84, l85, l86, l87, l88, l89, l90, l91, l92, l93, l94, l101, l102, l103, l104, l105, l106];
+const ALL = [l70, l71, l72, l73, l74, l75, l76, l77, l78, l79, l80, l81, l82, l83, l84, l85, l86, l87, l88, l91, l92, l93, l94, l101, l102, l103, l104, l105, l106];
 const merge = (key) => Object.assign({}, ...ALL.map((l) => l[key]));
 
 /** 形ができた種 */

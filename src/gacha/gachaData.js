@@ -7,7 +7,7 @@ import { t } from '../i18n/i18n.js';
 
 /** 区分。景色・登場のしかた・卵の色は src/ui/gachaScenes.js */
 export const CATS = {
-  fish: { name: t('魚類・古代魚'), text: t('太古の古代魚と、金魚や熱帯魚') },
+  fish: { name: t('魚類・古代魚'), text: t('太古の姿を残す古代魚たち') },
   amphibian: { name: t('両生類'), text: t('水と陸を行き来するイモリやカエル') },
   reptile: { name: t('爬虫類'), text: t('カメ・ワニ・ウミヘビ') },
   bird: { name: t('鳥類'), text: t('海鳥や渡り鳥、熱帯の鳥') },

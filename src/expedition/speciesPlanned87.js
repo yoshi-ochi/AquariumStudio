@@ -1,7 +1,7 @@
 /**
- * 第87〜94・101〜106弾のうち、採取地にすむ種（クジラ・貝・底生生物・淡水魚・クラゲ・ネットで話題の生き物）。項目は speciesPlanned70.js と同じ。
+ * 第87〜94・101〜106弾のうち、採取地にすむ種（クジラ・貝・底生生物・クラゲ・ネットで話題の生き物）。項目は speciesPlanned70.js と同じ。
  * ガチャの種は speciesPlanned87Gacha.js、ウミウシは speciesPlanned87Slug.js。弾の分担は docs/model/batch87-106.md。
- * 前からモデル待ちだった種（ネオンテトラなど21種）は、もとの行のまま使う（ここには書かない）。
+ * 前からモデル待ちだった種（カブトクラゲなど7種）は、もとの行のまま使う（ここには書かない）。
  * 海獣（form: whale）は at を書いても採取地には出ず、海獣ガチャに入る（exclusive.js。at は水温と、もといた海に使う）。
  */
 const q = (id, name, sci, form, len, rarity, appeal, body, belly, fin, methods, at, note, extra = {}) =>
@@ -50,24 +50,6 @@ export const PLANNED_87 = [
   q('mizugamekaimen', 'ミズガメカイメン', 'Xestospongia testudinaria', 'sponge', 1.0, 2, 8, 0x9a5a48, 0xc08a74, 0x7a4438, 'diving', 'reef palau gbr', '人が入れるほど大きくなる、つぼの形の海綿。体の穴から水を吸い、餌をこし取って上から出す。'),
   q('maboya', 'マボヤ', 'Halocynthia roretzi', 'tunicate', 0.15, 1, 3, 0xd8502a, 0xf09a50, 0xb83a1e, 'diving', 'sanriku oga', '「海のパイナップル」と呼ばれるホヤ。子どもの頃は泳ぎ、岩に付くと動かなくなる。', { zone: 'cold' }),
   q('umiuchiwa', 'ムラサキウミウチワ', 'Gorgonia ventalina', 'coral', 0.9, 2, 6, 0x7a4a9a, 0xb088c0, 0x8a5aa8, 'diving', 'caribbean', '細かい網目のうちわのように広がる、カリブ海の紫のサンゴ。波に合わせてゆったり揺れる。'),
-  // ---- 第89・90弾：採取地にすむ観賞魚（前からモデル待ちの14種は、もとの行のまま） ----
-  q('blackphantom', 'ブラックファントムテトラ', 'Hyphessobrycon megalopterus', 'perch', 0.035, 1, 2, 0x6a6a72, 0xc8c8c8, 0x1c1a1e, 'diving', 'amazon', '大きな黒い背びれと尻びれをもつテトラ。オスどうしがひれを広げて競い合う。', { school: true }),
-  q('emperortetra', 'エンペラーテトラ', 'Nematobrycon palmeri', 'perch', 0.045, 2, 4, 0x5a6aa8, 0xd8d0c0, 0xe0c86a, 'diving', 'amazon', '尾びれの真ん中が黒くのびるテトラ。青紫に光る体に、太い黒い線が通る。コロンビアの川にすむ。', { school: true }),
-  q('congotetra', 'コンゴテトラ', 'Phenacogrammus interruptus', 'perch', 0.08, 2, 5, 0x6aa0b8, 0xe0d8b0, 0xc8d0d8, 'diving', 'guinea', '虹色に光る大きなうろこと、ひらひらしたひれをもつテトラ。アフリカのコンゴ川にすむ。', { school: true }),
-  q('glowlight', 'グローライトテトラ', 'Hemigrammus erythrozonus', 'perch', 0.035, 1, 2, 0xb8b4a0, 0xe8e4d8, 0xf0602a, 'diving', 'amazon', '透ける体に、電熱線のように光る橙色の線が1本走るテトラ。', { school: true }),
-  q('corypanda', 'コリドラス・パンダ', 'Corydoras panda', 'cod', 0.045, 1, 3, 0xe8d8c0, 0xf6ece0, 0x18161a, 'diving', 'amazon', '目のまわり・背びれ・尾の付け根が黒い、パンダのような模様の小さなナマズ。', { school: true }),
-  q('sterbai', 'コリドラス・ステルバイ', 'Corydoras sterbai', 'cod', 0.06, 2, 4, 0x2a2622, 0xf0e8d8, 0xf09a28, 'diving', 'amazon', '黒い体に白い点が並び、胸びれは橙色。名は、魚を研究したステルバ博士から。', { school: true }),
-  q('otocinclus', 'オトシンクルス', 'Otocinclus vittatus', 'cod', 0.035, 1, 2, 0x9a8a64, 0xf0ece0, 0x3a3228, 'diving', 'amazon', '吸盤のような口で葉に張りつき、コケをけずって食べる小さなナマズ。', { school: true }),
-  q('zebrapleco', 'インペリアルゼブラプレコ', 'Hypancistrus zebra', 'cod', 0.08, 4, 35, 0xf6f6f4, 0xf8f8f6, 0x141418, 'diving', 'amazon', '白と黒のくっきりした線をもつ小さなプレコ。ブラジルのシングー川の、岩の間だけにすむ。'),
-  q('ramirezi', 'ラミレジィ', 'Mikrogeophagus ramirezi', 'perch', 0.045, 2, 5, 0xd8b84a, 0xf0dca0, 0x3a90d8, 'diving', 'amazon', '黄色い顔に青い点が輝く、小さなシクリッド。夫婦で卵と子どもを守る。'),
-  q('agassizii', 'アピストグラマ・アガシジィ', 'Apistogramma agassizii', 'perch', 0.07, 2, 6, 0xc8a04a, 0xe8d09a, 0xe0541e, 'diving', 'amazon', '槍のようにとがった尾びれのシクリッド。すむ川ごとに、色が違う。母親が卵を守る。'),
-  q('sumatra', 'スマトラ', 'Puntigrus tetrazona', 'perch', 0.055, 1, 2.5, 0xe8b46a, 0xf6e8cc, 0xe0401e, 'diving', 'mekong', '体に4本の黒い帯がある元気な小魚。仲間を追いかけ、長いひれの魚をつつくこともある。', { school: true }),
-  q('pearlgourami', 'パールグラミー', 'Trichopodus leerii', 'perch', 0.11, 2, 5, 0xb89a7a, 0xe87a3a, 0xd8c0a8, 'diving', 'mekong', '真珠をちりばめたような模様のグラミー。オスは胸が赤く染まり、泡で巣を作る。'),
-  q('kissinggourami', 'キッシンググラミー', 'Helostoma temminkii', 'perch', 0.15, 2, 6, 0xf4d0c4, 0xfae8e0, 0xf4d8cc, 'diving', 'mekong', '口と口を押し付け合う姿がキスのように見える魚。じつは、縄張りをめぐる力くらべ。'),
-  q('clownloach', 'クラウンローチ', 'Chromobotia macracanthus', 'cod', 0.15, 2, 6, 0xf08a28, 0xf8c070, 0xe0401c, 'diving', 'mekong', '橙色の体に黒い帯が3本のドジョウの仲間。横になって眠るので、死んだと間違われることがある。', { school: true }),
-  q('kuhli', 'クーリーローチ', 'Pangio kuhlii', 'eel', 0.08, 1, 3, 0xe09a5a, 0xf4d0a8, 0x3a2418, 'diving', 'mekong', '黄色と焦げ茶のしま模様の、ひものように細いドジョウの仲間。昼は落ち葉や砂にもぐる。', { school: true }),
-  q('glasscat', 'トランスルーセントグラスキャット', 'Kryptopterus vitreolus', 'needle', 0.06, 2, 6, 0xd8e4e4, 0xeef4f4, 0xe0ecec, 'diving', 'mekong', '骨まで透けて見えるナマズの仲間。光の当たり方で、体が虹色にきらめく。', { school: true }),
-  q('sakasanamazu', 'サカサナマズ', 'Synodontis nigriventris', 'cod', 0.08, 2, 6, 0x7a6248, 0x4a3828, 0x8a7258, 'diving', 'guinea', '腹を上にして泳ぐナマズ。水面の餌を食べやすく、おなかの色が背中より濃い。', { school: true }),
   // ---- 第91・92弾：クラゲ27（オキクラゲ・カブトクラゲ・ウリクラゲは、もとの行のまま） ----
   q('atlanticnettle', 'アトランティックシーネットル', 'Chrysaora quinquecirrha', 'jelly', 0.2, 2, 4, 0xf0e4dc, 0xf8f4ee, 0xe0b8a8, 'diving', 'maine caribbean', '白く透ける傘に、赤茶色のすじが入ることもあるクラゲ。レースのような口腕と長い触手をひく。'),
   q('compassjelly', 'コンパスジェリー', 'Chrysaora hysoscella', 'jelly', 0.2, 2, 4, 0xe8d4b0, 0xf4ead4, 0x8a4a24, 'diving', 'mediterranean guinea', '傘に、羅針盤のような茶色い放射状の模様があるクラゲ。若いうちはオスで、育つとメスになる。'),
