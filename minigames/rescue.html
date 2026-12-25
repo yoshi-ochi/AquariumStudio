@@ -3,34 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#0b3a5e">
+  <meta name="theme-color" content="#16395f">
   <meta name="robots" content="noindex">
-  <title>レスキュー号</title>
+  <title>ペンギンキャンプ</title>
 </head>
 <body>
   <canvas id="game"></canvas>
   <div id="zone"></div>
-  <div id="floats"><div id="rush"></div><div id="banner"></div></div>
+  <div id="stick"><i></i></div>
+  <div id="floats"><div id="banner"></div></div>
 
   <div id="hud" class="hidden">
     <div class="row">
-      <div id="level"><b id="lv">Lv 1</b><div><i id="lv-bar"></i></div></div>
+      <div class="stock">
+        <div class="pill coin"><i></i><b id="coins">0</b></div>
+        <div class="pill meat"><i></i><b id="meat">0/10</b></div>
+      </div>
       <span id="time">3:00</span>
       <button type="button" id="btn-pause" aria-label="一時停止">II</button>
     </div>
-    <div id="teach" class="hidden"><b id="hint"></b><span class="hand"><i></i></span></div>
+    <div id="teach"><b id="hint"></b><span class="hand"><i></i></span></div>
   </div>
 
   <div id="title" class="overlay">
     <div class="card">
-      <h1>レスキュー号</h1>
-      <p>左右に動かすだけ！</p>
-      <div class="rule">
-        <div class="yes"><b>＋10</b><span>青は当たる</span></div>
-        <div class="no"><b>−10</b><span>赤はよける</span></div>
-      </div>
-      <p>数字を増やして、船を大きくしよう</p>
-      <button type="button" id="btn-start">出航！</button>
+      <h1>ペンギンキャンプ</h1>
+      <p>凍えるペンギンに、お肉を届けよう</p>
+      <ol class="flow">
+        <li><i class="crab"></i><span>カニを倒す</span></li>
+        <li><i class="steak"></i><span>お肉を売る</span></li>
+        <li><i class="up"></i><span>床で強化</span></li>
+      </ol>
+      <p>近づくだけで自動で攻撃！</p>
+      <button type="button" id="btn-start">はじめる</button>
     </div>
   </div>
 
@@ -43,13 +48,14 @@
 
   <div id="result" class="overlay hidden">
     <div class="card">
-      <h1>航海終了</h1>
+      <h1>キャンプ終了</h1>
+      <p>かせいだコイン</p>
       <div id="r-score" class="huge">0</div>
       <p id="r-best"></p>
       <dl>
-        <dt>船のレベル</dt><dd id="r-level"></dd>
-        <dt>助けた生き物</dt><dd id="r-freed">0</dd>
-        <dt>ほどいた巨大漁網</dt><dd id="r-boss"></dd>
+        <dt>お肉を届けたペンギン</dt><dd id="r-served">0</dd>
+        <dt>倒したカニ</dt><dd id="r-crabs">0</dd>
+        <dt>倒した巨大ガニ</dt><dd id="r-boss"></dd>
       </dl>
       <button type="button" id="btn-retry">もう一度</button>
     </div>

@@ -1,47 +1,5 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import DATA from './models.json';
-
-const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-
-/** 本編のモデルから焼き出した形（tools/minigame-bake/rescue.mjs）。全長1・頭が +x・陰影は色に焼き込み済み */
-export function creatureGeo(id) {
-  const d = DATA[id];
-  const g = new THREE.BufferGeometry();
-  const p = new Int16Array(bytes(d.p).buffer);
-  g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(p, (v) => v / 16384), 3));
-  g.setAttribute('color', new THREE.BufferAttribute(bytes(d.c), 3, true));
-  g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(d.i).buffer), 1));
-  return g;
-}
-
-/** 体の動かし方：wing 左右のひれを打つ（カメ・エイ）、sway 尾を振る（サメ）、scull 背びれと尻びれを横へ振る（マンボウ） */
-const SWIM = {
-  wing: 'transformed.y += sin(uT * 4.0 - abs(position.z) * 3.0) * pow(abs(position.z), 1.4) * 0.55;',
-  sway: 'transformed.z += sin(uT * 4.0 + position.x * 5.0) * pow(0.5 - position.x, 2.0) * 0.16;',
-  scull: 'transformed.z += sin(uT * 4.5) * position.y * abs(position.y) * 0.9;',
-};
-const STYLE = { aoumigame: 'wing', manta: 'wing', mola: 'scull', jinbei: 'sway' };
-
-const geos = new Map();
-/** 生き物1頭。uni.value を進めると泳ぐ */
-export function makeCreature(id, len) {
-  if (!geos.has(id)) geos.set(id, creatureGeo(id));
-  const uT = { value: Math.random() * 9 };
-  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uT = uT;
-    sh.vertexShader = `uniform float uT;\n${sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n${SWIM[STYLE[id]]}`)}`;
-  };
-  mat.customProgramCacheKey = () => `rescue-${STYLE[id]}`;
-  const mesh = new THREE.Mesh(geos.get(id), mat);
-  mesh.scale.setScalar(len);
-  if (id === 'mola') mesh.rotation.x = 1.05; // 上から見ると薄いので、横になって浮く姿にする
-  const root = new THREE.Group();
-  root.add(mesh);
-  root.userData = { uT, mat };
-  return root;
-}
 
 const c = new THREE.Color();
 /** 単色の部品。[形, 色, x, y, z, 回転x, 回転y, 回転z] を1つのメッシュの形にまとめる */
@@ -59,36 +17,81 @@ export function solid(parts) {
   }));
 }
 export const flat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+export const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+export const cyl = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
+export const ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d);
+const ball = (r, sx = 1, sy = 1, sz = 1, d = 1) => ico(r, d).scale(sx, sy, sz);
 
-const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
-const cyl = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
-const ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d);
+/** 主人公：青い防寒着の飼育員。正面は +z */
+export const heroGeo = () => solid([
+  [cyl(0.34, 0.46, 0.85), '#1f7fe0', 0, 0.95], [cyl(0.47, 0.47, 0.13), '#ffffff', 0, 0.56], [cyl(0.4, 0.4, 0.1), '#ffd23f', 0, 0.86],
+  [box(0.26, 0.46, 0.3), '#2b3550', -0.2, 0.25], [box(0.26, 0.46, 0.3), '#2b3550', 0.2, 0.25], [box(0.3, 0.16, 0.42), '#7a4a2c', -0.2, 0.08, 0.05], [box(0.3, 0.16, 0.42), '#7a4a2c', 0.2, 0.08, 0.05],
+  [box(0.19, 0.56, 0.22), '#1f7fe0', -0.5, 1, 0.1, -0.5, 0, -0.3], [ball(0.14), '#ff8a3d', -0.6, 0.76, 0.24],
+  [ball(0.4), '#ffd9b8', 0, 1.66, 0.03], [ball(0.46, 1, 0.8, 1), '#ff5a3c', 0, 1.86, -0.05], [cyl(0.45, 0.45, 0.16, 10), '#ffffff', 0, 1.76, -0.01], [ball(0.15), '#ffffff', 0, 2.28, -0.05],
+  [ball(0.05, 1, 1.4, 1, 0), '#26303c', -0.14, 1.62, 0.4], [ball(0.05, 1, 1.4, 1, 0), '#26303c', 0.14, 1.62, 0.4],
+]);
+/** 右手とオノ（振る）。lv で刃が大きく、色が変わる */
+export function axeGeo(lv) {
+  const hex = ['#cfd8e3', '#cfd8e3', '#8fe0ff', '#8fe0ff', '#ffd84d', '#ffd84d', '#ff8fe0', '#ff8fe0', '#b6ff6a'][Math.min(8, lv)];
+  const s = 1 + Math.min(10, lv) * 0.09;
+  return solid([
+    [box(0.2, 0.22, 0.6), '#1f7fe0', 0, 0, 0.25], [ball(0.15), '#ff8a3d', 0, 0, 0.6],
+    [cyl(0.055, 0.065, 1.5 * s, 6), '#9a6236', 0, 0.35 * s, 0.62], [box(0.12, 0.52 * s, 0.62 * s), hex, 0, 0.9 * s, 0.62 + 0.34 * s], [box(0.07, 0.68 * s, 0.14), '#ffffff', 0, 0.9 * s, 0.62 + 0.68 * s], [box(0.16, 0.3 * s, 0.22), '#5b6b80', 0, 0.9 * s, 0.55],
+  ]);
+}
 
-/** レスキュー号。奥（-z）を向く。lv（0〜8）が上がるほど、部品が増えて豪華になる */
-export function shipGeo(lv) {
-  const hull = ['#ff8a3d', '#ff6a3d', '#e8483b', '#d93a6a', '#7a4be0', '#2f63d8', '#12a08c', '#2a3350', '#ffbf2e'][lv];
-  const trim = lv >= 7 ? '#ffd84d' : '#ffffff';
+/** ペンギン。kind：guest 客／hunter 狩り係（赤いマフラーとオノ）／carrier 運び係（黄色い帽子とかご） */
+export function penguinGeo(kind) {
   const p = [
-    [box(1.5, 0.5, 2.2), hull, 0, 0.3, 0.3], [cyl(0.02, 1.06, 1.3, 4), hull, 0, 0.3, -1.4, -Math.PI / 2, 0, 0],
-    [box(1.62, 0.12, 2.3), trim, 0, 0.6, 0.3],
-    // 船長（潜水士）
-    [cyl(0.2, 0.26, 0.6), '#ff7a2f', 0, 1, -0.55], [ico(0.27, 1), '#1d2b3a', 0, 1.45, -0.55], [box(0.4, 0.2, 0.12), '#8fe6ff', 0, 1.47, -0.8],
+    [ball(0.5, 0.95, 1.25, 0.85), '#46649a', 0, 0.68], [ball(0.42, 0.88, 1.2, 0.6), '#ffffff', 0, 0.64, 0.2],
+    [ball(0.36), '#46649a', 0, 1.36], [ball(0.27, 1.05, 0.9, 0.7), '#ffffff', 0, 1.33, 0.17], [cyl(0, 0.12, 0.3, 5), '#ffa02e', 0, 1.3, 0.46, Math.PI / 2],
+    [ball(0.055, 1, 1.2, 1, 0), '#1b2436', -0.13, 1.42, 0.33], [ball(0.055, 1, 1.2, 1, 0), '#1b2436', 0.13, 1.42, 0.33],
+    [ball(0.3, 0.22, 1.1, 0.6), '#46649a', -0.52, 0.75, 0, 0, 0, -0.35], [ball(0.3, 0.22, 1.1, 0.6), '#46649a', 0.52, 0.75, 0, 0, 0, 0.35],
+    [box(0.24, 0.08, 0.36), '#ffa02e', -0.18, 0.04, 0.12], [box(0.24, 0.08, 0.36), '#ffa02e', 0.18, 0.04, 0.12],
   ];
-  if (lv >= 1) p.push([box(1.05, 0.7, 0.9), '#ffffff', 0, 1, 0.55], [box(1.2, 0.12, 1.05), hull, 0, 1.4, 0.55]);
-  if (lv >= 2) p.push([cyl(0.2, 0.24, 0.7), hull, 0.25, 1.75, 0.75], [cyl(0.21, 0.21, 0.16), trim, 0.25, 1.98, 0.75]);
-  if (lv >= 3) for (const x of [-1, 1]) p.push([box(1.1, 0.1, 0.14), '#ffd23f', x * 1.2, 0.75, -0.7, 0, x * 0.35], [new THREE.TorusGeometry(0.34, 0.07, 5, 10), '#ffffff', x * 1.75, 0.7, -0.9, 1.2]);
-  if (lv >= 4) p.push([box(0.8, 0.5, 0.65), '#ffffff', -0.1, 1.7, 0.45], [box(0.95, 0.1, 0.8), hull, -0.1, 2, 0.45]);
-  if (lv >= 5) for (const x of [-1, 1]) p.push([cyl(0.24, 0.24, 2.3), hull, x * 1.15, 0.2, 0.5, Math.PI / 2], [ico(0.25, 1), trim, x * 1.15, 0.2, -0.65]);
-  if (lv >= 6) for (const x of [-0.55, 0.55]) p.push([cyl(0.2, 0.3, 0.6), '#39465e', x, 0.5, 1.6, Math.PI / 2], [ico(0.2, 1), '#7ff4ff', x, 0.5, 1.9]);
-  if (lv >= 7) p.push([cyl(0.04, 0.04, 1.3, 5), trim, -0.35, 2.6, 0.5], [box(0.02, 0.36, 0.6), '#ff5a3c', -0.35, 3, 0.8]);
-  if (lv >= 8) p.push([cyl(0.42, 0.3, 0.34, 6), '#fff2a8', -0.1, 2.25, 0.45], [ico(0.16, 1), '#ff5a8a', -0.1, 2.5, 0.45]);
+  if (kind === 'hunter') p.push([new THREE.TorusGeometry(0.33, 0.1, 5, 12), '#ff4a3c', 0, 1.1, 0, Math.PI / 2], [box(0.14, 0.5, 0.08), '#ff4a3c', 0.18, 0.86, 0.36], [cyl(0.04, 0.04, 1.1, 5), '#9a6236', 0.62, 1.1, 0.25], [box(0.08, 0.36, 0.44), '#dfe8f2', 0.62, 1.5, 0.42]);
+  if (kind === 'carrier') p.push([cyl(0.3, 0.38, 0.24, 10), '#ffd23f', 0, 1.68], [cyl(0.52, 0.52, 0.06, 12), '#ffd23f', 0, 1.58], [box(0.7, 0.4, 0.4), '#b9793f', 0, 0.8, -0.58]);
   return solid(p);
 }
 
-/** 丸まった漁網と浮き */
-export const trashGeo = () => solid([
-  [ico(0.5), '#3d8f6a', 0, 0.34], [ico(0.34), '#2f6f8f', 0.42, 0.24, 0.18], [new THREE.TorusGeometry(0.52, 0.07, 4, 8), '#8fd19e', 0, 0.3, 0, 1.2],
-  [new THREE.TorusGeometry(0.42, 0.06, 4, 8), '#bfe6c4', 0.1, 0.4, 0, 0.3, 0.8], [ico(0.2, 1), '#ff6b3d', -0.42, 0.42, 0.25], [cyl(0.12, 0.12, 0.42), '#dff3ff', 0.25, 0.62, -0.25, 0.9, 0.4],
-]);
+/** カニ。色は白で作り、海域ごとの色をかける。正面は +z */
+export const crabGeo = () => {
+  const p = [[ball(0.55, 1.2, 0.62, 0.9), '#ffffff', 0, 0.5], [ball(0.4, 1.2, 0.4, 0.9), '#ffd9c8', 0, 0.36, 0.12]];
+  for (const s of [-1, 1]) {
+    p.push([cyl(0.04, 0.04, 0.3, 5), '#ffffff', s * 0.2, 0.9, 0.3], [ball(0.12), '#ffffff', s * 0.2, 1.08, 0.3], [ball(0.07), '#101822', s * 0.2, 1.1, 0.4]);
+    p.push([box(0.5, 0.15, 0.15), '#e8e8e8', s * 0.75, 0.55, 0.35, 0, s * -0.5, s * 0.3], [ball(0.28, 1, 0.75, 1.3), '#ffffff', s * 1.02, 0.72, 0.66], [cyl(0, 0.13, 0.4, 5), '#ffffff', s * 0.93, 0.76, 1.08, Math.PI / 2], [cyl(0, 0.1, 0.32, 5), '#ffffff', s * 1.17, 0.7, 1.02, Math.PI / 2]);
+    for (let i = 0; i < 3; i++) p.push([box(0.62, 0.1, 0.1), '#d8d8d8', s * 0.82, 0.3, -0.05 - i * 0.24, 0, s * (0.1 + i * 0.25), s * -0.55]);
+  }
+  return solid(p);
+};
 
-export { box, cyl, ico };
+export const itemGeo = {
+  meat: () => solid([[box(0.62, 0.24, 0.4), '#ff5a4a'], [box(0.64, 0.1, 0.42), '#fff1ea', 0, 0.02], [box(0.1, 0.26, 0.42), '#ff9a86', -0.2]]),
+  cooked: () => solid([[box(0.62, 0.24, 0.4), '#d9702a'], [box(0.64, 0.1, 0.42), '#ffc98a', 0, 0.02], [box(0.08, 0.26, 0.42), '#7d3a14', -0.18], [box(0.08, 0.26, 0.42), '#7d3a14', 0.14]]),
+  bill: () => solid([[box(0.66, 0.13, 0.38), '#43c46b'], [box(0.14, 0.14, 0.4), '#e9ffe9'], [cyl(0.1, 0.1, 0.145, 8), '#ffd23f']]),
+};
+
+/** ストーブ：Lv が上がるほど、太く高くなる */
+export function stoveGeo(lv) {
+  const k = 1 + lv * 0.07;
+  const p = [
+    [cyl(1.45, 1.55, 0.3, 12), '#8d99a8', 0, 0.15], [cyl(1.02 * k, 1.16 * k, 1.7 * k, 10), '#49566a', 0, 0.3 + 0.85 * k], [cyl(1.12 * k, 1.12 * k, 0.16, 10), '#ffb02e', 0, 0.3 + 1.6 * k],
+    [cyl(0.3 * k, 0.95 * k, 0.5, 10), '#5e6d84', 0, 0.55 + 1.7 * k], [cyl(0.26 * k, 0.28 * k, 1 * k, 8), '#39455a', 0, 1.1 + 1.9 * k], [cyl(0.36 * k, 0.36 * k, 0.16, 8), '#ffb02e', 0, 1.1 + 2.4 * k],
+    [box(0.95, 0.85, 0.2), '#2a3344', 0, 0.95, 1.12 * k], [box(0.72, 0.6, 0.24), '#ffb347', 0, 0.95, 1.13 * k], [box(0.42, 0.36, 0.28), '#fff0a0', 0, 0.86, 1.13 * k],
+  ];
+  if (lv >= 2) for (const s of [-1, 1]) p.push([cyl(0.2, 0.2, 1.3 * k, 8), '#ff7a3d', s * 1.25 * k, 0.9, 0.1]);
+  if (lv >= 4) p.push([new THREE.TorusGeometry(1.2 * k, 0.09, 5, 16), '#ffd84d', 0, 1.1, 0, Math.PI / 2]);
+  return solid(p);
+}
+
+/** 売り場：屋根つきの台と焼き網。Lv が上がると屋根が豪華になる */
+export function shopGeo(lv) {
+  const roof = ['#ff6b4a', '#ff6b4a', '#2f8fe8', '#2f8fe8', '#8a5bf0', '#8a5bf0', '#ffb81f'][Math.min(6, lv)];
+  const p = [[box(2.5, 0.95, 1.2), '#b9793f', 0, 0.48], [box(2.7, 0.14, 1.4), '#f3d7a6', 0, 1], [box(1.1, 0.12, 0.9), '#3a4252', 0.62, 1.1], [box(0.95, 0.06, 0.75), '#ff7a2f', 0.62, 1.17]];
+  for (const x of [-1.2, 1.2]) p.push([cyl(0.06, 0.06, 2.1, 6), '#e9e2d3', x, 1.5, -0.55]);
+  for (let i = 0; i < 6; i++) p.push([box(0.47, 0.1, 0.95), i % 2 ? '#ffffff' : roof, -1.18 + i * 0.47, 2.5, -0.35, 0.32]);
+  return solid(p);
+}
+
+export const tentGeo = (hex) => solid([[cyl(0, 1.7, 2, 4), hex, 0, 1, 0, 0, Math.PI / 4], [cyl(0, 0.75, 1.1, 3), '#5b3a26', 0, 0.56, 0.8, 0, Math.PI / 6], [cyl(0.03, 0.03, 0.7, 4), '#ffffff', 0, 2.2], [box(0.4, 0.24, 0.03), '#ffd23f', 0.2, 2.4]]);
+export const treeGeo = () => solid([[cyl(0.2, 0.28, 0.8, 6), '#7a5136', 0, 0.4], [cyl(0.1, 1.25, 1.5, 7), '#2f7f6d', 0, 1.4], [cyl(0.05, 0.95, 1.3, 7), '#3a9480', 0, 2.3], [cyl(0, 0.62, 1, 7), '#ffffff', 0, 3.1], [cyl(0.3, 0.98, 0.32, 7), '#f4fbff', 0, 2.05]]);

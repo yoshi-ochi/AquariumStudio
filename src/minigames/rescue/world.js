@@ -1,81 +1,109 @@
 import * as THREE from 'three';
 import * as D from './data.js';
-import { solid, flat, box, cyl, ico } from './models.js';
-
-const LOOP = 90; // 飾りが一巡する長さ
+import { solid, flat, treeGeo, tentGeo, stoveGeo, shopGeo, ico, box, cyl } from './models.js';
 
 const VERT = 'varying vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
-/** 海：海域の色とゆれる水紋。uS（進んだ長さ）で手前へ流れる。道の外は少し暗い */
+/** 地面：外は雪、ストーブのまわりは溶けて土と草になる。溶けた広さは uR */
 const FRAG = `
-varying vec3 vP; uniform float uT; uniform float uS; uniform vec3 uA; uniform vec3 uB;
-float web(vec2 uv){
-  vec2 p = mod(uv, 6.2832) - 250.0; vec2 q = p; float c = 1.0;
-  for (int n = 0; n < 3; n++) {
-    float t = uT * 0.55 * (1.0 - 3.5 / float(n + 1));
-    q = p + vec2(cos(t - q.x) + sin(t + q.y), sin(t - q.y) + cos(t + q.x));
-    c += 1.0 / length(vec2(p.x / (sin(q.x + t) * 200.0), p.y / (cos(q.y + t) * 200.0)));
-  }
-  return clamp(pow(abs(1.17 - pow(c / 3.0, 1.4)), 8.0), 0.0, 1.0);
-}
+varying vec3 vP; uniform float uR; uniform float uT; uniform float uGlow;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 void main(){
-  vec2 q = vec2(vP.x, vP.z - uS);
-  float far = clamp((-vP.z - 8.0) / 80.0, 0.0, 1.0);
-  vec3 col = uA * (1.0 + sin(q.x * 1.1 + sin(q.y * 0.6)) * sin(q.y * 0.9 + sin(q.x * 0.7)) * 0.05);
-  col += web(q * vec2(0.6, 0.36)) * vec3(0.24, 0.30, 0.28) * (1.0 - far);
-  col *= 1.0 - 0.22 * smoothstep(${D.HALF.toFixed(1)}, ${(D.HALF + 0.5).toFixed(1)}, abs(vP.x));
-  col = mix(col, uB, far * far * (3.0 - 2.0 * far));
+  vec2 p = vP.xz; vec2 c = p - vec2(${D.STOVE.x.toFixed(1)}, ${D.STOVE.z.toFixed(1)});
+  float rough = (n(p * 1.1) - 0.5) * 1.3 + (n(p * 3.0) - 0.5) * 0.45;
+  vec2 q = abs(p - vec2(0.0, 6.0)) - vec2(8.2, 5.0);
+  float yard = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 1.3;
+  float edge = min(length(c) - uR, yard) + rough;
+  vec3 snow = mix(vec3(0.80, 0.90, 0.98), vec3(0.95, 0.985, 1.0), n(p * 0.45) * 0.7 + n(p * 2.2) * 0.3);
+  vec3 soil = mix(vec3(0.72, 0.56, 0.38), vec3(0.80, 0.66, 0.46), n(p * 1.6));
+  vec3 grass = mix(vec3(0.50, 0.74, 0.36), vec3(0.60, 0.82, 0.42), n(p * 2.6));
+  vec3 warm = mix(soil, grass, smoothstep(0.42, 0.62, n(p * 0.5 + 7.0)));
+  warm += vec3(0.35, 0.16, 0.02) * exp(-length(c) * 0.32) * (0.85 + 0.15 * sin(uT * 7.0));
+  vec3 col = mix(warm, snow, smoothstep(-0.12, 0.12, edge));
+  col = mix(col, vec3(0.62, 0.78, 0.92), smoothstep(0.75, 0.12, abs(edge - 0.32)) * 0.4);
+  col += vec3(1.0, 0.62, 0.2) * uGlow * smoothstep(1.4, 0.0, abs(edge));
   gl_FragColor = vec4(pow(col, vec3(2.2)), 1.0);
   #include <colorspace_fragment>
 }`;
-const srgb = (hex) => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace); // 色はシェーダーの中で直す
 
-/** 海と両わきの飾り。tick に進んだ長さを渡すと、海が手前へ流れる */
+/** 雪原とキャンプの建物 */
 export function createWorld(scene) {
-  scene.background = new THREE.Color();
-  scene.fog = new THREE.Fog('#ffffff', 45, 92);
-  scene.add(new THREE.HemisphereLight('#ffffff', '#8fc6d6', 2.2));
-  const sun = new THREE.DirectionalLight('#fff2d8', 2.0);
-  sun.position.set(-6, 14, 8);
+  scene.background = new THREE.Color('#cfe6f5');
+  scene.fog = new THREE.Fog('#cfe6f5', 34, 62);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#9fc4e4', 2.3));
+  const sun = new THREE.DirectionalLight('#fff0d4', 1.9);
+  sun.position.set(-7, 14, 9);
   scene.add(sun);
 
-  const [a0, b0] = D.AREAS[0].sea;
-  const uni = { uT: { value: 0 }, uS: { value: 0 }, uA: { value: srgb(a0) }, uB: { value: srgb(b0) } };
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(240, 170), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG }));
+  const uni = { uR: { value: D.WARM[0] }, uT: { value: 0 }, uGlow: { value: 0 } };
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG }));
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, 0, -62);
+  floor.position.z = -12;
   scene.add(floor);
 
-  let seed = 7;
+  let seed = 11;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const parts = [];
+  const trees = [];
   for (let i = 0; i < 70; i++) {
-    const x = (rnd() < 0.5 ? -1 : 1) * (D.HALF + 2.2 + rnd() * 11);
-    const z = -rnd() * LOOP;
-    const kind = rnd();
-    if (kind < 0.45) parts.push([ico(0.8 + rnd() * 1.6), i % 2 ? '#6f9aa2' : '#587f90', x, 0.2, z, rnd(), rnd() * 6]);
-    else if (kind < 0.8) for (let k = 0; k < 4; k++) parts.push([cyl(0.12, 0.24, 1.2 + rnd() * 1.4, 5), ['#ff7f8f', '#ffb14d', '#ff6fb1', '#b06bd6'][i % 4], x + (rnd() - 0.5), 0.6, z + (rnd() - 0.5), (rnd() - 0.5) * 0.7, 0, (rnd() - 0.5) * 0.7]);
-    else for (let k = 0; k < 3; k++) parts.push([box(0.3, 2.2 + rnd() * 1.4, 0.1), '#39b36b', x + (rnd() - 0.5) * 1.4, 1, z + (rnd() - 0.5) * 1.4, 0, rnd() * 3, (rnd() - 0.5) * 0.35]);
+    const back = i < 26;
+    const x = back ? (rnd() - 0.5) * 46 : (rnd() < 0.5 ? -1 : 1) * (D.HALF_W + 1.8 + rnd() * 9);
+    trees.push([x, back ? D.Z0 - 2.5 - rnd() * 9 : D.Z0 + rnd() * 42, 0.8 + rnd() * 0.8]);
   }
-  // 道の両端の浮き：速さが目で分かる目印
-  for (let z = 0; z < LOOP; z += 4.5) for (const s of [-1, 1]) parts.push([ico(0.3, 1), (z / 4.5) % 2 ? '#ffffff' : '#ff7a2f', s * (D.HALF + 0.25), 0.15, -z]);
-  const geo = solid(parts);
-  const decor = [0, 1].map(() => {
-    const m = new THREE.Mesh(geo, flat);
+  const wood = new THREE.InstancedMesh(treeGeo(), flat, trees.length);
+  const m4 = new THREE.Matrix4();
+  trees.forEach(([x, z, s], i) => wood.setMatrixAt(i, m4.makeScale(s, s, s).setPosition(x, 0, z)));
+  wood.frustumCulled = false;
+  scene.add(wood);
+  const rocks = [];
+  for (let i = 0; i < 26; i++) rocks.push([ico(0.4 + rnd() * 0.8), i % 3 ? '#bcdcf2' : '#8fc3ea', (rnd() < 0.5 ? -1 : 1) * (D.HALF_W + 0.4 + rnd() * 3), 0.2, D.Z0 + rnd() * 40, rnd() * 3, rnd() * 3]);
+  scene.add(new THREE.Mesh(solid(rocks), flat));
+
+  // ストーブと炎
+  const stove = new THREE.Mesh(stoveGeo(0), flat);
+  stove.position.set(D.STOVE.x, 0, D.STOVE.z);
+  const fireMat = new THREE.MeshBasicMaterial({ color: '#ff8a1f', transparent: true, opacity: 0.95, depthWrite: false });
+  const fire = new THREE.Mesh(cyl(0, 0.36, 1.1, 6), fireMat);
+  const core = new THREE.Mesh(cyl(0, 0.2, 0.7, 6), new THREE.MeshBasicMaterial({ color: '#fff0a0' }));
+  scene.add(stove, fire, core);
+  const shop = new THREE.Mesh(shopGeo(0), flat);
+  shop.position.set(D.SHOP.x, 0, D.SHOP.z);
+  scene.add(shop);
+
+  // テント：ストーブの Lv が上がるたびに1つ増え、村らしくなる
+  const tents = [[-7.6, 6.8, '#ff9a4d'], [8.2, 7.4, '#5cb8ff'], [-7.4, 10.6, '#ffd24d'], [8, 11, '#ff7f9a'], [-8.6, -1.6, '#8fd45c'], [8.8, -1.4, '#b08cff'], [7, -4.6, '#ff9a4d']].map(([x, z, hex]) => {
+    const m = new THREE.Mesh(tentGeo(hex), flat);
+    m.position.set(x, 0, z);
+    m.scale.setScalar(0.001);
     scene.add(m);
     return m;
   });
+  const fence = [];
+  for (let z = 1.6; z < 11.6; z += 1.7) for (const x of [-10.4, 10.4]) fence.push([cyl(0.1, 0.12, 0.9, 5), '#a86f3f', x, 0.45, z], [box(0.1, 0.12, 1.7), '#c08a52', x, 0.6, z + 0.85]);
+  scene.add(new THREE.Mesh(solid(fence), flat));
 
-  const to = { a: srgb(a0), b: srgb(b0) };
+  let lv = 0;
+  let shopLv = 0;
+  let jump = 0;
   return {
-    setArea(a) { const [x, y] = D.AREAS[a].sea; to.a.copy(srgb(x)); to.b.copy(srgb(y)); },
-    tick(dt, travel) {
-      uni.uT.value += dt;
-      uni.uS.value = travel;
-      uni.uA.value.lerp(to.a, Math.min(1, dt * 2.5));
-      uni.uB.value.lerp(to.b, Math.min(1, dt * 2.5));
-      scene.background.copy(uni.uB.value).convertSRGBToLinear();
-      scene.fog.color.copy(scene.background);
-      decor.forEach((m, i) => { m.position.z = 14 + (travel % LOOP) - i * LOOP; });
+    reset() { uni.uR.value = D.WARM[0]; for (const m of tents) m.scale.setScalar(0.001); },
+    flash() { uni.uGlow.value = 1; jump = 1; },
+    tick(sim, dt, T) {
+      uni.uT.value = T;
+      uni.uR.value += (sim.warm - uni.uR.value) * Math.min(1, dt * 2.6);
+      uni.uGlow.value = Math.max(0, uni.uGlow.value - dt * 0.8);
+      jump = Math.max(0, jump - dt * 2.2);
+      if (lv !== sim.lv.stove) { lv = sim.lv.stove; stove.geometry.dispose(); stove.geometry = stoveGeo(lv); }
+      if (shopLv !== sim.lv.shop) { shopLv = sim.lv.shop; shop.geometry.dispose(); shop.geometry = shopGeo(shopLv); }
+      const s = 1 + Math.sin(jump * Math.PI * 3) * 0.2 * jump;
+      stove.scale.set(2 - s, s, 2 - s);
+      const k = 1 + lv * 0.07;
+      const f = 1 + lv * 0.16 + Math.sin(T * 17) * 0.13 + Math.sin(T * 29) * 0.07;
+      fire.position.set(D.STOVE.x, (1.25 + 2.4 * k) * s + 0.4 * f, D.STOVE.z);
+      fire.scale.set(1 + lv * 0.12, f, 1 + lv * 0.12);
+      core.position.copy(fire.position).y -= 0.12;
+      core.scale.copy(fire.scale);
+      shop.scale.y = 1 + (sim.stock > 0 ? Math.sin(T * 24) * 0.02 : 0);
+      tents.forEach((m, i) => { const want = i < lv + 1 ? 1 : 0.001; m.scale.setScalar(m.scale.x + (want - m.scale.x) * Math.min(1, dt * 7)); });
     },
   };
 }

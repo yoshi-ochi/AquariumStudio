@@ -1,41 +1,58 @@
 import { t } from '../../i18n/i18n.js';
 
-/** レスキュー号の数値。前へは自動で進み、左右だけ動かす。青は当たる（増える）、赤はよける（減る） */
+/**
+ * ペンギンキャンプの数値。長さは m、時間は秒。x は右、z は手前が正。ストーブが中心の少し奥、狩り場は奥（z が負）。
+ * 流れ：カニを倒す → 肉を背負う → 売り場に渡す → ペンギンが代金を置く → 床に払って強化 → ストーブで雪が溶けて広がる
+ */
 export const TIME = 180;
-export const HALF = 5.4; // 進む道の半分の幅
-export const EDGE = 4.5; // 船が動ける端
-export const FAR = 74; // 物が現れる遠さ
-export const START = 10; // はじめのパワー
-export const SEA_SEC = TIME / 8; // 1つの海の長さ
-export const LANES = [-3.4, 0, 3.4];
+export const HALF_W = 12.5;
+export const Z0 = -27;
+export const Z1 = 11.5;
 
-export const speedOf = (area) => 15 + area * 0.8;
-export const DASH = { speed: 11, sec: 0.8 }; // ゲートや救出のあとの加速
-export const gapOf = (area) => 1.2 - area * 0.025; // 次の列までの秒数
+export const STOVE = { x: 0, z: -1.2, r: 1.5 };
+export const SHOP = { x: 1.2, z: 3.7, r: 2.7, solid: 1.15 }; // 肉を渡す売り場
+export const CASH = { x: 5, z: 3.7, r: 2.2 }; // 代金が積まれる所
+export const QUEUE = { x: -0.9, gap: 1.2, n: 9 }; // 列は売り場の左へのびる
+/** ストーブの Lv ごとの、雪が溶ける広さ */
+export const WARM = [6.6, 8, 9.4, 10.8, 12.2, 13.6, 15];
 
-/** このパワーで船が大きくなる（下がっても船は戻らない） */
-export const LEVELS = [0, 30, 90, 300, 1000, 4000, 20000, 100000, 500000];
-
-export const ANIMALS = {
-  aoumigame: { len: 2.3 },
-  mola: { len: 2.3 },
-  manta: { len: 2.9 },
+export const PAD_R = 1.45;
+/** 強化の種類と床の場所 */
+export const PADS = {
+  axe: { name: t('オノ'), x: -3.6, z: 7.3 },
+  bag: { name: t('かばん'), x: 0, z: 7.3 },
+  shop: { name: t('売り場'), x: 3.6, z: 7.3 },
+  boots: { name: t('くつ'), x: 3.6, z: 10.4 },
+  hunter: { name: t('狩り係'), x: -3.6, z: 10.4 },
+  carrier: { name: t('運び係'), x: 0, z: 10.4 },
+  stove: { name: t('ストーブ'), x: -4.6, z: 0.4 },
 };
-/** 海。sea は近くの色と遠くの色 */
-export const AREAS = [
-  { name: t('浅瀬'), kinds: ['aoumigame'], sea: ['#58d6cf', '#8fe6ea'] },
-  { name: t('サンゴ礁'), kinds: ['aoumigame', 'mola'], sea: ['#35bcdc', '#7fdcf2'] },
-  { name: t('沖の海'), kinds: ['mola', 'manta'], sea: ['#2f8fd6', '#76bdf0'] },
-  { name: t('夕焼けの海'), kinds: ['mola', 'manta'], sea: ['#d97f7c', '#ffc48a'] },
-  { name: t('月夜の海'), kinds: ['aoumigame', 'manta'], sea: ['#4653b4', '#8f86dc'] },
-  { name: t('光る深海'), kinds: ['manta'], sea: ['#1f8f8a', '#5fe0c0'] },
-  { name: t('サンゴ礁'), kinds: ['aoumigame', 'mola'], sea: ['#35bcdc', '#7fdcf2'] },
-  { name: t('沖の海'), kinds: ['mola', 'manta'], sea: ['#2f8fd6', '#76bdf0'] },
+/** 買う順番。床に出るのは、この先頭の2つだけ（何を買うか迷わせない） */
+export const ORDER = [
+  'axe', 'bag', 'stove', 'hunter', 'axe', 'shop', 'carrier', 'bag', 'stove', 'axe', 'boots', 'hunter', 'shop', 'bag', 'stove', 'axe', 'carrier', 'hunter', 'shop', 'axe',
+  'stove', 'bag', 'boots', 'hunter', 'axe', 'shop', 'carrier', 'stove', 'bag', 'axe', 'hunter', 'shop', 'axe', 'stove', 'bag', 'boots', 'carrier', 'axe', 'shop', 'hunter',
+  'axe', 'bag', 'shop', 'axe', 'bag', 'shop', 'axe', 'bag', 'shop', 'axe',
 ];
+export const costAt = (i) => Math.round(9 * 1.2 ** i);
 
-/** 読みやすい数に丸める（上から2けた） */
-export function nice(n) {
-  if (n < 10) return Math.max(1, Math.round(n));
-  const k = 10 ** (Math.floor(Math.log10(n)) - 1);
-  return Math.round(n / k) * k;
-}
+export const powerOf = (lv) => 1.1 * 1.5 ** lv;
+export const reachOf = (lv) => 2.3 + lv * 0.13;
+export const capOf = (lv) => Math.round(10 * 1.6 ** lv);
+export const speedOf = (lv) => 7.6 + lv * 0.9;
+export const SWING = 0.26;
+/** 肉1つの値段（奥の狩り場ほど、売り場が良いほど高い） */
+export const priceOf = (area, shop) => 3 * 1.42 ** area * 1.28 ** shop;
+
+/** カニ。奥へ進む（ストーブの Lv が上がる）ほど強く、肉が多い */
+export const CRAB = { n: 40, hp: 1.6, meat: 1, r: 0.6, speed: 2.7, see: 7, back: 1.6 };
+export const crabHp = (area) => CRAB.hp * 1.8 ** area;
+export const crabMeat = (area) => 1 + Math.floor(area * 0.7);
+export const BIG = { rate: 0.12, hp: 5, meat: 6 };
+export const CRAB_COLORS = ['#ff6a4d', '#ff9a3d', '#e8508f', '#9a6bff', '#3f8dff', '#22b8a0', '#ffcf3a'];
+
+export const HUNTER = { power: 0.4, speed: 7, reach: 1.9 };
+export const CARRIER = { speed: 8, cap: 14 };
+
+/** 巨大ガニが、この時刻（始まってからの秒数）にキャンプへ来る */
+export const RAIDS = [42, 88, 134];
+export const BOSS = { r: 2.3, speed: 1.55, sec: 5.5, meat: 26 };

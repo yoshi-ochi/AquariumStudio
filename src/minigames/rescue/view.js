@@ -1,207 +1,180 @@
 import * as THREE from 'three';
 import * as D from './data.js';
-import { makeCreature, creatureGeo, trashGeo, shipGeo, flat, solid, ico } from './models.js';
-import { Tag, Gate, Pool, BLUE, RED, short } from './labels.js';
+import { heroGeo, axeGeo, penguinGeo, crabGeo, flat, cyl } from './models.js';
+import { Pad, Tag, mat } from './labels.js';
+import { t } from '../../i18n/i18n.js';
 
 const M = new THREE.Matrix4();
 const Q = new THREE.Quaternion();
-const E3 = new THREE.Euler();
+const E3 = new THREE.Euler(0, 0, 0, 'YXZ');
 const P = new THREE.Vector3();
 const S = new THREE.Vector3();
+const C = new THREE.Color();
 /** インスタンス1つの置き場所 */
-export function put(mesh, i, x, y, z, ry = 0, s = 1, sy = s, rx = 0) {
-  mesh.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromEuler(E3.set(rx, ry, 0)), S.set(s, sy, s)));
+export function put(mesh, i, x, y, z, ry = 0, s = 1, sy = s, rx = 0, rz = 0) {
+  mesh.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromEuler(E3.set(rx, ry, rz)), S.set(s, sy, s)));
 }
-export function instanced(scene, geo, mat, max) {
-  const m = new THREE.InstancedMesh(geo, mat, max);
+export function instanced(scene, geo, material, max, tint = false) {
+  const m = new THREE.InstancedMesh(geo, material, max);
   m.frustumCulled = false;
   m.count = 0;
+  if (tint) m.setColorAt(0, C.set('#fff')); // 色の入れ物を作っておく
   scene.add(m);
   return m;
 }
-const netMat = (hex, o) => new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: o, depthWrite: false });
-const AHEAD = Math.PI / 2; // 頭が +x の生き物を、奥（-z）へ向ける
-const MAX_PETS = 8;
-/** 助けた生き物の並び：船の両わき後ろへ V の形 */
-const seat = (i) => ({ x: (i % 2 ? 1 : -1) * (1.9 + Math.floor(i / 2) * 0.55), z: 1 + Math.floor(i / 2) * 1.5 });
-const label = (o, good) => (good ? (o.mul ? `×${o.mul}` : `+${short(o.gain)}`) : `−${short(o.loss)}`);
+const turn = (from, to, k) => { const d = to - from; return from + Math.atan2(Math.sin(d), Math.cos(d)) * k; };
+const TINT = D.CRAB_COLORS.map((c) => new THREE.Color(c));
+const HOT = new THREE.Color('#ffffff').multiplyScalar(2.2);
+const COLD = new THREE.Color('#b4e0ff');
+const WARM = new THREE.Color('#ffffff');
+const TRAIL = 9;
 
 /** 進行（sim.js）の中身を、そのまま3Dに映す */
 export class View {
   constructor(scene) {
     this.scene = scene;
-    this.stars = instanced(scene, creatureGeo('onihitode'), new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(2.3, 1.15, 1.5) }), 60);
-    this.trash = instanced(scene, trashGeo(), flat, 90);
-    const disc = new THREE.RingGeometry(0.74, 1, 28).rotateX(-Math.PI / 2);
-    const discMat = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, depthWrite: false });
-    this.discs = { true: instanced(scene, disc, discMat(BLUE), 30), false: instanced(scene, disc, discMat(RED), 30) };
-    this.netGeo = new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1, 1));
-    this.tags = new Pool(() => new Tag(scene));
-    this.gates = new Pool(() => new Gate(scene));
-    this.animals = new Map(); // 列にいる生き物。id → { root, net }
-    this.convoy = [];
-    this.ship = new THREE.Mesh(shipGeo(0), flat);
-    this.shipLv = 0;
-    this.pop = 0;
-    this.hurt = 0;
-    this.power = new Tag(scene);
-    this.shown = D.START;
-    this.tagSize = 3.5;
-    scene.add(this.ship);
-    this._boss(scene);
-  }
-
-  _boss(scene) {
-    this.boss = new THREE.Group();
-    this.shark = makeCreature('jinbei', 6.4);
-    const net = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1, 3)), netMat('#ffffff', 0.85));
-    net.scale.set(5.3, 2.2, 3.2);
-    const bits = [];
-    for (let i = 0; i < 14; i++) { const k = i * 0.449; bits.push([ico(i % 3 ? 0.34 : 0.5, 1), i % 2 ? '#ff6b3d' : '#ffd23f', Math.cos(k) * 5.2, 0.4 + (i % 4) * 0.3, Math.sin(k) * 3.2]); }
-    this.bossNet = [net, new THREE.Mesh(solid(bits), flat)];
-    this.shark.position.y = 0.8;
-    this.boss.add(this.shark, ...this.bossNet);
+    this.crabs = instanced(scene, crabGeo(), flat, 90, true);
+    this.guests = instanced(scene, penguinGeo('guest'), flat, 60, true);
+    this.hunters = instanced(scene, penguinGeo('hunter'), flat, 10);
+    this.carriers = instanced(scene, penguinGeo('carrier'), flat, 10);
+    this.shade = instanced(scene, new THREE.CircleGeometry(0.62, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#23405f', transparent: true, opacity: 0.22, depthWrite: false }), 170);
+    this.boss = new THREE.Mesh(crabGeo(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: '#d3263f' }));
     this.boss.visible = false;
-    scene.add(this.boss);
+    this.hero = new THREE.Group();
+    this.axe = new THREE.Mesh(axeGeo(0), flat);
+    this.axe.position.set(0.5, 1.15, 0.05);
+    this.hero.add(new THREE.Mesh(heroGeo(), flat), this.axe);
+    this.slash = new THREE.Mesh(new THREE.RingGeometry(0.55, 1, 24, 1, 0, 2.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    this.trail = instanced(scene, new THREE.ShapeGeometry(new THREE.Shape([[-0.5, -0.32], [0, 0.18], [0.5, -0.32], [0.5, 0.05], [0, 0.55], [-0.5, 0.05]].map(([x, y]) => new THREE.Vector2(x, y)))).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd21f', side: THREE.DoubleSide, depthWrite: false, transparent: true }), TRAIL);
+    this.mark = new THREE.Mesh(cyl(0.62, 0, 1.1, 10), new THREE.MeshBasicMaterial({ color: '#ffd21f' }));
+    scene.add(this.boss, this.hero, this.slash, this.mark);
+    this.pads = [new Pad(scene), new Pad(scene)];
+    this.shopMat = mat(scene, D.SHOP.x, D.SHOP.z - 1.7, 3.4, 1.7, '#ff7a5c');
+    this.cashMat = mat(scene, D.CASH.x, D.CASH.z, 2.9, 2.5, '#3ecb72');
+    this.fullTag = new Tag(scene);
+    this.bossTag = new Tag(scene);
+    this.reset();
   }
 
   reset() {
-    for (const v of this.animals.values()) this._drop(v);
-    this.animals.clear();
-    for (const r of this.convoy) this._free(r);
-    this.convoy = [];
-    this.boss.visible = false;
-    this.leave = false;
-    this.shown = D.START;
-    this._setShip(0);
+    this.leaving = [];
+    this.axeLv = -1;
+    this.pop = 0;
+    this.side = 1;
   }
 
-  _free(root) { this.scene.remove(root); root.userData.mat.dispose(); }
-  _drop(v) { this._free(v.root); this.scene.remove(v.net); v.net.material.dispose(); }
-  _setShip(lv) {
-    this.shipLv = lv;
-    this.ship.geometry.dispose();
-    this.ship.geometry = shipGeo(lv);
+  /** 食べ終わったペンギンが、温まって帰る */
+  leave(e) { if (this.leaving.length < 34) this.leaving.push({ x: e.x, z: e.z, t: 0, lane: Math.random() }); }
+
+  tick(sim, dt, T, goal) {
+    this.n = 0;
+    this._crabs(sim, T);
+    this._birds(sim, dt, T);
+    this._hero(sim, dt, T);
+    this._guide(sim, T, goal);
+    const shown = sim.shown;
+    this.pads.forEach((p, k) => p.update(shown[k], sim.coins, T));
+    this.shade.count = this.n;
+    this.shade.instanceMatrix.needsUpdate = true;
   }
 
-  /** 助けた生き物を、船の後ろの列に加える */
-  join(e) {
-    const v = this.animals.get(e.id);
-    if (!v) return;
-    this.scene.remove(v.net);
-    v.net.material.dispose();
-    this.animals.delete(e.id);
-    this.convoy.unshift(v.root);
-    if (this.convoy.length > MAX_PETS) this._free(this.convoy.pop());
-  }
+  _shade(x, z, s) { if (this.n < 170) put(this.shade, this.n++, x, 0.045, z, 0, s); }
 
-  tick(sim, dt, T) {
-    this.pop = Math.max(0, this.pop - dt * 2.6);
-    this.hurt = Math.max(0, this.hurt - dt * 2.2);
-    if (sim.level !== this.shipLv) this._setShip(sim.level);
-    this.tags.begin();
-    this.gates.begin();
-    this._things(sim, dt, T);
-    this._ship(sim, dt, T);
-    this._bossTick(sim, dt, T);
-    this.tags.end();
-    this.gates.end();
-  }
-
-  _things(sim, dt, T) {
-    const n = { star: 0, trash: 0, true: 0, false: 0 };
-    const seen = new Set();
-    const wall = sim.things.find((o) => o.type === 'boss' && o.z > -24)?.z ?? -Infinity; // 漁網が近いとき、その奥の数字は隠す
-    for (const o of sim.things) {
-      if (o.gone || o.type === 'boss') continue;
-      const good = sim.good(o);
-      const passed = o.z > 1.4 || o.z < wall; // 通りすぎた物の数字は消す
-      if (o.type === 'bit') {
-        if (n.trash < 90) put(this.trash, n.trash++, o.x, 0.12 + Math.sin(T * 3 + o.id) * 0.08, o.z, o.id + T, 0.85);
-        continue;
-      }
-      if (o.type === 'gate') {
-        if (!passed) this.gates.next().show(o.x, o.z, label(o, good), good);
-        continue;
-      }
-      const big = o.type === 'pet' ? 1 : good ? 1 : 1.35; // 勝てない相手は大きく見える
-      if (n[good] < 30) put(this.discs[good], n[good]++, o.x, 0.06, o.z, 0, 1.6 * big + Math.sin(T * 6) * 0.05);
-      if (!passed) this.tags.next().show(o.x, 2.5 * big, o.z, label(o, good), good ? BLUE : RED, 2.7 * big);
-      if (o.type === 'foe') {
-        if (n.star < 58) {
-          put(this.stars, n.star++, o.x, 0.1, o.z, o.id + T * 0.5, 2.5 * big);
-          put(this.stars, n.star++, o.x + 0.3, 0.55 * big, o.z + 0.1, o.id * 2 - T * 0.5, 1.6 * big);
-        }
-        continue;
-      }
-      seen.add(o.id);
-      let v = this.animals.get(o.id);
-      if (!v) {
-        v = { root: makeCreature(o.kind, D.ANIMALS[o.kind].len), net: new THREE.LineSegments(this.netGeo, netMat('#ffffff', 0.9)) };
-        v.root.rotation.y = AHEAD;
-        this.scene.add(v.root, v.net);
-        this.animals.set(o.id, v);
-      }
-      v.root.position.set(o.x, 0.7, o.z);
-      v.root.userData.uT.value += dt * 0.5;
-      v.net.position.copy(v.root.position);
-      v.net.scale.set(1.5, 0.9, 1.5);
+  _crabs(sim, T) {
+    let i = 0;
+    for (const c of sim.crabs) {
+      if (i >= 90) break;
+      const s = (c.big ? 1.75 : 0.95) * Math.min(1, 0.2 + c.age * 3);
+      const w = Math.sin(T * 13 + c.id * 1.7);
+      put(this.crabs, i, c.x, Math.abs(w) * 0.07, c.z, c.yaw, s * (1 + c.hit * 0.18), s * (1 - c.hit * 0.25), 0, w * 0.09);
+      this.crabs.setColorAt(i++, c.hit > 0.45 ? HOT : TINT[Math.min(c.area, TINT.length - 1)]);
+      this._shade(c.x, c.z, s * 1.25);
     }
-    for (const [id, v] of this.animals) if (!seen.has(id)) { this._drop(v); this.animals.delete(id); }
-    this.stars.count = n.star;
-    this.trash.count = n.trash;
-    this.discs.true.count = n.true;
-    this.discs.false.count = n.false;
-    for (const m of [this.stars, this.trash, this.discs.true, this.discs.false]) m.instanceMatrix.needsUpdate = true;
+    this.crabs.count = i;
+    this.crabs.instanceMatrix.needsUpdate = true;
+    this.crabs.instanceColor.needsUpdate = true;
+    const b = sim.boss;
+    this.boss.visible = Boolean(b);
+    if (!b) return this.bossTag.hide();
+    const step = Math.sin(T * 6);
+    this.boss.position.set(b.x, Math.abs(step) * 0.25, b.z);
+    this.boss.rotation.set(0, b.yaw, step * 0.07);
+    this.boss.scale.setScalar(3.5 * (1 + b.hit * 0.06));
+    this.boss.material.emissive.setScalar(b.hit > 0.5 ? 0.35 : 0);
+    this._shade(b.x, b.z, 5);
+    this.bossTag.show(b.x, 5.6, b.z, t('巨大ガニ'), '#ff4a3c', Math.max(0, b.hp / b.max), 4.4);
   }
 
-  _ship(sim, dt, T) {
-    const m = this.ship;
-    const spring = Math.sin(this.pop * Math.PI * 3) * 0.3 * this.pop;
-    const size = (0.95 + sim.level * 0.06) * (1 + spring);
-    m.scale.set(size, size * (1 + spring * 0.6), size);
-    const ram = sim.fight ? Math.abs(Math.sin(T * 22)) * 0.8 : 0;
-    m.position.set(sim.x + (this.hurt > 0 ? Math.sin(T * 60) * 0.18 * this.hurt : 0), 0.05 + Math.sin(T * 5) * 0.06, -ram);
-    m.rotation.set(sim.dash > 0 ? 0.13 : 0.03, -sim.vx * 0.022, -sim.vx * 0.02);
-    m.visible = this.hurt <= 0 || Math.sin(T * 45) > -0.3;
-    // 数字は、増えた分だけ転がって上がる
-    this.shown += (sim.power - this.shown) * Math.min(1, dt * 14);
-    if (Math.abs(sim.power - this.shown) < 0.6) this.shown = sim.power;
-    const w = this.tagSize * (1 + Math.max(0, spring));
-    this.power.show(sim.x, 1.4 + this.tagSize * 0.6 + sim.level * 0.13, 0.4, short(Math.round(this.shown)), this.hurt > 0.3 ? RED : '#0b3a5e', w);
-    this.convoy.forEach((r, i) => {
-      const s = seat(i);
-      const k = Math.min(1, dt * (9 - i * 0.6));
-      r.position.x += (sim.x + s.x - r.position.x) * k;
-      r.position.z += (s.z - r.position.z) * k;
-      r.position.y = 0.45 + Math.sin(T * 3 + i) * 0.1;
-      r.rotation.y = AHEAD;
-      const want = 0.62;
-      r.scale.setScalar(r.scale.x + (want - r.scale.x) * k);
-      r.userData.uT.value += dt * 2.4;
-    });
-  }
-
-  _bossTick(sim, dt, T) {
-    const b = sim.things.find((o) => o.type === 'boss');
-    if (b) {
-      const good = sim.fight ? sim.fight.win : sim.good(b);
-      this.leave = true;
-      this.boss.visible = true;
-      for (const m of this.bossNet) m.visible = true;
-      this.boss.position.set(sim.fight ? Math.sin(T * 50) * 0.12 : 0, 0.1, b.z);
-      this.shark.position.set(0, 0.8, 0);
-      this.shark.rotation.y = Math.sin(T * 0.7) * 0.2;
-      this.bossNet[0].rotation.y = Math.sin(T) * 0.05;
-      if (b.z > -64) this.tags.next().show(0, 4.7, b.z, short(b.left ?? b.need), good ? BLUE : RED, 5);
-    } else if (this.leave) {
-      // ほどけた：ジンベエザメは、先を泳いで帰る
-      for (const m of this.bossNet) m.visible = false;
-      this.shark.rotation.y += (AHEAD - this.shark.rotation.y) * Math.min(1, dt * 4);
-      this.boss.position.z -= dt * 26;
-      this.boss.position.x += dt * 2;
-      if (this.boss.position.z < -90) this.leave = this.boss.visible = false;
+  _birds(sim, dt, T) {
+    let n = 0;
+    const add = (x, z, yaw, id, color, hop = 0.1, y = 0) => {
+      if (n >= 60) return;
+      put(this.guests, n, x, y + Math.abs(Math.sin(T * 9 + id)) * hop, z, yaw, 0.95, undefined, 0, Math.sin(T * 9 + id) * 0.07);
+      this.guests.setColorAt(n++, color);
+      this._shade(x, z, 0.85);
+    };
+    // 待っている客は、凍えて青く、ふるえている
+    for (const g of sim.queue) add(g.x + Math.sin(T * 38 + g.id) * 0.03, g.z, Math.PI * 0.32, g.id, COLD, 0.03);
+    for (const l of this.leaving) {
+      l.t += dt;
+      const k = l.t;
+      const x = k < 0.5 ? l.x : l.x - (k - 0.5) * 6.5;
+      const z = l.z + Math.min(1, k * 2.2) * (1.5 + l.lane * 0.5);
+      add(x, z, k < 0.5 ? 0 : -Math.PI / 2, l.lane * 9, WARM, k < 0.5 ? 0.6 : 0.22);
     }
-    this.shark.userData.uT.value += dt * (b ? 0.6 : 2.4);
+    this.leaving = this.leaving.filter((l) => l.t < 2.6);
+    this.guests.count = n;
+    this.guests.instanceMatrix.needsUpdate = true;
+    this.guests.instanceColor.needsUpdate = true;
+    sim.hunters.slice(0, 10).forEach((h, i) => { put(this.hunters, i, h.x, Math.abs(Math.sin(T * 12 + i)) * 0.15, h.z, h.yaw + (h.hit > 0 ? Math.sin((h.hit / 0.26) * Math.PI) * 1.3 : 0), 1.1, undefined, h.hit > 0 ? 0.35 : 0.1); this._shade(h.x, h.z, 1); });
+    sim.carriers.slice(0, 10).forEach((c, i) => { put(this.carriers, i, c.x, Math.abs(Math.sin(T * 12 + i)) * 0.15, c.z, c.yaw, 1.1, undefined, 0.12); this._shade(c.x, c.z, 1); });
+    this.hunters.count = Math.min(10, sim.hunters.length);
+    this.carriers.count = Math.min(10, sim.carriers.length);
+    this.hunters.instanceMatrix.needsUpdate = this.carriers.instanceMatrix.needsUpdate = true;
+  }
+
+  _hero(sim, dt, T) {
+    const p = sim.p;
+    if (this.axeLv !== sim.lv.axe) { this.axeLv = sim.lv.axe; this.axe.geometry.dispose(); this.axe.geometry = axeGeo(this.axeLv); }
+    this.pop = Math.max(0, this.pop - dt * 3);
+    const run = Math.min(1, Math.hypot(p.vx, p.vz) / 7);
+    const h = this.hero;
+    h.position.set(p.x, Math.abs(Math.sin(T * 13)) * 0.2 * run, p.z);
+    const k = 1 - sim.swing / D.SWING; // 0→1 で振り抜く
+    const on = sim.swing > 0;
+    h.rotation.set(0, turn(h.rotation.y, p.yaw, Math.min(1, dt * 18)), Math.sin(T * 13) * 0.06 * run);
+    const spring = Math.sin(this.pop * Math.PI * 2) * 0.25 * this.pop;
+    h.scale.set(1.12 - spring * 0.5, 1.12 + spring, 1.12 - spring * 0.5);
+    this.axe.rotation.set(on ? 0.9 : -0.35 + Math.sin(T * 13) * 0.25 * run, on ? 1.5 - k * 3 : 0, 0);
+    this._shade(p.x, p.z, 1.05);
+    // 振った跡の弧
+    this.slash.visible = on;
+    this.slash.position.set(p.x, 0.9, p.z);
+    this.slash.rotation.y = p.yaw + 1.6 - k * 3.2 - 2.9;
+    this.slash.scale.setScalar(sim.reach);
+    this.slash.material.opacity = on ? (1 - k) * 0.75 : 0;
+    this.slash.material.color.set(sim.lv.axe > 6 ? '#ff9fe6' : sim.lv.axe > 3 ? '#ffe45c' : sim.lv.axe > 1 ? '#9fe8ff' : '#ffffff');
+    if (sim.full) this.fullTag.show(p.x, 3.3 + Math.min(4, sim.cap * 0.05), p.z, t('満杯'), '#ff5a3c');
+    else this.fullTag.hide();
+  }
+
+  /** 足元から次の行き先まで、矢印を流す */
+  _guide(sim, T, goal) {
+    const p = sim.p;
+    const dx = goal ? goal.x - p.x : 0;
+    const dz = goal ? goal.z - p.z : 0;
+    const d = Math.hypot(dx, dz);
+    let n = 0;
+    if (goal && d > 2.4) {
+      const yaw = Math.atan2(dx, dz);
+      for (let r = 1.5 + ((T * 3) % 1.1); r < d - 0.8 && n < TRAIL; r += 1.1) put(this.trail, n++, p.x + (dx / d) * r, 0.09, p.z + (dz / d) * r, yaw, 0.75);
+    }
+    this.trail.count = n;
+    this.trail.instanceMatrix.needsUpdate = true;
+    this.mark.visible = Boolean(goal) && goal.why !== 'hunt' && goal.why !== 'boss' && d > 1.6;
+    if (goal) this.mark.position.set(goal.x, (goal.why === 'shop' ? 3.6 : 2.4) + Math.sin(T * 7) * 0.3, goal.z);
+    this.mark.rotation.y = T * 3;
+    this.shopMat.material.opacity = goal?.why === 'shop' ? 0.6 + Math.sin(T * 8) * 0.2 : 0.4;
+    this.cashMat.material.opacity = goal?.why === 'cash' ? 0.6 + Math.sin(T * 8) * 0.2 : 0.4;
   }
 }
