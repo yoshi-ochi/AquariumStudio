@@ -14,5 +14,4 @@ export default {
   semiiruka: ['Delfín liso del norte', 'Un delfín negro sin aleta dorsal, esbelto como una anguila. Avanza dando saltos en grandes grupos.'],
   maiiruka: ['Delfín común', 'Un delfín con un dibujo amarillo y gris en forma de reloj de arena en los costados. Nada junto a los barcos en grupos de cientos.'],
   sujiiruka: ['Delfín listado', 'Un delfín con una línea negra azulada que va del ojo hacia la cola. Es muy activo y suele saltar alto.'],
-  nezumiiruka: ['Marsopa común', 'Un pequeño pariente de los delfines, con una aletita dorsal triangular y el hocico redondeado. Evita a las personas y respira en silencio.'],
 };

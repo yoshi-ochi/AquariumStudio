@@ -1,6 +1,6 @@
 /** 第103弾（クジラ類）の行動と、形ができた種の一覧。書き方は life.js の先頭。import は書かない */
 export default {
-  ready: ['shironagasu', 'nagasukujira', 'minkukujira', 'katsuokujira', 'kokukujira', 'semikujira', 'hokkyokukujira', 'tsuchikujira', 'akabokujira', 'komakkou', 'okigondou', 'semiiruka', 'maiiruka', 'sujiiruka', 'nezumiiruka'],
+  ready: ['shironagasu', 'nagasukujira', 'minkukujira', 'katsuokujira', 'kokukujira', 'semikujira', 'hokkyokukujira', 'tsuchikujira', 'akabokujira', 'komakkou', 'okigondou', 'semiiruka', 'maiiruka', 'sujiiruka'],
   beh: {
     shironagasu: ['cruise', 0.18, { burst: 2, every: 90, layer: [0.2, 0.9], events: ['breathe'] }],
     nagasukujira: ['cruise', 0.18, { burst: 2, every: 90, layer: [0.2, 0.9], events: ['breathe'] }],
@@ -16,7 +16,6 @@ export default {
     semiiruka: ['cruise', 1.4, { burst: 3, every: 22, layer: [0.3, 0.95], events: ['breathe', 'leap'], leapH: 0.9, pair: true, hunt: 60 }],
     maiiruka: ['cruise', 1.4, { burst: 3, every: 22, layer: [0.3, 0.95], events: ['breathe', 'leap'], leapH: 0.9, pair: true, hunt: 60 }],
     sujiiruka: ['cruise', 1.4, { burst: 3, every: 22, layer: [0.3, 0.95], events: ['breathe', 'leap'], leapH: 0.9, pair: true, hunt: 60 }],
-    nezumiiruka: ['cruise', 1.0, { burst: 2.5, every: 40, layer: [0.2, 0.9], events: ['breathe'] }],
   },
   will: { shironagasu: 'shachi', nagasukujira: 'shachi', minkukujira: 'shachi', katsuokujira: 'shachi', kokukujira: 'shachi', semikujira: 'shachi', hokkyokukujira: 'shachi', tsuchikujira: 'shachi', akabokujira: 'shachi', komakkou: 'shachi', okigondou: 'shachi' },
 };

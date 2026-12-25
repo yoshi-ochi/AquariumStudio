@@ -7,7 +7,7 @@ export const CATCH = {
   iso: {
     setnet: 'kagokaki houbou gonzui akakurage takanoha masaba datsu amakusakurage matsukasauo murasakidako',
     gill: 'iseebi nekozame kurodai nizadai nenbutsu oniokoze makogarei sayori ebisuzame mimiika',
-    pots: 'kasago hakofugu ishidai utsubo semiebi uchiwaebi kinchakudai torautsubo honegai kawahagi',
+    pots: 'kasago hakofugu ishidai utsubo kawahagi semiebi uchiwaebi kinchakudai torautsubo honegai',
     takotsubo: 'madako iidako',
     diving: 'nabeka hanahaze datehaze nishikiteppouebi benikurage ebikurage kamikurage andonkurage bouzunira fuusenkurage bekkouhikari komidoriryugu neakamino tentoumiushi monkoumiushi kuchinashiiro himekomon kinuhadamodoki hakusenmino kanranumiushi',
   },
@@ -41,7 +41,7 @@ export const CATCH = {
     pole: 'maaji shiira kanpachi gomasaba kihada binnaga ojisan kuromaguro isomaguro hirenagakanpachi',
     longline: 'kuromaguro bashou akamanbou tsumajiro yoshikirizame hohojirozame yogore darumazame mebachi makajiki',
     troll: 'buri isomaguro burimodoki hirenagakanpachi hirasouda suma kurokajiki tsumuburi sugi bashou',
-    diving: 'mizukurage kobanzame osagame katsuonoeboshi ginkakurage pelagia hikariboya akasango sacabambaspis himeumigame hanabimo hoshizora kongasuri erafuriiro mikado furieriibo midoriryugu kiibokinuhada kouteiiro beniyakata',
+    diving: 'mizukurage kobanzame osagame katsuonoeboshi ginkakurage pelagia hikariboya akasango himeumigame seguroumihebi hanabimo hoshizora kongasuri erafuriiro mikado furieriibo midoriryugu kiibokinuhada kouteiiro beniyakata',
   },
   // グレートバリアリーフ
   gbr: {
@@ -72,8 +72,8 @@ export const CATCH = {
     setnet: 'mejina madai hirame kijihata kobudai kyusen kurosoi kue sawara echizenkurage',
     pole: 'akamebaru shiromebaru isaki kidai chidai hiramasa kasago kurodai madai kijihata',
     squid: 'aoriika kensakiika surume',
-    pots: 'hizaragai ira ishidai umazura uchiwaebi aoigai kawahagi kasago kijihata kue',
-    diving: 'kawahagi ishigakidai kuroawabi sazae nihonkumohitode nipponumishida minokasago hirasuzuki suzumedai itomakihitode gomafubirodo fujieramino chigomino tsurugachigomino matsukasa yamatomeribe kiiroumikocho akaonimino kosodeumiushi pacificaomino',
+    pots: 'hizaragai ira ishidai umazura uchiwaebi aoigai itomakihitode kasago kawahagi kijihata',
+    diving: 'ishigakidai kuroawabi sazae nihonkumohitode nipponumishida minokasago hirasuzuki suzumedai kawahagi ootogetosaka gomafubirodo fujieramino chigomino tsurugachigomino matsukasa yamatomeribe kiiroumikocho akaonimino kosodeumiushi pacificaomino',
   },
   // 富山湾
   toyama: {
@@ -134,7 +134,7 @@ export const CATCH = {
   },
   // モントレー湾
   monterey: {
-    trawl: 'vampire mizuhikiika fukurounagi pelicanankou shigiunagi senjunamako yumenamako atolla daioukurage bumpysnailfish',
+    trawl: 'vampire mizuhikiika fukurounagi pelicanankou shigiunagi senjunamako yumenamako atolla daioukurage mitsumatayariuo',
     setnet: 'seanettle mola kuromaguro ginzake masunosuke mizukurage purplestriped blacknettle atolla daioukurage',
     longline: 'leopardshark whitesturgeon kuromaguro',
     squid: 'humboldtsquid mizuhikiika',
@@ -188,11 +188,11 @@ export const CATCH = {
   },
   // オーストラリア東岸
   eastaus: {
-    trawl: 'blobfish redhandfish',
+    trawl: 'blobfish',
     gill: 'lungfish hohojirozame portjackson',
     beachseine: 'bigbelly weedysea leafysea',
     longline: 'hohojirozame portjackson',
-    diving: 'weedysea leafysea bigbelly colorjelly fluffycrab redhandfish portjackson bluegroper benishibori bobusan zougeiro bennetti kiiroumiushi kikamoyo splendidus madaraumiushi honkuroshitanashi tamamiru',
+    diving: 'weedysea leafysea bigbelly colorjelly fluffycrab portjackson bluegroper benishibori bobusan zougeiro bennetti kiiroumiushi kikamoyo splendidus madaraumiushi honkuroshitanashi tamamiru',
   },
   // 南極海
   antarctic: {
@@ -226,19 +226,19 @@ export const CATCH = {
   },
   // 紀伊半島・串本
   kushimoto: {
-    trawl: 'rappauni umisaboten oniokoze kouika honegai houbou uchiwaebi manamako nihonkumohitode gangaze',
+    trawl: 'rappauni umisaboten oniokoze kouika honegai houbou uchiwaebi manamako gangaze nihonkumohitode',
     setnet: 'hikurage mahata koshoudai hedai shimaaji urumeiwashi umisuzume usubahagi genrokudai akakamasu',
     gill: 'sazae nekozame suzuki nizadai kagokaki takanoha nenbutsu sawara mejina kurodai',
-    pots: 'somenyadokari ishigani kuroawabi hakofugu madako utsubo iseebi ishidai semiebi kasago',
+    pots: 'somenyadokari ishigani kuroawabi hakofugu madako utsubo iseebi ishidai kijihata semiebi',
     diving: 'kurohoshiishimochi hanagasakurage takonomakura sukashikashipan ooumishida keyarimushi togeumiera murasakihanaginchaku kitamakura nishikibera futaironishiki shirayuki miyamaumiushi kumogata mitsuirameri daiotatejima shiroibara kanzashi yaguruma sakishimamino',
   },
   // 瀬戸内海
   seto: {
-    trawl: 'kabutogani himeji kurumaebi shako itomakihitode houbou oniokoze makogarei manamako umisaboten',
+    trawl: 'kabutogani himeji kurumaebi shako umisaboten houbou oniokoze makogarei manamako nihonkumohitode',
     setnet: 'akaei suzuki kouika haokoze umitanago kusafugu shousaifugu higanfugu mejina gonzui',
-    gill: 'konoshiro gazami ainame hirame nenbutsu sawara umazura kawahagi sayori mimiika',
+    gill: 'konoshiro gazami ainame hirame nenbutsu sawara kawahagi umazura sayori mimiika',
     pole: 'madai kijihata kasago kurodai kobudai kyusen akamebaru kuromebaru shiromebaru chidai',
-    diving: 'tatsu nijiginpo isoginpo ginpo hoshisasanoha amimehagi nihonkumohitode umisaboten keyarimushi nabeka ryumoniro komonumiushi kiiroibo miyakoumiushi kuroshitanashi otomeumiushi hikariumiushi edaumiushi hiramirumidorigai arimoumiushi',
+    diving: 'tatsu nijiginpo isoginpo ginpo hoshisasanoha amimehagi itomakihitode nihonkumohitode keyarimushi nabeka ryumoniro komonumiushi kiiroibo miyakoumiushi kuroshitanashi otomeumiushi hikariumiushi edaumiushi hiramirumidorigai arimoumiushi',
   },
   // 八丈島
   hachijo: {

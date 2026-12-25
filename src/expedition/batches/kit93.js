@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { curve, hash3 } from '../creatureHerpKit.js';
 import { Faces, V, onSurf } from '../creatureZone.js';
 import { frame } from '../creatureReliefKit.js';
@@ -134,25 +133,6 @@ export const degrees = (n) => Array.from({ length: n + 1 }, (_, i) => (180 * i) 
 /** 輪の位置：頭ほど細かく n 本（a → b） */
 export const slices = (n, b, k = 1.3, a = 0) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * (i / n) ** k);
 
-/** 低い丸いこぶ（いぼ・肌のつぶ）。list：[{ p, n }, 半径, 高さ, 色, 上の色] */
-export function warts(list, k = 5) {
-  const f = new Faces();
-  for (const [{ p, n }, r, h, hex, top = hex] of list) {
-    const [a, b] = frame(n);
-    const ring = (q, l, o = 0) => Array.from({ length: k }, (_, i) => { const t = ((i + o) / k) * Math.PI * 2; return p.clone().addScaledVector(a, Math.cos(t) * q).addScaledVector(b, Math.sin(t) * q).addScaledVector(n, l); });
-    const [R, Q] = [ring(r, -h * 0.35), ring(r * 0.58, h * 0.8)];
-    const tip = p.clone().addScaledVector(n, h);
-    for (let i = 0; i < k; i++) {
-      const j = (i + 1) % k;
-      const out = R[i].clone().add(R[j]).multiplyScalar(0.5).sub(p).addScaledVector(n, r * 0.6);
-      f.tri(R[i], R[j], Q[i], hex, out);
-      f.tri(Q[i], R[j], Q[j], hex, out);
-      f.tri(tip, Q[i], Q[j], top, n);
-    }
-  }
-  return f.build(true);
-}
-
 /** 目玉のない平たい斑（鼻の穴など）。向き n の円。long 横の伸び */
 export function disc({ p, n }, r, hex, { long = 1, k = 8, dir = V(0, 0, 1) } = {}) {
   const f = new Faces();
@@ -182,27 +162,3 @@ export function shingles(M, { s0, s1, n, rows, d0 = 4, d1 = 176, lift = 0.0035, 
   return f.build(true);
 }
 
-/** 閉じた葉の形の、厚みのあるひれ（肉質の柄と、うすい縁）。root → tip、width 幅の向き、secs：[割合, 前の幅, 後ろの幅, 厚み]、hex(j, i) */
-export function lobe(root, tip, width, secs, hex, bow = V(0, 0, 0)) {
-  const d = tip.clone().sub(root);
-  const w = width.clone().addScaledVector(d, -width.dot(d) / d.lengthSq()).normalize();
-  const n = d.clone().cross(w).normalize();
-  const f = new Faces();
-  const rings = secs.map(([k, a, b, t]) => {
-    const o = root.clone().addScaledVector(d, k).addScaledVector(bow, Math.sin(k * Math.PI));
-    const pt = (u, v) => o.clone().addScaledVector(w, u).addScaledVector(n, v);
-    return [pt(a, 0), pt(a * 0.5, t), pt(-b * 0.5, t), pt(-b, 0), pt(-b * 0.5, -t), pt(a * 0.5, -t)];
-  });
-  for (let j = 0; j < rings.length - 1; j++) {
-    const c = (R) => R[0].clone().add(R[3]).multiplyScalar(0.5);
-    const mid = c(rings[j]).add(c(rings[j + 1])).multiplyScalar(0.5);
-    for (let i = 0; i < 6; i++) {
-      const [p, q, r, u] = [rings[j][i], rings[j + 1][i], rings[j][(i + 1) % 6], rings[j + 1][(i + 1) % 6]];
-      const out = p.clone().add(r).multiplyScalar(0.5).sub(mid);
-      const flat = n.clone().multiplyScalar(i < 3 ? 1 : -1).addScaledVector(out, 0.2);
-      f.tri(p, q, r, hex(j, i), flat);
-      f.tri(r, q, u, hex(j, i), flat);
-    }
-  }
-  return f.build(true);
-}

@@ -14,5 +14,4 @@ export default {
   semiiruka: ['Northern right whale dolphin', 'A black dolphin with no dorsal fin and a body as sleek as an eel. It travels in big groups, leaping as it goes.'],
   maiiruka: ['Common dolphin', 'A dolphin with a yellow and gray hourglass pattern on its sides. It swims alongside ships in groups of hundreds.'],
   sujiiruka: ['Striped dolphin', 'A dolphin with a single blue-black line running from its eye toward its tail. It is lively and often leaps high.'],
-  nezumiiruka: ['Harbor porpoise', 'A small relative of the dolphins with a little triangular dorsal fin and a rounded snout. It avoids people and breathes quietly.'],
 };

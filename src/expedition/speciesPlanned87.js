@@ -1,14 +1,14 @@
 /**
  * 第87〜94・101〜106弾のうち、採取地にすむ種（クジラ・貝・底生生物・クラゲ・ネットで話題の生き物）。項目は speciesPlanned70.js と同じ。
  * ガチャの種は speciesPlanned87Gacha.js、ウミウシは speciesPlanned87Slug.js。弾の分担は docs/model/batch87-106.md。
- * 前からモデル待ちだった種（カブトクラゲなど7種）は、もとの行のまま使う（ここには書かない）。
+ * 前からモデル待ちだった種（カブトクラゲなど6種）は、もとの行のまま使う（ここには書かない）。
  * 海獣（form: whale）は at を書いても採取地には出ず、海獣ガチャに入る（exclusive.js。at は水温と、もといた海に使う）。
  */
 const q = (id, name, sci, form, len, rarity, appeal, body, belly, fin, methods, at, note, extra = {}) =>
   ({ id, name, sci, form, len, rarity, slots: 1, appeal, colors: { body, belly, fin }, methods: methods.split(' '), at: at.split(' '), note, ...extra });
 
 export const PLANNED_87 = [
-  // ---- 第103弾：クジラ類15 ----
+  // ---- 第103弾：クジラ類14 ----
   q('shironagasu', 'シロナガスクジラ', 'Balaenoptera musculus', 'whale', 25, 4, 190, 0x5f7f98, 0x8aa2b0, 0x4e6c84, 'setnet', 'ocean monterey', '地球の歴史で最も大きな動物。小さなオキアミを、1日に数トンも飲みこむ。', { zone: 'cold' }),
   q('nagasukujira', 'ナガスクジラ', 'Balaenoptera physalus', 'whale', 20, 4, 160, 0x3e444a, 0xecece8, 0x34383e, 'setnet', 'ocean mediterranean', '細長い体で速く泳ぐ、2番目に大きなクジラ。下あごの右側だけが白い。', { zone: 'temperate' }),
   q('minkukujira', 'ミンククジラ', 'Balaenoptera acutorostrata', 'whale', 7.5, 4, 100, 0x3a4048, 0xf0f0ee, 0x30353c, 'setnet', 'okhotsk sanriku maine', '胸びれに白い帯がある、小さめのヒゲクジラ。とがった口先を水面に出して息をする。', { zone: 'cold' }),
@@ -23,7 +23,6 @@ export const PLANNED_87 = [
   q('semiiruka', 'セミイルカ', 'Lissodelphis borealis', 'whale', 2.4, 4, 80, 0x1a1c20, 0xf2f2f0, 0x16181c, 'setnet', 'sanriku monterey', '背びれがなく、うなぎのようにすらりとした黒いイルカ。大きな群れで跳ねながら進む。', { zone: 'cold' }),
   q('maiiruka', 'マイルカ', 'Delphinus delphis', 'whale', 2.0, 3, 60, 0x33383e, 0xf0ecdc, 0x2c3036, 'setnet', 'iso mediterranean', '体の横に、砂時計のような黄色と灰色の模様があるイルカ。何百頭もの群れで船と並んで泳ぐ。', { zone: 'temperate' }),
   q('sujiiruka', 'スジイルカ', 'Stenella coeruleoalba', 'whale', 2.2, 3, 58, 0x3e4e62, 0xf2ecea, 0x34424f, 'setnet', 'iso mediterranean', '目から尾へ、青黒い線が1本走るイルカ。活発で、よく高く跳ねる。', { zone: 'temperate' }),
-  q('nezumiiruka', 'ネズミイルカ', 'Phocoena phocoena', 'whale', 1.6, 3, 55, 0x4a4e52, 0xe6e6e2, 0x3e4246, 'setnet', 'okhotsk maine', '小さな三角の背びれと、丸い口先の小さなイルカの仲間。人を避け、静かに呼吸する。', { zone: 'cold' }),
   // ---- 第87弾：貝11 ----
   q('oojakogai', 'オオシャコガイ', 'Tridacna gigas', 'shell', 1.0, 4, 45, 0xd8d0bc, 0x6a7a3a, 0x2a7aa8, 'diving', 'reef gbr palau', '世界最大の二枚貝。体の中の藻が光で作る栄養で育ち、100年以上生きることもある。'),
   q('hirejako', 'ヒレジャコ', 'Tridacna squamosa', 'shell', 0.3, 3, 9, 0xf0e0b0, 0x7a5a2a, 0x3a8a9a, 'diving', 'reef palau maldives', 'ひれのような板が殻に並ぶシャコガイ。外套膜の模様は、1つずつ違う。'),
@@ -78,22 +77,17 @@ export const PLANNED_87 = [
   q('kurokamuri', 'クロカムリクラゲ', 'Periphylla periphylla', 'jelly', 0.2, 3, 9, 0x5a1420, 0x9a4a48, 0x7a1c28, 'trawl', 'deep antarctic', 'とんがり帽子のような傘の、赤黒い深海のクラゲ。12本の触手を上へ持ち上げて泳ぐ。', { zone: 'cold' }),
   q('daioukurage', 'ダイオウクラゲ', 'Stygiomedusa gigantea', 'jelly', 1.0, 4, 40, 0x5a1a1c, 0x7a2e2c, 0x6a2220, 'trawl', 'antarctic monterey', '傘が1mをこえ、帯のような4本の口腕は10mにもなる深海のクラゲ。見つかったのは100回あまりしかない。', { zone: 'cold' }),
   q('akachouchin', 'アカチョウチンクラゲ', 'Pandea rubra', 'jelly', 0.08, 3, 9, 0xe8d8d4, 0xc81e24, 0xe09a90, 'trawl', 'deep sanriku', '透ける傘の中に、赤いちょうちんのような膜がある深海のクラゲ。ほかの生き物が傘に乗ってすむ。', { zone: 'cold' }),
-  // ---- 第93・94弾：ここ5年でネットの話題になった水辺の生き物（ハイギョ・カリフォルニアアシカ・ダウリアチョウザメは、もとの行のまま） ----
-  q('sacabambaspis', 'サカバンバスピス', 'Sacabambaspis janvieri', 'cod', 0.35, 4, 50, 0x8a7a64, 0xd8ccb4, 0x6a5c4a, 'diving', 'ocean', '約4億6000万年前の、あごのない魚。博物館の復元模型のとぼけた顔が、2023年にネットで大流行した。', { zone: 'temperate' }),
+  // ---- 第93・94弾：ここ5年でネットの話題になった水辺の生き物（カリフォルニアアシカ・ダウリアチョウザメは、もとの行のまま） ----
   q('blobfish', 'ブロブフィッシュ', 'Psychrolutes marcidus', 'lump', 0.3, 4, 45, 0xd8a8a0, 0xecd0c8, 0xc08a84, 'trawl', 'eastaus', '深海ではふつうの魚の姿だが、引き上げると体がくずれる。2025年にニュージーランドの「今年の魚」に選ばれた。', { zone: 'cold' }),
-  q('minamizouazarashi', 'ミナミゾウアザラシ', 'Mirounga leonina', 'whale', 4.5, 4, 100, 0x7a6a58, 0xa89882, 0x5e5042, 'setnet', 'antarctic eastaus', '世界最大のアザラシ。タスマニアの町に現れる若いオス「ニール」が、動画で世界の人気者になった。', { zone: 'cold' }),
-  q('bumpysnailfish', 'バンピー・スネイルフィッシュ', 'Careproctus colliculi', 'lump', 0.09, 4, 40, 0xf0a0a8, 0xf8c8c8, 0xe88a98, 'trawl', 'monterey', '2025年に発表された、桃色で大きな目の深海魚。にこやかな顔が「かわいい」と話題になった。', { zone: 'cold' }),
   q('hippasteria', 'ヒッパステリア・フリギアナ', 'Hippasteria phrygiana', 'starfish', 0.2, 3, 12, 0xe8622a, 0xf4a870, 0xd04a1c, 'trawl', 'maine', '厚くふくらんだ深海のヒトデ。2025年のアルゼンチンの深海中継で、この仲間が「おしりのあるヒトデ」と話題になった。', { zone: 'cold' }),
   q('vaderi', 'バシノムス・ヴァデリ', 'Bathynomus vaderi', 'lobster', 0.3, 4, 42, 0xc4a4a8, 0xdcccc8, 0x94787c, 'trawl', 'philippines', '2025年に発表された、ベトナム沖の大きなグソクムシ。頭の形が映画の悪役の兜に似ることが名の由来。', { zone: 'cold' }),
   q('himehitode', 'ヒメヒトデ', 'Henricia nipponica', 'starfish', 0.1, 2, 6, 0xd8482e, 0xf0a080, 0xb8341e, 'diving', 'sanriku toyama', '細い腕の赤いヒトデ。2026年、新潟の水族館で壁に張りつく姿が「謎の生命体」と話題になった。', { zone: 'cold' }),
-  q('vaquita', 'コガシラネズミイルカ', 'Phocoena sinus', 'whale', 1.4, 4, 90, 0x7a8086, 0xdcdedc, 0x5a6066, 'setnet', 'monterey', 'メキシコのカリフォルニア湾だけにすむ、世界で最も小さく数の少ないイルカの仲間。残りは10頭ほどとされる。', { zone: 'temperate' }),
   q('strawberryfeather', 'ストロベリーフェザースター', 'Promachocrinus fragarius', 'starfish', 0.2, 3, 14, 0x7a2a38, 0xb85a5a, 0x8a3a44, 'trawl', 'antarctic', '20本の腕をもつ南極のウミシダ。体の形がイチゴに似る。2023年に新種と分かり、話題になった。', { zone: 'cold' }),
   q('fluffycrab', 'ラマルクドロミア・ビーグル', 'Lamarckdromia beagle', 'crab', 0.06, 3, 16, 0xd8b480, 0xf0dcb8, 0xe8a898, 'diving', 'eastaus', 'ふわふわの毛に包まれ、海綿を帽子のようにかぶるカニ。2022年に新種と分かり、話題になった。'),
   q('glassoctopus', 'ガラスダコ', 'Vitreledonella richardi', 'octopus', 0.45, 4, 45, 0xe4ecf0, 0xf4f8fa, 0xd8c0a0, 'trawl', 'ocean hawaii', '体が透き通り、目と内臓だけが見えるタコ。2021年に深海で撮られた映像が、世界で話題になった。', { zone: 'cold' }),
   q('gaikotsupanda', 'ガイコツパンダホヤ', 'Clavelina ossipandae', 'tunicate', 0.02, 3, 18, 0xeaf0f2, 0xfcfcfc, 0x18181c, 'diving', 'reef', 'がいこつの体にパンダの顔のような模様の、2cmほどのホヤ。SNSで広まり、2024年に新種と分かった。'),
   q('akategani', 'アカテガニ', 'Chiromantes haematocheir', 'crab', 0.075, 1, 4, 0x4a4a3a, 0xe8dcc0, 0xd8341e, 'diving', 'iso ariake', '赤いはさみで壁も登る、陸でくらすカニ。閉館後の水族館に毎年現れる「常連さん」として話題になった。'),
   q('glacialglasssquid', 'ナンキョクスカシイカ', 'Galiteuthis glacialis', 'squid', 0.5, 4, 48, 0xe4e8ec, 0xf4f6f8, 0xc87a5a, 'trawl', 'antarctic', 'ガラスのように透ける南極のイカ。1906年に知られ、生きた姿は2025年に初めて撮影された。', { zone: 'cold' }),
-  q('redhandfish', 'レッドハンドフィッシュ', 'Thymichthys politus', 'lump', 0.1, 4, 45, 0xc83428, 0xe89a88, 0xd8483a, 'diving', 'eastaus', '手のようなひれで海底を歩く、タスマニアだけの赤い魚。野生には100匹ほどしかいないとされる。'),
   q('finifenmaa', 'シルヒラブルス・フィニフェンマー', 'Cirrhilabrus finifenmaa', 'perch', 0.09, 3, 12, 0xd83a7a, 0xf0a088, 0x7a4ab8, 'diving', 'maldives', 'モルディブの国花のバラにちなむ名の、虹色のベラ。2022年に新種と分かり、世界のニュースになった。'),
   q('populi', 'フェレイラエラ・ポプリ', 'Ferreiraella populi', 'shell', 0.025, 3, 14, 0xd8ccb8, 0xe8dcc8, 0xa89880, 'trawl', 'ocean', '深さ5500mの沈んだ木にすむヒザラガイ。2026年、ネットの8000をこえる案から名前が決まった。', { zone: 'cold' }),
 ];
