@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { at, rod } from './creatureKit.js';
 
 /**
- * モデル待ちのあいだの仮の形（ヒトデ・クモヒトデ・ウニ・ナマコ・ウミユリ・貝・海綿・ヒカリボヤ・ウミサボテン・陸上動物）。モデル確認ビューアーで見るだけで、ゲームには出ない。
+ * モデル待ちのあいだの仮の形（ヒトデ・クモヒトデ・ウニ・ナマコ・ウミユリ・貝・海綿・サンゴ・ヒカリボヤ・ウミサボテン・陸上動物）。モデル確認ビューアーで見るだけで、ゲームには出ない。
  * 全長1、底にすむ種は足の裏が y=0。本物の形は batches/buildNN.js で作る。
  */
 const SHAPES = {
@@ -41,6 +41,7 @@ const SHAPES = {
     solid(new THREE.SphereGeometry(0.2, 10, 5).scale(1.5, 0.2, 0.8), belly, at(0.2, 0.04, 0)),
   ],
   sponge: ({ body }, { solid }) => [solid(new THREE.CylinderGeometry(0.16, 0.08, 1, 12), body, at(0, 0.5, 0))],
+  coral: ({ body, belly }, { solid }) => [rod(solid, 0.05, 0.03, [0, 0, 0], [0, 0.55, 0], body), solid(new THREE.SphereGeometry(0.24, 10, 8), belly, at(0, 0.74, 0))],
   pyrosome: ({ body }, { solid }) => [solid(new THREE.CylinderGeometry(0.14, 0.07, 1, 12).rotateZ(-Math.PI / 2), body, at(0, 0, 0))],
 };
 /** 前（+X）の腕だけ色を変えない */

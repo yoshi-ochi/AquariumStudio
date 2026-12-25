@@ -2,6 +2,7 @@ import { GACHA_BIRDS } from './gachaBirds.js';
 import { GACHA_70 } from '../expedition/speciesPlanned70Gacha.js';
 import { GACHA_81_HERP } from '../expedition/speciesPlanned81Herp.js';
 import { GACHA_81_LAND } from '../expedition/speciesPlanned81Land.js';
+import { GACHA_87 } from '../expedition/speciesPlanned87Gacha.js';
 
 /**
  * 生き物ガチャでしか手に入らない生き物（データのみ。モデル待ち）。
@@ -72,4 +73,5 @@ export const GACHA_PLANNED = [
   ...GACHA_70, // 第70〜80弾の11種
   ...GACHA_81_HERP, // 2026-12-24 に決まった両生類30・爬虫類30
   ...GACHA_81_LAND, // 同じく陸上動物11・水辺の哺乳類4・鳥30
+  ...GACHA_87, // 第87〜94・101〜106弾（カエル・ヘビ・鳥）
 ];

@@ -11,6 +11,7 @@ export const CATEGORIES = [
   { key: 'cephalopod', name: t('イカ・タコ'), forms: ['squid', 'cuttle', 'octopus', 'dumbo'] },
   { key: 'crustacean', name: t('エビ・カニ'), forms: ['lobster', 'crab', 'horseshoe'] },
   { key: 'benthos', name: t('ヒトデ・貝'), forms: ['starfish', 'brittlestar', 'urchin', 'seacucumber', 'crinoid', 'shell'] }, // 棘皮動物と、貝（ウミウシを除く）
+  { key: 'coral', name: t('サンゴ・イソギンチャク'), forms: ['coral'] }, // 固着する刺胞動物
   { key: 'mammal', name: t('海獣'), forms: ['whale'] },
   { key: 'land', name: t('陸上動物'), forms: ['beast'] }, // 水辺に関係のない哺乳類（水辺の哺乳類は whale）
   { key: 'bird', name: t('鳥類'), forms: ['bird'], names: ['ガラパゴスペンギン', 'コウテイペンギン', 'アデリーペンギン'] },

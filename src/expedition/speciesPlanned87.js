@@ -1,0 +1,88 @@
+/**
+ * 第87〜94・101〜106弾のうち、採取地にすむ種（クジラ・貝・底生生物・クラゲ・ネットで話題の生き物）。項目は speciesPlanned70.js と同じ。
+ * ガチャの種は speciesPlanned87Gacha.js、ウミウシは speciesPlanned87Slug.js。弾の分担は docs/model/batch87-106.md。
+ * 前からモデル待ちだった種（カブトクラゲなど6種）は、もとの行のまま使う（ここには書かない）。
+ * 海獣（form: whale）は at を書いても採取地には出ず、海獣ガチャに入る（exclusive.js。at は水温と、もといた海に使う）。
+ */
+const q = (id, name, sci, form, len, rarity, appeal, body, belly, fin, methods, at, note, extra = {}) =>
+  ({ id, name, sci, form, len, rarity, slots: 1, appeal, colors: { body, belly, fin }, methods: methods.split(' '), at: at.split(' '), note, ...extra });
+
+export const PLANNED_87 = [
+  // ---- 第103弾：クジラ類14 ----
+  q('shironagasu', 'シロナガスクジラ', 'Balaenoptera musculus', 'whale', 25, 4, 190, 0x5f7f98, 0x8aa2b0, 0x4e6c84, 'setnet', 'ocean monterey', '地球の歴史で最も大きな動物。小さなオキアミを、1日に数トンも飲みこむ。', { zone: 'cold' }),
+  q('nagasukujira', 'ナガスクジラ', 'Balaenoptera physalus', 'whale', 20, 4, 160, 0x3e444a, 0xecece8, 0x34383e, 'setnet', 'ocean mediterranean', '細長い体で速く泳ぐ、2番目に大きなクジラ。下あごの右側だけが白い。', { zone: 'temperate' }),
+  q('minkukujira', 'ミンククジラ', 'Balaenoptera acutorostrata', 'whale', 7.5, 4, 100, 0x3a4048, 0xf0f0ee, 0x30353c, 'setnet', 'okhotsk sanriku maine', '胸びれに白い帯がある、小さめのヒゲクジラ。とがった口先を水面に出して息をする。', { zone: 'cold' }),
+  q('katsuokujira', 'カツオクジラ', 'Balaenoptera edeni', 'whale', 11, 4, 120, 0x484e54, 0xd8d8d4, 0x3c4248, 'setnet', 'iso ocean', '頭の上に3本の線があるクジラ。タイの海では、口を開けて魚が飛びこむのを待つ食べ方が知られる。', { zone: 'tropical' }),
+  q('kokukujira', 'コククジラ', 'Eschrichtius robustus', 'whale', 12.5, 4, 120, 0x7a7e80, 0x90948f, 0x6a6e70, 'setnet', 'monterey okhotsk', '灰色の体にフジツボがびっしり付くクジラ。海底の泥をすくい、中の小さな生き物をこして食べる。', { zone: 'cold' }),
+  q('semikujira', 'セミクジラ', 'Eubalaena japonica', 'whale', 15, 4, 150, 0x22252a, 0x2e3136, 0x1c1f23, 'setnet', 'sanriku okhotsk', '背びれのない太った体に、頭の白いこぶが目印。北太平洋に数百頭しかいないとされる。', { zone: 'cold' }),
+  q('hokkyokukujira', 'ホッキョククジラ', 'Balaena mysticetus', 'whale', 15, 4, 150, 0x1c1f24, 0x24272c, 0x181a1e, 'setnet', 'okhotsk', '白いあごと大きな頭をもつ北極のクジラ。200年以上生きた記録があり、哺乳類で最も長生き。', { zone: 'cold' }),
+  q('tsuchikujira', 'ツチクジラ', 'Berardius bairdii', 'whale', 10, 4, 110, 0x4e4a48, 0x7a7672, 0x403c3a, 'setnet', 'sanriku okhotsk', '長いくちばしの先に2本の歯が見える大きなクジラ。群れで、深さ1000mより下まで潜る。', { zone: 'cold' }),
+  q('akabokujira', 'アカボウクジラ', 'Ziphius cavirostris', 'whale', 6, 4, 100, 0x8a7260, 0xc8b8a4, 0x5e4e44, 'setnet', 'iso mediterranean', '哺乳類でいちばん長く深く潜るクジラ。3時間42分も息を止めて潜った記録がある。', { zone: 'temperate' }),
+  q('komakkou', 'コマッコウ', 'Kogia breviceps', 'whale', 3, 4, 80, 0x565e68, 0xe0d8d4, 0x484e58, 'setnet', 'iso ocean', 'マッコウクジラの小さな親戚。えらのような模様があり、驚くと赤茶色の液を出して逃げる。', { zone: 'temperate' }),
+  q('okigondou', 'オキゴンドウ', 'Pseudorca crassidens', 'whale', 5, 4, 90, 0x1e2024, 0x3a3c40, 0x18191c, 'setnet', 'ocean reef', '細長く黒い体の、大きなイルカの仲間。群れのきずなが強く、獲物を仲間に分けることもある。', { zone: 'tropical' }),
+  q('semiiruka', 'セミイルカ', 'Lissodelphis borealis', 'whale', 2.4, 4, 80, 0x1a1c20, 0xf2f2f0, 0x16181c, 'setnet', 'sanriku monterey', '背びれがなく、うなぎのようにすらりとした黒いイルカ。大きな群れで跳ねながら進む。', { zone: 'cold' }),
+  q('maiiruka', 'マイルカ', 'Delphinus delphis', 'whale', 2.0, 3, 60, 0x33383e, 0xf0ecdc, 0x2c3036, 'setnet', 'iso mediterranean', '体の横に、砂時計のような黄色と灰色の模様があるイルカ。何百頭もの群れで船と並んで泳ぐ。', { zone: 'temperate' }),
+  q('sujiiruka', 'スジイルカ', 'Stenella coeruleoalba', 'whale', 2.2, 3, 58, 0x3e4e62, 0xf2ecea, 0x34424f, 'setnet', 'iso mediterranean', '目から尾へ、青黒い線が1本走るイルカ。活発で、よく高く跳ねる。', { zone: 'temperate' }),
+  // ---- 第87弾：貝10 ----
+  q('hirejako', 'ヒレジャコ', 'Tridacna squamosa', 'shell', 0.3, 3, 9, 0xf0e0b0, 0x7a5a2a, 0x3a8a9a, 'diving', 'reef palau maldives', 'ひれのような板が殻に並ぶシャコガイ。外套膜の模様は、1つずつ違う。'),
+  q('hamaguri', 'ハマグリ', 'Meretrix lusoria', 'shell', 0.08, 1, 2, 0xc8a880, 0xf4ecdc, 0x7a5a3c, 'diving', 'iso ariake', 'つやのある殻の二枚貝。対の殻としか合わないので、昔から夫婦円満の印とされる。'),
+  q('asari', 'アサリ', 'Ruditapes philippinarum', 'shell', 0.04, 1, 1.5, 0xa89c88, 0xf0ece0, 0x4a4a4c, 'diving', 'iso ariake', '殻の模様が1つずつ違う、潮干狩りでおなじみの二枚貝。1日に10リットルほどの水をこす。'),
+  q('magaki', 'マガキ', 'Magallana gigas', 'shell', 0.12, 1, 2, 0x8a8478, 0xf0eee6, 0x5a5460, 'diving', 'sanriku ariake', '岩にくっつき、一生動かない二枚貝。波のような薄い殻を、何枚も重ねて育つ。'),
+  q('murasakiigai', 'ムラサキイガイ', 'Mytilus galloprovincialis', 'shell', 0.07, 1, 2, 0x24243c, 0x4a4a6a, 0x181828, 'diving', 'iso mediterranean', '強い糸で岩に付く、紫がかった黒い貝。「ムール貝」として食べられる。'),
+  q('kumogai', 'クモガイ', 'Lambis lambis', 'shell', 0.17, 2, 5, 0xd8c0a0, 0xf4c8a8, 0x9a7a58, 'diving', 'reef palau gbr', '殻のふちから7本の長い突起がのびる巻貝。柄の先に、はっきりした目がある。'),
+  q('yakougai', 'ヤコウガイ', 'Turbo marmoratus', 'shell', 0.2, 3, 9, 0x5a7a48, 0xe8e4d4, 0x8a5a38, 'diving', 'reef palau gbr', '大きく重い緑の巻貝。殻の内側の真珠層は、昔から螺鈿（らでん）の飾りに使われてきた。'),
+  q('pinkugai', 'ピンクガイ', 'Aliger gigas', 'shell', 0.25, 3, 10, 0xd8b890, 0xf08a98, 0xb8906a, 'diving', 'caribbean', '殻の口が桃色に広がるカリブ海の巻貝。まれに、桃色の真珠ができる。'),
+  q('magakigai', 'マガキガイ', 'Conomurex luhuanus', 'shell', 0.05, 1, 2.5, 0xd8c8a4, 0xe0663a, 0xa87a4a, 'diving', 'reef iso', '長い目と口をのばして、水槽のコケを食べる巻貝。爪のようなふたで砂をけり、跳ねて逃げる。'),
+  q('hizaragai', 'ヒザラガイ', 'Liolophura japonica', 'shell', 0.06, 1, 2, 0x5a5648, 0xc8b490, 0x3a382e, 'diving', 'iso oki', '8枚の殻を背中に並べた、岩場の貝の仲間。はがすとダンゴムシのように丸まる。歯は鉄をふくんで硬い。'),
+  // ---- 第88弾：底生生物9 ----
+  q('muchikaramatsu', 'ムチカラマツ', 'Cirrhipathes anguina', 'coral', 1.0, 2, 6, 0x9a7a3a, 0xd8c070, 0xe4d48a, 'diving', 'reef palau maldives', 'ゆるく曲がった1本の鞭のような、黒サンゴの仲間。ガラスハゼや小さなエビが、よくすみついている。'),
+  q('isobana', 'イソバナ', 'Melithaea japonica', 'coral', 0.4, 2, 5, 0xc8281e, 0xf4e4c0, 0xf0d890, 'diving', 'iso reef', '扇のように枝を広げる赤いサンゴの仲間。流れに直角に立ち、小さなポリプで餌をこし取る。'),
+  q('togeumiera', 'トゲウミエラ', 'Pteroeides sparmannii', 'coral', 0.25, 2, 5, 0xd8c8b0, 0xf0e6d4, 0xb89a78, 'diving', 'iso', '羽ペンのような形で砂地に立つ、サンゴの仲間。葉のような部分に、小さなポリプが並ぶ。'),
+  q('akasango', 'アカサンゴ', 'Corallium japonicum', 'coral', 0.25, 4, 35, 0xb81a20, 0xf8f0ec, 0xd83a3a, 'diving', 'deep ocean', '日本の深い海で、1年に1mmも太らずに育つ宝石サンゴ。かたい赤い骨は、昔から飾りに使われる。', { zone: 'cold' }),
+  q('umeboshiisoginchaku', 'ウメボシイソギンチャク', 'Actinia equina', 'coral', 0.04, 1, 2.5, 0xb81e24, 0xc83a34, 0xd8403a, 'diving', 'iso oki mediterranean', '潮が引くと縮んで、梅干しのようになる赤いイソギンチャク。口から小さな子どもを出して増える。'),
+  q('murasakihanaginchaku', 'ムラサキハナギンチャク', 'Cerianthus filiformis', 'coral', 0.3, 2, 5, 0x5a3a7a, 0x8a7a68, 0xa87ac8, 'diving', 'iso oki', '砂に埋まった管から、長い触手を花のように開く。驚くと、一瞬で管の中に引っこむ。'),
+  q('mizugamekaimen', 'ミズガメカイメン', 'Xestospongia testudinaria', 'sponge', 1.0, 2, 8, 0x9a5a48, 0xc08a74, 0x7a4438, 'diving', 'reef palau gbr', '人が入れるほど大きくなる、つぼの形の海綿。体の穴から水を吸い、餌をこし取って上から出す。'),
+  q('maboya', 'マボヤ', 'Halocynthia roretzi', 'tunicate', 0.15, 1, 3, 0xd8502a, 0xf09a50, 0xb83a1e, 'diving', 'sanriku oga', '「海のパイナップル」と呼ばれるホヤ。子どもの頃は泳ぎ、岩に付くと動かなくなる。', { zone: 'cold' }),
+  q('umiuchiwa', 'ムラサキウミウチワ', 'Gorgonia ventalina', 'coral', 0.9, 2, 6, 0x7a4a9a, 0xb088c0, 0x8a5aa8, 'diving', 'caribbean', '細かい網目のうちわのように広がる、カリブ海の紫のサンゴ。波に合わせてゆったり揺れる。'),
+  // ---- 第91・92弾：クラゲ27（オキクラゲ・カブトクラゲ・ウリクラゲは、もとの行のまま） ----
+  q('atlanticnettle', 'アトランティックシーネットル', 'Chrysaora quinquecirrha', 'jelly', 0.2, 2, 4, 0xf0e4dc, 0xf8f4ee, 0xe0b8a8, 'diving', 'maine caribbean', '白く透ける傘に、赤茶色のすじが入ることもあるクラゲ。レースのような口腕と長い触手をひく。'),
+  q('compassjelly', 'コンパスジェリー', 'Chrysaora hysoscella', 'jelly', 0.2, 2, 4, 0xe8d4b0, 0xf4ead4, 0x8a4a24, 'diving', 'mediterranean guinea', '傘に、羅針盤のような茶色い放射状の模様があるクラゲ。若いうちはオスで、育つとメスになる。'),
+  q('blacknettle', 'ブラックシーネットル', 'Chrysaora achlyos', 'jelly', 0.7, 3, 9, 0x4a1a2a, 0x7a3a48, 0xd89aa4, 'diving', 'monterey', '暗い赤紫の大きな傘をもつ太平洋のクラゲ。めったに現れず、1997年に新種と分かった。'),
+  q('colorjelly', 'カラージェリーフィッシュ', 'Catostylus mosaicus', 'jelly', 0.3, 2, 4, 0x4a7ac8, 0x8ab0e0, 0x3a62b0, 'diving', 'gbr eastaus', '青・白・茶など色の違いがある、丸い傘のクラゲ。太い8本の口腕を小刻みに動かして泳ぐ。'),
+  q('cotylorhiza', 'コティロリーザ・ツベルクラータ', 'Cotylorhiza tuberculata', 'jelly', 0.25, 2, 5, 0xf0d890, 0xf4ecc8, 0x7a3a9a, 'diving', 'mediterranean', '真ん中が盛り上がり、目玉焼きのように見える地中海のクラゲ。口腕の先は紫のボタンのよう。'),
+  q('bizenkurage', 'ビゼンクラゲ', 'Rhopilema esculentum', 'jelly', 0.45, 2, 4, 0x8a5a5a, 0xc89a94, 0x7a3a3a, 'diving', 'ariake', '有明海などにいる、食用になる大きなクラゲ。地元では「アカクラゲ」と呼ばれて漁の対象になる。'),
+  q('cannonball', 'キャノンボールジェリー', 'Stomolophus meleagris', 'jelly', 0.2, 2, 4, 0xe8e4d8, 0xf4f0e6, 0x6a3a24, 'diving', 'caribbean', '砲弾のような丸い傘のふちが、茶色に染まるクラゲ。短い口腕が束になり、速く泳ぐ。'),
+  q('barreljelly', 'リゾストーマ・プルモ', 'Rhizostoma pulmo', 'jelly', 0.4, 2, 4, 0xdce4ec, 0xf0f4f8, 0x3a4ac8, 'diving', 'mediterranean', '白い傘のふちを、青紫の線がふちどる大きなクラゲ。8本の太い口腕をもつ。'),
+  q('murasakikurage', 'ムラサキクラゲ', 'Thysanostoma thysanura', 'jelly', 0.2, 3, 7, 0x7a4a9a, 0xa87ac0, 0x6a3a8a, 'diving', 'iso reef palau', '紫色の傘から、細長い8本の口腕をひもの飾りのようにのばすクラゲ。小魚が一緒に泳ぐ。'),
+  q('ebikurage', 'エビクラゲ', 'Netrostoma setouchianum', 'jelly', 0.2, 2, 4, 0xe8dcc8, 0xf4ecdc, 0x9a7050, 'diving', 'iso oki', '傘の真ん中にいぼのような突起が集まるクラゲ。よくエビがすみついていることが名の由来。'),
+  q('ibokurage', 'イボクラゲ', 'Cephea cephea', 'jelly', 0.4, 3, 9, 0x7a6ab8, 0xb8a8d8, 0x8a5a48, 'diving', 'reef redsea palau', '傘の上に大きないぼが王冠のように並ぶ、紫がかったクラゲ。外海をゆうゆうと漂う。'),
+  q('dofleinkurage', 'ドフラインクラゲ', 'Nemopsis dofleini', 'jelly', 0.02, 1, 1.6, 0xe4ecec, 0xf2f6f6, 0xc89a4a, 'diving', 'iso ariake', '丸い傘のふちの4か所から、触手の束をのばす小さなクラゲ。春に日本の湾に現れる。'),
+  q('kamikurage', 'カミクラゲ', 'Spirocodon saltatrix', 'jelly', 0.06, 2, 3, 0xe8eeee, 0xf4f8f8, 0xd8604a, 'diving', 'iso oki', '髪の毛のような細い触手をたくさんひく、日本の沿岸でおなじみのクラゲ。冬から春の海で見られる。'),
+  q('karakasakurage', 'カラカサクラゲ', 'Liriope tetraphylla', 'jelly', 0.02, 1, 1.6, 0xeaf2f2, 0xf6fafa, 0xb8d0c8, 'diving', 'iso ocean reef', '傘の真ん中から長い柄が垂れる、開いた唐傘のような透明のクラゲ。一生を海の中で漂って過ごす。'),
+  q('andonkurage', 'アンドンクラゲ', 'Carybdea brevipedalia', 'jelly', 0.035, 1, 2, 0xe4eef2, 0xf4f8fa, 0xe8b8b8, 'diving', 'iso oki', '行灯（あんどん）のような四角い傘のクラゲ。4本の触手に強い毒があり、お盆のころの海に多い。'),
+  q('hikurage', 'ヒクラゲ', 'Morbakka virulenta', 'jelly', 0.13, 3, 7, 0xe0ecf0, 0xf2f8fa, 0xe8a0a8, 'diving', 'iso', '瀬戸内海などに秋から冬に現れる、大きな箱形のクラゲ。刺されると火のように痛い。'),
+  q('kaginotekurage', 'カギノテクラゲ', 'Gonionemus vertens', 'jelly', 0.02, 1, 2, 0xe0e8d8, 0xf0f4ea, 0xd8803a, 'diving', 'iso sanriku', '触手の先がかぎのように曲がり、海藻にくっつく小さなクラゲ。傘に橙色の十字が見える。'),
+  q('giyamankurage', 'ギヤマンクラゲ', 'Tima nigroannulata', 'jelly', 0.045, 2, 3.5, 0xe8f0f2, 0xf6fafa, 0x2a2a30, 'diving', 'sanriku iso', 'ガラス細工のように透ける日本のクラゲ。傘のふちに黒い輪があり、2021年に新種として発表された。'),
+  q('kitamizukurage', 'キタミズクラゲ', 'Aurelia limbata', 'jelly', 0.3, 2, 3, 0xdce4e4, 0xeef4f2, 0x7a5a48, 'diving', 'okhotsk', '北の海にすむ大きなミズクラゲ。傘のふちが茶色く、水管が網の目のように細かく分かれる。', { zone: 'cold' }),
+  q('katsuonokanmuri', 'カツオノカンムリ', 'Velella velella', 'jelly', 0.05, 2, 4, 0x2a5ac8, 0x5a8ae0, 0xd8e8f4, 'diving', 'ocean iso mediterranean', '透明な三角の帆を立て、風で海面を進む青いクラゲの仲間。帆の向きで流される方向が変わる。'),
+  q('bouzunira', 'ボウズニラ', 'Rhizophysa eysenhardtii', 'jelly', 0.3, 3, 7, 0xe8b8b0, 0xf4dcd4, 0xd87a78, 'diving', 'ocean iso', '小さな浮きの下に、長い糸を垂らすクラゲの仲間。糸はのび縮みし、強い毒がある。'),
+  q('fuusenkurage', 'フウセンクラゲ', 'Hormiphora palmata', 'jelly', 0.03, 2, 3, 0xe4f0f4, 0xf6fafc, 0xf0c8c0, 'diving', 'iso oki', '風船のような透明な体から、2本の触手を釣り糸のようにひくクシクラゲの仲間。くし板が虹色に光る。'),
+  q('choukurage', 'チョウクラゲ', 'Ocyropsis fusca', 'jelly', 0.06, 3, 7, 0xe4eef0, 0xf4fafa, 0x5a4a3a, 'diving', 'ocean iso reef', '2枚の大きな袖をチョウのように羽ばたかせて泳ぐ、透明なクシクラゲの仲間。'),
+  q('atolla', 'ムラサキカムリクラゲ', 'Atolla wyvillei', 'jelly', 0.12, 3, 9, 0x9a1a24, 0xc83a34, 0x6a1018, 'trawl', 'deep monterey', '深海の赤いクラゲ。襲われると青い光を輪のように回し、もっと大きな敵を呼んで助かるとされる。', { zone: 'cold' }),
+  q('kurokamuri', 'クロカムリクラゲ', 'Periphylla periphylla', 'jelly', 0.2, 3, 9, 0x5a1420, 0x9a4a48, 0x7a1c28, 'trawl', 'deep antarctic', 'とんがり帽子のような傘の、赤黒い深海のクラゲ。12本の触手を上へ持ち上げて泳ぐ。', { zone: 'cold' }),
+  q('daioukurage', 'ダイオウクラゲ', 'Stygiomedusa gigantea', 'jelly', 1.0, 4, 40, 0x5a1a1c, 0x7a2e2c, 0x6a2220, 'trawl', 'antarctic monterey', '傘が1mをこえ、帯のような4本の口腕は10mにもなる深海のクラゲ。見つかったのは100回あまりしかない。', { zone: 'cold' }),
+  q('akachouchin', 'アカチョウチンクラゲ', 'Pandea rubra', 'jelly', 0.08, 3, 9, 0xe8d8d4, 0xc81e24, 0xe09a90, 'trawl', 'deep sanriku', '透ける傘の中に、赤いちょうちんのような膜がある深海のクラゲ。ほかの生き物が傘に乗ってすむ。', { zone: 'cold' }),
+  // ---- 第93・94弾：ここ5年でネットの話題になった水辺の生き物（カリフォルニアアシカ・ダウリアチョウザメは、もとの行のまま） ----
+  q('blobfish', 'ブロブフィッシュ', 'Psychrolutes marcidus', 'lump', 0.3, 4, 45, 0xd8a8a0, 0xecd0c8, 0xc08a84, 'trawl', 'eastaus', '深海ではふつうの魚の姿だが、引き上げると体がくずれる。2025年にニュージーランドの「今年の魚」に選ばれた。', { zone: 'cold' }),
+  q('hippasteria', 'ヒッパステリア・フリギアナ', 'Hippasteria phrygiana', 'starfish', 0.2, 3, 12, 0xe8622a, 0xf4a870, 0xd04a1c, 'trawl', 'maine', '厚くふくらんだ深海のヒトデ。2025年のアルゼンチンの深海中継で、この仲間が「おしりのあるヒトデ」と話題になった。', { zone: 'cold' }),
+  q('vaderi', 'バシノムス・ヴァデリ', 'Bathynomus vaderi', 'lobster', 0.3, 4, 42, 0xc4a4a8, 0xdcccc8, 0x94787c, 'trawl', 'philippines', '2025年に発表された、ベトナム沖の大きなグソクムシ。頭の形が映画の悪役の兜に似ることが名の由来。', { zone: 'cold' }),
+  q('himehitode', 'ヒメヒトデ', 'Henricia nipponica', 'starfish', 0.1, 2, 6, 0xd8482e, 0xf0a080, 0xb8341e, 'diving', 'sanriku toyama', '細い腕の赤いヒトデ。2026年、新潟の水族館で壁に張りつく姿が「謎の生命体」と話題になった。', { zone: 'cold' }),
+  q('strawberryfeather', 'ストロベリーフェザースター', 'Promachocrinus fragarius', 'starfish', 0.2, 3, 14, 0x7a2a38, 0xb85a5a, 0x8a3a44, 'trawl', 'antarctic', '20本の腕をもつ南極のウミシダ。体の形がイチゴに似る。2023年に新種と分かり、話題になった。', { zone: 'cold' }),
+  q('fluffycrab', 'ラマルクドロミア・ビーグル', 'Lamarckdromia beagle', 'crab', 0.06, 3, 16, 0xd8b480, 0xf0dcb8, 0xe8a898, 'diving', 'eastaus', 'ふわふわの毛に包まれ、海綿を帽子のようにかぶるカニ。2022年に新種と分かり、話題になった。'),
+  q('glassoctopus', 'ガラスダコ', 'Vitreledonella richardi', 'octopus', 0.45, 4, 45, 0xe4ecf0, 0xf4f8fa, 0xd8c0a0, 'trawl', 'ocean hawaii', '体が透き通り、目と内臓だけが見えるタコ。2021年に深海で撮られた映像が、世界で話題になった。', { zone: 'cold' }),
+  q('gaikotsupanda', 'ガイコツパンダホヤ', 'Clavelina ossipandae', 'tunicate', 0.02, 3, 18, 0xeaf0f2, 0xfcfcfc, 0x18181c, 'diving', 'reef', 'がいこつの体にパンダの顔のような模様の、2cmほどのホヤ。SNSで広まり、2024年に新種と分かった。'),
+  q('akategani', 'アカテガニ', 'Chiromantes haematocheir', 'crab', 0.075, 1, 4, 0x4a4a3a, 0xe8dcc0, 0xd8341e, 'diving', 'iso ariake', '赤いはさみで壁も登る、陸でくらすカニ。閉館後の水族館に毎年現れる「常連さん」として話題になった。'),
+  q('glacialglasssquid', 'ナンキョクスカシイカ', 'Galiteuthis glacialis', 'squid', 0.5, 4, 48, 0xe4e8ec, 0xf4f6f8, 0xc87a5a, 'trawl', 'antarctic', 'ガラスのように透ける南極のイカ。1906年に知られ、生きた姿は2025年に初めて撮影された。', { zone: 'cold' }),
+  q('finifenmaa', 'シルヒラブルス・フィニフェンマー', 'Cirrhilabrus finifenmaa', 'perch', 0.09, 3, 12, 0xd83a7a, 0xf0a088, 0x7a4ab8, 'diving', 'maldives', 'モルディブの国花のバラにちなむ名の、虹色のベラ。2022年に新種と分かり、世界のニュースになった。'),
+  q('populi', 'フェレイラエラ・ポプリ', 'Ferreiraella populi', 'shell', 0.025, 3, 14, 0xd8ccb8, 0xe8dcc8, 0xa89880, 'trawl', 'ocean', '深さ5500mの沈んだ木にすむヒザラガイ。2026年、ネットの8000をこえる案から名前が決まった。', { zone: 'cold' }),
+];
