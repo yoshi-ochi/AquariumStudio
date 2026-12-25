@@ -73,7 +73,7 @@ export const CATCH = {
     pole: 'akamebaru shiromebaru isaki kidai chidai hiramasa kasago kurodai madai kijihata',
     squid: 'aoriika kensakiika surume',
     pots: 'hizaragai ira ishidai umazura uchiwaebi aoigai itomakihitode kasago kawahagi kijihata',
-    diving: 'ishigakidai kuroawabi sazae nihonkumohitode nipponumishida minokasago hirasuzuki suzumedai kawahagi ootogetosaka gomafubirodo fujieramino chigomino tsurugachigomino matsukasa yamatomeribe kiiroumikocho akaonimino kosodeumiushi pacificaomino',
+    diving: 'ishigakidai kuroawabi sazae nihonkumohitode nipponumishida ootogetosaka minokasago hirasuzuki suzumedai kawahagi gomafubirodo fujieramino chigomino tsurugachigomino matsukasa yamatomeribe kiiroumikocho akaonimino kosodeumiushi pacificaomino',
   },
   // 富山湾
   toyama: {
@@ -120,8 +120,8 @@ export const CATCH = {
   redsea: {
     setnet: 'manta harisenbon ibokurage hammer jinbei aoumigame',
     gill: 'hammer jinbei aoumigame hanamino tsumaguro manta harisenbon onidarumaokoze',
-    oikomi: 'misuji deba tsunodashi gomamongara hirenagahagi tatejimakinchaku murehatatate akamongara mitsuboshikuro kanmuribera',
-    pots: 'kingyohana mitsuboshikuro misuji deba gomamongara hirenagahagi kanmuribera yukatahata barahata tatejimakinchaku',
+    oikomi: 'misuji deba tsunodashi gomamongara hirenagahagi tatejimakinchaku akamongara kanmuribera mitsuboshikuro murehatatate',
+    pots: 'kingyohana mitsuboshikuro misuji deba gomamongara hirenagahagi yukatahata barahata tatejimakinchaku akamongara',
     diving: 'hirenagahagi herayagara tatejimakinchaku murehatatate akamongara onidarumaokoze kanmuribera yukatahata barahata minamihakofugu nishikiumiushi quadricolor fujinami sanguineus buchiumiushi tatehidaibo fusenumiushi akafuchiryugu yubinouhanagasa toumonkocho',
   },
   // 地中海
@@ -260,9 +260,9 @@ export const CATCH = {
   yakushima: {
     setnet: 'chouchouuo korodai aigo aoyagara soushihagi murasakikurage karakasakurage choukurage ikegatsuo',
     gill: 'ikegatsuo soushihagi chouchouuo korodai aigo aoyagara',
-    oikomi: 'murehatatate honsomewake yamabukibera sorasuzume oyabiccha chouchouuo soushihagi korodai aigo',
-    pots: 'semiebi somenyadokari oyabiccha soushihagi rappauni gangaze zourieb kongoufugu kaeruankou hanaokoze',
-    diving: 'magakigai isobana ootogetosaka iboyagi murasakikurage karakasakurage choukurage sorasuzume torautsubo hanahaze udefuritsunozaya enbinoaruda konekoumiushi sagamiryugu setoryugu ryuguumiushi akaboshiumiushi sesujimino tsutsuishimino hanamidorigai',
+    oikomi: 'honsomewake yamabukibera sorasuzume oyabiccha murehatatate chouchouuo soushihagi korodai aigo',
+    pots: 'semiebi somenyadokari soushihagi murehatatate rappauni gangaze zourieb kongoufugu kaeruankou hanaokoze',
+    diving: 'magakigai isobana iboyagi murasakikurage karakasakurage choukurage sorasuzume oyabiccha torautsubo hanahaze udefuritsunozaya enbinoaruda konekoumiushi sagamiryugu setoryugu ryuguumiushi akaboshiumiushi sesujimino tsutsuishimino hanamidorigai',
   },
   // インドネシア・バリ島
   bali: {
