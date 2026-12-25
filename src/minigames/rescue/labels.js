@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { t } from '../../i18n/i18n.js';
 
 const FONT = '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic UI", sans-serif';
+export const BLUE = '#1583f0';
+export const RED = '#ee3b34';
 
 /** 大きい数を短く（12.3K） */
-export const short = (n) => (n < 10000 ? String(Math.floor(n)) : n < 1e6 ? `${(n / 1000).toFixed(n < 1e5 ? 1 : 0)}K` : `${(n / 1e6).toFixed(1)}M`);
+export const short = (n) => (n < 10000 ? String(Math.floor(n)) : n < 1e6 ? `${(n / 1000).toFixed(n < 1e5 ? 1 : 0)}K` : n < 1e9 ? `${(n / 1e6).toFixed(n < 1e8 ? 1 : 0)}M` : `${(n / 1e9).toFixed(1)}B`);
 
 /** 幅に収まる大きさで字を書く */
 function fit(g, text, x, y, size, width) {
@@ -22,77 +23,11 @@ const canvasTex = (w, h) => {
   return { g: cv.getContext('2d'), tex };
 };
 
-/** 強化の床の1枚。中身が変わったときだけ描き直す */
-export class Pad {
-  constructor(scene, u) {
-    this.u = u;
-    const { g, tex } = canvasTex(256, 256);
-    Object.assign(this, { g, tex, key: '' });
-    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-    this.mesh.rotation.x = -Math.PI / 2;
-    this.mesh.position.set(u.x, 0.08, u.z);
-    this.mesh.renderOrder = 1;
-    this.pop = 0;
-    scene.add(this.mesh);
-  }
-
-  update(sim, dt) {
-    const { u, g } = this;
-    this.pop = Math.max(0, this.pop - dt * 3);
-    this.mesh.scale.setScalar(1 + Math.sin(this.pop * Math.PI) * 0.22);
-    const cost = sim.costOf(u);
-    const left = cost == null ? 0 : cost - (sim.paid[u.id] ?? 0);
-    const ready = cost != null && sim.coins >= left;
-    const key = `${sim.lv[u.id]}|${left}|${ready}`;
-    if (key === this.key) return;
-    this.key = key;
-    g.clearRect(0, 0, 256, 256);
-    g.beginPath();
-    g.roundRect(8, 8, 240, 240, 34);
-    g.fillStyle = cost == null ? 'rgba(40,70,90,.7)' : 'rgba(16,62,92,.82)';
-    g.fill();
-    if (cost != null) {
-      g.save();
-      g.clip();
-      g.fillStyle = 'rgba(64,205,120,.85)';
-      const k = 1 - left / cost;
-      g.fillRect(8, 248 - 240 * k, 240, 240 * k);
-      g.restore();
-    }
-    g.lineWidth = 9;
-    g.setLineDash(ready ? [] : [22, 14]);
-    g.strokeStyle = ready ? '#ffe05c' : 'rgba(255,255,255,.75)';
-    g.stroke();
-    g.setLineDash([]);
-    g.textAlign = 'center';
-    g.fillStyle = '#fff';
-    fit(g, u.name, 128, 74, 46, 216);
-    fit(g, `Lv ${sim.lv[u.id] + 1}`, 128, 122, 34, 200);
-    if (cost == null) fit(g, 'MAX', 128, 200, 60, 200);
-    else {
-      g.fillStyle = '#ffc928';
-      g.beginPath();
-      g.arc(62, 185, 24, 0, 7);
-      g.fill();
-      g.fillStyle = '#ffe27a';
-      g.beginPath();
-      g.arc(62, 185, 15, 0, 7);
-      g.fill();
-      g.fillStyle = '#fff';
-      g.textAlign = 'left';
-      fit(g, short(left), 98, 206, 62, 136);
-    }
-    this.tex.needsUpdate = true;
-  }
-}
-
-/** 頭の上の札（文字か、進み具合の帯） */
+/** 頭の上の数字の札。中身が変わったときだけ描き直す */
 export class Tag {
-  constructor(scene, w = 1.9) {
-    const { g, tex } = canvasTex(192, 72);
-    Object.assign(this, { g, tex, key: '' });
-    this.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
-    this.sprite.scale.set(w, w * 0.375, 1);
+  constructor(scene) {
+    Object.assign(this, canvasTex(224, 96), { key: '' });
+    this.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
     this.sprite.renderOrder = 20;
     this.sprite.visible = false;
     scene.add(this.sprite);
@@ -100,43 +35,67 @@ export class Tag {
 
   hide() { this.sprite.visible = false; }
 
-  /** @param {number|null} k 進み具合（0〜1）。null なら文字だけ */
-  show(x, y, z, text, k = null, color = '#40cd78') {
+  show(x, y, z, text, color, w = 2.6) {
     this.sprite.visible = true;
     this.sprite.position.set(x, y, z);
-    const key = `${text}|${k == null ? '' : Math.round(k * 40)}|${color}`;
+    this.sprite.scale.set(w, (w * 96) / 224, 1);
+    const key = text + color;
     if (key === this.key) return;
     this.key = key;
     const { g } = this;
-    g.clearRect(0, 0, 192, 72);
+    g.clearRect(0, 0, 224, 96);
     g.beginPath();
-    g.roundRect(4, 8, 184, 56, 28);
-    g.fillStyle = k == null ? color : 'rgba(12,40,62,.85)';
+    g.roundRect(6, 6, 212, 84, 42);
+    g.fillStyle = color;
     g.fill();
-    if (k != null) {
-      g.save();
-      g.clip();
-      g.fillStyle = color;
-      g.fillRect(4, 8, 184 * k, 56);
-      g.restore();
-    }
-    g.lineWidth = 4;
+    g.lineWidth = 7;
     g.strokeStyle = '#fff';
     g.stroke();
     g.fillStyle = '#fff';
     g.textAlign = 'center';
-    fit(g, text, 96, 50, 38, 164);
+    fit(g, text, 112, 70, 62, 184);
     this.tex.needsUpdate = true;
   }
 }
 
-/** 次にすることの一言 */
-export function goalText(goal) {
-  switch (goal.why) {
-    case 'pad': return t('コインの床に乗って強化しよう');
-    case 'home': return t('船に戻って荷物を降ろそう');
-    case 'boss': return t('巨大漁網を切って道を開こう');
-    case 'free': return t('絡まった生き物を助けよう');
-    default: return t('群れの中を泳ぎ抜けよう');
+/** 左右の門：半透明の板に大きな数字 */
+export class Gate {
+  constructor(scene) {
+    Object.assign(this, canvasTex(320, 208), { key: '' });
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 3.3), new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false, fog: false }));
+    this.mesh.renderOrder = 10;
+    this.mesh.visible = false;
+    scene.add(this.mesh);
   }
+
+  hide() { this.mesh.visible = false; }
+
+  show(x, z, text, good) {
+    this.mesh.visible = true;
+    this.mesh.position.set(x, 1.7, z);
+    const key = text + good;
+    if (key === this.key) return;
+    this.key = key;
+    const { g } = this;
+    g.clearRect(0, 0, 320, 208);
+    g.beginPath();
+    g.roundRect(8, 8, 304, 192, 26);
+    g.fillStyle = good ? 'rgba(21,131,240,.72)' : 'rgba(238,59,52,.72)';
+    g.fill();
+    g.lineWidth = 13;
+    g.strokeStyle = '#fff';
+    g.stroke();
+    g.fillStyle = '#fff';
+    g.textAlign = 'center';
+    fit(g, text, 160, 140, 104, 272);
+    this.tex.needsUpdate = true;
+  }
+}
+
+/** 足りない分は作って使い回す入れ物 */
+export class Pool {
+  constructor(make) { this.make = make; this.list = []; this.n = 0; }
+  begin() { this.n = 0; }
+  next() { return (this.list[this.n++] ??= this.make()); }
+  end() { for (let i = this.n; i < this.list.length; i++) this.list[i].hide(); }
 }

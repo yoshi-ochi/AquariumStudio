@@ -1,313 +1,179 @@
 import * as D from './data.js';
-import { deckRules } from './simDeck.js';
-
-/** 種の決まった乱数（その日は全員が同じ並び） */
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let x = Math.imul(a ^ (a >>> 15), 1 | a);
-    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const HIT = 0.1; // 切る間隔
 
 /**
- * レスキュー号の進行（描画を持たない。Node でも動く：tools/minigame-bake/rescuePlay.mjs で3分を通しで確かめる）。
- * step(dt, { x, z }) を呼ぶ。起きたことは events に積むので、描く側が読んで空にする。
- * 船は動かさない。次の海へ進むときは、海の物のほうを手前へ流す（cruise）。
+ * レスキュー号の進行（描画なし。Node でも動く）。
+ * 船は z=0 にいて、物が奥（z が負）から手前へ流れてくる。起きたことは events に積む。
+ * things: { id, type, x, z, need?, gain, loss, mul? }
+ *   bit 小さなゴミ／foe オニヒトデの群れ（need 以上のパワーなら勝てる）／pet 絡まった生き物／gate 左右の門／boss 巨大漁網
  */
 export class RescueSim {
   constructor(seed = 1) {
-    this.rand = rng(seed);
+    this.seed = (seed % 2147483646) + 1;
     this.time = D.TIME;
-    this.score = 0;
-    this.coins = 0;
-    this.pile = 0; // 甲板に積まれたコイン
-    this.lv = Object.fromEntries(D.UPGRADES.map((u) => [u.id, 0]));
-    this.paid = {};
+    this.power = D.START;
+    this.level = 0;
     this.area = 0;
-    this.go = 0; // 次の海へ進むゲージ
-    this.cruise = 0;
-    this.travel = 0; // 船が進んだ長さ（海底を流すのに使う）
+    this.x = 0;
+    this.want = 0; // 指が示す位置
+    this.vx = 0;
+    this.travel = 0;
+    this.dash = 0;
     this.combo = 0;
     this.keep = 0;
-    this.rush = 0;
-    this.p = { x: 0, z: 1.2, vx: 0, vz: 0, yaw: Math.PI, hop: null };
-    this.bag = 0;
-    this.mats = 0; // 加工台で順番を待つ素材
-    this.stats = { freed: 0, stars: 0, trash: 0, boss: 0, areas: 1, combo: 0 };
-    this.targets = [];
-    this.drops = [];
-    this.animals = [];
-    this.crew = [];
-    this.boss = null;
-    this.clock = { hit: 0, crew: 0, make: 0, pad: 0 };
+    this.fight = null; // { boss, t, win, from }
+    this.things = [];
+    this.pets = []; // 助けた生き物の種（後ろをついてくる）
     this.events = [];
+    this.stats = { freed: 0, foes: 0, trash: 0, boss: 0 };
     this.nextId = 1;
-    this._fill(0);
+    this.rows = 0;
+    this.gap = 0.9;
+    this.laid = 0; // 漁網を置き終えた海の数
+    this._opening();
   }
 
-  get cap() { return D.capOf(this.lv.bag); }
-  get full() { return this.bag >= this.cap; }
-  get reach() { return D.reachOf(this.lv.cutter) * (this.rush > 0 ? D.RUSH.reach : 1); }
-  get power() { return D.powerOf(this.lv.cutter) * (this.rush > 0 ? D.RUSH.power : 1); }
-  get speed() { return D.speedOf(this.lv.fins) * (this.rush > 0 ? D.RUSH.speed : 1); }
-  get aboard() { return this.p.z > D.deckZ(this.p.x); }
-  get towed() { return this.animals.filter((a) => a.state === 'tow'); }
-  get need() { return D.needOf(this.area); }
-  costOf(u) { return this.lv[u.id] >= u.max ? null : Math.round(u.cost * D.PAD_UP ** this.lv[u.id]); }
+  rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; }
+  pick(list) { return list[Math.floor(this.rnd() * list.length)]; }
+  get speed() { return this.fight ? 0 : D.speedOf(this.area) + (this.dash > 0 ? D.DASH.speed : 0); }
+  /** 当たると増えるか */
+  good(o) { return o.need ? this.power >= o.need : !o.loss; }
+  /** 船の当たりの幅（大きくなるほど広い） */
+  get reach() { return 1 + this.level * 0.05; }
 
-  emit(type, data = {}) { this.events.push({ type, ...data }); }
+  _add(o) { this.things.push({ id: this.nextId++, ...o }); }
 
-  /** 空いている所。群れ（cx, cz）を渡すと、その近くに寄せる */
-  _spot(gap, near = null, away = 5) {
-    for (let i = 0; i < 18; i++) {
-      const q = near && i < 10
-        ? { x: near.x + (this.rand() - 0.5) * 6, z: near.z + (this.rand() - 0.5) * 5 }
-        : { x: (this.rand() * 2 - 1) * (D.HALF_W - 0.8), z: -4.2 - this.rand() * (-D.SEA_Z - 5) };
-      if (Math.abs(q.x) > D.HALF_W - 0.6 || q.z > -3.8 || q.z < D.SEA_Z + 0.6) continue;
-      if (dist(q, this.p) < away || (this.boss && dist(q, this.boss) < this.boss.r + 1)) continue;
-      if (this.targets.some((o) => o.hp > 0 && !o.old && Math.abs(o.x - q.x) < gap && dist(o, q) < gap)) continue;
-      return q;
-    }
-    return { x: (this.rand() * 2 - 1) * (D.HALF_W - 1), z: -5 - this.rand() * 18 };
+  /** はじめの数秒：青に当たる → 赤をよける → 門を選ぶ、を1つずつ見せる */
+  _opening() {
+    for (let i = 0; i < 6; i++) this._add({ type: 'bit', x: 0, z: -14 - i * 2.2, gain: 1, loss: 0 });
+    this._add({ type: 'foe', x: 0, z: -36, need: 1, gain: 5, loss: 0 });
+    this._add({ type: 'foe', x: 0, z: -56, need: 200, gain: 30, loss: 5 });
+    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) this._add({ type: 'bit', x: s * 3.4, z: -53 - i * 2.2, gain: 1, loss: 0 });
+    this._add({ type: 'gate', x: -2.7, z: -D.FAR, gain: 10, loss: 0 });
+    this._add({ type: 'gate', x: 2.7, z: -D.FAR, gain: 0, loss: 10 });
   }
 
-  _animal() {
-    const { kinds } = D.areaOf(this.area);
-    const kind = kinds[Math.floor(this.rand() * kinds.length)];
-    const net = D.ANIMALS[kind].net * D.grow.hp(this.area);
-    this.animals.push({ id: this.nextId++, kind, area: this.area, ...this._spot(1.4), yaw: this.rand() * 6.28, net, max: net, kits: 0, state: 'net', pool: -1, slot: 0, t: 0 });
-  }
-
-  /** 海域に、群れになったオニヒトデとゴミ・絡まった生き物・ボスを置く */
-  _fill(shift) {
-    const a = this.area;
-    this.boss = D.areaOf(a).boss ? { ...D.BOSS, hp: D.BOSS.hp * D.grow.hp(a), max: D.BOSS.hp * D.grow.hp(a) } : null;
-    const herds = Array.from({ length: 6 }, (_, i) => ({ x: ((i % 3) - 1) * 6.4 + (this.rand() - 0.5) * 2, z: i < 3 ? -8 : -18 + (this.rand() - 0.5) * 3 }));
-    const from = this.targets.length;
-    for (const [kind, n] of Object.entries(D.SPAWN)) for (let i = 0; i < n; i++) {
-      const hp = D.TARGETS[kind].hp * D.grow.hp(a);
-      this.targets.push({ id: this.nextId++, kind, ...this._spot(kind === 'big' ? 2 : 1.15, herds[i % 6]), hp, max: hp, yaw: this.rand() * 6.28, wait: 0 });
-    }
-    const first = this.animals.length;
-    for (let i = 0; i < D.CASES; i++) this._animal();
-    for (const o of [...this.targets.slice(from), ...this.animals.slice(first)]) o.z -= shift;
-    if (this.boss) this.boss.z -= shift;
-  }
-
-  step(dt, dir) {
+  /** @param {{dx?:number, key?:number}} input dx 指を動かした幅、key キーの向き */
+  step(dt, input) {
     if (this.time <= 0) return;
     this.time = Math.max(0, this.time - dt);
-    this.rush = Math.max(0, this.rush - dt);
-    this._move(dt, dir);
-    if (this.cruise > 0) this._cruise(dt);
-    else {
-      this._cut(dt);
-      this._crew(dt);
-      this._respawn(dt);
-    }
-    this._train(dt);
-    this._deck(dt);
-    if (this.time <= 0) this.emit('end');
+    this.want = Math.max(-D.EDGE, Math.min(D.EDGE, this.want + (input.dx ?? 0) + (input.key ?? 0) * 13 * dt));
+    const x0 = this.x;
+    this.x += (this.want - this.x) * (1 - Math.exp(-dt * 20));
+    this.vx = (this.x - x0) / dt;
+    this.dash = Math.max(0, this.dash - dt);
+    if ((this.keep -= dt) <= 0) this.combo = 0;
+    if (this.fight) this._fight(dt);
+    else this._flow(dt);
+    if (this.time <= 0) this.events.push({ type: 'end' });
   }
 
-  _move(dt, dir) {
-    const p = this.p;
-    if (p.hop) {
-      // 船が進み出すとき：甲板へ跳び乗る
-      p.hop.t = Math.min(1, p.hop.t + dt / 0.38);
-      p.x = p.hop.x0 + (p.hop.x1 - p.hop.x0) * p.hop.t;
-      p.z = p.hop.z0 + (p.hop.z1 - p.hop.z0) * p.hop.t;
-      if (p.hop.t >= 1) p.hop = null;
+  _flow(dt) {
+    const dz = this.speed * dt;
+    this.travel += dz;
+    for (const o of this.things) {
+      const z0 = o.z;
+      o.z += dz;
+      if (o.gone) continue;
+      if (o.type === 'boss') {
+        if (o.z >= -5) { o.z = -5; this.fight = { boss: o, t: 0, win: this.power >= o.need, from: o.need }; this.events.push({ type: 'fight' }); return; }
+      } else if (o.type === 'gate') {
+        if (z0 < 0 && o.z >= 0) {
+          const mine = this.x < 0 === o.x < 0;
+          if (mine) this._hit(o);
+          else o.gone = true;
+        }
+      } else {
+        const wide = o.type === 'bit' ? 1.1 : 1.3;
+        if (Math.abs(o.z) < 1.1 && Math.abs(o.x - this.x) < wide * this.reach) this._hit(o);
+      }
+    }
+    this.things = this.things.filter((o) => !o.gone && o.z < 12);
+    this._spawn(dt);
+  }
+
+  _hit(o) {
+    o.gone = true;
+    const good = this.good(o);
+    const was = this.power;
+    this.power = good ? (o.mul ? was * o.mul : was + o.gain) : Math.max(1, was - o.loss);
+    if (good) { this.combo++; this.keep = 1.4; } else this.combo = 0;
+    if (good && o.type === 'bit') this.stats.trash++;
+    if (good && o.type === 'foe') this.stats.foes++;
+    if (o.type === 'pet') { this.stats.freed++; this.pets.push(o.kind); }
+    if (good && (o.type === 'pet' || o.type === 'gate')) this.dash = D.DASH.sec;
+    this.events.push({ type: 'hit', kind: o.type, id: o.id, good, x: o.x, z: o.z, mul: o.mul, diff: this.power - was, animal: o.kind });
+    this._level();
+  }
+
+  _level() {
+    while (D.LEVELS[this.level + 1] <= this.power) this.events.push({ type: 'level', level: ++this.level });
+  }
+
+  /** 巨大漁網：数字を削り合う。足りないと3割減るが、道は必ず開く */
+  _fight(dt) {
+    const f = this.fight;
+    f.t += dt;
+    f.boss.left = Math.ceil(f.from * Math.max(0, 1 - f.t / 1.1));
+    if (f.t < 1.1) return;
+    const was = this.power;
+    this.power = f.win ? was + D.nice(f.from * 0.2) : Math.max(1, Math.floor(was * 0.7));
+    f.boss.gone = true;
+    this.things = this.things.filter((o) => o !== f.boss);
+    this.fight = null;
+    this.stats.boss += f.win ? 1 : 0;
+    this.dash = D.DASH.sec * 1.6;
+    this.area = Math.min(D.AREAS.length - 1, this.area + 1);
+    this.events.push({ type: 'boss', good: f.win, x: 0, z: -5, diff: this.power - was });
+    if (this.time > 6) this.events.push({ type: 'sail', area: this.area });
+    this._level();
+  }
+
+  _spawn(dt) {
+    const lead = D.FAR / D.speedOf(this.area);
+    const end = D.TIME - (this.laid + 1) * D.SEA_SEC + 1.6; // 残り時間がここまで減ったら、漁網に着いているようにする
+    if (this.laid < D.AREAS.length && this.time <= end + lead) {
+      this._add({ type: 'boss', x: 0, z: -D.FAR - 4, need: D.nice(this.power * (this.laid ? 1 + this.rnd() * 0.15 : 0.7)) });
+      this.laid++;
+      this.gap = 0.9; // 漁網の向こうにも続けて置き、突破したらすぐ次が来るようにする
       return;
     }
-    const n = Math.hypot(dir.x, dir.z);
-    const v = this.speed * Math.min(1, n);
-    const k = 1 - Math.exp(-dt * (n > 0.05 ? 16 : 11));
-    p.vx += ((n ? dir.x / n : 0) * v - p.vx) * k;
-    p.vz += ((n ? dir.z / n : 0) * v - p.vz) * k;
-    p.x += p.vx * dt;
-    p.z += p.vz * dt;
-    if (p.z > 1) {
-      if (Math.abs(p.x) > D.DECK.x) p.x = Math.sign(p.x) * Math.max(D.DECK.x, Math.abs(p.x) - 24 * dt); // 船の角では、甲板へ滑り込ませる
-    }
-    p.x = Math.max(-D.HALF_W, Math.min(D.HALF_W, p.x));
-    p.z = Math.min(D.DECK.z1, Math.max(this.cruise > 0 ? D.deckZ(p.x) + 0.3 : D.SEA_Z, p.z));
-    if (n > 0.05) p.yaw = Math.atan2(dir.x, dir.z);
+    if (this.time <= end + lead + 0.8 && this.laid < D.AREAS.length) return;
+    if ((this.gap -= dt * (this.speed / D.speedOf(this.area))) > 0) return;
+    this.gap = D.gapOf(this.area);
+    this._row(this.rows++);
   }
 
-  /** 近くのものを自動で切る（届く範囲の全部に同時に当たる。止まらずに通り抜けられる） */
-  _cut(dt) {
-    if (!this.aboard && this.keep > 0 && (this.keep -= dt) <= 0 && this.rush <= 0) this.combo = 0;
-    if ((this.clock.hit += dt) < HIT) return;
-    this.clock.hit -= HIT;
-    this.cutting = !this.aboard && this._slash(this.p, this.reach, this.power * HIT, true);
-  }
-
-  /** at のまわりに dmg を与える。mine：自分が切った（連続の数と、背中の荷物になる） */
-  _slash(at, reach, dmg, mine) {
-    let hit = false;
-    const a = this.area;
-    for (const o of this.targets) {
-      const d = D.TARGETS[o.kind];
-      if (o.hp <= 0 || o.old || dist(o, at) > reach + d.r) continue;
-      o.hp -= dmg;
-      hit = true;
-      if (o.hp > 0) { this.emit('hit', { x: o.x, z: o.z }); continue; }
-      o.hp = 0;
-      o.wait = D.RESPAWN * (0.7 + this.rand() * 0.6);
-      this.stats[o.kind === 'trash' ? 'trash' : 'stars']++;
-      const pts = this._gain(d.pts, d.go);
-      this.emit('cut', { x: o.x, z: o.z, kind: o.kind, pts, mine });
-      this._loot(o, Math.round(d.mats * D.grow.mats(a)), mine);
-      if (mine) this._combo();
-    }
-    for (const an of this.animals) {
-      if (an.state !== 'net' || dist(an, at) > reach + 1) continue;
-      an.net -= dmg;
-      hit = true;
-      this.emit('hit', { x: an.x, z: an.z });
-      if (an.net > 0) continue;
-      an.state = 'free';
-      this._gain(20, D.ANIMAL_GO);
-      this.emit('freed', { x: an.x, z: an.z, kind: an.kind });
-      if (mine) this._combo();
-    }
-    const b = this.boss;
-    if (b && dist(b, at) < reach + b.r) {
-      b.hp -= dmg;
-      hit = true;
-      this.emit('hit', { x: b.x, z: b.z, boss: true });
-      if (b.hp <= 0) this._bossDown(b);
-    }
-    return hit;
-  }
-
-  _gain(pts, go) {
-    const n = Math.round(pts * D.grow.pts(this.area) * (this.rush > 0 ? D.RUSH.pts : 1));
-    this.score += n;
-    if (!this.boss) {
-      this.go += go;
-      if (this.go >= this.need && this.cruise <= 0) this._sail();
-    }
-    return n;
-  }
-
-  _combo() {
-    this.combo++;
-    this.keep = D.COMBO_KEEP;
-    this.stats.combo = Math.max(this.stats.combo, this.combo);
-    if (this.rush > 0 || this.combo % D.RUSH.need) return;
-    this.rush = D.RUSH.sec;
-    this.emit('rush', { x: this.p.x, z: this.p.z });
-  }
-
-  _loot(at, n, mine) {
-    if (!mine) { this.mats += n; this.emit('send', { x: at.x, z: at.z, n }); return; }
-    const take = Math.min(n, this.cap - this.bag);
-    this.bag += take;
-    if (take) this.emit('pick', { x: at.x, z: at.z, n: take });
-    if (n > take) this.drops.push({ id: this.nextId++, x: at.x, z: at.z, n: n - take, t: 0 });
-    if (this.drops.length > 40) this.drops.shift();
-  }
-
-  _bossDown(b) {
-    this.stats.boss++;
-    this.pile += Math.round(D.BOSS.coin * D.grow.coin(this.area));
-    const pts = this._gain(b.pts, 0);
-    this.boss = null;
-    this.emit('boss', { x: b.x, z: b.z, pts });
-    this._loot(b, D.BOSS.mats, true);
-    this._sail();
-  }
-
-  /** 次の海へ：残りの海の物は後ろへ流れ、新しい海が奥から来る */
-  _sail() {
-    const p = this.p;
-    this.area++;
-    this.go = 0;
-    this.stats.areas = this.area + 1;
-    this.cruise = D.CRUISE;
-    for (const o of this.targets) o.old = true;
-    for (const a of this.animals) if (a.state === 'net') a.old = true; else if (a.state === 'free') a.state = 'tow';
-    this.drops = [];
-    this._fill(D.CRUISE_LEN);
-    if (!this.aboard) {
-      const x1 = Math.max(-6, Math.min(6, p.x * 0.7));
-      p.hop = { t: 0, x0: p.x, z0: p.z, x1, z1: D.deckZ(x1) + 1.2 };
-      p.vx = p.vz = 0;
-      p.yaw = Math.PI;
-    }
-    this.emit('sail', { area: this.area });
-  }
-
-  _cruise(dt) {
-    // ぐっと加速して、着く前にゆるめる
-    const ease = (k) => k * k * (3 - 2 * k);
-    const k0 = ease(1 - this.cruise / D.CRUISE);
-    this.cruise = Math.max(0, this.cruise - dt);
-    const dz = (ease(1 - this.cruise / D.CRUISE) - k0) * D.CRUISE_LEN;
-    this.travel += dz;
-    for (const o of this.targets) o.z += dz;
-    for (const a of this.animals) if (a.state === 'net') a.z += dz;
-    if (this.boss) this.boss.z += dz;
-    if (this.cruise > 0) return;
-    this.targets = this.targets.filter((o) => !o.old);
-    this.animals = this.animals.filter((a) => !a.old);
-    this.keep = D.COMBO_KEEP;
-    this.emit('arrive', { area: this.area });
-  }
-
-  _respawn(dt) {
-    for (const o of this.targets) {
-      if (o.hp > 0 || (o.wait -= dt) > 0) continue;
-      Object.assign(o, this._spot(1.1, null, 6), { hp: o.max });
-      this.emit('grow', { x: o.x, z: o.z });
-    }
-    if (this.animals.filter((a) => a.state === 'net').length < D.CASES - 1) this._animal();
-    const p = this.p;
-    this.drops = this.drops.filter((d) => {
-      d.t += dt;
-      if (d.t < 0.3 || this.full || dist(d, p) > 4.5) return d.t < 12;
-      const take = Math.min(d.n, this.cap - this.bag);
-      this.bag += take;
-      this.emit('pick', { x: d.x, z: d.z, n: take });
-      return (d.n -= take) > 0;
-    });
-  }
-
-  /** 仲間の潜水士 */
-  _crew(dt) {
-    while (this.crew.length < this.lv.crew) this.crew.push({ id: this.crew.length, x: this.crew.length * 1.4 - 3, z: -1, yaw: Math.PI, goal: null });
-    const hit = (this.clock.crew += dt) >= HIT;
-    if (hit) this.clock.crew -= HIT;
-    for (const c of this.crew) {
-      if (!c.goal || c.goal.hp <= 0 || c.goal.old) {
-        // 持ち場：左右に分かれて、自分に近いものから
-        const home = ((c.id % 3) - 1) * 6.5;
-        c.goal = null;
-        let best = 1e9;
-        for (const o of this.targets) {
-          if (o.hp <= 0 || o.old || o.kind === 'big') continue;
-          const s = dist(o, c) + Math.abs(o.x - home) * 0.7;
-          if (s < best) { best = s; c.goal = o; }
-        }
+  /** 1列ぶんを奥に置く。どの列にも、必ず青い道がある */
+  _row(n) {
+    const P = this.power;
+    const z = -D.FAR;
+    const some = (a, b) => D.nice(P * (a + this.rnd() * (b - a)));
+    const kind = ['bits', 'foes', 'pet', 'foes', 'gate', 'bits', 'foes', 'bits', 'foes', 'gate'][n % 10];
+    if (kind === 'gate') {
+      const best = n % 30 === 9 ? { mul: 2, gain: 1, loss: 0 } : { gain: some(0.2, 0.3), loss: 0 };
+      const other = this.rnd() < 0.7 ? { gain: 0, loss: some(0.15, 0.25) } : { gain: some(0.04, 0.08), loss: 0 };
+      const side = this.rnd() < 0.5 ? -1 : 1;
+      this._add({ type: 'gate', x: side * 2.7, z, ...best });
+      this._add({ type: 'gate', x: -side * 2.7, z, ...other });
+    } else if (kind === 'pet') {
+      const lane = this.pick(D.LANES);
+      this._add({ type: 'pet', kind: this.pick(D.AREAS[this.area].kinds), x: lane, z, gain: some(0.1, 0.15), loss: 0 });
+      if (this.area > 0) this._foe(this.pick(D.LANES.filter((x) => x !== lane)), z, some(1.5, 2.2));
+    } else if (kind === 'foes') {
+      const safe = this.pick(D.LANES);
+      this._foe(safe, z, some(0.4, 0.7));
+      for (const x of D.LANES) if (x !== safe && this.rnd() < 0.45 + this.area * 0.06) this._foe(x, z, some(1.12, 2));
+    } else {
+      // ゴミの筋：左右に曲がる線をなぞると、続けて取れる
+      const from = this.pick(D.LANES);
+      const to = this.pick(D.LANES);
+      const count = 7;
+      for (let i = 0; i < count; i++) {
+        const k = i / (count - 1);
+        this._add({ type: 'bit', x: from + (to - from) * k * k * (3 - 2 * k), z: z - i * 1.9, gain: Math.max(1, Math.round(P * 0.005)), loss: 0 });
       }
-      if (!c.goal) continue;
-      const d = dist(c.goal, c);
-      if (d > 1.2) {
-        const v = Math.min(d, D.CREW.speed * dt) / d;
-        c.x += (c.goal.x - c.x) * v;
-        c.z += (c.goal.z - c.z) * v;
-        c.yaw = Math.atan2(c.goal.x - c.x, c.goal.z - c.z);
-      }
-      if (hit) this._slash(c, D.CREW.reach, D.powerOf(this.lv.cutter) * D.CREW.power * HIT, false);
-      if (this.cruise > 0) return;
     }
   }
+
+  _foe(x, z, need) { this._add({ type: 'foe', x, z, need, gain: D.nice(need * 0.1), loss: D.nice(need * 0.08) }); }
 }
-Object.assign(RescueSim.prototype, deckRules);

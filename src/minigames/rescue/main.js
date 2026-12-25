@@ -6,40 +6,39 @@ import { mgDay } from '../minigameData.js';
 import { t, fmt } from '../../i18n/i18n.js';
 import * as D from './data.js';
 import { RescueSim } from './sim.js';
-import { nextGoal } from './guide.js';
-import { createWorld, SEA_Y } from './world.js';
+import { bestX } from './guide.js';
+import { createWorld } from './world.js';
 import { View } from './view.js';
 import { Effects, Floaters } from './fx.js';
-import { goalText, short } from './labels.js';
-import { createStick } from './stick.js';
+import { short } from './labels.js';
+import { createDrag } from './drag.js';
 import { RescueSfx } from './sfx.js';
 
 const $ = (id) => document.getElementById(id);
-const BEST = 'mg-rescue-best2'; // 作り直して点の大きさが変わったので、前の試作の記録は使わない
+const BEST = 'mg-rescue-best3'; // 作り直して点の大きさが変わったので、前の試作の記録は使わない
 const isTouch = matchMedia('(pointer: coarse)').matches;
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('game'), antialias: true, powerPreference: 'high-performance' });
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42, 1, 1, 120);
+const camera = new THREE.PerspectiveCamera(60, 1, 1, 170);
 const world = createWorld(scene);
 const view = new View(scene);
 const fx = new Effects(scene);
 const floats = new Floaters($('floats'), camera);
-const stick = createStick($('zone'), $('stick'));
+const drag = createDrag($('zone'), () => (D.EDGE * 3.6) / Math.min(innerWidth, 520));
 const sfx = new RescueSfx();
 
 let sim = new RescueSim(1);
 let state = 'title'; // title | playing | paused | result
-let goal = null;
-let think = 0;
 let T = 0;
 let lastTick = 0;
 let shake = 0;
 let freeze = 0; // 大物を倒した瞬間、ほんの少し止める
-let fov = 42;
+let kick = 0; // 加速のときに広がる画角
+let learn = 0; // 案内の段階：0 動かす → 1 青に当たる → 2 赤をよける → 3 終わり
 let ratio = Math.min(devicePixelRatio, isTouch ? 1.5 : 2);
 const eye = new THREE.Vector3();
-const look = new THREE.Vector3(0, 0, 1);
+const look = new THREE.Vector3();
 
 function resize() {
   renderer.setPixelRatio(ratio);
@@ -50,23 +49,18 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-/** 潜水士を追う。進む先を広く見せ、速いほど画角を広げて勢いを出す */
+/** 船の後ろ上から、進む先を見る。加速すると画角が広がる */
+let camX = 0;
 function follow(dt) {
-  const p = sim.p;
-  const far = camera.aspect < 0.8 ? 29 : camera.aspect < 1.2 ? 25 : 21;
-  const k = 1 - Math.exp(-dt * 7);
-  const sail = sim.cruise > 0 ? 1 : 0;
-  look.x += (p.x * 0.72 + p.vx * 0.12 - look.x) * k;
-  look.z += (p.z - (sim.aboard ? 0.5 : 4) + p.vz * 0.26 - sail * 4 - look.z) * k;
-  camera.position.copy(eye.set(look.x, far * 0.82, look.z + far * 0.57));
-  camera.lookAt(look);
-  shake = Math.max(0, shake - dt * 2.4);
-  const s = shake * shake * 0.7 + sail * 0.05;
-  camera.position.x += Math.sin(T * 71) * s;
-  camera.position.y += Math.sin(T * 83) * s;
-  const want = 41 + Math.min(1, Math.hypot(p.vx, p.vz) / 16) * 5 + (sim.rush > 0 ? 5 : 0) + sail * 9;
-  fov += (want - fov) * (1 - Math.exp(-dt * 5));
-  camera.fov = fov;
+  const tall = camera.aspect < 0.9;
+  camX += (sim.x * 0.62 - camX) * (1 - Math.exp(-dt * 9));
+  shake = Math.max(0, shake - dt * 2.6);
+  const s = shake * shake * 0.6;
+  camera.position.copy(eye.set(camX + Math.sin(T * 71) * s, (tall ? 11.5 : 11) + Math.sin(T * 83) * s, tall ? 13 : 9.5));
+  camera.lookAt(look.set(camX, 0, tall ? -9 : -11));
+  view.tagSize = tall ? 3.5 : 2.4;
+  kick += ((sim.dash > 0 ? 9 : 0) - kick) * (1 - Math.exp(-dt * 7));
+  camera.fov = (tall ? 62 : 48) + kick;
   camera.updateProjectionMatrix();
 }
 
@@ -86,15 +80,16 @@ function start() {
   floats.clear();
   world.setArea(0);
   shake = freeze = 0;
-  banner(D.areaOf(0).name);
-  stick.reset();
-  think = 0;
+  drag.reset();
+  learn = 0;
+  moved = 0;
+  $('banner').className = '';
+  camX = 0;
   lastTick = 0;
-  look.set(sim.p.x, 0, sim.p.z);
   show('playing');
 }
 function pause(on) {
-  if (on && state === 'playing') { stick.reset(); sfx.hold(true); show('paused'); }
+  if (on && state === 'playing') { drag.reset(); sfx.hold(true); show('paused'); }
   else if (!on && state === 'paused') { sfx.hold(false); show('playing'); }
 }
 function finish() {
@@ -102,20 +97,19 @@ function finish() {
   const s = sim.stats;
   let best = 0;
   try { best = Number(localStorage.getItem(BEST)) || 0; } catch { /* 保存できない環境 */ }
-  const isBest = sim.score > best;
-  try { if (isBest) localStorage.setItem(BEST, sim.score); } catch { /* 同上 */ }
-  $('r-score').textContent = fmt(sim.score);
+  const score = Math.floor(sim.power);
+  const isBest = score > best;
+  try { if (isBest) localStorage.setItem(BEST, score); } catch { /* 同上 */ }
+  $('r-score').textContent = fmt(score);
   $('r-best').textContent = isBest ? t('自己ベスト更新！') : t('自己ベスト {0}', [fmt(best)]);
+  $('r-level').textContent = `Lv ${sim.level + 1}`;
   $('r-freed').textContent = fmt(s.freed);
-  $('r-stars').textContent = fmt(s.stars);
-  $('r-trash').textContent = fmt(s.trash);
-  $('r-areas').textContent = fmt(s.areas);
-  $('r-combo').textContent = fmt(s.combo);
+  $('r-boss').textContent = `${s.boss} / ${D.AREAS.length}`;
   show('result');
-  MG.finish(sim.score, { ...s, lv: sim.lv });
+  MG.finish(score, { ...s, level: sim.level });
 }
 
-const BITS = { star: ['#ff8a7a', '#8b93a8', '#ffd0c0'], trash: ['#5fd6a0', '#dff3ff', '#ff6b3d'], coin: ['#ffe05c', '#fff6c4', '#ffb52e'], love: ['#ff8fb8', '#ffffff', '#7fe9ff'] };
+const BITS = { foe: ['#ff8a7a', '#8b93a8', '#ffd0c0'], bit: ['#5fd6a0', '#dff3ff', '#ff6b3d'], gate: ['#7fd0ff', '#ffffff', '#ffe05c'], pet: ['#ff8fb8', '#ffffff', '#7fe9ff'], bad: ['#ee3b34', '#ffb0a8', '#5a2030'] };
 const buzz = (ms) => { try { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(ms); } catch { /* 振動できない端末 */ } };
 /** 大きな文字を、画面の中央に一瞬出す */
 function banner(text, cls = '') {
@@ -123,66 +117,69 @@ function banner(text, cls = '') {
   el.textContent = text;
   // 長い訳でも1行に収まる大きさにする
   const wide = [...text].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e7f ? 1 : 0.62), 0);
-  el.style.fontSize = `${Math.min(cls ? 50 : 38, (innerWidth * 0.86) / wide)}px`;
+  el.style.fontSize = `${Math.min(cls ? 42 : 34, (innerWidth * 0.86) / wide)}px`;
   el.className = '';
   void el.offsetWidth; // 同じ動きをもう一度始める
   el.className = `on ${cls}`;
 }
 
-/** 起きたことを、音・飛ぶ物・かけら・文字にする */
+/** 起きたことを、音・かけら・文字にする */
 function react(e) {
   sfx.play(e.type, e, sim.combo);
-  const p = sim.p;
   switch (e.type) {
-    case 'cut': {
-      const big = e.kind === 'big';
-      fx.burst(e.x, SEA_Y + 0.4, e.z, big ? 34 : e.mine ? 7 : 3, BITS[e.kind === 'trash' ? 'trash' : 'star'], big ? 10 : 6);
-      if (!e.mine) break;
-      if (big) { shake = Math.max(shake, 0.8); freeze = 0.05; fx.ring(e.x, SEA_Y + 0.3, e.z, 5, '#ffffff'); buzz(18); floats.add(`+${short(e.pts)}`, e.x, e.z, 'big'); }
-      else shake = Math.max(shake, 0.2);
-      break;
-    }
-    case 'pick': for (let i = 0; i < Math.min(5, e.n); i++) fx.send('mat', { x: e.x, y: SEA_Y + 0.4, z: e.z }, null, i * 0.03); break;
-    case 'send': fx.send('mat', { x: e.x, y: SEA_Y + 0.4, z: e.z }, { x: D.BENCH.x, y: 1.6, z: D.BENCH.z }); break;
-    case 'give': for (let i = 0; i < Math.min(3, e.n); i++) fx.send('mat', { x: p.x, y: 1.8, z: p.z }, { x: D.BENCH.x, y: 1.7, z: D.BENCH.z }, i * 0.02); break;
-    case 'make': fx.send('coin', { x: D.BENCH.x + 0.7, y: 1.4, z: D.BENCH.z }, { x: D.PILE.x + Math.random() * 2 - 1, y: 0.4, z: D.PILE.z }); break;
-    case 'coin': fx.send('coin', { x: D.PILE.x + Math.random() * 2 - 1, y: 0.6, z: D.PILE.z }); break;
-    case 'pay': fx.send('coin', { x: p.x, y: 1.2, z: p.z }, { x: e.x + Math.random() - 0.5, y: 0.1, z: e.z + 0.4 }); break;
-    case 'up': {
-      const u = D.UPGRADES.find((q) => q.id === e.id);
-      view.pads.find((q) => q.u.id === e.id).pop = 1;
-      view.pop = 1;
-      fx.burst(e.x, 0.4, e.z, 22, BITS.coin, 7);
-      fx.ring(e.x, 0.15, e.z, 4.5, '#ffe05c');
-      floats.add(`${u.name} Lv ${e.lv + 1}`, p.x, p.z, 'big', 2.8);
+    case 'hit': {
+      const bit = e.kind === 'bit';
+      if (!e.good) {
+        view.hurt = 1;
+        shake = 1;
+        fx.burst(e.x, 0.6, e.z, 22, BITS.bad, 8);
+        floats.add(`−${short(-e.diff)}`, sim.x, 0, 'bad');
+        buzz(50);
+        break;
+      }
+      fx.burst(e.x, 0.6, e.z, bit ? 5 : 24, BITS[e.kind], bit ? 4 : 9);
+      view.pop = Math.max(view.pop, bit ? 0.25 : 0.7);
+      if (bit) break;
+      floats.add(e.mul ? `×${e.mul}` : `+${short(e.diff)}`, sim.x, 0, e.kind === 'pet' ? 'love' : 'good');
+      fx.ring(sim.x, 0, e.kind === 'foe' ? 3.6 : 6, e.kind === 'pet' ? '#ff8fb8' : '#ffffff');
+      if (e.kind === 'pet') view.join({ id: e.id });
+      if (e.kind === 'foe') { shake = Math.max(shake, 0.55); freeze = 0.035; }
       buzz(12);
-      think = 0;
+      if (learn === 1) learn = 2;
       break;
     }
-    case 'freed':
-      fx.burst(e.x, 0.2, e.z, 18, BITS.love, 7);
-      fx.ring(e.x, SEA_Y + 0.4, e.z, 3.6, '#ff8fb8');
-      floats.add(t('救出！'), e.x, e.z, 'love');
-      think = 0;
+    case 'level':
+      view.pop = 1;
+      banner(t('レベルアップ！'), 'rush');
+      fx.burst(sim.x, 1, 0, 40, BITS.gate, 10);
+      fx.ring(sim.x, 0, 8, '#ffe05c');
+      buzz(25);
       break;
-    case 'release':
-      view.release(e);
-      fx.burst(e.x, 0.7, e.z, 12, BITS.love, 5);
-      floats.add(`+${short(e.pts)}`, e.x, e.z, 'big', 2);
-      break;
-    case 'rush': banner(t('ラッシュ！'), 'rush'); shake = 0.7; fx.ring(e.x, SEA_Y + 0.4, e.z, 9, '#ffd23f'); buzz(30); break;
     case 'boss':
-      banner(t('巨大漁網をほどいた！'), 'rush');
-      fx.burst(e.x, 0.5, e.z, 90, [...BITS.trash, ...BITS.coin], 15);
-      fx.ring(e.x, SEA_Y + 0.4, e.z, 11, '#ffffff');
-      shake = 1.3;
-      freeze = 0.14;
+      fx.burst(0, 1, e.z, 90, e.good ? [...BITS.gate, ...BITS.bit] : BITS.bad, 15);
+      fx.ring(0, e.z, 12, '#ffffff');
+      floats.add(`${e.good ? '+' : '−'}${short(Math.abs(e.diff))}`, sim.x, 0, e.good ? 'good' : 'bad');
+      if (!e.good) view.hurt = 1;
+      shake = 1.4;
+      freeze = 0.12;
       buzz(60);
       break;
-    case 'sail': banner(t('{0}へ、前進！', [D.areaOf(e.area).name])); world.setArea(e.area); shake = Math.max(shake, 0.6); think = 0; break;
+    case 'sail': banner(D.AREAS[e.area].name); world.setArea(e.area); break;
     case 'end': finish(); break;
     default:
   }
+}
+
+/** はじめの数秒だけ、そのときすることを1つずつ大きく出す */
+let moved = 0;
+function teach() {
+  const next = sim.things.find((o) => !o.gone && o.type === 'foe' && o.z < 0);
+  if (learn === 0 && (moved += Math.abs(sim.vx) / 60) > 1.6) learn = 1;
+  if (learn < 2 && sim.stats.foes > 0) learn = 2;
+  if (learn === 2 && (!next || sim.good(next))) learn = 3;
+  if (D.TIME - sim.time > 9) learn = 3;
+  text('hint', [t('指で左右に動かそう'), t('青は当たる！'), t('赤はよける！'), ''][learn]);
+  $('teach').className = ['move', 'blue', 'red', 'hidden'][learn];
 }
 
 const shown = {};
@@ -193,46 +190,32 @@ function hud() {
   text('time', `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`);
   $('time').classList.toggle('hurry', sec <= 10);
   if (sec <= 10 && sec !== lastTick && sec > 0) { lastTick = sec; sfx.tick(); }
-  text('score', short(sim.score));
-  text('coins', short(sim.coins));
-  text('load', `${sim.bag}/${sim.cap}`);
-  $('load-chip').classList.toggle('full', sim.full);
-  const hint = goal && (goal.why !== 'cut' || D.TIME - sim.time < 14) ? goalText(goal) : '';
-  text('goal', hint);
-  $('goal').classList.toggle('hidden', !hint);
-  text('area', D.areaOf(sim.area).name);
-  const k = sim.cruise > 0 ? 1 : sim.boss ? sim.boss.hp / sim.boss.max : Math.min(1, sim.go / sim.need);
-  $('go-bar').style.transform = `scaleX(${Math.max(0, k)})`;
-  $('go').classList.toggle('boss', Boolean(sim.boss));
-  const c = $('combo');
-  c.classList.toggle('on', sim.combo >= 5);
-  if (sim.combo >= 5 && shown.combo !== sim.combo) {
-    text('combo-n', String(sim.combo));
-    c.style.transform = `scale(${1.25 + Math.min(0.35, sim.combo / 300)})`;
-    shown.combo = sim.combo;
-  } else c.style.transform = 'scale(1)';
-  $('combo-bar').style.transform = `scaleX(${sim.rush > 0 ? sim.rush / D.RUSH.sec : (sim.combo % D.RUSH.need) / D.RUSH.need})`;
-  $('rush').classList.toggle('on', sim.rush > 0 || sim.cruise > 0);
-  c.classList.toggle('hot', sim.rush > 0);
+  text('lv', `Lv ${sim.level + 1}`);
+  const lo = D.LEVELS[sim.level];
+  const hi = D.LEVELS[sim.level + 1];
+  // 桁で伸びるので、対数で見せる
+  const k = hi ? Math.log(Math.max(1, sim.power) / Math.max(5, lo)) / Math.log(hi / Math.max(5, lo)) : 1;
+  $('lv-bar').style.transform = `scaleX(${Math.max(0, Math.min(1, k))})`;
+  $('rush').classList.toggle('on', sim.dash > 0);
+  teach();
 }
 
 function tick(real) {
-  // 大物を倒した瞬間だけ、進みをゆるめる
+  // 当てた瞬間だけ、進みをゆるめる
   freeze = Math.max(0, freeze - real);
-  const dt = freeze > 0 ? real * 0.12 : real;
+  const dt = freeze > 0 ? real * 0.15 : real;
   T += dt;
   if (state === 'playing') {
-    sim.step(dt, stick.read());
-    if ((think -= dt) <= 0) { goal = nextGoal(sim); think = 0.15; }
+    sim.step(dt, drag.read());
     for (const e of sim.events.splice(0)) react(e);
     hud();
-    sfx.music(sim.rush > 0 || sim.cruise > 0, sim.area);
+    sfx.music(sim.dash > 0, sim.area);
   }
-  world.tick(dt, sim.travel, sim.cruise > 0 ? 1 : 0);
-  view.tick(sim, dt, T, state === 'playing' ? goal : null);
-  fx.tick(sim, dt, view.y);
-  floats.tick(dt);
+  world.tick(dt, sim.travel);
+  view.tick(sim, dt, T);
+  fx.tick(sim, dt);
   follow(real);
+  floats.tick(dt);
 }
 
 // ---------- 画面の更新（重い端末では、描画の細かさを下げる） ----------
@@ -264,22 +247,15 @@ show('title');
 
 if (import.meta.env.DEV) {
   window.__rescue = {
-    get sim() { return sim; }, get state() { return state; }, get goal() { return goal; }, renderer, camera, start,
-    /** 案内のとおりに自動で n 秒進める（描画は1コマごとに行わない） */
+    get sim() { return sim; }, get state() { return state; }, renderer, camera,
+    /** 自動で n 秒進める（描画は1コマごとに行わない） */
     play(sec) {
-      for (let i = 0; i < sec * 60 && state === 'playing'; i++) {
-        const g = goal ?? { x: 0, z: 0 };
-        const dx = g.x - sim.p.x;
-        const dz = g.z - sim.p.z;
-        const d = Math.hypot(dx, dz);
-        const stop = g.why === 'boss' ? 3.5 : 0.2;
-        const read = stick.read;
-        stick.read = () => (d < stop ? { x: 0, z: 0 } : { x: dx / d, z: dz / d });
-        tick(1 / 60);
-        stick.read = read;
-      }
+      const read = drag.read;
+      drag.read = () => { const d = bestX(sim) - sim.want; return { dx: Math.sign(d) * Math.min(Math.abs(d), 0.23) }; };
+      for (let i = 0; i < sec * 60 && state === 'playing'; i++) tick(1 / 60);
+      drag.read = read;
       renderer.render(scene, camera);
-      return { time: sim.time, score: sim.score, coins: sim.coins, area: sim.area, lv: { ...sim.lv }, goal: goal?.why };
+      return { time: sim.time, power: Math.floor(sim.power), level: sim.level, area: sim.area, x: sim.x };
     },
   };
 }

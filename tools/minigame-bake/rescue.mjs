@@ -1,5 +1,5 @@
 /**
- * ミニゲーム「レスキュー基地」で使う生き物の形を、本編の組み立て（creatureBuilder.js）から焼き出す。
+ * ミニゲーム「レスキュー号」で使う生き物の形を、本編の組み立て（creatureBuilder.js）から焼き出す。
  *   node tools/minigame-bake/rescue.mjs
  * 本編の組み立ては全種のデータを読み込むので、ミニゲームのページからは使わない（重い）。
  * 使う種だけの頂点と色を src/minigames/rescue/models.json に書く。本編のモデルを直したら、もう一度実行する。

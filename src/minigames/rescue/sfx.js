@@ -38,24 +38,19 @@ export class RescueSfx extends Sfx {
     const b = (...a) => this.beep(...a);
     const up = (list, len, vol, gap) => list.forEach((f, i) => b(f, len, 'triangle', vol, i * gap));
     switch (type) {
-      case 'cut': {
-        if (!e.mine || !this._gap('cut', 34)) break;
+      case 'hit': {
+        if (!e.good) { b(170, 0.22, 'sawtooth', 0.2); b(95, 0.3, 'square', 0.16, 0.05); break; }
+        if (e.kind === 'gate') { up([523, 784, 1047], 0.16, 0.28, 0.05); break; }
+        if (e.kind === 'pet') { up([587, 880, 1175], 0.14, 0.24, 0.06); break; }
         const k = Math.min(24, combo);
         b(330 * 2 ** ((PENTA[k % 5] + 12 * Math.floor(k / 10)) / 12), 0.09, 'triangle', 0.26);
-        b(e.kind === 'big' ? 70 : 150, e.kind === 'big' ? 0.3 : 0.06, 'square', e.kind === 'big' ? 0.2 : 0.07);
+        if (e.kind === 'foe') { b(90, 0.16, 'square', 0.16); b(1400, 0.05, 'square', 0.05); }
         break;
       }
-      case 'hit': if (e.boss && this._gap('hit', 70)) b(180 + Math.random() * 60, 0.05, 'square', 0.08); break;
-      case 'give': if (this._gap('give', 45)) b(520 + Math.random() * 120, 0.05, 'triangle', 0.16); break;
-      case 'coin': if (this._gap('coin', 45)) { b(1180, 0.05, 'sine', 0.13); b(1570, 0.08, 'sine', 0.11, 0.025); } break;
-      case 'pay': if (this._gap('pay', 40)) { this.payK = (this.payK ?? 0) + 1; b(520 + (this.payK % 14) * 45, 0.05, 'triangle', 0.14); } break;
-      case 'up': this.payK = 0; up([523, 659, 784, 1047], 0.18, 0.28, 0.05); break;
-      case 'freed': up([587, 880, 1175], 0.14, 0.24, 0.06); break;
-      case 'admit': if (this._gap('admit', 60)) b(420, 0.12, 'sine', 0.2); break;
-      case 'release': if (this._gap('release', 80)) up([659, 784, 988, 1319], 0.14, 0.2, 0.05); break;
-      case 'rush': up([392, 523, 659, 784, 1047, 1319], 0.2, 0.3, 0.045); break;
-      case 'sail': b(196, 0.7, 'sawtooth', 0.12); b(247, 0.7, 'sawtooth', 0.1); up([392, 494, 587, 784], 0.3, 0.24, 0.1); break;
-      case 'boss': b(60, 0.6, 'square', 0.25); up([392, 523, 659, 784, 1047, 1319], 0.3, 0.3, 0.08); break;
+      case 'level': up([523, 659, 784, 1047, 1319], 0.2, 0.3, 0.05); break;
+      case 'fight': for (let i = 0; i < 12; i++) b(150 + i * 22, 0.06, 'square', 0.13, i * 0.09); break;
+      case 'boss': if (e.good) { b(60, 0.6, 'square', 0.25); up([392, 523, 659, 784, 1047, 1319], 0.3, 0.3, 0.08); } else { b(120, 0.4, 'sawtooth', 0.2); b(80, 0.5, 'square', 0.16, 0.1); } break;
+      case 'sail': b(196, 0.6, 'sawtooth', 0.09, 0.3); b(247, 0.6, 'sawtooth', 0.08, 0.3); break;
       default:
     }
   }

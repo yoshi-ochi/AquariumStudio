@@ -9,65 +9,62 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 
 #hud { padding: 10px max(12px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 8px; }
 .row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(10, 44, 70, .82); font-size: 18px; font-variant-numeric: tabular-nums; }
-.chip small { font-size: 12px; opacity: .85; }
-.side { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-.side.r { align-items: flex-end; }
 #time { padding: 4px 18px; border-radius: 16px; background: #fff; color: #0b3a5e; font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 #time.hurry { background: #ff5a3c; color: #fff; }
-.dot { width: 16px; height: 16px; border-radius: 50%; background: #ffc928; border: 3px solid #ffe88f; }
-.crate { width: 16px; height: 13px; border-radius: 3px; background: #21b8a6; border-bottom: 4px solid #0d7f78; }
-#btn-pause { pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; background: rgba(10, 44, 70, .82); font-size: 15px; }
-#goal { margin: auto auto 0; max-width: 94%; padding: 9px 18px; border-radius: 999px; background: rgba(10, 44, 70, .86); font-size: 15px; text-align: center; }
-#load-chip.full { background: #ff5a3c; }
-#go { align-self: center; width: min(340px, 34%); margin-top: -50px; text-align: center; font-size: 14px; }
-#go div, #combo div { height: 14px; margin-top: 2px; border-radius: 8px; border: 2px solid #fff; background: rgba(10, 44, 70, .82); overflow: hidden; }
-#go i, #combo i { display: block; height: 100%; background: #40e08a; transform-origin: left; transform: scaleX(0); }
-#go.boss i { background: #ff5a3c; }
-#combo { align-self: flex-end; width: 96px; text-align: center; opacity: 0; transition: transform .16s ease-out; }
-#combo.on { opacity: 1; }
-#combo b { display: block; font-size: 44px; line-height: 1; -webkit-text-stroke: 6px #0b3a5e; paint-order: stroke fill; font-variant-numeric: tabular-nums; }
-#combo small { font-size: 13px; }
-#combo div { height: 10px; }
-#combo i { background: #8ff0ff; }
-#combo.hot b { color: #ffd23f; }
-#combo.hot i { background: #ffd23f; }
+#btn-pause { justify-self: end; pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; background: rgba(10, 44, 70, .82); font-size: 15px; }
+#level { width: min(200px, 100%); font-size: 40px; -webkit-text-stroke: 7px #0b3a5e; paint-order: stroke fill; }
+#level div { height: 14px; margin-top: 2px; border-radius: 8px; border: 2px solid #fff; background: rgba(10, 44, 70, .82); overflow: hidden; }
+#level i { display: block; height: 100%; background: #ffd23f; transform-origin: left; transform: scaleX(0); }
 
-/* ラッシュと前進の間の集中線 */
+/* はじめの数秒の案内 */
+#teach { margin: auto auto 6%; text-align: center; }
+#teach b { display: inline-block; padding: 8px 24px; border-radius: 999px; border: 4px solid #fff; background: #0b3a5e; font-size: 26px; animation: bump .5s ease-in-out infinite alternate; }
+#teach.blue b { background: #1583f0; }
+#teach.red b { background: #ee3b34; }
+#teach .hand { display: none; width: 200px; height: 12px; margin: 20px auto 14px; border-radius: 8px; background: rgba(255, 255, 255, .5); }
+#teach.move .hand { display: block; }
+#teach .hand i { display: block; width: 44px; height: 44px; margin-top: -16px; position: relative; top: -16px; border-radius: 50%; border: 5px solid #0b3a5e; background: #fff; animation: swipe 1.3s ease-in-out infinite alternate; }
+@keyframes swipe { to { transform: translateX(156px); } }
+@keyframes bump { to { transform: scale(1.07); } }
+
+/* 加速の間の集中線 */
 #rush { position: absolute; inset: -20%; pointer-events: none; opacity: 0; transition: opacity .2s; background: repeating-conic-gradient(rgba(255, 255, 255, .5) 0 .7deg, transparent .7deg 5deg, rgba(255, 255, 255, .28) 5deg 5.5deg, transparent 5.5deg 9deg); -webkit-mask-image: radial-gradient(circle, transparent 42%, #000 72%); mask-image: radial-gradient(circle, transparent 42%, #000 72%); }
 #rush.on { opacity: 1; animation: jitter .14s steps(2) infinite; }
 @keyframes jitter { 50% { transform: rotate(3.4deg) scale(1.04); } }
 
-#banner { white-space: nowrap; position: absolute; left: 0; right: 0; top: 27%; padding: 0 12px; text-align: center; pointer-events: none; opacity: 0; font-size: 38px; line-height: 1.15; color: #fff; -webkit-text-stroke: 8px #0b3a5e; paint-order: stroke fill; }
+#banner { white-space: nowrap; position: absolute; left: 0; right: 0; top: 11%; padding: 0 12px; text-align: center; pointer-events: none; opacity: 0; font-size: 38px; line-height: 1.15; color: #fff; -webkit-text-stroke: 8px #0b3a5e; paint-order: stroke fill; }
 #banner.rush { color: #ffd23f; -webkit-text-stroke-color: #b8321f; }
 #banner.on { animation: banner 1.25s cubic-bezier(.2, .9, .3, 1) both; }
 @keyframes banner { 0% { opacity: 0; transform: translateX(-60%) skewX(-14deg); } 18% { opacity: 1; transform: translateX(2%) skewX(-6deg); } 72% { opacity: 1; transform: translateX(4%) skewX(-6deg); } 100% { opacity: 0; transform: translateX(70%) skewX(-14deg); } }
 @media (prefers-reduced-motion: reduce) { #rush.on { animation: none; } }
 
-#stick { position: fixed; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .12); opacity: 0; pointer-events: none; }
-#stick.on { opacity: 1; }
-#stick i { position: absolute; left: 30px; top: 30px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, .85); }
-
 .float { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; font-size: 18px; -webkit-text-stroke: 4px #0b3a5e; paint-order: stroke fill; }
-.float.big { font-size: 23px; color: #ffe05c; }
-.float.love { font-size: 24px; color: #ff9fc4; }
+.float.good { color: #7fd0ff; }
+.float.bad { font-size: 48px; color: #ff6b5e; }
+.float.love { color: #ff9fc4; }
 
 .overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(6, 34, 56, .5); overflow: auto; }
 .card { width: min(420px, 100%); padding: 22px 20px; border-radius: 26px; background: #fff; color: #123a56; text-align: center; }
 .card h1 { font-size: 30px; color: #0c7f9c; line-height: 1.25; }
-.card p { margin-top: 6px; font-size: 14px; line-height: 1.6; }
-.card ol { margin: 14px 0 0; list-style: none; display: grid; gap: 7px; text-align: left; counter-reset: s; }
-.card li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 9px; font-size: 14px; line-height: 1.45; padding: 7px 10px; border-radius: 14px; background: #e6f6fa; }
-.card li::before { content: counter(s); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #0c9dbd; color: #fff; }
+.card p { margin-top: 6px; font-size: 16px; line-height: 1.6; }
+.rule { margin: 14px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; color: #fff; }
+.rule div { padding: 14px 6px; border-radius: 18px; }
+.rule b { display: block; font-size: 42px; line-height: 1.1; }
+.rule span { font-size: 17px; }
+.yes { background: #1583f0; }
+.no { background: #ee3b34; }
 .card button { width: 100%; min-height: 52px; margin-top: 16px; border-radius: 18px; background: #ff7a2f; color: #fff; font-size: 20px; }
 .huge { font-size: 52px; line-height: 1.15; color: #ff7a2f; font-variant-numeric: tabular-nums; }
 .card dl { margin-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 12px 16px; border-radius: 16px; background: #e6f6fa; font-size: 15px; text-align: left; }
 .card dd { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-height: 480px) {
+  #banner { top: 21%; }
   .card { width: min(640px, 100%); padding: 12px 18px; }
   .card h1 { font-size: 22px; }
-  .card ol { grid-template-columns: 1fr 1fr; margin-top: 8px; }
+  .rule { margin: 8px 0; }
+  .rule div { padding: 6px; }
+  .rule b { font-size: 28px; }
   .card button { min-height: 44px; margin-top: 10px; }
   .huge { font-size: 36px; }
 }
-.card h1, .card p, .card li, #goal { text-wrap: balance; }
+.card h1, .card p, .rule span { text-wrap: balance; }

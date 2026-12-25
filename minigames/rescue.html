@@ -10,37 +10,26 @@
 <body>
   <canvas id="game"></canvas>
   <div id="zone"></div>
-  <div id="stick"><i></i></div>
   <div id="floats"><div id="rush"></div><div id="banner"></div></div>
 
   <div id="hud" class="hidden">
     <div class="row">
-      <div class="side">
-        <span class="chip"><i class="dot"></i><b id="coins">0</b></span>
-        <span class="chip" id="load-chip"><i class="crate"></i><b id="load">0/20</b></span>
-      </div>
+      <div id="level"><b id="lv">Lv 1</b><div><i id="lv-bar"></i></div></div>
       <span id="time">3:00</span>
-      <div class="side r">
-        <span class="chip"><b id="score">0</b><small>点</small></span>
-        <button type="button" id="btn-pause" aria-label="一時停止">II</button>
-      </div>
+      <button type="button" id="btn-pause" aria-label="一時停止">II</button>
     </div>
-    <div id="go"><span id="area"></span><div><i id="go-bar"></i></div></div>
-    <div id="combo"><b id="combo-n">0</b><small>コンボ</small><div><i id="combo-bar"></i></div></div>
-    <div id="goal"></div>
+    <div id="teach" class="hidden"><b id="hint"></b><span class="hand"><i></i></span></div>
   </div>
 
   <div id="title" class="overlay">
     <div class="card">
       <h1>レスキュー号</h1>
-      <p>海をきれいにしながら、3分でどこまで進める？</p>
-      <ol>
-        <li><span>ゴミとオニヒトデの群れへ飛び込む。触れるだけで切れる</span></li>
-        <li><span>絡まった生き物を助けると、列になってついてくる</span></li>
-        <li><span>船に乗ると、荷物が一気にコインに変わる</span></li>
-        <li><span>強化して、船ごと次の海へぐんぐん進もう</span></li>
-      </ol>
-      <p>画面をなぞって移動。続けて切ると「ラッシュ」！</p>
+      <p>左右に動かすだけ！</p>
+      <div class="rule">
+        <div class="yes"><b>＋10</b><span>青は当たる</span></div>
+        <div class="no"><b>−10</b><span>赤はよける</span></div>
+      </div>
+      <p>数字を増やして、船を大きくしよう</p>
       <button type="button" id="btn-start">出航！</button>
     </div>
   </div>
@@ -58,11 +47,9 @@
       <div id="r-score" class="huge">0</div>
       <p id="r-best"></p>
       <dl>
-        <dt>進んだ海</dt><dd id="r-areas">0</dd>
-        <dt>海へ帰した生き物</dt><dd id="r-freed">0</dd>
-        <dt>片づけたオニヒトデ</dt><dd id="r-stars">0</dd>
-        <dt>片づけたゴミ・漁網</dt><dd id="r-trash">0</dd>
-        <dt>最大コンボ</dt><dd id="r-combo">0</dd>
+        <dt>船のレベル</dt><dd id="r-level"></dd>
+        <dt>助けた生き物</dt><dd id="r-freed">0</dd>
+        <dt>ほどいた巨大漁網</dt><dd id="r-boss"></dd>
       </dl>
       <button type="button" id="btn-retry">もう一度</button>
     </div>
