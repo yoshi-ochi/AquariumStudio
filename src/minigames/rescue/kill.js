@@ -49,10 +49,9 @@ export class KillFx {
   /** @param {boolean} mine 主人公が倒した（仲間のときは控えめ） */
   kill(e, hero) {
     const color = D.CRAB_COLORS[Math.min(e.area, 6)];
-    this.launch(e.x, e.z, e.mine ? hero : D.STOVE, e.big ? 1.75 : 0.95, color, e.big ? 1.15 : 1);
-    this.star(e.x, 0.9, e.z, e.big ? 3.4 : e.mine ? 1.7 : 1);
-    this.fx.burst(e.x, 0.6, e.z, e.big ? 40 : e.mine ? 14 : 6, [color, '#ffffff', '#ffe05c'], e.big ? 13 : 9);
-    if (e.big) { this.fx.ring(e.x, e.z, 6, '#ffe05c'); this.fx.ring(e.x, e.z, 3.5, '#ffffff'); }
+    this.launch(e.x, e.z, e.mine ? hero : D.STOVE, 1.05, color);
+    this.star(e.x, 0.9, e.z, e.mine ? 1.9 : 1);
+    this.fx.burst(e.x, 0.6, e.z, e.mine ? 16 : 6, [color, '#ffffff', '#ffe05c'], 9);
   }
 
   /** 巨大ガニ：連続で爆発してから、空へ吹っ飛ぶ */
@@ -85,7 +84,8 @@ export class KillFx {
       if (b.t >= b.life) continue;
       const k = b.t / b.life;
       this.mesh.setColorAt(i, b.t < 0.07 ? C.set('#ffffff').multiplyScalar(2.4) : C.set(b.color));
-      put(this.mesh, i++, b.x, b.y, b.z, b.yaw, b.size * (k > 0.7 ? (1 - k) / 0.3 : 1), undefined, b.rx * b.t, b.rz * b.t);
+      // 最後は雪に沈んで消える（大きさは変えない）
+      put(this.mesh, i++, b.x, b.y - Math.max(0, k - 0.7) * 6 * b.size, b.z, b.yaw, b.size, undefined, b.rx * b.t, b.rz * b.t);
     }
     this.bodies = this.bodies.filter((b) => b.t < b.life);
     this.mesh.count = i;

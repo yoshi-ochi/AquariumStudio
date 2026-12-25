@@ -86,11 +86,12 @@ export class View {
     let i = 0;
     for (const c of sim.crabs) {
       if (i >= 90) break;
-      const s = (c.big ? 1.75 : 0.95) * Math.min(1, 0.2 + c.age * 3);
+      const s = 1.05;
+      const deep = Math.max(0, 1 - c.age * 3.5) * 1.5; // 雪の中から出てくる（大きさは変えない）
       const w = Math.sin(T * 13 + c.id * 1.7);
-      put(this.crabs, i, c.x, Math.abs(w) * 0.07, c.z, c.yaw, s * (1 + c.hit * 0.18), s * (1 - c.hit * 0.25), 0, w * 0.09);
+      put(this.crabs, i, c.x, Math.abs(w) * 0.07 - deep, c.z, c.yaw, s * (1 + c.hit * 0.18), s * (1 - c.hit * 0.25), 0, w * 0.09);
       this.crabs.setColorAt(i++, c.hit > 0.45 ? HOT : TINT[Math.min(c.area, TINT.length - 1)]);
-      this._shade(c.x, c.z, s * 1.25);
+      if (!deep) this._shade(c.x, c.z, s * 1.25);
     }
     this.crabs.count = i;
     this.crabs.instanceMatrix.needsUpdate = true;

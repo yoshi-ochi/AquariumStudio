@@ -57,9 +57,8 @@ export class CampSim {
       q = { x: D.STOVE.x + Math.cos(a) * r, z: D.STOVE.z + Math.sin(a) * r };
       if (Math.abs(q.x) < D.HALF_W && q.z > D.Z0 && dist(q, this.p) > (near ? 3 : 6)) break;
     }
-    const big = !near && this.rnd() < D.BIG.rate;
-    const hp = D.crabHp(this.area) * (big ? D.BIG.hp : 1);
-    this.crabs.push({ id: this.nextId++, x: Math.max(-D.HALF_W, Math.min(D.HALF_W, q.x)), z: Math.max(D.Z0, q.z), yaw: this.rnd() * 6.28, hp, max: hp, big, area: this.area, hit: 0, age: 0, walk: this.rnd() * 9 });
+    const hp = D.crabHp(this.area);
+    this.crabs.push({ id: this.nextId++, x: Math.max(-D.HALF_W, Math.min(D.HALF_W, q.x)), z: Math.max(D.Z0, q.z), yaw: this.rnd() * 6.28, hp, max: hp, area: this.area, hit: 0, age: 0, walk: this.rnd() * 9 });
   }
 
   step(dt, dir) {
@@ -119,7 +118,7 @@ export class CampSim {
       const b = this.crabs[j];
       const dx = b.x - a.x;
       const dz = b.z - a.z;
-      const r = 1.05 + (a.big || b.big ? 0.6 : 0);
+      const r = 1.05;
       if (Math.abs(dx) > r || Math.abs(dz) > r) continue;
       const d = Math.hypot(dx, dz) || 0.01;
       if (d >= r) continue;
@@ -160,7 +159,7 @@ export class CampSim {
     const spin = (this.swings + 1) % D.SPIN.every === 0;
     const reach = this.reach * (spin ? D.SPIN.reach : 1);
     const power = this.power * (spin ? D.SPIN.power : 1);
-    const near = this.crabs.filter((c) => dist(c, this.p) < reach + (c.big ? 0.5 : 0));
+    const near = this.crabs.filter((c) => dist(c, this.p) < reach);
     const b = this.boss && dist(this.boss, this.p) < reach + D.BOSS.r ? this.boss : null;
     if (!near.length && !b) return;
     this.swings++;
@@ -180,8 +179,8 @@ export class CampSim {
     if (c.hp > 0) return this.emit('hit', { x: c.x, z: c.z, mine });
     this.crabs.splice(this.crabs.indexOf(c), 1);
     this.stats.crabs++;
-    this.emit('kill', { x: c.x, z: c.z, big: c.big, mine, area: c.area });
-    this._drop(c.x, c.z, D.crabMeat(c.area) * (c.big ? D.BIG.meat : 1));
+    this.emit('kill', { x: c.x, z: c.z, mine, area: c.area });
+    this._drop(c.x, c.z, D.crabMeat(c.area));
   }
 
   _hurtBoss(n) {

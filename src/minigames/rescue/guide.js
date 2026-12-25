@@ -18,7 +18,7 @@ export function nextGoal(sim) {
   let best = null;
   let top = Infinity;
   for (const c of sim.crabs) {
-    const d = dist(c, p) - (c.big ? 2 : 0) + dist(c, D.STOVE) * 0.15;
+    const d = dist(c, p) + dist(c, D.STOVE) * 0.15;
     if (d < top) { top = d; best = c; }
   }
   for (const d of sim.drops) if (dist(d, p) * 0.8 < top) { top = dist(d, p) * 0.8; best = d; }

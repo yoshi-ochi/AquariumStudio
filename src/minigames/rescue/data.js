@@ -41,11 +41,10 @@ export const SPIN = { every: 4, reach: 1.55, power: 1.8 };
 /** 肉1つの値段（ストーブを強化して奥へ進むほど高い） */
 export const priceOf = (area) => 3 * 2.3 ** area;
 
-/** カニ。奥へ進む（ストーブの Lv が上がる）ほど強く、肉が多い */
+/** カニ。大きさは、この普通のカニと巨大ガニ（BOSS）の2種類だけ。奥へ進む（ストーブの Lv が上がる）ほど強く、肉が多い */
 export const CRAB = { n: 40, hp: 1.6, meat: 1, r: 0.6, speed: 2.7, see: 7, back: 1.6 };
 export const crabHp = (area) => CRAB.hp * 1.8 ** area;
 export const crabMeat = (area) => 1 + Math.floor(area * 0.7);
-export const BIG = { rate: 0.12, hp: 5, meat: 6 };
 export const CRAB_COLORS = ['#ff6a4d', '#ff9a3d', '#e8508f', '#9a6bff', '#3f8dff', '#22b8a0', '#ffcf3a'];
 
 export const HUNTER = { power: 0.4, speed: 7, reach: 1.9 };

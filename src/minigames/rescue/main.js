@@ -145,8 +145,7 @@ function react(e) {
     case 'kill':
       kills.kill(e, p);
       if (!e.mine) break;
-      if (e.big) { freeze = 0.07; punch = 1; buzz(30); }
-      shake = Math.max(shake, e.big ? 0.95 : 0.4);
+      shake = Math.max(shake, 0.4);
       showCombo();
       break;
     case 'pick': fan(e.n, 6, (d) => fx.send('meat', { x: e.x, y: 0.4, z: e.z }, null, d)); break;

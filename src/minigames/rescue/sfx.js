@@ -75,7 +75,7 @@ export class CampSfx extends Sfx {
         if (!e.mine || !this._gap('kill', 30)) break;
         const k = Math.min(24, combo);
         b(330 * 2 ** ((PENTA[k % 5] + 12 * Math.floor(k / 10)) / 12), 0.09, 'triangle', 0.26);
-        this.thud(e.big ? 42 : 75, e.big ? 0.4 : 0.14, e.big ? 0.6 : 0.34);
+        this.thud(75, 0.14, 0.34);
         break;
       }
       case 'full': if (this._gap('full', 900)) { b(660, 0.07, 'square', 0.1); b(660, 0.07, 'square', 0.1, 0.12); } break;
