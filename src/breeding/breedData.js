@@ -86,7 +86,7 @@ export function isDeepSea(id) {
   if (!c) return false;
   if (c.deep || ['barreleye', 'dumbo'].includes(c.form)) return true;
   if (c.home === 'deep' || JOINT_ZONE[id]) return true; // スタンプ限定になって採取地・合同調査から外れた種
-  return !!DESTINATIONS.find((d) => d.id === 'deep')?.pool.includes(id) || JOINT_PROJECTS.some((p) => p.pool.includes(id));
+  return (getCreature(id)?.range?.includes('deep') ?? !!DESTINATIONS.find((d) => d.id === 'deep')?.pool.includes(id)) || JOINT_PROJECTS.some((p) => p.pool.includes(id));
 }
 
 // ---- 雌雄 ------------------------------------------------------------------------

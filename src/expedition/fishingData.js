@@ -171,6 +171,9 @@ const RIVER_METHODS = {
   },
 };
 
+/** 川・湖で使える漁法の id（川用の漁の再現があるもの） */
+export const RIVER_METHOD_IDS = new Set(Object.keys(RIVER_METHODS));
+
 /** 採取地の水域：'sea' 海・'river' 川・'lake' 湖 */
 export const waterOf = (dest) => dest?.water ?? 'sea';
 
@@ -256,8 +259,3 @@ export const SPECIES_METHODS = {
   // ガラパゴス諸島
   gingame: ['pole', 'diving'], kingangel: ['diving'], galashark: ['longline'], hammer: ['longline', 'setnet'], madaraotobi: ['setnet', 'longline'],
 };
-
-/** その採取地で使える漁法と、それぞれで捕れる生き物 */
-export function methodsAt(dest, pool = dest.pool) {
-  return METHODS.map((base) => ({ method: getMethod(base.id, waterOf(dest)), catches: pool.filter((id) => SPECIES_METHODS[id]?.includes(base.id)) })).filter((x) => x.catches.length);
-}

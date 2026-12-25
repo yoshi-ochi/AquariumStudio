@@ -102,7 +102,7 @@ export const PLANNED_WORLD = [
   q('channelcat', 'チャネルキャットフィッシュ', 'Ictalurus punctatus', 'cod', 0.8, 2, 4, 0x7a8088, 0xe0e4e8, 0x6a7078, 'longline', 'mississippi', '北米の川にすむナマズ。体に小さな黒点が散る。', { pat: 'spots', mark: 0x2a2a28 }),
   q('snapping', 'ワニガメ', 'Macrochelys temminckii', 'turtle', 0.8, 4, 20, 0x4a4a38, 0x7a7a60, 0x3a3a28, 'pots', 'mississippi', '舌の先のミミズのような突起を動かして魚をおびき寄せる大型のカメ。'),
   q('whitesturgeon', 'シロチョウザメ', 'Acipenser transmontanus', 'needle', 3.0, 4, 35, 0x8a8a88, 0xd8d8d4, 0x7a7a78, 'longline', 'monterey', '北米太平洋側の川を上る大型のチョウザメ。背中に硬い骨板が並ぶ。'),
-  q('kaluga', 'ダウリアチョウザメ', 'Huso dauricus', 'needle', 4.0, 4, 45, 0x7a8078, 0xd8dcd4, 0x6a7068, 'longline', 'okhotsk', 'アムール川にすむ最大級のチョウザメ。'),
+  q('kaluga', 'ダウリアチョウザメ', 'Acipenser dauricus', 'needle', 4.0, 4, 45, 0x7a8078, 0xd8dcd4, 0x6a7068, 'longline', 'okhotsk', 'アムール川にすむ最大級のチョウザメ。'),
   // ---- 和名だけの仮登録から追加（npm run species:add） ----
   q('africanmanatee', 'アフリカマナティー', 'Trichechus senegalensis', 'whale', 3, 4, 115, 0x7c7a70, 0xa09c92, 0x6c6a60, 'diving', 'guinea africa', '西アフリカの川や入り江にすむマナティー。アメリカマナティーによく似て、前あしに爪がある。'),
   q('mizuhikiika', 'ミズヒキイカ', 'Magnapinna pacifica', 'squid', 1.8, 4, 45, 0xb06a4a, 0xdcae98, 0xe4bcaa, 'trawl', 'monterey', 'とても大きなひれと、「ひじ」で曲がって糸のように長く垂れる10本の腕を持つ、深海のイカ。', { mark: 0xe0a08c, model: true }),

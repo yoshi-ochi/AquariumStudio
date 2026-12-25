@@ -11,15 +11,18 @@
  *         全部の部品が wound のときだけ陰影に効く（それ以外は bakeFacets が外向きにそろえる）ので、そのときだけ ✗ にする
  *   動き  5m の水槽で 60 秒動かす。効いた mode と、位置が NaN になったコマ数・体がガラスの外へ出たコマの割合
  */
-import { idsOf, openVite, dropCache } from './ids.mjs';
+import { idsOf, openVite, dropCache, takeTurn } from './ids.mjs';
 
 const args = process.argv.slice(2);
 const move = !args.includes('--no-move');
 const ids = await idsOf(args.filter((a) => !a.startsWith('--')));
+await takeTurn('check');
 const s = await openVite({ middlewareMode: true });
 const load = (p) => s.ssrLoadModule(p);
 const f3 = (v) => v.toFixed(3);
 let bad = 0;
+const MAX_TRIS = 3300; // 第81〜86弾の上限（目標は 2,000 枚。2026-12-24 のユーザーの指示）
+const LIMITED = new Set(await idsOf(['81', '82', '83', '84', '85', '86']));
 
 /** 部品ごとに、裏返った塊と逆目を数える（頂点は位置でまとめる） */
 function winding(g) {
@@ -105,7 +108,9 @@ try {
         if (strict && (sum('inside') || clash)) ng.push('面の向き');
       }
       if (nan) ng.push('NaN');
-      if (real && (size[0] > 1.6 || size[0] < 0.4)) ng.push('長さ');
+      const long = behaviorOf(def).mode === 'burrow' ? Math.max(...size) : size[0]; // 底に立つ種（サンゴなど）は、いちばん長い辺
+      if (real && LIMITED.has(id) && tris > MAX_TRIS) ng.push(`面が ${MAX_TRIS} 枚を超える`);
+      if (real && (long > 1.6 || long < 0.4)) ng.push('長さ');
       const ready = isModeled(def) || !BATCH_BEH[id];
       if (ready && !real) ng.push('ready なのに形が無い');
       let run = '';

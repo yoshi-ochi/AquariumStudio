@@ -293,6 +293,6 @@ export function extraSoftParts(c, helpers) {
 }
 
 /** 水槽の底付近で暮らす体形 */
-export const BENTHIC_FORMS = new Set(['crab', 'lobster', 'octopus', 'flat', 'garden', 'horseshoe', 'leafslug', 'aeolid', 'doris', 'polycera', 'batwing', 'tritonia', 'bubble', 'tubeworm', 'tunicate', 'sponge', 'starfish', 'urchin', 'seacucumber', 'shell']);
+export const BENTHIC_FORMS = new Set(['crab', 'lobster', 'octopus', 'flat', 'garden', 'horseshoe', 'leafslug', 'aeolid', 'doris', 'polycera', 'batwing', 'tritonia', 'bubble', 'tubeworm', 'tunicate', 'sponge', 'coral', 'starfish', 'brittlestar', 'urchin', 'seacucumber', 'crinoid', 'seapen', 'shell']);
 /** その場からあまり動かない体形 */
-export const STATIONARY_FORMS = new Set(['seahorse', 'garden', 'tubeworm', 'tunicate', 'sponge']);
+export const STATIONARY_FORMS = new Set(['seahorse', 'garden', 'tubeworm', 'tunicate', 'sponge', 'coral', 'crinoid', 'seapen']);

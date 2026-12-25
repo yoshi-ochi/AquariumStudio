@@ -1,7 +1,7 @@
 import { mulberry32 } from '../tanks/random.js';
 import { piecesOf, fishToNext, maxFish, legacyXpToFish } from './growth.js';
 import { getCreature, getDestination, CATCH_WEIGHT, travelPlan, inSeason } from './creatureData.js';
-import { SPECIES_METHODS } from './fishingData.js';
+import { allot } from './catchLimit.js';
 import { catchPool } from './slugMode.js';
 import { isKind, totalOf, tidyKinds, dropKinds } from '../breeding/variantKinds.js';
 
@@ -327,7 +327,8 @@ export function rollCatch(trip) {
   // 季節外の生き物は捕れない（全部が季節外なら季節を問わない）
   const fresh = pool0.filter((id) => inSeason(getCreature(id), trip.rollAt ?? trip.doneAt));
   const all = fresh.length ? fresh : pool0;
-  const usable = trip.method ? all.filter((id) => SPECIES_METHODS[id]?.includes(trip.method)) : all;
+  const byMethod = trip.method && allot(dest.id, pool0).find((m) => m.id === trip.method)?.catches;
+  const usable = byMethod ? all.filter((id) => byMethod.includes(id)) : all;
   const pool = (usable.length ? usable : all).map(getCreature);
   const total = pool.reduce((s, c) => s + CATCH_WEIGHT[c.rarity], 0);
   const n = 2 + Math.floor(rand() * 3);
