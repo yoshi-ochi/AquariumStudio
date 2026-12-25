@@ -33,7 +33,7 @@ export const campRules = {
     this.clock.serve -= dt;
     const g = this.queue[0];
     if (this.stock > 0 && this.clock.serve <= 0 && D.QUEUE.x - g.x < 0.5) {
-      this.clock.serve = Math.max(0.13, 0.34 - this.lv.shop * 0.03);
+      this.clock.serve = Math.max(0.13, 0.34 - this.area * 0.035);
       const n = Math.min(this.stock, 1 + Math.ceil(this.stock * 0.2));
       this.stock -= n;
       const coin = Math.round(n * this.price);
@@ -53,8 +53,18 @@ export const campRules = {
     this._pads(dt);
   },
 
-  /** 床に出ている強化 */
-  get shown() { return this.open.filter((i) => i < D.ORDER.length).map((i) => ({ i, id: D.ORDER[i], ...D.PADS[D.ORDER[i]], cost: D.costAt(i), left: D.costAt(i) - (this.paid[i] ?? 0) })); },
+  /** いまの段階（4つのうち、いちばん低い Lv） */
+  get stage() { return Math.min(...Object.values(this.lv)); },
+
+  /** 床に出ている強化：いまの段階でまだ買っていないもの */
+  get shown() {
+    const { stage } = this;
+    if (stage >= D.MAX) return [];
+    return Object.entries(D.PADS).slice(0, 1 + this.stats.ups).filter(([id]) => this.lv[id] === stage).map(([id, u]) => {
+      const cost = D.costOf(id, stage);
+      return { ...u, id, lv: stage, cost, left: cost - (this.paid[id] ?? 0) };
+    });
+  },
 
   _pads(dt) {
     this.clock.pad -= dt;
@@ -63,22 +73,17 @@ export const campRules = {
     if (!u) return;
     const n = Math.min(u.left, this.coins, Math.max(1, Math.ceil(u.cost * dt * 3.6)));
     this.coins -= n;
-    this.paid[u.i] = (this.paid[u.i] ?? 0) + n;
+    this.paid[u.id] = (this.paid[u.id] ?? 0) + n;
     this.emit('pay', { x: u.x, z: u.z, n });
     if (n < u.left) return;
+    this.paid[u.id] = 0;
     this.lv[u.id]++;
-    this.bought++;
     this.stats.ups++;
-    this.clock.pad = 0.35;
-    // 同じ種類の床が2枚重ならないよう、次に出すものは飛ばさず待つ
-    const next = Math.max(...this.open) + 1;
-    this.open = [...this.open.filter((i) => i !== u.i), next];
-    const [a, b] = this.open;
-    if (D.ORDER[a] && D.ORDER[a] === D.ORDER[b]) this.open = [Math.min(a, b)];
-    if (this.open.length < 2 && D.ORDER[this.open[0]] !== D.ORDER[next + 1]) this.open.push(next + 1);
-    if (u.id === 'hunter') this.hunters.push({ x: D.PADS.hunter.x, z: D.PADS.hunter.z, yaw: Math.PI, t: 0, hit: 0 });
-    if (u.id === 'carrier') this.carriers.push({ x: D.PADS.carrier.x, z: D.PADS.carrier.z, yaw: Math.PI, n: 0 });
-    this.emit('up', { id: u.id, x: u.x, z: u.z, lv: this.lv[u.id] });
+    this.clock.pad = 0.5;
+    // 仲間は、狩り係と運び係が交互に来る
+    if (u.id === 'crew' && this.lv.crew % 2) this.hunters.push({ x: u.x, z: u.z, yaw: Math.PI, t: 0, hit: 0 });
+    else if (u.id === 'crew') this.carriers.push({ x: u.x, z: u.z, yaw: Math.PI, n: 0 });
+    this.emit('up', { id: u.id, x: u.x, z: u.z, lv: this.lv[u.id], stage: this.stage === this.lv[u.id] });
   },
 
   /** 仲間：狩り係はカニを倒し、運び係は落ちた肉を売り場へ運ぶ */
@@ -106,7 +111,7 @@ export const campRules = {
       else this._hurt(to, this.power * D.HUNTER.power * 1.6, false);
     }
     for (const c of this.carriers) {
-      const cap = D.CARRIER.cap * D.crabMeat(this.area) * (1 + this.lv.carrier * 0.3);
+      const cap = D.CARRIER.cap * D.crabMeat(this.area) * (1 + this.lv.crew * 0.3);
       const d = c.n < cap && this.drops.filter((q) => !taken.has(q)).sort((a, b) => dist(a, c) - dist(b, c))[0];
       if (d && !(c.home && c.n > 0)) {
         taken.add(d);

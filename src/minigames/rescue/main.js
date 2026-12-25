@@ -10,6 +10,7 @@ import { nextGoal } from './guide.js';
 import { createWorld } from './world.js';
 import { View } from './view.js';
 import { Effects, Floaters } from './fx.js';
+import { KillFx } from './kill.js';
 import { short, goalText } from './labels.js';
 import { createStick } from './stick.js';
 import { CampSfx } from './sfx.js';
@@ -24,6 +25,7 @@ const camera = new THREE.PerspectiveCamera(46, 1, 1, 120);
 const world = createWorld(scene);
 const view = new View(scene);
 const fx = new Effects(scene);
+const kills = new KillFx(scene, fx);
 const floats = new Floaters($('floats'), camera);
 const stick = createStick($('zone'), $('stick'));
 const sfx = new CampSfx();
@@ -35,6 +37,7 @@ let T = 0;
 let lastTick = 0;
 let shake = 0;
 let freeze = 0; // 大物を倒した瞬間、ほんの少し止める
+let punch = 0; // 倒した瞬間の寄り
 let combo = 0;
 let comboT = 0;
 let ratio = Math.min(devicePixelRatio, isTouch ? 1.5 : 2);
@@ -58,7 +61,8 @@ function follow(dt) {
   at.x += (p.x * (tall ? 0.72 : 0.6) - at.x) * k;
   at.z += (p.z - 0.8 - at.z) * k;
   view.far = (view.far ?? 0) + ((sim.area * 0.35) - (view.far ?? 0)) * (1 - Math.exp(-dt * 2));
-  const d = (tall ? 25 : 19.5) + view.far;
+  punch = Math.max(0, punch - dt * 5);
+  const d = ((tall ? 25 : 19.5) + view.far) * (1 - punch * 0.05);
   shake = Math.max(0, shake - dt * 2.8);
   const s = shake * shake * 0.5;
   camera.position.copy(eye.set(at.x + Math.sin(T * 71) * s, d * 0.8 + Math.sin(T * 83) * s, at.z + d * 0.6));
@@ -79,10 +83,11 @@ function start() {
   world.reset();
   view.reset();
   fx.reset();
+  kills.reset();
   floats.clear();
   stick.reset();
-  shake = freeze = combo = lastTick = 0;
-  $('banner').className = '';
+  shake = freeze = punch = combo = lastTick = 0;
+  $('banner').className = $('combo').className = '';
   show('playing');
 }
 function pause(on) {
@@ -131,12 +136,18 @@ function react(e) {
   const shop = { x: D.SHOP.x - 0.6, y: 1.4, z: D.SHOP.z };
   switch (e.type) {
     case 'hit': fx.burst(e.x, e.boss ? 1.8 : 0.7, e.z, e.boss ? 5 : 3, ['#ffffff', '#ffd0c0'], 5); if (e.boss) shake = Math.max(shake, 0.35); break;
+    case 'swing':
+      if (!e.spin) break;
+      fx.ring(p.x, p.z, e.reach * 1.25, '#ffffff');
+      shake = Math.max(shake, 0.45);
+      punch = Math.max(punch, 0.6);
+      break;
     case 'kill':
-      fx.burst(e.x, 0.6, e.z, e.big ? 26 : 11, [D.CRAB_COLORS[Math.min(e.area, 6)], '#ffffff', '#ffd9c8'], e.big ? 9 : 6);
+      kills.kill(e, p);
       if (!e.mine) break;
-      if (e.big) { fx.ring(e.x, e.z, 4, '#ffffff'); freeze = 0.05; buzz(25); }
-      shake = Math.max(shake, e.big ? 0.8 : 0.3);
-      if (combo > 4 && combo % 5 === 0) floats.add(t('{0}連続！', [combo]), p.x, p.z, 'combo', 3);
+      if (e.big) { freeze = 0.07; punch = 1; buzz(30); }
+      shake = Math.max(shake, e.big ? 0.95 : 0.4);
+      showCombo();
       break;
     case 'pick': fan(e.n, 6, (d) => fx.send('meat', { x: e.x, y: 0.4, z: e.z }, null, d)); break;
     case 'give': fan(e.n, 4, (d) => fx.send('meat', back, shop, d)); break;
@@ -164,12 +175,12 @@ function react(e) {
       break;
     case 'raid': banner(t('巨大ガニが来た！'), 'danger'); shake = 1; buzz(60); break;
     case 'bossdown':
-      fx.burst(e.x, 1.6, e.z, 90, ['#d3263f', '#ffffff', ...PARTY], 15);
-      fx.ring(e.x, e.z, 11, '#ffffff');
-      fan(14, 14, (d) => fx.send('bill', { x: e.x, y: 1.5, z: e.z }, { x: D.CASH.x, y: 0.6, z: D.CASH.z }, d));
+      kills.boss(e, p);
+      fan(24, 24, (d) => fx.send('bill', { x: e.x, y: 1.5, z: e.z }, { x: D.CASH.x, y: 0.6, z: D.CASH.z }, d));
       banner(t('巨大ガニをたおした！'), 'rush');
-      shake = 1.4;
-      freeze = 0.14;
+      shake = 1.7;
+      punch = 2;
+      freeze = 0.3;
       buzz(80);
       break;
     case 'smash':
@@ -181,6 +192,17 @@ function react(e) {
     case 'end': finish(); break;
     default:
   }
+}
+
+/** 連続で倒した数。多いほど大きく、熱い色になる */
+function showCombo() {
+  if (combo < 3) return;
+  const el = $('combo');
+  el.textContent = t('{0}連続！', [combo]);
+  el.style.setProperty('--s', Math.min(1.6, 0.8 + combo * 0.016));
+  el.className = '';
+  void el.offsetWidth;
+  el.className = `on ${combo >= 30 ? 'max' : combo >= 12 ? 'hot' : ''}`;
 }
 
 const shown = {};
@@ -204,7 +226,7 @@ function tick(real) {
   const dt = freeze > 0 ? real * 0.15 : real;
   T += dt;
   if (state === 'playing') {
-    if ((comboT -= dt) < 0) combo = 0;
+    if (combo && (comboT -= dt) < 0) { combo = 0; $('combo').className = ''; }
     sim.step(dt, stick.read());
     for (const e of sim.events.splice(0)) react(e);
     goal = nextGoal(sim);
@@ -214,6 +236,7 @@ function tick(real) {
   world.tick(sim, dt, T);
   view.tick(sim, dt, T, state === 'playing' ? goal : null);
   fx.tick(sim, dt);
+  kills.tick(dt, camera.rotation.x);
   follow(real);
   floats.tick(dt);
 }

@@ -32,8 +32,8 @@ export const heroGeo = () => solid([
 ]);
 /** 右手とオノ（振る）。lv で刃が大きく、色が変わる */
 export function axeGeo(lv) {
-  const hex = ['#cfd8e3', '#cfd8e3', '#8fe0ff', '#8fe0ff', '#ffd84d', '#ffd84d', '#ff8fe0', '#ff8fe0', '#b6ff6a'][Math.min(8, lv)];
-  const s = 1 + Math.min(10, lv) * 0.09;
+  const hex = ['#cfd8e3', '#8fe0ff', '#4fb8ff', '#ffd84d', '#ff9238', '#ff7fe0', '#b98aff'][Math.min(6, lv)];
+  const s = 1 + Math.min(6, lv) * 0.16;
   return solid([
     [box(0.2, 0.22, 0.6), '#1f7fe0', 0, 0, 0.25], [ball(0.15), '#ff8a3d', 0, 0, 0.6],
     [cyl(0.055, 0.065, 1.5 * s, 6), '#9a6236', 0, 0.35 * s, 0.62], [box(0.12, 0.52 * s, 0.62 * s), hex, 0, 0.9 * s, 0.62 + 0.34 * s], [box(0.07, 0.68 * s, 0.14), '#ffffff', 0, 0.9 * s, 0.62 + 0.68 * s], [box(0.16, 0.3 * s, 0.22), '#5b6b80', 0, 0.9 * s, 0.55],

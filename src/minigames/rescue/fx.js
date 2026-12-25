@@ -4,7 +4,7 @@ import { itemGeo, flat } from './models.js';
 import { instanced, put } from './view.js';
 
 const FLY = 0.3;
-const BITS = 260;
+const BITS = 620;
 const SNOW = 150;
 const C = new THREE.Color();
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -14,7 +14,7 @@ export class Effects {
   constructor(scene) {
     this.items = { meat: instanced(scene, itemGeo.meat(), flat, 340), cooked: instanced(scene, itemGeo.cooked(), flat, 90), bill: instanced(scene, itemGeo.bill(), flat, 420) };
     this.mesh = instanced(scene, new THREE.TetrahedronGeometry(0.22), new THREE.MeshBasicMaterial(), BITS, true);
-    this.rings = Array.from({ length: 6 }, () => {
+    this.rings = Array.from({ length: 14 }, () => {
       const m = new THREE.Mesh(new THREE.RingGeometry(0.84, 1, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
       m.visible = false;
       scene.add(m);

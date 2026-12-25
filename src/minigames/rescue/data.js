@@ -17,31 +17,29 @@ export const QUEUE = { x: -0.9, gap: 1.2, n: 9 }; // 列は売り場の左への
 export const WARM = [6.6, 8, 9.4, 10.8, 12.2, 13.6, 15];
 
 export const PAD_R = 1.45;
-/** 強化の種類と床の場所 */
+/**
+ * 強化は4種類。床の場所はずっと同じ。4つそろえると、次の段階の4つが出る（片方だけ上げて行き詰まることがない）。
+ * 1段階目だけは、1つ買うごとに右の床が現れる
+ */
 export const PADS = {
-  axe: { name: t('オノ'), x: -3.6, z: 7.3 },
-  bag: { name: t('かばん'), x: 0, z: 7.3 },
-  shop: { name: t('売り場'), x: 3.6, z: 7.3 },
-  boots: { name: t('くつ'), x: 3.6, z: 10.4 },
-  hunter: { name: t('狩り係'), x: -3.6, z: 10.4 },
-  carrier: { name: t('運び係'), x: 0, z: 10.4 },
-  stove: { name: t('ストーブ'), x: -4.6, z: 0.4 },
+  axe: { name: t('オノ'), x: -4.8, z: 7.6 },
+  bag: { name: t('かばん'), x: -1.6, z: 7.6 },
+  crew: { name: t('仲間'), x: 1.6, z: 7.6 },
+  stove: { name: t('ストーブ'), x: 4.8, z: 7.6 },
 };
-/** 買う順番。床に出るのは、この先頭の2つだけ（何を買うか迷わせない） */
-export const ORDER = [
-  'axe', 'bag', 'stove', 'hunter', 'axe', 'shop', 'carrier', 'bag', 'stove', 'axe', 'boots', 'hunter', 'shop', 'bag', 'stove', 'axe', 'carrier', 'hunter', 'shop', 'axe',
-  'stove', 'bag', 'boots', 'hunter', 'axe', 'shop', 'carrier', 'stove', 'bag', 'axe', 'hunter', 'shop', 'axe', 'stove', 'bag', 'boots', 'carrier', 'axe', 'shop', 'hunter',
-  'axe', 'bag', 'shop', 'axe', 'bag', 'shop', 'axe', 'bag', 'shop', 'axe',
-];
-export const costAt = (i) => Math.round(9 * 1.2 ** i);
+export const MAX = 6;
+export const COST = { base: 9, up: 1.5 };
+export const costOf = (id, lv) => Math.round(COST.base * COST.up ** (lv * 4 + Object.keys(PADS).indexOf(id)));
 
-export const powerOf = (lv) => 1.1 * 1.5 ** lv;
-export const reachOf = (lv) => 2.3 + lv * 0.13;
-export const capOf = (lv) => Math.round(10 * 1.6 ** lv);
-export const speedOf = (lv) => 7.6 + lv * 0.9;
+export const SPEED = 9.4;
+export const powerOf = (lv) => 1.2 * 1.9 ** lv;
+export const reachOf = (lv) => 2.4 + lv * 0.2;
+export const capOf = (lv) => Math.round(12 * 1.9 ** lv);
 export const SWING = 0.26;
-/** 肉1つの値段（奥の狩り場ほど、売り場が良いほど高い） */
-export const priceOf = (area, shop) => 3 * 1.42 ** area * 1.28 ** shop;
+/** 4回に1回は大回転：まわり全部を強くなぎ払う */
+export const SPIN = { every: 4, reach: 1.55, power: 1.8 };
+/** 肉1つの値段（ストーブを強化して奥へ進むほど高い） */
+export const priceOf = (area) => 3 * 2.3 ** area;
 
 /** カニ。奥へ進む（ストーブの Lv が上がる）ほど強く、肉が多い */
 export const CRAB = { n: 40, hp: 1.6, meat: 1, r: 0.6, speed: 2.7, see: 7, back: 1.6 };

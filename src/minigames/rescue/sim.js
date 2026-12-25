@@ -17,8 +17,6 @@ export class CampSim {
     this.stock = 0; // 売り場にある肉
     this.cash = 0; // 置かれた代金
     this.lv = Object.fromEntries(Object.keys(D.PADS).map((k) => [k, 0]));
-    this.bought = 0;
-    this.open = [0, 1]; // 床に出ている ORDER の番号
     this.paid = {};
     this.p = { x: 0, z: 1.4, vx: 0, vz: 0, yaw: Math.PI };
     this.crabs = [];
@@ -29,6 +27,8 @@ export class CampSim {
     this.raids = 0;
     this.queue = [];
     this.swing = 0; // 振っている間は正
+    this.swings = 0;
+    this.spin = false; // 大回転の最中
     this.clock = { hit: 0, serve: 0, pad: 0 };
     this.stats = { crabs: 0, served: 0, boss: 0, ups: 0 };
     this.events = [];
@@ -45,7 +45,7 @@ export class CampSim {
   get full() { return this.bag >= this.cap; }
   get power() { return D.powerOf(this.lv.axe); }
   get reach() { return D.reachOf(this.lv.axe); }
-  get price() { return D.priceOf(this.area, this.lv.shop); }
+  get price() { return D.priceOf(this.area); }
 
   /** 雪の上に1匹。near なら、ストーブの近くの縁に出す */
   _crab(near = false) {
@@ -78,7 +78,7 @@ export class CampSim {
   _move(dt, dir) {
     const p = this.p;
     const n = Math.hypot(dir.x, dir.z);
-    const v = D.speedOf(this.lv.boots) * Math.min(1, n);
+    const v = D.SPEED * Math.min(1, n);
     const k = 1 - Math.exp(-dt * 16);
     p.vx += ((n ? dir.x / n : 0) * v - p.vx) * k;
     p.vz += ((n ? dir.z / n : 0) * v - p.vz) * k;
@@ -157,14 +157,19 @@ export class CampSim {
     this.swing = Math.max(0, this.swing - dt);
     this.clock.hit -= dt;
     if (this.clock.hit > 0) return;
-    const near = this.crabs.filter((c) => dist(c, this.p) < this.reach + (c.big ? 0.5 : 0));
-    const b = this.boss && dist(this.boss, this.p) < this.reach + D.BOSS.r ? this.boss : null;
+    const spin = (this.swings + 1) % D.SPIN.every === 0;
+    const reach = this.reach * (spin ? D.SPIN.reach : 1);
+    const power = this.power * (spin ? D.SPIN.power : 1);
+    const near = this.crabs.filter((c) => dist(c, this.p) < reach + (c.big ? 0.5 : 0));
+    const b = this.boss && dist(this.boss, this.p) < reach + D.BOSS.r ? this.boss : null;
     if (!near.length && !b) return;
+    this.swings++;
+    this.spin = spin;
     this.clock.hit = D.SWING;
     this.swing = D.SWING;
-    this.emit('swing');
-    for (const c of near) this._hurt(c, this.power, true);
-    if (b) this._hurtBoss(this.power);
+    this.emit('swing', { spin, reach });
+    for (const c of near) this._hurt(c, power, true);
+    if (b) this._hurtBoss(power);
   }
 
   _hurt(c, n, mine) {
@@ -187,7 +192,7 @@ export class CampSim {
     this.boss = null;
     this.stats.boss++;
     for (let i = 0; i < 8; i++) this._drop(b.x + Math.cos(i * 0.785) * 1.8, b.z + Math.sin(i * 0.785) * 1.8, Math.ceil((D.BOSS.meat * D.crabMeat(this.area)) / 8));
-    const coin = Math.round(D.costAt(this.bought) * 0.8);
+    const coin = Math.round(this.shown[0] ? this.shown[0].cost * 0.8 : this.earned * 0.08);
     this.cash += coin;
     this.earned += coin;
     this.emit('bossdown', { x: b.x, z: b.z, coin });

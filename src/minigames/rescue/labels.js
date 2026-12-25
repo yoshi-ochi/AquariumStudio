@@ -35,14 +35,15 @@ export class Pad {
 
   update(u, coins, T) {
     this.mesh.visible = Boolean(u);
-    if (!u) return;
+    if (!u) { this.now = ''; return; }
     const { g } = this;
     const ready = coins >= u.left;
-    if (this.i !== u.i) { this.i = u.i; this.born = T; }
+    const now = `${u.id}${u.lv}`;
+    if (this.now !== now) { this.now = now; this.born = T; }
     const age = Math.min(1, (T - this.born) * 3);
     this.mesh.position.set(u.x, 0.07, u.z);
     this.mesh.scale.setScalar(age * (1 + Math.sin(age * Math.PI) * 0.3) * (ready ? 1 + Math.sin(T * 7) * 0.04 : 1) + 0.001);
-    const key = `${u.i}|${u.left}|${ready}`;
+    const key = `${now}|${u.left}|${ready}`;
     if (key === this.key) return;
     this.key = key;
     g.clearRect(0, 0, 256, 256);

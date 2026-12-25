@@ -93,7 +93,7 @@ export function createWorld(scene) {
       uni.uGlow.value = Math.max(0, uni.uGlow.value - dt * 0.8);
       jump = Math.max(0, jump - dt * 2.2);
       if (lv !== sim.lv.stove) { lv = sim.lv.stove; stove.geometry.dispose(); stove.geometry = stoveGeo(lv); }
-      if (shopLv !== sim.lv.shop) { shopLv = sim.lv.shop; shop.geometry.dispose(); shop.geometry = shopGeo(shopLv); }
+      if (shopLv !== sim.lv.stove) { shopLv = sim.lv.stove; shop.geometry.dispose(); shop.geometry = shopGeo(shopLv); }
       const s = 1 + Math.sin(jump * Math.PI * 3) * 0.2 * jump;
       stove.scale.set(2 - s, s, 2 - s);
       const k = 1 + lv * 0.07;

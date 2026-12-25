@@ -28,6 +28,7 @@ const HOT = new THREE.Color('#ffffff').multiplyScalar(2.2);
 const COLD = new THREE.Color('#b4e0ff');
 const WARM = new THREE.Color('#ffffff');
 const TRAIL = 9;
+const AXE_GLOW = ['#ffffff', '#9fe8ff', '#5cc8ff', '#ffe45c', '#ff9f3d', '#ff7fe0', '#c79bff'];
 
 /** 進行（sim.js）の中身を、そのまま3Dに映す */
 export class View {
@@ -45,10 +46,11 @@ export class View {
     this.axe.position.set(0.5, 1.15, 0.05);
     this.hero.add(new THREE.Mesh(heroGeo(), flat), this.axe);
     this.slash = new THREE.Mesh(new THREE.RingGeometry(0.55, 1, 24, 1, 0, 2.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    this.whirl = new THREE.Mesh(new THREE.RingGeometry(0.62, 1, 40, 1, 0, 5.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     this.trail = instanced(scene, new THREE.ShapeGeometry(new THREE.Shape([[-0.5, -0.32], [0, 0.18], [0.5, -0.32], [0.5, 0.05], [0, 0.55], [-0.5, 0.05]].map(([x, y]) => new THREE.Vector2(x, y)))).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd21f', side: THREE.DoubleSide, depthWrite: false, transparent: true }), TRAIL);
     this.mark = new THREE.Mesh(cyl(0.62, 0, 1.1, 10), new THREE.MeshBasicMaterial({ color: '#ffd21f' }));
-    scene.add(this.boss, this.hero, this.slash, this.mark);
-    this.pads = [new Pad(scene), new Pad(scene)];
+    scene.add(this.boss, this.hero, this.slash, this.whirl, this.mark);
+    this.pads = Object.keys(D.PADS).map((id) => ({ id, pad: new Pad(scene) }));
     this.shopMat = mat(scene, D.SHOP.x, D.SHOP.z - 1.7, 3.4, 1.7, '#ff7a5c');
     this.cashMat = mat(scene, D.CASH.x, D.CASH.z, 2.9, 2.5, '#3ecb72');
     this.fullTag = new Tag(scene);
@@ -73,7 +75,7 @@ export class View {
     this._hero(sim, dt, T);
     this._guide(sim, T, goal);
     const shown = sim.shown;
-    this.pads.forEach((p, k) => p.update(shown[k], sim.coins, T));
+    for (const { id, pad } of this.pads) pad.update(shown.find((u) => u.id === id), sim.coins, T);
     this.shade.count = this.n;
     this.shade.instanceMatrix.needsUpdate = true;
   }
@@ -142,18 +144,27 @@ export class View {
     h.position.set(p.x, Math.abs(Math.sin(T * 13)) * 0.2 * run, p.z);
     const k = 1 - sim.swing / D.SWING; // 0→1 で振り抜く
     const on = sim.swing > 0;
-    h.rotation.set(0, turn(h.rotation.y, p.yaw, Math.min(1, dt * 18)), Math.sin(T * 13) * 0.06 * run);
+    this.face = turn(this.face ?? 0, p.yaw, Math.min(1, dt * 18));
+    const whirl = on && sim.spin;
+    h.rotation.set(0, this.face + (whirl ? k * Math.PI * 2 : 0), Math.sin(T * 13) * 0.06 * run);
     const spring = Math.sin(this.pop * Math.PI * 2) * 0.25 * this.pop;
     h.scale.set(1.12 - spring * 0.5, 1.12 + spring, 1.12 - spring * 0.5);
-    this.axe.rotation.set(on ? 0.9 : -0.35 + Math.sin(T * 13) * 0.25 * run, on ? 1.5 - k * 3 : 0, 0);
+    this.axe.rotation.set(on ? 0.9 : -0.35 + Math.sin(T * 13) * 0.25 * run, whirl ? 0 : on ? 1.5 - k * 3 : 0, 0);
     this._shade(p.x, p.z, 1.05);
-    // 振った跡の弧
+    // 振った跡の弧。大回転では、まわり全部を光の輪がなぎ払う
+    const glow = AXE_GLOW[Math.min(AXE_GLOW.length - 1, sim.lv.axe)];
     this.slash.visible = on;
     this.slash.position.set(p.x, 0.9, p.z);
     this.slash.rotation.y = p.yaw + 1.6 - k * 3.2 - 2.9;
-    this.slash.scale.setScalar(sim.reach);
-    this.slash.material.opacity = on ? (1 - k) * 0.75 : 0;
-    this.slash.material.color.set(sim.lv.axe > 6 ? '#ff9fe6' : sim.lv.axe > 3 ? '#ffe45c' : sim.lv.axe > 1 ? '#9fe8ff' : '#ffffff');
+    this.slash.scale.setScalar(sim.reach * (whirl ? D.SPIN.reach : 1));
+    this.slash.material.opacity = on ? (1 - k) * 0.85 : 0;
+    this.slash.material.color.set(glow);
+    this.whirl.visible = whirl;
+    this.whirl.position.copy(this.slash.position);
+    this.whirl.rotation.y = this.slash.rotation.y + k * 4;
+    this.whirl.scale.setScalar(sim.reach * D.SPIN.reach * (0.6 + 0.4 * Math.sqrt(k)));
+    this.whirl.material.opacity = whirl ? 1 - k * k : 0;
+    this.whirl.material.color.set(glow);
     if (sim.full) this.fullTag.show(p.x, 3.3 + Math.min(4, sim.cap * 0.05), p.z, t('満杯'), '#ff5a3c');
     else this.fullTag.hide();
   }

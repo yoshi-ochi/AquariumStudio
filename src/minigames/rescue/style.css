@@ -39,6 +39,12 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 @keyframes banner { 0% { opacity: 0; transform: translateX(-60%) skewX(-14deg); } 18% { opacity: 1; transform: translateX(2%) skewX(-6deg); } 72% { opacity: 1; transform: translateX(4%) skewX(-6deg); } 100% { opacity: 0; transform: translateX(70%) skewX(-14deg); } }
 @media (prefers-reduced-motion: reduce) { #teach .hand i { animation: none; } }
 
+#combo { position: absolute; right: 14px; bottom: calc(12% + env(safe-area-inset-bottom)); opacity: 0; font-size: 34px; line-height: 1; color: #fff; white-space: nowrap; transform-origin: right bottom; -webkit-text-stroke: 8px #16395f; paint-order: stroke fill; }
+#combo.hot { color: #ffe05c; -webkit-text-stroke-color: #b8321f; }
+#combo.max { color: #fff; -webkit-text-stroke-color: #e0218a; }
+#combo.on { animation: combo .9s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes combo { 0% { opacity: 1; transform: scale(calc(var(--s) * 1.45)) rotate(-7deg); } 22%, 75% { opacity: 1; transform: scale(var(--s)) rotate(-4deg); } 100% { opacity: 0; transform: scale(var(--s)) rotate(-4deg); } }
+
 .float { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; font-size: 18px; -webkit-text-stroke: 4px #16395f; paint-order: stroke fill; }
 .float.coin { font-size: 24px; color: #ffe05c; }
 .float.up { font-size: 28px; color: #8dffb4; }
