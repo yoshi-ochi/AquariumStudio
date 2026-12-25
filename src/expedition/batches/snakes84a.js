@@ -1,7 +1,7 @@
-import { hash3, pipe, pit, smooth, thorns } from './reptile84.js';
+import { hash3, pit, smooth, thorns } from './reptile84.js';
 import { Faces, cheek, crown, decal, mix, snake, span } from './snakeKit84.js';
 
-/** 第84弾のヘビ（日本の4種と、水の2種）。数値と出典は docs/model/batches/84.md */
+/** 第84弾のヘビ（日本の4種と、水の1種）。数値と出典は docs/model/batches/84.md */
 
 /** アオダイショウ：長く細めの体、暗い緑に、うすく残る4本の縦じま。角ばった幅の広い吻 */
 export function aodaishou(c) {
@@ -137,40 +137,6 @@ export function habu(c) {
       cheek(x, [[0.58, 68, 78], [0.42, 74, 88], [0.24, 80, 94], [0.08, 86, 96]], dark);
       crown(x, [[0.66, 10, 22], [0.46, 14, 32], [0.26, 22, 44], [0.06, 26, 44]], dark);
       for (const q of [1, -1]) x.parts.push(pit(x.on(x.h(0.8), 76, q, 0.0002), 0.0013, dark));
-    },
-  });
-}
-
-/** ヒゲミズヘビ：吻から前へ開いて出る、うろこに覆われた2本の触角。角ばった平たい頭、ざらついた褐色の体に暗い横帯と淡い縦の帯。尾で体を支え、J の形に曲げて魚を待つ姿 */
-export function higemizuhebi(c) {
-  const brown = mix(c.colors.body, 0x7a5c3c, 0.35);
-  const dark = mix(c.colors.fin, 0x33261a, 0.45);
-  const tan = mix(c.colors.belly, 0xd8bc90, 0.4);
-  const hs = 0.925;
-  const n = 48;
-  const band = (s) => Math.floor((s / hs) * (n - 1) + 0.01) % 4 < 2; // 輪切り2つごとに濃淡を替える
-  return snake({
-    path: [[-0.02, 0.1, 0.03], [0.05, 0.05, 0.02], [0.03, -0.03, 0.03], [-0.07, -0.06, 0.04], [-0.17, -0.03, 0.05], [-0.25, 0.04, 0.09], [-0.24, 0.12, 0.16], [-0.13, 0.14, 0.23], [0.0, 0.09, 0.28], [0.12, 0.03, 0.31], [0.23, 0, 0.305], [0.31, 0, 0.255], [0.36, 0, 0.19]], rev: true,
-    R: [[0, 2], [0.06, 8], [0.18, 15], [0.34, 23], [0.55, 28], [0.75, 24], [0.87, 18]],
-    head: { L: 0.075, neck: 16, w: 21, t: 13, b: 11.5, type: 'broad', opt: { sq: 1 }, nose: [0.9, 34] },
-    n, wide: 1.06,
-    zones: () => [
-      { n: 2, to: () => 42, hex: (s, d, h) => (s > hs ? mix(brown, dark, 0.25 + 0.3 * h) : mix(brown, dark, (band(s) ? 0.62 : 0.12) + 0.25 * h)) },
-      { n: 1, to: () => 60, hex: (s, d, h) => mix(tan, brown, (band(s) ? 0.4 : 0.1) + 0.2 * h) },
-      { n: 1, to: () => 102, hex: (s, d, h) => mix(dark, brown, (band(s) ? 0.05 : 0.3) + 0.25 * h) },
-      { n: 1, to: () => 128, hex: (s, d, h) => mix(tan, 0xe8d0a8, 0.3 * h) },
-      { n: 2, to: () => 180, hex: (s, d, h) => (band(s) ? mix(tan, brown, 0.45 + 0.2 * h) : mix(tan, brown, 0.1 * h)) },
-    ],
-    eye: { k: 0.6, deg: 58, r: 3.8, lid: dark, iris: 0xb89458, pupil: 'slit' },
-    tongueHex: null, ground: false,
-    dress: ({ on, h, frame, parts }) => { // 2本の触角：吻の先の両脇から前と横へ開く、葉のように少し平たい肉質の突起
-      const f = frame(1);
-      for (const q of [1, -1]) {
-        const o = on(h(0.95), 60, q, -0.003).p;
-        const dir = f.t.clone().addScaledVector(f.b, q * 0.75).addScaledVector(f.n, 0.2).normalize();
-        const pts = [0, 0.25, 0.5, 0.75, 1].map((u) => o.clone().addScaledVector(dir, 0.052 * u).addScaledVector(f.n, 0.012 * u * u).toArray());
-        parts.push(pipe(pts, [0.0052, 0.0064, 0.0058, 0.0042, 0.0008], (j) => (j % 2 ? mix(brown, tan, 0.55) : mix(brown, dark, 0.35)), { steps: 7, seg: 5 }));
-      }
     },
   });
 }

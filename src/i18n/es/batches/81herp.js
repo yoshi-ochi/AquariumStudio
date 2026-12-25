@@ -34,7 +34,6 @@ export default {
   yamakagashi: ['Culebra tigre japonesa', 'Una serpiente venenosa que come ranas junto al agua. Además del veneno de sus colmillos traseros, almacena en el cuello el veneno de los sapos que come para defenderse.'],
   mamushi: ['Mamushi japonesa', 'Una serpiente venenosa corta y gruesa con dibujos en forma de moneda. Percibe el calor con un órgano situado entre los ojos y la nariz. No pone huevos: pare crías.'],
   habu: ['Habu de Okinawa', 'Una serpiente grande y muy venenosa de las islas de Okinawa y Amami. Se mueve de noche y busca ratones y otras presas con órganos que detectan el calor.'],
-  higemizuhebi: ['Serpiente con tentáculos', 'Una serpiente acuática con dos tentáculos en el hocico. Espera con el cuerpo curvado y, moviendo la zona cercana al cuello, hace que el pez que huye vaya hacia su boca.'],
   yasurihebi: ['Serpiente lima de Java', 'Una serpiente acuática de piel holgada como una lima. Con sus escamas ásperas enrolla y sujeta a los peces resbaladizos.'],
   amimenishiki: ['Pitón reticulada', 'La serpiente que alcanza mayor longitud del mundo. Tiene un dibujo en forma de red. No es venenosa: se enrosca en su presa y la aprieta. La madre abraza los huevos para protegerlos.'],
   ballpython: ['Pitón bola', 'Una serpiente que, al asustarse, mete la cabeza dentro y se hace una bola. Vive en sabanas de África occidental y otros lugares, y de día descansa en agujeros.'],
