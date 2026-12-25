@@ -1,4 +1,4 @@
-import { aodaishou, habu, higemizuhebi, mamushi, yamakagashi, yasurihebi } from './snakes84a.js';
+import { aodaishou, habu, mamushi, yamakagashi, yasurihebi } from './snakes84a.js';
 import { amimenishiki, ballpython, emeraldboa, garagarahebi, kingcobra, muchihebi } from './snakes84b.js';
 import { caimantokage, erimakitokage, hokaketokage, kanahebi, komodo, nihontokage } from './lizards84a.js';
 import { armadillotokage, hederaoyamori, jacksonchameleon } from './lizards84b.js';
@@ -11,7 +11,6 @@ export default {
   yamakagashi,
   mamushi,
   habu,
-  higemizuhebi,
   yasurihebi: (c) => ({ parts: yasurihebi(c), mode: 0 }), // 体をくねらせて泳ぐ
   amimenishiki,
   ballpython,

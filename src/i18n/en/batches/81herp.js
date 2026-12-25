@@ -34,7 +34,6 @@ export default {
   yamakagashi: ['Tiger keelback', 'A venomous snake that eats frogs by the water. Besides venom from its rear fangs, it defends itself with toad poison it eats and stores in its neck.'],
   mamushi: ['Japanese mamushi', 'A short, thick venomous snake with rows of coin-like markings. It senses heat with an organ between its eyes and nostrils. It bears live young instead of laying eggs.'],
   habu: ['Habu', 'A large, highly venomous snake of the Okinawa and Amami islands. Active at night, it seeks mice and other prey with its heat-sensing organs.'],
-  higemizuhebi: ['Tentacled snake', 'A water snake with two tentacles on its snout. It waits with its body bent and twitches near its neck to send fleeing fish toward its own mouth.'],
   yasurihebi: ['Javan file snake', 'A water snake with baggy, file-like skin. With its rough scales it coils around slippery fish and holds them.'],
   amimenishiki: ['Reticulated python', 'The world\'s longest snake, with a net-like pattern on its body. Non-venomous, it coils around prey and squeezes. The mother wraps around her eggs to guard them.'],
   ballpython: ['Ball python', 'A snake that tucks its head inside and curls into a ball when startled. It lives on grasslands in West Africa and elsewhere and rests in burrows by day.'],

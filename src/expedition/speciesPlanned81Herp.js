@@ -47,7 +47,6 @@ export const GACHA_81_HERP = [
   re('yamakagashi', 'ヤマカガシ', 1, 2, 8, 0x5a5c34, 0xe0d8a8, 0xc8442a, 'Rhabdophis tigrinus', 'shore', 'temperate', '水辺でカエルを食べる毒ヘビ。奥歯の毒のほかに、食べたヒキガエルの毒を首にためて身を守る。'),
   re('mamushi', 'ニホンマムシ', 0.55, 2, 9, 0x7a5a3e, 0xc8b490, 0x3e2c20, 'Gloydius blomhoffii', 'shore', 'temperate', '銭形の模様が並ぶ、太く短い毒ヘビ。目と鼻の間にある器官で熱を感じる。卵ではなく子ヘビを産む。'),
   re('habu', 'ハブ', 1.6, 3, 20, 0xb89a3a, 0xe8e0c0, 0x4a3e22, 'Protobothrops flavoviridis', 'land', 'tropical', '沖縄や奄美の島にすむ、強い毒をもつ大きなヘビ。夜に動き、熱を感じる器官でネズミなどの獲物を探す。'),
-  re('higemizuhebi', 'ヒゲミズヘビ', 0.7, 4, 42, 0x7a5a3e, 0xb89a78, 0x54402c, 'Erpeton tentaculatum', 'water', 'tropical', '鼻先に2本のひげをもつ水のヘビ。体を曲げて待ち、首の近くを動かして、逃げる魚を自分の口のほうへ向かわせる。'),
   re('yasurihebi', 'ジャワヤスリヘビ', 1.8, 3, 22, 0x6a5240, 0xb8a488, 0x4e3c2e, 'Acrochordus javanicus', 'water', 'tropical', 'だぶついたヤスリのような皮ふをもつ水のヘビ。ざらざらのうろこで、すべりやすい魚を巻いて押さえる。'),
   re('amimenishiki', 'アミメニシキヘビ', 5, 4, 65, 0x9a7a44, 0xe4dcc0, 0x2a2420, 'Malayopython reticulatus', 'land', 'tropical', '世界で最も長くなるヘビ。体に網目模様がある。毒はなく、獲物に巻き付いて締める。母親は卵を抱いて守る。'),
   re('ballpython', 'ボールニシキヘビ', 1.2, 2, 10, 0x3a2a20, 0xe8dcc4, 0xb8864a, 'Python regius', 'land', 'tropical', 'おどろくと頭を中に入れ、ボールのように丸くなるヘビ。西アフリカなどの草原にすみ、昼は穴の中で休む。'),
