@@ -34,7 +34,6 @@ export default {
     mudpuppy: H(0.12),
     ashinashi: ['wander', 0.25, { pause: 0.5, layer: [0.03, 0.4], events: ['breathe'] }], // 水の底をくねって泳ぎ、息をつぎに上がる
     ...all(SNAKES, () => H(0.12)),
-    higemizuhebi: ['cling', 0.1], // 尾で水草につかまり、体を曲げて待つ
     yasurihebi: ['wander', 0.2, { pause: 0.5, layer: [0.03, 0.4], events: ['breathe'] }], // 水の底を泳ぎ、陸へはほとんど上がらない
     ...all(LAND_TURTLES, () => H(0.1)),
     ...all(WATER_TURTLES, () => H(0.16)),

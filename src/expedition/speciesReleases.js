@@ -719,7 +719,6 @@ export const RELEASES = {
   yamakagashi: '2026-12-25',
   mamushi: '2026-12-25',
   habu: '2026-12-25',
-  higemizuhebi: '2026-12-25',
   yasurihebi: '2026-12-25',
   amimenishiki: '2026-12-25',
   ballpython: '2026-12-25',
