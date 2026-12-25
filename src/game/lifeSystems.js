@@ -10,6 +10,7 @@ import { CARE_GAP } from '../breeding/breedData.js';
 import { tankLabel } from '../tanks/tankLabel.js';
 import { Crowd } from '../visitors/crowd.js';
 import { CareView, EventView, ZukanView } from './lifeViews.js';
+import { fmtLeft, jobSeconds } from '../management/buildTimes.js';
 import { EVENTS, GOALS, OFFLINE_MAX_HOURS, OFFLINE_RATE } from './gameData.js';
 import { goalStats } from './goalStats.js';
 import { EARN } from '../management/walletData.js';
@@ -153,6 +154,11 @@ export class LifeSystems {
     this.toast(text, { duration: 5000 });
   }
 
+  /** 長い工事が終わった：メールで知らせる（builder.js の onLongDone） */
+  buildDone(job) {
+    this.mail.add({ key: `build:${job.kind}:${job.id}:${job.start}`, kind: 'build', title: tr('{0}の工事が完了しました', [job.label]), body: tr('{0}の工事が終わり、使えるようになりました。', [fmtLeft(jobSeconds(job))]) });
+  }
+
   /** 飼育員が足りていれば自動でエサやり */
   _husbandry() {
     const staffed = this.ops.staff.keeper >= this.ops.required.keeper;
@@ -222,10 +228,7 @@ export class LifeSystems {
     if (!(away >= 300)) return;
     const maxH = this.offlineHours();
     const secs = Math.min(away, maxH * 3600);
-    const visitors = Math.round(this.manager.totalAppeal() * this.economy.stage.visitorFactor * visitorMult);
-    const income = visitors * INCOME_PER_VISITOR * secs * OFFLINE_RATE;
-    const wages = (this.ops.wages + this.extraCostPerSec()) * secs * OFFLINE_RATE; // 環境保護区の差し引きの維持費も
-    const net = Math.max(0, Math.floor(income - wages));
+    const { visitors, income, wages, net } = this.offlineSums(secs, visitorMult);
     const prev = this.state.offline;
     this.state.offline = {
       away: Math.floor(away) + (prev?.away ?? 0),
@@ -235,6 +238,14 @@ export class LifeSystems {
       net: net + (prev?.net ?? 0),
       capped: away > maxH * 3600 ? maxH : prev?.capped ?? 0,
     };
+  }
+
+  /** 留守の secs 秒ぶんの来館者・入館料・賃金・差し引き（いまの館のようすで計算） */
+  offlineSums(secs, visitorMult) {
+    const visitors = Math.round(this.manager.totalAppeal() * this.economy.stage.visitorFactor * visitorMult);
+    const income = visitors * INCOME_PER_VISITOR * secs * OFFLINE_RATE;
+    const wages = (this.ops.wages + this.extraCostPerSec()) * secs * OFFLINE_RATE; // 環境保護区の差し引きの維持費も
+    return { visitors, income, wages, net: Math.max(0, Math.floor(income - wages)) };
   }
 
   /** 受け取り待ちの留守中の収入を取り出す（取り出したら消える） */

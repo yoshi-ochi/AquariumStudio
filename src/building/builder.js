@@ -1,6 +1,6 @@
 import { getZone } from './blueprint.js';
 import { PEN } from './seaPen.js';
-import { zoneSeconds, stageSeconds, PEN_UNLOCK_SECONDS, PEN_CELL_SECONDS, fmtLeft } from '../management/buildTimes.js';
+import { zoneSeconds, stageSeconds, PEN_UNLOCK_SECONDS, PEN_CELL_SECONDS, fmtLeft, isLongJob } from '../management/buildTimes.js';
 import { pickBoost } from '../ui/boostPicker.js';
 import { getParcel, RESERVE_LEVEL, PARCEL_BUILD_SECONDS } from '../reserve/reserveData.js';
 import { t } from '../i18n/i18n.js';
@@ -10,7 +10,7 @@ import { t } from '../i18n/i18n.js';
  * 増築タブ・館内エリア・生け簀・拡張ボタンはここを通す。同時に進められる工事は1件。
  */
 export class Builder {
-  constructor({ construction, economy, seaPen, items, wallet, toast, getUnlocked, onZone, onStage, onPen, onPenCell, onReserve, onChange }) {
+  constructor({ construction, economy, seaPen, items, wallet, toast, getUnlocked, onZone, onStage, onPen, onPenCell, onReserve, onLongDone, onChange }) {
     Object.assign(this, { construction, economy, seaPen, items, wallet, toast, getUnlocked, onChange });
     construction.onComplete = (job) => {
       if (job.kind === 'zone') onZone(job.id);
@@ -18,6 +18,7 @@ export class Builder {
       else if (job.kind === 'pen') onPen();
       else if (job.kind === 'penCell') onPenCell(job.data);
       else if (job.kind === 'reserve') onReserve?.(job.id);
+      if (job.until && isLongJob(job)) onLongDone?.(job); // すぐ終わる工事（until なし）は知らせない
       this.onChange?.();
     };
   }

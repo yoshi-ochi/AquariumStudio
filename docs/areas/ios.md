@@ -3,7 +3,7 @@
 最終更新：2026-12-22
 
 ## いまの状態
-- **App Store**：1.2.1（ビルド 16。英語対応）まで公開済み（2026-12-19 に確認）。出し方は `docs/iphone-release.md` の手順6。次に審査を通す版は、先に `MARKETING_VERSION` を上げる。OTA の下限 `minNativeVersion` は 1.2.0。
+- **App Store**：1.2.1（ビルド 16。英語対応）まで公開済み（2026-12-19 に確認）。出し方は `docs/iphone-release.md` の手順6。次に審査を通す版は、先に `MARKETING_VERSION` を上げる。OTA の下限 `minNativeVersion` は 1.2.2（次に審査を通す版）。
 - **ストアの掲載**：日本語と英語（English (U.S.)。1.2.1 から）。英語のアプリ名は「Aquarium Studio - Akusuta」（「Aquarium Studio」はほかの開発者が使用中）。App内課金12商品の英語の商品名は、商品ごとの版2に入れ、2026-12-19 に審査へ提出した（通るまでは日本語だけが出る）。
 - **作り**：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）。Codemagic の `ios-testflight`（手で動かす。TestFlight まで）と `ios-release`（`v*` のタグで TestFlight → 審査に提出 → 通ったら自動で公開）。main への push では動かない。
 - **ライブアップデート（OTA）**：`@capawesome/capacitor-live-update` を自前の配信で使う。main へのマージで `deploy.yml` が `/AquariumStudio/ota/` に zip と `ota/latest.json` を置き、アプリは起動の画面で最新と比べ、古ければ取って SHA-256 を確かめ、その場で切り替える（電波が無い・遅いときは今の版で始め、次の起動で切り替える。`src/app/liveUpdate.js`）。壊れた版は戻す（20秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。実機は未確認。
@@ -12,6 +12,7 @@
 - **ログイン**：ゲスト（Supabase の匿名アカウント）・メール・Google・Apple（`docs/social-login.md`）。ゲストには「消したら戻せない」注意と、連携の案内を出す。
 - **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と2つの `InfoPlist.strings` の3か所をそろえる。
 - **プライバシー**：`PrivacyInfo.xcprivacy`。追跡なし。メールアドレス・ユーザーID・ゲームの進行・購入履歴・位置（正確／おおよそ）はアプリの機能、製品の操作は分析。UserDefaults は CA92.1。
+- **通知**：`@capacitor/local-notifications`（端末の中の予約だけ。プッシュ通知の権限・鍵は不要、集めるデータも増えない）。1.2.2 から。マージすると OTA の下限も 1.2.2 になり、1.2.1 以前には届かなくなる。決まりは `docs/spec.md` の「通知」。
 - **描画が切られたとき**は読み込み直して復帰する（`src/core/contextGuard.js`。2回目で省エネ、3回目で止める）。
 - **Web版からの案内**：購入ボタンは「Web版では購入できません」と App Store へ（`src/online/appLinks.js`）。iPhone の Safari では、ログイン画面と共有ページにもリンクを出す。
 - TestFlight のアプリは常に Sandbox。自分の Apple アカウントのまま買えば請求されない。
@@ -31,6 +32,7 @@ TestFlight か公開版の iPhone で確かめる：
 - ゲストで始める → ダイヤを買う → Apple を登録 → ログアウトして Apple で入り直し、同じ水族館に入れるか。館長パス（新しい ID）の購入と期限の表示。
 - ウミウシ館（`aquastu.unlock.slugstage`）の購入と復元。大型流木セット（`aquastu.unlock.bigwood`）の購入 → 獲得アイテム一覧 → 所持品。購入の待ち画面の重なりと閉じ方。
 - ミニゲーム5種：閉じるボタンとゲームの上部の表示が、時計・カメラの穴と重ならず押せるか（縦と横）。網あげ拍子は、途中で着信・イヤホンの抜き差しがあっても続けられるか。
+- 通知（1.2.2）：繁殖か長い工事を始めると案内 → iPhone の確認が出るか、アプリを閉じて届くか、終了したアプリをタップして開いたとき繁殖施設・メールが開くか、設定でオフにすると届かないか。8時間以上裏に置いて戻ると「おかえりなさい、館長」が出るか。
 - 起動から最初の画面まで白く光らないか、裏から戻ったときの描画、「省エネ」の発熱、水族館スタンプの位置の許可（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）、プライバシーポリシーが開くか。
 
 そのほか：

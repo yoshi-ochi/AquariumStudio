@@ -20,6 +20,7 @@ import tanks from './tanks.js';
 import ui from './ui.js';
 import minigames from './minigames.js';
 import morphs from './morphs.js';
+import notice from './notice.js';
 import sp1 from './species1.js';
 import sp2 from './species2.js';
 import sp3 from './species3.js';
@@ -29,4 +30,4 @@ import batches from './batches/index.js';
 export const species = { ...sp1, ...sp2, ...sp3, ...batches };
 export { places, joint } from './places.js';
 
-export default { ...account, ...build, ...data1, ...data2, ...furniture, ...hosts, ...seaweed, ...game, ...groups, ...guide, ...life, ...play, ...screens, ...screens2, ...screens3, ...server, ...store, ...tanks, ...ui, ...minigames, ...morphs };
+export default { ...account, ...build, ...data1, ...data2, ...furniture, ...hosts, ...seaweed, ...game, ...groups, ...guide, ...life, ...play, ...screens, ...screens2, ...screens3, ...server, ...store, ...tanks, ...ui, ...minigames, ...morphs, ...notice };
