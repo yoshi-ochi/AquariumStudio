@@ -1,6 +1,7 @@
 import { icon } from '../ui/icons.js';
 import { t } from '../i18n/i18n.js';
 import { VIDEO, guideRect } from './shotPath.js';
+import { preloadWait, waitHtml } from './shotWait.js';
 import { renderPost, renderPosted } from './shotPostUi.js';
 import './shot.css';
 
@@ -46,6 +47,7 @@ export class ShotUi {
   /** 撮影の画面を出す。video：動画を撮れる端末か（null：確認中。まだ撮れない） */
   aim(video) {
     this._clear();
+    preloadWait();
     document.body.classList.add('shooting');
     this.hud.hidden = false;
     this.hud.classList.remove('rec');
@@ -75,9 +77,9 @@ export class ShotUi {
       this.hud.hidden = true;
       this.view.hidden = false;
       this.view.dataset.state = 'export';
-      this.view.innerHTML = `<div class="shot-wait"><b>${t('書き出しています')}</b><div class="shot-bar"><i></i></div><small></small></div>`;
+      this.view.innerHTML = waitHtml();
     }
-    this.view.querySelector('.shot-bar i').style.width = pct;
+    this.view.querySelector('.shot-wait').style.setProperty('--k', k);
     this.view.querySelector('small').textContent = pct;
   }
 

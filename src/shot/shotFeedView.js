@@ -1,5 +1,6 @@
 import { part } from '../ui/sheetPatch.js';
 import { t } from '../i18n/i18n.js';
+import { shotRulesUrl } from '../online/appLinks.js';
 import { cell, esc, num } from './shotCell.js';
 import { ShotRankView } from './shotRankView.js';
 import './shotFeed.css';
@@ -61,7 +62,7 @@ export class ShotFeedView {
     const box = this._box;
     const sort = (id, label) => `<button data-act="sf-sort" data-id="${id}" class="${this.sort === id ? 'active' : ''}">${label}</button>`;
     const head = `<div class="sf-bar"><div class="sp-seg rf-seg">${sort('new', t('新着'))}${sort('hot', t('今日の人気'))}</div><button data-act="sf-reload">${t('再読み込み')}</button></div>`;
-    const mine = `<p class="gs-empty">${this._mine()}</p>`;
+    const mine = `<p class="gs-empty">${this._mine()} <a href="${shotRulesUrl()}" target="_blank" rel="noopener">${t('投稿の決まり')}</a></p>`;
     const cells = box.ids.map((id) => part(cell(this.feed.post(id)))).join('');
     let foot = '';
     if (box.error) foot = `<p class="gs-empty">${esc(box.error)}</p>${box.ids.length ? `<button data-act="sf-more">${t('続きを読み込む')}</button>` : ''}`;

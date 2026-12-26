@@ -1,0 +1,32 @@
+/* ---------- ベストショットの準備中の画面（src/shot/shotWait.js）。書き出しで重い間も動くよう、動きは transform だけ ---------- */
+.shot-wait { --k: 0; display: grid; gap: 12px; justify-items: center; width: min(320px, 86vw); }
+.shot-wait small { font-variant-numeric: tabular-nums; opacity: .8; }
+.sw-sea { position: relative; width: 100%; height: min(230px, 40dvh); overflow: hidden; border-radius: 16px; background: linear-gradient(#3aa6d8, #0f5d93 60%, #0a3f6b); }
+/* 砂の底 */
+.sw-sea::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: -34px; height: 56px; border-radius: 50%; background: #e2cf9f; }
+.sw-one { position: absolute; display: block; width: var(--w); }
+.sw-strip { display: block; aspect-ratio: 4 / 3; overflow: hidden; }
+.sw-strip img { display: block; width: 1600%; max-width: none; height: 100%; animation: sw-swim var(--sec) steps(16) infinite; } /* 16：shotWait.js の SWIM.n */
+@keyframes sw-swim { to { transform: translateX(-100%); } }
+
+/* 左から右へ横切る（--to は自分の幅の何倍まで進むか） */
+.sw-turtle, .sw-clown { left: 0; animation: sw-cross var(--go) linear infinite; }
+@keyframes sw-cross { from { transform: translateX(-110%); } to { transform: translateX(var(--to)); } }
+.sw-turtle { --w: 150px; --go: 11s; --to: 220%; top: 4%; animation-delay: -4.5s; }
+.sw-clown { --w: 84px; --go: 6s; --to: 390%; top: 42%; animation-delay: -2.4s; }
+.sw-clown.b { --w: 58px; --to: 560%; top: 56%; animation-delay: -1.9s; }
+/* その場で上下に漂う */
+.sw-jelly, .sw-mendako { animation: sw-float 3.4s ease-in-out infinite alternate; }
+@keyframes sw-float { from { transform: translateY(8px); } to { transform: translateY(-12px); } }
+.sw-jelly { --w: 74px; right: 5%; top: 16%; opacity: .9; }
+.sw-mendako { --w: 92px; left: 7%; bottom: 8%; z-index: 1; animation-duration: 2.2s; }
+.sw-bubble { position: absolute; bottom: 0; width: var(--s); height: var(--s); border: 1.5px solid rgba(255, 255, 255, .7); border-radius: 50%; animation: sw-rise 6s linear infinite; }
+@keyframes sw-rise { from { transform: translateY(20px); } to { transform: translateY(-260px); } }
+
+/* 進み具合：先頭をハコフグが泳ぐ */
+.sw-track { position: relative; width: 100%; padding-top: 30px; }
+.sw-lead { --w: 60px; top: -4px; left: calc(var(--k) * 100%); margin-left: -34px; }
+.shot-wait .shot-bar i { width: calc(var(--k) * 100%); }
+
+@media (max-height: 420px) { .sw-sea { height: 44dvh; } }
+@media (prefers-reduced-motion: reduce) { .sw-strip img, .sw-one, .sw-bubble { animation-play-state: paused; } }

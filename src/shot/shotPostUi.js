@@ -1,17 +1,7 @@
 import { t } from '../i18n/i18n.js';
-import { privacyUrl } from '../online/appLinks.js';
+import { shotRulesUrl } from '../online/appLinks.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-
-/** 投稿の決まり（docs/best-shot.md の「投稿」「安全」「サーバー」） */
-const RULES = () => [
-  t('性的・暴力的な内容、差別や嫌がらせ、個人情報が分かるものは投稿できません。館内の配置や表示名も対象です'),
-  t('動画のほかに、表示名・館のレベル・いいねの数・投稿した日時が出ます'),
-  t('投稿は1日1本です。公開範囲はあとから変えられません。消しても、その日はもう投稿できません'),
-  t('投稿は翌々日の0時5分ごろに消えます。順位が3位までの投稿は、そこから30日残ります'),
-  t('動画の URL を知っている人は、公開範囲の外でも見られます。消したあとも、最長1日見られることがあります'),
-  t('通報が集まった投稿は自動で隠れます。決まりに反した投稿は運営が消し、投稿を止めることがあります'),
-];
 
 const option = (value, name, note, { checked = false, disabled = false } = {}) => `
   <label class="shot-scope${disabled ? ' off' : ''}">
@@ -21,7 +11,7 @@ const option = (value, name, note, { checked = false, disabled = false } = {}) =
 
 /**
  * 投稿の画面（見直しの次）。view に描き、選んだ内容で onSend({ scope, agree }) を呼ぶ。
- * ally：いまの同盟の名前（無ければ null）、agreed：決まりに同意ずみか。
+ * ally：いまの同盟の名前（無ければ null）、agreed：決まりに同意ずみか（同意は初めての投稿のときだけ。本文は public/shot-rules*.html）。
  * 返り値：{ sending(0〜1), failed(文) }
  */
 export function renderPost(view, { thumbUrl, ally, agreed, onSend }) {
@@ -33,12 +23,7 @@ export function renderPost(view, { thumbUrl, ally, agreed, onSend }) {
         ${option('world', t('ワールド'), t('ログインしている全員に見えます。順位の対象です'), { checked: true })}
         ${option('ally', t('同盟内'), ally ? t('「{0}」の人だけに見えます。順位の対象外です', [esc(ally)]) : t('同盟に入ると選べます'), { disabled: !ally })}
       </fieldset>
-      <details class="shot-rules"${agreed ? '' : ' open'}>
-        <summary>${t('投稿の決まり')}</summary>
-        <ul>${RULES().map((r) => `<li>${r}</li>`).join('')}</ul>
-        <a href="${privacyUrl()}" target="_blank" rel="noopener">${t('プライバシーポリシーとお問い合わせ先')}</a>
-      </details>
-      ${agreed ? '' : `<label class="shot-agree"><input type="checkbox"><span>${t('投稿の決まりに同意します')}</span></label>`}
+      ${agreed ? '' : `<label class="shot-agree"><input type="checkbox"><span>${t('{0}投稿の決まり{1}に同意します', [`<a href="${shotRulesUrl()}" target="_blank" rel="noopener">`, '</a>'])}</span></label>`}
       <p class="shot-err" role="alert" hidden></p>
       <div class="shot-bar" hidden><i></i></div>
       <div class="shot-acts">

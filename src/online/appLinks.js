@@ -14,6 +14,8 @@ export const isIOSWeb = () =>
  * プライバシーポリシーの URL。アプリの中の相対リンク（capacitor://localhost/…）は
  * target="_blank" で Safari に渡されて開けないので、アプリでは公開版の URL を使う。
  */
-const PAGES = { ja: 'privacy.html', ko: 'privacy-ko.html', 'zh-TW': 'privacy-zh.html', 'zh-HK': 'privacy-zh.html', 'zh-CN': 'privacy-zhcn.html', es: 'privacy-es.html', th: 'privacy-th.html' };
-const PRIVACY = () => PAGES[lang] ?? 'privacy-en.html'; // 版の無い言語は英語版
-export const privacyUrl = () => (import.meta.env.MODE === 'app' ? `https://yoshi-ochi.github.io/AquariumStudio/${PRIVACY()}` : `${import.meta.env.BASE_URL}${PRIVACY()}`);
+const PAGES = { ja: '', ko: '-ko', 'zh-TW': '-zh', 'zh-HK': '-zh', 'zh-CN': '-zhcn', es: '-es', th: '-th' };
+const page = (name) => `${import.meta.env.MODE === 'app' ? 'https://yoshi-ochi.github.io/AquariumStudio/' : import.meta.env.BASE_URL}${name}${PAGES[lang] ?? '-en'}.html`; // 版の無い言語は英語版
+export const privacyUrl = () => page('privacy');
+/** ベストショットの投稿の決まり（同意の本文） */
+export const shotRulesUrl = () => page('shot-rules');

@@ -103,7 +103,7 @@
 - 自分の館も同じ視点で歩ける（#557）：`visitWalk.start({ own: true })` で始め、`endOwn()` で俯瞰に戻す（`main.js` の `startStroll`。歩いていなければ `endOwn` は何もしない）。自分の館では水槽の改修などで物が変わるので、止めていた視点を再開するときに歩ける範囲を作り直し、立てなくなっていたら近くへずらす（`walkMode.js` の `_recheck`）。オフラインのプレビュー（スマホ幅）で、1F・2F からの開始、キー・スティック・ドラッグ、階段・マップでの移動、水槽を見て ✎ → 戻る、レイアウト編集・案内・セーブの読み込みでの自動終了、訪問の開始・俯瞰・終了が前と変わらないことを確かめた。スティックを離した知らせは画面のどこに届いても受け取る（`walkUi.js` の `_bindStick`。スティックの上だけで待つと、iPhone で倒れたまま歩き続ける。保護区の `fieldView.js` と同じ対策）。iPhone 実機は未確認。
 
 ## ベストショット（撮影・投稿・サーバー）
-- `src/shot/`（決まりは `docs/best-shot.md`、段階は #572）：`shotPath.js` 大きさ・枠・動きの記録の補間、`shotEncode.js` H.264／MP4・JPEG の書き出し、`shotUi.js`＋`shot.css` 画面、`shotMode.js` 流れ、`shotPostUi.js` 公開範囲・決まり・送信の画面、`shotApi.js` 通信。入口は Web 版だけ（`shotEnabled`）。`?shot=photo` で写真の端末のふり。
+- `src/shot/`（決まりは `docs/best-shot.md`、段階は #572）：`shotPath.js` 大きさ・枠・動きの記録の補間、`shotEncode.js` H.264／MP4・JPEG の書き出し、`shotUi.js`＋`shot.css` 画面、`shotMode.js` 流れ、`shotWait.js`＋`shotWait.css` 準備中の画面（生き物の絵 `public/thumbs/w_*.webp` は `tools/thumbs/bakeSwim.js` でモデルから焼く。書き出しで重い間も動くよう CSS だけで動かす）、`shotPostUi.js` 公開範囲・同意・送信の画面（決まりの本文は `public/shot-rules*.html`。7言語を同時に直す）、`shotApi.js` 通信。入口は Web 版だけ（`shotEnabled`）。`?shot=photo` で写真の端末のふり。
 - 撮影中の5秒はカメラの位置と向きだけを記録し、終わったら `main.js` の `holdLoop` でふだんの描画を止め、`drawShotFrame` で 1/24 秒ずつ描き直す（`SceneManager.setOutput` で 720×896 に固定、`walk.fovLock` で枠の中だけを写す画角）。経営は実際にたった時間だけ進める。終わり・失敗・中断のどれでも、画面の大きさ・画角・立ち位置を戻す。
 - 動画の設定が使えない・エンコードが失敗または8秒止まった端末は、撮り始めの位置の写真に替える。
 - オフラインのプレビュー（スマホの縦・横）で、動画（720×896・120コマ・5秒・0.83〜0.90MB、書き出し 3.0〜4.5秒）、写真（1080×1344）、エンコード失敗での切り替え、書き出し中の中断、撮り直し・閉じるを確かめた。iPhone 実機でも撮影できた（2026-12-26）。**未確認：iPhone での書き出し時間・発熱、iOS 16.3 以前の写真、水槽の多い館。**
