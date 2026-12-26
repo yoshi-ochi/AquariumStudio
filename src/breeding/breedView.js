@@ -7,6 +7,7 @@ import { pickBoost, pickNurse } from '../ui/boostPicker.js';
 import { fmtLeft } from '../management/buildTimes.js';
 import { dia } from '../ui/currency.js';
 import { capsuleArt } from './capsule.js';
+import { CapsuleStage } from './capsuleStage.js';
 import { roadmapHtml } from './roadmap.js';
 import { stageNames, sexLabel, sexChangeOf, babiesOf, DEEP_DEVICE_PRICE, morphChance } from './breedData.js';
 import { t as tr } from '../i18n/i18n.js';
@@ -24,6 +25,12 @@ export class BreedView {
     this.sel = null; // 選んだカプセル（繁殖水槽の uid）
     this.list = new CreatureBrowser({ previews, expeditions, act: 'br' }); // 入れる生き物の一覧（開いているタブ）
     this.road = false;
+    this.stage = new CapsuleStage((uid) => ({ job: this.breeding.jobs[uid], deep: this.breeding.isDeepTank(uid) }));
+  }
+
+  /** 描き直すたびに呼ばれる：選んだカプセルの3D（capsuleStage.js）を入れ直す */
+  afterRender(root) {
+    this.stage.mount(root);
   }
 
   get breeding() {
@@ -98,7 +105,7 @@ export class BreedView {
       job.stage < 2 ? `<button data-act="br-boost" data-id="${uid}">${tr('⚡加速')}</button>` : `<button data-act="br-nurse" data-id="${uid}">${tr('保育管理')}</button>`,
       `<button data-act="br-road">${this.road ? tr('ロードマップを閉じる') : tr('ロードマップ')}</button>`,
     ].join('');
-    return `<div class="cap-job"><b>${c.name}${job.wild ? ` <small>${tr('（水槽生まれ）')}</small>` : ''}</b><small class="br-steps">${steps}</small>
+    return `<div class="cap-job"><b>${c.name}${job.wild ? ` <small>${tr('（水槽生まれ）')}</small>` : ''}</b><div class="cap-3d" data-cap3d="${uid}">${capsuleArt(this.previews, job, br.isDeepTank(uid))}</div><small class="br-steps">${steps}</small>
       <small>${tr('{0}の残り {1} ・ 育つまで {2}', [names[job.stage], left(job.end), left(br.doneAt(job))])}</small>${hearts}
       <small>${tr('今の世話なら {0}匹と{1} ・ 全部すると {2}匹と{3}', [babiesOf(job.alive, br.ratio(job)), dia(br.reward(job)), job.alive, dia(br.reward(job, 1))])}</small>${auto}${care}<div class="gs-btns">${btns}</div>${this.road ? roadmapHtml(br, this.expeditions, job.id) : ''}</div>`;
   }
