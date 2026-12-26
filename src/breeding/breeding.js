@@ -53,9 +53,9 @@ export class Breeding extends EventTarget {
   }
 
   /** 繁殖水槽を深海繁殖装置に改造する（ダイヤ） */
-  upgradeDeep(uid) {
+  async upgradeDeep(uid) {
     if (this.isDeepTank(uid) || !this.backyard.breeders.includes(+uid)) return false;
-    if (!this.wallet.spend(DEEP_DEVICE_PRICE, 'deepBreeder')) return false;
+    if (!(await this.wallet.pay(DEEP_DEVICE_PRICE, 'deepBreeder'))) return false;
     this.state.deep.push(+uid);
     this._emit();
     return true;

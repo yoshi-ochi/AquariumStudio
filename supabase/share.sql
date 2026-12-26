@@ -41,14 +41,16 @@ begin
     raise exception 'share_too_fast';
   end if;
   if tg_op = 'INSERT' then
-    if (select count(*) from shared_tanks where owner = new.owner) >= 3 then raise exception 'share_limit'; end if;
+    -- 同じ水槽の更新（upsert）も先に INSERT としてここを通るので、自分の行は数えない
+    if (select count(*) from shared_tanks where owner = new.owner and tank_uid <> new.tank_uid) >= 3 then raise exception 'share_limit'; end if;
     delete from shared_tanks where last_viewed_at < now() - interval '90 days';
   end if;
   new.updated_at := now();
   return new;
 end $$;
 drop trigger if exists shared_tanks_guard on public.shared_tanks;
-create trigger shared_tanks_guard before insert or update on public.shared_tanks for each row execute function public.shared_tanks_guard();
+-- 閲覧の記録（views・last_viewed_at だけの更新）では動かさない。動かすと、見られるたびに1分間だれも開けなくなる
+create trigger shared_tanks_guard before insert or update of id, owner, tank_uid, title, owner_name, data, has_image, created_at, updated_at on public.shared_tanks for each row execute function public.shared_tanks_guard();
 
 -- 閲覧ページ用：1件だけ返し、見られた回数と日時を記録する
 create or replace function public.get_shared_tank(share_id text) returns table (title text, owner_name text, data text, has_image boolean, updated_at timestamptz)
