@@ -40,8 +40,9 @@
 .sv-media :is(video, img) { width: 100%; height: 100%; object-fit: contain; }
 .sv-media [hidden] { display: none; }
 .sv-media p { margin: 0; padding: 16px; font-size: 13px; text-align: center; }
-#shot-viewer .shot-acts { flex-wrap: wrap; justify-content: center; margin-top: 0; }
-#shot-viewer .shot-acts button { padding: 4px 18px; }
+#shot-viewer .shot-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: 0; }
+#shot-viewer .shot-acts button { flex: none; min-width: 0; padding: 4px 14px; }
+#shot-viewer .shot-acts [hidden] { display: none; }
 .sv-like { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .sv-like:disabled { opacity: 1 !important; }
 /* スマホの横向き：動画の右に操作を並べる */
