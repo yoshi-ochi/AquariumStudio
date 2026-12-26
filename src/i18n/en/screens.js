@@ -83,6 +83,8 @@ export default {
   '選んだ調査隊の成果を{0}倍にして受け取ります（1個使います）。': 'Claims the chosen team’s results multiplied by {0} (uses 1).',
   '使える調査隊がいません。成果を持った調査隊が帰還すると使えます': 'No team can use this now. You can use it once a team returns with a catch',
   '調査隊を選んで使う': 'Choose a team and use',
+  '⚠ 保持枠が足りず放流になる数：そのまま {0}匹 ・ ×2 {1}匹 ・ ×4 {2}匹': '⚠ Released because storage is short: as is {0} · ×2 {1} · ×4 {2}',
+  '（保持枠が足りず{0}匹は放流）': ' ({0} released: storage is short)',
   '使う': 'Use',
   '持ち帰れる生き物はいませんでした': 'No creatures to bring back',
   'そのまま受け取る': 'Claim as is',

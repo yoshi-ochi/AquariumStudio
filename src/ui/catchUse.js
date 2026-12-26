@@ -23,7 +23,7 @@ export const catchTargets = (ex) => ex.trips.filter((x) => ex.isDone(x) && worth
 export async function askCatchMults({ items, expeditions: ex, trips }) {
   const seeds = trips.filter((x) => worth(ex, x)).map((x) => x.seed);
   if (!items || !seeds.length) return {};
-  const picked = await pickCatchMult({ items, caught: trips.flatMap((x) => caughtOf(ex, x)), teams: trips.length, need: seeds.length });
+  const picked = await pickCatchMult({ items, caught: trips.flatMap((x) => caughtOf(ex, x)), teams: trips.length, need: seeds.length, released: (mult) => ex.releaseCount(trips, (x) => (seeds.includes(x.seed) ? mult : 1)) });
   if (!picked) return null;
   if (!picked.id) return {};
   // 支払いを待つ間にほかで受け取った隊の分は返す
@@ -37,10 +37,11 @@ export async function useCatchItem({ id, items, expeditions: ex, toast, claim })
   const it = getItem(id);
   const trips = catchTargets(ex);
   if (!trips.length) return toast(t('使える調査隊がいません。成果を持った調査隊が帰還すると使えます'), { error: true });
+  const lost = (x) => ex.releaseCount([x], () => it.mult);
   const seed = await choose({
     title: t('{0}を使う調査隊', [it.name]),
     text: t('選んだ調査隊の成果を{0}倍にして受け取ります（1個使います）。', [it.mult]),
-    buttons: trips.map((x) => ({ key: x.seed, label: `${getDestination(x.dest).name}${x.mode === 'slug' ? t('（ウミウシ）') : ''}：${catchLabel(caughtOf(ex, x))}` })),
+    buttons: trips.map((x) => ({ key: x.seed, label: `${getDestination(x.dest).name}${x.mode === 'slug' ? t('（ウミウシ）') : ''}：${catchLabel(caughtOf(ex, x))}${lost(x) ? t('（保持枠が足りず{0}匹は放流）', [lost(x)]) : ''}` })),
   });
   const trip = seed && ex.trips.find((x) => String(x.seed) === seed);
   if (!trip || !(await items.use(id))) return;

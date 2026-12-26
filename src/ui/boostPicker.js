@@ -24,9 +24,10 @@ export async function pickBoost({ items, wallet, toast, left, title = t('加速'
 
 /**
  * 遠征の成果を見せて、採取倍のアイテムを使うか選ぶ。使ったら { id, mult }、使わずに受け取るなら { mult: 1 }、やめたら null。
- * caught: 成果の生き物 id の一覧、teams: 受け取る隊の数、need: 使う個数（1隊に1個。足りない分は買う）
+ * caught: 成果の生き物 id の一覧、teams: 受け取る隊の数、need: 使う個数（1隊に1個。足りない分は買う）、
+ * released: 倍数 → 保持枠が足りずに放流になる数（1匹でもあれば知らせる）
  */
-export async function pickCatchMult({ items, caught, teams = 1, need = 1 }) {
+export async function pickCatchMult({ items, caught, teams = 1, need = 1, released = () => 0 }) {
   const opt = (it) => {
     const n = items.count(it.id);
     const lack = need - n;
@@ -36,11 +37,14 @@ export async function pickCatchMult({ items, caught, teams = 1, need = 1 }) {
     else label = n ? t('{0}（×{1}）を使う（所持{2}）', [it.name, it.mult, n]) : t('{0}（×{1}）を{2}ダイヤで買って使う', [it.name, it.mult, it.price]);
     return { key: it.id, label };
   };
+  const lost = [1, ...CATCH_ITEMS.map((it) => it.mult)].map(released);
+  const warn = lost.some((n) => n > 0) ? `\n${t('⚠ 保持枠が足りず放流になる数：そのまま {0}匹 ・ ×2 {1}匹 ・ ×4 {2}匹', lost)}` : '';
+  const text = teams === 1
+    ? t('{0}\n採取倍を使うと、受け取る数が増えます。', [catchLabel(caught)])
+    : t('調査隊{0}隊 ・ 合計{1}種{2}匹\n採取倍は1隊に1個、合わせて{3}個使います。', [teams, new Set(caught).size, caught.length, need]);
   const key = await choose({
     title: t('調査隊の成果'),
-    text: teams === 1
-      ? t('{0}\n採取倍を使うと、受け取る数が増えます。', [catchLabel(caught)])
-      : t('調査隊{0}隊 ・ 合計{1}種{2}匹\n採取倍は1隊に1個、合わせて{3}個使います。', [teams, new Set(caught).size, caught.length, need]),
+    text: text + warn,
     buttons: [{ key: 'x1', label: t('そのまま受け取る'), kind: 'primary' }, ...CATCH_ITEMS.map(opt)],
     cancel: t('あとで'),
   });

@@ -160,6 +160,26 @@ export class Expeditions extends EventTarget {
     this._emit();
   }
 
+  /** 隊（trips）を順に受け取ると、保持枠が足りずに放流になる数（claim と同じ決まり）。受取拒否の分は数えない */
+  releaseCount(trips, multOf = () => 1) {
+    const seen = new Set();
+    let used = this.usedSlots;
+    let out = 0;
+    for (const trip of trips) {
+      for (const id of rollCatch(trip)) {
+        for (let k = 0; k < multOf(trip); k++) {
+          const isNew = this.seenCount(id) === 0 && !seen.has(id);
+          seen.add(id);
+          if (this.refuses(id)) continue;
+          const slots = getCreature(id).slots;
+          if (!isNew && used + slots > this.getCapacity()) out++;
+          else used += slots;
+        }
+      }
+    }
+    return out;
+  }
+
   /** 帰還した隊の成果を受け取り、捕まえた生物の id 一覧を返す。mult：採取倍のアイテム（成果の数を2倍・4倍） */
   claim(index, now = Date.now(), mult = 1) {
     const trip = this.trips[index];

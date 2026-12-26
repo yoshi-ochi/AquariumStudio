@@ -79,6 +79,8 @@ export default {
   '選んだ調査隊の成果を{0}倍にして受け取ります（1個使います）。': 'Recibes los resultados del equipo elegido multiplicados por {0} (usa 1).',
   '使える調査隊がいません。成果を持った調査隊が帰還すると使えます': 'Ningún equipo puede usarlo ahora. Podrás usarlo cuando un equipo vuelva con capturas',
   '調査隊を選んで使う': 'Elegir equipo y usar',
+  '⚠ 保持枠が足りず放流になる数：そのまま {0}匹 ・ ×2 {1}匹 ・ ×4 {2}匹': '⚠ Se liberarán por falta de espacio: sin multiplicar {0} · ×2 {1} · ×4 {2}',
+  '（保持枠が足りず{0}匹は放流）': ' ({0} se liberarán por falta de espacio)',
   '使う': 'Usar',
   '持ち帰れる生き物はいませんでした': 'No hubo criaturas para traer',
   'そのまま受け取る': 'Reclamar así',
