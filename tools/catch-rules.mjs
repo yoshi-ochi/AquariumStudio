@@ -4,6 +4,8 @@
  *   methodsOf(s) … 種のデータの methods のほかに、その体つき・暮らし方の魚を実際に獲る漁法
  * s = { id, name, form, at: [採取地 id], m: [漁法 id], slug }
  */
+import { GBIF_AT } from './catch-records.mjs';
+
 const names = (s) => new Set(s.trim().split(/\s+/));
 
 // 瀬戸内海にもいる、内湾・干潟・岩礁の種
@@ -55,6 +57,7 @@ export function placesOf(s) {
   add('sulawesi', (reef && south) || (at.has('palau') && at.has('gbr')));
   add('southafrica', SAFRICA.has(s.name));
   add('mexcave', MEXICO.has(s.name));
+  for (const [id, list] of Object.entries(GBIF_AT)) add(id, list.has(s.name));
   if (s.slug) for (const [id, list] of Object.entries(SLUG_AT)) add(id, list.has(s.name));
   return out;
 }

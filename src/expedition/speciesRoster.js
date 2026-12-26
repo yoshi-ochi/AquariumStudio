@@ -104,6 +104,10 @@ export const NEW_PLACES = [
   { id: 'southafrica', name: '南アフリカ・ケープ', text: '冷たい海流と暖かい海流が出会う岬の海。ケルプの森にサメが暮らす', stage: 3, cost: 270000, seconds: 2400, lat: -34.4, lon: 18.7, opened: '2026-12-24', zone: 'temperate', pool: [] },
   { id: 'mexcave', name: 'メキシコの川と洞窟', text: '石灰岩の山を流れる川。光の届かない洞窟の水に、目のない魚が暮らす', stage: 3, cost: 230000, seconds: 2400, lat: 22.2, lon: -98.9, opened: '2026-12-24', zone: 'tropical', water: 'river', pool: [] },
   { id: 'maine', name: 'メイン湾', text: '北アメリカ東岸の冷たい湾。ロブスターが岩場に隠れ、タイセイヨウクロマグロが回ってくる', stage: 3, cost: 260000, seconds: 2400, lat: 43.3, lon: -68.6, opened: '2026-12-23', zone: 'cold', pool: ['atlbluefin', 'mola', 'yoshikirizame'] },
+  // 2026-12-27：ウミウシの席（1採取地10種）が足りなくなったので足した所。分布は tools/catch-records.mjs
+  { id: 'amami', name: '奄美大島', text: '黒潮が分かれる亜熱帯の島。サンゴ礁と深い入り江に、色とりどりのウミウシが暮らす', stage: 1, cost: 14500, seconds: 600, lat: 28.3, lon: 129.4, opened: '2026-12-27', zone: 'tropical', pool: [] },
+  { id: 'kenting', name: '台湾・墾丁', text: '台湾の南の端に広がるサンゴ礁の海。黒潮が南の海の生き物を運んでくる', stage: 2, cost: 50000, seconds: 900, lat: 21.9, lon: 120.8, opened: '2026-12-27', zone: 'tropical', pool: [] },
+  { id: 'rajaampat', name: 'インドネシア・ラジャアンパット', text: 'ニューギニア島の西に、千をこえる島が浮かぶ。サンゴの種類が世界で最も多い海のひとつ', stage: 2, cost: 95000, seconds: 900, lat: -0.5, lon: 130.5, opened: '2026-12-27', zone: 'tropical', pool: [] },
 ];
 
 /** 地図に出すのに必要な、捕れる魚種の数 */
