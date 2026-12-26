@@ -9,8 +9,9 @@ import { ANGEL } from './angel.js';
 import { PELAGIC } from './pelagic.js';
 import { SHARK } from './shark.js';
 import { BOTTOM } from './bottom.js';
+import { LARVAE } from './larvae.js';
 import { BIRDS } from './birds.js';
 import { PENGUINS } from './penguins.js';
 
 /** 幼体の値（種の id → 値）。種の分け方はファイルごとの1行目のとおり */
-export const JUVENILE = { ...SOFT, ...BENTHOS, ...PERCH, ...REEF, ...ANGEL, ...PELAGIC, ...SHARK, ...BOTTOM, ...CRUSTS, ...REPTILES, ...MAMMALS, ...BIRDS, ...PENGUINS };
+export const JUVENILE = { ...SOFT, ...BENTHOS, ...PERCH, ...REEF, ...ANGEL, ...PELAGIC, ...SHARK, ...BOTTOM, ...LARVAE, ...CRUSTS, ...REPTILES, ...MAMMALS, ...BIRDS, ...PENGUINS };

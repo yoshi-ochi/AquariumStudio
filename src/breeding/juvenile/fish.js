@@ -16,6 +16,7 @@ import { fishFace } from './fishFace.js';
  *   shark 1 でサメの比率と5本のえら穴 / gill 0 でえらぶたの線を描かない / tex うろこの濃淡の強さ（既定 0.035）
  *   eyes 平たい魚の目の位置（'pair' か [[t, v], [t, v]]） / yolk 卵黄 [t, 半径, 色] / lamp 誘引突起の灯り [t, v, [dx, dy], 半径, 色]
  *   iris 虹彩の色 / x 糸・ひげ・とげ [[t, v, [dx, dy, dz], 太さ, 色]]（dz が 0 でなければ左右） / n ひれを作らない種類 'PV' など（'J' は吻の近くの口・歯・唇の面）
+ *   op 0.9 未満で体とひれが透ける（gutc 透けて見える腸の色）
  *   nose [t0, p] 額のこぶを消して吻をなだらかにする / round 断面の丸み（小さいほど角ばる。ハコフグ 0.32）
  */
 const MAX = 2850;
@@ -42,6 +43,8 @@ export function fishParts(c, anatomy, S) {
 function build(c, anatomy, S, q) {
   const O = outlineOf(anatomy, S);
   const m = new Mesh();
+  const clear = (S.op ?? 1) < 0.9;
+  const core = clear ? new Mesh() : m; // 透ける体の中の、透けない部品
   const flat = O.topView;
   const h = S.h ?? 1;
   const wk = S.w ?? 1;
@@ -114,7 +117,13 @@ function build(c, anatomy, S, q) {
   const F = { O, S, R, m, at, normal, H, M, X, h, hexAt, sides, flat, cs, small, q, shade, avgHex, lum, lerp3 };
   fishFace.marks(F);
   fishFins(F);
-  fishFace.head(F);
+  fishFace.head(clear ? { ...F, m: core } : F);
+  if (clear) {
+    const mid = (t, v) => [X(t), lerp(O.top(t), O.bot(t), v) * h, 0];
+    core.tube([0.2, 0.45, 0.7, 0.98].map((t) => mid(t, 0.42)), [0.005, 0.0045, 0.0035, 0.002], 0xf4f6f4, { n: 4 });
+    core.tube([0.22, 0.36, 0.52, 0.66].map((t) => mid(t, 0.86)), [0.006, 0.009, 0.007, 0.003], S.gutc ?? 0xd4d8d0, { n: 5 });
+    return { parts: [core.build(), m.build({ clear: true, opacity: S.op })], mode: O.mode ?? 0, opacity: 1, n: (core.pos.length + m.pos.length) / 9 };
+  }
   const g = m.build();
   if (flat) g.rotateX(Math.PI / 2);
   return { parts: [g], mode: O.mode ?? 0, opacity: 1, n: g.attributes.position.count / 3 };

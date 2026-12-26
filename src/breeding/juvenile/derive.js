@@ -109,6 +109,10 @@ export function derive(c, S, anatomy) {
     if (res.length <= MAX) break;
     goal -= (res.length - MAX) * 1.05 + 20;
   }
+  if ((S.op ?? 1) < 0.9 && res.some((f) => f.kept)) {
+    for (const f of res) if (f.layer === 'body' && !f.kept) Object.assign(f, { layer: 'clear', alpha: S.op });
+    return { parts: pack(res, S), mode: S.mode ?? src.mode ?? 0, opacity: 1, rest: src.rest ?? 0 };
+  }
   return { parts: pack(res, S), mode: S.mode ?? src.mode ?? 0, opacity: S.op ?? src.opacity ?? 1, rest: src.rest ?? 0 };
 }
 

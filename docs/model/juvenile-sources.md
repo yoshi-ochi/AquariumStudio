@@ -548,3 +548,20 @@
 | onioohashi | 裸で桃色（目は閉じる） | なし | 晩成性。くちばしは短く淡黄〜肉色で下あごがやや長い、かかとに突起のある肉球、脚は灰肉色、口内は肉色（推定） | 約5〜25cm | 異体 | Watchbird・Wikipedia（推定:オオハシ科） |
 | kibatan | 桃色の皮膚に淡黄の綿羽 | 黄色の冠羽は芽の段階 | 晩成性。くちばし淡灰肉色（親は黒）、脚は桃灰、口内は肉色（推定） | 約5〜30cm | 異体 | EurekAlert（推定:近縁クロオウム属） |
 | sekiseiinko | 裸で桃色、目は閉じる→灰白の綿羽 | 縞は羽が出てから（額まで黒い細縞） | 晩成性。くちばし淡肉色、脚は桃色、口内は肉色（推定） | 約2〜10cm | 異体 | 一般の飼育解説 |
+
+## 透明な浮遊期の姿にした種（2026-12-26。上の表のこれらの種の行より、こちらを優先）
+
+どれも検索結果の抜粋で確かめた範囲で、元のページの全文は読んでいない。
+
+| 種 | 姿 | 根拠 | 推定のところ |
+|---|---|---|---|
+| ウツボ類（utsubo・zebrautsubo・torautsubo・dokuutsubo・hanahige） | レプトセファルス。体高は体長の約1/6〜1/7、尾は広く丸い | [NAFO の仔稚魚図説（Fahay）p108-147](https://www.nafo.int/Portals/0/PDFs/fahay/p108-147.pdf) | 種ごとの違い・大きさ |
+| チンアナゴ・ニシキアナゴ | レプトセファルス | 同上（アナゴ科） | この2種の仔魚の記載は見つからず、アナゴ科から当てはめた |
+| シギウナギ・フクロウナギ | レプトセファルス。前者は細長く尾が糸状、後者は体高が高い | 同上（科の特徴） | 細部の比率 |
+| ニザダイ類（nanyouhagi・bluetang・hirenagahagi・namidakurohagi・nijihagi・kiirohagi・nizadai・tenguhagi・miyakotenguhagi） | アクロヌルス（透明な円盤形、着底は約6cmまで） | [Animal Diversity Web](https://animaldiversity.org/accounts/acanthuridae/)、[Johnson & Washington 1987](https://repository.si.edu/handle/10088/9768) | 種ごとの体高、内臓の色 |
+| ヒラメ・マコガレイ・マガレイ | 変態前の左右対称の仔魚。ヒラメは背びれ前方の鰭条が伸びる | ヌマガレイの仔魚は変態の直前まで両側とも透明（検索結果の抜粋のみ。元の論文は開けず、特定できていない）、[NAFO p1536-1557](https://www.nafo.int/Portals/0/PDFs/fahay/p1536-1557.pdf) | この3種そのものの透明さの記載は未確認 |
+| チョウチンアンコウ・ペリカンアンコウ | 丸くふくらんだ透明な皮の仔魚 | [NAFO p720-775](https://www.nafo.int/Portals/0/PDFs/fahay/p720-775.pdf)。「丸く透明な仔魚」という記載は検索結果の抜粋のみで、元の文献は開けていない | 色素の並び |
+| アカグツ | 体が深く、皮がふくらみ、胸びれがとても大きい浮遊仔魚 | [Fishes of Australia](https://fishesofaustralia.net.au/home/family/60)、NAFO p720-775 | 皮の透明さの直接の記載は未確認（近いアンコウ類から当てはめ） |
+| カミソリウオ・ニシキフウライウオ | 着底前の透明な稚魚 | [TFH Magazine](https://www.tfhmagazine.com/articles/saltwater/the-cryptic-life-of-ghost-pipefishes-full-article) | 模様の残り方 |
+| リュウグウノツカイ | 透明な仔魚 | [Zoological Letters 2020 の図](https://zoologicalletters.biomedcentral.com/articles/10.1186/s40851-020-00156-6/figures/3) | 鰭条の色 |
+| マイワシ・ニシン・カタクチイワシ・アユ・ワカサギ | シラス期の透ける体 | 一般知識（今回は出典を確かめていない） | 大きさ・色 |

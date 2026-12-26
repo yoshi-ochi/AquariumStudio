@@ -5,8 +5,8 @@ import { needsWater } from '../expedition/waterNeed.js';
 
 /** 水の中で育つ爬虫類・陸にも上がる種（ほかの四つ足・アザラシ・ひなは、水を抜いた水槽で育てる） */
 const WET = new Set(['seakrait', 'ooanaconda', 'ishigame', 'kamitsukigame']);
-/** 水の中で育つ、両生類の幼生 */
-const LARVA = new Set(['tadpole', 'newt']);
+/** 親と違って泳いで暮らす、両生類の幼生と、魚の透明な仔魚 */
+const LARVA = new Set(['tadpole', 'newt', 'larva']);
 const DRIFT = new Set(['jelly', 'dumbo']);
 const BOTTOM = new Set(['star', 'urchin', 'cucumber', 'snail', 'tubeworm', 'sponge', 'crab', 'isopod', 'horseshoe', 'froglet']);
 const REST = new Set(['rest', 'walk', 'burrow', 'crevice', 'cling']);
