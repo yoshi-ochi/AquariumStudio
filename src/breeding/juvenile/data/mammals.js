@@ -42,7 +42,7 @@ export const MAMMALS = {
   rakko: baby(0.6, { head: [0.28, 1.1, 0.06], ramp: [0x8c6e4a, 0xb89868, 0xdcc49c] }),
   ookawauso: baby(0.33, { head: [0.3, 1.14, 0.18, 0.08], tail: [-0.2, 0.78], ramp: [0x4a342a, 0x5e4436, 0xe4d8c0], dark: 0.14 }),
   kotsumekawauso: baby(0.16, { head: [0.3, 1.16, 0.15, 0.07], tail: [-0.2, 0.75], ramp: [0x7a6e64, 0x938779, 0xccc2b4], dark: 0.14 }),
-  kapibara: baby(0.32, { head: [0.22, 1.1, 0.35, 0.2], ramp: [0x7a5030, 0x96683f, 0xb48c5e], dark: 0.14 }),
+  kapibara: baby(0.32, { eye: [0.405, 0.455, 0.022], head: [0.22, 1.1, 0.35, 0.2], ramp: [0x7a5030, 0x96683f, 0xb48c5e], dark: 0.14 }),
   amerikabiibaa: baby(0.38, { head: [0.25, 1.1, 0.12, 0.05], tail: [-0.2, 0.85], tint: [0x7a4c30, 0.3] }),
   kamonohashi: baby(0.3, { snout: [0.34, 0.92], tint: [0x6a4c3a, 0.2] }),
   kobitokaba: baby(0.5, { head: [0.25, 1.08, 0.28, 0.16], low: [[-0.6, 0.6, 0.12, 1.1]], ramp: [0x463f3f, 0x5e5452, 0xa8847c], dark: 0.13 }),

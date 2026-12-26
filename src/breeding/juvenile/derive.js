@@ -8,7 +8,7 @@ import { reduce, subdivide, weld } from './reduce.js';
 /**
  * 成体の立体モデルから子どもを作る（哺乳類・爬虫類・組み立てで作った魚）。面を 3,000 未満に減らし、部位の比率と色・模様だけを子のものにする。
  * 座標は成体のもの（全長1、頭 +x、上 y）。比率は、論文や図鑑で分かる向きに、小さな倍率だけを掛ける（誇張しない）。
- *   sub 1〜2 粗い成体を先になめらかに細かくする / drop [[x0, x1, y0, y1], …] この箱に収まる部品を外す（牙など） / dropPart [番号, …] / dropSmall [x0, x1] その範囲の小さな部品（斑・傷あと）を外す / dropFew 面がこの数以下の部品を外す
+ *   sub 1〜2 粗い成体を先になめらかに細かくする / drop [[x0, x1, y0, y1], …] この箱に収まる部品を外す（牙など） / dropPart [番号, …] / dropSmall [x0, x1] その範囲の小さな部品（斑・傷あと）を外す / cut [番号, x0, x1, y0] その部品の y0 より上の面を外す（甲羅の線） / dropFew 面がこの数以下の部品を外す
  *   head [x, 倍率, y, 足の高さ] x から先（頭）を等倍で大きくする（足の高さより下は動かさない） / snout [x, 倍率] x から先の前後だけ縮める
  *   up・low・out [[x0, x1, 境, 倍率], …] 境より上（背びれ）・下（脚）・外（胸びれ・翼）の長さ / tail [x, 倍率] x より後ろの長さ / shift { 番号: [dx, dy, dz] } 部品の位置
  *   c [背, 体側, 腹]（面の向きで塗る）・fc ひれの色 / part { 番号: 色 } / ramp [暗, 中, 明] 成体の濃淡を保って色を置きかえる / tint [色, 強さ] 成体の色に混ぜる
@@ -74,6 +74,7 @@ export function derive(c, S, anatomy) {
   const out = new Set(S.dropPart ?? []);
   for (const [part, l] of group(faces, 'part')) { const b = boxOf(l); if ((S.drop ?? []).some(([x0, x1, y0, y1]) => b[0] >= x0 && b[3] <= x1 && b[1] >= y0 && b[4] <= y1)) out.add(part); }
   faces = faces.filter((f) => !out.has(f.part));
+  if (S.cut) faces = faces.filter((f) => !(f.part === S.cut[0] && f.p.every(({ x: [x, y] }) => x > S.cut[1] && x < S.cut[2] && y > S.cut[3])));
   const small = new Set();
   for (const [part, l] of group(faces, 'part')) { const b = boxOf(l); if (Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) < (S.tiny ?? 0.05)) small.add(part); }
   if (S.dropFew) { const few = new Set([...group(faces, 'part')].filter(([, l]) => l.length <= S.dropFew).map(([p]) => p)); faces = faces.filter((f) => !few.has(f.part)); }
@@ -104,7 +105,7 @@ export function derive(c, S, anatomy) {
   let goal = MAX - Math.min(1000, add);
   let res;
   for (let i = 0; i < 6; i++) {
-    res = pattern(thin(faces, goal, small, eye, warp), S, old);
+    res = pattern(thin(faces, goal, small, eye, S.eyes?.[0]), S, old);
     if (res.length <= MAX) break;
     goal -= (res.length - MAX) * 1.05 + 20;
   }
@@ -137,14 +138,15 @@ function paintBase(faces, S) {
   }
 }
 
-function thin(faces, goal, small, eye) {
+function thin(faces, goal, small, eye, eyes = []) {
   if (faces.length <= goal) return faces;
   const parts = [...group(faces, 'part')];
-  const fixed = parts.filter(([p, l]) => small.has(p) && l.length <= 40).reduce((n, [, l]) => n + l.length, 0);
+  const stay = (p, l) => eyes.includes(p) || (small.has(p) && l.length <= 40);
+  const fixed = parts.filter(([p, l]) => stay(p, l)).reduce((n, [, l]) => n + l.length, 0);
   const free = faces.length - fixed;
   const k = Math.max(0.15, (goal - fixed) / free);
   const near = (x) => (eye.some(([ex, ey, r]) => Math.hypot(x[0] - ex, x[1] - ey) < r * 1.4) ? 60 : x[0] > 0.28 ? 3 : 1);
-  return parts.flatMap(([p, l]) => (small.has(p) && l.length <= 40 ? l : reduce(l, Math.max(8, Math.round(l.length * k)), near)));
+  return parts.flatMap(([p, l]) => (stay(p, l) ? l : reduce(l, Math.max(8, Math.round(l.length * k)), near)));
 }
 
 /** 帯・斑・点々で面を切り分けて塗る */
