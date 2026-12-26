@@ -101,14 +101,13 @@ export class StoreView {
 
   act(act, id) {
     if (act === 'st-exchange') {
-      if (this.wallet.exchange(+id)) gain([{ kind: 'coin', n: EXCHANGE.coin * id }]);
+      this.wallet.exchange(+id).then((ok) => ok && gain([{ kind: 'coin', n: EXCHANGE.coin * id }]));
     } else if (act === 'st-mission') {
       this.onMissions?.();
     } else if (act === 'st-streak') {
       confirmRestore(this.daily).then((ok) => ok && this.onChange?.());
     } else if (act === 'st-item') {
-      if (this.items.buy(id)) gain([{ kind: 'item', id }]);
-      else this.toast(tr('ダイヤが足りません'), { error: true });
+      this.items.buy(id).then((ok) => ok && gain([{ kind: 'item', id }]));
     } else if (act === 'build-boost') {
       const [kind, jid] = id.split('|');
       this.builder.boost(kind, kind === 'stage' ? +jid : jid);

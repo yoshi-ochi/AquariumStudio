@@ -145,8 +145,7 @@ export class BreedView {
     } else if (act === 'br-care') {
       if (br.care(+id)) this.toast(tr('世話をしました'));
     } else if (act === 'br-deep') {
-      if (br.upgradeDeep(+id)) this.toast(tr('深海繁殖装置に改造しました'));
-      else this.toast(tr('ダイヤが足りません'), { error: true });
+      br.upgradeDeep(+id).then((ok) => ok && this.toast(tr('深海繁殖装置に改造しました')));
     } else if (act === 'br-road') this.road = !this.road;
     else if (act === 'br-tank') {
       this.onShowTank?.(+id);
