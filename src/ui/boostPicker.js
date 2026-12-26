@@ -1,6 +1,7 @@
 import { BOOSTS, NURSES, ITEMS } from '../management/walletData.js';
 import { fmtLeft } from '../management/buildTimes.js';
 import { choose } from './dialog.js';
+import { catchLabel } from './catchBlocks.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
 const CATCH_ITEMS = ITEMS.filter((i) => i.kind === 'catch');
@@ -22,25 +23,31 @@ export async function pickBoost({ items, wallet, toast, left, title = t('加速'
 }
 
 /**
- * 遠征の成果を見せて、採取倍のアイテムを使うか選ぶ。倍数（1・2・4）を返す。やめたら 0。
- * caught: 成果の生き物 id の一覧、label: 一覧を文字にする関数
+ * 遠征の成果を見せて、採取倍のアイテムを使うか選ぶ。使ったら { id, mult }、使わずに受け取るなら { mult: 1 }、やめたら null。
+ * caught: 成果の生き物 id の一覧、teams: 受け取る隊の数、need: 使う個数（1隊に1個。足りない分は買う）
  */
-export async function pickCatchMult({ items, toast, caught, label }) {
-  const opt = (id, mult) => {
-    const it = CATCH_ITEMS.find((x) => x.id === id);
-    const n = items.count(id);
-    return { key: id, label: n ? t('{0}（×{1}）を使う（所持{2}）', [it.name, mult, n]) : t('{0}（×{1}）を{2}ダイヤで買って使う', [it.name, mult, it.price]) };
+export async function pickCatchMult({ items, caught, teams = 1, need = 1 }) {
+  const opt = (it) => {
+    const n = items.count(it.id);
+    const lack = need - n;
+    let label;
+    if (need > 1 && lack > 0) label = t('{0}（×{1}）を{2}個使う（所持{3}。足りない{4}個を{5}ダイヤで買う）', [it.name, it.mult, need, n, lack, (lack * it.price).toLocaleString(LOCALE)]);
+    else if (need > 1) label = t('{0}（×{1}）を{2}個使う（所持{3}）', [it.name, it.mult, need, n]);
+    else label = n ? t('{0}（×{1}）を使う（所持{2}）', [it.name, it.mult, n]) : t('{0}（×{1}）を{2}ダイヤで買って使う', [it.name, it.mult, it.price]);
+    return { key: it.id, label };
   };
   const key = await choose({
     title: t('調査隊の成果'),
-    text: t('{0}\n採取倍を使うと、受け取る数が増えます。', [label(caught) || t('持ち帰れる生き物はいませんでした')]),
-    buttons: [{ key: 'x1', label: t('そのまま受け取る'), kind: 'primary' }, ...(caught.length ? [opt('catchX2', 2), opt('catchX4', 4)] : [])],
+    text: teams === 1
+      ? t('{0}\n採取倍を使うと、受け取る数が増えます。', [catchLabel(caught)])
+      : t('調査隊{0}隊 ・ 合計{1}種{2}匹\n採取倍は1隊に1個、合わせて{3}個使います。', [teams, new Set(caught).size, caught.length, need]),
+    buttons: [{ key: 'x1', label: t('そのまま受け取る'), kind: 'primary' }, ...CATCH_ITEMS.map(opt)],
     cancel: t('あとで'),
   });
-  if (!key) return 0;
-  if (key === 'x1') return 1;
-  if (!(await items.use(key, { buy: true }))) return 0;
-  return CATCH_ITEMS.find((x) => x.id === key).mult;
+  if (!key) return null;
+  if (key === 'x1') return { mult: 1 };
+  if (!(await items.use(key, { buy: true, n: need }))) return null;
+  return { id: key, mult: CATCH_ITEMS.find((x) => x.id === key).mult };
 }
 
 /** 保育管理アイテムを選んで使う。持っていなければダイヤで買って使う。使った秒数を返す（やめたら 0） */

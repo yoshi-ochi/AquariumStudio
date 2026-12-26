@@ -26,10 +26,11 @@ export class Items extends EventTarget {
     return true;
   }
 
-  /** 1個使う。持っていなければ買って使う（buy=true のとき） */
-  async use(id, { buy = false } = {}) {
-    if (this.count(id) < 1 && !(buy && (await this.buy(id)))) return false;
-    this.counts[id] -= 1;
+  /** n 個使う。足りない分は買って使う（buy=true のとき） */
+  async use(id, { buy = false, n = 1 } = {}) {
+    if (this.count(id) < n && !(buy && (await this.buy(id, n - this.count(id))))) return false;
+    if (this.count(id) < n) return false; // 支払いを待つ間にほかで使った
+    this.counts[id] -= n;
     if (!this.counts[id]) delete this.counts[id];
     this._emit();
     return true;

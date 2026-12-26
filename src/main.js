@@ -71,6 +71,7 @@ import { GameSheet } from './ui/gameSheet.js';
 import { ExpeditionView } from './ui/expeditionViews.js';
 import { CreatureView } from './ui/creatureView.js';
 import { StockView } from './ui/stockView.js';
+import { useCatchItem } from './ui/catchUse.js';
 import { showVisitSplash } from './ui/visitSplash.js';
 import { startLiveUpdate, updateOnLaunch, liveUpdateBooted, liveUpdateBootFailed, reloadApp } from './app/liveUpdate.js';
 import { createVisitWalk } from './visit/visitWalk.js';
@@ -1896,7 +1897,7 @@ async function boot() {
       },
     },
     creatureView: new CreatureView({ manager, expeditions, previews, toast, economy, onChanged: () => shell.update(), hasCafe: () => unlocked.has('diner') }),
-    stockView: new StockView({ inventory, items, decor, previews }),
+    stockView: new StockView({ inventory, items, decor, previews, onUseCatch: (id) => useCatchItem({ id, items, expeditions, toast, claim: (seeds, mults) => mailView.claimTrips(seeds, mults) }) }),
     onPlace: (id) => {
       if (mode !== 'hall-edit') enterHallEdit();
       hall.startPlacement(id);
