@@ -1,0 +1,51 @@
+/* ---------- ベストショットのタイムライン（イベント画面のタブ。src/shot/shotFeedView.js） ---------- */
+.zk-mode.sf-tabs { grid-template-columns: repeat(3, 1fr); flex: none; }
+.sf-bar { display: flex; align-items: center; gap: 8px; }
+.sf-bar > button { flex: none; min-height: 34px; font-size: 12px; }
+.sf-grid { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+.sf-grid:empty, .sf-foot:empty { display: none; }
+.sf-foot { display: grid; justify-items: center; gap: 6px; }
+#game-sheet .sf-cell { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 6px; min-width: 0; min-height: 0; padding: 0 0 5px; color: var(--text); background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; text-align: left; }
+.sf-cell b { overflow: hidden; padding-left: 7px; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.sf-cell small { display: flex; align-items: center; gap: 3px; padding-right: 7px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.sf-pic { position: relative; grid-column: 1 / -1; display: grid; place-items: center; width: 100%; aspect-ratio: 360 / 448; overflow: hidden; background: #0f3550; }
+.sf-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sf-lost { display: none; padding: 4px; color: #cfe6f5; font-size: 11px; font-style: normal; text-align: center; }
+.sf-pic.lost img { display: none; }
+.sf-pic.lost .sf-lost { display: block; }
+.sf-play { position: absolute; right: 5px; bottom: 5px; padding: 2px; fill: #fff; background: rgba(6, 22, 36, .6); border-radius: 50%; }
+.sf-pos { position: absolute; left: 5px; top: 5px; padding: 1px 8px; color: #4a3200; background: var(--gold); border-radius: 9px; font-size: 12px; font-style: normal; font-weight: 700; }
+.sf-heart { flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
+.sf-heart.on { fill: #e5405e; stroke: #e5405e; }
+
+/* 順位 */
+.sf-period { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
+.sf-ranks { flex: none; overflow: hidden; border-radius: 10px; }
+#game-sheet .sf-rank { grid-template-columns: 32px 36px 1fr auto; width: 100%; min-height: 0; padding: 5px 10px; color: var(--text); border-width: 0 0 1px; border-radius: 0; text-align: left; font-weight: 400; }
+.sf-rank .sf-pic { grid-column: auto; border-radius: 5px; }
+.sf-rank .sf-play, .sf-rank .sf-lost { display: none !important; }
+.sf-rank em { display: flex; align-items: center; gap: 3px; }
+.sf-rewards td { white-space: normal; }
+
+/* 開いた投稿：画面全体を覆う（core/viewCover.js で 3D の描画を止める） */
+#shot-viewer { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; overflow-y: auto; padding: calc(10px + var(--safe-top)) 12px calc(12px + var(--safe-bottom)); color: #fff; background: #0a2438; }
+#shot-viewer[hidden] { display: none; }
+.sv-box { display: grid; gap: 8px; justify-items: center; max-width: 100%; }
+.sv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+.sv-head div { display: grid; min-width: 0; }
+.sv-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-head small { opacity: .8; font-size: 12px; }
+.sv-head button { flex: none; width: 44px; min-height: 44px; padding: 0; border-radius: 22px; }
+.sv-media { display: grid; place-items: center; height: min(calc(100dvh - 150px - var(--safe-top) - var(--safe-bottom)), calc((100vw - 24px) * 1.2444)); aspect-ratio: 720 / 896; overflow: hidden; background: #061624; border-radius: 10px; }
+.sv-media :is(video, img) { width: 100%; height: 100%; object-fit: contain; }
+.sv-media [hidden] { display: none; }
+.sv-media p { margin: 0; padding: 16px; font-size: 13px; text-align: center; }
+#shot-viewer .shot-acts { flex-wrap: wrap; justify-content: center; margin-top: 0; }
+#shot-viewer .shot-acts button { padding: 4px 18px; }
+.sv-like { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.sv-like:disabled { opacity: 1 !important; }
+/* スマホの横向き：動画の右に操作を並べる */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sv-box { grid-template-columns: auto minmax(180px, 280px); align-items: center; }
+  .sv-media { grid-row: 1 / 3; grid-column: 1; height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom)); }
+}

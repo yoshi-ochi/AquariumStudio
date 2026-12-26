@@ -59,13 +59,15 @@ export function createVisitWalk({ sceneMgr, cameraCtl, room, manager, views, get
     get own() {
       return own;
     },
-    start({ own: mine = false } = {}) {
+    /** pose：[階, x, z, 向き, 上下の向き]。ベストショットを撮った場所から始める（立てなければエントランスから） */
+    start({ own: mine = false, pose = null } = {}) {
       if (walk.active) walk.exit();
       own = mine;
       walking = true;
       ui.show(true, own);
       ui.setWalking(true);
       walk.enter({ here: own });
+      if (pose && walk.teleport(...pose.slice(0, 3))) walk.look(pose[3], pose[4]);
     },
     stop,
     endOwn,

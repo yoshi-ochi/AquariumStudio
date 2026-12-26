@@ -1,11 +1,8 @@
-import { t } from '../i18n/i18n.js';
 import { serverError } from '../i18n/serverText.js';
+import { SHOT_BASE as BASE, lostError, shotToken, deleteShot } from './shotRemote.js';
 
-/** Worker（worker/src/shots.js）の URL。無いビルドでは投稿できない */
-const BASE = (import.meta.env.VITE_SHARE_BASE ?? '').replace(/\/$/, '');
 const TIMEOUT = 90_000;
 const FRESH = 300_000;
-const lostError = () => new Error(t('通信できませんでした。接続を確認してください'));
 
 /** 投稿に付ける情報（x-shot-meta）。pose は 階・x・z・向き・上下の向き・画角 の順（supabase/shots.sql） */
 export function shotMeta({ shot, scope, level, agree }) {
@@ -27,9 +24,8 @@ export class ShotApi {
     this.online = online;
     this.state = null; // shot_me の返事 { today, agreed, banned, claimable, … }
     this.at = 0;
-    // 通報・ブロックとプライバシーの表示がそろうまで（#572 の段階4）、公開版で投稿できるのは管理者だけ
-    this.trial = !import.meta.env.DEV;
     this.unsure = null; // 送ったが、届いたか分からない投稿（返事が無かった）
+    this.onStale = () => {}; // 投稿した・ブロックを解除した（一覧を読み直すため。shotFeed.js）
   }
 
   /** 投稿の仕組みがあるビルドか */
@@ -37,24 +33,69 @@ export class ShotApi {
     return this.online.enabled && !!BASE;
   }
 
-  /** いまの公開の段階で投稿してよい人か（聞けなければ false） */
-  async allowed() {
-    if (!this.trial) return true;
-    return (await this.online.sb.rpc('is_admin')).data === true;
+  get uid() {
+    return this.online.user?.id ?? null;
+  }
+
+  /** Supabase の関数を呼ぶ。失敗は画面に出せる文にそろえる（known：サーバーが断った理由） */
+  async rpc(fn, args) {
+    const res = await this.online.sb.rpc(fn, args);
+    if (!res.error) return res.data;
+    const err = serverError(res.error.message);
+    throw err.known ? err : lostError(); // 英語の通信エラーをそのまま出さない
   }
 
   /** 自分のようす（今日の投稿・同意・停止）。5分以内に読んでいれば通信しない */
   async me({ force = false } = {}) {
-    const uid = this.online.user?.id;
+    const { uid } = this;
     if (!uid) return null;
     if (!force && this.state?.uid === uid && Date.now() - this.at < FRESH) return this.state;
-    const res = await this.online.sb.rpc('shot_me');
-    if (res.error) {
-      const err = serverError(res.error.message);
-      throw err.known ? err : lostError(); // 英語の通信エラーをそのまま出さない
-    }
+    return this.adopt(await this.rpc('shot_me'), uid);
+  }
+
+  /** 一覧と一緒に届いた自分のようすを覚える */
+  adopt(me, uid = this.uid) {
     this.at = Date.now();
-    return (this.state = { ...res.data, uid });
+    return (this.state = { ...me, uid });
+  }
+
+  // ---- タイムライン（supabase/shots*.sql。使い方は shotFeed.js） ----
+  list(tab, sort, { before = null, offset = 0 } = {}) {
+    return this.rpc('shot_list', { p_tab: tab, p_sort: sort, p_before: before, p_offset: offset });
+  }
+
+  like(on, off) {
+    return this.rpc('shot_like', { p_on: on, p_off: off });
+  }
+
+  ranking(kind, day = null) {
+    return this.rpc('shot_ranking', { p_kind: kind, p_day: day });
+  }
+
+  archive(kind, before = null) {
+    return this.rpc('shot_archive', { p_kind: kind, p_before: before });
+  }
+
+  claim(token) {
+    return this.rpc('shot_claim', { p_token: token });
+  }
+
+  report(id, reason) {
+    return this.rpc('shot_report', { p_id: id, p_reason: reason });
+  }
+
+  async block(user, on) {
+    await this.rpc('shot_block', { p_user: user, p_on: on });
+    if (!on) this.onStale();
+  }
+
+  blocked() {
+    return this.rpc('shot_blocked');
+  }
+
+  async remove(id) {
+    await deleteShot(this.online.sb, id);
+    this.at = 0;
   }
 
   /**
@@ -67,10 +108,9 @@ export class ShotApi {
       if (before === shot) return;
       throw serverError('今日はもう投稿しました'); // 撮り直す前の投稿が届いていた
     }
-    const { data, error } = await this.online.sb.auth.getSession(); // 期限が切れていれば、ここで新しくなる
-    if (!data.session) throw error?.name === 'AuthRetryableFetchError' ? lostError() : serverError('ログインが必要です');
+    const token = await shotToken(this.online.sb);
     try {
-      await this._send({ shot, meta: shotMeta({ shot, scope, level, agree }), token: data.session.access_token, onProgress });
+      await this._send({ shot, meta: shotMeta({ shot, scope, level, agree }), token, onProgress });
     } catch (err) {
       if (err.known) throw err;
       this.unsure = shot;
@@ -79,6 +119,7 @@ export class ShotApi {
     }
     this.unsure = null;
     this.at = 0; // 今日の投稿の有無が変わったので、次は読み直す
+    this.onStale();
   }
 
   /** 今日の投稿がもうサーバーにあるか */

@@ -98,7 +98,8 @@ begin
   v_final := exists (select 1 from shot_finals where kind = p_kind and period = v_start);
   -- 投稿は、いま見られるものだけ番号を付ける（消した・隠れた・ブロックした人の投稿は順位と名前だけ）
   select jsonb_agg(jsonb_build_object('pos', b.pos, 'user_id', b.user_id, 'name', p.name, 'points', b.points,
-      'shot', case when s.id is not null and shot_visible(s, me) then jsonb_build_object('id', s.id, 'kind', s.kind) end) order by b.pos, p.name)
+      'shot', case when s.id is not null and shot_visible(s, me) then jsonb_build_object('id', s.id, 'kind', s.kind, 'level', s.level, 'likes', s.likes, 'day', s.day, 'at', s.created_at, 'pose', s.pose,
+        'liked', exists (select 1 from shot_likes l where l.shot_id = s.id and l.user_id = me)) end) order by b.pos, p.name)
     into v_rows
   from (
     select r.user_id, r.points, r.rank as pos, r.shot_id from shot_ranks r where v_final and r.kind = p_kind and r.period = v_start and r.rank is not null

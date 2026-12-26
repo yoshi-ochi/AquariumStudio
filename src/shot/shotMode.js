@@ -5,7 +5,7 @@ import { VIDEO, PHOTO, FRAMES, guideFov, resamplePath } from './shotPath.js';
 import { videoConfig, createVideoWriter, makeThumb, copyCanvas, toJpeg, pause } from './shotEncode.js';
 
 const q = typeof location === 'object' ? new URLSearchParams(location.search) : new URLSearchParams();
-/** 試作の間は、開発サーバーか URL の ?shot でだけ入口を出す（?shot=photo は写真の端末のふりをする） */
+/** 公開するまでは、開発サーバーか URL の ?shot でだけ、撮影とタイムラインの入口を出す（?shot=photo は写真の端末のふりをする） */
 export const shotEnabled = import.meta.env.DEV || q.has('shot');
 const forcePhoto = q.get('shot') === 'photo';
 
@@ -170,7 +170,6 @@ export function createShot({ sceneMgr, visitWalk, hold, drawFrame, toast, getLev
     if (!api?.ready) return t('投稿の機能は準備中です');
     if (!api.online.user) return t('投稿するにはログインしてください');
     if (api.online.isGuest) return serverText('ゲストは見ることだけできます。アカウントを登録してください');
-    if (!(await api.allowed().catch(() => false))) return t('投稿の機能は準備中です');
     const me = await api.me().catch(() => null);
     if (me?.banned) return serverText('投稿が止められています。お問い合わせください');
     if (me?.today) return t('今日はもう投稿しました。次は日本時間の0時から投稿できます');

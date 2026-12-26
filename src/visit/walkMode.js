@@ -111,6 +111,13 @@ export class WalkMode {
     this.onMove();
   }
 
+  /** 向きだけを変える（pitch は見上げ・見下ろしの限度まで） */
+  look(yaw, pitch) {
+    this.yaw = yaw;
+    this.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, pitch));
+    this.onMove();
+  }
+
   /** その階の (x,z) に近い立てる所へ移る（階が違えば階も切り替える）。zoneIndex を渡すとそのエリアの中から */
   teleport(floor, x, z, zoneIndex = null) {
     if (floor !== this.getFloor()) this.goFloor(floor);
