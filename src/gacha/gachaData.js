@@ -11,6 +11,7 @@ export const CATS = {
   amphibian: { name: t('両生類'), text: t('水と陸を行き来するイモリやカエル') },
   reptile: { name: t('爬虫類'), text: t('カメ・ワニ・ウミヘビ') },
   bird: { name: t('鳥類'), text: t('海鳥や渡り鳥、熱帯の鳥') },
+  land: { name: t('陸上動物'), text: t('森や草原で暮らす動物たち') }, // 水辺に関係のない哺乳類
   mammal: { name: t('海獣'), text: t('イルカ・マナティー・ラッコなど海や水辺の哺乳類') }, // 種は exclusive.js が決める
 };
 export const CAT_IDS = Object.keys(CATS);

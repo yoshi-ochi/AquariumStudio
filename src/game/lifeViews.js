@@ -17,7 +17,7 @@ import { gain } from '../ui/rewardReveal.js';
 import { EARN, cardFor } from '../management/walletData.js';
 import { roadmapHtml } from '../breeding/roadmap.js';
 import { colorSection, colorRow } from './zukanColors.js';
-import { zukanGenres, genreTabs, genreOf, modeTabs, byRarity } from './zukanGenres.js';
+import { zukanGenres, genreTabs, subTabs, findGenre, nextGenre, genreOf, modeTabs, byRarity } from './zukanGenres.js';
 import { rewardPool } from '../expedition/slugMode.js';
 import { t as tr } from '../i18n/i18n.js';
 
@@ -124,16 +124,18 @@ export class ZukanView {
     if (this.pick && !seen(this.pick)) this.pick = null;
     // ジャンルのタブ（成長できる種・受け取れる達成報酬があるジャンルに赤い点）
     const genres = zukanGenres((c) => !c.retired || seen(c.id));
-    if (!genres.some((g) => g.key === this.genre)) this.genre = genres[0]?.key;
+    const genre = findGenre(genres, this.genre) ?? genres[0];
+    this.genre = genre?.key;
     const shown = shownCounts(this.manager); // 展示中の数は1回で数える（種ごとに館の物を全部見直さない）
     const canUp = (id) => seen(id) && ex.canLevelUp(id, shown(id));
     const claimable = this.groups.filter((g) => g.reward && !this.state.zukan.includes(g.id) && (g.need ?? g.ids).length && (g.need ?? g.ids).every(seen));
-    const dots = new Set(genres.filter((g) => g.ids.some(canUp) || claimable.some((c) => (c.need ?? c.ids).some((id) => genreOf(id) === g.key))).map((g) => g.key));
-    const genre = genres.find((g) => g.key === this.genre);
-    const inGenre = (id) => genreOf(id) === this.genre;
+    const claims = new Set(claimable.flatMap((g) => g.need ?? g.ids));
+    const dots = new Set(genres.flatMap((g) => [g, ...g.subs]).filter((g) => g.ids.some((id) => canUp(id) || claims.has(id))).map((g) => g.key));
+    const own = new Set(genre?.ids);
+    const inGenre = (id) => own.has(id);
     const mode = this.mode;
     // ジャンルと並べ方のタブは一覧の上に固定する（スクロールしても見える）
-    const tabs = `<div class="gs-sticky">${genreTabs(genres, this.genre, this.previews, dots)}${modeTabs(mode, 'zk-mode', '', true)}</div>`;
+    const tabs = `<div class="gs-sticky">${genreTabs(genres, this.genre, this.previews, dots)}${modeTabs(mode, 'zk-mode', '', true)}</div>${subTabs(genres, this.genre, this.previews, dots)}`; // 小分類は一覧と一緒に動く
     if (mode === 'color') return tabs + colorSection(this, genre);
     const all = mode === 'star' ? this.starGroups : mode === 'grow' ? this.growGroups : this.groups;
     // 選んだジャンルの種だけにする（地域の達成は、その地域の全ジャンルがそろったかで決める）
@@ -164,7 +166,7 @@ export class ZukanView {
     const reward = [...RARITY_LIST].reverse().map((r) => `${RARITY_NAME[r]} ${yen(DISCOVERY_REWARD[r])}`).join(tr(' ・ '));
     const gGot = genre ? genre.ids.filter((id) => seen(id) && counted(getCreature(id))).length : 0;
     const gAll = genre ? genre.ids.filter((id) => counted(getCreature(id))).length : 0;
-    const head = `<p class="gs-empty zk-head"><b>${tr('{0} {1}/{2}種', [genre?.name ?? '', gGot, gAll])}</b> ${tr('・ 全体 {0}/{1}種 ・ 新種の報酬（{2}）', [total, CREATURES.filter(counted).length, reward])}</p>`;
+    const head = `<p class="gs-empty zk-head"><b>${gAll ? tr('{0} {1}/{2}種', [genre?.name ?? '', gGot, gAll]) : tr('{0} {1}種', [genre?.name ?? '', genre?.ids.length ?? 0])}</b> ${tr('・ 全体 {0}/{1}種 ・ 新種の報酬（{2}）', [total, CREATURES.filter(counted).length, reward])}</p>`;
     return `${tabs}${head}${mode === 'grow' ? hint : ''}${sections.join('')}`;
   }
 
@@ -187,7 +189,7 @@ export class ZukanView {
       this.qty = 1;
     } else if (act === 'zk-mode') this.mode = ['star', 'grow', 'color'].includes(id) ? id : 'area';
     else if (act === 'zk-genre') {
-      this.genre = id;
+      this.genre = nextGenre(this.genre, id);
       this.pick = null;
     }
     else if (act === 'cg-qty') this.qty = +id;
@@ -208,6 +210,7 @@ export class ZukanView {
   /** ほかの画面（水槽など）から、その魚種の育成カードを開く */
   focus(id) {
     this.mode = 'grow';
+    this.genre = genreOf(id); // その種のいるジャンルを開く
     this.pick = id;
     this.qty = 1;
   }
@@ -295,14 +298,13 @@ export class EventView {
     const now = Date.now();
     if (this.state.event?.until > now || e.need(this.getStats())) return true;
     // イベントはカードで開く（持っていなければダイヤで買って使う）
-    if (!this.items.use(cardFor(id).id, { buy: true })) {
-      this.toast(tr('ダイヤが足りません'), { error: true });
-      return true;
-    }
-    this.state.event = { id, until: now + e.minutes * 60000 };
-    this.state.cooldown[id] = now + (e.minutes + 30) * 60000;
-    this.onStart();
-    this.toast(tr('{0} を開催しました', [e.name]));
+    this.items.use(cardFor(id).id, { buy: true }).then((ok) => {
+      if (!ok) return;
+      this.state.event = { id, until: now + e.minutes * 60000 };
+      this.state.cooldown[id] = now + (e.minutes + 30) * 60000;
+      this.onStart();
+      this.toast(tr('{0} を開催しました', [e.name]));
+    });
     return true;
   }
 }

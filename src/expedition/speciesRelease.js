@@ -5,6 +5,7 @@ import { PLANNED, NEW_PLACES, MIN_POOL, plannedPlaceIds } from './speciesRoster.
 import { RELEASES } from './speciesReleases.js';
 import { isWild, markExclusive } from './exclusive.js';
 import { BATCH_READY } from './batches/life.js';
+import { addListedMethods, applyTable, limitPools, recordRange } from './catchLimit.js';
 
 /**
  * モデルが出来た予定種を本番の魚種に加え、新しい採取地を捕れる種がそろったものだけ公開する。
@@ -32,8 +33,12 @@ export function releaseModeled({ creatures, places, hidden }) {
     }
   }
   markExclusive(creatures, places);
+  recordRange(creatures, places, MIN_POOL);
   const alive = new Set(creatures.filter(isWild).map((c) => c.id)); // スタンプ限定種とガチャの種は採取地に入れない
-  for (const d of places) d.pool = d.pool.filter((id) => alive.has(id));
+  // 捕れる種と漁法は、上限の中で割り当てた表のとおりにする（catchLimit.js）
+  applyTable(places, alive);
+  addListedMethods(alive);
+  limitPools(places, creatures);
   // 捕れる種が少ない採取地は地図に出さない（予定種のモデルがそろったら出る）
   for (let i = places.length - 1; i >= 0; i--) if (places[i].pool.length < MIN_POOL) hidden.push(...places.splice(i, 1));
 }

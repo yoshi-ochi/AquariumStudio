@@ -62,9 +62,9 @@ export class Daily extends EventTarget {
   }
 
   /** ダイヤを使って、途切れた連続を回復する。今日のボーナスの差額も渡す */
-  restoreStreak() {
+  async restoreStreak() {
     const o = this.restoreOffer;
-    if (!o || !this.isActive() || !this.wallet.spend(LOGIN.restore, 'login-restore')) return false;
+    if (!o || !this.isActive() || !(await this.wallet.pay(LOGIN.restore, 'login-restore'))) return false;
     this.streakStore.set({ ...this.streakStore.get(), n: o.n, lost: null });
     if (o.diff) this.wallet.grant(o.diff, tr('連続ログインの回復（{0}日目との差）', [o.n]));
     this.dispatchEvent(new Event('restored'));

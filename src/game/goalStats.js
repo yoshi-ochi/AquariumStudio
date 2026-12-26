@@ -25,7 +25,7 @@ export function goalStats(manager, expeditions) {
     if (manager.interiorItems(t).length >= LAYOUT_ITEMS) layoutTanks++;
     const ids = Object.entries(t.userData.creatures ?? {}).filter(([id, n]) => n > 0 && getCreature(id)).map(([id]) => id);
     ids.forEach((id) => shown.add(id));
-    if (ids.length >= THEME_MIN && DESTINATIONS.some((d) => ids.every((id) => d.pool.includes(id)))) themeTanks++;
+    if (ids.length >= THEME_MIN && DESTINATIONS.some((d) => ids.every((id) => d.pool.includes(id) || getCreature(id)?.range?.includes(d.id)))) themeTanks++;
   }
   let placesDone = 0;
   for (const d of DESTINATIONS) {

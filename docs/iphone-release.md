@@ -99,18 +99,18 @@ npm run app:ios        # Xcode が開く
 ログインしないと遊べないアプリなので、審査の人が入れるアカウントを渡す（審査ガイドライン 2.1）。
 スクリーンショット・説明文・キーワード・App内課金の表示名と審査用画像は `docs/appstore-listing.md`（画像は `store/appstore/`）。
 
-アプリ版は「ログインせずに始める」でゲストとして遊べる（ガイドライン 5.1.1(v)）。課金もゲストのままできる。それでも審査の人がすぐ中身を見られるよう、デモアカウントは渡しておく。
+ゲスト（ログインせずに始める）の新規は 2026-12 に廃止した。ガイドライン 5.1.1(v) は、アカウントが重要な機能でないアプリにログインなしで使えることを求めるので、審査メモでアカウントを使う機能を説明する。
 
-### ゲストで始めるための設定（ユーザーの作業・審査の前に1回）
-- Supabase → Authentication → Sign In / Providers → **Allow anonymous sign-ins** をオンにする（オフのままだと「いまはログインせずに始められません」と出る）
-- 「Manual linking」はオンのまま（ゲストがあとで Apple・Google を登録するのに使う）
+### ログインの設定（ユーザーの作業）
+- Supabase → Authentication → Sign In / Providers → **Allow anonymous sign-ins** は、ゲストの入口がある古い版が残っている間だけオン。行き渡ったらオフにしてよい
+- 「Manual linking」はオンのまま（前からのゲストが Apple・Google を登録するのに使う）
 
 ### デモアカウントを作る（ユーザーの作業）
 1. 公開版（https://yoshi-ochi.github.io/AquariumStudio/）で「新規登録」する。メールアドレスは自分で受け取れるもの（Gmail なら `自分の名前+review@gmail.com` の形でも届く）
 2. 届いた確認メールのリンクを開き、ログインできることを確かめる
 3. チュートリアルを最後まで進め、水槽を2〜3基置いておく（入ってすぐ中身が見えるように）
 4. App Store Connect → アプリ → 配信 → 「App Reviewに関する情報」
-   - 「サインインが必要です」にチェックし、ユーザ名（メールアドレス）とパスワードを入れる（ログインなしでも遊べるが、進んだ状態を見てもらうため）
+   - 「サインインが必要です」にチェックし、ユーザ名（メールアドレス）とパスワードを入れる
    - パスワードはこの欄にだけ入れる（チャット・資料・リポジトリには書かない）
    - 連絡先情報（名前・電話番号・メールアドレス）も入れる
 5. 審査のたびに、提出の前にこのアカウントでログインできることを確かめる（審査の人がアカウント削除を試して消えていることがある）
@@ -120,9 +120,9 @@ npm run app:ios        # Xcode が開く
 Aquarium Studio ("Akusuta") is a 3D aquarium building and management game.
 
 SIGN-IN
-- No sign-in is required. Tap "ログインせずに始める" (Start without signing in) at the bottom of the login screen to play as a guest. Guests can use every feature, including In-App Purchases, without providing any personal information.
-- Guests can later register an email address, Sign in with Apple or Google in "ユーザー設定" > "登録・名前・削除" to keep their aquarium on other devices.
-- To see an aquarium that has already progressed, use the demo account in the Sign-In Information above (email and password, no two-factor authentication).
+- An account is required because the game is built around account-based features: friends and visiting their aquariums, alliances with joint surveys, rankings, and cloud saves shared between the iPhone app and the web version.
+- Players can sign in with an email address, Sign in with Apple, or Google.
+- Please use the demo account in the Sign-In Information above (email and password, no two-factor authentication).
 
 IN-APP PURCHASES
 - Tap the diamond counter at the top of the screen to open the shop.
@@ -153,7 +153,7 @@ ACCOUNT DELETION
 - 「購入を復元」：あり（`src/ui/storeView.js`）
 - アプリ内から外部の課金へ誘導しない：誘導なし（App Store のアプリ版への案内は Web 版にだけ出る）
 
-- ログインなしで遊べる：あり（アプリ版のログイン画面の「ログインせずに始める」。Supabase の匿名アカウント。課金もゲストのままできる）（5.1.1(v)）
+- ログインなしで遊べる：なし（2026-12 に廃止）。指摘される可能性があり、そのときはアカウントを使う機能を説明するか、ゲストを戻す（5.1.1(v)）
 - 期間で切れる商品は非更新サブスクリプション：館長パスは `aquastu.pass.30days`（非更新サブスクリプション）。ショップに「自動更新はありません」と期限を出す
 
 ## 6. アップデートを出す（2回目以降）

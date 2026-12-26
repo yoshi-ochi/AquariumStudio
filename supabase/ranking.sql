@@ -1,6 +1,6 @@
 -- 総合レベルのランキング。SQL Editor で Run。何度実行しても安全。
 -- 点数（展示している魚種の「レベル×星の重み」の合計）は端末で計算し、submit_score でだけ書き込める。
--- 1魚種の上限は Lv999×重み10 = 9990 なので、それを超える値は受け付けない。
+-- 1魚種の上限は Lv999×重み10 = 9990 なので、それを超える値は受け付けない。種数の上限5000は、ゲームの種数（980種。2026-12）より十分に大きくしておく。
 
 create table if not exists public.rankings (
   user_id uuid primary key references public.profiles on delete cascade,
@@ -19,7 +19,7 @@ create or replace function public.submit_score(p_score integer, p_species intege
 language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'ログインが必要です'; end if;
-  if p_species < 0 or p_species > 500 or p_score < 0 or p_score > p_species * 9990 then
+  if p_species < 0 or p_species > 5000 or p_score < 0 or p_score > p_species * 9990 then
     raise exception '点数が正しくありません';
   end if;
   insert into rankings (user_id, score, species, updated_at) values (auth.uid(), p_score, p_species, now())

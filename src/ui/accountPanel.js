@@ -24,8 +24,9 @@ export class AccountPanel {
     });
   }
 
-  open() {
-    this.view = this.online.recovery ? 'account' : 'main';
+  /** view：'account' なら、登録・名前の画面から開く */
+  open(view = 'main') {
+    this.view = this.online.recovery ? 'account' : view;
     this.el.hidden = false;
     this.render();
   }

@@ -115,7 +115,7 @@ Visit friends' aquariums and join an Alliance for joint expeditions. Share your 
 ■ Aquarium stamps
 Visit real aquariums in Japan to collect a stamp and receive each aquarium's signature creature (your location is used only when you collect a stamp).
 
-* Your save data is stored in your account. You can start without signing in and add an email address, Apple or Google later.
+* Your save data is stored in your account. Sign in with an email address, Apple or Google to play.
 * Contains in-app purchases.
 ```
 - **キーワード**（100文字まで）：`aquarium,fish,ocean,sea,tank,tycoon,simulation,idle,collect,jellyfish,shark,dolphin,nudibranch,3d`

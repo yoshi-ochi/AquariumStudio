@@ -5,6 +5,7 @@ import store from './store.js';
 import guide from './guide.js';
 import life from './life.js';
 import game from './game.js';
+import groups from './groups.js';
 import build from './build.js';
 import tanks from './tanks.js';
 import screens from './screens.js';
@@ -28,4 +29,4 @@ import batches from './batches/index.js';
 export const species = { ...sp1, ...sp2, ...sp3, ...batches };
 export { places, joint } from './places.js';
 
-export default { ...ui, ...account, ...store, ...guide, ...life, ...game, ...build, ...tanks, ...screens, ...screens2, ...screens3, ...play, ...data1, ...data2, ...furniture, ...hosts, ...seaweed, ...server, ...minigames, ...morphs };
+export default { ...ui, ...account, ...store, ...guide, ...life, ...game, ...groups, ...build, ...tanks, ...screens, ...screens2, ...screens3, ...play, ...data1, ...data2, ...furniture, ...hosts, ...seaweed, ...server, ...minigames, ...morphs };

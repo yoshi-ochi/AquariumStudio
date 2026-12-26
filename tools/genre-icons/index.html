@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>ジャンルのシルエット</title>
+<style>
+  body { margin: 12px; font: 12px sans-serif; background: #f4fafd; }
+  main { display: flex; flex-wrap: wrap; gap: 8px; }
+  figure { width: 150px; margin: 0; padding: 6px; background: #fff; border-radius: 8px; text-align: center; }
+  canvas { max-width: 100%; height: 64px; object-fit: contain; filter: invert(0.6); }
+</style>
+<p>タブのシルエットを撮り直す。<button id="save">public/thumbs/ に保存</button>（先に <code>node tools/thumbs/receive.mjs</code> を動かす） <span id="msg">撮影中…</span></p>
+<main></main>
+<script type="module" src="./bake.js"></script>

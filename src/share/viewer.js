@@ -58,12 +58,13 @@ async function show(row) {
 }
 
 function showList(creatures) {
-  const list = Object.entries(creatures).map(([id, n]) => [getCreature(id), n]).filter(([c]) => c);
+  // 写しは利用者が送ったもの。匹数は必ず数にしてから HTML に入れる
+  const list = Object.entries(creatures).map(([id, n]) => [getCreature(id), Math.floor(Number(n))]).filter(([c, n]) => c && n > 0 && n < 1e6);
   if (!list.length) return;
   const btn = $('sv-list-btn');
   btn.hidden = false;
   btn.textContent = t('生き物 {0}種', [list.length]);
-  $('sv-list').innerHTML = `<h3>${t('展示中の生き物')}</h3><ul>${list.map(([c, n]) => `<li><b>${esc(c.name)}</b>${c.sci ? `<i>${esc(c.sci)}</i>` : ''}<span>${t('{0}匹', [n])}</span></li>`).join('')}</ul>`;
+  $('sv-list').innerHTML = `<h3>${t('展示中の生き物')}</h3><ul>${list.map(([c, n]) => `<li><b>${esc(c.name)}</b>${c.sci ? `<i>${esc(c.sci)}</i>` : ''}<span>${esc(t('{0}匹', [n]))}</span></li>`).join('')}</ul>`;
   btn.onclick = () => ($('sv-list').hidden = !$('sv-list').hidden);
 }
 

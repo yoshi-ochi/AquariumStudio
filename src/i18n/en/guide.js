@@ -82,6 +82,7 @@ export default {
   '★4の生き物を5種、水槽に展示しましょう。遠い採取地や合同調査でも捕れます。': 'Display 5 species of ★4 creatures. They can also be caught at distant sites and on joint expeditions.',
   'チュートリアル': 'Tutorial',
   'チュートリアルを終えてから案内します': 'Guidance starts after the tutorial',
+  '案内を終えてから歩けます': 'Finish the guide first, then you can walk around',
   '目標：{0}': 'Goal: {0}',
   '目標を達成したら、左上のミッションから報酬を受け取りましょう': 'When you complete a goal, claim the reward from Missions at the top left',
   '{0}日': '{0}d',

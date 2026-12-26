@@ -25,7 +25,7 @@ declare v_uid uuid := auth.uid(); v_left integer; v_rand double precision[];
 begin
   if v_uid is null then raise exception 'ログインが必要です'; end if;
   select data -> 'gacha' into v_cfg from public.game_config where key = 'creatures';
-  if p_machine in ('fish', 'amphibian', 'reptile', 'bird', 'mammal', 'decor') then
+  if p_machine in ('fish', 'amphibian', 'reptile', 'bird', 'land', 'mammal', 'decor') then
     v_m := v_cfg -> 'machines' -> p_machine; -- 設定が無ければ常設
   else
     if jsonb_typeof(v_cfg -> 'added') = 'array' then

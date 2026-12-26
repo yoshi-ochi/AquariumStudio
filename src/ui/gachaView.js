@@ -163,8 +163,8 @@ export class GachaView {
     let coins = null;
     try {
       const paidPart = byCoin ? 0 : Math.max(0, price - this.wallet.free); // コインの台は端末で乱数を作る
-      const { rand, serverPaid } = await this.purchases.gachaRandom(id, count, paidPart);
-      if (!(byCoin ? economy.spend(price) : this.wallet.spend(price, `gacha:${id}`, { remote: !serverPaid }))) throw new Error(lack);
+      const { rand } = await this.purchases.gachaRandom(id, count, paidPart);
+      if (!(byCoin ? economy.spend(price) : this.wallet.spendDrawn(price))) throw new Error(lack);
       if (byCoin) {
         const got = this.decor.pull(id, count, rand);
         entries = got.map((p) => ({ kind: 'decor', key: p.key, name: p.name, rarity: p.rarity, chip: p.chip, isNew: p.isNew, n: 1 }));

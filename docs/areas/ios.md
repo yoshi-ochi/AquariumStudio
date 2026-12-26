@@ -1,6 +1,6 @@
 # アプリ化（iOS）
 
-最終更新：2026-12-22
+最終更新：2026-12-26
 
 ## いまの状態
 - **App Store**：1.2.1（ビルド 16。英語対応）まで公開済み（2026-12-19 に確認）。出し方は `docs/iphone-release.md` の手順6。次に審査を通す版は、先に `MARKETING_VERSION` を上げる。OTA の下限 `minNativeVersion` は 1.2.0。
@@ -8,8 +8,8 @@
 - **作り**：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）。Codemagic の `ios-testflight`（手で動かす。TestFlight まで）と `ios-release`（`v*` のタグで TestFlight → 審査に提出 → 通ったら自動で公開）。main への push では動かない。
 - **ライブアップデート（OTA）**：`@capawesome/capacitor-live-update` を自前の配信で使う。main へのマージで `deploy.yml` が `/AquariumStudio/ota/` に zip と `ota/latest.json` を置き、アプリは起動の画面で最新と比べ、古ければ取って SHA-256 を確かめ、その場で切り替える（電波が無い・遅いときは今の版で始め、次の起動で切り替える。`src/app/liveUpdate.js`）。壊れた版は戻す（20秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。実機は未確認。
 - **配信コンテンツ**（`docs/remote-content.md`）：輪郭で作った新種は、マージだけでアプリに届く。実機は未確認。
-- **課金**：ダイヤ・調査隊の解放・「購入を復元」は TestFlight の実機で確かめた（2026-12-02）。館長パスは `aquastu.pass.30days`（非更新サブスクリプションのつもり。RevenueCat ではその種類だが、App Store Connect の API では非消耗型と出る。#386。旧 `aquastu.pass30` は返金用に受け付けるだけ。審査の提出に足さない）。購入・復元の間は全画面の待ち画面（`src/ui/purchaseWait.js`）。
-- **ログイン**：ゲスト（Supabase の匿名アカウント）・メール・Google・Apple（`docs/social-login.md`）。ゲストには「消したら戻せない」注意と、連携の案内を出す。
+- **課金**：別のアカウントで復元すると、買い切りの解放だけを移す（`iap_transfer`。ダイヤとパスは元に残る。実機は未確認）。ダイヤ・調査隊の解放・「購入を復元」は TestFlight の実機で確かめた（2026-12-02）。館長パスは `aquastu.pass.30days`（非更新サブスクリプションのつもり。RevenueCat ではその種類だが、App Store Connect の API では非消耗型と出る。#386。旧 `aquastu.pass30` は返金用に受け付けるだけ。審査の提出に足さない）。購入・復元の間は全画面の待ち画面（`src/ui/purchaseWait.js`）。
+- **ログイン**：メール・Google・Apple（`docs/social-login.md`）。ゲスト（Supabase の匿名アカウント）は 2026-12 に新規を廃止。前からのゲスト（12/26 に15人、うち課金1人）は続けて遊べ、1日1回、登録を案内する（`src/ui/guestNotice.js`）。
 - **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と2つの `InfoPlist.strings` の3か所をそろえる。
 - **プライバシー**：`PrivacyInfo.xcprivacy`。追跡なし。メールアドレス・ユーザーID・ゲームの進行・購入履歴・位置（正確／おおよそ）はアプリの機能、製品の操作は分析。UserDefaults は CA92.1。
 - **描画が切られたとき**は読み込み直して復帰する（`src/core/contextGuard.js`。2回目で省エネ、3回目で止める）。
@@ -18,17 +18,19 @@
 
 ## 次にやること
 ユーザーの作業・判断：
+- 復元の移動（SQL と Edge Function は 2026-12-26 に本番へ入れた）：TestFlight で、あるアカウントで買い切りを買う → ログアウトして別のアカウントで「購入を復元」し、解放が移るか確かめる。
 - App内課金の版2（英語の商品名。12商品）の審査の結果を確かめる。
 - 館長パスを30日後に買い直せるか確かめ、商品を作り直すか決める（#386）。
 - 海外の地域への配信（App Store Connect の「価格および配信状況」）を決める。
-- 日本語の概要の「遊ぶにはアカウントが必要」は、ゲストで始められるいまの仕様と違う。次の版で直すか決める。
+- ゲストの新規の廃止に合わせて、App Store Connect の審査メモ（`docs/iphone-release.md`）と英語の概要（`docs/appstore-listing.md`）を貼り直す。次の審査で 5.1.1(v)（ログインなしで使えること）を指摘される可能性がある。
+- マージした版が行き渡ったら、Supabase の Allow anonymous sign-ins をオフにするか決める（古い版の「ログインせずに始める」も止まる）。
 - App Store Connect の「Appのプライバシー」を、上のマニフェストと同じ内容にそろえたか確かめる。
 
 TestFlight か公開版の iPhone で確かめる：
 - OTA（1.2.0 向けの配信は 2026-12-19 に始めた）：マージ後に閉じて1回開き直し（この仕組みが入った版から）、右上の版に `(sha)` が付くか・機内モードで起動できるか。
 - 英語（1.2.1）：iPhone の 設定 → アプリ → アクスタ → 言語 を English にして、最初の画面と位置の許可の確認が英語で出るか（出なければ `src/i18n/i18n.js` の判定にネイティブの言語を足す）。
 - ログイン：Apple のシート、Google の Safari からの戻り、連携、アカウント削除。署名のエラーが出たら、App ID の Sign In with Apple を確かめ、古いプロファイルを消してビルドし直す（`docs/social-login.md`）。
-- ゲストで始める → ダイヤを買う → Apple を登録 → ログアウトして Apple で入り直し、同じ水族館に入れるか。館長パス（新しい ID）の購入と期限の表示。
+- 前からのゲストに登録の案内が出るか。Apple を登録 → ログアウトして Apple で入り直し、同じ水族館に入れるか。館長パス（新しい ID）の購入と期限の表示。
 - ウミウシ館（`aquastu.unlock.slugstage`）の購入と復元。大型流木セット（`aquastu.unlock.bigwood`）の購入 → 獲得アイテム一覧 → 所持品。購入の待ち画面の重なりと閉じ方。
 - ミニゲーム5種：閉じるボタンとゲームの上部の表示が、時計・カメラの穴と重ならず押せるか（縦と横）。網あげ拍子は、途中で着信・イヤホンの抜き差しがあっても続けられるか。
 - 起動から最初の画面まで白く光らないか、裏から戻ったときの描画、「省エネ」の発熱、水族館スタンプの位置の許可（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）、プライバシーポリシーが開くか。
@@ -39,7 +41,7 @@ TestFlight か公開版の iPhone で確かめる：
 ## 決まりごと
 - 有償ダイヤは端末で増やさない。付与は必ずサーバー（RevenueCat Webhook → Edge Function → `iap_apply`）。
 - 商品 ID は `src/management/walletData.js` の `STORE_IDS` と App Store Connect で同じにする。App Store の商品 ID は種類を変えられず、消しても作り直せない。
-- アプリ版はログインなしでも始められる（ゲスト＝匿名アカウント。5.1.1(v)）。ログインはメールとパスワード・Google・Apple。Google を出すので Apple も必ず出す（審査ガイドライン 4.8）。アカウント削除では Apple の連携も取り消す（5.1.1(v)）。
+- アプリ版も、始めるにはログインが要る（ゲストの新規は廃止）。審査では、フレンド・同盟・ランキング・クラウド保存でアカウントを使うゲームだと説明する（5.1.1(v)）。ログインはメールとパスワード・Google・Apple。Google を出すので Apple も必ず出す（審査ガイドライン 4.8）。アカウント削除では Apple の連携も取り消す（5.1.1(v)）。
 - 共有の閲覧ページ（`share.html`）はアプリに入れない（`vite.config.js` の `--mode app`）。
 - Capacitor のプラグイン（`registerPlugin` の戻り値）を、async 関数の戻り値や `resolve()` の値にしない。`then` を持つように見えるので、Promise がそれを呼んで止まる。`{ RC }` のように包むか、プロパティに置く。
 - 起動画面の右上の版は、Web版は `MARKETING_VERSION`（`vite.config.js`）、アプリは端末の版（OTA の版ならコミットの短い ID を添える）。

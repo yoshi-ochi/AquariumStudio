@@ -29,7 +29,6 @@ const JA = [
   [/failed to fetch|network/i, t('通信できませんでした。接続を確認してください')],
   [/already linked|identity.*exists/i, t('このアカウントは、すでに別のプレイヤーで使われています')],
   [/manual linking/i, t('いまは連携できません（サーバーの設定が無効です）')],
-  [/anonymous sign-ins are disabled/i, t('いまはログインせずに始められません（サーバーの設定が無効です）')],
 ];
 const ja = (m) => JA.find(([re]) => re.test(m))?.[1] ?? serverText(m);
 // メールのリンク（登録の確認・パスワードの再設定）の戻り先。iPhone アプリの中のページ（capacitor://）には戻れないので公開版へ
@@ -141,17 +140,7 @@ export class Online {
     return !!this.user;
   }
 
-  /**
-   * ログインせずに始める（審査ガイドライン 5.1.1(v)）。名前もメールも要らない匿名のアカウントを作る。
-   * セーブ・購入はこのアカウントに付き、あとからメール・Apple・Google を登録すると正式なアカウントになる（同じ ID のまま）
-   */
-  async guest() {
-    const data = this._check(await this.sb.auth.signInAnonymously());
-    this.user = data.user;
-    await this._loadProfile();
-  }
-
-  /** ゲスト（ログイン方法をまだ登録していない匿名のアカウント） */
+  /** ゲスト（ログイン方法をまだ登録していない匿名のアカウント）。新しくは作らない。いるのは、廃止（2026-12）より前に始めた人だけ */
   get isGuest() {
     return !!this.user?.is_anonymous;
   }
@@ -169,6 +158,7 @@ export class Online {
 
   /** アカウントとサーバー上の全データを削除し、この端末のログイン情報も消す */
   async deleteAccount() {
+    await this._removeShareImages(); // 先に消す（失敗したら、アカウントを残してやり直せるように止める）
     await revokeApple(this); // Apple の決まり：削除のときに Sign in with Apple の連携も取り消す
     const { error } = await this.sb.rpc('delete_my_account');
     if (error) {
@@ -182,6 +172,17 @@ export class Online {
       console.warn(err.message);
     }
     Object.keys(localStorage).filter((k) => k.startsWith('sb-')).forEach((k) => localStorage.removeItem(k));
+  }
+
+  /** 共有した水槽の画像を消す。公開ストレージの画像は、アカウントを消しても一緒には消えない */
+  async _removeShareImages() {
+    const box = this.sb.storage.from('share-img');
+    for (;;) {
+      const files = this._check(await box.list(this.user.id, { limit: 100 }));
+      if (!files.length) return;
+      const gone = this._check(await box.remove(files.map((f) => `${this.user.id}/${f.name}`)));
+      if (!gone.length) throw new Error(t('通信できませんでした。接続を確認してください')); // 消えないまま繰り返さない
+    }
   }
 
   async _loadProfile() {

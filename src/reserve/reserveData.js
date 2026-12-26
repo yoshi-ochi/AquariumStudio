@@ -1,5 +1,5 @@
 // 環境保護区の定義（データと計算だけ）。全体の設計は docs/monetization.md（段階6）
-import { getCreature, DESTINATIONS } from '../expedition/creatureData.js';
+import { getCreature, getDestination, CREATURES, DESTINATIONS } from '../expedition/creatureData.js';
 import { waterOf } from '../expedition/fishingData.js';
 import { t } from '../i18n/i18n.js';
 
@@ -50,8 +50,9 @@ const SEA_FORMS = new Set(['whale', 'shark', 'hammer', 'ray', 'turtle', 'mola'])
 const LAND_FORMS = new Set(['turtle', 'amphibian', 'reptile', 'bird']);
 
 /** 川・湖だけで捕れる種（海域には、体長1.5m以上か大型の体形のものだけ入る） */
-const FRESH = new Set(DESTINATIONS.filter((d) => waterOf(d) !== 'sea').flatMap((d) => d.pool));
-for (const d of DESTINATIONS) if (waterOf(d) === 'sea') for (const id of d.pool) FRESH.delete(id);
+// 分布で決める（捕れる採取地は上限で絞るので使わない。catchLimit.js）
+const inWater = (c, sea) => (c.range ?? DESTINATIONS.filter((d) => d.pool.includes(c.id)).map((d) => d.id)).some((id) => (waterOf(getDestination(id)) === 'sea') === sea);
+const FRESH = new Set(CREATURES.filter((c) => inWater(c, false) && !inWater(c, true)).map((c) => c.id));
 
 /** 初めて保護した種のダイヤ。数の上限を無くす前から保護できた種（大型の海の生き物と、陸域の生き物）だけに出す（配るダイヤの総量を変えない） */
 export const firstProtectDia = (c) => (c && (c.len >= 1.5 || SEA_FORMS.has(c.form) || LAND_FORMS.has(c.form) || c.habitat === 'land' || c.habitat === 'shore') ? (FIRST_PROTECT_DIA[c.rarity] ?? 0) : 0);

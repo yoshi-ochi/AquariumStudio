@@ -7,7 +7,7 @@ import { isMammal } from '../expedition/exclusive.js';
 import { categoryOf } from '../expedition/speciesCategories.js';
 import { categoryTabsHtml, inCategory, bindCategoryTabs } from './categoryTabs.js';
 
-const GACHA_CAT = { fish: '魚類・古代魚', amphibian: '両生類', reptile: '爬虫類', bird: '鳥類', mammal: '海獣' };
+const GACHA_CAT = { fish: '魚類・古代魚', amphibian: '両生類', reptile: '爬虫類', bird: '鳥類', land: '陸上動物', mammal: '海獣' };
 
 /**
  * モデル待ちタブ：まだモデルの無い追加予定種（speciesRoster.js）と、和名だけで仮登録した種の一覧（モデルが出来た種は出さない）。参考画像（横・上・正面・その他）とメモを登録し、

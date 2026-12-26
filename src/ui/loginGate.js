@@ -6,9 +6,6 @@ import { t } from '../i18n/i18n.js';
  * スプラッシュ上のログイン。ログインとセーブの読込が終わるまで resolve しない。
  * ログイン状態は端末に保持されるので、ログアウトするまで再入力は不要。
  */
-// ログインせずに始められるのはアプリ版だけ（Web 版はこれまでどおりログインしてから）
-const GUEST = import.meta.env.MODE === 'app';
-
 function formHtml(providers) {
   const social = providers.map((p) => providerButton(p, `data-act="oauth" data-provider="${p}"`, t('{0} でログイン', [PROVIDER_NAME[p]]))).join('');
   return `<form id="login-form" onsubmit="return false">
@@ -17,7 +14,6 @@ function formHtml(providers) {
     <input id="lg-pass" type="password" placeholder="${t('パスワード（6文字以上）')}" autocomplete="current-password" aria-label="${t('パスワード')}">
     <div class="lg-row"><button type="button" data-act="signin" class="lg-main">${t('ログイン')}</button><button type="button" data-act="signup">${t('新規登録')}</button></div>
     <button type="button" data-act="reset" class="lg-link">${t('パスワードを忘れた場合')}</button>
-    ${GUEST ? `<p class="lg-or">${t('または')}</p><button type="button" data-act="guest">${t('ログインせずに始める')}</button>` : ''}
     <p id="lg-msg" role="alert"></p>
     ${isIOSWeb() ? `<a class="lg-app" href="${appStoreUrl('web_login')}" target="_blank" rel="noopener">${t('iPhone アプリ版を App Store で入手')}</a>` : ''}
     <a class="lg-policy" href="${privacyUrl()}" target="_blank" rel="noopener">${t('プライバシーポリシー')}</a>
@@ -94,8 +90,7 @@ async function askLogin(online, host, initialError) {
         msg.textContent = t('再設定用のメールを送りました。届かないときは、迷惑メールも確認してください');
         return;
       }
-      if (act === 'guest') await online.guest();
-      else if (act === 'oauth') {
+      if (act === 'oauth') {
         if (!(await online.oauth(btn.dataset.provider))) return; // Web は画面遷移する
       } else if (act === 'signin') await online.signIn(val('email'), host.querySelector('#lg-pass').value);
       else if (!(await online.signUp(val('email'), host.querySelector('#lg-pass').value))) {

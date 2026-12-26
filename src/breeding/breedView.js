@@ -112,14 +112,14 @@ export class BreedView {
     const ok = have.filter(([, why]) => !why).map(([id]) => id);
     // 1種も入れられないとき、保持枠のせいならそう知らせる
     const none = have.some(([, why]) => why === tr('保持枠が足りません')) ? tr('保持枠が足りません') : tr('繁殖できる生き物がいません');
-    const { tabs, groups } = this.list.view(ok);
+    const { tabs, subs, groups } = this.list.view(ok);
     const cell = (id) => {
       const c = getCreature(id);
       const n = ex.count(id);
       const sex = sexChangeOf(id) ? `<span class="sex">${tr('{0}匹', [n])}</span>` : sexLabel(id, n);
       return `<button class="br-sp" data-act="br-start" data-id="${uid}:${id}" aria-label="${tr('{0}（{1}）を繁殖させる', [c.name, RARITY_NAME[c.rarity]])}">${creatureThumb(this.previews, id)}<small>${c.name}</small><i class="br-sex">${sex}</i></button>`;
     };
-    const pick = `<div class="br-find">${tabs}${groups.map((g) => `<h4 class="gs-sub">${tr('{0} {1}種', [g.name, g.ids.length])}</h4><div class="br-pick">${g.ids.map(cell).join('')}</div>`).join('')}</div>`;
+    const pick = `<div class="br-find">${tabs}${subs}${groups.map((g) => `<h4 class="gs-sub">${tr('{0} {1}種', [g.name, g.ids.length])}</h4><div class="br-pick">${g.ids.map(cell).join('')}</div>`).join('')}</div>`;
     const upgrade = deep ? '' : `<div class="gs-btns"><button data-act="br-deep" data-id="${uid}" ${this.wallet.canAfford(DEEP_DEVICE_PRICE) ? '' : 'disabled'}>${tr('深海繁殖装置に改造 {0}', [dia(DEEP_DEVICE_PRICE)])}</button></div>`;
     return `<div class="cap-job"><b>${tr('繁殖させる生き物を選ぶ')}</b><small>${tr('在庫に2匹以上いる種を入れられます。親は減りません。')}${deep ? '' : tr('深海の種には深海繁殖装置が必要です。')}</small>
       ${ok.length ? pick : `<em class="gs-alert">${none}</em>`}${upgrade}</div>`;
@@ -145,8 +145,7 @@ export class BreedView {
     } else if (act === 'br-care') {
       if (br.care(+id)) this.toast(tr('世話をしました'));
     } else if (act === 'br-deep') {
-      if (br.upgradeDeep(+id)) this.toast(tr('深海繁殖装置に改造しました'));
-      else this.toast(tr('ダイヤが足りません'), { error: true });
+      br.upgradeDeep(+id).then((ok) => ok && this.toast(tr('深海繁殖装置に改造しました')));
     } else if (act === 'br-road') this.road = !this.road;
     else if (act === 'br-tank') {
       this.onShowTank?.(+id);
