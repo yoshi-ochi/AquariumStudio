@@ -9,20 +9,26 @@
 .cap-art > img { position: absolute; width: 46%; height: auto; }
 .cap-pa.a { left: 20%; top: 34%; }
 .cap-pa.b { right: 20%; top: 54%; transform: scaleX(-1); }
-.cap-art > .cap-fry { width: 26%; }
-.cap-fry.f1 { left: 24%; top: 38%; }
-.cap-fry.f2 { left: 50%; top: 50%; }
-.cap-fry.f3 { left: 30%; top: 62%; }
+.cap-art > .cap-fry { width: 34%; }
+.cap-fry.f1 { left: 21%; top: 32%; }
+.cap-fry.f2 { left: 45%; top: 45%; }
+.cap-fry.f3 { left: 23%; top: 58%; }
+.cap-art > .cap-mom { left: -7%; top: 14%; width: 114%; }
 .cap-bar { display: block; width: 84%; height: 5px; margin-top: 2px; overflow: hidden; background: #dfe9ef; border-radius: 3px; }
 .cap-bar > i { display: block; height: 100%; background: var(--ok); }
 .cap-care { position: absolute; top: 4px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; color: #fff; background: #ef3b6b; border: 2px solid #fff; border-radius: 50%; font-size: 13px; font-style: normal; line-height: 1; animation: cap-beat 1.4s ease-in-out infinite; }
-.cap-fry, .cap-pa { animation: cap-swim 3.6s ease-in-out infinite alternate; }
+.cap-fry, .cap-pa, .cap-mom { animation: cap-swim 3.6s ease-in-out infinite alternate; }
 .cap-pa.b, .cap-fry.f2 { animation-delay: -1.8s; }
 .cap-bub { animation: cap-rise 3s linear infinite; }
 @keyframes cap-beat { 50% { transform: scale(1.16); } }
 @keyframes cap-swim { to { translate: 4% -5%; } }
 @keyframes cap-rise { from { translate: 0 6px; } to { translate: 0 -14px; opacity: 0; } }
 .cap-job { display: flex; flex-direction: column; gap: 5px; }
+/* 選んだカプセルの3D（capsuleStage.js）。できるまでは絵を見せる */
+.cap-3d { position: relative; display: grid; place-items: center; height: 240px; touch-action: pan-y; cursor: grab; }
+.cap-3d > .cap-art { max-width: 190px; }
+.cap-3d.on > .cap-art { visibility: hidden; }
+.cap-3d > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cap-job > small { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .cap-job .br-care { justify-content: space-between; }
 .cap-hearts { display: flex; flex-wrap: wrap; gap: 3px; font-size: 16px; line-height: 1; }
@@ -50,4 +56,4 @@ body[data-mode=tank]:not(.visiting) #fry-btn:not([hidden]) { display: flex; }
 .zc-pop > b { font-size: 12px; }
 .zc-pop .zc-set.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-@media (prefers-reduced-motion: reduce) { .cap-care, .cap-fry, .cap-pa, .cap-bub, #fry-btn { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cap-care, .cap-fry, .cap-pa, .cap-mom, .cap-bub, #fry-btn { animation: none; } }

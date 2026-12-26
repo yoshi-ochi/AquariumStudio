@@ -17,6 +17,7 @@
 | `docs/model/fish.md`・`slug.md`・`creature.md` | モデルの作り方の蓄積とユーザーの指示（分類ごと） |
 | `docs/model/morphs.md` | 実在の変色個体・品種（97種191点）のしくみ・塗り方・出典の確かさ |
 | `docs/model/batch70-80.md` | 第70〜80弾（新種60種）の分担・組み立ての口・確認の道具（作り方のメモは `docs/model/batches/NN.md`） |
+| `docs/model/juvenile.md`・`juvenile-sources.md` | 幼体（赤ちゃん）のモデル482種の作り方と、種ごとの調べ・出典 |
 | `docs/model/batch87-106.md` | 第87〜94・101〜106弾（新種140種。89・90は廃止で欠番）の分担・弾と種の表（作り方は `batch70-80.md` と同じ） |
 | `docs/model/fish-dive.md` | ダイビングで人気の93種（第60〜69弾）の数値と出典・推定の表 |
 | `docs/stamps-species.md` | 水族館スタンプの代表種（38館）の表。選んだ理由・出典・確認日・確かさ |

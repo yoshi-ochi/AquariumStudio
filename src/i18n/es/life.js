@@ -11,6 +11,8 @@ export default {
   'ストロビラ': 'Estróbilo',
   'エフィラの保育': 'Crianza de éfiras',
   'オスのお腹の袋で卵を育てます': 'El macho cría los huevos en la bolsa de su vientre',
+  'オスが尾の下に卵を付けて守ります': 'El macho lleva los huevos pegados bajo la cola',
+  'メスが腹びれの袋で卵を守ります': 'La hembra protege los huevos en una bolsa formada por sus aletas pélvicas',
   'ペアの様子と水温を確かめる': 'Revisa a la pareja y la temperatura del agua',
   '卵に酸素を送り、カビを取る': 'Oxigena los huevos y quita el moho',
   '水流と水温を整える': 'Ajusta la corriente y la temperatura del agua',
