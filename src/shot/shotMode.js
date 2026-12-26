@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { t } from '../i18n/i18n.js';
 import { serverText } from '../i18n/serverText.js';
 import { ShotUi } from './shotUi.js';
@@ -5,8 +6,9 @@ import { VIDEO, PHOTO, FRAMES, guideFov, resamplePath } from './shotPath.js';
 import { videoConfig, createVideoWriter, makeThumb, copyCanvas, toJpeg, pause } from './shotEncode.js';
 
 const q = typeof location === 'object' ? new URLSearchParams(location.search) : new URLSearchParams();
-/** 公開するまでは、開発サーバーか URL の ?shot でだけ、撮影とタイムラインの入口を出す（?shot=photo は写真の端末のふりをする） */
-export const shotEnabled = import.meta.env.DEV || q.has('shot');
+/** 撮影とタイムラインの入口を出すか。iPhone アプリには、審査を通す版まで出さない（OTA で新しい機能を出せない。docs/areas/ios.md） */
+export const shotEnabled = !Capacitor.isNativePlatform() && import.meta.env.MODE !== 'app';
+/** ?shot=photo は、動画を作れない端末のふりをする（確認用） */
 const forcePhoto = q.get('shot') === 'photo';
 
 /** 撮っている間に、これより長く（秒）記録が途切れたら撮り直す */
