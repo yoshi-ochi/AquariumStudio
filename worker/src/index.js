@@ -1,8 +1,11 @@
+import { shots } from './shots.js';
+
 /**
  * 水槽の共有 URL（Cloudflare Workers）。https://<worker>/t/<id>
  *   - LINE・インスタ・X などがリンクの絵を取りに来たら、水槽ごとの題名と画像（og:image）を書いた HTML を返す
  *   - 人が開いたら、GitHub Pages の閲覧ページ（share.html?id=<id>）へそのまま移す
  *   - /i/<id>.jpg は共有の画像（Supabase の公開ストレージ）を中継してキャッシュする
+ * /shots と /s/… は今日のベストショット（shots.js）。
  * 共有のデータは Supabase（supabase/share.sql の get_shared_meta）。環境変数は wrangler.toml。
  */
 const BOT = /bot|crawler|spider|facebookexternalhit|facebot|line|twitter|slack|discord|whatsapp|telegram|skype|embedly|preview|pinterest|instagram|kakaotalk|mastodon/i;
@@ -57,6 +60,8 @@ function page({ id, m, origin, env, l }) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    const shot = await shots(req, env, ctx, url);
+    if (shot) return shot;
     const t = url.pathname.match(/^\/t\/([A-Za-z0-9]{10})\/?$/);
     if (t) {
       const id = t[1];

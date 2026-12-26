@@ -7,3 +7,8 @@ compatibility_date = "2024-11-01"
 VIEWER_URL = "https://yoshi-ochi.github.io/AquariumStudio/share.html"
 APP_URL = "https://yoshi-ochi.github.io/AquariumStudio/"
 DEFAULT_IMAGE = "https://yoshi-ochi.github.io/AquariumStudio/og.png"
+
+# 今日のベストショットの動画と画像（src/shots.js）。公開の前にバケットを作っておく（README.md）。無いと公開に失敗する
+[[r2_buckets]]
+binding = "SHOTS"
+bucket_name = "aquastu-shots"
