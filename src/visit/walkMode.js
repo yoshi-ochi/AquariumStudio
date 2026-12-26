@@ -57,6 +57,8 @@ export class WalkMode {
     const up = (e) => look && e.pointerId === look.id && (look = null);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
+    // iPhone で指の知らせが欠けても、画面から指が全部離れたら終える（でないと向きを変えられなくなる）
+    for (const t of ['touchend', 'touchcancel']) window.addEventListener(t, (e) => e.touches.length === 0 && (look = null), true);
     window.addEventListener('keydown', (e) => {
       if (!this.active || !KEYS[e.code] || e.target.closest?.('input, textarea, select')) return;
       this.keys.add(KEYS[e.code]);

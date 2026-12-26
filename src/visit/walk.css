@@ -6,7 +6,7 @@
   position: absolute; left: calc(18px + var(--safe-left, 0px)); bottom: calc(72px + var(--safe-bottom)); width: 120px; height: 120px;
   display: grid; place-items: center; border-radius: 50%; background: rgba(8, 30, 48, .35); border: 2px solid rgba(255, 255, 255, .55); touch-action: none;
 }
-.walk-stick i { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .85); border: 2px solid var(--bar-line, #0b3a57); transition: transform .08s; }
+.walk-stick i { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, .85); border: 2px solid var(--bar-line, #0b3a57); transition: transform .08s; pointer-events: none; /* 指はいつもスティック本体が受け取る */ }
 .walk-stick.on i { transition: none; background: #fff; }
 .walk-btns { position: absolute; right: calc(12px + var(--safe-right, 0px)); bottom: calc(72px + var(--safe-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .walk-btns button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 14px; color: #fff; background: var(--bar); border: 2px solid var(--bar-line); border-radius: 20px; font-size: 13px; font-weight: 700; }
