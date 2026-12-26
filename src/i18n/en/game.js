@@ -25,7 +25,6 @@ export default {
   '進め方': 'How to',
   '報酬 {0}': 'Reward {0}',
   '清掃完了（今日 {0}/{1}回）': 'Cleaning done ({0}/{1} today)',
-  '1日の評価': 'Daily rating',
   // game/gameData.js
   '餌やりショー': 'Feeding Show',
   '飼育員の解説つきで餌やりを公開します': 'Show feeding time with a keeper’s talk',
@@ -104,8 +103,6 @@ export default {
   '特集の生き物をすべて展示する': 'Display every featured species',
   // game/lifeSystems.js
   '新種発見：{0}': 'New species: {0}',
-  '図鑑に{0}（レア度 {1}）が載りました。発見の報酬 {2}{3} を受け取りました。': '{0} (rarity {1}) was added to the Field Guide. You received a discovery reward of {2}{3}.',
-  'と{0}ダイヤ': ' and {0} diamonds',
   '今月の特集「{0}」が始まりました': 'This month’s feature “{0}” has started',
   '{0}。特集の生き物を展示すると来館者が増えます。イベントタブでミッションに挑戦しましょう。': '{0}. Displaying the featured creatures brings more visitors. Try the missions in the Events tab.',
   '目標達成': 'Goal complete',

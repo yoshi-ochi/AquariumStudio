@@ -8,9 +8,10 @@ import { tankLabel } from '../tanks/tankLabel.js';
 import { icon } from './icons.js';
 import { countIds } from './catchBlocks.js';
 import { TAB_OF } from '../game/mailbox.js';
+import { claimRewards, isGift, isReward, rewardText, sumRewards } from '../game/mailRewards.js';
 import { coin as yen, coinText, dia } from './currency.js';
 import { gain, creatureGains } from './rewardReveal.js';
-import { groupMails, groupRow, groupAct, tagBundle } from './mailBundle.js';
+import { groupMails, groupRow, groupAct, stateMark, tagBundle } from './mailBundle.js';
 import { mailSummary, mailDetail } from './mailDetail.js';
 import { LOCALE, t as tr } from '../i18n/i18n.js';
 
@@ -21,21 +22,22 @@ const when = (t) => {
   const hm = d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
   return sameDay ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
 };
-const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', allyall: 'ally', discovery: 'coin', news: 'event', breedCare: 'capsule', breedResult: 'capsule', baby: 'capsule' };
+const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', allyall: 'ally', discovery: 'coin', news: 'event', breedCare: 'capsule', breedResult: 'capsule', baby: 'capsule', reward: 'gift' };
 const TABS = [['system', 'bell', tr('システム')], ['report', 'expedition', tr('報告')], ['ally', 'ally', tr('同盟')]];
 
 /**
  * メール画面。タブで分ける：
- *   システム … 1日の報告（評価・まとめ）・留守中の報告・掃除やエサの依頼
+ *   システム … 1日の報告（評価・まとめ）・新種発見などの報酬（mailRewards.js）・運営のお知らせ・掃除やエサの依頼
  *   報告     … 調査隊の採取結果（プレゼント）。1隊ずつ、またはすべてまとめて受け取る。2隊以上たまると1件のまとめにする（mailBundle.js）
  *   同盟     … 同盟の活動記録（設立・加入・合同調査の完了と受け取り）
  * どのタブも上部に「まとめて受け取る」を置く。受け取れるメールは一覧の行・開いた詳細（まとめの中は隊ごと）からも1通ずつ受け取れる。
+ * 受け取ったメールは既読にする。受け取っていない報酬があるメールの行にギフトボックスを出す。
  * scan() を毎秒呼ぶと、帰還した調査隊・空腹の水槽をメールで知らせる。汚れた水槽は「掃除が滞っている」1通にまとめる。
  */
 export class MailView {
   /** onOpenClean・onOpenBreed：掃除の画面・繁殖施設を開く、onShowTank：水槽を映す（知らせのメールをタップしたとき） */
-  constructor({ mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding, onOpenClean, onOpenBreed, onShowTank }) {
-    Object.assign(this, { mailbox, manager, expeditions, economy, ops, cleanView, careView, allianceView, previews, toast, breeding, onOpenClean, onOpenBreed, onShowTank });
+  constructor({ mailbox, manager, expeditions, economy, wallet, items, ops, cleanView, careView, allianceView, previews, toast, breeding, onOpenClean, onOpenBreed, onShowTank }) {
+    Object.assign(this, { mailbox, manager, expeditions, economy, wallet, items, ops, cleanView, careView, allianceView, previews, toast, breeding, onOpenClean, onOpenBreed, onShowTank });
     this.open = null;
     this.tab = 'system';
   }
@@ -150,17 +152,17 @@ export class MailView {
     return `<div class="gs-tabs ml-tabs">${tabs}</div>${top}${tools}${rows || `<p class="gs-empty">${empty}</p>`}`;
   }
 
-  /** 受け取り待ちの留守中の報告（売上。古い版のメール） */
-  get pendingOffline() {
-    return this.mailbox.items.filter((m) => m.kind === 'offline' && m.actionable && !m.done);
+  /** システムタブの、受け取っていない報酬のメール */
+  get systemGifts() {
+    return this.mailbox.items.filter((m) => isGift(m) && TAB_OF(m.kind) === 'system');
   }
 
   /** タブの上部：受け取れる物の件数と「まとめて受け取る」（受け取れる物が無いときは出さない） */
   _claimBox() {
     const [label, n, sub] = {
       system: () => {
-        const list = this.pendingOffline;
-        return [tr('報酬'), list.length, list.length ? tr('合計 {0}', [coinText(list.reduce((s, m) => s + m.data.net, 0))]) : ''];
+        const list = this.systemGifts;
+        return [tr('報酬'), list.length, list.length ? tr('合計 {0}', [rewardText(sumRewards(list))]) : ''];
       },
       report: () => {
         const ready = this.readyTrips;
@@ -177,7 +179,23 @@ export class MailView {
     return `<div class="st-sum gf-ready"><b>${icon('gift', 18)} ${tr('受け取れる{0} {1}件', [label, n])}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<button data-act="mail-claim-all" class="primary tv-wide" ${busy ? 'disabled' : ''}>${busy ? ib('take', tr('受け取り中…'), '…') : ib('take', tr('まとめて受け取る'), n)}</button></div>`;
   }
 
-  /** 留守中の売上を受け取る（1通でも、まとめてでも） */
+  /** システムタブの報酬を全部受け取る */
+  async takeSystem(rerender) {
+    const list = this.systemGifts;
+    this.takeOffline(list.filter((m) => m.kind === 'offline'));
+    this.takeRewards(list);
+    // 運営の添付は1通ずつサーバーに聞く。1通が失敗しても残りは受け取る
+    for (const m of list.filter((x) => x.kind === 'news')) await this.news?.claim(m).catch((err) => this.toast(err.message, { error: true }));
+    rerender?.();
+  }
+
+  /** 新種発見などの報酬を受け取る（中身は mailRewards.js） */
+  takeRewards(mails) {
+    const { mailbox, economy, wallet, items } = this;
+    claimRewards(mails, { mailbox, economy, wallet, items });
+  }
+
+  /** 留守中の売上を受け取る（古い版のメール。1通でも、まとめてでも） */
   takeOffline(mails) {
     if (!mails.length) return;
     const total = mails.reduce((s, m) => s + m.data.net, 0);
@@ -193,7 +211,7 @@ export class MailView {
 
   _row(m) {
     const open = this.open === m.id;
-    const state = m.actionable && !m.done ? `<i class="ml-todo">${tr('要対応')}</i>` : '';
+    const state = stateMark(isGift(m), m.actionable && !m.done);
     const snippet = m.result && !open ? m.result : m.body;
     const top = `<button class="ml-head ${m.read ? '' : 'unread'}" data-act="mail-open" data-id="${m.id}"><span class="ml-ico">${icon(KIND_ICON[m.kind] ?? 'mail', 20)}</span><span class="ml-text"><span class="ml-title">${esc(m.title)}</span><span class="ml-snip">${esc(mailSummary(m) ?? snippet)}</span></span>${state}<small>${when(m.at)}</small></button>`;
     if (!open) return `<div class="ml-mail"><div class="ml-line">${top}${this._quick(m)}</div></div>`;
@@ -211,13 +229,14 @@ export class MailView {
   /** 一覧の行から開かずに受け取るボタン（受け取れるメールだけ） */
   _quick(m) {
     if (!m.actionable || m.done) return '';
-    const act = { trip: 'mail-claim', offline: 'mail-take', allyall: 'mail-ally-all' }[m.kind];
+    const act = isReward(m) ? 'mail-reward' : { trip: 'mail-claim', offline: 'mail-take', allyall: 'mail-ally-all' }[m.kind];
     return act ? `<button class="ml-quick primary" data-act="${act}" data-id="${m.id}" ${m.kind === 'allyall' && this.allianceView.claims.busy ? 'disabled' : ''}>${ib('take', tr('受け取る'))}</button>` : '';
   }
 
   _actions(m) {
     if (!m.actionable) return ''; // 記録だけのメール
     const btn = (act, text, ok = true, primary = true) => `<button data-act="${act}" data-id="${m.id}" class="${primary ? 'primary' : ''}" ${ok ? '' : 'disabled'}>${text}</button>`;
+    if (isReward(m)) return btn('mail-reward', ib('take', tr('受け取る')));
     if (m.kind === 'trip') return btn('mail-claim', ib('take', tr('受け取る')));
     if (m.kind === 'offline') return btn('mail-take', ib('take', tr('受け取る'), yen(m.data.net)));
     if (m.kind === 'allyall') return btn('mail-ally-all', ib('take', tr('成果をまとめて受け取る')), !this.allianceView.claims.busy);
@@ -235,7 +254,7 @@ export class MailView {
     if (act === 'mail-read-all') return mb.items.forEach((m) => TAB_OF(m.kind) === this.tab && mb.read(m.id)), true;
     if (act === 'mail-clear') return mb.clearDone((m) => TAB_OF(m.kind) === this.tab), (this.open = null), true;
     if (act === 'mail-claim-all') {
-      if (this.tab === 'system') return this.takeOffline(this.pendingOffline), true;
+      if (this.tab === 'system') return this.takeSystem(rerender), true;
       act = this.tab === 'report' ? 'mail-gift-all' : 'mail-ally-all';
     }
     if (act === 'mail-gift-all') {
@@ -265,7 +284,7 @@ export class MailView {
       mb.read(m.id);
     } else if (act === 'mail-del') {
       if (m.actionable && !m.done) {
-        askConfirm({ title: tr('メールの削除'), text: tr('まだ対応していないメールです。削除しますか？'), ok: tr('削除する'), danger: true }).then((ok) => {
+        askConfirm({ title: tr('メールの削除'), text: isReward(m) || (m.kind === 'news' && isGift(m)) ? tr('まだ報酬を受け取っていないメールです。削除すると受け取れません。削除しますか？') : tr('まだ対応していないメールです。削除しますか？'), ok: tr('削除する'), danger: true }).then((ok) => {
           if (!ok) return;
           mb.remove(m.id);
           rerender?.();
@@ -273,6 +292,8 @@ export class MailView {
         return true;
       }
       mb.remove(m.id);
+    } else if (act === 'mail-reward') {
+      this.takeRewards([m]);
     } else if (act === 'mail-take') {
       if (!m.done) this.takeOffline([m]);
     } else if (act === 'mail-claim') {

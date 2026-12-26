@@ -35,7 +35,7 @@ function createTies({ online, getAllies }) {
  * イベント画面のタブ「ベストショット」を組み立てる。返り値はイベント画面に差し込む画面（ShotFeedView）。
  * getAllies()：同盟の仲間の一覧、onVisit(id, name, pose)、onChange()：イベント画面を描き直す。ほかは shotRewards.js と同じ
  */
-export function createShotBoard({ api, toast, wallet, items, tokens, save, isVisiting, getAllies, onVisit, onChange }) {
+export function createShotBoard({ api, toast, onReward, tokens, save, isVisiting, getAllies, onVisit, onChange }) {
   const { online } = api;
   const ties = createTies({ online, getAllies });
   const feed = new ShotFeed({
@@ -51,6 +51,6 @@ export function createShotBoard({ api, toast, wallet, items, tokens, save, isVis
     onVisit: (p) => onVisit(p.user_id, p.name, p.pose),
     onRequest: (p) => online.requestUser(p.user_id, p.name).finally(ties.forget),
   });
-  const rewards = new ShotRewards({ api, wallet, items, tokens, save, isVisiting, toast });
+  const rewards = new ShotRewards({ api, onReward, tokens, save, isVisiting, toast });
   return new ShotFeedView({ feed, api, viewer, rewards });
 }

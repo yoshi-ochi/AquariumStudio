@@ -87,7 +87,6 @@ export default {
   '参加': 'Joined',
   // minigames/minigames.js
   'ミニゲーム「{0}」★{1}': 'Minigame “{0}” ★{1}',
-  'ミニゲーム「{0}」{1}位': 'Minigame “{0}” rank {1}',
   '{0}/{1} {2} {3}位/{4}人': '{0}/{1} {2} rank {3}/{4}',
   // minigames/rov/creatures.js
   'センジュナマコ': 'Sea pig',
@@ -251,8 +250,6 @@ export default {
   'ブロックしました': 'Blocked',
   '{0}{1}位': '{0} #{1}',
   '{0}参加': '{0} entry',
-  'ベストショット {0}': 'Best Shot: {0}',
-  'ベストショットの報酬：{0}': 'Best Shot rewards: {0}',
   'ブロックを解除': 'Unblock',
   'おたがいのベストショットの投稿が見えない相手です。解除すると、また見えるようになります。': 'You and these players can’t see each other’s Best Shot posts. Unblock them to see each other’s posts again.',
   'ブロックした人はいません。': 'You haven’t blocked anyone.',

@@ -131,4 +131,13 @@ export default {
   '保持枠が足りないため{0}匹だけ戻しました': 'Faltaba espacio, así que solo se devolvieron: {0}',
   '{0} さんの水族館へ': 'Al acuario de {0}',
   '移動しています…': 'Yendo…',
+  // メールで受け取る報酬（game/mailRewards.js）
+  'まだ報酬を受け取っていないメールです。削除すると受け取れません。削除しますか？': 'Este correo tiene una recompensa sin reclamar. Si lo eliminas, la perderás. ¿Eliminarlo?',
+  'ミニゲームのランキングの報酬': 'Recompensa del ranking de minijuegos',
+  'ランキングの報酬がメールに届きました': 'Tu recompensa del ranking llegó al correo',
+  '達成したまま受け取っていなかったデイリーミッションの報酬です。': 'Recompensas de misiones diarias que completaste y no reclamaste.',
+  '図鑑に{0}（レア度 {1}）が載りました。発見の報酬を受け取ってください。': '{0} (rareza {1}) se agregó a la guía de especies. Reclama tu recompensa por descubrimiento.',
+  'メールの報酬': 'Recompensas del correo',
+  '{0}を環境保護区で初めて保護しました。': 'Protegiste {0} en la reserva natural por primera vez.',
+  'ベストショットの報酬': 'Recompensa de Mejor toma',
 };

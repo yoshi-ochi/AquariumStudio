@@ -14,7 +14,7 @@ const emptyDay = (date) => ({ date, login: false, streakLogin: false, tasks: [],
  * 連続の記録は streak（{ get(), set(s) }。main.js が life.state.streak につなぐ。この state は前の版のアプリが日付の変わり目に作り直すため）。
  * 'login'：その日のボーナスを渡した（画面を出す）。
  * state = { date, login, streakLogin: この版で渡した, tasks: [報酬を受け取ったミッションid], prog: { 出来事: 今日の回数 }, owed: 受け取り忘れの報酬 { dia, coin } | null,
- *           cleanDia: その日に清掃でもらった回数, evalDate: 評価のダイヤを渡した最後の日 }
+ *           cleanDia: その日に清掃でもらった回数, evalDate: 評価のダイヤを届けた最後の日 }
  * payCoin(n)：コインを渡して獲得アイテム一覧に出す。scale()：コインの報酬の倍率（水族館の規模）。どちらも main.js が差し込む
  */
 export class Daily extends EventTarget {
@@ -109,12 +109,12 @@ export class Daily extends EventTarget {
     if (sum('coin')) this.payCoin(sum('coin'));
   }
 
-  /** 受け取り忘れたまま日付が変わった分を渡す */
+  /** 受け取り忘れたまま日付が変わった分をメールで届ける */
   _payOwed() {
     const { owed } = this.state;
     if (!owed) return;
     this.state.owed = null;
-    this._pay([{ dia: owed.dia, coin: Math.round((owed.coin * this.scale()) / 100) * 100 }], tr('受け取り忘れのデイリーミッション'));
+    this.mail.addReward({ title: tr('受け取り忘れのデイリーミッション'), body: tr('達成したまま受け取っていなかったデイリーミッションの報酬です。'), dia: owed.dia, coin: Math.round((owed.coin * this.scale()) / 100) * 100 });
     this._emit();
   }
 
@@ -152,11 +152,13 @@ export class Daily extends EventTarget {
   _evaluated({ date, dia }) {
     if (!this.isActive() || !dia || date <= (this.state.evalDate ?? '')) return;
     this.state.evalDate = date;
-    this.wallet.grant(dia, tr('1日の評価'));
+    // ダイヤは1日の報告のメールで受け取る（同じ日の報告は1通だけなので、二度は渡らない）
+    const mail = this.mail.items.find((m) => m.key === `daily:${date}` && !m.done);
+    if (mail) this.mail.update(mail.id, { actionable: true });
     this._emit();
   }
 
-  /** 読込の直後：閉じている間に届いた1日の報告のダイヤを渡す（評価のダイヤを持つメールだけ） */
+  /** 読込の直後：閉じている間に届いた1日の報告のダイヤを受け取れるようにする（評価のダイヤを持つメールだけ） */
   catchUp() {
     const days = this.mail.items.filter((m) => m.kind === 'daily' && m.data?.dia > 0 && m.data.date > (this.state.evalDate ?? '')).sort((a, b) => (a.data.date < b.data.date ? -1 : 1));
     for (const m of days) this._evaluated({ date: m.data.date, dia: m.data.dia });

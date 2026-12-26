@@ -89,6 +89,10 @@ function itemRow(m, { expeditions, previews }) {
   return `<li class="mb-item"><span class="mb-name">${esc(name)}</span>${thumbs ? `<span class="mb-thumbs">${thumbs}</span>` : ''}${claim}<small>${esc(text)}</small></li>`;
 }
 
+/** 行の印：受け取っていない報酬があればギフトボックス、ほかの用事が残っていれば「要対応」 */
+export const stateMark = (gift, todo = false) =>
+  gift ? `<i class="ml-gift" role="img" aria-label="${tr('受け取り待ち')}" title="${tr('受け取り待ち')}">${icon('gift', 20)}</i>` : todo ? `<i class="ml-todo">${tr('要対応')}</i>` : '';
+
 /** まとめの行（一覧の1件分）。open なら隊ごとの一覧と、まとめて受け取るボタン・削除を出す */
 export function groupRow(g, { open, when, expeditions, previews }) {
   const n = g.mails.length;
@@ -98,7 +102,7 @@ export function groupRow(g, { open, when, expeditions, previews }) {
   const names = g.mails.map((m) => (trip ? m.data.dest : m.title.replace(/^合同調査「(.+)」.*$/, '$1'))).filter(Boolean);
   const snip = tr('{0}（{1}件をまとめています）', [names.join(tr('・')), n]);
   const at = Math.max(...g.mails.map((m) => m.at));
-  const head = `<button class="ml-head ${unread ? 'unread' : ''}" data-act="mail-group" data-id="${g.key}"><span class="ml-ico">${icon(trip ? 'expedition' : 'ally', 20)}</span><span class="ml-text"><span class="ml-title">${esc(title)}</span><span class="ml-snip">${esc(snip)}</span></span>${g.pending ? `<i class="ml-todo">${tr('要対応')}</i>` : ''}<small>${when(at)}</small></button>`;
+  const head = `<button class="ml-head ${unread ? 'unread' : ''}" data-act="mail-group" data-id="${g.key}"><span class="ml-ico">${icon(trip ? 'expedition' : 'ally', 20)}</span><span class="ml-text"><span class="ml-title">${esc(title)}</span><span class="ml-snip">${esc(snip)}</span></span>${stateMark(g.pending)}<small>${when(at)}</small></button>`;
   if (!open) return `<div class="ml-mail ml-bundle">${head}</div>`;
   const lead = g.pending ? tr('帰還した{0}件の報告をまとめています。隊ごとの成果は下のとおりです。まとめて受け取れます。', [n]) : tr('まとめて受け取った{0}件の成果です。', [n]);
   const list = `<ul class="mb-list">${g.mails.map((m) => itemRow(m, { expeditions, previews })).join('')}</ul>`;

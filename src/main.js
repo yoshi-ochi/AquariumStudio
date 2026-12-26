@@ -1509,6 +1509,7 @@ async function boot() {
   });
   life.offlineHours = () => (wallet.hasPass() ? PASS.offlineHours : OFFLINE_MAX_HOURS);
   life.extraCostPerSec = () => reserve.stats().net / 3600;
+  reserve.addEventListener('reward', (e) => life.mail.addReward(e.detail)); // 初めての保護
   reserve.addEventListener('unpaid', (e) => e.detail && life.mail.add({ key: `reserve-unpaid:${new Date().toDateString()}`, kind: 'room', title: tr('環境保護区の維持費が払えていません'), body: tr('コインが足りないため、保護区の効果（来館者の増加）が止まっています。収入を増やすか、保護している生き物を減らしてください。') }));
   const daily = new Daily({ wallet, mail: life.mail, toast, streak: { get: () => life.state.streak, set: (s) => (life.state.streak = s) }, payCoin: (n) => {
     economy.earn(n);
@@ -1545,7 +1546,7 @@ async function boot() {
   // ミニゲーム（イベント画面のタブ。毎日3種・★とランキングの報酬。src/minigames/）。遊んでいる間は館内を描画しない
   const minigames = new Minigames({ wallet, economy, items, api: new MinigameApi(online) });
   const renderEvent = () => gameSheet.view === 'event' && gameSheet.render();
-  const mgView = new MinigameView({ minigames, toast, isVisiting: () => !!visiting, onChange: renderEvent });
+  const mgView = new MinigameView({ minigames, toast, isVisiting: () => !!visiting, onChange: renderEvent, onReward: (r) => life.mail.addReward(r) });
   mgView.player = new MinigamePlayer({ minigames, onClose: () => { mgView.refresh(); renderEvent(); } });
   life.panels.event.view.minigames = mgView;
   minigames.addEventListener('change', renderEvent);
@@ -1661,7 +1662,8 @@ async function boot() {
   // ベストショットのタイムライン（イベント画面のタブ。src/shot/）
   if (shotApi) {
     life.panels.event.view.shots = createShotBoard({
-      api: shotApi, toast, wallet, items, isVisiting: () => !!visiting, onChange: renderEvent,
+      api: shotApi, toast, isVisiting: () => !!visiting, onChange: renderEvent,
+      onReward: (r) => life.mail.addReward(r),
       tokens: { get: () => life.state.shotToken, renew: () => (life.state.shotToken = newToken()) }, // 報酬の受け取りの合い言葉（セーブに入れる）
       save: () => autoSave.saveNow(),
       getAllies: async () => (await allianceApi.refresh({ maxAge: 600000 }))?.members ?? [],
@@ -1788,7 +1790,7 @@ async function boot() {
       if (mode === 'tank' && focusTank) shell.setMode('tank', tankLabel(manager, focusTank));
     },
   });
-  const mailView = new MailView({ mailbox: life.mail, manager, expeditions, economy, ops, cleanView, careView: life.panels.care.view, allianceView, previews, toast, breeding: life.backyard.breeding, onOpenClean: () => gameSheet.openPanel('clean'), onOpenBreed: () => openBreed(), onShowTank: showTank });
+  const mailView = new MailView({ mailbox: life.mail, manager, expeditions, economy, wallet, items, ops, cleanView, careView: life.panels.care.view, allianceView, previews, toast, breeding: life.backyard.breeding, onOpenClean: () => gameSheet.openPanel('clean'), onOpenBreed: () => openBreed(), onShowTank: showTank });
   tankView.births = breeding.births;
   tankView.onFry = collectFry;
   expeditions.addEventListener('claimed', (e) => {
