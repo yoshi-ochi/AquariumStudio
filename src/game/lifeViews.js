@@ -298,14 +298,13 @@ export class EventView {
     const now = Date.now();
     if (this.state.event?.until > now || e.need(this.getStats())) return true;
     // イベントはカードで開く（持っていなければダイヤで買って使う）
-    if (!this.items.use(cardFor(id).id, { buy: true })) {
-      this.toast(tr('ダイヤが足りません'), { error: true });
-      return true;
-    }
-    this.state.event = { id, until: now + e.minutes * 60000 };
-    this.state.cooldown[id] = now + (e.minutes + 30) * 60000;
-    this.onStart();
-    this.toast(tr('{0} を開催しました', [e.name]));
+    this.items.use(cardFor(id).id, { buy: true }).then((ok) => {
+      if (!ok) return;
+      this.state.event = { id, until: now + e.minutes * 60000 };
+      this.state.cooldown[id] = now + (e.minutes + 30) * 60000;
+      this.onStart();
+      this.toast(tr('{0} を開催しました', [e.name]));
+    });
     return true;
   }
 }

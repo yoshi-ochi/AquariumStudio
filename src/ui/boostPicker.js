@@ -6,7 +6,7 @@ import { LOCALE, t } from '../i18n/i18n.js';
 const CATCH_ITEMS = ITEMS.filter((i) => i.kind === 'catch');
 
 /**
- * 加速アイテムを選んで使う。持っていなければダイヤで買って使う。
+ * 加速アイテムを選んで使う。持っていなければダイヤで買って使う（払えないときの知らせは wallet の payfail）。
  * 使ったら縮めた秒数を返す（やめたら 0）。left: 残り秒
  */
 export async function pickBoost({ items, wallet, toast, left, title = t('加速') }) {
@@ -17,10 +17,7 @@ export async function pickBoost({ items, wallet, toast, left, title = t('加速'
   const id = await choose({ title, text: t('残り {0} ・ ダイヤ {1}', [fmtLeft(left), wallet.total.toLocaleString(LOCALE)]), buttons });
   if (!id) return 0;
   const b = BOOSTS.find((x) => x.id === id);
-  if (!items.use(id, { buy: true })) {
-    toast(t('ダイヤが足りません'), { error: true });
-    return 0;
-  }
+  if (!(await items.use(id, { buy: true }))) return 0;
   return b.sec;
 }
 
@@ -42,10 +39,7 @@ export async function pickCatchMult({ items, toast, caught, label }) {
   });
   if (!key) return 0;
   if (key === 'x1') return 1;
-  if (!items.use(key, { buy: true })) {
-    toast(t('ダイヤが足りません'), { error: true });
-    return 0;
-  }
+  if (!(await items.use(key, { buy: true }))) return 0;
   return CATCH_ITEMS.find((x) => x.id === key).mult;
 }
 
@@ -57,9 +51,6 @@ export async function pickNurse({ items, wallet, toast, text = '' }) {
   });
   const id = await choose({ title: t('保育管理'), text: t('{0}その間の世話を自動で済ませます。ダイヤ {1}', [text, wallet.total.toLocaleString(LOCALE)]), buttons });
   if (!id) return 0;
-  if (!items.use(id, { buy: true })) {
-    toast(t('ダイヤが足りません'), { error: true });
-    return 0;
-  }
+  if (!(await items.use(id, { buy: true }))) return 0;
   return NURSES.find((x) => x.id === id).sec;
 }

@@ -215,6 +215,7 @@ async function boot() {
   const decor = new Decor({ economy, wallet, getUse: () => countDecorUse(manager.objects.values(), roomSettings.lights) }); // 内装ガチャのデザイン・館内オブジェと大型流木
   const reserve = new Reserve({ economy, wallet }); // Lv6 の環境保護区
   expeditions.getBonusTeams = () => wallet.extraTeams();
+  wallet.addEventListener('payfail', (e) => toast(e.detail, { error: true }));
   wallet.addEventListener('granted', (e) => gain([{ kind: 'dia', n: e.detail.n, note: e.detail.reason }]));
   let home = null; // 自分の立地 { lat, lon }
   const manager = new TankManager(sceneMgr.scene);
@@ -645,8 +646,7 @@ async function boot() {
     isOwned: (def) => decor.ownsDef(def),
     onUnlock: async (def) => {
       if (!(await askConfirm({ title: tr('{0}を解放', [def.name]), text: tr('{0}ダイヤで解放すると、以後はコインで何個でも置けます。', [def.diaPrice]), ok: tr('{0}ダイヤで解放', [def.diaPrice]) }))) return;
-      if (decor.unlockWithDia(def)) toast(tr('{0}を解放しました', [def.name]));
-      else toast(tr('ダイヤが足りません'), { error: true });
+      if (await decor.unlockWithDia(def)) toast(tr('{0}を解放しました', [def.name]));
       catalog.refresh();
     },
     onTab: (id, extra) => {

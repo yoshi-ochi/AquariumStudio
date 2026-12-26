@@ -169,6 +169,7 @@ export class Online {
 
   /** アカウントとサーバー上の全データを削除し、この端末のログイン情報も消す */
   async deleteAccount() {
+    await this._removeShareImages(); // 先に消す（失敗したら、アカウントを残してやり直せるように止める）
     await revokeApple(this); // Apple の決まり：削除のときに Sign in with Apple の連携も取り消す
     const { error } = await this.sb.rpc('delete_my_account');
     if (error) {
@@ -182,6 +183,17 @@ export class Online {
       console.warn(err.message);
     }
     Object.keys(localStorage).filter((k) => k.startsWith('sb-')).forEach((k) => localStorage.removeItem(k));
+  }
+
+  /** 共有した水槽の画像を消す。公開ストレージの画像は、アカウントを消しても一緒には消えない */
+  async _removeShareImages() {
+    const box = this.sb.storage.from('share-img');
+    for (;;) {
+      const files = this._check(await box.list(this.user.id, { limit: 100 }));
+      if (!files.length) return;
+      const gone = this._check(await box.remove(files.map((f) => `${this.user.id}/${f.name}`)));
+      if (!gone.length) throw new Error(t('通信できませんでした。接続を確認してください')); // 消えないまま繰り返さない
+    }
   }
 
   async _loadProfile() {

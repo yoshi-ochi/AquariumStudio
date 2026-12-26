@@ -81,6 +81,8 @@ create policy "saves friends read" on public.saves for select to authenticated
 -- ---- テーブル権限（行の制限は上の RLS。未ログイン anon には与えない） ---------------
 grant usage on schema public to authenticated;
 grant select, update on public.profiles to authenticated;
-grant select, insert, update, delete on public.friendships to authenticated;
+-- 更新できるのは status だけ（申請した人・された人の ID を書き換えて、承認なしでフレンドになれないように）
+revoke update on public.friendships from authenticated;
+grant select, insert, delete, update (status) on public.friendships to authenticated;
 grant select, insert, update, delete on public.saves to authenticated;
 grant execute on function public.are_friends(uuid, uuid) to authenticated;

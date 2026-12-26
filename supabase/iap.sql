@@ -98,10 +98,46 @@ begin
   return v_result;
 end $$;
 
+/**
+ * 購入の移動（RevenueCat の TRANSFER。別のアカウントで「購入を復元」したとき）。買い切りの解放（調査隊・大型流木・ウミウシ館）を
+ * p_from から p_to へ移す。有償ダイヤと館長パスは、買ったアカウントに残す。同じ p_event_id は1回だけ
+ */
+create or replace function public.iap_transfer(p_event_id text, p_from uuid[], p_to uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  v_items text[];
+  v_user uuid;
+  v_n integer;
+begin
+  if p_to is null or not exists (select 1 from auth.users where id = p_to) then return 'no user'; end if;
+  insert into public.iap_events (id, user_id, product, kind) values (p_event_id, p_to, 'transfer', 'transfer') on conflict (id) do nothing;
+  if not found then return 'duplicate'; end if;
+
+  with moved as (
+    update public.entitlements set count = 0, updated_at = now()
+      where user_id = any(p_from) and user_id <> p_to and count > 0 and product in ('team1', 'team2', 'bigwoodSet', 'slugStage')
+      returning product
+  ) select coalesce(array_agg(distinct product), '{}') into v_items from moved;
+
+  insert into public.entitlements (user_id, product, count) select p_to, x, 1 from unnest(v_items) x
+    on conflict (user_id, product) do update set count = 1, updated_at = now();
+  -- 調査隊の合計（team）を、渡した側と受け取った側の両方で数え直す
+  if v_items && array['team1', 'team2'] then
+    for v_user in select distinct x from unnest(p_from || p_to) x join auth.users u on u.id = x loop
+      select count(*) filter (where count > 0) into v_n from public.entitlements where user_id = v_user and product in ('team1', 'team2');
+      perform public.iap_set_count(v_user, 'team', v_n);
+    end loop;
+  end if;
+  update public.iap_events set result = 'transfer ' || array_to_string(v_items, ',') where id = p_event_id;
+  return 'transfer ' || array_to_string(v_items, ',');
+end $$;
+
 revoke all on function public.iap_add_paid(uuid, integer, text) from public, anon, authenticated;
 revoke all on function public.iap_set_count(uuid, text, integer) from public, anon, authenticated;
 revoke all on function public.iap_apply(text, uuid, text, text) from public, anon, authenticated;
 grant execute on function public.iap_apply(text, uuid, text, text) to service_role;
+revoke all on function public.iap_transfer(text, uuid[], uuid) from public, anon, authenticated;
+grant execute on function public.iap_transfer(text, uuid[], uuid) to service_role;
 
 /** 館長パスの採取倍カードを受け取る（ゲームの持ち物へ移すので、サーバーの数は0に戻す）。受け取った枚数を返す */
 create or replace function public.claim_pass_cards() returns integer
