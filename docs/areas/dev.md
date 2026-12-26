@@ -31,7 +31,7 @@
 - **水族館スタンプ**（#186・#409、`src/stamps/`）：日本の38館。代表種は館ごとに1種で、置いた種がスタンプ限定になる（同じ種を複数の館に置ける。`docs/stamps-species.md`）。限定でない哺乳類は海獣ガチャに入る（印は `src/expedition/exclusive.js`）。
 - **配布コード**（`src/promo/`、`supabase/promo_codes.sql`）：色違いか無償ダイヤ。Web版だけ。管理者ツールの「お知らせ」には無償ダイヤを添付できる。
 - **配信コンテンツ**（`docs/remote-content.md`、`src/content/`）：審査なしで新種をアプリへ届ける。
-- **ログインと購入**：Google・Apple（#163、`docs/social-login.md`）、アプリのゲスト、Web版の購入の案内、App Store へのリンク（`src/online/appLinks.js`）。iOS 側は `docs/areas/ios.md`。認証メールは Resend（`noreply@miiol.com`）から送る（文面は `supabase/email_templates.md`）。送信後の表示で迷惑メールの確認を案内する。
+- **ログインと購入**：Google・Apple（#163、`docs/social-login.md`）、アプリのゲスト（新規は廃止）、Web版の購入の案内、App Store へのリンク（`src/online/appLinks.js`）。iOS 側は `docs/areas/ios.md`。認証メールは Resend（`noreply@miiol.com`）から送る（文面は `supabase/email_templates.md`）。送信後の表示で迷惑メールの確認を案内する。
 - **管理者ツール**：「内装一覧」（内装ガチャの景品）、「モデル一覧」（全種をジャンル別のブロックで並べる。上の動作ボタンで試し見の動きを切り替え、「選択」で複数にチェックして「再生成待ち」に入れる。保存は `supabase/model_redo.sql` の `model_redo` 表。Claude は `npm run model:redo` で読む）、「モデル待ち」（和名だけで仮登録。モデルが出来てゲームに加わった種は、参考画像の有無を問わず一覧に出さない）、「アクセス」（ページとログインの回数）、「コメントの依頼」（#395。仕組みは `docs/sns/auto-post.md`。リール用のカードの保存）、分類のタブ（`src/expedition/speciesCategories.js`）。「SNS予約」は素材（動画・画像・表紙）をダウンロードできる（投稿後は素材が消える）。
 
 ## 次にやること
