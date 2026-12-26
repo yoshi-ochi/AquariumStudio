@@ -9,7 +9,7 @@
 - **ライブアップデート（OTA）**：`@capawesome/capacitor-live-update` を自前の配信で使う。main へのマージで `deploy.yml` が `/AquariumStudio/ota/` に zip と `ota/latest.json` を置き、アプリは起動の画面で最新と比べ、古ければ取って SHA-256 を確かめ、その場で切り替える（電波が無い・遅いときは今の版で始め、次の起動で切り替える。`src/app/liveUpdate.js`）。壊れた版は戻す（20秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。実機は未確認。
 - **配信コンテンツ**（`docs/remote-content.md`）：輪郭で作った新種は、マージだけでアプリに届く。実機は未確認。
 - **課金**：別のアカウントで復元すると、買い切りの解放だけを移す（`iap_transfer`。ダイヤとパスは元に残る。実機は未確認）。ダイヤ・調査隊の解放・「購入を復元」は TestFlight の実機で確かめた（2026-12-02）。館長パスは `aquastu.pass.30days`（非更新サブスクリプションのつもり。RevenueCat ではその種類だが、App Store Connect の API では非消耗型と出る。#386。旧 `aquastu.pass30` は返金用に受け付けるだけ。審査の提出に足さない）。購入・復元の間は全画面の待ち画面（`src/ui/purchaseWait.js`）。
-- **ログイン**：メール・Google・Apple（`docs/social-login.md`）。ゲスト（Supabase の匿名アカウント）は 2026-12 に新規を廃止。前からのゲスト（12/26 に15人、うち課金1人）は続けて遊べ、1日1回、登録を案内する（`src/ui/guestNotice.js`）。
+- **ログイン**：メール・Google・Apple（`docs/social-login.md`）。ゲスト（Supabase の匿名アカウント）は 2026-12 に新規を廃止。前からのゲスト（12/26 に15人、うち課金1人）は続けて遊べ、1日1回、登録を案内する（`src/ui/guestNotice.js`）。Supabase の匿名ログインは 2026-12-26 にオフにした（戻さない。理由は `docs/dev-notes.md`）。
 - **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と2つの `InfoPlist.strings` の3か所をそろえる。
 - **プライバシー**：`PrivacyInfo.xcprivacy`。追跡なし。メールアドレス・ユーザーID・ゲームの進行・購入履歴・位置（正確／おおよそ）はアプリの機能、製品の操作は分析。UserDefaults は CA92.1。
 - **通知**：`@capacitor/local-notifications`（端末の中の予約だけ。プッシュ通知の権限・鍵は不要、集めるデータも増えない）。1.2.2 から。マージすると OTA の下限も 1.2.2 になり、1.2.1 以前には届かなくなる。決まりは `docs/spec.md` の「通知」。
@@ -24,7 +24,6 @@
 - 館長パスを30日後に買い直せるか確かめ、商品を作り直すか決める（#386）。
 - 海外の地域への配信（App Store Connect の「価格および配信状況」）を決める。
 - ゲストの新規の廃止に合わせて、App Store Connect の審査メモ（`docs/iphone-release.md`）と英語の概要（`docs/appstore-listing.md`）を貼り直す。次の審査で 5.1.1(v)（ログインなしで使えること）を指摘される可能性がある。
-- マージした版が行き渡ったら、Supabase の Allow anonymous sign-ins をオフにするか決める（古い版の「ログインせずに始める」も止まる）。
 - App Store Connect の「Appのプライバシー」を、上のマニフェストと同じ内容にそろえたか確かめる。
 
 TestFlight か公開版の iPhone で確かめる：
