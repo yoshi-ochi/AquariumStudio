@@ -1,4 +1,4 @@
-import { shots } from './shots.js';
+import { purge, shots } from './shots.js';
 
 /**
  * 水槽の共有 URL（Cloudflare Workers）。https://<worker>/t/<id>
@@ -58,6 +58,9 @@ function page({ id, m, origin, env, l }) {
 }
 
 export default {
+  async scheduled(event, env) {
+    await purge(env);
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const shot = await shots(req, env, ctx, url);

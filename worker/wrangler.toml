@@ -8,6 +8,10 @@ VIEWER_URL = "https://yoshi-ochi.github.io/AquariumStudio/share.html"
 APP_URL = "https://yoshi-ochi.github.io/AquariumStudio/"
 DEFAULT_IMAGE = "https://yoshi-ochi.github.io/AquariumStudio/og.png"
 
+# ベストショットの夜の片付け（時刻は UTC。日本時間 0:10 は日間の確定の直後、0:55 は古い記録の掃除のあと）
+[triggers]
+crons = ["10,55 15 * * *"]
+
 # 今日のベストショットの動画と画像（src/shots.js）。公開の前にバケットを作っておく（README.md）。無いと公開に失敗する
 [[r2_buckets]]
 binding = "SHOTS"

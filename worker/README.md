@@ -4,7 +4,7 @@ LINE・インスタ・X などでリンクを送ったときに、水槽ごと�
 
 - `https://<worker>/t/<id>`：人が開くと閲覧ページ（GitHub Pages の `share.html?id=<id>`）へ移る。リンクの絵を取りに来た相手には、題名と画像（og:image）を書いた HTML を返す
 - `https://<worker>/i/<id>.jpg`：共有したときに撮った画像（Supabase の公開ストレージ `share-img`）を中継してキャッシュする
-- `https://<worker>/shots`・`/s/<id>…`：今日のベストショットの動画・画像の受け取り・削除と配信（`src/shots.js`。決まりは `docs/best-shot.md`）。中身は R2 のバケット `aquastu-shots` に置く
+- `https://<worker>/shots`・`/s/<id>…`：今日のベストショットの動画・画像の受け取り・削除と配信（毎晩の片付けも。`src/shots.js`。決まりは `docs/best-shot.md`）。中身は R2 のバケット `aquastu-shots` に置く
 
 ## 準備（初回だけ）
 1. Supabase の SQL Editor で `supabase/share.sql` を実行
@@ -14,7 +14,7 @@ LINE・インスタ・X などでリンクを送ったときに、水槽ごと�
 ### ベストショット（初回だけ。これが無いと公開に失敗する）
 1. Supabase の SQL Editor で `supabase/shots.sql` → `shots_safety.sql` → `shots_rank.sql` の順に実行
 2. バケットを作る：`npx wrangler@3 r2 bucket create aquastu-shots`（公開アクセスは付けない）
-3. 40日で消す設定：`npx wrangler@3 r2 bucket lifecycle add aquastu-shots expire40 s/ --expire-days 40`（確かめるのは `lifecycle list aquastu-shots`）
+3. 消し忘れの保険（70日で消す。ふだんは毎晩の片付けが消す）：`npx wrangler@3 r2 bucket lifecycle add aquastu-shots expire70 s/ --expire-days 70`（確かめるのは `lifecycle list aquastu-shots`）
 4. Cloudflare の画面の Billing で予算の通知（Budget Alert）を付ける
 
 ## 公開

@@ -12,7 +12,7 @@ create table if not exists public.shots (
   kind text not null check (kind in ('video', 'photo')),
   level smallint not null default 1 check (level between 1 and 999), -- 館のレベル（端末の申告。表示だけに使う）
   pose real[] not null check (cardinality(pose) = 6), -- 撮った場所：階・x・z・向き・上下の向き・画角
-  state text not null default 'pending' check (state in ('pending', 'live', 'deleted')),
+  state text not null default 'pending', -- pending 送信中・live 公開中・ended 期間が終わって動画を消した（いいねの数だけ週間・月間に使う）・deleted 消した
   hidden boolean not null default false, -- 通報か管理者が隠した
   cleared boolean not null default false, -- 管理者が「問題なし」にした（通報で再び隠れない）
   likes integer not null default 0, -- 表示する数
@@ -23,6 +23,9 @@ create table if not exists public.shots (
   created_at timestamptz not null default now(), -- 公開した時刻
   unique (user_id, day) -- 1人1日1本。消しても行は残すので、その日はもう投稿できない
 );
+alter table public.shots add column if not exists keep_until date; -- 3位までに入った投稿を残す日（shot_finalize が入れる）。null はまだ期間の途中
+alter table public.shots drop constraint if exists shots_state_check;
+alter table public.shots add constraint shots_state_check check (state in ('pending', 'live', 'ended', 'deleted'));
 create index if not exists shots_world_new on public.shots (created_at desc) where state = 'live' and scope = 'world' and not hidden;
 create index if not exists shots_world_day on public.shots (day, likes desc) where state = 'live' and scope = 'world' and not hidden;
 create index if not exists shots_ally_new on public.shots (alliance_id, created_at desc) where state = 'live' and scope = 'ally';
@@ -218,6 +221,7 @@ language sql stable security definer set search_path = public as $$
   );
 $$;
 
+-- 期間の途中の投稿だけを出す（終わった期間の3位までは shot_archive）。
 -- p_tab：world・ally、p_sort：new（新着。続きは p_before に前の最後の at）・hot（今日の人気。続きは p_offset）
 -- 最初の30件のときだけ、自分のようす（me）も返す（通信を1回で済ませる）
 create or replace function public.shot_list(p_tab text, p_sort text default 'new', p_before timestamptz default null, p_offset integer default 0) returns jsonb
@@ -234,7 +238,7 @@ begin
       select s.id, s.kind, s.scope, s.user_id, p.name, s.level, s.likes, s.day, s.created_at as at, s.pose,
         exists (select 1 from shot_likes l where l.shot_id = s.id and l.user_id = me) as liked
       from shots s join profiles p on p.id = s.user_id
-      where s.state = 'live' and s.scope = 'world' and not s.hidden
+      where s.state = 'live' and s.keep_until is null and s.scope = 'world' and not s.hidden
         and (not v_hot or s.day = shot_today()) and (v_hot or p_before is null or s.created_at < p_before)
         and not exists (select 1 from shot_blocks b where (b.blocker = me and b.blocked = s.user_id) or (b.blocker = s.user_id and b.blocked = me))
       order by case when v_hot then s.likes end desc nulls last, s.created_at desc
@@ -245,7 +249,7 @@ begin
       select s.id, s.kind, s.scope, s.user_id, p.name, s.level, s.likes, s.day, s.created_at as at, s.pose,
         exists (select 1 from shot_likes l where l.shot_id = s.id and l.user_id = me) as liked
       from shots s join profiles p on p.id = s.user_id
-      where v_ally is not null and s.state = 'live' and not s.hidden
+      where v_ally is not null and s.state = 'live' and s.keep_until is null and not s.hidden
         and ((s.scope = 'ally' and s.alliance_id = v_ally)
           or (s.scope = 'world' and s.user_id in (select user_id from alliance_members where alliance_id = v_ally)))
         and (not v_hot or s.day = shot_today()) and (v_hot or p_before is null or s.created_at < p_before)

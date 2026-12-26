@@ -88,7 +88,7 @@ async function post(req, env, ctx, auth) {
       return rpc(env, auth, 'shot_publish', { p_id: id });
     });
   } catch (err) {
-    // 断られたとき（公開していないと分かるとき）だけ片付ける。はっきりしないときは残し、使われなければ40日で消える
+    // 断られたとき（公開していないと分かるとき）だけ片付ける。はっきりしないときは残し、使われなければ夜の片付け（purge）で消える
     if (err instanceof Refused) ctx.waitUntil(env.SHOTS.delete(keysOf(id)));
     throw err;
   }
@@ -109,6 +109,26 @@ async function remove(env, ctx, auth, origin, id) {
   // 近くのキャッシュだけでもすぐ消す（ほかの地域では最長1日残る）
   ctx.waitUntil(Promise.all(keysOf(id).map((k) => caches.default.delete(`${origin}/${k}`))));
   return json(200, { deleted: 1 });
+}
+
+/** 夜の片付け（wrangler.toml の crons）：R2 にある番号を Supabase に聞き、もう要らない動画と画像を消す。聞けなかったときは何も消さない */
+export async function purge(env) {
+  let cursor;
+  let n = 0;
+  do {
+    const page = await env.SHOTS.list({ prefix: 's/', cursor, limit: 1000 });
+    const keys = page.objects.map((o) => o.key);
+    const idOf = (k) => k.slice(2, 38);
+    if (keys.length) {
+      const dead = new Set(await rpc(env, `Bearer ${env.SUPABASE_ANON_KEY}`, 'shot_dead', { p_ids: [...new Set(keys.map(idOf))] }));
+      const old = keys.filter((k) => dead.has(idOf(k)));
+      if (old.length) await env.SHOTS.delete(old);
+      n += old.length;
+    }
+    cursor = page.truncated ? page.cursor : null;
+  } while (cursor);
+  console.log('purge', n);
+  return n;
 }
 
 /** Range: bytes=… を [始まり, 終わり] に。指定なし・複数の範囲は null（全体を返す）、範囲の外は false */
