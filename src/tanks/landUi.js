@@ -1,3 +1,4 @@
+import { tabIb } from '../ui/iconBtn.js';
 import { t } from '../i18n/i18n.js';
 import { STAGE_COLORS, POOL_FINISHES } from './landData.js';
 import { maxLandHeight } from './landItem.js';
@@ -17,7 +18,7 @@ export function landSection(obj, def, slider) {
   const h = obj.userData.landH ?? def.size.h;
   const colors = def.finish === 'stage' ? `<div class="section"><h4>${t('ステージの色')}</h4><div class="seg wrap">${chips('land-color', land.c ?? 0)}</div></div>` : '';
   return `<div class="section"><h4>${t('陸の高さ')}</h4>
-    <div class="seg"><button data-action="land-auto" class="${land.h ? '' : 'active'}">${t('🌊 水面に合わせる')}</button></div>
+    <div class="seg"><button data-action="land-auto" class="${land.h ? '' : 'active'}">${tabIb('level', t('水面に合わせる'))}</button></div>
     ${slider('land-h', t('高さ'), 0.03, I ? maxLandHeight(I, obj.position.y) : 1, 0.01, h, 'cm')}
     <small class="note">${t('「水面に合わせる」は、上の面が水面から少し出る高さです。水位を変えると追いかけます')}</small></div>${colors}`;
 }

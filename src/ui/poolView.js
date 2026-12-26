@@ -1,3 +1,5 @@
+import { confirmAttr } from './confirmClick.js';
+import { ib } from './iconBtn.js';
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { qtyPanel, creatureInfo } from './creatureGrid.js';
 import { CreatureBrowser } from './creatureBrowser.js';
@@ -31,10 +33,10 @@ export class PoolView {
     const have = this.expeditions.count(id);
     const inPool = this.pool.creatures[id] ?? 0;
     const fit = Math.min(have, this.pool.room(id));
-    const back = inPool ? `<div class="gs-btns pool-back"><button data-act="pool-out" data-id="${id}:1" data-repeat>${t('1匹戻す')}</button><button data-act="pool-out" data-id="${id}:${inPool}">${t('全部戻す（{0}匹）', [inPool])}</button></div>` : '';
+    const back = inPool ? `<div class="gs-btns pool-back"><button data-act="pool-out" data-id="${id}:1" data-repeat>${ib('out', t('1匹戻す'), 1)}</button><button data-act="pool-out" data-id="${id}:${inPool}" ${confirmAttr({ title: t('全部戻す'), text: t('{0}を{1}匹、在庫に戻します。', [c.name, inPool]), ok: t('全部戻す'), danger: false })}>${ib('outAll', t('全部戻す（{0}匹）', [inPool]), inPool)}</button></div>` : '';
     return qtyPanel({
       title: c.name, info: creatureInfo(id, t('在庫 {0} ・ プールに {1}', [have, inPool])), max: Math.max(1, fit), qty: this.list.qty,
-      buttons: [{ act: 'pool-in', id: `${id}:{n}`, label: t('{n}匹 プールに入れる'), primary: true, disabled: fit < 1 }],
+      buttons: [{ act: 'pool-in', id: `${id}:{n}`, icon: 'put', label: t('{n}匹 プールに入れる'), primary: true, disabled: fit < 1 }],
       after: back,
     });
   }

@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import './loginBonus.css';
 import { LOGIN } from '../management/walletData.js';
 import { loginDia } from '../game/loginStreak.js';
@@ -53,7 +54,7 @@ export async function showLoginBonus(daily) {
       <ol class="lb-days">${cells(n)}</ol>
       <p>${n >= DAYS ? t('これからも毎日 {0} を受け取れます。', [dia(LOGIN.max)]) : t('明日もログインすると {0}。1日の区切りは日本時間の0時です。', [dia(loginDia(n + 1))])}</p>
       ${restoreHtml(daily, 'lb-restore', { inSheet: false })}
-      <button data-act="lb-close" class="primary">${t('受け取る')}</button></div>`;
+      <button data-act="lb-close" class="primary">${ib('take', t('受け取る'))}</button></div>`;
   };
   render();
   document.body.append(el);

@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import './minigame.css';
 import { getMinigame, starLabels, PLAYS_PER_DAY, STAR_REWARD } from '../minigames/minigameData.js';
 import { getItem } from '../management/walletData.js';
@@ -52,7 +53,7 @@ export class MinigamePlayer {
     this.el.id = 'mg-player';
     this.el.setAttribute('role', 'dialog');
     this.el.innerHTML = `<p class="mg-loading">${t('読み込み中…')}</p>
-      <div class="mg-bar"><button type="button" class="mg-close" data-mg="close" aria-label="${t('ミニゲームを閉じる')}">✕</button><span class="mg-label"></span></div>
+      <div class="mg-bar"><button type="button" class="mg-close" data-mg="close" aria-label="${t('ミニゲームを閉じる')}">${ib('close', t('ミニゲームを閉じる'))}</button><span class="mg-label"></span></div>
       <div class="mg-result" hidden><div class="mg-card"></div></div>`;
     this.el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-mg]');
@@ -112,11 +113,11 @@ export class MinigamePlayer {
       body = `${head}<b class="mg-score">${scoreText(g, sum.score)}</b>${starsHtml(sum.star)}${reward}${next}`;
     }
     let again;
-    if (left > 0 && !this.practice) again = `<button type="button" class="primary" data-mg="again">${t('もう一度（本番 残り{0}回）', [left])}</button>`;
-    else if (left > 0) again = `<button type="button" class="primary" data-mg="again">${t('本番を遊ぶ（残り{0}回）', [left])}</button>`;
-    else again = `<button type="button" data-mg="practice">${this.practice ? t('もう一度（練習）') : t('練習する')}</button>`;
+    if (left > 0 && !this.practice) again = `<button type="button" class="primary" data-mg="again">${ib('reload', t('もう一度（本番 残り{0}回）', [left]), `×${left}`)}</button>`;
+    else if (left > 0) again = `<button type="button" class="primary" data-mg="again">${ib('play', t('本番を遊ぶ（残り{0}回）', [left]), `×${left}`)}</button>`;
+    else again = `<button type="button" data-mg="practice">${ib('reload', this.practice ? t('もう一度（練習）') : t('練習する'), t('練習'))}</button>`;
     const card = this.el.querySelector('.mg-card');
-    card.innerHTML = `<h3>${g.icon} ${g.name}</h3>${body}<div class="mg-btns">${again}<button type="button" data-mg="close">${t('閉じる')}</button></div>`;
+    card.innerHTML = `<h3>${g.icon} ${g.name}</h3>${body}<div class="mg-btns">${again}<button type="button" data-mg="close">${ib('close', t('閉じる'))}</button></div>`;
     this.el.querySelector('.mg-result').hidden = false;
   }
 

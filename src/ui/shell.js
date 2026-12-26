@@ -1,3 +1,4 @@
+import { setIb } from './iconBtn.js';
 import { CATEGORY } from '../tanks/tankData.js';
 import { floorLabel } from '../building/blueprint.js';
 import { coin as yen, coinText } from './currency.js';
@@ -76,11 +77,12 @@ export class AppShell {
     const up = $('btn-upgrade');
     const job = this.getStageJob();
     if (job) {
-      up.textContent = t('昇格工事中 残り{0} ⚡加速', [fmtLeft((job.until - Date.now()) / 1000)]);
+      setIb(up, 'bolt', t('昇格工事中'), fmtLeft((job.until - Date.now()) / 1000));
       up.disabled = false;
       return;
     }
-    up.textContent = next ? t('拡張 {0} ・ {1}', [coinText(next.upgradeCost), fmtLeft(stageSeconds(next.level))]) : t('最大規模');
+    if (next) setIb(up, 'expand', t('拡張'), `${yen(next.upgradeCost)} ・ ${fmtLeft(stageSeconds(next.level))}`);
+    else setIb(up, 'check', t('最大規模'), t('最大規模'));
     up.disabled = !next || !e.canAfford(next.upgradeCost);
   }
 

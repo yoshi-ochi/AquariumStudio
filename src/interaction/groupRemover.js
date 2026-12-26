@@ -1,7 +1,9 @@
+import { ib } from '../ui/iconBtn.js';
 import { GroupMover } from './groupMover.js';
 import { cannotRemove, removalSummary, roomIdOf, roomObjects } from '../tanks/groupRemove.js';
 import { CATEGORY } from '../tanks/tankData.js';
 import { askConfirm } from '../ui/dialog.js';
+import { icon } from '../ui/icons.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
 /**
@@ -63,7 +65,7 @@ export class GroupRemover extends GroupMover {
     if (this.busy || !this.picked.size) return;
     this.busy = true; // 2回続けて押しても1回だけ
     const objs = this.group;
-    const done = await this._confirmRemove(objs, { title: t('🗑 まとめて撤去'), lead: t('選んだ {0}点を撤去します。', [objs.length]) });
+    const done = await this._confirmRemove(objs, { title: t('まとめて撤去'), lead: t('選んだ {0}点を撤去します。', [objs.length]) });
     this.busy = false;
     if (done) this.end();
   }
@@ -87,11 +89,11 @@ export class GroupRemover extends GroupMover {
     const group = this.group;
     const off = group.length ? '' : 'disabled';
     const where = group.length ? `（${this.floorLabel(group[0].userData.floor)}）` : '';
-    this.panelEl.innerHTML = `<h3>${t('🗑 まとめて撤去')}</h3>
+    this.panelEl.innerHTML = `<h3>${icon('trashAll', 18)} ${t('まとめて撤去')}</h3>
       <p class="note">${t('撤去する物をタップして選びます（もう一度タップで外す）。水槽と中の生き物は在庫に戻ります。')}</p>
       <p class="gm-count"><b>${t('{0}点', [group.length])}</b>${t('を選んでいます{0}', [where])}</p>
-      <div class="seg"><button data-act="room-tanks" ${off}>${t('同じ部屋の水槽を全部選ぶ')}</button><button data-act="clear" ${off}>${t('選択を解除')}</button></div>
-      <div class="seg"><button data-act="cancel">${t('やめる')}</button><button data-act="remove" class="danger" ${off}>${t('{0}点を撤去する', [group.length])}</button></div>`;
+      <div class="seg"><button data-act="room-tanks" ${off}>${ib('selectAll', t('同じ部屋の水槽を全部選ぶ'))}</button><button data-act="clear" ${off}>${ib('deselect', t('選択を解除'))}</button></div>
+      <div class="seg"><button data-act="cancel">${ib('close', t('やめる'))}</button><button data-act="remove" class="danger" ${off}>${ib('trash', t('{0}点を撤去する', [group.length]), group.length || '')}</button></div>`;
   }
 
   _act(act, v) {

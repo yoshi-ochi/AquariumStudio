@@ -1,3 +1,4 @@
+import { ib } from '../ui/iconBtn.js';
 import { getZone } from './blueprint.js';
 import { PEN } from './seaPen.js';
 import { zoneSeconds, stageSeconds, PEN_UNLOCK_SECONDS, PEN_CELL_SECONDS, fmtLeft } from '../management/buildTimes.js';
@@ -92,7 +93,7 @@ export class Builder {
 
 /** 工事中の行（残り時間と加速ボタン）。data-until は gameSheet・各パネルが毎秒書き換える */
 export const jobHtml = (job) =>
-  `<small class="bd-job">${t('🏗 工事中 ・ 残り')} <span data-until="${job.until}">${fmtLeft((job.until - Date.now()) / 1000)}</span></small>`;
-export const boostButton = (job) => `<button data-act="build-boost" data-id="${job.kind}|${job.id}" class="primary">${t('⚡加速')}</button>`;
+  `<small class="bd-job">${t('工事中 ・ 残り')} <span data-until="${job.until}">${fmtLeft((job.until - Date.now()) / 1000)}</span></small>`;
+export const boostButton = (job) => `<button data-act="build-boost" data-id="${job.kind}|${job.id}" class="primary">${ib('bolt', t('加速'))}</button>`;
 /** 工事の時間の表示（例：「・ 2時間」） */
 export const timeNote = (sec) => (sec > 0 ? t(' ・ {0}', [fmtLeft(sec)]) : '');

@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import { getCreature } from '../expedition/creatureData.js';
 import { PLANNED } from '../expedition/speciesRoster.js';
 import { speciesName } from '../i18n/dataLocale.js';
@@ -24,7 +25,7 @@ export class StampView {
     const b = this.book;
     const head = `<p class="gs-empty">${t('日本の水族館に実際に行き、館内でスタンプを押すと、その館の代表の生き物がもらえます。代表の生き物は館ごとに1種で、スタンプでしか手に入らない限定の生き物です（準備中の館ではスタンプだけを押せます）。同じ館は1日1回です（ほかの館なら同じ日でも押せます）。')}<br>${t('スタンプ限定の生き物は図鑑の発見数・目標には数えません。')}<br>${t('このゲームは各水族館とは関係がなく、公式のスタンプラリーではありません。')}</p>
       <div class="stamp-top"><b>${t('スタンプ {0} / {1}館', [b.stampedCount, AQUARIUMS.length])}</b>
-      <button data-act="stamp-check" class="primary" ${this.busy ? 'disabled' : ''}>${this.busy ? t('現在地を確認中…') : t('現在地でスタンプを押す')}</button></div>`;
+      <button data-act="stamp-check" class="primary" ${this.busy ? 'disabled' : ''}>${this.busy ? ib('stamp', t('現在地を確認中…'), '…') : ib('stamp', t('現在地でスタンプを押す'))}</button></div>`;
     return head + `<div class="stamp-list">${AQUARIUMS.map((a) => this._card(a)).join('')}</div>`;
   }
 

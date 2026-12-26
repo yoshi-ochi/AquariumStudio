@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import { ITEMS, PACKS, PASS, TEAM_UNLOCK, EXCHANGE, EARN } from '../management/walletData.js';
 import { jobHtml, boostButton } from '../building/builder.js';
 import { coin, dia, diaBtn } from './currency.js';
@@ -66,7 +67,7 @@ export class StoreView {
     const d = this.daily;
     const { done, total, ready } = d.info;
     const daily = `<h4 class="gs-sub">${tr('毎日のダイヤ')}</h4><div class="st-sum"><small>${tr('連続ログインボーナス 今日 {0}（連続{1}日目 ・ 受け取り済み） ・ 明日 {2}', [dia(loginDia(d.streak)), d.streak, dia(loginDia(d.streak + 1))])}</small>${restoreHtml(d, 'st-streak')}
-      <div class="gs-btns"><button data-act="st-mission" class="${ready ? 'primary' : ''}">${tr('デイリーミッション {0}/{1}', [done, total])}</button></div>
+      <div class="gs-btns"><button data-act="st-mission" class="${ready ? 'primary' : ''}">${ib('checklist', tr('デイリーミッション'), `${done}/${total}`)}</button></div>
       <small>${tr('清掃完了 {0}/回 ・ 今日あと{1}回 ・ 1日の評価 S {2}〜C {3}', [dia(EARN.clean), d.cleanLeft, EARN.daily.S, EARN.daily.C])}</small></div>`;
     const job = this.builder.construction.jobs[0];
     const work = `<h4 class="gs-sub">${tr('工事')}</h4>${job ? `<div class="gs-row"><div class="gs-info"><b>${job.label}</b>${jobHtml(job)}</div>${boostButton(job)}</div>` : `<p class="gs-empty">${tr('進めている工事はありません。増築・昇格・生け簀の工事は同時に1件です。')}</p>`}`;

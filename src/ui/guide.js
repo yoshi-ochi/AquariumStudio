@@ -93,8 +93,10 @@ export class Guide {
 
   _targetRect(st) {
     const t = st.target;
+    this.targetEl = null;
     if (!t) return null;
     let v = typeof t === 'function' ? t() : document.querySelector(t);
+    this.targetEl = v instanceof Element ? v : null;
     if (v instanceof Element) {
       if (v.offsetParent === null && getComputedStyle(v).position !== 'fixed') return null;
       const el = v;
@@ -125,12 +127,20 @@ export class Guide {
       this._tapStep = this.i;
       const n = this.steps.length;
       const btn = st.next ? `<button data-gd="next" class="primary">${esc(st.next)}</button>` : '';
-      this.card.innerHTML = `<small>${esc(this.label)}${n > 1 ? ` ${this.i + 1}/${n}` : ''}</small>${st.title ? `<b>${esc(st.title)}</b>` : ''}<p class="gd-text"></p>
+      this.card.innerHTML = `<small>${esc(this.label)}${n > 1 ? ` ${this.i + 1}/${n}` : ''}</small>${st.title ? `<b>${esc(st.title)}</b>` : ''}<div class="gd-line"><span class="gd-ico" hidden></span><p class="gd-text"></p></div>
         <div class="gd-acts"><button data-gd="stop" class="gd-stop">${tr('やめる')}</button>${btn}</div>`;
     }
     const text = r || !st.wait ? st.text : st.wait;
     const p = this.card.querySelector('.gd-text');
     if (p.textContent !== text) p.textContent = text;
+    // 押すボタンがアイコンだけのときは、同じアイコンを文の頭に出す（文はボタンの名前で案内している）
+    const svg = (r && this.targetEl?.querySelector('.ib > svg')?.outerHTML) || '';
+    if (this._svg !== svg || this._svgStep !== this.i) {
+      [this._svg, this._svgStep] = [svg, this.i];
+      const ico = this.card.querySelector('.gd-ico');
+      ico.innerHTML = svg;
+      ico.hidden = !svg;
+    }
     // 目標の周りだけ明るく残す。目標が見つからない間・説明だけの手順・自由に操作する手順（free）は暗くしない
     const show = !!r;
     const dim = show && !st.next && !st.free;

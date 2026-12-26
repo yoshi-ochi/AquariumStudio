@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import { qtyPanel, creatureInfo } from './creatureGrid.js';
 import { CreatureBrowser } from './creatureBrowser.js';
 import { tankLabel } from '../tanks/tankLabel.js';
@@ -50,14 +51,14 @@ export class CreatureView {
     const c = getCreature(id);
     const n = this.expeditions.count(id);
     const shown = this._tanks.filter((t) => t.userData.creatures?.[id]);
-    const back = shown.map((t) => `<div class="gs-row cv-shown"><div class="gs-info"><b>${esc(tankLabel(this.manager, t))}</b><small>${tr('展示 {0}匹', [t.userData.creatures[id]])}</small></div><button data-act="unshow" data-id="${t.userData.uid}:${id}" data-repeat>${tr('1匹戻す')}</button></div>`).join('');
+    const back = shown.map((t) => `<div class="gs-row cv-shown"><div class="gs-info"><b>${esc(tankLabel(this.manager, t))}</b><small>${tr('展示 {0}匹', [t.userData.creatures[id]])}</small></div><button data-act="unshow" data-id="${t.userData.uid}:${id}" data-repeat>${ib('out', tr('1匹戻す'), 1)}</button></div>`).join('');
     const cafe = this.hasCafe();
     return qtyPanel({
       title: c.name, info: creatureInfo(c.id, tr('在庫 {0} ・ 展示中 {1}', [n, shownCount(this.manager, id)])), max: Math.max(1, n), qty: this.list.qty,
       buttons: [
-        { act: 'pick', id: `${c.id}:{n}`, label: tr('{n}匹 水槽に展示'), primary: true, disabled: !n },
-        { act: 'release', id: `${c.id}:{n}`, label: tr('{n}匹 放流'), disabled: !n },
-        { act: 'dish', id: `${c.id}:{n}`, label: tr('{n}匹 食堂で提供 {yen}'), unit: dishPrice(c), disabled: !cafe || !n },
+        { act: 'pick', id: `${c.id}:{n}`, icon: 'put', label: tr('{n}匹 水槽に展示'), primary: true, disabled: !n },
+        { act: 'release', id: `${c.id}:{n}`, icon: 'release', label: tr('{n}匹 放流'), disabled: !n },
+        { act: 'dish', id: `${c.id}:{n}`, icon: 'dish', val: '{n} ・ {yen}', label: tr('{n}匹 食堂で提供 {yen}'), unit: dishPrice(c), disabled: !cafe || !n },
       ],
       after: back,
     });
@@ -71,9 +72,9 @@ export class CreatureView {
       const used = usedCapacity(t);
       const cap = tankCapacity(def);
       const dry = isDry(t) && needsWater(c.id);
-      return `<div class="gs-row"><div class="gs-info"><b>${esc(tankLabel(this.manager, t))}</b><small>${tr('収容枠 {0}/{1}{2}', [used, cap, used + c.slots * q > cap ? ` ${tr('・')} <em class="gs-alert">${tr('超過すると幸福度が下がります')}</em>` : ''])}${dry ? ` ${tr('・')} <em class="gs-alert">${tr('水なし')}</em>` : ''}</small></div><button data-act="show" data-id="${t.userData.uid}" class="primary" ${dry ? 'disabled' : ''}>${tr('ここに展示')}</button></div>`;
+      return `<div class="gs-row"><div class="gs-info"><b>${esc(tankLabel(this.manager, t))}</b><small>${tr('収容枠 {0}/{1}{2}', [used, cap, used + c.slots * q > cap ? ` ${tr('・')} <em class="gs-alert">${tr('超過すると幸福度が下がります')}</em>` : ''])}${dry ? ` ${tr('・')} <em class="gs-alert">${tr('水なし')}</em>` : ''}</small></div><button data-act="show" data-id="${t.userData.uid}" class="primary" ${dry ? 'disabled' : ''}>${ib('put', tr('ここに展示'))}</button></div>`;
     });
-    return `<button data-act="pick-back">${tr('← 戻る')}</button><p class="gs-empty">${tr('{0}を{1}匹（{2}枠）展示する水槽を選んでください。', [c.name, q, c.slots * q])}</p>${rows.join('') || `<p class="gs-empty">${tr('水槽がありません。')}</p>`}`;
+    return `<button data-act="pick-back">${ib('back', tr('戻る'))}</button><p class="gs-empty">${tr('{0}を{1}匹（{2}枠）展示する水槽を選んでください。', [c.name, q, c.slots * q])}</p>${rows.join('') || `<p class="gs-empty">${tr('水槽がありません。')}</p>`}`;
   }
 
   /** 数のスライダー（再描画しない） */

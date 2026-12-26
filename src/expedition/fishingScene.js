@@ -1,3 +1,4 @@
+import { ib, setIb } from '../ui/iconBtn.js';
 import * as THREE from 'three';
 import { GEAR, RIVER_GEAR } from './fishingGear.js';
 import { getMethod } from './fishingData.js';
@@ -17,7 +18,7 @@ export class FishingScene {
       <div class="fs-top"><b id="fs-name"></b><small id="fs-count"></small></div>
       <div class="fs-card"><b id="fs-step"></b><p id="fs-text"></p><div class="st-bar"><i id="fs-bar"></i></div>
         <details><summary id="fs-about"></summary><p id="fs-how"></p><p id="fs-note"></p></details>
-        <button id="fs-skip">${t('スキップ')}</button></div>`;
+        <button id="fs-skip">${ib('skip', t('スキップ'))}</button></div>`;
     this.$ = (id) => el.querySelector(`#fs-${id}`);
     this.$('skip').addEventListener('click', () => this._finish());
   }
@@ -58,7 +59,7 @@ export class FishingScene {
     this.$('about').textContent = method.survey ? t('この調査について') : t('この漁法について');
     this.$('how').textContent = method.how;
     this.$('note').textContent = t('資源を守る視点：{0}', [method.note]);
-    this.$('skip').textContent = t('スキップ');
+    setIb(this.$('skip'), 'skip', t('スキップ'));
     this.$('skip').disabled = false;
     this._start(method);
   }
@@ -164,7 +165,7 @@ export class FishingScene {
     this.lastText = '';
     const skip = this.$('skip');
     this.$('step').textContent = t('結果');
-    skip.textContent = t('閉じる');
+    setIb(skip, 'close', t('閉じる'));
     if (typeof result === 'string') return void (this.$('text').textContent = result);
     // サーバーの確認がまだなら、終わるまで待つ
     const ticket = (this.ticket = {});

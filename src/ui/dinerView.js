@@ -28,7 +28,7 @@ export class DinerView {
     const have = this.expeditions.count(id);
     return qtyPanel({
       title: c.name, info: creatureInfo(id, t('在庫 {0} ・ 1皿 {1}', [have, yen(dishPrice(c))])), max: Math.max(1, have), qty: this.list.qty,
-      buttons: [{ act: 'diner-serve', id: `${id}:{n}`, label: t('{n}皿 提供 {yen}'), unit: dishPrice(c), primary: true, disabled: have < 1 }],
+      buttons: [{ act: 'diner-serve', id: `${id}:{n}`, icon: 'dish', val: '{n} ・ {yen}', label: t('{n}皿 提供 {yen}'), unit: dishPrice(c), primary: true, disabled: have < 1 }],
     });
   }
 

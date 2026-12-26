@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import { PLAYS_PER_DAY, STAR_REWARD, RANK_REWARD, starLabels, msToNextDay, getMinigame } from '../minigames/minigameData.js';
 import { getItem } from '../management/walletData.js';
 import { coin, dia } from './currency.js';
@@ -70,7 +71,7 @@ export class MinigameView {
   _gameRow(g) {
     const e = this.minigames.entry(g.id);
     const n = this.minigames.playsLeft(g.id);
-    const btn = n ? `<button data-act="mg-play" data-id="${g.id}" class="primary">${t('遊ぶ')}</button>` : `<button data-act="mg-practice" data-id="${g.id}">${t('練習')}</button>`;
+    const btn = n ? `<button data-act="mg-play" data-id="${g.id}" class="primary">${ib('play', t('遊ぶ'))}</button>` : `<button data-act="mg-practice" data-id="${g.id}">${ib('play', t('練習'), t('練習'))}</button>`;
     return `<div class="gs-row wrap mg-row"><div class="mg-ic" aria-hidden="true">${g.icon}</div><div class="gs-info"><b>${g.name}</b><small>${g.text}</small>
       <small>${t('{0} 今日の最高 {1} ・ 本番 残り{2}/{3}回', [starsHtml(e.star), e.plays ? scoreText(g, e.best) : '—', n, PLAYS_PER_DAY])}</small></div>${btn}</div>`;
   }
@@ -80,7 +81,7 @@ export class MinigameView {
     const tabs = `<div class="sp-seg mg-tabs">${this.minigames.today.map((x) => `<button data-act="mg-rank" data-id="${x.id}" class="${x.id === this.pick ? 'active' : ''}">${x.name}</button>`).join('')}</div>`;
     if (!this.api.user) return `${tabs}<p class="gs-empty">${t('ログインするとランキングに参加できます（★の報酬はログインしなくてももらえます）。')}</p>`;
     const b = this.boards[this.pick] ?? {};
-    if (b.error) return `${tabs}<p class="gs-empty">${esc(b.error)}</p><button data-act="mg-reload" data-id="${this.pick}">${t('再読み込み')}</button>`;
+    if (b.error) return `${tabs}<p class="gs-empty">${esc(b.error)}</p><button data-act="mg-reload" data-id="${this.pick}">${ib('reload', t('再読み込み'))}</button>`;
     if (!b.data) return `${tabs}<p class="gs-empty">${t('読み込み中…')}</p>`;
     const me = this.api.user.id;
     const mine = b.data.me ? t('今日のあなた：{0}位 / {1}人（{2}）', [num(b.data.me.pos), num(b.data.players), scoreText(g, b.data.me.score)]) : t('参加 {0}人。本番を遊ぶと載ります。', [num(b.data.players)]);

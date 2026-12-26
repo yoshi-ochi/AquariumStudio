@@ -1,5 +1,5 @@
+import { ib, setIb } from '../ui/iconBtn.js';
 import { floorLabel } from '../building/blueprint.js';
-import { icon } from '../ui/icons.js';
 import { t } from '../i18n/i18n.js';
 
 /** スティックの半径(px)。これだけ倒すと最高速 */
@@ -19,7 +19,7 @@ export class WalkUi {
     root.innerHTML = `
       <div class="walk-stick" aria-label="${t('移動スティック')}"><i></i></div>
       <div class="walk-btns">
-        <button class="walk-map pill" type="button">${t('{0}マップ', [icon('map', 18)])}</button>
+        <button class="walk-map pill" type="button">${ib('map', t('フロアマップ'))}</button>
         <button class="walk-mode pill" type="button"></button>
       </div>
       <div class="walk-stairs" hidden></div>
@@ -94,7 +94,8 @@ export class WalkUi {
   setWalking(walking) {
     this.walking = walking;
     this.root.classList.toggle('bird', !walking);
-    this.$('.walk-mode').innerHTML = walking ? t('{0}俯瞰で見る', [icon('layout', 18)]) : t('{0}館内を歩く', [icon('people', 18)]);
+    if (walking) setIb(this.$('.walk-mode'), 'layers', t('俯瞰で見る'));
+    else setIb(this.$('.walk-mode'), 'walk', t('館内を歩く'));
     document.body.classList.toggle('walking', !this.root.hidden && walking);
     if (!walking) this.walk.stick = { x: 0, y: 0 };
   }
@@ -107,9 +108,9 @@ export class WalkUi {
     if (key === this.stairsKey) return;
     this.stairsKey = key;
     const box = this.$('.walk-stairs');
-    const items = stairs ? [['up', '▲'], ['down', '▼']].map(([dir, mark]) => {
+    const items = stairs ? ['up', 'down'].map((dir) => {
       const to = this.stairsTo(floor, dir);
-      return to == null ? '' : `<button class="pill accent" data-floor="${to}">${t('{0} {1}へ', [mark, floorLabel(to)])}</button>`;
+      return to == null ? '' : `<button class="pill accent" data-floor="${to}">${ib(dir, t('{0}へ', [floorLabel(to)]), floorLabel(to))}</button>`;
     }).join('') : '';
     box.innerHTML = items ? `<b>${t('階段')}</b>${items}` : '';
     box.hidden = !items;

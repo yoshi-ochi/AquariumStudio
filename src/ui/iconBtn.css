@@ -1,0 +1,33 @@
+/* アイコンだけのボタン（iconBtn.js）。名前は読み上げ用に残し、画面には出さない。影は使わない */
+.ib { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; max-width: 100%; vertical-align: middle; pointer-events: none; }
+.ib svg { flex: none; display: block; }
+.ib-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ib-val { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+button:has(> .ib) { min-width: 44px; min-height: 44px; padding-inline: 8px; }
+
+/* タブ：選んでいるものだけ名前を出す。残りの幅はアイコンのタブで等分する */
+:is(.active, [aria-pressed="true"]) > .ib-tab .ib-name,
+.ib-cap .ib-name { position: static; width: auto; height: auto; clip-path: none; text-overflow: ellipsis; }
+:is(.seg, .gs-tabs, .sp-seg):has(> button > .ib-tab) { display: flex; flex-wrap: nowrap; }
+:is(.seg, .gs-tabs, .sp-seg) > button:has(> .ib-tab) { flex: 1 1 0; min-width: 40px; min-height: 40px; padding: 2px 4px; }
+:is(.seg, .gs-tabs, .sp-seg) > button.active:has(> .ib-tab) { flex: 0 1 auto; padding-inline: 12px; }
+
+#catalog-tabs button:has(> .ib-tab) { flex: none; min-width: 48px; min-height: 40px; padding: 4px 12px; border-radius: 20px; }
+/* 設定の行の小さなボタンも、アイコンだけのときは押しやすい大きさにする */
+:is(#detail-panel, .tv-look) .look-row button:has(> .ib) { min-height: 40px; }
+.ib-dot { width: 22px; height: 22px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 50%; }
+
+.gs-btns > button:has(> .ib) { min-width: max-content; padding-inline: 10px; }
+button:has(> .ib-cap) { min-height: 56px; }
+#game-sheet .tv-wide:has(> .ib-cap) { min-height: 58px; }
+.tv-foot { margin-top: 10px; }
+
+/* 行き先のボタン：アイコンの下に小さな名前 */
+.ib-cap { flex-direction: column; gap: 1px; }
+.ib-cap .ib-name { max-width: 100%; font-size: 10px; line-height: 1.2; }
+
+/* 丸いボタン・上のバー */
+button:is(.icon, .pill):has(> .ib) { width: auto; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 22px; }
+
+/* 水槽内レイアウトの「戻す・クリア」は、その編集のあいだだけ出す（途中でほかの画面へ移っても残さない） */
+body:not([data-mode=interior-edit]) :is(#btn-undo, #btn-clear) { display: none; }

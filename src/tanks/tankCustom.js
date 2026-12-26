@@ -1,3 +1,4 @@
+import { ib, tabIb, dotIb } from '../ui/iconBtn.js';
 import * as THREE from 'three';
 import { ROCK_SHAPES } from './interiorBuilder.js';
 import { CATEGORY, CATEGORY_LABELS } from './tankData.js';
@@ -15,6 +16,9 @@ import { waterSection, setWaterLevel, refreshWaterNote } from './waterControl.js
 import { coin as yen } from '../ui/currency.js';
 import { t as tr } from '../i18n/i18n.js';
 import { byCount } from '../decor/decorData.js';
+
+/** 塗る面のタブのアイコン（ui/iconsAct.js） */
+const FACE_ICONS = { back: 'faceBack', left: 'faceLeft', right: 'faceRight', bottom: 'faceBottom' };
 
 const cm = (v) => Math.round(v * 100);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -143,11 +147,11 @@ export class TankCustomizer {
 
   /** 階段：上下の階へ移動するボタン */
   _stairsSection(obj) {
-    const go = (dir, mark) => {
+    const go = (dir) => {
       const to = this.stairsTo?.(obj.userData.floor, dir);
-      return `<button data-action="stairs-${dir}" ${to == null ? 'disabled' : ''}>${mark} ${to == null ? (dir === 'up' ? tr('上の階なし') : tr('下の階なし')) : tr('{0}へ', [floorLabel(to)])}</button>`;
+      return `<button data-action="stairs-${dir}" ${to == null ? 'disabled' : ''}>${ib(dir, to == null ? (dir === 'up' ? tr('上の階なし') : tr('下の階なし')) : tr('{0}へ', [floorLabel(to)]), to == null ? '–' : floorLabel(to))}</button>`;
     };
-    return `<div class="actions">${go('up', '▲')}${go('down', '▼')}</div>`;
+    return `<div class="actions">${go('up')}${go('down')}</div>`;
   }
 
   renderPanel() {
@@ -168,16 +172,16 @@ export class TankCustomizer {
         ${isTank && this.getAppeal ? `<dt>${tr('集客')}</dt><dd>${Math.round(this.getAppeal(obj) * 10) / 10}</dd>` : ''}
       </dl>
       <div class="actions">
-        ${obj.userData.interiorItem ? `<button data-action="lock">${obj.userData.locked ? tr('🔒 ロック解除') : tr('🔓 ロック')}</button>` : ''}
-        <button data-action="rotate-left">${tr('⟲ 回転')}</button>
-        <button data-action="rotate-right">${tr('⟳ 回転')}</button>
-        ${isTank ? `<button data-action="tank-edit" class="primary">${tr('🐟 水槽を編集')}</button><button data-action="interior">${tr('✎ 水槽内')}</button>` : ''}
-        ${isTank ? `<button data-action="share" title="${tr('URL で水槽を見せる（LINE・インスタなど）')}">${tr('🔗 共有')}</button>` : ''}
-        ${isTank && !def.atrium && this.allowEmbed ? `<button data-action="copy" title="${tr('サイズ・見た目・水槽内レイアウトを複製（展示生物は除く）')}">${tr('📋 コピー')}</button>` : ''}
-        ${this.allowEmbed && isTank && canRenovate(def) && !obj.userData.embed ? `<button data-action="renovate" title="${tr('水槽の寸法（幅・奥行・高さ・通路の半径など）を変える')}">${tr('🛠 改修工事')}</button>` : ''}
-        ${this.allowEmbed && !obj.userData.interiorItem && !def.stairs && !def.atrium ? `<button data-action="group-move" title="${tr('複数の物を、位置関係を保ったまま別の場所・別の階へ移す')}">${tr('🚚 まとめて移築')}</button>` : ''}
-        ${def.stairs ? '' : `<button data-action="delete" class="danger">${tr('🗑 撤去')}</button>`}
-        ${this.allowEmbed && !obj.userData.interiorItem && !def.stairs ? `<button data-action="group-remove" class="danger" title="${tr('水槽などを複数選んで、一度に撤去する')}">${tr('🗑 まとめて撤去')}</button>` : ''}
+        ${obj.userData.interiorItem ? `<button data-action="lock">${obj.userData.locked ? ib('unlock', tr('ロック解除')) : ib('lock', tr('ロック'))}</button>` : ''}
+        <button data-action="rotate-left">${ib('rotL', tr('左回転'))}</button>
+        <button data-action="rotate-right">${ib('rotR', tr('右回転'))}</button>
+        ${isTank ? `<button data-action="tank-edit" class="primary">${ib('tankFish', tr('水槽を編集'))}</button><button data-action="interior">${ib('tankIn', tr('水槽内編集'))}</button>` : ''}
+        ${isTank ? `<button data-action="share" title="${tr('URL で水槽を見せる（LINE・インスタなど）')}">${ib('share', tr('この水槽を共有'))}</button>` : ''}
+        ${isTank && !def.atrium && this.allowEmbed ? `<button data-action="copy" title="${tr('サイズ・見た目・水槽内レイアウトを複製（展示生物は除く）')}">${ib('copy', tr('コピー'))}</button>` : ''}
+        ${this.allowEmbed && isTank && canRenovate(def) && !obj.userData.embed ? `<button data-action="renovate" title="${tr('水槽の寸法（幅・奥行・高さ・通路の半径など）を変える')}">${ib('resize', tr('改修工事'))}</button>` : ''}
+        ${this.allowEmbed && !obj.userData.interiorItem && !def.stairs && !def.atrium ? `<button data-action="group-move" title="${tr('複数の物を、位置関係を保ったまま別の場所・別の階へ移す')}">${ib('truck', tr('まとめて移築'))}</button>` : ''}
+        ${def.stairs ? '' : `<button data-action="delete" class="danger">${ib('trash', tr('撤去'))}</button>`}
+        ${this.allowEmbed && !obj.userData.interiorItem && !def.stairs ? `<button data-action="group-remove" class="danger" title="${tr('水槽などを複数選んで、一度に撤去する')}">${ib('trashAll', tr('まとめて撤去'))}</button>` : ''}
       </div>
       ${def.stairs ? this._stairsSection(obj) : ''}
       ${def.skin && this.getSkins ? this._skinSection(obj, def) : ''}
@@ -199,9 +203,9 @@ export class TankCustomizer {
     const maxD = Math.max(0.1, (obj.userData.interior?.waterTop ?? 0.4) * 0.4);
     const types = SAND_TYPES.map((t) => `<button data-action="look-sandtype-${t.id}" class="${s.type === t.id ? 'active' : ''}"><i class="chip" style="background:${t.color}"></i>${t.label}</button>`).join('');
     return `<div class="section"><h4>${tr('底砂')}</h4>
-      <div class="seg"><button data-action="look-sand-on" class="${s.on ? 'active' : ''}">${tr('砂あり')}</button><button data-action="look-sand-off" class="${s.on ? '' : 'active'}">${tr('砂なし')}</button></div>
+      <div class="seg"><button data-action="look-sand-on" class="${s.on ? 'active' : ''}">${tabIb('sand', tr('砂あり'))}</button><button data-action="look-sand-off" class="${s.on ? '' : 'active'}">${tabIb('sandOff', tr('砂なし'))}</button></div>
       ${s.on ? `<div class="seg wrap">${types}</div>${slider('sand-depth', tr('厚さ'), 0.005, maxD, 0.005, Math.min(depth, maxD), 'cm')}` : `<p class="note">${tr('底面の色は「バックスクリーン・底面」の「底面」で選べます。')}</p>`}
-      <div class="seg"><button data-action="look-caustics" class="${look.caustics ? 'active' : ''}">${tr('🌊 底のゆらめく光 {0}', [look.caustics ? 'ON' : 'OFF'])}</button></div>${look.caustics && !look.light.on ? `<small class="note">${tr('水紋は水槽ライトを付けているときに映ります')}</small>` : ''}
+      <div class="seg"><button data-action="look-caustics" class="${look.caustics ? 'active' : ''}">${ib('caustics', tr('底のゆらめく光'), look.caustics ? 'ON' : 'OFF')}</button></div>${look.caustics && !look.light.on ? `<small class="note">${tr('水紋は水槽ライトを付けているときに映ります')}</small>` : ''}
       </div>`;
   }
 
@@ -220,7 +224,7 @@ export class TankCustomizer {
     const tab = ([k, label]) => {
       const s = look[k];
       const chip = `<i class="chip" style="background:${s.color};opacity:${Math.max(0.15, s.alpha)}"></i>`;
-      return `<button data-action="look-side-${k}" class="${this.lookSide === k ? 'active' : ''}">${chip}${label}</button>`;
+      return `<button data-action="look-side-${k}" class="${this.lookSide === k ? 'active' : ''}">${tabIb(FACE_ICONS[k], label, chip)}</button>`;
     };
     const swatches = PALETTE.map(
       (c) => `<button class="swatch${c === cur.color ? ' on' : ''}" style="background:${c}" data-action="look-swatch-${c}" aria-label="${c}"></button>`,
@@ -235,8 +239,8 @@ export class TankCustomizer {
       </div>
       <div class="section"><h4>${tr('フレーム')}</h4>
       <div class="seg">
-        <button data-action="look-frame-on" class="${look.frame ? 'active' : ''}">${tr('フレームあり')}</button>
-        <button data-action="look-frame-off" class="${look.frame ? '' : 'active'}">${tr('フレームレス')}</button>
+        <button data-action="look-frame-on" class="${look.frame ? 'active' : ''}">${tabIb('frame', tr('フレームあり'))}</button>
+        <button data-action="look-frame-off" class="${look.frame ? '' : 'active'}">${tabIb('frameOff', tr('フレームレス'))}</button>
       </div>
       ${look.frame ? `<div class="palette frames">${frameSw}</div>` : ''}
       </div>
@@ -244,12 +248,12 @@ export class TankCustomizer {
       ${def.shape === 'mammal' ? poolLandSection(look) : ''}
       ${flowSection(look, slider)}
       <div class="section"><h4>${tr('水槽ライト')}</h4>
-      <div class="seg"><button data-action="look-light" class="${look.light.on ? 'active' : ''}">💡 ${look.light.on ? 'ON' : 'OFF'}</button></div>
+      <div class="seg"><button data-action="look-light" class="${look.light.on ? 'active' : ''}">${ib('lamp', tr('水槽ライト'), look.light.on ? 'ON' : 'OFF')}</button></div>
       ${look.light.on ? `
       <div class="seg wrap">${LIGHT_TYPES.map((t) => `<button data-action="look-lighttype-${t.id}" class="${look.light.type === t.id ? 'active' : ''}">${t.label}</button>`).join('')}</div>
       <small class="note">${LIGHT_TYPES.find((t) => t.id === look.light.type).note}</small>
       <div class="look-row"><span>${tr('ライト色')}</span><input type="color" data-look="lightColor" value="${look.light.color}">
-        <button data-action="look-lightpreset-#e8f4ff">${tr('白')}</button><button data-action="look-lightpreset-#7fb4ff">${tr('青')}</button><button data-action="look-lightpreset-#ffe2b0">${tr('暖色')}</button></div>
+        <button data-action="look-lightpreset-#e8f4ff">${dotIb('#e8f4ff', tr('白'))}</button><button data-action="look-lightpreset-#7fb4ff">${dotIb('#7fb4ff', tr('青'))}</button><button data-action="look-lightpreset-#ffe2b0">${dotIb('#ffe2b0', tr('暖色'))}</button></div>
       ${slider('tanklight-intensity', tr('光量'), 0.2, 4, 0.2, look.light.intensity, 'lv')}<small class="note">${tr('光量が強いほど水紋が深くまで届く（n段階で水深 n m までほぼ届く）')}</small>` : ''}</div>`;
   }
 
@@ -257,12 +261,12 @@ export class TankCustomizer {
     const e = obj.userData.embed;
     if (!e) {
       return `<div class="section"><h4>${tr('壁への埋め込み')}</h4>
-        <button data-action="embed">${tr('🧱 近くの壁に埋め込む')}</button></div>`;
+        <button data-action="embed">${ib('embed', tr('近くの壁に埋め込む'))}</button></div>`;
     }
     return `<div class="section"><h4>${tr('壁への埋め込み')}</h4>
       ${slider('embed-ratio', tr('埋め込み'), EMBED_RATIO_MIN, EMBED_RATIO_MAX, 0.05, e.ratio, '%')}
       ${slider('embed-bottom', tr('設置高さ'), 0, 1.6, 0.02, e.bottom, 'm')}
-      <div class="actions"><button data-action="unembed">${tr('壁から外す')}</button></div></div>`;
+      <div class="actions"><button data-action="unembed">${ib('unembed', tr('壁から外す'))}</button></div></div>`;
   }
 
   /** 岩の形（数種類から選ぶ・くじで変える） */
@@ -270,17 +274,17 @@ export class TankCustomizer {
     const cur = obj.userData.shape ?? 0;
     const btns = ROCK_SHAPES.map((sh, i) => `<button data-action="rockshape-${i}" class="${i === cur ? 'active' : ''}">${sh.label}</button>`).join('');
     return `<div class="section"><h4>${tr('岩の形')}</h4><div class="seg wrap">${btns}</div>
-      <div class="actions"><button data-action="rockshape-random">${tr('🎲 別の形にする')}</button></div></div>`;
+      <div class="actions"><button data-action="rockshape-random">${ib('dice', tr('別の形にする'))}</button></div></div>`;
   }
 
   /** 流木の編集（枝を増やす・伸ばす・太くする） */
   _growthSection(obj) {
     const mode = this.getGrowMode();
     const g = obj.userData.growth ?? {};
-    const btn = (m, label) => `<button data-action="grow-${m ?? 'off'}" class="${mode === m ? 'active' : ''}">${label}</button>`;
+    const btn = (m, ic, label) => `<button data-action="grow-${m ?? 'off'}" class="${mode === m ? 'active' : ''}">${tabIb(ic, label)}</button>`;
     const how = { branch: tr('枝を生やしたい点から伸ばす方向へドラッグ'), trunk: tr('太くしたい枝・幹を上下にドラッグ'), extend: tr('伸ばしたい枝・幹を触って方向へドラッグ') }[mode] ?? tr('モードを選んで本体をドラッグ');
     return `<div class="section"><h4>${tr('成長：{0}', [how])}</h4>
-      <div class="seg">${btn(null, tr('オフ'))}${btn('branch', tr('🌿 枝を増やす'))}${btn('extend', tr('➚ 伸ばす'))}${btn('trunk', tr('🪵 太くする'))}</div>
+      <div class="seg">${btn(null, 'stop', tr('オフ'))}${btn('branch', 'branch', tr('枝を増やす'))}${btn('extend', 'stretch', tr('伸ばす'))}${btn('trunk', 'thick', tr('太くする'))}</div>
       <div class="cat">${tr('パーツ {0} 本（幹＋枝）', [g.parts?.length ?? 4])}</div></div>`;
   }
 
@@ -292,7 +296,7 @@ export class TankCustomizer {
     const spec = specOf(def);
     const g = obj.userData.growth;
     const mode = this.getGrowMode();
-    const btn = (m, label) => `<button data-action="grow-${m ?? 'off'}" class="${mode === m ? 'active' : ''}">${label}</button>`;
+    const btn = (m, ic, label) => `<button data-action="grow-${m ?? 'off'}" class="${mode === m ? 'active' : ''}">${tabIb(ic, label)}</button>`;
     const size = spec.size ? slider('flora-size', spec.kind === 'grow' ? tr('成長') : tr('高さ'), 0, 1, 1 / (LEVELS - 1), g.s, `sz:${spec.size[0]}:${spec.size[1]}`) : '';
     if (spec.kind === 'grow') {
       return `<div class="section"><h4>${tr('成長：固着点から育つ')}</h4>${size}
@@ -301,7 +305,7 @@ export class TankCustomizer {
     const how = mode === 'paint' ? tr('岩・砂・壁をなぞると、その面に広がります') : mode === 'erase' ? tr('なぞった所の個体を消します') : tr('ブラシを選んで、広げたい面をなぞる');
     const limit = spec.maxR ? tr('・群体の径は最大 {0}cm', [Math.round(spec.maxR * 200)]) : '';
     return `<div class="section"><h4>${tr('広げる：{0}', [how])}</h4>
-      <div class="seg">${btn(null, tr('オフ'))}${btn('paint', tr('🖌 広げる'))}${btn('erase', tr('🧽 消す'))}</div>
+      <div class="seg">${btn(null, 'stop', tr('オフ'))}${btn('paint', 'brush', tr('広げる'))}${btn('erase', 'eraser', tr('消す'))}</div>
       ${slider('flora-radius', tr('ブラシの太さ'), spec.gap, spec.gap * 10, spec.gap / 2, Math.min(spec.gap * 10, Math.max(spec.gap, this.getFloraRadius?.() ?? spec.gap * 2)), 'cm')}
       ${size}
       <div class="cat">${tr('個体 {0} / 最大 {1}{2}', [pointCount(g), spec.max, limit])}</div></div>`;
@@ -315,7 +319,11 @@ export class TankCustomizer {
     const v = this._v.set((this._box.min.x + this._box.max.x) / 2, this._box.max.y, (this._box.min.z + this._box.max.z) / 2).project(this.camera);
     const visible = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
     this.gizmoEl.style.visibility = visible ? 'visible' : 'hidden';
-    this.gizmoEl.style.left = `${Math.min(Math.max(((v.x + 1) / 2) * window.innerWidth, 90), window.innerWidth - 90)}px`;
-    this.gizmoEl.style.top = `${Math.max(((1 - v.y) / 2) * window.innerHeight - 10, 110)}px`;
+    // 上のバーと、下の詳細パネルに重ならない範囲に収める（top はギズモの下端）
+    const half = this.gizmoEl.offsetWidth / 2 + 6;
+    const min = (this.topBar ??= document.getElementById('top-bar')).getBoundingClientRect().bottom + this.gizmoEl.offsetHeight + 6;
+    const max = this.panelEl.getBoundingClientRect().top - 6;
+    this.gizmoEl.style.left = `${Math.min(Math.max(((v.x + 1) / 2) * window.innerWidth, half), window.innerWidth - half)}px`;
+    this.gizmoEl.style.top = `${Math.max(min, Math.min(max, ((1 - v.y) / 2) * window.innerHeight - 10))}px`;
   }
 }

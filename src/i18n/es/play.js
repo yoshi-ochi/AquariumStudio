@@ -147,12 +147,9 @@ export default {
   '現在地を取得できませんでした。屋外や窓の近くで試してください': 'No se pudo obtener tu ubicación. Prueba al aire libre o cerca de una ventana',
   'フロアマップ': 'Plano del piso',
   '行きたい場所をタップ': 'Toca a dónde quieres ir',
-  '{0}マップ': 'Mapa {0}',
   '左のスティックで歩く・画面をドラッグで向きを変える': 'Camina con la palanca izquierda · Arrastra la pantalla para girar',
-  '{0}俯瞰で見る': '{0}Vista aérea',
-  '{0}館内を歩く': '{0}Recorrer las salas',
   // ベストショットの撮影（src/shot/）
-  '{0}撮影': '{0}Grabar',
+  '撮影': 'Grabar',
   '撮る': 'Grabar',
   '丸いボタンで{0}秒撮ります。撮っている間も歩けます': 'Toca el botón redondo para grabar {0} segundos. Puedes seguir caminando mientras grabas',
   'この端末では写真を撮ります': 'En este dispositivo se toman fotos en lugar de vídeos',
