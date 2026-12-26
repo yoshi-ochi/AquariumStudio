@@ -1,11 +1,14 @@
+import { Capacitor } from '@capacitor/core';
 import { t } from '../i18n/i18n.js';
+import { serverText } from '../i18n/serverText.js';
 import { ShotUi } from './shotUi.js';
 import { VIDEO, PHOTO, FRAMES, guideFov, resamplePath } from './shotPath.js';
 import { videoConfig, createVideoWriter, makeThumb, copyCanvas, toJpeg, pause } from './shotEncode.js';
 
 const q = typeof location === 'object' ? new URLSearchParams(location.search) : new URLSearchParams();
-/** 試作の間は、開発サーバーか URL の ?shot でだけ入口を出す（?shot=photo は写真の端末のふりをする） */
-export const shotEnabled = import.meta.env.DEV || q.has('shot');
+/** 撮影とタイムラインの入口を出すか。iPhone アプリには、審査を通す版まで出さない（OTA で新しい機能を出せない。docs/areas/ios.md） */
+export const shotEnabled = !Capacitor.isNativePlatform() && import.meta.env.MODE !== 'app';
+/** ?shot=photo は、動画を作れない端末のふりをする（確認用） */
 const forcePhoto = q.get('shot') === 'photo';
 
 /** 撮っている間に、これより長く（秒）記録が途切れたら撮り直す */
@@ -16,11 +19,14 @@ const GAP_SEC = 1.5;
  *   1. 撮影中の5秒は、カメラの位置と向きだけを記録する（tick()。毎コマ、歩く視点の更新のあと）
  *   2. 終わったらふだんの描画を止め、その動きをなぞって1コマずつ描き直し、動画にする
  *   3. 見直しの画面で再生する。動画を作れない端末・失敗したときは写真にする
+ *   4. 公開範囲を選んで投稿する（shotApi.js。初めてのときは決まりへの同意も）
+ * connect(api)：ShotApi を渡す、getLevel()：館のレベル、getAlliance()：いまの同盟の名前（Promise。無ければ null）、
  * hold(true/false)：ふだんの毎コマの描画を止める・戻す、drawFrame(dt)：dt 秒進めて画面全体を1コマ描く
  */
-export function createShot({ sceneMgr, visitWalk, hold, drawFrame, toast }) {
+export function createShot({ sceneMgr, visitWalk, hold, drawFrame, toast, getLevel, getAlliance }) {
   const { walk } = visitWalk;
-  let state = 'off'; // off → aim（構図を決める）→ rec（撮影中）→ export（書き出し中）→ review（見直し）
+  let api = null; // connect() で渡される（ログインの用意は撮影の部品より後）
+  let state = 'off'; // off → aim（構図を決める）→ rec（撮影中）→ export（書き出し中）→ review（見直し）→ post（投稿の画面）→ send（送信中）→ posted（投稿した）
   let config = null; // 動画の設定（null なら写真）
   let ready = false; // config を調べ終えたか
   let samples = [];
@@ -39,6 +45,7 @@ export function createShot({ sceneMgr, visitWalk, hold, drawFrame, toast }) {
   async function open() {
     if ((state !== 'off' && state !== 'review') || !canShoot()) return;
     result = null;
+    if (api?.ready) api.me().catch(() => {}); // 今日の投稿の有無を先に聞いておく（5分は聞き直さない）
     ready = false;
     state = 'aim';
     ui.aim(null); // 動画を作れるかの確認は初回に1秒以上かかることがあるので、構図の画面を先に出す
@@ -49,7 +56,7 @@ export function createShot({ sceneMgr, visitWalk, hold, drawFrame, toast }) {
   }
 
   function close() {
-    if (state === 'export') return;
+    if (state === 'export' || state === 'send') return;
     state = 'off';
     samples = [];
     result = null;
@@ -151,8 +158,7 @@ export function createShot({ sceneMgr, visitWalk, hold, drawFrame, toast }) {
       }
       shot ??= await makePhoto(path[0]);
       result = { ...shot, fallback, ms: performance.now() - t0 };
-      state = 'review';
-      ui.review(result);
+      review();
     } catch (err) {
       console.warn('best shot', err);
       state = 'off';
@@ -161,10 +167,54 @@ export function createShot({ sceneMgr, visitWalk, hold, drawFrame, toast }) {
     }
   }
 
-  const ui = new ShotUi({ onOpen: open, onClose: close, onShutter: shutter, onRetake: open });
+  /** 投稿できない理由（できるなら null）。サーバーに聞けなかったときは投稿の画面へ進め、送るときに確かめる */
+  async function gateOf() {
+    if (!api?.ready) return t('投稿の機能は準備中です');
+    if (!api.online.user) return t('投稿するにはログインしてください');
+    if (api.online.isGuest) return serverText('ゲストは見ることだけできます。アカウントを登録してください');
+    const me = await api.me().catch(() => null);
+    if (me?.banned) return serverText('投稿が止められています。お問い合わせください');
+    if (me?.today) return t('今日はもう投稿しました。次は日本時間の0時から投稿できます');
+    return null;
+  }
+
+  function review() {
+    state = 'review';
+    const shown = result;
+    ui.review(shown);
+    gateOf().then((reason) => state === 'review' && result === shown && ui.gate(reason));
+  }
+
+  async function post() {
+    if (state !== 'review') return;
+    state = 'post';
+    const shot = result;
+    ui.gate(undefined); // 同盟のようすを聞いている間は押せなくする
+    const [ally, me] = await Promise.all([getAlliance().catch(() => null), api.me().catch(() => null)]);
+    if (state !== 'post' || result !== shot) return;
+    const form = ui.post(shot, {
+      ally,
+      agreed: !!me?.agreed,
+      onSend: async ({ scope, agree }) => {
+        state = 'send';
+        try {
+          await api.post({ shot, scope, agree, level: getLevel(), onProgress: (k) => form.sending(k) });
+          state = 'posted';
+          ui.posted(shot, scope);
+        } catch (err) {
+          console.warn('best shot post', err.message);
+          state = 'post';
+          form.failed(err.message);
+        }
+      },
+    });
+  }
+
+  const ui = new ShotUi({ onOpen: open, onClose: close, onShutter: shutter, onRetake: open, onPost: post, onBack: () => state === 'post' && review() });
   return {
     tick,
     close,
+    connect: (a) => (api = a),
     get state() {
       return state;
     },

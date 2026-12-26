@@ -63,7 +63,7 @@ export class SalesTab {
       : '<p class="ad-note">まだ売上がありません。</p>');
     const range = s.since ? `${day(s.since)}〜${day(s.until)} の分` : 'まだ取り込んでいません';
     return `<section class="ad-card"><h3>売上 <small>${range}</small></h3>
-        <p class="ad-note">App Store の課金（税込）。前日までの分で、毎日 2:10 と 8:10 に取り込む。日付は Apple の集計日で、日本時間とは数時間ずれる。円は取り込んだ日の為替で換算した目安で、実際の振込額とは一致しない。</p>
+        <p class="ad-note">App Store の課金（税込）。前日までの分で、毎日 2:10 と 8:10 に取り込む。日付は Apple の集計日（日本の購入は日本時間の日付）。円は取り込んだ日の為替で換算した目安で、実際の振込額とは一致しない。</p>
         <div class="lc-tiles">${tiles}</div>
         ${s.unconverted ? `<p class="ad-warn">為替が取れず、円にできていない行が ${num(s.unconverted)} 件あります（合計に入っていません。次の取り込みで換算します）。</p>` : ''}
         <p class="${s.sync && !s.sync.ok ? 'ad-warn' : 'ad-note'}">最後の取り込み：${s.sync ? `${esc(when(s.sync.at))}　${esc(s.sync.message)}` : 'まだありません'}</p>

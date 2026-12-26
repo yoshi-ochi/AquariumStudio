@@ -4,7 +4,7 @@
 
 -- レポートの1行＝その日の「商品 × 国 × 価格」。返金は units がマイナス
 create table if not exists public.apple_sales (
-  day date not null,                -- Apple の集計日（日本時間の日付とは数時間ずれる）
+  day date not null,                -- Apple の集計日（日本の購入は日本時間の日付）
   line int not null,
   sku text not null,                -- 商品ID（src/management/walletData.js の STORE_IDS）
   country text not null,

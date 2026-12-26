@@ -30,9 +30,14 @@ const SEX_CHANGE = {
  * 繁殖のしかた。egg＝卵を産む、live＝お腹で育てて産む（胎生・卵胎生）、
  * brood＝卵を抱えて守る（エビ・カニ）、polyp＝ポリプから増える（クラゲ）
  */
-const MODE_BY_FORM = { shark: 'live', hammer: 'live', ray: 'live', whale: 'live', seahorse: 'live', lobster: 'brood', crab: 'brood', horseshoe: 'egg', jelly: 'polyp' };
-const MODE = { nekozame: 'egg', kasago: 'live', kurosoi: 'live', hanamino: 'egg', ogusoku: 'brood' };
-export const modeOf = (id) => MODE[id] ?? MODE_BY_FORM[getCreature(id)?.form] ?? 'egg';
+const MODE_BY_FORM = { shark: 'live', hammer: 'live', ray: 'live', whale: 'live', seahorse: 'live', beast: 'live', lobster: 'brood', crab: 'brood', horseshoe: 'egg', jelly: 'polyp' };
+const MODE = { nekozame: 'egg', kasago: 'live', kurosoi: 'live', hanamino: 'egg', ogusoku: 'brood', torafuzame: 'egg', inuzame: 'egg', kamonohashi: 'egg' };
+export function modeOf(id) {
+  const c = getCreature(id);
+  return MODE[id] ?? (c?.kind === 'penguin' ? 'egg' : MODE_BY_FORM[c?.form]) ?? 'egg'; // ペンギンは form が whale の種もある
+}
+/** 妊娠・出産の段階か（カプセルではなく、お腹の大きい親を見せる） */
+export const expecting = (job) => job.stage < 2 && modeOf(job.id) === 'live';
 
 /** 段階の名前（しかたごと） */
 const STAGE_NAMES = {
@@ -42,8 +47,12 @@ const STAGE_NAMES = {
   polyp: [t('ポリプ'), t('ストロビラ'), t('エフィラの保育')],
 };
 export const stageNames = (id) => STAGE_NAMES[modeOf(id)];
-/** タツノオトシゴはオスのお腹の袋で卵を育てる */
-export const stageNote = (id) => (id === 'tatsu' ? t('オスのお腹の袋で卵を育てます') : '');
+/** 親が卵を体に付けて守る、タツノオトシゴとその仲間 */
+const POUCH = t('オスのお腹の袋で卵を育てます');
+const TAIL = t('オスが尾の下に卵を付けて守ります');
+const FINS = t('メスが腹びれの袋で卵を守ります');
+const NOTE = { tatsu: POUCH, bigbelly: POUCH, weedysea: TAIL, leafysea: TAIL, kamisoriuo: FINS, nishikifuuraiuo: FINS };
+export const stageNote = (id) => NOTE[id] ?? '';
 
 /**
  * 段階の時間（時間）。合計は ★1 1日／★2 2日／★3 3日／★4 5日（最長）。0＝産卵（妊娠）だけ研究で短くなる。

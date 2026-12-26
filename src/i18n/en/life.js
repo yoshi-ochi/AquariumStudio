@@ -12,6 +12,8 @@ export default {
   'ストロビラ': 'Strobila',
   'エフィラの保育': 'Ephyra rearing',
   'オスのお腹の袋で卵を育てます': 'The male raises the eggs in his belly pouch',
+  'オスが尾の下に卵を付けて守ります': 'The male carries the eggs under his tail',
+  'メスが腹びれの袋で卵を守ります': 'The female guards the eggs in a pouch made by her pelvic fins',
   'ペアの様子と水温を確かめる': 'Check the pair and the water temperature',
   '卵に酸素を送り、カビを取る': 'Aerate the eggs and remove mold',
   '水流と水温を整える': 'Adjust the current and water temperature',

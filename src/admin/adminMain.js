@@ -16,6 +16,7 @@ import { LoginsTab } from './adminLogins.js';
 import { SalesTab } from './adminSales.js';
 import { PromoTab } from './adminPromo.js';
 import { NewsTab } from './adminNews.js';
+import { ShotsTab } from './adminShots.js';
 import { esc, toast } from './adminUi.js';
 
 /**
@@ -53,6 +54,7 @@ const tabs = {
   decor: ['内装一覧', new DecorTab(() => render())],
   sns: ['SNS予約', new SnsTab(sb, () => render())],
   comments: ['コメントの依頼', new CommentsTab(sb, () => render())],
+  shots: ['投稿', new ShotsTab(sb, () => render())],
   logins: ['アクセス', new LoginsTab(sb, () => render())],
   sales: ['売上', new SalesTab(sb, () => render())],
   promo: ['配布コード', new PromoTab(sb, () => render())],

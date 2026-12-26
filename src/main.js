@@ -73,6 +73,8 @@ import { showVisitSplash } from './ui/visitSplash.js';
 import { startLiveUpdate, updateOnLaunch, liveUpdateBooted, liveUpdateBootFailed, reloadApp } from './app/liveUpdate.js';
 import { createVisitWalk } from './visit/visitWalk.js';
 import { createShot, shotEnabled } from './shot/shotMode.js';
+import { createShotBoard } from './shot/shotBoard.js';
+import { ShotApi } from './shot/shotApi.js';
 import { welcomeBack } from './ui/welcomeBack.js';
 import { Expeditions } from './expedition/expeditions.js';
 import { Operations } from './management/operations.js';
@@ -157,6 +159,8 @@ import { FieldView } from './reserve/fieldView.js';
 import { returnTankToStock } from './breeding/variants.js';
 import { FryButton } from './breeding/fryButton.js';
 import { setVariantShotsReady } from './breeding/variantShots.js';
+import { setBreedShotsReady } from './breeding/shotQueue.js';
+import { NurseryTanks } from './breeding/nurseryTanks.js';
 import { GachaView } from './ui/gachaView.js';
 import { StampView } from './ui/stampView.js';
 import { StampBook } from './stamps/stampBook.js';
@@ -804,8 +808,12 @@ async function boot() {
   const interiorCam = new InteriorCamera(cameraCtl);
   // 観客の目線で館内を歩く（訪問中はエントランスから。自分の館は「館内を歩く」ボタンから。src/visit/）
   const visitWalk = createVisitWalk({ sceneMgr, cameraCtl, room, manager, views, getUnlocked: () => unlocked, getFloor: () => economy.floor, stairsTo });
-  // ベストショットの撮影（src/shot/。試作の間は開発サーバーか ?shot のときだけ）
-  const shot = shotEnabled ? createShot({ sceneMgr, visitWalk, toast, hold: (on) => holdLoop(on), drawFrame: (dt) => drawShotFrame(dt) }) : null;
+  // ベストショットの撮影（src/shot/。iPhone アプリにはまだ出さない）
+  const shot = shotEnabled ? createShot({
+    sceneMgr, visitWalk, toast, hold: (on) => holdLoop(on), drawFrame: (dt) => drawShotFrame(dt),
+    getLevel: () => economy.stage.level,
+    getAlliance: async () => (await allianceApi.refresh({ maxAge: 600000 }))?.alliance.name ?? null,
+  }) : null;
   /** 自分の館を観客の目線で歩く（いま見ている階から）。「俯瞰で見る」でホームに戻る */
   function startStroll() {
     if (visiting || mode !== 'home' || views.mode !== 'floor' || interiorCam.busy) return;
@@ -1317,6 +1325,8 @@ async function boot() {
 
   // ---- オンライン：クラウド保存・フレンド・訪問 -------------------------------
   const online = new Online();
+  const shotApi = shot ? new ShotApi(online) : null;
+  shot?.connect(shotApi);
   let visiting = null; // { mine: 自分のスナップショット }
   /** ホームの操作の案内。訪問中は水槽の管理ができないので出さない（歩き方の案内は visit/walkUi.js） */
   const homeHint = () => (visiting ? '' : HINT.home);
@@ -1369,8 +1379,8 @@ async function boot() {
     if (data) visitCache.set(id, { at: Date.now(), data: structuredClone(data) });
     return data;
   }
-  /** フレンド・同盟の仲間の水族館を訪問する */
-  async function visitAquarium(id, name) {
+  /** フレンド・同盟の仲間の水族館を訪問する。pose：歩き始める場所（ベストショットを撮った所） */
+  async function visitAquarium(id, name, pose = null) {
     // 読み込みの間は訪問の画面を出す（速く読めても最低3秒）
     const splash = showVisitSplash(name);
     let data;
@@ -1385,12 +1395,12 @@ async function boot() {
       return toast(tr('{0} さんはまだ水族館を保存していません', [name]), { error: true });
     }
     await prebuildRocks(data.objects); // 岩の形を少しずつ先に作る（反映のあいだ読み込み画面が止まる時間を短くする）
-    beginVisit(data, name);
+    beginVisit(data, name, pose);
     clearPrebuiltRocks();
     await splash.close();
   }
-  /** 読み込んだ相手のセーブで訪問を始める（エントランスから観客の目線で入館する） */
-  function beginVisit(data, name) {
+  /** 読み込んだ相手のセーブで訪問を始める（エントランスか、pose の場所から、観客の目線で入館する） */
+  function beginVisit(data, name, pose = null) {
     if (!visiting) visiting = { mine: snapshot() };
     gameSheet.close();
     mapPage.close();
@@ -1400,7 +1410,7 @@ async function boot() {
     $('visit-bar').hidden = false;
     hud.setVisit({ name });
     shell.setHint(homeHint());
-    visitWalk.start();
+    visitWalk.start({ pose: pose && floorOrder(unlocked).includes(pose[0]) ? pose : null });
   }
 
   const autoSave = new AutoSave({
@@ -1432,6 +1442,7 @@ async function boot() {
   });
   // ユーザー設定（メニュー → ユーザー設定）。フレンドは同盟の画面で扱う
   const friendPanel = new AccountPanel({
+    blocks: shotApi,
     el: $('friend-sheet'),
     online,
     toast,
@@ -1637,6 +1648,16 @@ async function boot() {
   setupRenderSettings({ sceneMgr, buttons: [$('btn-quality-std'), $('btn-quality-low')], lostBox: $('gl-lost'), reloadButton: $('btn-gl-reload') });
   setupSchoolLab($('btn-quality-std').closest('.menu-row'), sceneMgr.renderer); // 群れのインスタンス描画の試作（隠しメニュー。expedition/school/）
   const allianceApi = new AllianceApi(online);
+  // ベストショットのタイムライン（イベント画面のタブ。src/shot/）
+  if (shotApi) {
+    life.panels.event.view.shots = createShotBoard({
+      api: shotApi, toast, wallet, items, isVisiting: () => !!visiting, onChange: renderEvent,
+      tokens: { get: () => life.state.shotToken, renew: () => (life.state.shotToken = newToken()) }, // 報酬の受け取りの合い言葉（セーブに入れる）
+      save: () => autoSave.saveNow(),
+      getAllies: async () => (await allianceApi.refresh({ maxAge: 600000 }))?.members ?? [],
+      onVisit: (id, name, pose) => visitAquarium(id, name, pose).catch((err) => toast(err.message, { error: true })),
+    });
+  }
   const fishingScene = new FishingScene($('fishing-scene')); // 漁法と合同調査の採取の再現（全画面）
   const allianceView = new AllianceView({
     mailbox: life.mail, scene: fishingScene,
@@ -1710,6 +1731,7 @@ async function boot() {
   });
   // 展示水槽で生まれた稚魚の回収：繁殖施設の空いているカプセルへ移し、その画面を開く
   const breeding = life.backyard.breeding;
+  const nursery = new NurseryTanks({ manager, getJobs: () => breeding.jobs });
   function collectFry(uid) {
     if (visiting || interiorCam.busy) return;
     const seed = breeding.births.of(uid)?.seed;
@@ -1796,6 +1818,7 @@ async function boot() {
     diner: new DinerView({ expeditions, economy, previews, toast, isOpen: () => unlocked.has('diner') }),
   });
   setVariantShotsReady(() => gameSheet.view === 'zukan' && gameSheet.render());
+  setBreedShotsReady(() => gameSheet.view === 'breed' && gameSheet.render());
   life.panels.zukan.view.onRefuse = () => gameSheet.openPanel('refuse');
   const gameSheet = new GameSheet({
     el: $('game-sheet'), economy, inventory, expeditions, ops, previews, toast,
@@ -2143,6 +2166,7 @@ async function boot() {
     manager.updateAeration(clock.elapsedTime);
     setSwayTime(clock.elapsedTime); // ソフトコーラル・海藻の揺れ
     manager.updateLife(clock.elapsedTime);
+    nursery.update(clock.elapsedTime); // 繁殖水槽の中の子ども
     updateCaustics(clock.elapsedTime, sceneMgr.renderer, manager.tanks, sceneMgr.camera);
     penScene.update(clock.elapsedTime);
     pool.update(clock.elapsedTime);
