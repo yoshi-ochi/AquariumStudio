@@ -135,7 +135,7 @@ RANDOM ITEMS (GACHA)
 - Tap "詳細（出る確率）" on each machine's page to see the odds of every item before purchasing.
 
 USER-GENERATED CONTENT (BEST SHOT, new in 1.2.2)
-- Walk in your own aquarium (the "館内を歩く" button), tap "撮影" (Shoot) and record a 5-second in-game video. Players can post one video per day. Only in-game footage recorded by the app can be posted; there is no camera, photo library, caption or comment.
+- Tap the walking-person icon ("館内を歩く") at the top left of the main screen, then the camera icon ("撮影"), to record a 5-second in-game video. Players can post one video per day. Only in-game footage recorded by the app can be posted; there is no camera, photo library, caption or comment.
 - Posts are listed in Event > "ベストショット". Players must agree to the posting rules before their first post.
 - Report: open a post, tap the menu button and choose "この投稿を通報". A post reported by 3 players is hidden automatically, and we review every report within 24 hours and remove violating posts and users.
 - Block: the same menu has "この人をブロック". Blocked players can be managed in "ユーザー設定".
