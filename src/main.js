@@ -77,7 +77,7 @@ import { useCatchItem } from './ui/catchUse.js';
 import { showVisitSplash } from './ui/visitSplash.js';
 import { startLiveUpdate, updateOnLaunch, liveUpdateBooted, liveUpdateBootFailed, reloadApp } from './app/liveUpdate.js';
 import { createVisitWalk } from './visit/visitWalk.js';
-import { createShot, shotEnabled } from './shot/shotMode.js';
+import { createShot } from './shot/shotMode.js';
 import { createShotBoard } from './shot/shotBoard.js';
 import { ShotApi } from './shot/shotApi.js';
 import { welcomeBack } from './ui/welcomeBack.js';
@@ -823,12 +823,12 @@ async function boot() {
   const interiorCam = new InteriorCamera(cameraCtl);
   // 観客の目線で館内を歩く（訪問中はエントランスから。自分の館は「館内を歩く」ボタンから。src/visit/）
   const visitWalk = createVisitWalk({ sceneMgr, cameraCtl, room, manager, views, getUnlocked: () => unlocked, getFloor: () => economy.floor, stairsTo });
-  // ベストショットの撮影（src/shot/。iPhone アプリにはまだ出さない）
-  const shot = shotEnabled ? createShot({
+  // ベストショットの撮影（src/shot/。iPhone アプリは 1.2.2 から）
+  const shot = createShot({
     sceneMgr, visitWalk, toast, hold: (on) => holdLoop(on), drawFrame: (dt) => drawShotFrame(dt),
     getLevel: () => economy.stage.level,
     getAlliance: async () => (await allianceApi.refresh({ maxAge: 600000 }))?.alliance.name ?? null,
-  }) : null;
+  });
   /** 自分の館を観客の目線で歩く（いま見ている階から）。「俯瞰で見る」でホームに戻る */
   function startStroll() {
     if (visiting || mode !== 'home' || views.mode !== 'floor' || interiorCam.busy) return;
