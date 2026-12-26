@@ -30,7 +30,7 @@ description: AquariumStudio を iPhone アプリ（Capacitor）として出す�
 - アカウントを作れるアプリは、アプリの中からアカウントを消せること（`supabase/delete_account.sql` と画面の入口）。
 - 審査用のデモアカウントと、課金を試す手順を審査メモに書く。
 - ガチャは提供割合を表示する（卵ガチャ・内装ガチャ）。
-- ログインは ゲスト・メール・Google・Apple。Google を出すので Apple も必ず出す（4.8）。アカウント削除で Apple の連携も取り消す（`docs/social-login.md`）。アプリ内から外部の課金へ誘導しない。
+- ログインは メール・Google・Apple（ゲストの新規は 2026-12 に廃止）。Google を出すので Apple も必ず出す（4.8）。アカウント削除で Apple の連携も取り消す（`docs/social-login.md`）。アプリ内から外部の課金へ誘導しない。
 - 審査ガイドラインは変わるので、提出の前に Apple の最新のページを確かめる（記憶で断言しない）。
 
 ## 4. 出し方は2通り

@@ -141,6 +141,7 @@ import { PASS } from './management/walletData.js';
 import { Builder } from './building/builder.js';
 import { Daily } from './game/daily.js';
 import { showLoginBonus } from './ui/loginBonus.js';
+import { showGuestNotice } from './ui/guestNotice.js';
 import { MissionView } from './ui/missionView.js';
 import { OFFLINE_MAX_HOURS } from './game/gameData.js';
 import { Purchases } from './online/purchases.js';
@@ -2211,6 +2212,8 @@ async function boot() {
   // 前回から追加された魚種・採取地を知らせる（他人の水族館を見ているときは出さない）
   if (!visiting) await showNewSpecies({ previews, uid: online.user?.id, onOpenMap: () => mapPage.open(), quiet: tutorial.isNew() }).catch((err) => console.warn(err));
   introDone = true;
+  // ゲストへ、アカウント登録の案内（1日1回）
+  if (!visiting && !tutorial.isNew()) showGuestNotice({ online, onRegister: () => friendPanel.open('account') }).catch((err) => console.warn(err.message));
 }
 
 boot().catch((err) => {
