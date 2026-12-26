@@ -4,7 +4,7 @@ import { t } from '../i18n/i18n.js';
 
 /**
  * 図鑑のジャンル：大分類（海の魚・ウミウシ…）と、その下の小分類（クマノミ・ハゼ…）の2段（speciesGroups.js）。
- * タブは代表の生き物のシルエット（専用の画像。tools/genre-icons/）と名前で示す。開いているジャンルは1つのキーで持つ（'sea'＝大分類の全部、'sea.reef'＝小分類）。
+ * タブは代表の生き物のシルエット（専用の画像。tools/genre-icons/）だけで示す（名前は aria-label）。開いているジャンルは1つのキーで持つ（'sea'＝大分類の全部、'sea.reef'＝小分類）。
  */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const SUB_MIN = 9; // 小分類のタブを出す種の数（2行に収まる数なら分けない）
@@ -56,8 +56,8 @@ function tab(g, on, { previews, dots, act, tag }) {
   // 変数の中の url() は CSS ファイル（assets/）基準で解決されるため、アプリ版（base './'）の相対パスは絶対 URL にする
   const src = g.icon ? `${import.meta.env.BASE_URL}thumbs/${iconFile(g.key)}` : previews.get(`creature:${g.ids[0]}`);
   const sil = src ? `<i class="zk-sil" style="--img:url('${new URL(src, document.baseURI).href}')"></i>` : '';
-  const name = esc(g.name).replace(/[・·]/g, '$&<wbr>');
-  return `<button data-act="${act}" data-id="${tag}${g.key}" class="zk-genre ${on ? 'active' : ''}" role="tab" aria-selected="${on}" title="${esc(g.name)}">${sil}<span>${name}</span>${dots.has(g.key) ? `<i class="zk-dot" aria-label="${t('お知らせあり')}"></i>` : ''}</button>`;
+  const name = esc(g.name.replace(/[\u00AD\u200B]/g, ''));
+  return `<button data-act="${act}" data-id="${tag}${g.key}" class="zk-genre ${on ? 'active' : ''}" role="tab" aria-selected="${on}" aria-label="${name}" title="${name}">${sil || `<span>${name}</span>`}${dots.has(g.key) ? `<i class="zk-dot" aria-label="${t('お知らせあり')}"></i>` : ''}</button>`;
 }
 
 /** 大分類のタブ。全部を1行に収める。dots：バッジ（成長できる・達成報酬）があるジャンルのキー */
