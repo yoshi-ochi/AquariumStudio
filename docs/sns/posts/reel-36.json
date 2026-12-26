@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-11T10:00+09:00",
+      "media": [
+        "docs/sns/reel-36/reel-36-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-36/cover.jpg",
+      "caption": "Day 35｜アマゾンの主役たちが追加されたよ🐟\n\n・ピラルク：ピラルクは水面で空気を飲み込んで呼吸する魚です。記録上の最大全長は450cmとされます。\n・デンキウナギ：デンキウナギはウナギではなく、ナイフフィッシュに近い南米の淡水魚です。\n・ピラニア・ナッテリー：ピラニア・ナッテリーは雑食性。「人や牛を数分で骨にする」という話は、広まった俗説とされます。\n\n会える場所（入手方法は種ごとに違います）\n・ピラルク：アマゾン川\n・デンキウナギ：アマゾン川\n・ピラニア・ナッテリー：アマゾン川\n※動画の大きさは実物の比ではなく、水槽の見せ方は演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #アマゾン #水族館",
+      "note": "reel-36（Day 35 ピラルク・デンキウナギ・ピラニア・ナッテリー）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-11T10:00+09:00",
+      "media": [
+        "docs/sns/reel-36/threads.jpg"
+      ],
+      "caption": "アマゾンの主役たちが追加されたよ🐟\nアマゾンの主役3種が仲間入り。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-36（Day 35 ピラルク・デンキウナギ・ピラニア・ナッテリー）（Threads）"
+    }
+  ]
+}

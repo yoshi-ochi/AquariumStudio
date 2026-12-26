@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-27T10:00+09:00",
+      "media": [
+        "docs/sns/reel-21/reel-21-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-21/cover.jpg",
+      "caption": "Day 20｜深海のサメが追加されたよ🦈\n\n・ミツクリザメ：ミツクリザメは上下の顎を前へ素早く突き出して獲物を捕らえます。北海道大学などの研究で、最大速度は秒速3.1mと報告されました。\n・ラブカ：ラブカは多くのサメより多い6対のえら孔をもち、古いサメの特徴を残す「生きた化石」と考えられています。\n・ヨロイザメ：ヨロイザメは2021年の研究で生物発光が報告された深海のサメ。全長は成魚で1〜1.4mほどです。\n\n会える場所（入手方法は種ごとに違います）\n・ミツクリザメ：駿河湾の深海\n・ラブカ：水族館スタンプで入手\n・ヨロイザメ：駿河湾の深海\n※動画の大きさは実物の比ではなく、水槽の見せ方は演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #深海魚 #サメ #水族館",
+      "note": "reel-21（Day 20 ミツクリザメ・ラブカ・ヨロイザメ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-27T10:00+09:00",
+      "media": [
+        "docs/sns/reel-21/threads.jpg"
+      ],
+      "caption": "深海のサメが追加されたよ🦈\n深海のサメ3種が仲間入り。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-21（Day 20 ミツクリザメ・ラブカ・ヨロイザメ）（Threads）"
+    }
+  ]
+}

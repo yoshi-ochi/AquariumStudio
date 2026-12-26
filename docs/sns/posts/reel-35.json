@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-10T10:00+09:00",
+      "media": [
+        "docs/sns/reel-35/reel-35-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-35/cover.jpg",
+      "caption": "Day 34｜日本の川の魚が追加されたよ🐟\n\n・アユ：アユは秋に川で生まれ、海で冬を越し、春に川をさかのぼって育ちます。一年ほどで一生を終えるため「年魚」とも呼ばれます。\n・イワナ：イワナは冷水性の魚で、陸封型は低水温の渓流を好みます。海へ下る型（アメマス）もいます。\n・ビワコオオナマズ：ビワコオオナマズは琵琶湖固有のナマズで、大型個体は全長1mを超えます。\n\n会える場所（入手方法は種ごとに違います）\n・アユ：四万十川・琵琶湖\n・イワナ：釧路湿原\n・ビワコオオナマズ：水族館スタンプで入手\n※動画の大きさは実物の比ではなく、水槽の見せ方は演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #アユ #淡水魚 #水族館",
+      "note": "reel-35（Day 34 アユ・イワナ・ビワコオオナマズ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-10T10:00+09:00",
+      "media": [
+        "docs/sns/reel-35/threads.jpg"
+      ],
+      "caption": "日本の川の魚が追加されたよ🐟\n日本の川の魚3種が仲間入り。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-35（Day 34 アユ・イワナ・ビワコオオナマズ）（Threads）"
+    }
+  ]
+}

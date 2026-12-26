@@ -1,0 +1,45 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-19/reel-19.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-19/reel-19-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "小さなウミウシ、追加。"
+    },
+    {
+      "at": 2.8,
+      "text": "ホホベニモウミウシ。",
+      "speed": 1.45
+    },
+    {
+      "at": 4.5,
+      "text": "藻の葉緑体を使う仲間。"
+    },
+    {
+      "at": 7.5,
+      "text": "イチゴミルクウミウシ。",
+      "speed": 1.45
+    },
+    {
+      "at": 9.2,
+      "text": "いちごミルクの色合い。"
+    },
+    {
+      "at": 12.1,
+      "text": "パンダツノウミウシ。",
+      "speed": 1.45
+    },
+    {
+      "at": 13.3,
+      "text": "背に黒い斑がある。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}

@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-05T10:00+09:00",
+      "media": [
+        "docs/sns/reel-30/reel-30-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-30/cover.jpg",
+      "caption": "Day 29｜ウミガメの仲間が追加されたよ🐢\n\n・アカウミガメ：アカウミガメは、卵が育つ砂の温度で子の性別が決まります。涼しいとオス、暖かいとメスです。\n・アオウミガメ：アオウミガメの名前は甲羅ではなく、脂肪の色に由来します。成体は主に海草や海藻を食べます。\n・オサガメ：オサガメはウミガメ最大の種で、硬い甲羅がなく、革のような皮膚が小さな骨を包みます。\n\n会える場所（入手方法は種ごとに違います）\n・アカウミガメ：水族館スタンプで入手\n・アオウミガメ：小笠原諸島・ハワイ諸島・モルディブほか\n・オサガメ：小笠原諸島\n※動画の大きさは実物の比ではなく、水槽の見せ方は演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #ウミガメ #水族館",
+      "note": "reel-30（Day 29 アカウミガメ・アオウミガメ・オサガメ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-05T10:00+09:00",
+      "media": [
+        "docs/sns/reel-30/threads.jpg"
+      ],
+      "caption": "ウミガメの仲間が追加されたよ🐢\nウミガメの仲間3種が仲間入り。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-30（Day 29 アカウミガメ・アオウミガメ・オサガメ）（Threads）"
+    }
+  ]
+}

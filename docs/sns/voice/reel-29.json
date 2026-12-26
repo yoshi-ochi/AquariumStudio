@@ -1,0 +1,45 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-29/reel-29.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-29/reel-29-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "イルカの仲間、追加。"
+    },
+    {
+      "at": 2.8,
+      "text": "バンドウイルカ。",
+      "speed": 1.45
+    },
+    {
+      "at": 4.5,
+      "text": "名前のような音で呼ぶ。"
+    },
+    {
+      "at": 7.5,
+      "text": "シロイルカ。",
+      "speed": 1.45
+    },
+    {
+      "at": 9.2,
+      "text": "首が動く。"
+    },
+    {
+      "at": 12.1,
+      "text": "スナメリ。",
+      "speed": 1.45
+    },
+    {
+      "at": 13.3,
+      "text": "背びれがない。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}

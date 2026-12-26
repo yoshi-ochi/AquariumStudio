@@ -1,0 +1,45 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-28/reel-28.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-28/reel-28-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "ヤッコの仲間、追加。"
+    },
+    {
+      "at": 2.8,
+      "text": "ソメワケヤッコ。",
+      "speed": 1.45
+    },
+    {
+      "at": 4.5,
+      "text": "頭から体の前半が黄色。"
+    },
+    {
+      "at": 7.5,
+      "text": "ルリヤッコ。",
+      "speed": 1.45
+    },
+    {
+      "at": 9.2,
+      "text": "青にオレンジの縞。"
+    },
+    {
+      "at": 12.1,
+      "text": "フレームエンゼルフィッシュ。",
+      "speed": 1.45
+    },
+    {
+      "at": 13.3,
+      "text": "炎のような赤に黒い縞。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}

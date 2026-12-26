@@ -1,0 +1,45 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-40/reel-40.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-40/reel-40-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "水辺の変わり者、追加。"
+    },
+    {
+      "at": 2.8,
+      "text": "テッポウウオ。",
+      "speed": 1.45
+    },
+    {
+      "at": 4.5,
+      "text": "水を吐いて撃ち落とす。"
+    },
+    {
+      "at": 7.5,
+      "text": "オスカー。",
+      "speed": 1.45
+    },
+    {
+      "at": 9.2,
+      "text": "尾に目玉模様がある。"
+    },
+    {
+      "at": 12.1,
+      "text": "エンゼルフィッシュ。",
+      "speed": 1.45
+    },
+    {
+      "at": 13.3,
+      "text": "両親が卵をあおぐ。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}

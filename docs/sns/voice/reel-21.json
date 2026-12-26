@@ -1,0 +1,45 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-21/reel-21.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-21/reel-21-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "深海のサメ、追加。"
+    },
+    {
+      "at": 2.8,
+      "text": "ミツクリザメ。",
+      "speed": 1.45
+    },
+    {
+      "at": 4.5,
+      "text": "顎が前に飛び出す。"
+    },
+    {
+      "at": 7.5,
+      "text": "ラブカ。",
+      "speed": 1.45
+    },
+    {
+      "at": 9.2,
+      "text": "えら孔が6対ある。"
+    },
+    {
+      "at": 12.1,
+      "text": "ヨロイザメ。",
+      "speed": 1.45
+    },
+    {
+      "at": 13.3,
+      "text": "発光が報告されたサメ。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}

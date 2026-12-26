@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-15T10:00+09:00",
+      "media": [
+        "docs/sns/reel-40/reel-40-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-40/cover.jpg",
+      "caption": "Day 39｜水辺の変わり者が追加されたよ💦\n\n・テッポウウオ：テッポウウオは口から水を飛ばして、水面上の昆虫を撃ち落として食べます。\n・オスカー：オスカーは尾のつけ根に目玉模様があり、アマゾン川流域が原産です。\n・エンゼルフィッシュ：エンゼルフィッシュはペアで卵を産み、両親がヒレで水を送って卵の世話をします。\n\n会える場所（入手方法は種ごとに違います）\n・テッポウウオ：メコン川\n・オスカー：アマゾン川\n・エンゼルフィッシュ：アマゾン川\n※動画の大きさは実物の比ではなく、水槽の見せ方は演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #熱帯魚 #水族館",
+      "note": "reel-40（Day 39 テッポウウオ・オスカー・エンゼルフィッシュ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-15T10:00+09:00",
+      "media": [
+        "docs/sns/reel-40/threads.jpg"
+      ],
+      "caption": "水辺の変わり者が追加されたよ💦\n水辺の変わり者3種が仲間入り。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-40（Day 39 テッポウウオ・オスカー・エンゼルフィッシュ）（Threads）"
+    }
+  ]
+}

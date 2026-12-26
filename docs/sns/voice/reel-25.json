@@ -1,0 +1,45 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-25/reel-25.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-25/reel-25-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "北の海、追加。"
+    },
+    {
+      "at": 2.8,
+      "text": "ホッキョクグマ。",
+      "speed": 1.45
+    },
+    {
+      "at": 4.5,
+      "text": "毛は透明で皮膚は黒。"
+    },
+    {
+      "at": 7.5,
+      "text": "ワモンアザラシ。",
+      "speed": 1.45
+    },
+    {
+      "at": 9.2,
+      "text": "爪で氷の呼吸穴を保つ。"
+    },
+    {
+      "at": 12.1,
+      "text": "シャチ。",
+      "speed": 1.45
+    },
+    {
+      "at": 13.3,
+      "text": "家族ごとに鳴き声が違う。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}
