@@ -110,7 +110,7 @@
 - サーバー：記録は `supabase/shots.sql`（表・投稿・一覧・いいね）・`shots_safety.sql`（通報・ブロック・管理）・`shots_rank.sql`（順位・受け取り・定期処理）、動画と画像は `worker/src/shots.js` と R2。Worker は管理用の鍵を持たず、投稿する人の鍵で `shot_begin`（番号）→ R2 → `shot_publish` と呼ぶ。番号は送信のたびに作り直すので、前の送信が遅れて届いても公開した動画は差し替わらない。
 - Worker が投稿を断るときは、本文を読み切ってから返す（途中で返すと接続が切れ、断った理由がアプリに届かない）。動画は全体をキャッシュに置き、`Range` は Worker が切り出して 206 で返す。
 - 消し方：`shot_finalize` が日間の確定のとき、3位までの投稿に `keep_until`（30日後）を入れ、ほかは `ended` にする（点数は週間・月間のために残す）。動画と画像は Worker の `purge`（`wrangler.toml` の crons）が `shot_dead` に聞いて消す。管理用の鍵を Worker に置かないため、番号を渡して「要らないか」だけを聞く形にした。
-- 手元の Postgres（PGlite）で SQL 148件、Workers の実行環境（miniflare）とローカルの R2 で通し 60件を確かめた。**未確認：本番の Supabase（pg_cron の実行）・本番の Worker と R2・iPhone での動画の再生。** アプリからはまだ呼んでいない。
+- 手元の Postgres（PGlite）で SQL 148件、Workers の実行環境（miniflare）とローカルの R2 で通し 60件を確かめた。本番にも適用し（2026-12-26）、断る場合と動画の配信を確かめた。**未確認：本番での投稿の通し・毎晩の定期処理・iPhone での動画の再生。** アプリからはまだ呼んでいない。
 
 ## 環境保護区のフィールド
 
