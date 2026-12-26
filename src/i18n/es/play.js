@@ -151,4 +151,16 @@ export default {
   '左のスティックで歩く・画面をドラッグで向きを変える': 'Camina con la palanca izquierda · Arrastra la pantalla para girar',
   '{0}俯瞰で見る': '{0}Vista aérea',
   '{0}館内を歩く': '{0}Recorrer las salas',
+  // ベストショットの撮影（src/shot/）
+  '{0}撮影': '{0}Grabar',
+  '撮る': 'Grabar',
+  '丸いボタンで{0}秒撮ります。撮っている間も歩けます': 'Toca el botón redondo para grabar {0} segundos. Puedes seguir caminando mientras grabas',
+  'この端末では写真を撮ります': 'En este dispositivo se toman fotos en lugar de vídeos',
+  '書き出しています': 'Exportando',
+  '動画を作れなかったので、写真にしました': 'No se pudo crear el vídeo, así que se guardó como foto',
+  '動画 {0}MB・書き出し {1}秒': 'Vídeo {0}MB, exportado en {1} s',
+  '写真 {0}MB': 'Foto {0}MB',
+  '投稿の機能は準備中です': 'La publicación estará disponible pronto',
+  '撮り直す': 'Repetir',
+  '撮影できませんでした。もう一度お試しください': 'No se pudo grabar. Inténtalo de nuevo',
 };

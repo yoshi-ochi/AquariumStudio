@@ -72,6 +72,7 @@ import { StockView } from './ui/stockView.js';
 import { showVisitSplash } from './ui/visitSplash.js';
 import { startLiveUpdate, updateOnLaunch, liveUpdateBooted, liveUpdateBootFailed, reloadApp } from './app/liveUpdate.js';
 import { createVisitWalk } from './visit/visitWalk.js';
+import { createShot, shotEnabled } from './shot/shotMode.js';
 import { welcomeBack } from './ui/welcomeBack.js';
 import { Expeditions } from './expedition/expeditions.js';
 import { Operations } from './management/operations.js';
@@ -691,6 +692,7 @@ async function boot() {
       const zone = floorZoneAt(e);
       if (zone && zone.type !== 'outdoor') enterRoomView(zone.id);
     },
+    isBusy: () => !!shot && shot.state !== 'off', // 撮影の構図を決める間に水槽を開かない
     extraTargets: () => [
       ...(pool.group.visible ? [[pool.water, () => gameSheet.openPanel('pool')]] : []),
       ...(penScene.group.visible ? [[penScene.group, () => gameSheet.openPanel('seapen')]] : []),
@@ -802,6 +804,8 @@ async function boot() {
   const interiorCam = new InteriorCamera(cameraCtl);
   // 観客の目線で館内を歩く（訪問中はエントランスから。自分の館は「館内を歩く」ボタンから。src/visit/）
   const visitWalk = createVisitWalk({ sceneMgr, cameraCtl, room, manager, views, getUnlocked: () => unlocked, getFloor: () => economy.floor, stairsTo });
+  // ベストショットの撮影（src/shot/。試作の間は開発サーバーか ?shot のときだけ）
+  const shot = shotEnabled ? createShot({ sceneMgr, visitWalk, toast, hold: (on) => holdLoop(on), drawFrame: (dt) => drawShotFrame(dt) }) : null;
   /** 自分の館を観客の目線で歩く（いま見ている階から）。「俯瞰で見る」でホームに戻る */
   function startStroll() {
     if (visiting || mode !== 'home' || views.mode !== 'floor' || interiorCam.busy) return;
@@ -2066,7 +2070,7 @@ async function boot() {
   const clock = new THREE.Clock();
   let splashDone = false; // スプラッシュを閉じてから（セーブ反映後に）チュートリアルを判定する
   let introDone = false; // 起動時のお知らせ（新しい生き物）を閉じてからチュートリアルを出す（重ねない）
-  let manual = false; // 開発用：録画中は時計を止め、frame() を外から1コマずつ呼ぶ
+  let manual = false; // 録画中（開発用の録画・ベストショットの書き出し）は時計を止め、frame() を外から1コマずつ呼ぶ
   let lastFrame = 0;
   let cover = { state: 'show', top: 0, bottom: Infinity }; // 3D の画面のうち UI に隠れていない範囲（core/viewCover.js）
   const FROZEN_MS = 500; // 暗い幕・画面いっぱいのシートの下にある間、描き直す間隔
@@ -2106,8 +2110,22 @@ async function boot() {
   }
   /** これより引いて見ている間（m）は、影の計算の間隔を空ける（core/quality.js の farShadowInterval） */
   const FAR_VIEW = 30;
-  /** 1コマ分の更新と描画（dt: 前のコマからの秒、time: 経過秒） */
-  function frame(dt, time) {
+  /** ベストショットの書き出し：ふだんの毎コマの描画を止める・戻す */
+  function holdLoop(on) {
+    manual = on;
+    shotFrames = 0;
+    clock.getDelta();
+  }
+  let shotFrames = 0;
+  /** ベストショットの1コマ：画面全体を dt 秒進めて描く。経営は実際にたった時間だけ進める（撮るほど早く進まないように） */
+  function drawShotFrame(dt) {
+    cover = { state: 'show', top: 0, bottom: Infinity };
+    if (shotFrames++ % 5 === 0) sceneMgr.refreshShadows(); // 影は動画の中の時間で一定の間隔に
+    const time = clock.elapsedTime;
+    frame(dt, time + dt, Math.min(clock.getDelta(), 0.1));
+  }
+  /** 1コマ分の更新と描画（dt: 前のコマからの秒、time: 経過秒、gameDt: 経営を進める秒） */
+  function frame(dt, time, gameDt = dt) {
     clock.elapsedTime = time;
     updateViewShift();
     if (wallsDirty) refreshRoom();
@@ -2116,11 +2134,12 @@ async function boot() {
     cameraCtl.update();
     sceneMgr.fitNear(sceneMgr.camera.position.distanceTo(cameraCtl.controls.target));
     visitWalk.update(dt, mode !== 'home' || interiorCam.busy || views.mode !== 'floor' || !!roomView || mapPage.isOpen);
+    shot?.tick();
     zoneLabels.group.visible = views.mode === 'floor' && !visitWalk.onFoot; // 未解放の名札は壁越しに見えるので、歩いている間は隠す
     manager.updateClips();
     const editTank = mode === 'interior-edit' ? interior.tank : null;
     setRockEdit(editTank); // 水槽内の編集中：手元の水槽だけ岩を1個ずつ描く（tanks/rockLod.js）
-    manager.updateLod(sceneMgr.camera, window.innerHeight, sceneMgr.viewFrustum(cover), editTank); // 遠くの水槽・画面の外の水槽は、生き物・置き物を描かない・動かさない。水槽内の編集中は、離れた水槽の中身も描かない
+    manager.updateLod(sceneMgr.camera, sceneMgr.output?.h ?? window.innerHeight, sceneMgr.viewFrustum(cover), editTank); // 遠くの水槽・画面の外の水槽は、生き物・置き物を描かない・動かさない。水槽内の編集中は、離れた水槽の中身も描かない
     manager.updateAeration(clock.elapsedTime);
     setSwayTime(clock.elapsedTime); // ソフトコーラル・海藻の揺れ
     manager.updateLife(clock.elapsedTime);
@@ -2129,7 +2148,7 @@ async function boot() {
     pool.update(clock.elapsedTime);
     scenery.update(clock.elapsedTime);
     interior.update();
-    economy.update(dt, visitorPower());
+    economy.update(gameDt, visitorPower());
     views.update(dt);
     room.updateCeiling(sceneMgr.camera.position.y);
     if (views.mode === 'floor') manager.showSky(room.ceilingOn); // 天井の下から見ているときだけ、上の階の見上げ型の水槽を出す（room/skyTanks.js）
@@ -2142,12 +2161,12 @@ async function boot() {
     if (guide.active && mode === 'home') visitWalk.endOwn(); // 案内はホームのボタンを指すので俯瞰に戻す
     if (guide.active) guide.update(guideState(time), !visiting && splashDone);
     life.crowd.update(dt, economy.visitors, visiting ? 80 : ops.satisfaction);
-    if (!visiting) ops.update(dt, opsContext, economy);
+    if (!visiting) ops.update(gameDt, opsContext, economy);
     customizer.update();
     tankShots.update(); // 本描画の前に（隅に描いた写真を上書きする）
     sceneMgr.render(cover);
   }
-  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, sound, frame, setManual: (v) => (manual = v), setCover: (c) => (cover = c ?? viewCover()), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots, interior, customizer });
+  if (import.meta.env.DEV) Object.assign(window.__app ?? {}, { QUALITY, sound, frame, setManual: (v) => (manual = v), setCover: (c) => (cover = c ?? viewCover()), setMode: (m) => shell.setMode(m), goHome: () => goHome(), gameSheet, mapPage, tankShots, interior, customizer, startStroll, shot });
 
   // 最低限見せる時間の残りは、バーを館の用意の終わりまで滑らかに進める
   await splash.glide('setup', 1, MIN_SPLASH_MS - (performance.now() - startedAt));
