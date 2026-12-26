@@ -9,10 +9,11 @@ import { needsWater } from './waterNeed.js';
 import { createMotion, stepMotion, reanchor } from './lifeMotion.js';
 import { lifeAnchors, anchorSig } from './lifeAnchors.js';
 import { speciesPieces, sizeOf, speciesAppeal } from './growth.js';
-import { LeapFx } from './leapFx.js';
+import { BIG, LeapFx } from './leapFx.js';
 import { FORMS } from './creatureForms.js';
 import { variantList } from '../breeding/variants.js';
 import { lifeOf, lodMinSize } from '../tanks/tankLod.js';
+import { orderClearLife } from '../tanks/clearOrder.js';
 import { touchAppeal } from '../tanks/appealVersion.js';
 import { AFLOAT, swimZones, zoneShares, zoneScale, zoneFit, zoneCtx } from './swimZones.js';
 import { boreCrown } from '../tanks/tunnelShape.js';
@@ -126,6 +127,7 @@ export function syncLife(tank) {
   // 水の流れの向き（チンアナゴなどが一斉に向く）は水槽ごとに決まっている
   const ctx = { box, anchors: lifeAnchors(tank), sig: anchorSig(tank), current: mulberry32(tank.userData.uid * 31 + 7)() * Math.PI * 2, checked: 0, last: null };
   group.userData.ctx = ctx;
+  ctx.waterAt = tank.userData.field?.waterAt; // 保護区の波（lifeSwell.js）
   if (tank.userData.field) ctx.schools = () => preyOf(tank); // 保護区のフィールド：狩りの相手になる群れ（lifeBout.js）
   const zctx = zones.map((z) => (zones.length > 1 ? zoneCtx(ctx, z) : ctx));
   // 岸のある海域：大きく泳ぎ回る種と陸へ上がる種のほかは、群れと同じく岸の斜面の外で暮らす（驚き・狩りの相手は同じ一覧を見る）
@@ -156,6 +158,7 @@ export function syncLife(tank) {
       if (count) addGroup(tank, group, c, count, zones[zi], calm && !COASTAL.has(behaviorOf(c).mode) ? calm : zctx[zi], zones.length > 1, base, () => looks[look++] ?? null, () => index++);
     }
   }
+  orderClearLife(tank); // 半透明の生き物は、バックスクリーンの後に描く
 }
 
 /** 同じ種の count 匹を、区画 zone に入れる（sub は区画に分けた水槽：体を区画に収まる大きさにする） */
@@ -243,7 +246,7 @@ function splashFx(tank, ctx) {
 }
 
 /**
- * 水面より上から水へ落ちたとき（跳躍の着水・飛び込み）に、しぶきを出す。水面を抜けて上がるときは出さない。
+ * 水面より上から水へ落ちたとき（跳躍の着水・飛び込み）に、しぶきを出す。水面を抜けて上がるときは、クジラ・シャチだけ小さめに出す。
  * ペンギンだけは、陸へ跳び上がるとき（hop）にも水を引き上げ、空中で体から滴を落とす。飛び込み（dive）は前寄りに大きめに立てる。
  * 水面に浮かんで暮らす種（ラッコ・カツオノエボシなど）には付けない
  */
@@ -262,6 +265,7 @@ function surfaceSplash(tank, ctx, m, dt) {
   } else if (m.dipped && m.st !== 'dive') m.dipped = false;
   if (m.ry > surf) {
     m.peak = Math.max(m.peak ?? 0, m.ry - surf);
+    if (m.L >= BIG && m.py <= surf && vy > m.L * 0.25 && m.visible && !shallow) splashFx(tank, ctx).splash(m.rx, m.rz, m.L, vy, { k: 0.5, up: 0.7 });
     if (m.mode !== 'diver' || m.st !== 'hop' || shallow || !m.visible) return;
     if (m.py <= surf) splashFx(tank, ctx).splash(m.rx, m.rz, m.L, vy, { fx: (vx / sp) * 0.5, fz: (vz / sp) * 0.5, k: 0.9, up: 1.1 });
     else if (Math.random() < DRIPS * dt) splashFx(tank, ctx).drip(m.rx, m.ry, m.rz, m.L, vx, vz);
@@ -270,5 +274,6 @@ function surfaceSplash(tank, ctx, m, dt) {
   const fell = (m.peak ?? 0) > m.L * DROP_H;
   m.peak = 0;
   if (!fell || !m.visible || shallow || m.beh.layer?.[0] >= AFLOAT) return; // 浅い水では跳ねない
+  tank.userData.onSplash?.(m.rx, m.rz, m.L); // 保護区の海では、水面に泡の輪が残る（reserve/fieldNabura.js）
   splashFx(tank, ctx).splash(m.rx, m.rz, m.L, vy, dive ? { fx: (vx / sp) * 0.35, fz: (vz / sp) * 0.35, k: 1.1, up: 1.4 } : undefined);
 }

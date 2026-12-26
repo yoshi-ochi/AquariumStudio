@@ -55,8 +55,8 @@ if (A.face.nose) {
   const c = toBody([nu - 1.6, v, 0]); add(P, T.map((t) => (dot(cross(sub(P[t[1]], P[t[0]]), sub(P[t[2]], P[t[0]])), sub(P[t[0]].map((v, i) => (v + P[t[1]][i] + P[t[2]][i]) / 3), c)) < 0 ? [t[0], t[2], t[1]] : t)), ROLE.BLACK);
 }
 // ---- 爪：下へ曲がる3面のとげ
-for (const { a, b, r, role: claw = ROLE.BLACK } of A.claws ?? []) {
-  const m = [(a[0] + b[0]) / 2 + 0.002, (a[1] + b[1]) / 2 + 0.0045, (a[2] + b[2]) / 2]; const R = (c, k) => [[c[0], c[1] + k, c[2]], [c[0], c[1] - k * 0.6, c[2] + k * 0.8], [c[0], c[1] - k * 0.6, c[2] - k * 0.8]];
+for (const { a, b, r, role: claw = ROLE.BLACK, bow = 0.0045 } of A.claws ?? []) {
+  const m = [(a[0] + b[0]) / 2 + 0.002, (a[1] + b[1]) / 2 + bow, (a[2] + b[2]) / 2]; const R = (c, k) => [[c[0], c[1] + k, c[2]], [c[0], c[1] - k * 0.6, c[2] + k * 0.8], [c[0], c[1] - k * 0.6, c[2] - k * 0.8]];
   const P = [...R(a, r), ...R(m, r * 0.72), b]; const T = []; for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; T.push([i, j, i + 3], [j, j + 3, i + 3], [i + 3, j + 3, 6]); }
   // 曲がった管は、全体の重心では内側の面が裏返る。面ごとに、その節の芯から外向きにそろえる
   add(P, T.map((t, k) => { const q = t.map((i) => P[i]); const c = [0, 1, 2].map((n) => (q[0][n] + q[1][n] + q[2][n]) / 3); const [s, e] = k % 3 === 2 ? [m, b] : [a, m]; const d = sub(e, s); const u = Math.min(1, Math.max(0, dot(sub(c, s), d) / dot(d, d))); return dot(cross(sub(q[1], q[0]), sub(q[2], q[0])), sub(c, move(s, d, u))) < 0 ? [t[0], t[2], t[1]] : t; }), claw);

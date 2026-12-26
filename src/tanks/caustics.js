@@ -258,11 +258,11 @@ uniform float uCauTop;
 uniform float uCauVanish;
 uniform float uCauAmt;
 uniform float uCauOn;
-// ワールド座標 wp の水紋：明るい網目は明るく、そのあいだは少し暗く（上向きの面ほど強く）
+// ワールド座標 wp の水紋：明るい網目は明るく、そのあいだは少し暗く（光は上から来るので、上向きの面ほど強く、下向きの面＝腹側には映らない）
 float cauFactor(vec3 wp) {
   if (uCauOn < 0.5) return 1.0;
   vec3 n = normalize(cross(dFdx(wp), dFdy(wp)));
-  float up = clamp(abs(n.y) * 0.8 + 0.2, 0.0, 1.0);
+  float up = clamp(n.y * 0.8 + 0.2, 0.0, 1.0); // n は見ている側を向く
   vec2 uv = (wp.xz - uCauOrigin) / uCauSize;
   // 水面からの深さ：深いほど光が広がってぼけ（周りの7点の平均）、水に吸われて淡くなる
   float d = max(0.0, uCauTop - wp.y);

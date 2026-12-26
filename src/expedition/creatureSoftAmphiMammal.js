@@ -4,6 +4,7 @@ import capybara from './mammal/kapibara.js';
 import beaver from './mammal/amerikabiibaa.js';
 import platypus from './mammal/kamonohashi.js';
 import otter from './mammal/kotsumekawauso.js';
+import { swimTuck } from './mammalSwim.js';
 
 /**
  * 水辺の小型の哺乳類：カピバラ・アメリカビーバー・カモノハシ・コツメカワウソ。参照なし型。
@@ -64,8 +65,10 @@ const platypusSkin = () => paint(platypus, (p, q, down) => {
   return k;
 }, (role, p) => (role === 10 ? (p.h < 0.45 ? 0x8f7670 : 0x6e5c5a) : ({ 5: 0x4a3830, 6: 0x46301f, 7: 0x553c2a, 9: 0x57555e, 12: 0xd4c8aa, 13: 0x3e3b42 })[role] ?? null));
 
-/** コツメカワウソ：濃い茶色。頬・あご・のど・胸は白っぽい */
-const otterSkin = () => paint(otter, (p, q, down) => {
+const tucked = (hip, parts) => (parts.forEach((g) => swimTuck(g, hip)), parts);
+
+/** コツメカワウソ：濃い茶色。頬・あご・のど・胸は白っぽい。水中では脚をたたむ（mammalSwim.js） */
+const otterSkin = () => tucked([0.165, 0.13, -0.09, 0.12], paint(otter, (p, q, down) => {
   const [u, v] = q;
   let k = mix(mix(0x684632, 0x74503a, smooth(0.1, 0.45, down)), 0x93775e, smooth(0.55, 0.95, down));
   k = mix(k, 0x4a362a, 0.7 * (1 - smooth(0.012, 0.045, p.y)));
@@ -73,7 +76,7 @@ const otterSkin = () => paint(otter, (p, q, down) => {
   const face = u > 0 && u < 14 ? smooth(1.6, 0.2, v) * smooth(0, 3, u) : 0;
   const throat = smooth(0.22, 0.3, p.x) * smooth(0.42, 0.62, down) * smooth(0.09, 0.14, p.y);
   return mix(k, 0xd9ccb2, Math.max(face, throat) * 0.92);
-}, (role) => ({ 5: 0x5a463a, 11: 0xe2d8c4 })[role] ?? null);
+}, (role) => ({ 5: 0x5a463a, 11: 0xe2d8c4 })[role] ?? null));
 
 const SKINS = { capybara: capybaraSkin, beaver: beaverSkin, platypus: platypusSkin, smallotter: otterSkin };
 

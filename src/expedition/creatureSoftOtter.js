@@ -3,6 +3,7 @@ import { mix, smooth, wound } from './creatureKit.js';
 import { setPose } from './creaturePose.js';
 import { eyeRings } from './creatureCephKit.js';
 import { limb } from './creatureArthro.js';
+import { ARM } from './lifeSnack.js';
 import { backbone, spineBody, trunk, skull, thorns, curve, hash3, Faces, V } from './creatureSpineKit.js';
 
 /**
@@ -99,6 +100,8 @@ function otter(c) {
   wound(parts);
   parts.forEach((g) => {
     setPose(g, 'aPoseA', arms.has(g) ? () => {} : straighten);
+    // 前足を上げる（貝を石に打ちつける・口へ運ぶ。lifeSnack.js）：肩は胴に付いたまま、手先ほど大きく上がる
+    setPose(g, 'aPoseB', arms.has(g) ? (p) => { const w = smooth(0.022, 0.082, p.y); p.y += ARM.y * w; p.x += ARM.x * w; } : () => {});
     g.userData.photo = true; // 毛の色が、陰影で橙や紫に動かないように
   });
   return parts;

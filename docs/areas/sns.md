@@ -1,6 +1,6 @@
 # SNS
 
-最終更新：2026-12-21
+最終更新：2026-12-25
 
 ## いまの状態
 | SNS | アカウント | 投稿のしかた | 資料 |
@@ -14,12 +14,14 @@
 - 生き物の話のシリーズ（Instagram リール＋Threads の画像）：Day 1〜12 は投稿済み（〜2026-12-18）。Day 13（モンハナシャコ・ハナイカ・ニシキテグリ、12/19 10:00）と Day 14（リーフィー・ウィーディー・タツノオトシゴ、12/20 10:00）はユーザーの承認済みで、自動で投稿される。台本と裏取りは `docs/sns/reel-NN.md`、道具は `tools/reel/reelNN.js`。Day 15〜17（深海の3種・大河の3魚・黒い水槽のクラゲ3種。`docs/sns/reel-16.md`、道具は `reel16.js`〜`reel18.js`・`reelTrio.js`）は予約に下書きで入れた（12/22〜24 10:00。承認待ち）。
 - コメントの要望の回 ①「海牛類4種」は投稿済み（2026-12-18。`docs/sns/request-01.md`、道具は `request01.js`・`requestEdit.py`・`flagMap.py`・`commentCard.py`）。コメントした人の名前が入るスクショとカードは git に入れない。
 - お知らせ「ウミウシモード」（2026-12-20 作成。`docs/sns/slug-01.md`、道具は `tools/reel/slugMode.js`）：16種を1種ずつアップで映し、最後に本番の55種を並べる30秒。課金であることは出さない（ユーザーの指示）。予約に下書きで入れた（Instagram リールと Threads の画像、12/21 10:00。承認待ち）。
+- PR 動画20本（45秒ずつ。2026-12-25 作成。企画・バズ調査・作り方は `docs/sns/pr20.md`、道具は `tools/pr20/`）：予約に下書きで入れた（Instagram リール、12/26〜2027-01-14 の 19:00。承認待ち）。動画は本体フォルダの `docs/sns/pr20/`。
 - 漁法のアニメ ① サンマの棒受け網は投稿済み（2026-12-17。`docs/sns/gear-01.md`、道具は `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・`waveSound.py`）。
 - プレー画面の動画2本（2026-12-07）と「館内を歩く紹介」（X 用の 4:5。Instagram は 2026-12-15 に投稿済み、X も1本目として投稿済み）も出した。
 - コメントの依頼：投稿に付いたコメントを管理者ツールの「コメントの依頼」に取り込み、状況（未対応・対応中・対応済み・見送り）とメモを付ける（#395。読むだけ）。鍵の権限・SQL・Function は本番に入り、3時間ごとに取り込んでいる（2026-12-20 に確認。仕組みは `docs/sns/auto-post.md` の「コメントの取り込み」）。選んだコメントは Instagram と同じ見た目のカードにして、リールに重ねる画像で保存できる（使い方は `docs/sns/request-01.md` の「コメントのカード」）。
 - 動画・音・写真は git 管理外。本体のフォルダの `docs/sns/` に全部ある（2026-12-18 に各ワークツリーから集めた）。
 
 ## 次にやること
+- ユーザー：「SNS予約」で PR 動画20本（`pr20`）を確かめて承認する（1日1本 19:00。同じ日の 10:00 のリールと重なる日がある）。
 - ユーザー：「SNS予約」でお知らせ「ウミウシモード」（`slug-01`）の動画と文面を確かめて承認する（時刻もそこで変えられる）。
 - ユーザー：「SNS予約」で Day 15〜17 の動画と文面を確かめて承認する。
 - Instagram・Threads：Day 18 から続ける（候補：小さなウミウシ3種〈ホホベニモ・イチゴミルク・パンダツノ〉、ラッコとゴマフアザラシ、ミツクリザメ・ラブカ）。プレー画面の続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）。
@@ -44,11 +46,11 @@
 - iPhone 版の App Store リンクを `docs/sns/profiles.md` に追加済み。Instagram・Threads のプロフィール（2つ目のリンクと自己紹介）はユーザーが手で直す。
 
 ## 関連ファイル
-- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`reel-14.md`・`reel-16.md`・`gear-01.md`（漁法のアニメ）・`request-01.md`（コメントの要望）・`slug-01.md`（お知らせ：ウミウシモード）、予約の下書き `docs/sns/posts/`
+- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`reel-14.md`・`reel-16.md`・`gear-01.md`（漁法のアニメ）・`request-01.md`（コメントの要望）・`slug-01.md`（お知らせ：ウミウシモード）・`pr20.md`（PR 動画20本）、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
 - コメントの依頼：`supabase/sns_comments.sql`、`supabase/functions/sns-publish/comments.ts`、`src/admin/adminComments.js`・`commentData.js`・`commentCard.js`・`commentCardPanel.js`（カード）
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
-- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel18.js`・3種の共通の組み立て `reelTrio.js`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`、コメントのカード `commentCard.py`、ウミウシを1種ずつアップで映す `slugMode.js`）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
+- 撮影の道具：`tools/reel/`（リール `reel01.js`〜`reel18.js`・3種の共通の組み立て `reelTrio.js`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`、コメントのカード `commentCard.py`、ウミウシを1種ずつアップで映す `slugMode.js`）、`tools/pr20/`（PR 動画20本。ヘッドレスの Chrome で1コマずつ描き、声と音まで付ける）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
 
 ## 起動
 - `dev`（5173）か `dev-reel`（5178）を開き、ブラウザのコンソールから撮影の道具を読み込む（使い方は各ファイルの先頭）。

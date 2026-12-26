@@ -42,7 +42,9 @@ export function paw({ at, yaw = 0, toes, palm, ankle = null, claw = null, web = 
     ...(digits === null ? toes.map(([f, o, r]) => [muscle(P(len * 0.55, r * 1.2, o * 0.45), P(f, r * 0.95, o), r * 1.15, r), k]) : []),
   ]);
   const spikes = digits === null ? [] : toes.map(([f, o, r]) => ({ a: P(len * 0.5, Math.max(r * 1.2, ht * 0.6), o * 0.4), b: P(f, r * 0.7, o), r: r * 1.15, role: digits }));
-  const claws = claw ? toes.map(([f, o, r]) => { const u = Math.hypot(f - len * 0.55, o * 0.55) || 1; const [df, dz] = [(f - len * 0.55) / u, (o * 0.55) / u]; return { a: P(f + df * r * 0.4, r * 1.25, o + dz * r * 0.4), b: P(f + df * (r + claw.len), r * 0.25, o + dz * (r + claw.len)), r: claw.r, role: claw.role }; }) : [];
+  // とがった指（digits）は先が細いので、爪の付け根を指の中（先から 2.2r 手前）に埋める。先端から始めると、爪だけが浮く
+  const back = digits === null ? 0.4 : -2.2;
+  const claws = claw ? toes.map(([f, o, r]) => { const u = Math.hypot(f - len * 0.55, o * 0.55) || 1; const [df, dz] = [(f - len * 0.55) / u, (o * 0.55) / u]; return { a: P(f + df * r * back, r * (digits === null ? 1.25 : 1.4), o + dz * r * back), b: P(f + df * (r + claw.len), r * 0.25, o + dz * (r + claw.len)), r: claw.r, role: claw.role, bow: digits === null ? 0.0045 : 0.0016 }; }) : [];
   const webs = (add) => {
     if (!web) return;
     const tip = toes.map(([f, o, r]) => P(len * 0.45 + (f - len * 0.45) * web.reach, Math.max(0.003, r * (web.reach > 1 ? 0.45 : 1.05)), o * web.reach));
