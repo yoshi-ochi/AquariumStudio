@@ -166,4 +166,16 @@ export default {
   '左のスティックで歩く・画面をドラッグで向きを変える': 'Walk with the left stick · Drag the screen to turn',
   '{0}俯瞰で見る': '{0} view from above',
   '{0}館内を歩く': '{0}Walk the halls',
+  // ベストショットの撮影（src/shot/）
+  '{0}撮影': '{0}Shoot',
+  '撮る': 'Shoot',
+  '丸いボタンで{0}秒撮ります。撮っている間も歩けます': 'Tap the round button to record {0} seconds. You can keep walking while recording',
+  'この端末では写真を撮ります': 'This device takes photos instead of videos',
+  '書き出しています': 'Exporting',
+  '動画を作れなかったので、写真にしました': 'The video could not be made, so it was saved as a photo',
+  '動画 {0}MB・書き出し {1}秒': 'Video {0}MB, exported in {1}s',
+  '写真 {0}MB': 'Photo {0}MB',
+  '投稿の機能は準備中です': 'Posting is coming soon',
+  '撮り直す': 'Retake',
+  '撮影できませんでした。もう一度お試しください': 'The shot failed. Please try again',
 };

@@ -10,13 +10,14 @@ const LONG_PRESS_MS = 550;
  * 水槽などのない床を長押しすると onFloorLongPress（部屋の中のプレビュー）
  */
 export class ViewInteraction {
-  constructor({ sceneMgr, manager, onTankTap, onStairsTap = () => {}, onFloorLongPress = () => {}, extraTargets = () => [] }) {
+  constructor({ sceneMgr, manager, onTankTap, onStairsTap = () => {}, onFloorLongPress = () => {}, extraTargets = () => [], isBusy = () => false }) {
     this.sceneMgr = sceneMgr;
     this.manager = manager;
     this.onTankTap = onTankTap;
     this.onStairsTap = onStairsTap;
     this.onFloorLongPress = onFloorLongPress;
     this.extraTargets = extraTargets; // 水槽以外の展示 [[Object3D, onTap], ...]
+    this.isBusy = isBusy; // true の間はタップを受けない（撮影中など）
     this.enabled = false;
     this.dom = sceneMgr.renderer.domElement;
     this.raycaster = new THREE.Raycaster();
@@ -25,7 +26,7 @@ export class ViewInteraction {
 
     this.dom.addEventListener('pointerdown', (e) => {
       clearTimeout(this.pressTimer);
-      if (this.enabled && e.isPrimary) {
+      if (this.enabled && e.isPrimary && !this.isBusy()) {
         const d = (this.down = { x: e.clientX, y: e.clientY, t: performance.now(), cx: e.clientX, cy: e.clientY });
         // 動かさずに押し続けたら、何もない床の長押し
         this.pressTimer = setTimeout(() => {

@@ -33,6 +33,7 @@ export class WalkMode {
     this.pitch = -0.05; // 正で見上げる
     this.stick = { x: 0, y: 0 }; // 仮想スティック（右が +x、手前が +y）
     this.keys = new Set();
+    this.fovLock = null; // 画角を決め打ちにする間の値（src/shot/ の書き出し）
     this.nav = null;
     this.navKey = '';
     this.floor = null;
@@ -206,7 +207,7 @@ export class WalkMode {
       this.cameraCtl.setEnabled(false);
       Object.assign(c, { minDistance: 0, maxDistance: Infinity, minPolarAngle: 0, maxPolarAngle: Math.PI });
     }
-    const fov = walkFov(cam.aspect);
+    const fov = this.fovLock ?? walkFov(cam.aspect);
     if (Math.abs(cam.fov - fov) > 0.01) {
       cam.fov = fov;
       cam.updateProjectionMatrix();

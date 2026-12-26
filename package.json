@@ -45,6 +45,7 @@
     "@revenuecat/purchases-capacitor": "14.1.0",
     "@supabase/supabase-js": "^2.119.0",
     "fflate": "^0.8.3",
+    "mp4-muxer": "^5.2.2",
     "opencc-js": "^1.4.2",
     "three": "^0.169.0",
     "three-r128": "npm:three@^0.128.0",
@@ -53,7 +54,6 @@
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.2",
-    "mp4-muxer": "^5.2.2",
     "vite": "^5.4.10"
   }
 }

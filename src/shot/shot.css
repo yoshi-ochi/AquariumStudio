@@ -1,0 +1,39 @@
+/* ---------- ベストショットの撮影（src/shot/） ---------- */
+.shot-open { display: none !important; }
+body.strolling .shot-open { display: flex !important; }
+#shot-hud[hidden], #shot-view[hidden] { display: none; }
+
+/* 撮影中：歩く操作（スティック）だけ残し、ほかのボタンと上のバーを隠す */
+body.shooting :is(#hud, #view-rail, .walk-btns, .walk-stairs) { display: none !important; }
+body.shooting .walk-hint { visibility: hidden; } /* 消すと、戻ったときに案内が出し直される */
+#shot-hud { position: fixed; inset: 0; z-index: 14; pointer-events: none; overflow: hidden; }
+#shot-hud button { pointer-events: auto; }
+/* 枠の外を暗くする（影は使わず、太い縁取りで塗る） */
+.shot-frame { position: absolute; border-radius: 4px; outline: 100vmax solid rgba(6, 22, 36, .5); border: 2px solid rgba(255, 255, 255, .9); }
+.shot-left { position: absolute; top: 10px; right: 10px; min-width: 34px; padding: 2px 10px; color: #fff; background: #d92d3a; border-radius: 17px; font-size: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+.shot-left[hidden] { display: none; }
+.shot-tip { position: absolute; left: 50%; top: calc(14px + var(--safe-top)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); margin: 0; padding: 6px 14px; color: #fff; background: rgba(8, 30, 48, .8); border-radius: 14px; font-size: 13px; text-align: center; }
+.shot-shutter { --k: 0; position: absolute; left: 50%; bottom: calc(44px + var(--safe-bottom)); transform: translateX(-50%); display: grid; place-items: center; width: 76px; height: 76px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: conic-gradient(#ff5a66 calc(var(--k) * 360deg), rgba(255, 255, 255, .55) 0); }
+.shot-shutter i { width: 60px; height: 60px; border-radius: 50%; background: #fff; border: 3px solid var(--bar-line, #0b3a57); }
+#shot-hud.rec .shot-shutter { pointer-events: none; }
+#shot-hud.rec .shot-shutter i { background: #d92d3a; }
+#shot-hud.rec .shot-tip, .shot-tip[hidden] { visibility: hidden; }
+.shot-shutter:disabled { opacity: .5; }
+.shot-close { position: absolute; right: calc(14px + var(--safe-right, 0px)); bottom: calc(62px + var(--safe-bottom)); min-height: 40px; padding: 4px 16px; color: #fff; background: var(--bar); border: 2px solid var(--bar-line); border-radius: 20px; font-size: 13px; font-weight: 700; }
+/* スマホの横向き：枠に重ならないよう、撮るボタンを右端に置く */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shot-shutter { left: auto; right: calc(24px + var(--safe-right, 0px)); top: 50%; bottom: auto; transform: translateY(-50%); }
+  .shot-close { bottom: calc(18px + var(--safe-bottom)); }
+}
+
+/* 書き出し中・見直し：画面全体を覆う（3D は描かない） */
+#shot-view { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom)); color: #fff; background: #0a2438; }
+.shot-wait { display: grid; gap: 12px; justify-items: center; width: min(280px, 80vw); }
+.shot-bar { width: 100%; height: 10px; overflow: hidden; background: rgba(255, 255, 255, .2); border-radius: 5px; }
+.shot-bar i { display: block; width: 0; height: 100%; background: #5cc8ff; }
+.shot-review { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.shot-review :is(video, img) { display: block; width: auto; max-width: 100%; height: min(66dvh, calc((100vw - 24px) * 1.2444)); aspect-ratio: 720 / 896; background: #061624; border-radius: 10px; }
+.shot-review p { margin: 0; font-size: 13px; }
+.shot-review small { opacity: .8; }
+.shot-acts { display: flex; gap: 10px; margin-top: 6px; }
+.shot-acts button { min-height: 44px; padding: 4px 22px; border-radius: 22px; font-weight: 700; }
