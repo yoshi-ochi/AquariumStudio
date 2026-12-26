@@ -245,3 +245,6 @@ a.ad-dl { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; 
 .am-queue li > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .am-queue button { padding: 0 8px; }
 @media (max-width: 900px) { .am-side { position: static; max-height: none; } }
+/* 投稿（ベストショット） */
+.sh-thumb { display: block; width: 90px; height: 112px; object-fit: cover; background: var(--line); border-radius: 6px; }
+.ad-table td .ad-acts { margin-top: 0; min-width: 200px; }

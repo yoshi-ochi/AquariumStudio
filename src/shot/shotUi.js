@@ -1,16 +1,17 @@
 import { icon } from '../ui/icons.js';
 import { t } from '../i18n/i18n.js';
 import { VIDEO, guideRect } from './shotPath.js';
+import { renderPost, renderPosted } from './shotPostUi.js';
 import './shot.css';
 
 /**
  * ベストショットの画面。
  *   ・歩く画面の「撮影」ボタン（自分の館を歩いている間だけ）
  *   ・撮影中：4:5 の枠・シャッター・残り時間（#shot-hud）
- *   ・書き出し中と見直し：画面全体を覆う（#shot-view。core/viewCover.js で 3D の描画を止める）
+ *   ・書き出し中・見直し・投稿（shotPostUi.js）：画面全体を覆う（#shot-view。core/viewCover.js で 3D の描画を止める）
  */
 export class ShotUi {
-  constructor({ onOpen, onClose, onShutter, onRetake }) {
+  constructor({ onOpen, onClose, onShutter, onRetake, onPost, onBack }) {
     const open = Object.assign(document.createElement('button'), { type: 'button', className: 'shot-open pill' });
     open.innerHTML = t('{0}撮影', [icon('camera', 18)]);
     open.addEventListener('click', onOpen);
@@ -35,6 +36,8 @@ export class ShotUi {
       const act = e.target.closest('button[data-act]')?.dataset.act;
       if (act === 'retake') onRetake();
       if (act === 'close') onClose();
+      if (act === 'post') onPost();
+      if (act === 'back') onBack();
     });
     this.urls = [];
     window.addEventListener('resize', () => this._place());
@@ -78,36 +81,66 @@ export class ShotUi {
     this.view.querySelector('small').textContent = pct;
   }
 
-  /** 見直し。shot：{ kind: 'video'|'photo', main, thumb, ms, fallback } */
-  review(shot) {
+  /** Blob の URL（画面を替えるときに _clear で捨てる） */
+  _url(blob) {
+    const u = URL.createObjectURL(blob);
+    this.urls.push(u);
+    return u;
+  }
+
+  _open(state) {
     this._clear();
-    const url = (blob) => {
-      const u = URL.createObjectURL(blob);
-      this.urls.push(u);
-      return u;
-    };
-    const video = shot.kind === 'video';
     this.hud.hidden = true;
     this.view.hidden = false;
-    this.view.dataset.state = 'review';
+    this.view.dataset.state = state;
+    this.view.scrollTop = 0;
+  }
+
+  /** 見直し。shot：{ kind: 'video'|'photo', main, thumb, ms, fallback }、gate：投稿できない理由（null なら投稿できる、undefined は確認中） */
+  review(shot, gate) {
+    this._open('review');
+    const url = (blob) => this._url(blob);
+    const video = shot.kind === 'video';
     const mb = (shot.main.size / 1e6).toFixed(2);
     this.view.innerHTML = `
       <div class="shot-review">
         ${video ? `<video src="${url(shot.main)}" poster="${url(shot.thumb)}" autoplay loop muted playsinline></video>` : `<img src="${url(shot.main)}" alt="">`}
         ${shot.fallback ? `<p>${t('動画を作れなかったので、写真にしました')}</p>` : ''}
         <small>${video ? t('動画 {0}MB・書き出し {1}秒', [mb, (shot.ms / 1000).toFixed(1)]) : t('写真 {0}MB', [mb])}</small>
-        <p>${t('投稿の機能は準備中です')}</p>
+        <p class="shot-gate"></p>
         <div class="shot-acts">
           <button class="pill" type="button" data-act="close">${t('閉じる')}</button>
-          <button class="pill accent" type="button" data-act="retake">${t('撮り直す')}</button>
+          <button class="pill" type="button" data-act="retake">${t('撮り直す')}</button>
+          <button class="pill accent" type="button" data-act="post">${t('投稿へ')}</button>
         </div>
       </div>`;
+    this.gate(gate);
     // iOS は muted を属性だけで判定しないことがあるので、値でも入れてから再生する
     const el = this.view.querySelector('video');
     if (el) {
       el.muted = true;
       el.play().catch(() => (el.controls = true)); // 低電力モードなどで自動再生できないときは再生ボタンを出す
     }
+  }
+
+  /** 投稿できるかの表示だけを替える（見直しの動画は流したまま） */
+  gate(reason) {
+    if (this.view.dataset.state !== 'review') return;
+    this.view.querySelector('.shot-gate').textContent = reason ?? '';
+    const btn = this.view.querySelector('[data-act="post"]');
+    btn.hidden = !!reason;
+    btn.disabled = reason === undefined;
+  }
+
+  /** 投稿の画面。返り値は renderPost と同じ */
+  post(shot, opts) {
+    this._open('post');
+    return renderPost(this.view, { thumbUrl: this._url(shot.thumb), ...opts });
+  }
+
+  posted(shot, scope) {
+    this._open('posted');
+    renderPosted(this.view, { thumbUrl: this._url(shot.thumb), scope });
   }
 
   hide() {
