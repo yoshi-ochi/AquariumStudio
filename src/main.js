@@ -156,6 +156,8 @@ import { FieldView } from './reserve/fieldView.js';
 import { returnTankToStock } from './breeding/variants.js';
 import { FryButton } from './breeding/fryButton.js';
 import { setVariantShotsReady } from './breeding/variantShots.js';
+import { setJuvenileShotsReady } from './breeding/juvenileShots.js';
+import { NurseryTanks } from './breeding/nurseryTanks.js';
 import { GachaView } from './ui/gachaView.js';
 import { StampView } from './ui/stampView.js';
 import { StampBook } from './stamps/stampBook.js';
@@ -1706,6 +1708,7 @@ async function boot() {
   });
   // 展示水槽で生まれた稚魚の回収：繁殖施設の空いているカプセルへ移し、その画面を開く
   const breeding = life.backyard.breeding;
+  const nursery = new NurseryTanks({ manager, getJobs: () => breeding.jobs });
   function collectFry(uid) {
     if (visiting || interiorCam.busy) return;
     const seed = breeding.births.of(uid)?.seed;
@@ -1792,6 +1795,7 @@ async function boot() {
     diner: new DinerView({ expeditions, economy, previews, toast, isOpen: () => unlocked.has('diner') }),
   });
   setVariantShotsReady(() => gameSheet.view === 'zukan' && gameSheet.render());
+  setJuvenileShotsReady(() => gameSheet.view === 'breed' && gameSheet.render());
   life.panels.zukan.view.onRefuse = () => gameSheet.openPanel('refuse');
   const gameSheet = new GameSheet({
     el: $('game-sheet'), economy, inventory, expeditions, ops, previews, toast,
@@ -2124,6 +2128,7 @@ async function boot() {
     manager.updateAeration(clock.elapsedTime);
     setSwayTime(clock.elapsedTime); // ソフトコーラル・海藻の揺れ
     manager.updateLife(clock.elapsedTime);
+    nursery.update(clock.elapsedTime); // 繁殖水槽の中の子ども
     updateCaustics(clock.elapsedTime, sceneMgr.renderer, manager.tanks, sceneMgr.camera);
     penScene.update(clock.elapsedTime);
     pool.update(clock.elapsedTime);

@@ -9,10 +9,10 @@
 .cap-art > img { position: absolute; width: 46%; height: auto; }
 .cap-pa.a { left: 20%; top: 34%; }
 .cap-pa.b { right: 20%; top: 54%; transform: scaleX(-1); }
-.cap-art > .cap-fry { width: 26%; }
-.cap-fry.f1 { left: 24%; top: 38%; }
-.cap-fry.f2 { left: 50%; top: 50%; }
-.cap-fry.f3 { left: 30%; top: 62%; }
+.cap-art > .cap-fry { width: 34%; }
+.cap-fry.f1 { left: 21%; top: 32%; }
+.cap-fry.f2 { left: 45%; top: 45%; }
+.cap-fry.f3 { left: 23%; top: 58%; }
 .cap-bar { display: block; width: 84%; height: 5px; margin-top: 2px; overflow: hidden; background: #dfe9ef; border-radius: 3px; }
 .cap-bar > i { display: block; height: 100%; background: var(--ok); }
 .cap-care { position: absolute; top: 4px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; color: #fff; background: #ef3b6b; border: 2px solid #fff; border-radius: 50%; font-size: 13px; font-style: normal; line-height: 1; animation: cap-beat 1.4s ease-in-out infinite; }

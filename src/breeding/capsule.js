@@ -1,5 +1,6 @@
 import { getCreature } from '../expedition/creatureData.js';
 import { modeOf } from './breedData.js';
+import { juvenileShot } from './juvenileShots.js';
 
 /** 育成カプセルの絵（ガラスの筒の中に、段階に合わせて親・卵・稚魚を描く）。中身は CSS（breed.css）で並べる */
 const EGGS = [[34, 70, 7], [50, 75, 8], [65, 69, 7], [42, 58, 6], [57, 57, 7], [50, 44, 5]];
@@ -21,10 +22,11 @@ const eggs = `<g class="cap-eggs">${EGGS.map(([x, y, r]) => `<circle cx="${x}" c
 export function capsuleArt(previews, job, deep) {
   if (!job) return `<span class="cap-art">${glass('<path d="M50 48v20M40 58h20" stroke="#fff" stroke-width="5" stroke-linecap="round"/>', deep)}</span>`;
   const src = previews.get(`creature:${job.id}`) ?? '';
-  const img = (cls) => `<img class="${cls}" src="${src}" alt="">`;
+  const img = (cls, url = src) => `<img class="${cls}" src="${url}" alt="">`;
   // 産む種（妊娠）は、出産までは親がカプセルにいる
   const live = modeOf(job.id) === 'live';
   const showEggs = job.stage === 1 && !live;
-  const fish = job.stage === 2 ? ['f1', 'f2', 'f3'].map((k) => img(`cap-fry ${k}`)).join('') : showEggs ? '' : `${img('cap-pa a')}${img('cap-pa b')}`;
+  const fry = job.stage === 2 ? juvenileShot(job.id) || src : ''; // 幼体の画像（撮れるまでと、モデルの無い種は親の画像）
+  const fish = job.stage === 2 ? ['f1', 'f2', 'f3'].map((k) => img(`cap-fry ${k}`, fry)).join('') : showEggs ? '' : `${img('cap-pa a')}${img('cap-pa b')}`;
   return `<span class="cap-art r${getCreature(job.id)?.rarity ?? 1}">${glass(showEggs ? eggs : '', deep)}${fish}</span>`;
 }

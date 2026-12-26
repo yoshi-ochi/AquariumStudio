@@ -111,6 +111,7 @@ export function buildBreedingTank(g, def) {
   const { w, h, d } = def.size;
   add(g, w, 0.55, d, mat(0x5a6670), 0, 0.275, 0);
   const water = new THREE.Mesh(new THREE.BoxGeometry(w - 0.08, h - 0.62, d - 0.08), new THREE.MeshStandardMaterial({ color: 0x5fb9d2, transparent: true, opacity: 0.65, roughness: 0.2, depthWrite: false }));
+  water.name = 'breedWater'; // 保育中は薄くする・抜く（breeding/nurseryTanks.js）
   water.position.y = 0.55 + (h - 0.55) / 2;
   g.add(water);
   for (const s of [-1, 1]) add(g, 0.04, h - 0.55, d, mat(0x38444d), (s * (w - 0.04)) / 2, 0.55 + (h - 0.55) / 2, 0);
