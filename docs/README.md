@@ -10,7 +10,7 @@
 | `docs/iphone-release.md` | iPhone アプリ版と App内課金の手順（外部サービスの設定） |
 | `docs/social-login.md` | Google・Apple でのログイン（流れ・連携・削除時の取り消し・外部サービスの設定） |
 | `docs/remote-content.md` | 配信コンテンツ（アプリの審査なしで新しい生き物を届ける仕組み・届かないもの・使用量） |
-| `docs/best-shot.md` | 今日のベストショット（館内を歩く5秒動画のタイムライン・いいね・順位の報酬）の仕様。撮影だけ試作済み |
+| `docs/best-shot.md` | 今日のベストショット（館内を歩く5秒動画のタイムライン・いいね・順位の報酬）の仕様。撮影の試作とサーバーまで |
 | `docs/dev-notes.md` | 開発の補足（機能ごとの仕組み・確かめたこと・未確認。触る機能の節だけ読む） |
 | `docs/model/modes.md` | モデル作成の2つの方式（画像登録型・参照なし型）の決め方と、確認・本番への流れ |
 | `docs/model/mammal.md` | 四足の哺乳類の作り方（骨格 → 筋肉 → 1枚の皮）と道具 `tools/mammal/` |
@@ -31,7 +31,7 @@
 | モデル作成 | `docs/areas/model.md` | `fish-model`（魚類）・`slug-model`（ウミウシ）・`creature-model`（それ以外） |
 | SNS | `docs/areas/sns.md` | `sns-post` |
 
-そのほか：`admin/README.md`（管理者ツール）、`tools/fish-intake/README.md`（魚種追加ツール）、`worker/README.md`（共有 URL の Worker）、`docs/sns/`（SNS の素材と台本）、`docs/sns/auto-post.md`（承認制の予約投稿）。
+そのほか：`admin/README.md`（管理者ツール）、`tools/fish-intake/README.md`（魚種追加ツール）、`worker/README.md`（共有 URL とベストショットの Worker）、`docs/sns/`（SNS の素材と台本）、`docs/sns/auto-post.md`（承認制の予約投稿）。
 
 ## セッション構成
 | セッション | 最初に読むもの | 作業フォルダ | 主に使うプレビュー |
