@@ -25,8 +25,8 @@ export function lastDays(days) {
   return Array.from({ length: days }, (_, i) => new Date(today.getTime() - (days - 1 - i) * 86400e3).toISOString().slice(0, 10));
 }
 
-/** daily：[{ day, [key], count }]、users：{ day → ユニーク数 }（null なら出さない）、series：[[値, 名前, 色]] */
-export function loginChartHtml(daily, users, days, { series = PLATFORMS, key = 'platform', label: aria = 'ログイン' } = {}) {
+/** daily：[{ day, [key], count }]、users：{ day → ユニーク数 }（null なら出さない）、series：[[値, 名前, 色]]、unit：数の単位 */
+export function loginChartHtml(daily, users, days, { series = PLATFORMS, key = 'platform', label: aria = 'ログイン回数', unit = '回' } = {}) {
   const dates = lastDays(days);
   const by = new Map(dates.map((d) => [d, {}]));
   for (const r of daily) if (by.has(r.day)) by.get(r.day)[r[key]] = r.count;
@@ -49,12 +49,12 @@ export function loginChartHtml(daily, users, days, { series = PLATFORMS, key = '
       return r;
     });
     const md = `${+d.slice(5, 7)}/${+d.slice(8)}`;
-    const tip = [`${md}　合計 ${num(totals[i])} 回${users ? `・${num(users[d] ?? 0)} 人` : ''}`, ...series.filter(([p]) => row[p]).map(([p, label]) => `${label} ${num(row[p])} 回`)].join('\n');
+    const tip = [`${md}　合計 ${num(totals[i])} ${unit}${users ? `・${num(users[d] ?? 0)} 人` : ''}`, ...series.filter(([p]) => row[p]).map(([p, label]) => `${label} ${num(row[p])} ${unit}`)].join('\n');
     const label = i % 5 === (dates.length - 1) % 5 ? `<text class="xc-tick" x="${(x + bw / 2).toFixed(1)}" y="${H - PAD.b + 16}" text-anchor="middle">${md}</text>` : '';
     return `<g><title>${esc(tip)}</title><rect class="xc-hit" x="${(PAD.l + i * slot).toFixed(1)}" y="${PAD.t}" width="${slot.toFixed(1)}" height="${H - PAD.t - PAD.b}"/>${segs.join('')}</g>${label}`;
   });
   const legend = (series === PLATFORMS ? series.slice(0, 2) : series).map(([, label, s]) => `<span><i class="xc-key lc-key ${s}"></i>${label}</span>`).join('');
   return `<div class="xc"><div class="xc-legend">${legend}</div>
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="日ごとの${aria}回数（直近${days}日）">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="日ごとの${aria}（直近${days}日）">
       ${grid.join('')}${bars.join('')}<line class="xc-axis" x1="${PAD.l}" x2="${W - PAD.r}" y1="${H - PAD.b}" y2="${H - PAD.b}"/></svg></div>`;
 }
