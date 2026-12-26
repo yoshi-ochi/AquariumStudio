@@ -20,7 +20,7 @@ const HOOK = process.argv.includes('--hook');
 const AREAS = [
   { id: 'model', doc: 'docs/areas/model.md', match: [/^docs\/model\//, /^src\/morphs\//, /^src\/expedition\/(creature(Anatomy|Slug|Soft|Builder|Forms|Traced|Facet|Kit|Skin|Edited|RayFin)|edited\/|species|behaviorData)/, /^src\/gacha\/gachaSpecies\.js$/, /^tools\/(fish-intake|model-viewer|model-editor)\//, /^tools\/species-/, /^src\/admin\/adminModeling\.js$/] },
   { id: 'sns', doc: 'docs/areas/sns.md', match: [/^docs\/sns\//, /^tools\/(reel|adVideo|sns)\//, /^supabase\/(sns(_comments)?\.sql|functions\/sns-)/, /^src\/admin\/(adminSns|adminComments|comment(Data|Card|CardPanel))\.js$/] },
-  { id: 'ios', doc: 'docs/areas/ios.md', match: [/^ios\//, /^capacitor\.config\.json$/, /^codemagic\.yaml$/, /^src\/online\/purchases\.js$/, /^supabase\/iap\.sql$/, /^supabase\/functions\//, /^docs\/iphone-release\.md$/, /^src\/app\//, /^tools\/ota\//, /^release_notes\.json$/] },
+  { id: 'ios', doc: 'docs/areas/ios.md', match: [/^ios\//, /^capacitor\.config\.json$/, /^codemagic\.yaml$/, /^src\/online\/purchases\.js$/, /^supabase\/iap\.sql$/, /^supabase\/functions\/(?!apple-sales\/)/, /^docs\/iphone-release\.md$/, /^src\/app\//, /^tools\/ota\//, /^release_notes\.json$/] },
   { id: 'dev', doc: 'docs/areas/dev.md', match: [/^src\//, /^admin\//, /^supabase\//, /^worker\//, /^(index|share)\.html$/, /^vite\.config\.js$/, /^\.github\//] },
 ];
 /** 資料・行数の上限・大きさの上限（KB） */
