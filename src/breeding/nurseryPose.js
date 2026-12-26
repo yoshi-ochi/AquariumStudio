@@ -1,5 +1,6 @@
 import { getCreature } from '../expedition/creatureData.js';
 import { behaviorOf } from '../expedition/behaviorData.js';
+import { categoryOf } from '../expedition/speciesCategories.js';
 import { needsWater } from '../expedition/waterNeed.js';
 
 /** 水の中で育つ爬虫類・陸にも上がる種（ほかの四つ足・アザラシ・ひなは、水を抜いた水槽で育てる） */
@@ -21,4 +22,16 @@ export function nurseryPose(id, S) {
   if (plan === 'derive' && ['herp', 'seal', 'wade'].includes(mode)) return WET.has(id) ? (id === 'seakrait' ? 'swim' : 'floor') : 'dry';
   if (BOTTOM.has(plan) || REST.has(mode)) return 'floor';
   return 'swim';
+}
+
+/** 育成カプセルの中での、親の居方 */
+export function parentPose(id) {
+  const c = getCreature(id);
+  const { mode } = behaviorOf(c);
+  const kind = categoryOf(c);
+  if (kind === 'bird' || !needsWater(id)) return 'dry';
+  if (mode === 'raft') return 'top';
+  if (['herp', 'seal', 'wade'].includes(mode)) return id === 'seakrait' ? 'swim' : WET.has(id) || kind === 'amphibian' ? 'floor' : 'dry';
+  if (REST.has(mode)) return 'floor';
+  return kind === 'jelly' || mode === 'pulse' ? 'drift' : 'swim';
 }

@@ -23,6 +23,11 @@
 @keyframes cap-swim { to { translate: 4% -5%; } }
 @keyframes cap-rise { from { translate: 0 6px; } to { translate: 0 -14px; opacity: 0; } }
 .cap-job { display: flex; flex-direction: column; gap: 5px; }
+/* 選んだカプセルの3D（capsuleStage.js）。できるまでは絵を見せる */
+.cap-3d { position: relative; display: grid; place-items: center; height: 240px; touch-action: pan-y; cursor: grab; }
+.cap-3d > .cap-art { max-width: 190px; }
+.cap-3d.on > .cap-art { visibility: hidden; }
+.cap-3d > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cap-job > small { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .cap-job .br-care { justify-content: space-between; }
 .cap-hearts { display: flex; flex-wrap: wrap; gap: 3px; font-size: 16px; line-height: 1; }
