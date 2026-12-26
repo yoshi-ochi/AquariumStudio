@@ -141,6 +141,7 @@ import { PASS } from './management/walletData.js';
 import { Builder } from './building/builder.js';
 import { Daily } from './game/daily.js';
 import { showLoginBonus } from './ui/loginBonus.js';
+import { showGuestNotice } from './ui/guestNotice.js';
 import { MissionView } from './ui/missionView.js';
 import { OFFLINE_MAX_HOURS } from './game/gameData.js';
 import { Purchases } from './online/purchases.js';
@@ -215,6 +216,7 @@ async function boot() {
   const decor = new Decor({ economy, wallet, getUse: () => countDecorUse(manager.objects.values(), roomSettings.lights) }); // 内装ガチャのデザイン・館内オブジェと大型流木
   const reserve = new Reserve({ economy, wallet }); // Lv6 の環境保護区
   expeditions.getBonusTeams = () => wallet.extraTeams();
+  wallet.addEventListener('payfail', (e) => toast(e.detail, { error: true }));
   wallet.addEventListener('granted', (e) => gain([{ kind: 'dia', n: e.detail.n, note: e.detail.reason }]));
   let home = null; // 自分の立地 { lat, lon }
   const manager = new TankManager(sceneMgr.scene);
@@ -646,8 +648,7 @@ async function boot() {
     isOwned: (def) => decor.ownsDef(def),
     onUnlock: async (def) => {
       if (!(await askConfirm({ title: tr('{0}を解放', [def.name]), text: tr('{0}ダイヤで解放すると、以後はコインで何個でも置けます。', [def.diaPrice]), ok: tr('{0}ダイヤで解放', [def.diaPrice]) }))) return;
-      if (decor.unlockWithDia(def)) toast(tr('{0}を解放しました', [def.name]));
-      else toast(tr('ダイヤが足りません'), { error: true });
+      if (await decor.unlockWithDia(def)) toast(tr('{0}を解放しました', [def.name]));
       catalog.refresh();
     },
     onTab: (id, extra) => {
@@ -2115,6 +2116,7 @@ async function boot() {
     cameraCtl.update();
     sceneMgr.fitNear(sceneMgr.camera.position.distanceTo(cameraCtl.controls.target));
     visitWalk.update(dt, mode !== 'home' || interiorCam.busy || views.mode !== 'floor' || !!roomView || mapPage.isOpen);
+    zoneLabels.group.visible = views.mode === 'floor' && !visitWalk.onFoot; // 未解放の名札は壁越しに見えるので、歩いている間は隠す
     manager.updateClips();
     const editTank = mode === 'interior-edit' ? interior.tank : null;
     setRockEdit(editTank); // 水槽内の編集中：手元の水槽だけ岩を1個ずつ描く（tanks/rockLod.js）
@@ -2228,6 +2230,8 @@ async function boot() {
   // 前回から追加された魚種・採取地を知らせる（他人の水族館を見ているときは出さない）
   if (!visiting) await showNewSpecies({ previews, uid: online.user?.id, onOpenMap: () => mapPage.open(), quiet: tutorial.isNew() }).catch((err) => console.warn(err));
   introDone = true;
+  // ゲストへ、アカウント登録の案内（1日1回）
+  if (!visiting && !tutorial.isNew()) showGuestNotice({ online, onRegister: () => friendPanel.open('account') }).catch((err) => console.warn(err.message));
 }
 
 boot().catch((err) => {

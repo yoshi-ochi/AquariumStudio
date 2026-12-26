@@ -1,0 +1,22 @@
+/** 第102弾（ヘビ）の名前と解説の英語訳 */
+export default {
+  ballpython_albino: ['Ball python (albino)', 'A form with no black pigment. Bright yellow markings stand out on a white background, and its eyes are red.'],
+  ballpython_piebald: ['Ball python (piebald)', 'A pure white body with patches of normal pattern left here and there. No two have the same amount of white.'],
+  ballpython_banana: ['Ball python (banana)', 'A form with bright yellow markings on a pale purple background. Small black freckles increase as it grows.'],
+  ballpython_bel: ['Ball python (blue-eyed leucistic)', 'A form that is pure white all over, with blue eyes. It is born when certain genes come together.'],
+  ballpython_clown: ['Ball python (clown)', 'A form with one thick stripe down its back and fewer markings on its sides. Its head has a teardrop-like mark.'],
+  cornsnake: ['Corn snake', 'A North American snake with red blotches along an orange body. It eats mice and lives near fields and barns, too.'],
+  cornsnake_amel: ['Corn snake (amelanistic)', 'A form with no black pigment. Vivid red blotches edged in white line up on an orange background.'],
+  cornsnake_snow: ['Corn snake (snow)', 'A form with neither black nor red pigment. Pale pink blotches show faintly on its snow-white body.'],
+  cornsnake_anery: ['Corn snake (anerythristic)', 'A form with no red pigment. Blackish blotches on a gray background give it quiet, muted colors.'],
+  seibushishibana: ['Western hognose snake', 'A stout snake that digs in sand with its upturned snout. In danger, it flips over and plays dead.'],
+  seibushishibana_albino: ['Western hognose snake (albino)', 'A form with no black pigment. Deep orange blotches line its pale orange body, and its eyes are red.'],
+  seibushishibana_conda: ['Western hognose snake (superconda)', 'A form whose back has lost all its blotches and is one plain color. Only its head keeps its markings.'],
+  calking: ['California kingsnake', 'A snake with crisp black and white rings. It resists rattlesnake venom and even eats other snakes.'],
+  milksnake: ['Pueblan milk snake', 'A Mexican snake with wide rings of red, black, and white. Its colors resemble those of venomous coral snakes, which helps protect it.'],
+  greenpython: ['Green tree python', 'A bright green snake that rests with its coils looped over a branch. It hatches yellow or red and turns green as it grows.'],
+  nijiboa: ['Brazilian rainbow boa', 'A snake with black rings along a reddish-brown body. Its scales shimmer in rainbow colors when light hits them.'],
+  boacon: ['Boa constrictor', 'A large snake of Central and South America. Its markings turn redder toward the tail. It coils around prey to squeeze it, and gives birth to live young.'],
+  carpetpython: ['Carpet python', 'A python with a pattern as intricate as a carpet. In Australia it lives in attics and eats rats and mice.'],
+  sunbeam: ['Sunbeam snake', 'A snake whose smooth, blackish scales gleam in rainbow colors in sunlight. It lives burrowed in the soil.'],
+};

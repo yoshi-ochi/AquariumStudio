@@ -51,6 +51,10 @@ export function createVisitWalk({ sceneMgr, cameraCtl, room, manager, views, get
     get walking() {
       return walk.active && walking && !walk.paused;
     },
+    /** 歩く視点にしている間（水槽を見ている間なども含む。俯瞰は含まない） */
+    get onFoot() {
+      return walk.active && walking;
+    },
     /** 自分の館を歩いているか（水槽を見ている間なども含む） */
     get own() {
       return own;

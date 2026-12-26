@@ -115,7 +115,7 @@ export function auditConfig() {
   for (const c of CREATURES) {
     if (c.retired) continue;
     const at = pools.filter((p) => p.pool.includes(c.id));
-    if (!at.length && !c.visit && !c.gacha && !c.promo) warn(`${c.name}：どの採取地・合同調査でも捕れません`);
+    if (!at.length && !c.visit && !c.gacha && !c.promo) warn(`${c.name}：どの採取地・合同調査でも捕れません（採取地に入れてあれば、漁法5つ・1漁法10種の上限に空きがありません）`);
     const methods = SPECIES_METHODS[c.id] ?? [];
     if (at.some((p) => !p.joint) && !methods.length) err(`${c.name}：漁法が無いため、採取地で捕れません`);
     for (const m of methods) if (!getMethod(m)) err(`${c.name}：不明な漁法「${m}」`);
