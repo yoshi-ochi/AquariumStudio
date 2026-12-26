@@ -41,8 +41,8 @@ export function rewardText({ coin, dia, items }) {
   return [coin && coinText(coin), dia && diaText(dia), ...names].filter(Boolean).join(t('・'));
 }
 
-/** 報酬を渡してメールを閉じる。read: false なら既読にしない（まとめて受け取ったとき） */
-export function claimRewards(mails, { mailbox, economy, wallet, items, read = true }) {
+/** 報酬を渡してメールを閉じる */
+export function claimRewards(mails, { mailbox, economy, wallet, items }) {
   const list = mails.filter(isReward);
   if (!list.length) return;
   const sum = sumRewards(list);
@@ -50,5 +50,5 @@ export function claimRewards(mails, { mailbox, economy, wallet, items, read = tr
   if (sum.dia) wallet.grant(sum.dia, list.length === 1 ? list[0].title : t('メールの報酬')); // 獲得アイテム一覧には granted で出る
   for (const id of sum.items) items.add(id);
   gain([sum.coin && { kind: 'coin', n: sum.coin }, ...sum.items.map((id) => ({ kind: 'item', id }))]);
-  for (const m of list) mailbox.finish(m.id, t('{0} を受け取りました', [rewardText(rewardOf(m))]), { read });
+  for (const m of list) mailbox.finish(m.id, t('{0} を受け取りました', [rewardText(rewardOf(m))]));
 }

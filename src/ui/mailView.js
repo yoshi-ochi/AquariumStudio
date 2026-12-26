@@ -31,7 +31,7 @@ const TABS = [['system', 'bell', tr('システム')], ['report', 'expedition', t
  *   報告     … 調査隊の採取結果（プレゼント）。1隊ずつ、またはすべてまとめて受け取る。2隊以上たまると1件のまとめにする（mailBundle.js）
  *   同盟     … 同盟の活動記録（設立・加入・合同調査の完了と受け取り）
  * どのタブも上部に「まとめて受け取る」を置く。受け取れるメールは一覧の行・開いた詳細（まとめの中は隊ごと）からも1通ずつ受け取れる。
- * まとめて受け取ったメールは既読にしない（開いて読むまで未読のまま）。受け取っていない報酬があるメールの行にギフトボックスを出す。
+ * 受け取ったメールは既読にする。受け取っていない報酬があるメールの行にギフトボックスを出す。
  * scan() を毎秒呼ぶと、帰還した調査隊・空腹の水槽をメールで知らせる。汚れた水槽は「掃除が滞っている」1通にまとめる。
  */
 export class MailView {
@@ -97,8 +97,8 @@ export class MailView {
     } else if (open && !dirty) mb.finish(open.id, tr('掃除を済ませました'));
   }
 
-  /** 帰還した隊（seed で指定）の成果をまとめて受け取り、対応するメールを閉じる。{ got, released, trips } を返す。read: false なら既読にしない */
-  claimTrips(seeds, { read = true } = {}) {
+  /** 帰還した隊（seed で指定）の成果をまとめて受け取り、対応するメールを閉じる。{ got, released, trips } を返す */
+  claimTrips(seeds) {
     const ex = this.expeditions;
     const seenBefore = { ...ex.seen }; // 初めての種に NEW を付けるため、受け取る前の図鑑の記録
     const all = { got: [], released: [], refused: [], trips: 0 };
@@ -117,7 +117,7 @@ export class MailView {
         mails.push(mail);
         mail.data.got = countIds(got);
         mail.data.released = countIds(released);
-        this.mailbox.finish(mail.id, got.length || released.length || ex.refused.length ? tr('受け取りました') : tr('持ち帰れる生き物はいませんでした'), { read });
+        this.mailbox.finish(mail.id, got.length || released.length || ex.refused.length ? tr('受け取りました') : tr('持ち帰れる生き物はいませんでした'));
       }
     }
     gain([...creatureGains(all.got, false, seenBefore), ...creatureGains(all.released, true), ...creatureGains(all.refused, 'refuse')]); // 受け取った物は獲得アイテム一覧で見せる
@@ -179,34 +179,34 @@ export class MailView {
     return `<div class="st-sum gf-ready"><b>${icon('gift', 18)} ${tr('受け取れる{0} {1}件', [label, n])}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<button data-act="mail-claim-all" class="primary tv-wide" ${busy ? 'disabled' : ''}>${busy ? ib('take', tr('受け取り中…'), '…') : ib('take', tr('まとめて受け取る'), n)}</button></div>`;
   }
 
-  /** システムタブの報酬を全部受け取る。開いていないメールは未読のまま残す */
+  /** システムタブの報酬を全部受け取る */
   async takeSystem(rerender) {
     const list = this.systemGifts;
-    this.takeOffline(list.filter((m) => m.kind === 'offline'), { read: false });
-    this.takeRewards(list, { read: false });
+    this.takeOffline(list.filter((m) => m.kind === 'offline'));
+    this.takeRewards(list);
     // 運営の添付は1通ずつサーバーに聞く。1通が失敗しても残りは受け取る
-    for (const m of list.filter((x) => x.kind === 'news')) await this.news?.claim(m, { read: false }).catch((err) => this.toast(err.message, { error: true }));
+    for (const m of list.filter((x) => x.kind === 'news')) await this.news?.claim(m).catch((err) => this.toast(err.message, { error: true }));
     rerender?.();
   }
 
   /** 新種発見などの報酬を受け取る（中身は mailRewards.js） */
-  takeRewards(mails, { read = true } = {}) {
+  takeRewards(mails) {
     const { mailbox, economy, wallet, items } = this;
-    claimRewards(mails, { mailbox, economy, wallet, items, read });
+    claimRewards(mails, { mailbox, economy, wallet, items });
   }
 
   /** 留守中の売上を受け取る（古い版のメール。1通でも、まとめてでも） */
-  takeOffline(mails, { read = true } = {}) {
+  takeOffline(mails) {
     if (!mails.length) return;
     const total = mails.reduce((s, m) => s + m.data.net, 0);
     this.economy.earn(total);
     gain([{ kind: 'coin', n: total }]);
-    for (const m of mails) this.mailbox.finish(m.id, tr('{0} を受け取りました', [coinText(m.data.net)]), { read });
+    for (const m of mails) this.mailbox.finish(m.id, tr('{0} を受け取りました', [coinText(m.data.net)]));
   }
 
   /** 合同調査の成果を全部受け取る（同盟画面と同じ処理） */
-  claimAllRuns(rerender, opt) {
-    this.allianceView.claims.claimAll(opt).catch((err) => this.toast(err.message, { error: true })).finally(() => rerender?.());
+  claimAllRuns(rerender) {
+    this.allianceView.claims.claimAll().catch((err) => this.toast(err.message, { error: true })).finally(() => rerender?.());
   }
 
   _row(m) {
@@ -255,11 +255,10 @@ export class MailView {
     if (act === 'mail-clear') return mb.clearDone((m) => TAB_OF(m.kind) === this.tab), (this.open = null), true;
     if (act === 'mail-claim-all') {
       if (this.tab === 'system') return this.takeSystem(rerender), true;
-      if (this.tab === 'ally') return this.claimAllRuns(rerender, { read: false }), true;
-      act = 'mail-gift-all';
+      act = this.tab === 'report' ? 'mail-gift-all' : 'mail-ally-all';
     }
     if (act === 'mail-gift-all') {
-      const { bundle } = this.claimTrips(this.readyTrips.map((t) => t.seed), { read: false });
+      const { bundle } = this.claimTrips(this.readyTrips.map((t) => t.seed));
       if (bundle && this.open === 'pending:trip') this.open = `done:${bundle}`; // 受け取った結果をまとめのまま開いておく
       return true;
     }

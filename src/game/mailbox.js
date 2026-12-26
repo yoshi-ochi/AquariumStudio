@@ -108,11 +108,11 @@ export class Mailbox extends EventTarget {
     this._emit();
   }
 
-  /** 受け取り・指示が済んだ。result は本文の下に残す結果。read: false なら既読にしない（開かずにまとめて受け取ったとき） */
-  finish(id, result, { read = true } = {}) {
+  /** 受け取り・指示が済んだ。result は本文の下に残す結果 */
+  finish(id, result) {
     const m = this.get(id);
     if (!m) return;
-    Object.assign(m, { done: true, read: m.read || read, result });
+    Object.assign(m, { done: true, read: true, result });
     this._emit();
   }
 

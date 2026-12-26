@@ -33,9 +33,9 @@ export function deliverNews(mailbox, rows) {
 
 /** お知らせを読む仕組みを始める（sb が無い・表がまだ無い環境では何もしない） */
 export function startNews({ sb, mailbox, enabled = () => true, onGift }) {
-  /** メールの添付ダイヤを受け取って閉じる（read: false なら既読にしない） */
+  /** メールの添付ダイヤを受け取って閉じる */
   let claiming = false;
-  const claim = async (mail, { read = true } = {}) => {
+  const claim = async (mail) => {
     if (claiming || mail.done) return;
     claiming = true;
     try {
@@ -45,7 +45,7 @@ export function startNews({ sb, mailbox, enabled = () => true, onGift }) {
         if (error) throw serverError(error.message);
         n = data;
       } else if (!import.meta.env.DEV) return;
-      mailbox.finish(mail.id, n > 0 ? t('受け取りました') : t('受け取り済みです'), { read });
+      mailbox.finish(mail.id, n > 0 ? t('受け取りました') : t('受け取り済みです'));
       if (n > 0) onGift?.(n);
     } finally {
       claiming = false;
