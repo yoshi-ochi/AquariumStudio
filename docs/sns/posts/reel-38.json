@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-13T10:00+09:00",
+      "media": [
+        "docs/sns/reel-38/reel-38-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-38/cover.jpg",
+      "caption": "Day 37｜ペンギンの仲間が追加されたよ🐧\n\n・コウテイペンギン：コウテイペンギンは南極の冬に、オスだけが卵を抱いて温めます。\n・キングペンギン：キングペンギンは巣を作らず、1個の卵を足の上にのせ、両親が交代で温めます。\n・フンボルトペンギン：フンボルトペンギンは南米の太平洋岸にすみ、IUCNレッドリストで危急種（VU）とされています。\n\n会える場所（入手方法は種ごとに違います）\n・コウテイペンギン：南極海\n・キングペンギン：ガチャ（鳥類）\n・フンボルトペンギン：ガチャ（鳥類）\n※動画の大きさは実物の比ではなく、水槽の見せ方は演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #ペンギン #水族館",
+      "note": "reel-38（Day 37 コウテイペンギン・キングペンギン・フンボルトペンギン）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-13T10:00+09:00",
+      "media": [
+        "docs/sns/reel-38/threads.jpg"
+      ],
+      "caption": "ペンギンの仲間が追加されたよ🐧\nペンギンの仲間3種が仲間入り。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-38（Day 37 コウテイペンギン・キングペンギン・フンボルトペンギン）（Threads）"
+    }
+  ]
+}

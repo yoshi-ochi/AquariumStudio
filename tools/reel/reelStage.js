@@ -44,7 +44,7 @@ export const back = (k) => 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2;
  * @param {number} [o.near] カメラが描きはじめる距離（小さな生き物にガラスの外から寄る回は小さくする）
  * @param {boolean} [o.black] 黒い水槽（水・砂・背景を黒くして水紋を消す。クラゲのように透ける生き物の回）
  */
-export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip = [], k = 1, duration, captions, tagline, captionY = 300, near = null, black = false }) {
+export function createStage({ tank: tankSpec = 'round', layout = 'valley', layoutObjects = null, skip = [], k = 1, duration, captions, tagline, captionY = 300, near = null, black = false, bg = null, spots = [[0, 0]], far = null, onScene = null }) {
   const gl = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -65,10 +65,17 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
   scene.add(tank);
   const interior = tank.userData.interior;
   const F = interior.floorY;
-  const topLight = new THREE.SpotLight(0xe6f6ff, 14 * k, 7 * k, 0.5, 0.6, 1);
-  topLight.position.set(0, interior.waterTop + 2.2 * k, 0);
-  scene.add(hemi, key, topLight, topLight.target);
-  const LIGHTS = [[hemi, 1.0], [key, 1.8], [topLight, 14 * k]];
+  // 照明：水槽の真上から。長い水槽は spots（[x, z] の列）で何灯かに分ける
+  const LIGHTS = [[hemi, 1.0], [key, 1.8]];
+  scene.add(hemi, key);
+  for (const [sx, sz] of spots) {
+    const topLight = new THREE.SpotLight(0xe6f6ff, 14 * k, 7 * k, 0.5, 0.6, 1);
+    topLight.position.set(sx, interior.waterTop + 2.2 * k, sz);
+    topLight.target.position.set(sx, 0, sz);
+    scene.add(topLight, topLight.target);
+    LIGHTS.push([topLight, 14 * k]);
+  }
+  onScene?.(scene, tank, interior);
   const clip = createClipUniforms(interior);
   clip.uCauOn.value = 1;
   tank.userData.clip = clip;
@@ -88,8 +95,8 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
     return o;
   };
   const HOME = new THREE.Vector3(0, F + 0.3, 0);
-  if (layout) {
-    const { objects: all, home } = getLayout(layout);
+  if (layout || layoutObjects) {
+    const { objects: all, home } = layoutObjects ?? getLayout(layout);
     const objects = all.filter((r) => !skip.includes(r[1]));
     const build = ([, id, x, z, { y = 0, ry = 0, s = 1, seed = 1, g } = {}]) => {
       const def = getDef(id);
@@ -122,7 +129,7 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
     return o;
   }
 
-  const cam = new THREE.PerspectiveCamera(22, W / H, near ?? 1 * k, 12 * k);
+  const cam = new THREE.PerspectiveCamera(22, W / H, near ?? 1 * k, far ?? 12 * k);
 
   /**
    * 回ごとの動きを受け取り、コマを作る関数を返す。
@@ -148,13 +155,15 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', skip 
       renderer.render(scene, cam);
 
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, black ? '#000' : '#0c2852');
-      g.addColorStop(1, black ? '#000' : '#030c22');
+      g.addColorStop(0, bg?.top ?? (black ? '#000' : '#0c2852'));
+      g.addColorStop(1, bg?.bottom ?? (black ? '#000' : '#030c22'));
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
+      // 水槽の後ろににじむ光。bg.glow（[r, g, b]）で色を変える
+      const gc = bg?.glow ?? [80, 170, 255];
       const rg = ctx.createRadialGradient(W / 2, 1080, 60, W / 2, 1080, 820);
-      rg.addColorStop(0, `rgba(80,170,255,${(black ? 0 : 0.42) * lit})`);
-      rg.addColorStop(1, 'rgba(80,170,255,0)');
+      rg.addColorStop(0, `rgba(${gc},${(black ? 0 : bg ? 0.3 : 0.42) * lit})`);
+      rg.addColorStop(1, `rgba(${gc},0)`);
       ctx.fillStyle = rg;
       ctx.fillRect(0, 0, W, H);
       ctx.filter = 'saturate(1.45) contrast(1.08)';

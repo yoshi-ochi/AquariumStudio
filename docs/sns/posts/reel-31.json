@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-06T10:00+09:00",
+      "media": [
+        "docs/sns/reel-31/reel-31-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-31/cover.jpg",
+      "caption": "Day 30｜サメの仲間が追加されたよ🦈\n\n・ホホジロザメ：ホホジロザメの歯は大きな三角形で、縁が強いのこぎり状です。体の一部を水温より高く保てます。\n・シロワニ：シロワニは水面で空気を飲み込み、胃にためて浮力をほぼ中立にします。\n・トラフザメ：トラフザメの幼魚は縞模様ですが、成長すると黄色っぽい体に黒い斑点が散る姿になります。\n\n会える場所（入手方法は種ごとに違います）\n・ホホジロザメ：小笠原諸島・オーストラリア東岸\n・シロワニ：水族館スタンプで入手\n・トラフザメ：慶良間諸島・グレートバリアリーフ・パラオ\n※動画の大きさは実物の比ではなく、水槽の見せ方は演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #サメ #水族館",
+      "note": "reel-31（Day 30 ホホジロザメ・シロワニ・トラフザメ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-06T10:00+09:00",
+      "media": [
+        "docs/sns/reel-31/threads.jpg"
+      ],
+      "caption": "サメの仲間が追加されたよ🦈\nサメの仲間3種が仲間入り。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-31（Day 30 ホホジロザメ・シロワニ・トラフザメ）（Threads）"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-23/reel-23.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-23/reel-23-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "水辺の両生類、追加。"
+    },
+    {
+      "at": 2.8,
+      "text": "コバルトヤドクガエル。",
+      "speed": 1.45
+    },
+    {
+      "at": 4.5,
+      "text": "毒は食べたアリ由来。"
+    },
+    {
+      "at": 7.5,
+      "text": "ウーパールーパー。",
+      "speed": 1.45
+    },
+    {
+      "at": 9.2,
+      "text": "失った手足が再生する。"
+    },
+    {
+      "at": 12.1,
+      "text": "アカハライモリ。",
+      "speed": 1.45
+    },
+    {
+      "at": 13.3,
+      "text": "目のレンズも再生する。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}
