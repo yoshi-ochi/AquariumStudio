@@ -162,12 +162,9 @@ export default {
   'フロアマップ': 'Floor map',
   '行きたい場所をタップ': 'Tap where you want to go',
   // visit/walkUi.js
-  '{0}マップ': '{0} map',
   '左のスティックで歩く・画面をドラッグで向きを変える': 'Walk with the left stick · Drag the screen to turn',
-  '{0}俯瞰で見る': '{0} view from above',
-  '{0}館内を歩く': '{0}Walk the halls',
   // ベストショットの撮影（src/shot/）
-  '{0}撮影': '{0}Shoot',
+  '撮影': 'Shoot',
   '撮る': 'Shoot',
   '丸いボタンで{0}秒撮ります。撮っている間も歩けます': 'Tap the round button to record {0} seconds. You can keep walking while recording',
   'この端末では写真を撮ります': 'This device takes photos instead of videos',

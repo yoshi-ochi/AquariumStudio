@@ -1,4 +1,4 @@
-import { icon } from '../ui/icons.js';
+import { ib } from '../ui/iconBtn.js';
 import { t } from '../i18n/i18n.js';
 import { VIDEO, guideRect } from './shotPath.js';
 import { preloadWait, waitHtml } from './shotWait.js';
@@ -14,7 +14,7 @@ import './shot.css';
 export class ShotUi {
   constructor({ onOpen, onClose, onShutter, onRetake, onPost, onBack }) {
     const open = Object.assign(document.createElement('button'), { type: 'button', className: 'shot-open pill' });
-    open.innerHTML = t('{0}撮影', [icon('camera', 18)]);
+    open.innerHTML = ib('camera', t('撮影'));
     open.addEventListener('click', onOpen);
     document.querySelector('#walk-ui .walk-btns').prepend(open);
 
@@ -24,7 +24,7 @@ export class ShotUi {
     hud.innerHTML = `
       <div class="shot-frame"><b class="shot-left" hidden></b></div>
       <p class="shot-tip"></p>
-      <button class="shot-close pill" type="button">${t('やめる')}</button>
+      <button class="shot-close pill" type="button">${ib('close', t('やめる'))}</button>
       <button class="shot-shutter" type="button" aria-label="${t('撮る')}"><i></i></button>`;
     const view = (this.view = document.createElement('div'));
     view.id = 'shot-view';
@@ -111,9 +111,9 @@ export class ShotUi {
         <small>${video ? t('動画 {0}MB・書き出し {1}秒', [mb, (shot.ms / 1000).toFixed(1)]) : t('写真 {0}MB', [mb])}</small>
         <p class="shot-gate"></p>
         <div class="shot-acts">
-          <button class="pill" type="button" data-act="close">${t('閉じる')}</button>
-          <button class="pill" type="button" data-act="retake">${t('撮り直す')}</button>
-          <button class="pill accent" type="button" data-act="post">${t('投稿へ')}</button>
+          <button class="pill" type="button" data-act="close">${ib('close', t('閉じる'))}</button>
+          <button class="pill" type="button" data-act="retake">${ib('camera', t('撮り直す'))}</button>
+          <button class="pill accent" type="button" data-act="post">${ib('send', t('投稿へ'))}</button>
         </div>
       </div>`;
     this.gate(gate);

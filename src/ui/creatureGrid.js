@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import { getCreature, RARITY_NAME } from '../expedition/creatureData.js';
 import { creatureThumb } from './creatureThumb.js';
 import { octagrams } from './octagram.js';
@@ -6,6 +7,7 @@ import { part } from './sheetPatch.js';
 import { t, LOCALE } from '../i18n/i18n.js';
 
 const COLS = 4;
+const num = (n) => n.toLocaleString(LOCALE);
 /** アイコンの上の小さな数：1万以上は「1.2万」（英語は 12K） */
 const short = (n) => (n < 10000 ? n : usesMan ? t('{0}万', [+(n / 10000).toFixed(n >= 100000 ? 0 : 1)]) : shortNum(n));
 
@@ -35,20 +37,22 @@ export function creatureGrid(previews, items, { sel = null, panel = '', group = 
 
 /**
  * 操作カードの中身：名前と説明、数の選択（−・スライダー・＋・数・最大）、操作ボタン。
- * buttons: [{ act, id, label, unit?, primary?, disabled? }]
- *   id と label の {n} は選んだ数、{yen} は unit×数 の金額、{xp} は xp×数 の経験値に置き換わる（スライダーを動かすとその場で更新）
+ * buttons: [{ act, id, icon, label, val?, unit?, primary?, disabled? }]
+ *   ボタンに出すのは icon と val（既定は選んだ数）だけで、label は読み上げ用（iconBtn.js）
+ *   id・label・val の {n} は選んだ数、{yen} は unit×数 の金額、{xp} は xp×数 の経験値に置き換わる（スライダーを動かすとその場で更新）
  */
 export function qtyPanel({ title, sub = '', info = '', extra = '', after = '', max, qty, buttons, field = 'cg-qty' }) {
   const n = Math.max(1, Math.min(qty, max));
   const fill = (s, b) => s.replaceAll('{n}', n).replaceAll('{yen}', coinText((b.unit ?? 0) * n)).replaceAll('{xp}', ((b.xp ?? 0) * n).toLocaleString(LOCALE));
-  const btns = buttons.map((b) => `<button data-act="${b.act}" data-id="${fill(b.id, b)}" data-idtpl="${b.id}" data-tpl="${b.label}" data-unit="${b.unit ?? 0}" data-xp="${b.xp ?? 0}" class="${b.primary ? 'primary' : ''}" ${b.disabled ? 'disabled' : ''}>${fill(b.label, b)}</button>`);
+  const val = (b) => (b.val ?? '{n}').replaceAll('{n}', num(n)).replaceAll('{yen}', yen((b.unit ?? 0) * n));
+  const btns = buttons.map((b) => `<button data-act="${b.act}" data-id="${fill(b.id, b)}" data-idtpl="${b.id}" data-tpl="${b.label}" data-val="${b.val ?? '{n}'}" data-unit="${b.unit ?? 0}" data-xp="${b.xp ?? 0}" class="${b.primary ? 'primary' : ''}" ${b.disabled ? 'disabled' : ''}>${ib(b.icon, fill(b.label, b), val(b))}</button>`);
   const stepper = max > 1
     ? `<div class="cg-step">
-        <button data-act="cg-qty" data-repeat data-id="${Math.max(1, n - 1)}" aria-label="${t('1つ減らす')}" ${n <= 1 ? 'disabled' : ''}>−</button>
+        <button data-act="cg-qty" data-repeat data-id="${Math.max(1, n - 1)}" aria-label="${t('1つ減らす')}" ${n <= 1 ? 'disabled' : ''}>${ib('minus', t('1つ減らす'))}</button>
         <input type="range" data-field="${field}" min="1" max="${max}" step="1" value="${n}" aria-label="${t('数')}" style="--p:${max > 1 ? ((n - 1) / (max - 1)) * 100 : 100}%">
-        <button data-act="cg-qty" data-repeat data-id="${Math.min(max, n + 1)}" aria-label="${t('1つ増やす')}" ${n >= max ? 'disabled' : ''}>＋</button>
+        <button data-act="cg-qty" data-repeat data-id="${Math.min(max, n + 1)}" aria-label="${t('1つ増やす')}" ${n >= max ? 'disabled' : ''}>${ib('plus', t('1つ増やす'))}</button>
         <output class="cg-num">${n}</output>
-        <button data-act="cg-qty" data-id="${max}" class="cg-max" aria-label="${t('最大')}" ${n >= max ? 'disabled' : ''}>${t('最大')}</button>
+        <button data-act="cg-qty" data-id="${max}" class="cg-max" aria-label="${t('最大')}" ${n >= max ? 'disabled' : ''}>${ib('max', t('最大'))}</button>
       </div>`
     : '';
   // 見出し（名前・sub・info）→ extra → 数の選択 → ボタン → after の順
@@ -71,7 +75,9 @@ export function updateQty(el) {
   top.disabled = n >= max;
   pop.querySelectorAll('.cg-acts button[data-tpl]').forEach((b) => {
     const fill = (s) => s.replaceAll('{n}', n).replaceAll('{yen}', coinText(Number(b.dataset.unit) * n)).replaceAll('{xp}', (Number(b.dataset.xp) * n).toLocaleString(LOCALE));
-    b.textContent = fill(b.dataset.tpl);
+    b.querySelector('.ib-name').textContent = fill(b.dataset.tpl);
+    const v = b.querySelector('.ib-val');
+    if (v) v.innerHTML = b.dataset.val.replaceAll('{n}', num(n)).replaceAll('{yen}', yen(Number(b.dataset.unit) * n));
     b.dataset.id = fill(b.dataset.idtpl);
   });
   return n;

@@ -1,3 +1,5 @@
+import { confirmAttr } from '../ui/confirmClick.js';
+import { ib } from '../ui/iconBtn.js';
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { creatureThumb } from '../ui/creatureThumb.js';
 import { qtyPanel, creatureInfo } from '../ui/creatureGrid.js';
@@ -57,7 +59,7 @@ export class ReserveView {
     const head = inField ? '' : `<h4 class="gs-sub">${p.name}（${p.kind === 'sea' ? t('海域') : t('陸域')}）</h4><p class="gs-empty">${t('{0} ・ 維持費 毎時 {1}', [p.text, coin(p.upkeep)])}</p>`;
     if (job) return `${head}<div class="gs-row"><div class="gs-info"><b>${t('整備中')}</b>${jobHtml(job)}</div>${boostButton(job)}</div>`;
     if (!r.isOpen(p.id)) {
-      return `${head}<button data-act="rv-open" data-id="${p.id}" class="primary tv-wide" ${this.economy.canAfford(p.cost) ? '' : 'disabled'}>${t('整備する {0}{1}', [coin(p.cost), timeNote(PARCEL_BUILD_SECONDS)])}</button>`;
+      return `${head}<button data-act="rv-open" data-id="${p.id}" class="primary tv-wide" ${this.economy.canAfford(p.cost) ? '' : 'disabled'}>${ib('hammer', t('整備する'), `${coin(p.cost)}${timeNote(PARCEL_BUILD_SECONDS)}`)}</button>`;
     }
     // 在庫にいて保護できる種と、区画にいる種。左上に在庫、右下に「保護 n」
     const ex = this.expeditions;
@@ -77,10 +79,10 @@ export class ReserveView {
     const fit = have - ex.variantTotal(id);
     const inn = this.reserve.creaturesOf(p.id)[id] ?? 0;
     const ok = canProtect(p, id);
-    const back = inn ? `<div class="gs-btns rv-back"><button data-act="rv-out" data-id="${id}:1" data-repeat>${t('1匹戻す')}</button><button data-act="rv-out" data-id="${id}:${inn}">${t('全部戻す（{0}匹）', [num(inn)])}</button></div>` : '';
+    const back = inn ? `<div class="gs-btns rv-back"><button data-act="rv-out" data-id="${id}:1" data-repeat>${ib('out', t('1匹戻す'), 1)}</button><button data-act="rv-out" data-id="${id}:${inn}" ${confirmAttr({ title: t('全部戻す'), text: t('{0}を{1}匹、在庫に戻します。', [getCreature(id).name, num(inn)]), ok: t('全部戻す'), danger: false })}>${ib('outAll', t('全部戻す（{0}匹）', [num(inn)]), num(inn))}</button></div>` : '';
     return qtyPanel({
       title: getCreature(id)?.name ?? id, info: creatureInfo(id, t('在庫 {0} ・ 保護 {1}', [num(have), num(inn)])), max: Math.max(1, fit), qty: this.list.qty,
-      buttons: [{ act: 'rv-in', id: `${id}:{n}`, label: t('{n}匹 保護する'), primary: true, disabled: fit < 1 || !ok }],
+      buttons: [{ act: 'rv-in', id: `${id}:{n}`, icon: 'put', label: t('{n}匹 保護する'), primary: true, disabled: fit < 1 || !ok }],
       after: back,
     });
   }

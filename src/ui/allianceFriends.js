@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import { askConfirm } from './dialog.js';
 import { t } from '../i18n/i18n.js';
 
@@ -54,11 +55,11 @@ export class AllianceFriends {
     const l = this.list;
     if (!l) return `<p class="gs-empty">${t('フレンドはログインすると使えます。')}</p>`;
     const row = (f, buttons, badge = false) => `<div class="gs-row"${badge ? ' data-badge' : ''}><div class="gs-info"><b>${esc(f.name)}</b></div><div class="al-fr-btns">${buttons}</div></div>`;
-    const btn = (act, f, label, primary = false) => `<button data-act="${act}" data-id="${f.id}" data-name="${esc(f.name)}"${primary ? ' class="primary"' : ''}>${label}</button>`;
+    const btn = (act, f, ic, label, primary = false) => `<button data-act="${act}" data-id="${f.id}" data-name="${esc(f.name)}"${primary ? ' class="primary"' : ''}>${ib(ic, label)}</button>`;
     const rows = [
-      ...l.incoming.map((f) => row(f, `${btn('ally-fr-accept', f, t('承認'), true)}${btn('ally-fr-remove', f, t('拒否'))}`, true)),
-      ...l.friends.map((f) => row(f, `${btn('ally-fr-visit', f, t('訪問'), true)}${btn('ally-fr-remove', f, t('解除'))}`)),
-      ...l.outgoing.map((f) => row(f, `<small class="al-chip wait">${t('申請中')}</small>${btn('ally-fr-remove', f, t('取消'))}`)),
+      ...l.incoming.map((f) => row(f, `${btn('ally-fr-accept', f, 'check', t('承認'), true)}${btn('ally-fr-remove', f, 'close', t('拒否'))}`, true)),
+      ...l.friends.map((f) => row(f, `${btn('ally-fr-visit', f, 'enter', t('訪問'), true)}${btn('ally-fr-remove', f, 'userOff', t('解除'))}`)),
+      ...l.outgoing.map((f) => row(f, `<small class="al-chip wait">${t('申請中')}</small>${btn('ally-fr-remove', f, 'close', t('取消'))}`)),
     ];
     const head = `<h4 class="gs-sub">${t('フレンド {0}人{1}', [l.friends.length, l.incoming.length ? t(' ・ 届いた申請 {0}件', [l.incoming.length]) : ''])}</h4>`;
     const hint = `<p class="gs-empty">${t('「同盟」タブのメンバーの行をタップすると、フレンドを申請できます。')}</p>`;
@@ -87,6 +88,8 @@ export class AllianceFriends {
       await o.accept(id);
       this.toast(t('{0} さんとフレンドになりました', [name]));
     } else if (act === 'ally-fr-remove') {
+      // 解除は取り消せないので確かめる（届いた申請の拒否・出した申請の取り消しはそのまま）
+      if (this.status(id) === 'friend' && !(await askConfirm({ title: t('フレンドの解除'), text: t('{0} さんとのフレンドを解除しますか？', [name]), ok: t('解除'), danger: true }))) return true;
       await o.remove(id);
     } else if (act === 'ally-fr-visit') {
       await this.onVisit(id, name);

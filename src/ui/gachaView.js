@@ -1,3 +1,4 @@
+import { ib, tabIb } from './iconBtn.js';
 import './gacha.css';
 import { CATS, PRICE, PITY, TEN_MIN_RARITY, isOpen, oddsOf } from '../gacha/gachaData.js';
 import { machinesAt } from '../gacha/gachaMachines.js';
@@ -78,14 +79,14 @@ export class GachaView {
   }
 
   _top() {
-    const tab = (kind, label) => `<button data-act="gc-kind" data-id="${kind}" class="${this.kind === kind ? 'active' : ''}">${label}</button>`;
+    const tab = (kind, ic, label) => `<button data-act="gc-kind" data-id="${kind}" class="${this.kind === kind ? 'active' : ''}">${tabIb(ic, label)}</button>`;
     const bars = this._list().filter((m) => isDecor(m.id) === (this.kind === 'decor')).map((m) => `<button data-act="gc-tab" data-id="${m.id}" class="gc-bar">${bannerHtml(m.scene)}<span class="gc-bar-text">${m.limited ? `<em class="lim">${tr('期間限定')}</em>` : ''}<b>${this._name(m)}</b>${this._open(m.id) ? this._until(m) : `<em>${tr('近日登場')}</em>`}</span></button>`);
     const lead = this.kind === 'decor' ? tr('水族館を飾る家具やデザインが、コインで引けます。') : tr('ガチャでしか手に入らない生き物がいます。');
-    return `<div class="gs-tabs">${tab('creature', tr('生き物ガチャ'))}${tab('decor', tr('内装ガチャ'))}</div><p class="gs-empty">${lead}</p><div class="gc-bars">${bars.join('')}</div>`;
+    return `<div class="gs-tabs">${tab('creature', 'fish', tr('生き物ガチャ'))}${tab('decor', 'sofa', tr('内装ガチャ'))}</div><p class="gs-empty">${lead}</p><div class="gc-bars">${bars.join('')}</div>`;
   }
 
   _back(id, label) {
-    return `<button data-act="gc-tab" data-id="${id}" class="gc-back">${label}</button>`;
+    return `<button data-act="gc-tab" data-id="${id}" class="gc-back">${ib('back', label)}</button>`;
   }
 
   _machine(m) {
@@ -93,17 +94,17 @@ export class GachaView {
     const open = this._open(id);
     const hero = `<div class="gc-hero">${bannerHtml(m.scene)}<div class="gc-hero-text"><b>${this._name(m)}</b>${open ? this._until(m) : ''}</div></div>`;
     const lead = this._text(m) ? `<p class="gc-lead">${this._text(m)}</p>` : '';
-    const back = this._back('', tr('‹ ガチャ一覧'));
+    const back = this._back('', tr('ガチャ一覧'));
     if (!open) return `${back}${hero}${lead}<p class="gc-soon">${tr('近日登場 ・ 準備ができしだい引けるようになります')}</p>`;
     const attrs = (count, price) => isDecor(id)
       ? `data-act="gc-pull" data-id="${id}:${count}" class="primary gc-pull${this.decor.economy.canAfford(price) ? '' : ' lack'}"${this.busy ? ' disabled' : ''}`
       : diaBtn(this.wallet, price, 'gc-pull', `${id}:${count}`, { busy: this.busy, cls: 'primary gc-pull' });
     const btn = (count) => {
       const price = this._price(id, count);
-      return `<button ${attrs(count, price)}><b>${count === 10 ? tr('10連') : tr('1連')}</b>${isDecor(id) ? coin(price) : dia(price)}</button>`;
+      return `<button ${attrs(count, price)} aria-label="${count === 10 ? tr('10連') : tr('1連')}"><b>${icon('egg', 22)}×${count}</b>${isDecor(id) ? coin(price) : dia(price)}</button>`;
     };
     return `${back}${hero}${lead}
-      <button data-act="gc-tab" data-id="${id}:info" class="gc-info">${icon('zukan', 18)}${tr('詳細（出る確率）')}</button>
+      <button data-act="gc-tab" data-id="${id}:info" class="gc-info">${ib('percent', tr('詳細（出る確率）'))}</button>
       ${this._pity(id)}<div class="gc-pulls">${btn(1)}${btn(10)}</div>${chanceNote()}`;
   }
 
@@ -133,7 +134,7 @@ export class GachaView {
     const rules = tiers.length === 1
       ? [tr('出る生き物はすべて{0}です', [RARITY_NAME[tiers[0].rarity]])]
       : [top > TEN_MIN_RARITY ? tr('10連は{0}以上が1つ確定します。', [RARITY_NAME[TEN_MIN_RARITY]]) : tr('10連は{0}が1つ確定します。', [RARITY_NAME[top]]), tr('{0}が出ずに{1}回引くと、{0}が確定します。{0}が出ると数え直します。', [RARITY_NAME[top], PITY]), tr('10連の確定枠・天井の回は、出るレア度をしぼったうえで、この表の割合で選びます。')];
-    return `${this._back(id, tr('‹ {0}', [this._name(m)]))}<div class="st-sum gc-detail"><b>${tr('決まり')}</b><ul class="gc-rules">${rules.map((r) => `<li>${r}</li>`).join('')}</ul>${chanceNote()}</div>
+    return `${this._back(id, this._name(m))}<div class="st-sum gc-detail"><b>${tr('決まり')}</b><ul class="gc-rules">${rules.map((r) => `<li>${r}</li>`).join('')}</ul>${chanceNote()}</div>
       <div class="st-sum gc-detail"><b>${tr('出る確率')}</b>${oddsGrid(tiers, this.previews)}</div>`;
   }
 

@@ -1,3 +1,4 @@
+import { ib, tabIb } from '../ui/iconBtn.js';
 import { creatureThumb } from '../ui/creatureThumb.js';
 import { tankLabel } from '../tanks/tankLabel.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -45,7 +46,7 @@ export class CareView {
       const next = nextFeedIn(t, now);
       return `<div class="gs-row wrap"><div class="gs-info"><b>${tr('{0} ・ 幸福度 {1}%', [esc(tankLabel(this.manager, t)), hp])}</b><small>${names}</small>
         ${notes.length ? `<em class="gs-alert">${notes.join('、')}</em>` : `<small>${tr('次のエサまで {0}', [span(next)])}</small>`}</div>
-        <div class="gs-btns"><div class="sp-seg">${seg}</div><button data-act="care-feed" data-id="${t.userData.uid}" class="primary" ${this.economy.canAfford(cost) ? '' : 'disabled'}>${tr('エサ {0}', [yen(cost)])}</button></div></div>`;
+        <div class="gs-btns"><div class="sp-seg">${seg}</div><button data-act="care-feed" data-id="${t.userData.uid}" class="primary" ${this.economy.canAfford(cost) ? '' : 'disabled'}>${ib('feed', tr('エサやり'), yen(cost))}</button></div></div>`;
     });
     return `<p class="gs-empty">${tr('飼育員が足りていれば、エサやりは自動で行われます。繁殖は繁殖施設で行います。')}</p>${rows.join('') || `<p class="gs-empty">${tr('生き物を展示している水槽がありません。')}</p>`}`;
   }
@@ -158,7 +159,7 @@ export class ZukanView {
         // マスと詳細のカードは1つずつ部品にする（シートが変わった所だけ差し替える。sheetPatch.js）
         return i === rowEnd ? part(cell) + part(this._pop(this.pick, at % 4)) : part(cell);
       }).join('');
-      const reward = done && !claimed && g.reward ? `<button data-act="zk-claim" data-id="${g.id}" class="primary">${tr('達成報酬 {0} ＋ {1}', [yen(g.reward), dia(EARN.place)])}</button>` : '';
+      const reward = done && !claimed && g.reward ? `<button data-act="zk-claim" data-id="${g.id}" class="primary">${ib('take', tr('達成報酬'), `${yen(g.reward)} ＋ ${dia(EARN.place)}`)}</button>` : '';
       const count = mode === 'grow' ? tr('{0}種', [g.ids.length]) : `${got}/${g.ids.length}`;
       return `<h4 class="gs-sub">${g.name} ${count}${mode === 'area' && claimed ? tr(' ・ 達成') : ''}</h4><div class="zk-grid">${cells || `<p class="gs-empty">${tr('在庫か展示中の生き物がいません。')}</p>`}</div>${reward}`;
     });
@@ -247,8 +248,8 @@ export class EventView {
     const cells = t.featured.map((id) => `<div class="mo-cell ${shown.has(id) ? 'on' : ''}">${creatureThumb(this.previews, id)}<small>${getCreature(id).name}</small>${shown.has(id) ? `<i>${tr('展示中')}</i>` : ''}</div>`).join('');
     const rows = mo.missions().map(({ mission: m, have, need, done, claimed }) => {
       const btn = claimed
-        ? `<button disabled>${tr('受け取り済み')}</button>`
-        : `<button data-act="mo-claim" data-id="${m.id}" class="primary" ${done ? '' : 'disabled'}>${yen(m.reward * this.scale)}${m.badge ? tr('＋記念バッジ') : ''}</button>`;
+        ? `<button disabled>${ib('check', tr('受け取り済み'))}</button>`
+        : `<button data-act="mo-claim" data-id="${m.id}" class="primary" ${done ? '' : 'disabled'}>${ib('take', tr('受け取る'), `${yen(m.reward * this.scale)}${m.badge ? tr('＋記念バッジ') : ''}`)}</button>`;
       // 記念バッジ付きは報酬のボタンが長いので、ボタンを次の行の右に回す（狭い画面で名前と重ならない）
       return `<div class="gs-row${m.badge ? ' wrap mo-wide' : ''}"><div class="gs-info"><b>${m.text}</b><div class="mo-bar"><span style="width:${(have / need) * 100}%"></span></div><small>${have} / ${need}</small></div>${btn}</div>`;
     });
@@ -272,10 +273,10 @@ export class EventView {
       const have = this.items.count(card.id);
       const ok = !active && cool <= 0 && !lack && (have > 0 || this.items.wallet.canAfford(card.price));
       const note = lack || (cool > 0 ? tr('次の開催まで {0}', [span(cool / 1000)]) : tr('{0}分間 ・ 来館者 {1}倍', [e.minutes, e.mult]));
-      return `<div class="gs-row"><div class="gs-info"><b>${e.name}</b><small>${e.text}</small><small>${note}</small></div><button data-act="event-start" data-id="${e.id}" class="primary" ${ok ? '' : 'disabled'}>${have ? tr('カードで開催（所持{0}）', [have]) : tr('カード {0}', [dia(card.price)])}</button></div>`;
+      return `<div class="gs-row"><div class="gs-info"><b>${e.name}</b><small>${e.text}</small><small>${note}</small></div><button data-act="event-start" data-id="${e.id}" class="primary" ${ok ? '' : 'disabled'}>${have ? ib('ticket', tr('カードで開催（所持{0}）', [have]), `×${have}`) : ib('ticket', tr('カードを買って開催'), dia(card.price))}</button></div>`;
     });
-    const tab = (id, label) => `<button data-act="ev-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${label}</button>`;
-    const tabs = this.ranking ? `<div class="sp-seg zk-mode ev-tabs${this.shots ? ' four' : ''}">${tab('event', tr('特集・イベント'))}${this.shots ? tab('shot', tr('ベストショット')) : ''}${tab('rank', tr('ランキング'))}${this.minigames ? tab('mini', tr('ミニゲーム')) : ''}</div>` : '';
+    const tab = (id, ic, label) => `<button data-act="ev-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${tabIb(ic, label)}</button>`;
+    const tabs = this.ranking ? `<div class="sp-seg zk-mode ev-tabs${this.shots ? ' four' : ''}">${tab('event', 'event', tr('特集・イベント'))}${this.shots ? tab('shot', 'camera', tr('ベストショット')) : ''}${tab('rank', 'trophy', tr('ランキング'))}${this.minigames ? tab('mini', 'gamepad', tr('ミニゲーム')) : ''}</div>` : '';
     if (this.ranking && this.tab === 'rank') return tabs + this.ranking.html();
     if (this.minigames && this.tab === 'mini') return tabs + this.minigames.html();
     if (this.shots && this.tab === 'shot') return tabs + this.shots.html();

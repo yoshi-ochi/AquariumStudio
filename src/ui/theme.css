@@ -41,7 +41,7 @@ b, strong, h1, h2, h3, h4, th { font-weight: 700; }
 .gs-tabs button, .sp-seg button, .menu-seg button {
   min-height: 32px; color: var(--tab-off); background: transparent; border: 0; border-radius: 9px; font-weight: 700;
 }
-.sp-seg button { min-height: 30px; }
+.sp-seg button { min-height: 36px; }
 .gs-tabs button.active, .sp-seg button.active, .menu-seg button[aria-pressed="true"] { color: var(--tab-on); background: #fff; }
 
 /* ---- B: ボタン（シートと確認の画面の中だけ。高さは min-height 38px のまま） ---- */

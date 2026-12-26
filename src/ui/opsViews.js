@@ -1,3 +1,5 @@
+import { icon } from './icons.js';
+import { ib } from './iconBtn.js';
 import { tankLabel } from '../tanks/tankLabel.js';
 import { artIcon } from './artIcons.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -35,9 +37,9 @@ export class CleanView {
     const plan = this._bulkPlan(need);
     const level = this.economy.stage.level;
     const bulk = level < BULK_CLEAN_LEVEL
-      ? `<button class="tv-wide" disabled>${tr('🔒 まとめて掃除')}</button><small>${tr('水族館レベル{0}で解放（現在 Lv{1}）', [BULK_CLEAN_LEVEL, level])}</small>`
+      ? `<button class="tv-wide" disabled>${ib('lock', tr('まとめて掃除'))}</button><small>${tr('水族館レベル{0}で解放（現在 Lv{1}）', [BULK_CLEAN_LEVEL, level])}</small>`
       : need.length
-      ? `<button data-act="clean-all" class="primary tv-wide" ${plan.count ? '' : 'disabled'}>${tr('まとめて掃除 {0}基 ・ {1}', [plan.count, yen(plan.cost)])}</button>
+      ? `<button data-act="clean-all" class="primary tv-wide" ${plan.count ? '' : 'disabled'}>${ib('broom', tr('まとめて掃除'), `×${plan.count} ・ ${yen(plan.cost)}`)}</button>
         ${plan.count < need.length ? `<small>${plan.why}</small>` : ''}`
       : `<small>${tr('掃除が必要な水槽はありません')}</small>`;
     const head = `<div class="st-sum cl-sum"><div class="cl-stats">
@@ -46,7 +48,7 @@ export class CleanView {
     const grid = (list) => `<div class="cl-grid">${list.map((t) => this._tile(t, now)).join('')}</div>`;
     const sec = (title, list) => (list.length ? `<h4 class="gs-sub">${tr('{0} {1}基', [title, list.length])}</h4>${grid(list)}` : '');
     const cleanSec = clean.length
-      ? `<button data-act="clean-more" class="gs-fold">${tr('{0} きれいな水槽 {1}基', [this.showClean ? '▲' : '▼', clean.length])}</button>${this.showClean ? grid(clean) : ''}`
+      ? `<button data-act="clean-more" class="gs-fold">${tr('{0} きれいな水槽 {1}基', [icon(this.showClean ? 'fold' : 'unfold', 16), clean.length])}</button>${this.showClean ? grid(clean) : ''}`
       : '';
     return `${head}${sec(tr('掃除が必要'), need)}${sec(tr('掃除中'), busy)}${cleanSec}`;
   }
@@ -100,10 +102,10 @@ export class CleanView {
     const buttons = [];
     if (spec.staff) {
       const ok = this._free >= spec.staff.crew && this.economy.canAfford(spec.staff.cost);
-      buttons.push(`<button data-act="clean-staff" data-id="${uid}" class="${need ? 'primary' : ''}" title="${tr('職員{0}人で掃除', [spec.staff.crew])}" ${ok ? '' : 'disabled'}>${tr('職員{0} {1}', [spec.staff.crew, yen(spec.staff.cost)])}</button>`);
+      buttons.push(`<button data-act="clean-staff" data-id="${uid}" class="${need ? 'primary' : ''}" title="${tr('職員{0}人で掃除', [spec.staff.crew])}" ${ok ? '' : 'disabled'}>${ib('broom', tr('職員{0}人で掃除', [spec.staff.crew]), `×${spec.staff.crew} ${yen(spec.staff.cost)}`)}</button>`);
     }
     if (spec.diver) {
-      buttons.push(`<button data-act="clean-diver" data-id="${uid}" ${this.economy.canAfford(spec.diver.cost) ? '' : 'disabled'}>${tr('ダイバー {0}', [yen(spec.diver.cost)])}</button>`);
+      buttons.push(`<button data-act="clean-diver" data-id="${uid}" ${this.economy.canAfford(spec.diver.cost) ? '' : 'disabled'}>${ib('diver', tr('ダイバーが掃除'), yen(spec.diver.cost))}</button>`);
     }
     return `<div class="cl-tile ${need ? 'need' : ''}">${pic}<b>${name}</b>${status}${bar}${buttons.join('')}</div>`;
   }
@@ -158,7 +160,7 @@ export class StaffView {
       const need = o.required[r.id];
       return `<div class="gs-row"><div class="gs-info"><b>${r.name}</b><small>${tr('{0} ・ {1}/秒', [r.text, yen(r.wage)])}</small></div>
         <span class="st-need ${n < need ? 'lack' : ''}">${tr('{0}/{1}人', [n, need])}</span>
-        <div class="st-ctl"><button data-act="fire" data-repeat data-id="${r.id}" aria-label="${tr('{0}を減らす', [r.name])}" ${n ? '' : 'disabled'}>−</button><button data-act="hire" data-repeat data-id="${r.id}" class="primary" aria-label="${tr('{0}を増やす', [r.name])}" ${r.id === 'guide' && n >= GUIDE_MAX ? 'disabled' : ''}>＋</button></div></div>`;
+        <div class="st-ctl"><button data-act="fire" data-repeat data-id="${r.id}" aria-label="${tr('{0}を減らす', [r.name])}" ${n ? '' : 'disabled'}>${ib('minus', tr('{0}を減らす', [r.name]))}</button><button data-act="hire" data-repeat data-id="${r.id}" class="primary" aria-label="${tr('{0}を増やす', [r.name])}" ${r.id === 'guide' && n >= GUIDE_MAX ? 'disabled' : ''}>${ib('plus', tr('{0}を増やす', [r.name]))}</button></div></div>`;
     });
     return `<div class="st-sum"><div class="st-head"><b>${tr('来館者満足度 {0}%', [sat])}</b><small>${tr('来館者 {0}%', [Math.round(o.visitorMult * 100)])}</small></div>
       <div class="st-bar"><i style="width:${sat}%"></i></div>
@@ -195,7 +197,7 @@ export class ShopView {
       const seg = Object.entries(PRICE_TIERS).map(([k, t]) => `<button data-act="shop-tier" data-id="${p.id}:${k}" class="${k === tier ? 'active' : ''}">${t.label}</button>`).join('');
       const cost = p.cost * LOT_SIZE;
       return `<div class="gs-row wrap">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>${tr('販売 {0} ・ 原価 {1} ・ 在庫 {2}', [yen(o.priceOf(p)), yen(p.cost), o.stock[p.id] ?? 0])}</small></div>
-        <div class="gs-btns"><div class="sp-seg">${seg}</div><button data-act="shop-stock" data-repeat data-id="${p.id}" class="primary" ${this.economy.canAfford(cost) ? '' : 'disabled'}>${tr('{0}個仕入れ {1}', [LOT_SIZE, yen(cost)])}</button></div></div>`;
+        <div class="gs-btns"><div class="sp-seg">${seg}</div><button data-act="shop-stock" data-repeat data-id="${p.id}" class="primary" ${this.economy.canAfford(cost) ? '' : 'disabled'}>${ib('truck', tr('{0}個仕入れ', [LOT_SIZE]), `×${LOT_SIZE} ${yen(cost)}`)}</button></div></div>`;
     });
     return head + rows.join('');
   }

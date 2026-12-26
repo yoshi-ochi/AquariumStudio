@@ -38,8 +38,6 @@ export default {
   '名前・ログイン方法・削除': 'Name / Login methods / Delete',
   'データ（クラウド）': 'Data (cloud)',
   '水族館は自動で保存されます。別の端末の内容に合わせるときは「読み込む」。': 'Your aquarium is saved automatically. Use “Load” to match another device.',
-  '☁ 今すぐ保存': '☁ Save now',
-  '☁ 読み込む': '☁ Load',
   'フレンドの申請と一覧は、同盟の画面（メンバーの行をタップ）にあります。': 'Friend requests and your friend list are on the Alliance screen (tap a member row).',
   'プレゼントコード': 'Gift code',
   'SNS などで配ったコードで、限定の生き物（色違い）を受け取れます。同じアカウントでログインすると、アプリ版にも入っています。':
@@ -69,7 +67,6 @@ export default {
   '新しいパスワード（6文字以上）': 'New password (6+ characters)',
   '新しいパスワード': 'New password',
   '設定': 'Set',
-  '← 戻る': '← Back',
   'プレイヤー名': 'Player name',
   'はじめはプレイヤーID（{0}）です。好きな名前に変えられます。': 'It starts as your player ID ({0}). You can change it to any name.',
   'アカウント削除': 'Delete account',

@@ -1,3 +1,4 @@
+import { ib, tabIb } from './iconBtn.js';
 import { creatureThumb } from './creatureThumb.js';
 import { SEASONS, getCreature, getDestination, travelPlan, inSeason } from '../expedition/creatureData.js';
 import { getMethod, waterOf } from '../expedition/fishingData.js';
@@ -25,13 +26,13 @@ export class ExpeditionView {
     const trips = ex.trips.map((t, i) => {
       const d = getDestination(t.dest);
       return ex.isDone(t)
-        ? `<div class="gs-row"><div class="gs-info"><b>${d.name}${t.mode === 'slug' ? tr('（ウミウシ）') : ''}</b><small>${tr('調査隊が帰還しました')}</small></div><button data-act="claim" data-id="${i}" class="primary">${tr('受け取る')}</button></div>`
-        : `<div class="gs-row"><div class="gs-info"><b>${d.name}${t.mode === 'slug' ? tr('（ウミウシ）') : ''}</b><small>${tr('採取中 ・ 残り {0}', [until(t.doneAt)])}</small></div>${this.items ? `<button data-act="trip-boost" data-id="${i}">${tr('⚡加速')}</button>` : ''}</div>`;
+        ? `<div class="gs-row"><div class="gs-info"><b>${d.name}${t.mode === 'slug' ? tr('（ウミウシ）') : ''}</b><small>${tr('調査隊が帰還しました')}</small></div><button data-act="claim" data-id="${i}" class="primary">${ib('take', tr('受け取る'))}</button></div>`
+        : `<div class="gs-row"><div class="gs-info"><b>${d.name}${t.mode === 'slug' ? tr('（ウミウシ）') : ''}</b><small>${tr('採取中 ・ 残り {0}', [until(t.doneAt)])}</small></div>${this.items ? `<button data-act="trip-boost" data-id="${i}">${ib('bolt', tr('加速'))}</button>` : ''}</div>`;
     });
     const teamCost = ex.nextTeamCost;
     const addTeam = teamCost == null
       ? `<small>${tr('調査隊は上限まで追加済みです')}</small>`
-      : `<button data-act="team-add" ${this.economy.canAfford(teamCost) ? '' : 'disabled'}>${tr('調査隊を追加 {0}', [yen(teamCost)])}</button>`;
+      : `<button data-act="team-add" ${this.economy.canAfford(teamCost) ? '' : 'disabled'}>${ib('userAdd', tr('調査隊を追加'), yen(teamCost))}</button>`;
     const status = `<div class="st-sum"><div class="st-head"><b>${tr('調査隊 {0}/{1}隊', [ex.trips.length, ex.teamLimit(level)])}</b><small>${tr('追加 {0}隊{1}', [ex.extraTeams, ex.getBonusTeams() ? tr(' ・ 特典 {0}隊', [ex.getBonusTeams()]) : ''])}</small></div>${addTeam}</div>${trips.join('')}`;
     const d = this.focus && getDestination(this.focus);
     if (!d) return `${status}<p class="gs-empty">${tr('地図の採取地をタップして行き先を選びます。')}</p>`;
@@ -39,8 +40,8 @@ export class ExpeditionView {
     const slugOk = !!this.hasSlug?.();
     if (!slugOk) this.slugMode = false;
     const mode = this.slugMode ? 'slug' : 'normal';
-    const modeTab = (id, label) => `<button data-act="ex-mode" data-id="${id}" class="${mode === id ? 'active' : ''}">${label}</button>`;
-    const modeSeg = slugOk ? `<h4 class="gs-sub">${tr('捕る生き物')}</h4><div class="ex-methods ex-mode">${modeTab('normal', tr('通常'))}${modeTab('slug', tr('ウミウシ'))}</div>` : '';
+    const modeTab = (id, ic, label) => `<button data-act="ex-mode" data-id="${id}" class="${mode === id ? 'active' : ''}">${tabIb(ic, label)}</button>`;
+    const modeSeg = slugOk ? `<h4 class="gs-sub">${tr('捕る生き物')}</h4><div class="ex-methods ex-mode">${modeTab('normal', 'fish', tr('通常'))}${modeTab('slug', 'slug', tr('ウミウシ'))}</div>` : '';
     const methods = methodsAt(d, mode);
     if (!methods.length) {
       const why = this.slugMode ? tr('この採取地にはウミウシがいません。') : d.pool.some(isSlugId) ? tr('この採取地で捕れるのはウミウシだけです。ウミウシ館を解放すると、ウミウシモードの調査隊で捕れます。') : tr('この採取地で捕れる生き物がいません。');
@@ -62,11 +63,11 @@ export class ExpeditionView {
     return `<div class="st-sum"><div class="st-head"><b>${d.name}</b><small>${tr('立地から {0}km', [plan.km.toLocaleString(LOCALE)])}</small></div><small>${d.text}</small>${modeSeg}
       <h4 class="gs-sub">${tr('漁法を選ぶ')}</h4><div class="ex-methods">${tabs}</div>
       <small>${sel.method.how}</small>
-      <button data-act="method-preview" data-id="${d.id}">${tr('▶ {0}の様子を見る', [sel.method.name])}</button>
+      <button data-act="method-preview" data-id="${d.id}">${ib('play', tr('{0}の様子を見る', [sel.method.name]))}</button>
       <div class="ex-species">${species}</div>
       <small>${tr('魚の保持 {0}/{1}枠', [ex.usedSlots, this.getCapacity()])}</small>
       ${full ? `<em class="gs-alert">${tr('保持枠がいっぱいです。バックヤードで拡張してください')}</em>` : ''}
-      ${locked ? `<em class="gs-alert">${tr('ステージ{0}で解放', [d.stage])}</em>` : `<button data-act="depart" data-id="${d.id}" class="primary" ${ok ? '' : 'disabled'}>${tr('{0}で出港 {1} ・ {2}', [sel.method.name, yen(plan.cost), fmtTime(plan.seconds)])}</button>`}</div>${status}`;
+      ${locked ? `<em class="gs-alert">${tr('ステージ{0}で解放', [d.stage])}</em>` : `<button data-act="depart" data-id="${d.id}" class="primary" ${ok ? '' : 'disabled'}>${ib('ship', tr('{0}で出港', [sel.method.name]), `${yen(plan.cost)} ・ ${fmtTime(plan.seconds)}`)}</button>`}</div>${status}`;
   }
 
   /** 研究「採取技術」の割引を反映した費用。時間は距離だけで決まる（漁法によらない） */

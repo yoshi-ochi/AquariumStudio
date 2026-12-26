@@ -3,6 +3,7 @@
  * フレンドは同盟の画面で扱う（allianceFriends.js）。
  * 操作は online（src/online/online.js）と、main から渡すコールバックに委ねる。
  */
+import { ib } from './iconBtn.js';
 import { accountHtml, accountAction } from './accountView.js';
 import { Cancelled } from '../online/socialAuth.js';
 import { privacyUrl } from '../online/appLinks.js';
@@ -71,9 +72,9 @@ export class AccountPanel {
       <div class="fp-me"><b class="fp-name">${esc(p.name)}</b><button data-act="account">${o.isGuest ? t('登録・名前・削除') : t('名前・ログイン方法・削除')}</button></div>${guest}
       <h4>${t('データ（クラウド）')}</h4>
       <p class="muted">${t('水族館は自動で保存されます。別の端末の内容に合わせるときは「読み込む」。')}</p>
-      <div class="fp-row"><button data-act="save" class="primary">${t('☁ 今すぐ保存')}</button><button data-act="load">${t('☁ 読み込む')}</button></div>
+      <div class="fp-row"><button data-act="save" class="primary">${ib('cloudUp', t('今すぐ保存'), t('保存'))}</button><button data-act="load">${ib('cloudDown', t('読み込む'), t('読み込む'))}</button></div>
       <p class="muted">${t('フレンドの申請と一覧は、同盟の画面（メンバーの行をタップ）にあります。')}</p>
-      ${this.blocks?.ready ? `<h4>${t('ベストショット')}</h4><div class="fp-row"><button data-act="blocks">${t('ブロックした人')}</button></div>` : ''}${this._codeHtml()}${out}${policy()}`;
+      ${this.blocks?.ready ? `<h4>${t('ベストショット')}</h4><div class="fp-row"><button data-act="blocks">${ib('userOff', t('ブロックした人'))}</button></div>` : ''}${this._codeHtml()}${out}${policy()}`;
   }
 
   /** 配布コード：入力は Web 版だけ（App Store ガイドライン 3.1.1）。受け取った生き物はセーブでアプリにも同期される */
@@ -85,7 +86,7 @@ export class AccountPanel {
   }
 
   _head() {
-    return `<div class="fp-head"><h3>${t('ユーザー設定')}</h3><button data-act="close" class="icon" aria-label="${t('閉じる')}">✕</button></div>`;
+    return `<div class="fp-head"><h3>${t('ユーザー設定')}</h3><button data-act="close" class="icon" aria-label="${t('閉じる')}">${ib('close', t('閉じる'))}</button></div>`;
   }
 
   async _act(act, id) {

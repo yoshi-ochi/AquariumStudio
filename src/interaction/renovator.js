@@ -1,3 +1,4 @@
+import { ib, setIb } from '../ui/iconBtn.js';
 import * as THREE from 'three';
 import { normalizeSpec, customDef, volumeOf } from '../tanks/customTanks.js';
 import { TankManager } from '../tanks/tankManager.js';
@@ -7,6 +8,7 @@ import { tankCapacity, usedCapacity } from '../expedition/tankLife.js';
 import { coin, coinText } from '../ui/currency.js';
 import { askConfirm } from '../ui/dialog.js';
 import { specSliders, fieldValue, syncSpecSliders } from '../ui/specSliders.js';
+import { icon } from '../ui/icons.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
 const OK = 0x4cd18a;
@@ -100,11 +102,11 @@ export class Renovator {
     const s = this.spec;
     const sliders = specSliders(s, 'slider', attr);
     const name = tank.userData.name ? `${esc(tank.userData.name)}（${this.manager.defOf(tank).name}）` : this.manager.defOf(tank).name;
-    this.panelEl.innerHTML = `<h3>${t('🛠 改修工事')}</h3>
+    this.panelEl.innerHTML = `<h3>${icon('resize', 18)} ${t('改修工事')}</h3>
       <p class="note">${t('{0}の寸法を変えます。生き物・水槽内の物・見た目の設定はそのまま移し、新しい大きさに合わせて並べ直します。{1}', [name, s.shape === 'poly' ? t('自由形は輪郭を変えられません（高さだけ）。') : ''])}</p>
       ${sliders}
       <div class="rv-info"></div>
-      <div class="seg"><button data-act="cancel">${t('やめる')}</button><button data-act="commit" class="primary">${t('改修する')}</button></div>`;
+      <div class="seg"><button data-act="cancel">${ib('close', t('やめる'))}</button><button data-act="commit" class="primary">${ib('check', t('改修する'))}</button></div>`;
     this._renderInfo();
   }
 
@@ -127,7 +129,7 @@ export class Renovator {
     }
     info.innerHTML = lines.map((l) => `<p class="note">${l}</p>`).join('');
     btn.disabled = !e.changed || !e.spot || !e.money;
-    btn.textContent = e.changed ? t('改修する {0}', [coinText(e.cost.total)]) : t('改修する');
+    setIb(btn, 'check', t('改修する'), e.changed ? coin(e.cost.total) : '');
   }
 
   async _act(act) {

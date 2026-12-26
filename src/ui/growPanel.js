@@ -51,7 +51,7 @@ export function growPanel({ expeditions, manager, id, qty, sub = '', note = '', 
   }
   return qtyPanel({
     title: c.name, sub, info, extra, after, max: usable, qty,
-    buttons: [{ act: 'zk-grow', id: `${id}:{n}`, label: tr('{n}匹で成長させる'), primary: true }],
+    buttons: [{ act: 'zk-grow', id: `${id}:{n}`, icon: 'grow', label: tr('{n}匹で成長させる'), primary: true }],
   });
 }
 

@@ -43,8 +43,6 @@ export default {
   '画面を閉じる': 'Close the screen',
   '水槽を見る': 'Look at the tank',
   '水槽の編集画面': 'Tank editor',
-  '水槽をタップすると、この編集画面が開きます。✕で閉じても、上の ✎ でいつでも開き直せます。🔗 で水槽を共有できます。':
-    'Tapping a tank opens this editor. After closing it with ✕, you can reopen it anytime with ✎ at the top. Share the tank with 🔗.',
   '次へ': 'Next',
   '水槽の中をレイアウト': 'Lay out the tank',
   '「水槽内レイアウトを編集」をタップ。水槽の中に入って、岩やサンゴ、海藻を置けます。': 'Tap “Edit tank layout” to go inside the tank and place rocks, corals and seaweed.',
@@ -76,7 +74,6 @@ export default {
   '右上の ✎ をタップして、館内レイアウト編集を開きます。': 'Tap ✎ at the top right to open the floor layout editor.',
   '編集する部屋をタップし、壁際の水槽を選んで「近くの壁に埋め込む」をタップします。': 'Tap the room to edit, select a tank by the wall and tap “Embed in nearby wall”.',
   '部屋をタップしてから、壁際にある水槽をタップしてください（壁から離れていれば、壁際へドラッグします）。': 'Tap a room, then tap a tank next to a wall (if it’s away from the wall, drag it there).',
-  '上の 🔗 をタップして、LINE やインスタで送りましょう。': 'Tap 🔗 at the top to share it on social media or messaging apps.',
   'レア度★4の生き物は、ステージの高い採取地で捕れることが多いです。地図で行き先を選ぶと、捕れる生き物が見られます。':
     'Rarity ★4 creatures are often found at higher-stage sites. Pick a destination on the map to see which creatures live there.',
   '★4の生き物を5種、水槽に展示しましょう。遠い採取地や合同調査でも捕れます。': 'Display 5 species of ★4 creatures. They can also be caught at distant sites and on joint expeditions.',
@@ -97,5 +94,4 @@ export default {
   '賃金': 'Wages',
   '受け取り': 'Received',
   '計算されるのは最大{0}時間までです。': 'Up to {0} hours are counted.',
-  '受け取る {0}': 'Claim {0}',
 };

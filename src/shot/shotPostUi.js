@@ -1,3 +1,4 @@
+import { ib, setIb } from '../ui/iconBtn.js';
 import { t } from '../i18n/i18n.js';
 import { shotRulesUrl } from '../online/appLinks.js';
 
@@ -27,8 +28,8 @@ export function renderPost(view, { thumbUrl, ally, agreed, onSend }) {
       <p class="shot-err" role="alert" hidden></p>
       <div class="shot-bar" hidden><i></i></div>
       <div class="shot-acts">
-        <button class="pill" type="button" data-act="back">${t('戻る')}</button>
-        <button class="pill accent" type="submit"${agreed ? '' : ' disabled'}>${t('投稿する')}</button>
+        <button class="pill" type="button" data-act="back">${ib('back', t('戻る'))}</button>
+        <button class="pill accent" type="submit"${agreed ? '' : ' disabled'}>${ib('send', t('投稿する'))}</button>
       </div>
     </form>`;
   const $ = (s) => view.querySelector(s);
@@ -47,7 +48,7 @@ export function renderPost(view, { thumbUrl, ally, agreed, onSend }) {
     const scope = form.querySelector('input[name="shot-scope"]:checked').value; // 押せなくする前に読む
     lock(true);
     $('.shot-err').hidden = true;
-    send.textContent = t('送信しています');
+    setIb(send, 'send', t('送信しています'), '…');
     onSend({ scope, agree: true });
   });
   return {
@@ -56,7 +57,7 @@ export function renderPost(view, { thumbUrl, ally, agreed, onSend }) {
     },
     failed(message) {
       lock(false);
-      send.textContent = t('投稿する');
+      setIb(send, 'send', t('投稿する'));
       $('.shot-err').textContent = message;
       $('.shot-err').hidden = false;
     },
@@ -70,6 +71,6 @@ export function renderPosted(view, { thumbUrl, scope }) {
       <img src="${thumbUrl}" alt="">
       <h3>${t('投稿しました')}</h3>
       <p>${scope === 'world' ? t('明日の24時までに集まったいいねで、日間の順位が決まります') : t('同盟の仲間に見えます')}</p>
-      <div class="shot-acts"><button class="pill accent" type="button" data-act="close">${t('閉じる')}</button></div>
+      <div class="shot-acts"><button class="pill accent" type="button" data-act="close">${ib('check', t('閉じる'))}</button></div>
     </div>`;
 }

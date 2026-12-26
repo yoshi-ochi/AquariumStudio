@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import { coin } from './currency.js';
 import { gain } from './rewardReveal.js';
 import { t, LOCALE } from '../i18n/i18n.js';
@@ -29,7 +30,7 @@ export function welcomeBack(el, { report, economy, save }) {
       <dt class="wb-net">${t('受け取り')}</dt><dd class="wb-net">${coin(net)}</dd>
     </dl>
     ${capped ? `<small>${t('計算されるのは最大{0}時間までです。', [capped])}</small>` : ''}
-    <button class="primary" data-wb="take">${net > 0 ? t('受け取る {0}', [coin(net)]) : t('閉じる')}</button>
+    <button class="primary" data-wb="take">${net > 0 ? ib('take', t('受け取る'), coin(net)) : ib('check', t('閉じる'))}</button>
   </div>`;
   el.setAttribute('aria-label', t('おかえりなさい、館長'));
   el.hidden = false;

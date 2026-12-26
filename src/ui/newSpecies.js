@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import { activeCreatures, DESTINATIONS, RARITY_NAME } from '../expedition/creatureData.js';
 import { creatureThumb } from './creatureThumb.js';
 import { isSlugId } from '../expedition/slugMode.js';
@@ -67,12 +68,12 @@ export function showNewSpecies({ previews, uid, onOpenMap, quiet = false }) {
     const placeHtml = places.map((d) => `<li><b>${esc(d.name)}</b><small>${esc(d.text)}</small></li>`).join('');
     // 見出しと閉じるボタンは固定し、一覧だけをスクロールする（長い一覧でも閉じるボタンが見える）
     el.innerHTML = `<div class="ns-box">
-      <div class="ns-head"><h2>${first ? tr('最近追加された生き物') : tr('新しく追加された生き物')}</h2><button type="button" class="ns-x" data-act="close" aria-label="${tr('閉じる')}">✕</button></div>
+      <div class="ns-head"><h2>${first ? tr('最近追加された生き物') : tr('新しく追加された生き物')}</h2><button type="button" class="ns-x" data-act="close" aria-label="${tr('閉じる')}">${ib('close', tr('閉じる'))}</button></div>
       <div class="ns-body">
         ${species.length ? `<p class="ns-lead">${tr('{0}種が採取できるようになりました', [species.length])}</p><ul class="ns-grid">${cards}</ul>` : ''}
         ${places.length ? `<h3>${tr('新しい採取地 {0}か所', [places.length])}</h3><ul class="ns-places">${placeHtml}</ul>` : ''}
       </div>
-      <div class="ns-actions">${places.length && onOpenMap ? `<button type="button" data-act="map">${tr('地図で見る')}</button>` : ''}<button type="button" class="primary" data-act="close">${tr('閉じる')}</button></div>
+      <div class="ns-actions">${places.length && onOpenMap ? `<button type="button" data-act="map">${ib('map', tr('地図で見る'))}</button>` : ''}<button type="button" class="primary" data-act="close">${ib('check', tr('閉じる'))}</button></div>
     </div>`;
     const close = (act) => {
       markSeen(uid);

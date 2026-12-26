@@ -1,3 +1,4 @@
+import { ib } from '../ui/iconBtn.js';
 import { ZONES, floorLabel, floorOrder, zoneCenter } from '../building/blueprint.js';
 import { FloorPlan, WALKABLE } from '../room/floorPlan.js';
 import { TankManager } from '../tanks/tankManager.js';
@@ -15,7 +16,7 @@ export class FloorMap {
     el.hidden = true;
     el.innerHTML = `
       <div class="wm-panel" role="dialog" aria-label="${tr('フロアマップ')}">
-        <header><b>${tr('フロアマップ')}</b><small>${tr('行きたい場所をタップ')}</small><button class="wm-close" aria-label="${tr('閉じる')}">✕</button></header>
+        <header><b>${tr('フロアマップ')}</b><small>${tr('行きたい場所をタップ')}</small><button class="wm-close" aria-label="${tr('閉じる')}">${ib('close', tr('閉じる'))}</button></header>
         <nav class="wm-floors"></nav>
         <canvas></canvas>
         <div class="wm-zones"></div>

@@ -1,3 +1,5 @@
+import { confirmAttr } from './confirmClick.js';
+import { ib, tabIb } from './iconBtn.js';
 import { askConfirm } from './dialog.js';
 import { getDestination, JOINT_PROJECTS } from '../expedition/creatureData.js';
 import { isHungry, feedCost, hasLife } from '../expedition/husbandry.js';
@@ -6,7 +8,7 @@ import { tankLabel } from '../tanks/tankLabel.js';
 import { icon } from './icons.js';
 import { countIds } from './catchBlocks.js';
 import { TAB_OF } from '../game/mailbox.js';
-import { coin as yen, coinText } from './currency.js';
+import { coin as yen, coinText, dia } from './currency.js';
 import { gain, creatureGains } from './rewardReveal.js';
 import { groupMails, groupRow, groupAct, tagBundle } from './mailBundle.js';
 import { mailSummary, mailDetail } from './mailDetail.js';
@@ -20,7 +22,7 @@ const when = (t) => {
   return sameDay ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
 };
 const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', allyall: 'ally', discovery: 'coin', news: 'event', breedCare: 'capsule', breedResult: 'capsule', baby: 'capsule' };
-const TABS = [['system', tr('システム')], ['report', tr('報告')], ['ally', tr('同盟')]];
+const TABS = [['system', 'bell', tr('システム')], ['report', 'expedition', tr('報告')], ['ally', 'ally', tr('同盟')]];
 
 /**
  * メール画面。タブで分ける：
@@ -131,12 +133,12 @@ export class MailView {
     const mb = this.mailbox;
     // 未読はまとめを1件と数える
     const unread = (id) => groupMails(mb.items.filter((m) => TAB_OF(m.kind) === id)).filter((e) => (e.group ? e.group.mails.some((m) => !m.read) : !e.mail.read)).length;
-    const tabs = TABS.map(([id, name]) => {
+    const tabs = TABS.map(([id, ic, name]) => {
       const n = unread(id);
-      return `<button data-act="mail-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${name}${n ? `<i class="ml-count">${n}</i>` : ''}</button>`;
+      return `<button data-act="mail-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${tabIb(ic, name, n ? `<i class="ml-count">${n}</i>` : '')}</button>`;
     }).join('');
     const list = groupMails(mb.items.filter((m) => TAB_OF(m.kind) === this.tab));
-    const tools = list.length ? `<div class="ml-tools"><small>${tr('{0}件 ・ 未読 {1}件', [list.length, unread(this.tab)])}</small><button data-act="mail-read-all" ${unread(this.tab) ? '' : 'disabled'}>${tr('すべて既読')}</button><button data-act="mail-clear">${tr('既読を整理')}</button></div>` : '';
+    const tools = list.length ? `<div class="ml-tools"><small>${tr('{0}件 ・ 未読 {1}件', [list.length, unread(this.tab)])}</small><button data-act="mail-read-all" ${unread(this.tab) ? '' : 'disabled'}>${ib('checkAll', tr('すべて既読'))}</button><button data-act="mail-clear" ${confirmAttr({ title: tr('既読を整理'), text: tr('このタブの読み終わったメールを消します。まだ対応していないメールは残ります。'), ok: tr('整理する') })}>${ib('eraser', tr('既読を整理'))}</button></div>` : '';
     const top = this._claimBox();
     const empty = {
       system: tr('運営からのお知らせ、1日の報告（評価・まとめ）や留守中の報告、水槽の掃除・エサやりの依頼が届きます。'),
@@ -172,7 +174,7 @@ export class MailView {
     }[this.tab]();
     if (!n) return '';
     const busy = this.tab === 'ally' && this.allianceView.claims.busy;
-    return `<div class="st-sum gf-ready"><b>${tr('🎁 受け取れる{0} {1}件', [label, n])}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<button data-act="mail-claim-all" class="primary tv-wide" ${busy ? 'disabled' : ''}>${busy ? tr('受け取り中…') : tr('まとめて受け取る')}</button></div>`;
+    return `<div class="st-sum gf-ready"><b>${icon('gift', 18)} ${tr('受け取れる{0} {1}件', [label, n])}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<button data-act="mail-claim-all" class="primary tv-wide" ${busy ? 'disabled' : ''}>${busy ? ib('take', tr('受け取り中…'), '…') : ib('take', tr('まとめて受け取る'), n)}</button></div>`;
   }
 
   /** 留守中の売上を受け取る（1通でも、まとめてでも） */
@@ -197,32 +199,32 @@ export class MailView {
     if (!open) return `<div class="ml-mail"><div class="ml-line">${top}${this._quick(m)}</div></div>`;
     const result = m.result ? `<p class="ml-result">${esc(m.result)}</p>` : '';
     const actions = m.done ? '' : this._actions(m);
-    return `<div class="ml-mail open">${top}<div class="ml-body"><p>${esc(m.body)}</p>${this._gift(m)}${mailDetail(m, this)}${result}<div class="gs-btns">${actions}${m.kind === 'allyall' && !m.done ? '' : `<button data-act="mail-del" data-id="${m.id}">${tr('削除')}</button>`}</div></div></div>`;
+    return `<div class="ml-mail open">${top}<div class="ml-body"><p>${esc(m.body)}</p>${this._gift(m)}${mailDetail(m, this)}${result}<div class="gs-btns">${actions}${m.kind === 'allyall' && !m.done ? '' : `<button data-act="mail-del" data-id="${m.id}">${ib('trash', tr('削除'))}</button>`}</div></div></div>`;
   }
 
   /** 運営のお知らせの添付ダイヤ：本文のすぐ下のボタンを押したときだけ受け取る */
   _gift(m) {
     if (m.kind !== 'news' || !m.actionable || m.done) return '';
-    return `<div class="gs-btns"><button data-act="mail-news" data-id="${m.id}" class="primary">${tr('{0}ダイヤを受け取る', [m.data.gems])}</button></div>`;
+    return `<div class="gs-btns"><button data-act="mail-news" data-id="${m.id}" class="primary">${ib('take', tr('{0}ダイヤを受け取る', [m.data.gems]), dia(m.data.gems))}</button></div>`;
   }
 
   /** 一覧の行から開かずに受け取るボタン（受け取れるメールだけ） */
   _quick(m) {
     if (!m.actionable || m.done) return '';
     const act = { trip: 'mail-claim', offline: 'mail-take', allyall: 'mail-ally-all' }[m.kind];
-    return act ? `<button class="ml-quick primary" data-act="${act}" data-id="${m.id}" ${m.kind === 'allyall' && this.allianceView.claims.busy ? 'disabled' : ''}>${tr('受け取る')}</button>` : '';
+    return act ? `<button class="ml-quick primary" data-act="${act}" data-id="${m.id}" ${m.kind === 'allyall' && this.allianceView.claims.busy ? 'disabled' : ''}>${ib('take', tr('受け取る'))}</button>` : '';
   }
 
   _actions(m) {
     if (!m.actionable) return ''; // 記録だけのメール
     const btn = (act, text, ok = true, primary = true) => `<button data-act="${act}" data-id="${m.id}" class="${primary ? 'primary' : ''}" ${ok ? '' : 'disabled'}>${text}</button>`;
-    if (m.kind === 'trip') return btn('mail-claim', tr('受け取る'));
-    if (m.kind === 'offline') return btn('mail-take', tr('受け取る {0}', [yen(m.data.net)]));
-    if (m.kind === 'allyall') return btn('mail-ally-all', tr('成果をまとめて受け取る'), !this.allianceView.claims.busy);
+    if (m.kind === 'trip') return btn('mail-claim', ib('take', tr('受け取る')));
+    if (m.kind === 'offline') return btn('mail-take', ib('take', tr('受け取る'), yen(m.data.net)));
+    if (m.kind === 'allyall') return btn('mail-ally-all', ib('take', tr('成果をまとめて受け取る')), !this.allianceView.claims.busy);
     if (m.kind === 'news') return ''; // 受け取りボタンは本文のすぐ下（_gift）
     const t = this.manager.objects.get(m.data.uid);
     if (!t) return '';
-    if (m.kind === 'feed') return btn('mail-feed', tr('エサやり {0}', [yen(feedCost(t))]), this.economy.canAfford(feedCost(t)));
+    if (m.kind === 'feed') return btn('mail-feed', ib('feed', tr('エサやり'), yen(feedCost(t))), this.economy.canAfford(feedCost(t)));
     return '';
   }
 

@@ -1,3 +1,4 @@
+import { tabIb } from '../ui/iconBtn.js';
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { GROUPS, subOf, iconFile } from '../expedition/speciesGroups.js';
 import { t } from '../i18n/i18n.js';
@@ -47,8 +48,8 @@ export const byRarity = (ids) => [...ids].sort((a, b) => (getCreature(b)?.rarity
 
 /** 並べ方の切り替え（地域別・レア度別・育成、図鑑では色違いも）。1行に並べる。tag は data-id の頭に付ける文字（同じ画面に一覧が複数あるとき） */
 export function modeTabs(mode, act = 'zk-mode', tag = '', color = false) {
-  const tab = (id, label) => `<button data-act="${act}" data-id="${tag}${id}" class="${mode === id ? 'active' : ''}">${label}</button>`;
-  return `<div class="sp-seg zk-mode${color ? ' four' : ''}">${tab('area', t('地域別'))}${tab('star', t('レア度別'))}${tab('grow', t('育成'))}${color ? tab('color', t('色違い')) : ''}</div>`;
+  const tab = (id, ic, label) => `<button data-act="${act}" data-id="${tag}${id}" class="${mode === id ? 'active' : ''}">${tabIb(ic, label)}</button>`;
+  return `<div class="sp-seg zk-mode${color ? ' four' : ''}">${tab('area', 'map', t('地域別'))}${tab('star', 'star', t('レア度別'))}${tab('grow', 'grow', t('育成'))}${color ? tab('color', 'palette', t('色違い')) : ''}</div>`;
 }
 
 function tab(g, on, { previews, dots, act, tag }) {
