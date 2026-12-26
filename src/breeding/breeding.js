@@ -89,6 +89,7 @@ export class Breeding extends EventTarget {
     }
     this._job(uid, id, 0, now);
     this._emit();
+    this.dispatchEvent(new Event('started'));
     return true;
   }
 
@@ -110,6 +111,7 @@ export class Breeding extends EventTarget {
     rec.spawn++;
     rec.hatch++;
     this._emit();
+    this.dispatchEvent(new Event('started'));
     return uid;
   }
 

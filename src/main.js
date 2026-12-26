@@ -44,6 +44,8 @@ import { toast } from './ui/toast.js';
 import { gain, setRewardPreviews, rewardBusy, creatureGains } from './ui/rewardReveal.js';
 import { setupRenderSettings } from './ui/renderSettings.js';
 import { setupAudioSettings } from './ui/audioSettings.js';
+import { setupNoticeSettings } from './ui/noticeSettings.js';
+import { setupNotices } from './notify/setupNotices.js';
 import { createSound } from './audio/sound.js';
 import { setupSchoolLab } from './expedition/school/schoolLab.js';
 import { segToggle } from './ui/segToggle.js';
@@ -602,6 +604,7 @@ async function boot() {
       reserve.openParcel(id);
       toast(tr('環境保護区の区画が整備されました'));
     },
+    onLongDone: (job) => life.buildDone(job),
     onPenCell: ({ edit, ...r }) => {
       // 形の変更：工事中に生き物が増えて入りきらないなどで変えられなければ、もとの形のまま
       if (edit != null && seaPen.getSection(edit)) {
@@ -1430,7 +1433,7 @@ async function boot() {
       toast(tr('クラウドから読み込みました'));
     },
     beforeSignOut: () => autoSave.flush(),
-    onSignOut: () => location.reload(), // スプラッシュのログインへ戻る
+    onSignOut: () => notices.notifier.clear().finally(() => location.reload()), // スプラッシュのログインへ戻る
     onRedeem: (code) => purchases.redeem(code), // 配布コード（Web 版だけ。付与はサーバー）
   });
   $('btn-online').addEventListener('click', () => {
@@ -1921,7 +1924,7 @@ async function boot() {
     if (visiting) return;
     inventory.collect();
     construction.tick(); // 終わった工事を完了させる（閉じている間に終わった分も）
-    daily.tick();
+    if ($('offline-report').hidden) daily.tick(); // 「おかえりなさい、館長」とログインボーナスを重ねない
     $('nav-map').classList.toggle('has-badge', expeditions.trips.some((t) => expeditions.isDone(t)));
     mapPage.refresh();
     for (const t of finishCleaning(manager.tanks)) {
@@ -2046,6 +2049,27 @@ async function boot() {
       dirtyRatio: tanks.length ? tanks.filter((t) => needsCleaning(t)).length / tanks.length : 0,
     };
   }
+
+  /** 「おかえりなさい、館長」。前のを閉じてから次を出す */
+  let offlineShown = Promise.resolve();
+  const showOffline = () => (offlineShown = offlineShown.then(() => !visiting && life.state.offline && welcomeBack($('offline-report'), { report: life.takeOffline(), economy, save: () => autoSave.flush().catch((err) => console.warn(err.message)) })));
+  // iPhone の通知（アプリ版だけ）。裏に回して戻ったときも、留守の間の収入を起動時と同じ計算で渡す
+  const notices = setupNotices({
+    breeding, construction, wallet,
+    isOwn: () => !visiting,
+    isReady: () => introDone,
+    isBusy: () => guide.active,
+    offlineIncome: () => life.offlineSums(3600, ops.visitorMult).net > 0,
+    onReturn: (at) => {
+      life.settleOffline(new Date(at).toISOString(), ops.visitorMult);
+      showOffline();
+    },
+    onOpen: (kind) => {
+      if (kind === 'care') openBreed();
+      else if (kind !== 'offline') gameSheet.openPanel('mail');
+    },
+  });
+  setupNoticeSettings({ notifier: notices.notifier, after: $('btn-vol-0').closest('.menu-row') });
 
   const clock = new THREE.Clock();
   let splashDone = false; // スプラッシュを閉じてから（セーブ反映後に）チュートリアルを判定する
@@ -2185,7 +2209,7 @@ async function boot() {
     setInterval(() => allianceApi.state && !visiting && document.visibilityState === 'visible' && checkAlliance(), 1800000);
     if (online.recovery) friendPanel.open(); // 再設定メールから来たら新しいパスワードの入力へ
     // 別タブでログアウトしたらこのタブも閉じる
-    online.sb.auth.onAuthStateChange((event) => event === 'SIGNED_OUT' && location.reload());
+    online.sb.auth.onAuthStateChange((event) => event === 'SIGNED_OUT' && notices.notifier.clear().finally(() => location.reload()));
   } else if (import.meta.env.DEV && new URLSearchParams(location.search).has('layout')) {
     startNewAquarium(await pickLayout($('layout-picker'))); // 開発用：オフラインで間取りを試す
   }
@@ -2193,7 +2217,7 @@ async function boot() {
   await splash.hide();
   splashDone = true;
   // 留守中の収入：スプラッシュのあとに「おかえりなさい、館長」で受け取る（メールには出さない）
-  if (!visiting && life.state.offline) await welcomeBack($('offline-report'), { report: life.takeOffline(), economy, save: () => autoSave.flush().catch((err) => console.warn(err.message)) });
+  await showOffline();
   tankShots.request(manager.tanks); // 一覧の写真を先に撮っておく
   // ダイヤ：有償の残高と権利を読み、閉じている間の1日の評価・今日のログインボーナスを渡す
   await purchases.load();
@@ -2212,6 +2236,7 @@ async function boot() {
   // 前回から追加された魚種・採取地を知らせる（他人の水族館を見ているときは出さない）
   if (!visiting) await showNewSpecies({ previews, uid: online.user?.id, onOpenMap: () => mapPage.open(), quiet: tutorial.isNew() }).catch((err) => console.warn(err));
   introDone = true;
+  notices.ready();
   // ゲストへ、アカウント登録の案内（1日1回）
   if (!visiting && !tutorial.isNew()) showGuestNotice({ online, onRegister: () => friendPanel.open('account') }).catch((err) => console.warn(err.message));
 }

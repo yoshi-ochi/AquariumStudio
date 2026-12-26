@@ -3,15 +3,16 @@
 最終更新：2026-12-26
 
 ## いまの状態
-- **App Store**：1.2.1（ビルド 16。英語対応）まで公開済み（2026-12-19 に確認）。出し方は `docs/iphone-release.md` の手順6。次に審査を通す版は、先に `MARKETING_VERSION` を上げる。OTA の下限 `minNativeVersion` は 1.2.0。
+- **App Store**：1.2.1（ビルド 16。英語対応）まで公開済み（2026-12-19 に確認）。出し方は `docs/iphone-release.md` の手順6。次に審査を通す版は、先に `MARKETING_VERSION` を上げる。OTA の下限 `minNativeVersion` は 1.2.2（次に審査を通す版）。
 - **ストアの掲載**：日本語と英語（English (U.S.)。1.2.1 から）。英語のアプリ名は「Aquarium Studio - Akusuta」（「Aquarium Studio」はほかの開発者が使用中）。App内課金12商品の英語の商品名は、商品ごとの版2に入れ、2026-12-19 に審査へ提出した（通るまでは日本語だけが出る）。
 - **作り**：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）。Codemagic の `ios-testflight`（手で動かす。TestFlight まで）と `ios-release`（`v*` のタグで TestFlight → 審査に提出 → 通ったら自動で公開）。main への push では動かない。
 - **ライブアップデート（OTA）**：`@capawesome/capacitor-live-update` を自前の配信で使う。main へのマージで `deploy.yml` が `/AquariumStudio/ota/` に zip と `ota/latest.json` を置き、アプリは起動の画面で最新と比べ、古ければ取って SHA-256 を確かめ、その場で切り替える（電波が無い・遅いときは今の版で始め、次の起動で切り替える。`src/app/liveUpdate.js`）。壊れた版は戻す（20秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。実機は未確認。
 - **配信コンテンツ**（`docs/remote-content.md`）：輪郭で作った新種は、マージだけでアプリに届く。実機は未確認。
 - **課金**：別のアカウントで復元すると、買い切りの解放だけを移す（`iap_transfer`。ダイヤとパスは元に残る。実機は未確認）。ダイヤ・調査隊の解放・「購入を復元」は TestFlight の実機で確かめた（2026-12-02）。館長パスは `aquastu.pass.30days`（非更新サブスクリプションのつもり。RevenueCat ではその種類だが、App Store Connect の API では非消耗型と出る。#386。旧 `aquastu.pass30` は返金用に受け付けるだけ。審査の提出に足さない）。購入・復元の間は全画面の待ち画面（`src/ui/purchaseWait.js`）。
-- **ログイン**：メール・Google・Apple（`docs/social-login.md`）。ゲスト（Supabase の匿名アカウント）は 2026-12 に新規を廃止。前からのゲスト（12/26 に15人、うち課金1人）は続けて遊べ、1日1回、登録を案内する（`src/ui/guestNotice.js`）。
+- **ログイン**：メール・Google・Apple（`docs/social-login.md`）。ゲスト（Supabase の匿名アカウント）は 2026-12 に新規を廃止。前からのゲスト（12/26 に15人、うち課金1人）は続けて遊べ、1日1回、登録を案内する（`src/ui/guestNotice.js`）。Supabase の匿名ログインは 2026-12-26 にオフにした（戻さない。理由は `docs/dev-notes.md`）。
 - **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と2つの `InfoPlist.strings` の3か所をそろえる。
 - **プライバシー**：`PrivacyInfo.xcprivacy`。追跡なし。メールアドレス・ユーザーID・ゲームの進行・購入履歴・位置（正確／おおよそ）はアプリの機能、製品の操作は分析。UserDefaults は CA92.1。
+- **通知**：`@capacitor/local-notifications`（端末の中の予約だけ。プッシュ通知の権限・鍵は不要、集めるデータも増えない）。1.2.2 から。マージすると OTA の下限も 1.2.2 になり、1.2.1 以前には届かなくなる。決まりは `docs/spec.md` の「通知」。
 - **描画が切られたとき**は読み込み直して復帰する（`src/core/contextGuard.js`。2回目で省エネ、3回目で止める）。
 - **Web版からの案内**：購入ボタンは「Web版では購入できません」と App Store へ（`src/online/appLinks.js`）。iPhone の Safari では、ログイン画面と共有ページにもリンクを出す。
 - TestFlight のアプリは常に Sandbox。自分の Apple アカウントのまま買えば請求されない。
@@ -23,7 +24,6 @@
 - 館長パスを30日後に買い直せるか確かめ、商品を作り直すか決める（#386）。
 - 海外の地域への配信（App Store Connect の「価格および配信状況」）を決める。
 - ゲストの新規の廃止に合わせて、App Store Connect の審査メモ（`docs/iphone-release.md`）と英語の概要（`docs/appstore-listing.md`）を貼り直す。次の審査で 5.1.1(v)（ログインなしで使えること）を指摘される可能性がある。
-- マージした版が行き渡ったら、Supabase の Allow anonymous sign-ins をオフにするか決める（古い版の「ログインせずに始める」も止まる）。
 - App Store Connect の「Appのプライバシー」を、上のマニフェストと同じ内容にそろえたか確かめる。
 
 TestFlight か公開版の iPhone で確かめる：
@@ -33,6 +33,7 @@ TestFlight か公開版の iPhone で確かめる：
 - 前からのゲストに登録の案内が出るか。Apple を登録 → ログアウトして Apple で入り直し、同じ水族館に入れるか。館長パス（新しい ID）の購入と期限の表示。
 - ウミウシ館（`aquastu.unlock.slugstage`）の購入と復元。大型流木セット（`aquastu.unlock.bigwood`）の購入 → 獲得アイテム一覧 → 所持品。購入の待ち画面の重なりと閉じ方。
 - ミニゲーム5種：閉じるボタンとゲームの上部の表示が、時計・カメラの穴と重ならず押せるか（縦と横）。網あげ拍子は、途中で着信・イヤホンの抜き差しがあっても続けられるか。
+- 通知（1.2.2）：繁殖か長い工事を始めると案内 → iPhone の確認が出るか、アプリを閉じて届くか、終了したアプリをタップして開いたとき繁殖施設・メールが開くか、設定でオフにすると届かないか。8時間以上裏に置いて戻ると「おかえりなさい、館長」が出るか。
 - 起動から最初の画面まで白く光らないか、裏から戻ったときの描画、「省エネ」の発熱、水族館スタンプの位置の許可（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）、プライバシーポリシーが開くか。
 
 そのほか：

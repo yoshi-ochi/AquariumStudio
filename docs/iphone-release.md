@@ -102,7 +102,7 @@ npm run app:ios        # Xcode が開く
 ゲスト（ログインせずに始める）の新規は 2026-12 に廃止した。ガイドライン 5.1.1(v) は、アカウントが重要な機能でないアプリにログインなしで使えることを求めるので、審査メモでアカウントを使う機能を説明する。
 
 ### ログインの設定（ユーザーの作業）
-- Supabase → Authentication → Sign In / Providers → **Allow anonymous sign-ins** は、ゲストの入口がある古い版が残っている間だけオン。行き渡ったらオフにしてよい
+- Supabase → Authentication → Sign In / Providers → **Allow anonymous sign-ins** はオフのまま（2026-12-26 にオフにした）
 - 「Manual linking」はオンのまま（前からのゲストが Apple・Google を登録するのに使う）
 
 ### デモアカウントを作る（ユーザーの作業）
