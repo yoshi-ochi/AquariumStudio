@@ -20,7 +20,7 @@
 - **訪問を観客の目線で歩く**（#253、`src/visit/`）。
 - **環境保護区のフィールド**：12区画すべてに入れる（生き物が陸・流氷に上がる）。群れの捕食・海鳥の仮の模型つき。決まりは `docs/spec.md`。
 - **店舗運営**は売店と食堂のタブ、**受取拒否**は育成済みの種を放流（#534）。**図鑑と生き物を選ぶ画面**は同じ2段の分類（#533、`speciesGroups.js`・`creatureBrowser.js`）。イルカプール・水槽建造（#174・#178）、留守中の収入（#180）。**繁殖施設**（#540、`src/breeding/`）：育成カプセル、展示水槽での自然繁殖と稚魚の回収、図鑑の「色違い」（`variantKinds.js`）。決まりは `docs/spec.md`。
-- **ミニゲーム5種**（#247、`minigames/*.html`）：ランキングの SQL は本番に適用済み。網あげ拍子の進みは音の時計で数えない（`amiage/rhythm.js`）。
+- **ミニゲーム5種**（#247、`minigames/*.html`）：SQL は適用済み。網あげ拍子は音の時計で数えない（`amiage/rhythm.js`）。「ペンギンキャンプ」（#555、`rescue.html`）は試作で未登録。
 - **BGM と水槽の音**（#353・#360・#388、`src/audio/`）：自作の曲は `tools/audio/genBgm.mjs`。ペンギンは鳴かせない。
 - **連続ログインボーナス**（`src/game/loginStreak.js`・`src/ui/loginBonus.js`）：50〜500 ダイヤ、途切れたら 3,000 ダイヤで回復。決まりは `docs/spec.md`。
 - **ミッション**（`src/ui/missionView.js`・`src/game/missionData.js`）：左上のボタン（アイコンと「デイリー 3/6」か「5-4 (3/4)」。`lifeSystems.js` の `_renderGoal`）から開く。デイリー（最大300ダイヤ＋コイン。行のタップで進める画面へ）と章ごとの目標の2つのタブ。
