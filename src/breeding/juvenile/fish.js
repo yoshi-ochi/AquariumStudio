@@ -3,6 +3,7 @@ import { avgHex, lum, outlineOf } from './outline.js';
 import { bandPolys, calm, emit, paintPoly, spotPoly } from './paint.js';
 import { fishFins } from './fishFins.js';
 import { fishFace } from './fishFace.js';
+import { larvaMarks } from './larvaMarks.js';
 
 /**
  * 魚の幼体。面の細かさは成魚のモデルと同じ（1匹 3,000 面未満）。形は成魚のデータ（outline.js）か S.o・S.F の数値から作り、比率は体の大きさから決める（ratios）。
@@ -17,6 +18,7 @@ import { fishFace } from './fishFace.js';
  *   eyes 平たい魚の目の位置（'pair' か [[t, v], [t, v]]） / yolk 卵黄 [t, 半径, 色] / lamp 誘引突起の灯り [t, v, [dx, dy], 半径, 色]
  *   iris 虹彩の色 / x 糸・ひげ・とげ [[t, v, [dx, dy, dz], 太さ, 色]]（dz が 0 でなければ左右） / n ひれを作らない種類 'PV' など（'J' は吻の近くの口・歯・唇の面）
  *   op 0.9 未満で体とひれが透ける（gutc 透けて見える腸の色）
+ *   armor・spines・teeth 仔魚だけの骨の板・長い棘・歯（larvaMarks.js） / o.mouth 口の切れ目 [[t, v], [t, v]]
  *   nose [t0, p] 額のこぶを消して吻をなだらかにする / round 断面の丸み（小さいほど角ばる。ハコフグ 0.32）
  */
 const MAX = 2850;
@@ -118,6 +120,7 @@ function build(c, anatomy, S, q) {
   fishFace.marks(F);
   fishFins(F);
   fishFace.head(clear ? { ...F, m: core } : F);
+  larvaMarks(F, core);
   if (clear) {
     const mid = (t, v) => [X(t), lerp(O.top(t), O.bot(t), v) * h, 0];
     core.tube([0.2, 0.45, 0.7, 0.98].map((t) => mid(t, 0.42)), [0.005, 0.0045, 0.0035, 0.002], 0xf4f6f4, { n: 4 });

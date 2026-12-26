@@ -15,7 +15,7 @@ const REST = new Set(['rest', 'walk', 'burrow', 'crevice', 'cling']);
 export function nurseryPose(id, S) {
   const plan = S?.plan ?? 'fish';
   const { mode } = behaviorOf(getCreature(id));
-  if (LARVA.has(plan)) return 'swim';
+  if (LARVA.has(plan) || S?.float) return 'swim'; // float：親は底にいるが、この時期は水中を漂う仔魚
   if (plan === 'chick' || !needsWater(id)) return 'dry';
   if (mode === 'raft') return 'top';
   if (DRIFT.has(plan)) return 'drift';

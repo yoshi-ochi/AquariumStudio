@@ -565,3 +565,26 @@
 | カミソリウオ・ニシキフウライウオ | 着底前の透明な稚魚 | [TFH Magazine](https://www.tfhmagazine.com/articles/saltwater/the-cryptic-life-of-ghost-pipefishes-full-article) | 模様の残り方 |
 | リュウグウノツカイ | 透明な仔魚 | [Zoological Letters 2020 の図](https://zoologicalletters.biomedcentral.com/articles/10.1186/s40851-020-00156-6/figures/3) | 鰭条の色 |
 | マイワシ・ニシン・カタクチイワシ・アユ・ワカサギ | シラス期の透ける体 | 一般知識（今回は出典を確かめていない） | 大きさ・色 |
+
+## 親とまったく違う形の仔魚にした種（2026-12-26。上の表のこれらの種の行より、こちらを優先）
+
+「図説」は Fahay『Early Stages of Fishes in the Western North Atlantic Ocean』（NAFO）。該当するページの本文と図を読んだ（図はなぞらず、比率だけを見た）。「抜粋」は検索結果の抜粋だけで、元のページの全文は読んでいない。
+
+| 種 | 姿 | 根拠 | 推定のところ |
+|---|---|---|---|
+| チョウチョウウオ属10種（akebono・togecho・fuuraicho・chouchouuo・chouhan・seguro・misujichou・mizorechou・nisefuurai・foureye） | トリクチス。頭が骨の板に包まれ、後側頭骨・上擬鎖骨・前鰓蓋骨の板が後ろへ張り出す。側扁した銀色の体 | [図説 p1334-1357](https://www.nafo.int/Portals/0/PDFs/fahay/p1334-1357.pdf)、[トリクチスの論文 NMFS PP24](https://archimer.ifremer.fr/doc/00946/105768/118639.pdf)。尾の暗いかげは foureye の図 | foureye 以外は属の特徴から当てはめ。種ごとの体高・色 |
+| ハシナガチョウチョウウオ | 同上。吻がやや長い | 抜粋：[WAS 2021](https://was.org/Meeting/Program/PaperDetail/157682)・[Rising Tide](https://www.risingtideconservation.org/copperband-butterflyfish-chelmon-rostratus-uf-ifas-irrec/)（孵化後10日で骨の板） | 体の比率 |
+| フエヤッコダイ・ハタタテダイ・ムレハタタテダイ・オニハタタテダイ | 同上 | 図説の科の記載（大半の種がトリクチス期を通る） | 種の記載は未確認。吻の長さ・体高 |
+| アカハタ・キジハタ・クエ・ナッソーグルーパー・イタヤラ | 背びれの第2棘と腹びれの棘が長くのび、縁がギザギザ、先が黒い。尾柄に黒点 | [図説 p1208-1259](https://www.nafo.int/Portals/0/PDFs/fahay/p1208-1259.pdf)（イタヤラは種の記載あり）、キジハタの棘の長さは抜粋：[PMC4899557](https://pmc.ncbi.nlm.nih.gov/articles/PMC4899557) | アカハタ・クエ・ナッソーは属から当てはめ。棘の長さ |
+| スジアラ | 同上 | 抜粋：[J-STAGE](https://www.jstage.jst.go.jp/article/jji1950/40/3/40_3_333/_article) | 体の色 |
+| クロマグロ・カツオ・サワラ・イソマグロ | 頭とあごがとても大きく、歯と前鰓蓋の棘がある | [図説 p1418-1461](https://www.nafo.int/Portals/0/PDFs/fahay/p1418-1461.pdf)、[Ueyanagi & Okiyama](https://apps-afsc.fisheries.noaa.gov/Publications/ProcRpt/PR1982-14.pdf) | サワラは同じ属から当てはめ。歯の数 |
+| アカマンボウ | 体高が高く、背びれ前方と腹びれの条が糸状にのびる。体は濃い色 | [図説 p824-841](https://www.nafo.int/Portals/0/PDFs/fahay/p824-841.pdf) | 糸の本数 |
+| タチウオ | 長くとがった吻、背びれの前端にギザギザの棘3本、先へ細る透ける体 | [図説 p1384-1417](https://www.nafo.int/Portals/0/PDFs/fahay/p1384-1417.pdf) | 色素の数 |
+| ハナミノカサゴ | 大きな頭・目・口と、扇形の大きな胸びれ。体に縞はない | [図説 p932-981](https://www.nafo.int/Portals/0/PDFs/fahay/p932-981.pdf)、[Zootaxa 5446](https://mapress.com/zt/article/download/zootaxa.5446.1.1/53395/64091)（同じ属） | この種そのものの記載は未確認 |
+| オニオコゼ | 大きな胸びれで泳ぐ仔魚 | 抜粋：[AGRIS](https://agris.fao.org/search/en/records/6472429f53aa8c896303b75a)・[SpringerPlus 2013](https://springerplus.springeropen.com/articles/10.1186/2193-1801-2-289) | 体と胸びれの色 |
+| ハリセンボン | 棘のない丸い体を透明な皮が包む。上が暗く下が黄色 | [図説 p1558-1603](https://www.nafo.int/Portals/0/PDFs/fahay/p1558-1603.pdf)、色は抜粋：[SAIAB](https://fisheggs-and-larvae.saiab.ac.za/MIA3%20Diodontidae.htm) | 斑の並び |
+| テンガンムネエソ | 前半だけが深く、後ろは細く透ける | [図説 p252-305](https://www.nafo.int/Portals/0/PDFs/fahay/p252-305.pdf)（図は同じ属の別種） | 発光器の数 |
+| ホウライエソ | とても細長く透ける体、短い頭、腸がほぼ全長 | [図説 p306-351](https://www.nafo.int/Portals/0/PDFs/fahay/p306-351.pdf) | 筋節の数 |
+| オオクチホシエソ | 上下に平たい大きな頭、小さな目、体の外へ垂れる腸 | 図説 p306-351（科の記載）、抜粋：[SAIAB](https://fisheggs-and-larvae.saiab.ac.za/FIA3%20Malacosteus.html) | 腸の長さ・色素 |
+
+**調べて変えなかった種**：ツノダシ・オニダルマオコゼ・オニボウズギス・デメニギス・ヒフキアイゴ・トビウオ（仔魚の形の記載を確かめられなかった）、バショウカジキ（すでに図説の姿に合う）、タマカイ・サラサハタ・バラハタなど（独特の幼魚の模様を優先）。

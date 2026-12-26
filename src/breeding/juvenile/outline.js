@@ -142,7 +142,7 @@ export function outlineOf(anatomy, S) {
   const O = { ...(A ?? { rays: [], fins: [], plates: [], sample: () => 0x999999, mode: 0 }) };
   if (S.o) {
     const { o } = S;
-    Object.assign(O, { x0: 0.5, L: o.L ?? 0.82, top: smoothCurve(o.top), bot: smoothCurve(o.bot.map(([t, y]) => [t, -Math.abs(y)])), wid: smoothCurve(o.wid), fins: [], plates: [], rays: [], topView: false, mode: o.mode ?? 0, fine: false, cols: null, rows: null, mouth: null });
+    Object.assign(O, { x0: 0.5, L: o.L ?? 0.82, top: smoothCurve(o.top), bot: smoothCurve(o.bot.map(([t, y]) => [t, -Math.abs(y)])), wid: smoothCurve(o.wid), fins: [], plates: [], rays: [], topView: false, mode: o.mode ?? 0, fine: false, cols: null, rows: null, mouth: o.mouth ?? null });
     if (o.eye) O.eye = o.eye;
   }
   // 額のこぶが無い幼魚：吻端から S.nose[0] までの背の線を、なめらかな弧にする
