@@ -819,7 +819,7 @@ async function boot() {
   const interiorCam = new InteriorCamera(cameraCtl);
   // 観客の目線で館内を歩く（訪問中はエントランスから。自分の館は「館内を歩く」ボタンから。src/visit/）
   const visitWalk = createVisitWalk({ sceneMgr, cameraCtl, room, manager, views, getUnlocked: () => unlocked, getFloor: () => economy.floor, stairsTo });
-  // ベストショットの撮影（src/shot/。試作の間は開発サーバーか ?shot のときだけ）
+  // ベストショットの撮影（src/shot/。iPhone アプリにはまだ出さない）
   const shot = shotEnabled ? createShot({
     sceneMgr, visitWalk, toast, hold: (on) => holdLoop(on), drawFrame: (dt) => drawShotFrame(dt),
     getLevel: () => economy.stage.level,

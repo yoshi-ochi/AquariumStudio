@@ -53,8 +53,9 @@ export class WalkUi {
       const g = m < 0.12 ? 0 : (m - 0.12) / 0.88 / (m || 1);
       this.walk.stick = { x: (x / STICK_R) * g, y: (y / STICK_R) * g };
     };
+    // 前の指がもう押さえていなければ、新しいタッチで取り直す（離した知らせが欠けても効かないままにしない）
     base.addEventListener('pointerdown', (e) => {
-      if (id !== null) return;
+      if (id !== null && id !== e.pointerId && base.hasPointerCapture?.(id)) return;
       id = e.pointerId;
       const r = base.getBoundingClientRect();
       [cx, cy] = [r.left + r.width / 2, r.top + r.height / 2];
@@ -66,15 +67,21 @@ export class WalkUi {
       e.preventDefault();
     });
     base.addEventListener('pointermove', (e) => e.pointerId === id && set(e.clientX - cx, e.clientY - cy));
-    const end = (e) => {
-      if (e.pointerId !== id) return;
+    const release = () => {
       id = null;
       base.classList.remove('on');
       knob.style.transform = '';
       this.walk.stick = { x: 0, y: 0 };
     };
-    base.addEventListener('pointerup', end);
-    base.addEventListener('pointercancel', end);
+    this._releaseStick = release;
+    // 離した知らせは画面のどこに届いても受け取る（スティックの上だけで待つと、倒れたまま歩き続けることがある。src/reserve/fieldView.js と同じ）
+    const end = (e) => id !== null && e.pointerId === id && release();
+    for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, end, true);
+    base.addEventListener('lostpointercapture', (e) => e.target === base && end(e));
+    // iPhone で指の知らせが欠けても、画面から指が全部離れたら止める。アプリを切り替えたときも止める
+    for (const t of ['touchend', 'touchcancel']) window.addEventListener(t, (e) => id !== null && e.touches.length === 0 && release(), true);
+    window.addEventListener('blur', release);
+    document.addEventListener('visibilitychange', () => document.hidden && release());
   }
 
   /** own：自分の館を歩く（ホームの下部メニューなどを隠す） */
@@ -87,7 +94,7 @@ export class WalkUi {
     hint.style.animation = 'none';
     void hint.offsetWidth;
     hint.style.animation = '';
-    if (!on) this.walk.stick = { x: 0, y: 0 };
+    if (!on) this._releaseStick();
   }
 
   /** 歩く（true）／俯瞰（false）の表示を切り替える */
@@ -97,7 +104,7 @@ export class WalkUi {
     if (walking) setIb(this.$('.walk-mode'), 'layers', t('俯瞰で見る'));
     else setIb(this.$('.walk-mode'), 'walk', t('館内を歩く'));
     document.body.classList.toggle('walking', !this.root.hidden && walking);
-    if (!walking) this.walk.stick = { x: 0, y: 0 };
+    if (!walking) this._releaseStick();
   }
 
   /** 毎コマ：近くに階段があれば上下の階へのボタンを出す */

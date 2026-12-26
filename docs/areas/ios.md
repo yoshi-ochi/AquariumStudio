@@ -12,7 +12,7 @@
 - **ログイン**：メール・Google・Apple（`docs/social-login.md`）。ゲスト（Supabase の匿名アカウント）は 2026-12 に新規を廃止。前からのゲスト（12/26 に15人、うち課金1人）は続けて遊べ、1日1回、登録を案内する（`src/ui/guestNotice.js`）。
 - **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と2つの `InfoPlist.strings` の3か所をそろえる。
 - **プライバシー**：`PrivacyInfo.xcprivacy`。追跡なし。メールアドレス・ユーザーID・ゲームの進行・購入履歴・位置（正確／おおよそ）はアプリの機能、製品の操作は分析。UserDefaults は CA92.1。
-- **ベストショット**（#572）：アプリには出ない（Web の `?shot` だけ）。出すのは審査を通す版から。条件は「次にやること」。
+- **ベストショット**（#572）：アプリには出ない（Web 版だけ。`src/shot/shotMode.js` の `shotEnabled`）。出すのは審査を通す版から。条件は「次にやること」。
 - **描画が切られたとき**は読み込み直して復帰する（`src/core/contextGuard.js`。2回目で省エネ、3回目で止める）。
 - **Web版からの案内**：購入ボタンは「Web版では購入できません」と App Store へ（`src/online/appLinks.js`）。iPhone の Safari では、ログイン画面と共有ページにもリンクを出す。
 - TestFlight のアプリは常に Sandbox。自分の Apple アカウントのまま買えば請求されない。
