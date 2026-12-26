@@ -18,17 +18,17 @@ export class Items extends EventTarget {
     this._emit();
   }
 
-  /** ダイヤで買う */
-  buy(id, n = 1) {
+  /** ダイヤで買う。払えたら true */
+  async buy(id, n = 1) {
     const item = getItem(id);
-    if (!item || !this.wallet.spend(item.price * n, `item:${id}`)) return false;
+    if (!item || !(await this.wallet.pay(item.price * n, `item:${id}`))) return false;
     this.add(id, n);
     return true;
   }
 
   /** 1個使う。持っていなければ買って使う（buy=true のとき） */
-  use(id, { buy = false } = {}) {
-    if (this.count(id) < 1 && !(buy && this.buy(id))) return false;
+  async use(id, { buy = false } = {}) {
+    if (this.count(id) < 1 && !(buy && (await this.buy(id)))) return false;
     this.counts[id] -= 1;
     if (!this.counts[id]) delete this.counts[id];
     this._emit();

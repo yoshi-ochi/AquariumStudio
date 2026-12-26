@@ -71,9 +71,9 @@ export class Decor extends EventTarget {
   }
 
   /** ダイヤで解放する（大型流木） */
-  unlockWithDia(def) {
+  async unlockWithDia(def) {
     if (def.unlock !== 'dia' || this.ownsDef(def)) return false;
-    if (!this.wallet.spend(def.diaPrice ?? BIGWOOD_DIA, `unlock:${def.id}`)) return false;
+    if (!(await this.wallet.pay(def.diaPrice ?? BIGWOOD_DIA, `unlock:${def.id}`))) return false;
     this._own(objKey(def.id));
     return true;
   }

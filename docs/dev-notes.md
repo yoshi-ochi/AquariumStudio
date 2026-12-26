@@ -161,10 +161,13 @@
 - 配信コンテンツ（アプリの審査なしで新しい生き物を届ける。`docs/remote-content.md`）：Web版のビルドが `content/`（一覧と種ごとの JSON。写真をトレースした体の種だけ）を Pages に出し、アプリは起動時に入っていない種だけ取り寄せて加える（`src/content/`）。開発サーバーで古いアプリを再現して、種の追加・採取地への追加・隠れていた採取地の公開・図鑑のサムネイルまで確かめた。アプリの実機は未確認（この仕組みを入れたビルドが審査を通ってから効く）。
 
 ## ログイン・購入・App Store へのリンク
+- ダイヤの支払い（`src/management/wallet.js` の `pay`）：有償の分はサーバー（`spend_paid`）で減ったのを確かめてから true を返す。品物は必ず await のあとに渡す。払えない理由は `payfail` で main.js がトーストに出すので、呼ぶ側では出さない。返事だけ届かなかったときは残高を読み直し、減っていれば払えたものとする（`purchases.js` の `_spendPaid`）。ガチャだけは、サーバーの抽選で先に減るので `spendDrawn` を使う。手元の代わりのサーバーで確認。本番の有償ダイヤでは未確認。
+- 購入の復元で別のアカウントへ移ったとき（RevenueCat の TRANSFER。元と先の ID だけが届く）：`iap_transfer` が買い切りの解放を移す。元のアカウントを削除したあとの復元では、移す元の記録が無いので戻らない。
+- アカウント削除は、先に共有の画像（公開ストレージ `share-img`）を消す。消せなければ止めて、やり直してもらう。
 - 認証メール（#451）：Supabase の custom SMTP で Resend から送る（`noreply@miiol.com`。ドメインと DNS はお名前.com）。文面は `supabase/email_templates.md`（ダッシュボードに手で貼る）。送信の結果は Resend の Emails で見る。
 - Google・Apple でのログイン（#163 で本番に入った。`docs/social-login.md`）：Web はもとから Google が有効で、Apple は Supabase の設定待ち。アプリにも出すようにした（Apple は標準のシート、Google はアプリ内 Safari → ディープリンク）。アカウント設定に「ログイン方法」（連携）。削除の前に Apple の連携を取り消す（Edge Function `apple-auth`・`supabase/apple_tokens.sql`。本番への適用はユーザー）。外部サービスの設定は済み（2026-12-03）。Web で、メールのアカウントに Apple を連携 → `apple-auth` の store・revoke がどちらも 200（削除の前に取り消し）まで確かめた。Google の連携と、アプリの全部は未確認。
 - ゲスト（Supabase の匿名アカウント）は、新しくは作れない（入口と `online.guest()` を消した）。前からのゲストのために、`isGuest` の表示・登録・削除は残してある。起動の最後に1日1回、登録を案内する（`src/ui/guestNotice.js`。先に `refreshUser` で、登録済みの人を除く）。偽のログイン情報で画面の動きだけ確認。本物のゲストと実機は未確認。
-- アプリ版だけ、館長パスの非更新サブスクリプション `aquastu.pass.30days`がある（iOS 領域の変更。詳しくは `docs/areas/ios.md`・`docs/spec.md` の「ログイン」）。
+- アプリ版だけ、館長パスの非更新サブスクリプション `aquastu.pass.30days` がある（iOS 領域の変更。詳しくは `docs/areas/ios.md`・`docs/spec.md` の「ログイン」）。
 - ショップの購入：アプリ版は購入・復元の間、全画面の待ち画面（`src/ui/purchaseWait.js`）を出す。Web版は購入ボタンを押せるようにし、押すと同じ画面で「Web版では購入できません」とアプリ版へ案内する（リンクは `src/online/appLinks.js`、公開まで空）。どちらも iOS 領域の変更（詳しくは `docs/areas/ios.md`）。
 - App Store へのリンク（`src/online/appLinks.js` の `appStoreUrl`・`isIOSWeb`）：iPhone の Safari で開いたときだけ、ログイン画面と共有ページの下に出す。ショップの購入ボタンの案内とプライバシーポリシーにもある。UA を差し替えて判定と共有ページの配置だけ確認。iPhone 実機は未確認。
 

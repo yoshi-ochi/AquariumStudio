@@ -171,25 +171,41 @@ export class Purchases {
     if (on) this.onSlugStage?.();
   }
 
+  /** 有償ダイヤをサーバーで減らし、残高を返す（wallet.pay が呼ぶ） */
   async _spendPaid(n, reason) {
-    if (this.mode === 'dev') return writeDev({ ...readDev(), paid: this.wallet.paid });
-    const { error } = await this.online.sb.rpc('spend_paid', { p_amount: n, p_reason: reason });
-    if (error) throw serverError(error.message);
+    const before = this.wallet.paid;
+    if (this.mode === 'dev') {
+      writeDev({ ...readDev(), paid: before - n });
+      return before - n;
+    }
+    const { sb, user } = this.online;
+    const { data, error, status } = await sb.rpc('spend_paid', { p_amount: n, p_reason: reason });
+    if (!error) return data;
+    // 残高を読み直す。返事だけが届かなかった（サーバーでは減っている）なら、払えたものとして品物を渡す
+    const noReply = !status || status >= 500;
+    const now = await sb.from('wallets').select('paid').eq('user_id', user.id).maybeSingle();
+    if (!now.error) {
+      const paid = now.data?.paid ?? 0;
+      if (noReply && paid === before - n) return paid;
+      this.wallet.paid = paid;
+    }
+    throw noReply ? new Error(t('通信できませんでした。接続を確認してください')) : serverError(error.message);
   }
 
   /**
    * 生き物ガチャの乱数（1回に2つ）。有償ダイヤを使う回はサーバーで抽選の乱数を作り、有償ダイヤもサーバーで減らす（gacha.sql）。
-   * { rand, serverPaid } を返す。serverPaid なら wallet.spend は remote: false で呼ぶ
+   * { rand } を返す。端末の残高は、このあと wallet.spendDrawn で減らす
    */
   async gachaRandom(cat, count, paidPart) {
     if (this.mode === 'dev' || paidPart <= 0) {
       const a = new Uint32Array(count * 2);
       crypto.getRandomValues(a);
-      return { rand: [...a].map((x) => x / 2 ** 32), serverPaid: false };
+      if (paidPart > 0) writeDev({ ...readDev(), paid: this.wallet.paid - paidPart });
+      return { rand: [...a].map((x) => x / 2 ** 32) };
     }
     const { data, error } = await this.online.sb.rpc('gacha_draw', { p_machine: cat, p_count: count, p_paid: paidPart });
     if (error) throw serverError(error.message);
-    return { rand: data, serverPaid: true };
+    return { rand: data };
   }
 
   /**
