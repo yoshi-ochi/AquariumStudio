@@ -77,10 +77,12 @@ export class WalkUi {
     base.addEventListener('pointercancel', end);
   }
 
-  show(on) {
+  /** own：自分の館を歩く（ホームの下部メニューなどを隠す） */
+  show(on, own = false) {
     this.root.hidden = !on;
+    document.body.classList.toggle('strolling', on && own);
     document.body.classList.toggle('walking', on && this.walking);
-    // 操作の説明は訪問のたびに出し直す（数秒で消える）
+    // 操作の説明は歩き始めるたびに出し直す（数秒で消える）
     const hint = this.$('.walk-hint');
     hint.style.animation = 'none';
     void hint.offsetWidth;

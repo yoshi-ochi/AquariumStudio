@@ -19,7 +19,7 @@ const KEYS = {
 };
 
 /**
- * 訪問中の「館内を歩く」視点。観客の目の高さにカメラを置き、仮想スティック・キーで歩き、ドラッグで向きを変える。
+ * 「館内を歩く」視点（訪問中と、自分の館）。観客の目の高さにカメラを置き、仮想スティック・キーで歩き、ドラッグで向きを変える。
  * 歩いている間はカメラ操作（OrbitControls）を止め、毎コマこちらでカメラを置く。
  * 水槽を見ている間・全館や外観の表示中などは止め（paused）、戻ったら同じ場所から続ける。
  */
@@ -65,14 +65,18 @@ export class WalkMode {
     window.addEventListener('blur', () => this.keys.clear());
   }
 
-  /** 歩き始める。最初はエントランスの正面（+Z の端）から奥を向いて入館する */
-  enter() {
+  /**
+   * 歩き始める。最初はエントランスの正面（+Z の端）から奥を向いて入館する。
+   * here：いま見ている階から始める（1階以外なら、その階の階段の前）
+   */
+  enter({ here = false } = {}) {
     const cam = this.sceneMgr.camera;
     const c = this.cameraCtl.controls;
     this.saved = { fov: cam.fov, min: c.minDistance, max: c.maxDistance, minPolar: c.minPolarAngle, maxPolar: c.maxPolarAngle };
     this.active = true;
     this.paused = false;
-    this._entrance();
+    if (here && this.getFloor() !== 0) this._arrive();
+    else this._entrance();
     this._apply(true);
   }
 
@@ -132,6 +136,14 @@ export class WalkMode {
     this.nav = new WalkNav(plan, objs, this.manager);
   }
 
+  /** 止めている間に物の大きさや位置が変わったかもしれないので調べ直し、立てなくなっていたら近くへずらす */
+  _recheck() {
+    this._syncNav(true);
+    if (this.nav.ok(this.pos.x, this.pos.z)) return;
+    const p = this.nav.nearest(this.pos.x, this.pos.z);
+    if (p) this.place(p);
+  }
+
   /** 近くにある階段（なければ null） */
   stairsNear() {
     if (!this.active || this.paused || !this.nav) return null;
@@ -150,6 +162,7 @@ export class WalkMode {
     this.paused = false;
     // 階が外から切り替わった（表示の一覧など）：その階の階段の前、なければ最初の展示室へ
     if (this.getFloor() !== this.floor) this._arrive();
+    else if (resumed) this._recheck();
     this._syncNav();
     const k = this.keys;
     const turn = (k.has('tr') ? 1 : 0) - (k.has('tl') ? 1 : 0);

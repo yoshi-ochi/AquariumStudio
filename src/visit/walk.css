@@ -1,4 +1,4 @@
-/* ---------- 訪問中に館内を歩く（src/visit/） ---------- */
+/* ---------- 館内を歩く（訪問中と自分の館。src/visit/） ---------- */
 #walk-ui[hidden], #walk-map[hidden] { display: none; }
 #walk-ui { position: fixed; inset: 0; z-index: 24; pointer-events: none; }
 #walk-ui > * { pointer-events: auto; }
@@ -18,8 +18,14 @@
 @keyframes walk-hint-out { to { opacity: 0; } }
 #walk-ui.bird .walk-stick, #walk-ui.bird .walk-stairs, #walk-ui.bird .walk-hint { display: none; }
 /* 歩いている間は表示の切り替え（全館・外観・階）を隠す。階はマップと階段で移る */
-body.walking #view-rail, body.walking #hint { display: none; }
-body:not([data-mode=home]) #walk-ui { display: none; }
+body.walking #view-rail, body.walking[data-mode=home] #hint { display: none; }
+body:not([data-mode=home]) #walk-ui, body.map-open #walk-ui { display: none; }
+/* 自分の館：ホームの操作を隠し、メニューやシートより下に出す */
+body.strolling #bottom-nav, body.strolling #side-actions, body.strolling #goal-card { display: none; }
+body.strolling #walk-ui { z-index: 15; }
+body.strolling #game-sheet { bottom: 0; padding-bottom: calc(12px + var(--safe-bottom)); }
+body.strolling :is(.walk-stick, .walk-btns) { bottom: calc(28px + var(--safe-bottom)); }
+body.strolling .walk-stairs { bottom: calc(166px + var(--safe-bottom)); }
 
 #walk-map { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4, 16, 28, .55); }
 .wm-panel { display: flex; flex-direction: column; gap: 8px; width: min(600px, calc(100vw - 16px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }

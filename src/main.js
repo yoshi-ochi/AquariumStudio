@@ -449,6 +449,7 @@ async function boot() {
       syncGround();
       document.body.dataset.view = m;
     },
+    onWalk: () => startStroll(),
   });
   document.body.dataset.view = 'floor';
   await splash.paint('setup', 0.5); // 部屋づくり（重い）のあとに1コマ描く。このあとの最初の館の配置も重い
@@ -682,7 +683,7 @@ async function boot() {
   });
   // 水槽のほか、イルカプールと生け簀もタップで展示の画面を開く
   const view = new ViewInteraction({
-    sceneMgr, manager, onTankTap: (tank) => openTank(tank),
+    sceneMgr, manager, onTankTap: (tank) => openTank(tank, { sheet: !visitWalk.own }), // 歩いている間は水槽だけを映す（管理は ✎ から）
     onStairsTap: (stairs, e) => openStairsMenu(stairs, e),
     // 部屋の床を長押し：部屋の中から見渡すプレビュー
     onFloorLongPress: (e) => {
@@ -799,8 +800,20 @@ async function boot() {
   });
   hall.isBusy = () => inPlace.active || mover.active || remover.active || renovator.active;
   const interiorCam = new InteriorCamera(cameraCtl);
-  // 訪問中は、エントランスから観客の目線で館内を歩く（src/visit/）
+  // 観客の目線で館内を歩く（訪問中はエントランスから。自分の館は「館内を歩く」ボタンから。src/visit/）
   const visitWalk = createVisitWalk({ sceneMgr, cameraCtl, room, manager, views, getUnlocked: () => unlocked, getFloor: () => economy.floor, stairsTo });
+  /** 自分の館を観客の目線で歩く（いま見ている階から）。「俯瞰で見る」でホームに戻る */
+  function startStroll() {
+    if (visiting || mode !== 'home' || views.mode !== 'floor' || interiorCam.busy) return;
+    if (guide.active) return toast(tr('案内を終えてから歩けます'));
+    exitRoomView();
+    gameSheet.close();
+    friendPanel.close();
+    mapPage.close();
+    shell.toggleMenu(false);
+    views.tween = null; // 全館・外観から戻るカメラの移動を止める
+    visitWalk.start({ own: true });
+  }
   const interior = new InteriorInteraction({
     sceneMgr, cameraCtl, manager, economy, customizer, toast,
     onPlacementChange: (id) => {
@@ -916,6 +929,7 @@ async function boot() {
 
   function enterHallEdit() {
     exitRoomView();
+    visitWalk.endOwn();
     views.setMode('floor');
     mode = 'hall-edit';
     view.enabled = false;
@@ -1214,6 +1228,7 @@ async function boot() {
   function applySnapshot(data) {
     const reset = applyCreatureReset(data);
     if (mode !== 'home') goHome();
+    visitWalk.endOwn();
     views.setMode('floor');
     setLayout(data.room?.layout ?? pendingLayout ?? DEFAULT_LAYOUT);
     // 間取りを広げる前（版4未満）の壁の編集は、壁の位置が変わるので使わない
@@ -1805,6 +1820,7 @@ async function boot() {
             gameSheet.close();
             mapPage.close();
             if (mode !== 'home') goHome();
+            visitWalk.endOwn();
             // 1階の表示に切り替え（階の表示も合わせる）、切り替えのカメラ移動を止めて生け簀を映す
             views.goFloor(0);
             views.tween = null;
@@ -2100,6 +2116,7 @@ async function boot() {
     cameraCtl.update();
     sceneMgr.fitNear(sceneMgr.camera.position.distanceTo(cameraCtl.controls.target));
     visitWalk.update(dt, mode !== 'home' || interiorCam.busy || views.mode !== 'floor' || !!roomView || mapPage.isOpen);
+    zoneLabels.group.visible = views.mode === 'floor' && !visitWalk.onFoot; // 未解放の名札は壁越しに見えるので、歩いている間は隠す
     manager.updateClips();
     const editTank = mode === 'interior-edit' ? interior.tank : null;
     setRockEdit(editTank); // 水槽内の編集中：手元の水槽だけ岩を1個ずつ描く（tanks/rockLod.js）
@@ -2122,6 +2139,7 @@ async function boot() {
     room.updateOcclusion(sceneMgr.camera.position, cameraCtl.controls.target, dt);
     life.crowd.setVisible(showVisitors && views.mode === 'floor' && mode !== 'interior-edit' && mode !== 'tank' && !mapPage.isOpen);
     if (!visiting && introDone && !rewardBusy()) tutorial.check(); // ログインボーナスなどの獲得アイテム一覧を閉じてから
+    if (guide.active && mode === 'home') visitWalk.endOwn(); // 案内はホームのボタンを指すので俯瞰に戻す
     if (guide.active) guide.update(guideState(time), !visiting && splashDone);
     life.crowd.update(dt, economy.visitors, visiting ? 80 : ops.satisfaction);
     if (!visiting) ops.update(dt, opsContext, economy);
