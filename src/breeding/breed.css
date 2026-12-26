@@ -13,10 +13,11 @@
 .cap-fry.f1 { left: 21%; top: 32%; }
 .cap-fry.f2 { left: 45%; top: 45%; }
 .cap-fry.f3 { left: 23%; top: 58%; }
+.cap-art > .cap-mom { left: -7%; top: 14%; width: 114%; }
 .cap-bar { display: block; width: 84%; height: 5px; margin-top: 2px; overflow: hidden; background: #dfe9ef; border-radius: 3px; }
 .cap-bar > i { display: block; height: 100%; background: var(--ok); }
 .cap-care { position: absolute; top: 4px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; color: #fff; background: #ef3b6b; border: 2px solid #fff; border-radius: 50%; font-size: 13px; font-style: normal; line-height: 1; animation: cap-beat 1.4s ease-in-out infinite; }
-.cap-fry, .cap-pa { animation: cap-swim 3.6s ease-in-out infinite alternate; }
+.cap-fry, .cap-pa, .cap-mom { animation: cap-swim 3.6s ease-in-out infinite alternate; }
 .cap-pa.b, .cap-fry.f2 { animation-delay: -1.8s; }
 .cap-bub { animation: cap-rise 3s linear infinite; }
 @keyframes cap-beat { 50% { transform: scale(1.16); } }
@@ -55,4 +56,4 @@ body[data-mode=tank]:not(.visiting) #fry-btn:not([hidden]) { display: flex; }
 .zc-pop > b { font-size: 12px; }
 .zc-pop .zc-set.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-@media (prefers-reduced-motion: reduce) { .cap-care, .cap-fry, .cap-pa, .cap-bub, #fry-btn { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cap-care, .cap-fry, .cap-pa, .cap-mom, .cap-bub, #fry-btn { animation: none; } }

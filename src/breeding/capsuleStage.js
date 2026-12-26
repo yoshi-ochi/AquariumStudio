@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { QUALITY } from '../core/quality.js';
 import { juveniles } from './juvenileShots.js';
 import { buildCapsule, H } from './capsuleScene.js';
+import { buildMotherScene } from './motherScene.js';
+import { expecting } from './breedData.js';
 
 /**
  * 選んだ育成カプセルの3D表示。描くのは常に1つで、見えていない間は止める。
@@ -77,7 +79,7 @@ export class CapsuleStage {
     if (job.stage === 2 && !J) return false;
     if (!this.renderer) this._init();
     this._clear();
-    this.body = buildCapsule(job, deep, J);
+    this.body = expecting(job) ? buildMotherScene(job, deep) : buildCapsule(job, deep, J);
     this.scene.add(this.body.still, this.body.turn);
     this.key = key;
     return true;

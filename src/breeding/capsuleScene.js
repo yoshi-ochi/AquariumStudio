@@ -3,13 +3,13 @@ import { mulberry32 } from '../tanks/random.js';
 import { getCreature } from '../expedition/creatureData.js';
 import { buildCreature } from '../expedition/creatureBuilder.js';
 import { categoryOf } from '../expedition/speciesCategories.js';
-import { modeOf } from './breedData.js';
 import { nurseryPose, parentPose } from './nurseryPose.js';
 import { fitSize, moveOne, placeOne } from './broodMotion.js';
+import { ownShape } from './pregnant.js';
 
 /**
  * 3Dの育成カプセルの中身を作る（絵は capsule.js、描画は capsuleStage.js）。色と形は絵とそろえる。
- * 産卵・妊娠は親のペア、ふ化は卵（クラゲはストロビラ、産む種は親のまま）、保育は育てている数の幼体。
+ * 産卵は親のペア、ふ化は卵（クラゲはストロビラ）、保育は育てている数の幼体。妊娠・出産はカプセルを使わない（motherScene.js）。
  */
 export const R = 0.6; // 筒の半径
 export const H = 0.96; // 筒の高さ
@@ -21,8 +21,8 @@ const TURN = Math.PI * 2;
 const SHOW = [0, 0.56, 0.5, 0.43, 0.38, 0.34, 0.31];
 const PAIR = 0.52;
 
-const mat = (color, o) => new THREE.MeshLambertMaterial({ color, ...o });
-const clear = (color, opacity, side = THREE.FrontSide) => new THREE.MeshBasicMaterial({ color, opacity, side, transparent: true, depthWrite: false });
+export const mat = (color, o) => new THREE.MeshLambertMaterial({ color, ...o });
+export const clear = (color, opacity, side = THREE.FrontSide) => new THREE.MeshBasicMaterial({ color, opacity, side, transparent: true, depthWrite: false });
 
 /** 角の丸い筒の断面（回して作る） */
 function profile(r, top, round = 0.17) {
@@ -59,7 +59,7 @@ function jar(deep, dry) {
 
 const M = new THREE.Matrix4();
 /** 同じ形をまとめて描く。at：[x, y, z, 大きさ] の一覧 */
-function many(geo, m, at) {
+export function many(geo, m, at) {
   const mesh = new THREE.InstancedMesh(geo, m, at.length);
   at.forEach(([x, y, z, s], i) => mesh.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, y, z)));
   mesh.frustumCulled = false;
@@ -95,27 +95,17 @@ function strobila(n) {
   return g;
 }
 
-/** 生き物の形は館内の3Dと共有なので、写しを使う（描画の仕組みが別で、片付けが互いに影響しないように）。近くで見る形だけ残す */
-function ownShape(o, copies) {
-  const lod = o.userData.lod;
-  if (lod) {
-    lod.autoUpdate = false;
-    lod.levels.forEach((l, i) => (l.object.visible = !i));
-    for (const l of lod.levels.slice(1)) lod.remove(l.object);
-  }
-  o.traverse((m) => {
-    if (!m.geometry) return;
-    if (!copies.has(m.geometry)) copies.set(m.geometry, m.geometry.clone());
-    m.geometry = copies.get(m.geometry);
-  });
-  return o;
+/** 泡を low から高さ high ぶん昇らせる */
+export function moveBubbles(mesh, drops, time, low, high) {
+  drops.forEach((d, i) => mesh.setMatrixAt(i, M.makeScale(d.s, d.s, d.s).setPosition(Math.cos(d.a) * d.r, low + ((d.t + time * 0.12) % 1) * high, Math.sin(d.a) * d.r)));
+  mesh.instanceMatrix.needsUpdate = true;
 }
 
 /** J：幼体モデル（juvenile/index.js）。幼体の無い種は、絵と同じく親を小さく見せる。{ still 入れ物, turn 指で回す中身, update, dispose } */
 export function buildCapsule(job, deep, J) {
   const c = getCreature(job.id);
   const kind = categoryOf(c);
-  const eggs = job.stage === 1 && modeOf(job.id) !== 'live';
+  const eggs = job.stage === 1;
   const young = job.stage === 2;
   const own = young && J?.hasJuvenile(job.id);
   const laid = eggs && (kind === 'bird' || kind === 'reptile');
@@ -165,9 +155,7 @@ export function buildCapsule(job, deep, J) {
     update(time) {
       for (const f of list) moveOne(f, time);
       if (eggs && !laid) turn.children[0].rotation.set(Math.sin(time * 0.8) * 0.03, 0, Math.cos(time * 0.6) * 0.03); // 水流でゆれる
-      if (!bubbles) return;
-      drops.forEach((d, i) => bubbles.setMatrixAt(i, M.makeScale(d.s, d.s, d.s).setPosition(Math.cos(d.a) * d.r, 0.05 + ((d.t + time * 0.12) % 1) * (WATER - 0.07), Math.sin(d.a) * d.r)));
-      bubbles.instanceMatrix.needsUpdate = true;
+      if (bubbles) moveBubbles(bubbles, drops, time, 0.05, WATER - 0.07);
     },
     dispose() {
       for (const g of [still, turn]) g.traverse((m) => {

@@ -156,7 +156,7 @@ import { FieldView } from './reserve/fieldView.js';
 import { returnTankToStock } from './breeding/variants.js';
 import { FryButton } from './breeding/fryButton.js';
 import { setVariantShotsReady } from './breeding/variantShots.js';
-import { setJuvenileShotsReady } from './breeding/juvenileShots.js';
+import { setBreedShotsReady } from './breeding/shotQueue.js';
 import { NurseryTanks } from './breeding/nurseryTanks.js';
 import { GachaView } from './ui/gachaView.js';
 import { StampView } from './ui/stampView.js';
@@ -1795,7 +1795,7 @@ async function boot() {
     diner: new DinerView({ expeditions, economy, previews, toast, isOpen: () => unlocked.has('diner') }),
   });
   setVariantShotsReady(() => gameSheet.view === 'zukan' && gameSheet.render());
-  setJuvenileShotsReady(() => gameSheet.view === 'breed' && gameSheet.render());
+  setBreedShotsReady(() => gameSheet.view === 'breed' && gameSheet.render());
   life.panels.zukan.view.onRefuse = () => gameSheet.openPanel('refuse');
   const gameSheet = new GameSheet({
     el: $('game-sheet'), economy, inventory, expeditions, ops, previews, toast,

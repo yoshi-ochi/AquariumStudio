@@ -1,6 +1,8 @@
 import { getCreature } from '../expedition/creatureData.js';
-import { modeOf } from './breedData.js';
+import { expecting } from './breedData.js';
 import { juvenileShot } from './juvenileShots.js';
+import { motherShot } from './motherScene.js';
+import { parentPose } from './nurseryPose.js';
 
 /** 育成カプセルの絵（ガラスの筒の中に、段階に合わせて親・卵・稚魚を描く）。中身は CSS（breed.css）で並べる */
 const EGGS = [[34, 70, 7], [50, 75, 8], [65, 69, 7], [42, 58, 6], [57, 57, 7], [50, 44, 5]];
@@ -18,15 +20,20 @@ const glass = (inner, deep) => `<svg viewBox="0 0 100 112" aria-hidden="true">
 
 const eggs = `<g class="cap-eggs">${EGGS.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc98a" stroke="#e08a3a" stroke-width="1.200"/><circle cx="${x + 1.5}" cy="${y + 1}" r="${r * 0.32}" fill="#5a3a28"/>`).join('')}</g>`;
 
+/** 妊娠・出産の段階：カプセルに入れず、水の中（陸の種は敷材の上）にお腹の大きい親を1頭 */
+const scene = (dry, deep) => `<svg viewBox="0 0 100 112" aria-hidden="true">${dry
+  ? '<ellipse cx="50" cy="82" rx="42" ry="11" fill="#d9c39a"/>'
+  : `<ellipse cx="50" cy="58" rx="46" ry="38" fill="${deep ? '#24598a' : '#a6e0f1'}"/>${BUBBLES.map(([x, y, r]) => `<circle class="cap-bub" cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".75"/>`).join('')}`}</svg>`;
+
 /** job が無ければ空のカプセル */
 export function capsuleArt(previews, job, deep) {
   if (!job) return `<span class="cap-art">${glass('<path d="M50 48v20M40 58h20" stroke="#fff" stroke-width="5" stroke-linecap="round"/>', deep)}</span>`;
   const src = previews.get(`creature:${job.id}`) ?? '';
   const img = (cls, url = src) => `<img class="${cls}" src="${url}" alt="">`;
-  // 産む種（妊娠）は、出産までは親がカプセルにいる
-  const live = modeOf(job.id) === 'live';
-  const showEggs = job.stage === 1 && !live;
+  const rare = `r${getCreature(job.id)?.rarity ?? 1}`;
+  if (expecting(job)) return `<span class="cap-art ${rare}">${scene(parentPose(job.id) === 'dry', deep)}${img('cap-mom', motherShot(job.id) || src)}</span>`;
+  const showEggs = job.stage === 1;
   const fry = job.stage === 2 ? juvenileShot(job.id) || src : ''; // 幼体の画像（撮れるまでと、モデルの無い種は親の画像）
   const fish = job.stage === 2 ? ['f1', 'f2', 'f3'].map((k) => img(`cap-fry ${k}`, fry)).join('') : showEggs ? '' : `${img('cap-pa a')}${img('cap-pa b')}`;
-  return `<span class="cap-art r${getCreature(job.id)?.rarity ?? 1}">${glass(showEggs ? eggs : '', deep)}${fish}</span>`;
+  return `<span class="cap-art ${rare}">${glass(showEggs ? eggs : '', deep)}${fish}</span>`;
 }
