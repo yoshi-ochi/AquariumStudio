@@ -1,3 +1,4 @@
+import { ib } from '../ui/iconBtn.js';
 import { part } from '../ui/sheetPatch.js';
 import { getItem } from '../management/walletData.js';
 import { dia } from '../ui/currency.js';
@@ -54,14 +55,14 @@ export class ShotRankView {
     const d = box.data;
     if (!d) return box.error ? this._error(box) : `<p class="gs-empty">${t('読み込み中…')}</p>`;
     const today = jstToday();
-    const nav = `<div class="sf-period"><button data-act="sf-prev" aria-label="${t('前の期間')}" ${addDays(d.start, BACK) < today ? 'disabled' : ''}>‹</button><b>${spanText(this.kind, d.start, d.end)}</b><button data-act="sf-next" aria-label="${t('次の期間')}" ${d.end >= today ? 'disabled' : ''}>›</button></div>`;
+    const nav = `<div class="sf-period"><button data-act="sf-prev" aria-label="${t('前の期間')}" ${addDays(d.start, BACK) < today ? 'disabled' : ''}>${ib('prevDay', t('前の期間'))}</button><b>${spanText(this.kind, d.start, d.end)}</b><button data-act="sf-next" aria-label="${t('次の期間')}" ${d.end >= today ? 'disabled' : ''}>${ib('nextDay', t('次の期間'))}</button></div>`;
     const me = d.me ? t('あなた：{0}位（いいね {1}）', [num(d.me.pos), num(d.me.points)]) : t('ワールドに投稿して、いいねを1つ以上もらうと順位に入ります。');
     const rows = d.rows.length ? `<div class="sf-ranks">${d.rows.map((r) => this._row(r, this.feed.uid)).join('')}</div>` : `<p class="gs-empty">${t('まだ順位がありません。')}</p>`;
     return `${nav}<p class="gs-empty">${this._note(d)}</p><p class="mg-me">${me}</p>${rows}${box.error ? this._error(box) : ''}`;
   }
 
   _error(box) {
-    return `<p class="gs-empty">${esc(box.error)}</p><button data-act="sf-again">${t('再読み込み')}</button>`;
+    return `<p class="gs-empty">${esc(box.error)}</p><button data-act="sf-again">${ib('reload', t('再読み込み'))}</button>`;
   }
 
   _archive() {
@@ -77,7 +78,7 @@ export class ShotRankView {
     let foot = '';
     if (box.error) foot = this._error(box);
     else if (box.loading) foot = `<p class="gs-empty">${t('読み込み中…')}</p>`;
-    else if (box.more) foot = `<button data-act="sf-older">${t('続きを読み込む')}</button>`;
+    else if (box.more) foot = `<button data-act="sf-older">${ib('moreList', t('続きを読み込む'))}</button>`;
     else if (!box.groups.length && box.at) foot = `<p class="gs-empty">${t('まだ順位が確定した期間がありません。')}</p>`;
     return `<p class="gs-empty">${t('3位までの投稿を、順位の確定から30日残しています。いいねは押せますが、順位は変わりません。')}</p>${groups}${part(`<div class="sf-foot">${foot}</div>`)}`;
   }
@@ -91,7 +92,7 @@ export class ShotRankView {
 
   html() {
     const kinds = KINDS.map(([id, label]) => `<button data-act="sf-kind" data-id="${id}" class="${this.kind === id ? 'active' : ''}">${label}</button>`).join('');
-    const bar = `<div class="sf-bar"><div class="sp-seg">${kinds}</div><button data-act="sf-archive">${this.archive ? t('順位に戻る') : t('アーカイブ')}</button></div>`;
+    const bar = `<div class="sf-bar"><div class="sp-seg">${kinds}</div><button data-act="sf-archive">${this.archive ? ib('back', t('順位に戻る')) : ib('archive', t('アーカイブ'))}</button></div>`;
     return bar + (this.archive ? this._archive() : this._board() + this._rewards());
   }
 

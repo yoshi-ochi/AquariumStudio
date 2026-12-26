@@ -1,3 +1,4 @@
+import { ib, setIb } from '../ui/iconBtn.js';
 import { askConfirm, choose } from '../ui/dialog.js';
 import { t } from '../i18n/i18n.js';
 import { serverText } from '../i18n/serverText.js';
@@ -50,12 +51,12 @@ export class ShotViewer {
     const media = p.kind === 'video' ? `<video src="${src}" poster="${poster}" autoplay loop muted playsinline></video>` : `<img src="${src}" alt="">`;
     this.el.innerHTML = `
       <div class="sv-box" role="dialog" aria-modal="true" aria-label="${t('ベストショット')}">
-        <div class="sv-head"><div><b>${nameOf(p)}</b><small>${t('館のレベル {0}', [num(p.level)])} ・ ${timeText(p.at)}</small></div><button type="button" class="pill" data-act="close" aria-label="${t('閉じる')}">✕</button></div>
+        <div class="sv-head"><div><b>${nameOf(p)}</b><small>${t('館のレベル {0}', [num(p.level)])} ・ ${timeText(p.at)}</small></div><button type="button" class="pill" data-act="close" aria-label="${t('閉じる')}">${ib('close', t('閉じる'))}</button></div>
         <div class="sv-media">${media}<p hidden>${t('混み合っています。少し待ってからお試しください')}</p></div>
         <div class="shot-acts">
           <button type="button" class="pill sv-like" data-act="like"></button>
           <button type="button" class="pill accent" data-act="tie" hidden></button>
-          <button type="button" class="pill" data-act="menu">${this.own ? t('削除') : t('その他')}</button>
+          <button type="button" class="pill" data-act="menu">${this.own ? ib('trash', t('削除')) : ib('dots', t('その他'))}</button>
         </div>
       </div>`;
     this.el.hidden = false;
@@ -100,7 +101,7 @@ export class ShotViewer {
     const btn = this.el.querySelector('[data-act="tie"]');
     if (tie === undefined || this.id !== id || !btn) return;
     this.tie = tie;
-    btn.textContent = tie === 'sent' ? t('申請中') : tie ? t('この館を訪問') : t('フレンド申請');
+    setIb(btn, ...(tie === 'sent' ? ['clock', t('申請中')] : tie ? ['enter', t('この館を訪問')] : ['userAdd', t('フレンド申請')]));
     btn.disabled = tie === 'sent';
     btn.hidden = false;
   }

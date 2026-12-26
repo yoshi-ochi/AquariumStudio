@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import { getDef, INTERIOR_DEFS } from '../tanks/tankData.js';
 import { objKey, byCount } from '../decor/decorData.js';
 import { parseCustomId, registerCustomIds } from '../tanks/customTanks.js';
@@ -52,7 +53,7 @@ export class StockView {
     registerCustomIds(ids.filter((id) => id.startsWith('cx_'))); // 特注の水槽の定義（まだ無ければ作る）
     const tanks = ids.map(defOrNull).filter(Boolean).map((d) => ({
       key: `tank:${d.id}`, img: `<img src="${this.previews.get(d.id) ?? ''}" alt="">`, label: tankShortName(d), n: inv.count(d.id), tone: 'tank',
-      title: d.name, text: t('館内に置けます。置く場所はレイアウトの画面でタップします。'), button: `<button data-act="place" data-id="${d.id}" class="primary">${t('設置')}</button>`,
+      title: d.name, text: t('館内に置けます。置く場所はレイアウトの画面でタップします。'), button: `<button data-act="place" data-id="${d.id}" class="primary">${ib('enter', t('設置'))}</button>`,
     }));
     const orders = inv.orders.map((o, i) => {
       const d = defOrNull(o.defId);

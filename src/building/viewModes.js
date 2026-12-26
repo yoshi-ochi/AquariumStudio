@@ -1,8 +1,8 @@
+import { ib } from '../ui/iconBtn.js';
 import * as THREE from 'three';
 import { BASEMENT, floorLabel, floorLevel, floorOrder, isExtraFloor as isWing, wingCount, slugCount, CELL_SIZE, ZONE_TYPE, zoneAt } from './blueprint.js';
 import { buildFloorModel } from './floorModel.js';
 import { Exterior, wingCenter } from './exterior.js';
-import { icon } from '../ui/icons.js';
 import { t as tr } from '../i18n/i18n.js';
 
 /** フロアを上下に離して並べる全館ビューの階の間隔(m) */
@@ -56,7 +56,7 @@ export class ViewModes {
     const key = floors.join(',');
     if (key === this.railKey) return;
     this.railKey = key;
-    this.railEl.innerHTML = `<div class="vr-top"><button class="vr-cur" aria-haspopup="listbox" aria-label="${tr('表示の切り替え')}"></button><button class="vr-walk">${tr('{0}館内を歩く', [icon('people', 16)])}</button></div>
+    this.railEl.innerHTML = `<div class="vr-top"><button class="vr-cur" aria-haspopup="listbox" aria-label="${tr('表示の切り替え')}"></button><button class="vr-walk">${ib('walk', tr('館内を歩く'))}</button></div>
       <div class="vr-list" role="listbox" hidden><button data-view="stack">${tr('全館')}</button><button data-view="exterior">${tr('外観')}</button>
       ${floors.map((f) => `<button data-floor="${f}" class="${isWing(f) ? 'wing' : ''}">${floorLabel(f)}</button>`).join('')}</div>`;
   }

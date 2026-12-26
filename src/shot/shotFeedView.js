@@ -1,3 +1,4 @@
+import { ib, tabIb } from '../ui/iconBtn.js';
 import { part } from '../ui/sheetPatch.js';
 import { t } from '../i18n/i18n.js';
 import { cell, esc, num } from './shotCell.js';
@@ -59,14 +60,14 @@ export class ShotFeedView {
 
   _list() {
     const box = this._box;
-    const sort = (id, label) => `<button data-act="sf-sort" data-id="${id}" class="${this.sort === id ? 'active' : ''}">${label}</button>`;
-    const head = `<div class="sf-bar"><div class="sp-seg rf-seg">${sort('new', t('新着'))}${sort('hot', t('今日の人気'))}</div><button data-act="sf-reload">${t('再読み込み')}</button></div>`;
+    const sort = (id, ic, label) => `<button data-act="sf-sort" data-id="${id}" class="${this.sort === id ? 'active' : ''}">${tabIb(ic, label)}</button>`;
+    const head = `<div class="sf-bar"><div class="sp-seg rf-seg">${sort('new', 'clock', t('新着'))}${sort('hot', 'flame', t('今日の人気'))}</div><button data-act="sf-reload">${ib('reload', t('再読み込み'))}</button></div>`;
     const mine = `<p class="gs-empty">${this._mine()}</p>`;
     const cells = box.ids.map((id) => part(cell(this.feed.post(id)))).join('');
     let foot = '';
-    if (box.error) foot = `<p class="gs-empty">${esc(box.error)}</p>${box.ids.length ? `<button data-act="sf-more">${t('続きを読み込む')}</button>` : ''}`;
+    if (box.error) foot = `<p class="gs-empty">${esc(box.error)}</p>${box.ids.length ? `<button data-act="sf-more">${ib('moreList', t('続きを読み込む'))}</button>` : ''}`;
     else if (box.loading) foot = `<p class="gs-empty">${t('読み込み中…')}</p>`;
-    else if (box.more) foot = `<button data-act="sf-more" class="sf-more">${t('続きを読み込む')}</button>`;
+    else if (box.more) foot = `<button data-act="sf-more" class="sf-more">${ib('moreList', t('続きを読み込む'))}</button>`;
     else if (!box.ids.length && box.at) {
       const empty = this.tab === 'ally' ? t('同盟の仲間の投稿はまだありません。同盟に入ると、仲間の投稿がここに並びます。') : t('まだ投稿がありません。');
       foot = `<p class="gs-empty">${empty}</p>`;
@@ -77,8 +78,8 @@ export class ShotFeedView {
   html() {
     if (!this.api.ready) return `<p class="gs-empty">${t('投稿の機能は準備中です')}</p>`;
     if (!this.api.uid) return `<p class="gs-empty">${t('ログインすると、みんなのベストショットを見られます。')}</p>`;
-    const tab = (id, label) => `<button data-act="sf-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${label}</button>`;
-    const tabs = `<div class="sp-seg zk-mode sf-tabs">${tab('world', t('ワールド'))}${tab('ally', t('同盟'))}${tab('rank', t('ランキング'))}</div>`;
+    const tab = (id, ic, label) => `<button data-act="sf-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${tabIb(ic, label)}</button>`;
+    const tabs = `<div class="sp-seg zk-mode sf-tabs">${tab('world', 'globe', t('ワールド'))}${tab('ally', 'ally', t('同盟'))}${tab('rank', 'trophy', t('ランキング'))}</div>`;
     return tabs + (this.tab === 'rank' ? this.rank.html() : this._list());
   }
 

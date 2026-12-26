@@ -1,9 +1,17 @@
+import { tabIb } from './iconBtn.js';
 import { GROUP_LABELS, groupOf } from '../tanks/tankData.js';
 import { coin as yen } from './currency.js';
 import { icon } from './icons.js';
 import { t as tr } from '../i18n/i18n.js';
 import { hostNote } from './hostCards.js';
 
+
+/** 分類のタブのアイコン（ui/iconsAct.js） */
+const GROUP_ICONS = {
+  tank: 'tankFish', structure: 'stairs', rock: 'rock', coral: 'coral', soft: 'anemone', seaweed: 'seaweed', decor: 'driftwood', land: 'floe',
+  hostSponge: 'sponge', hostAnimal: 'hydroid', hostPlant: 'algae',
+  decorHall: 'frame', decorLobby: 'sofa', decorShow: 'showcase', decorFun: 'gift', decorBack: 'box', decorArea: 'flag', decorPlant: 'pot', decorWall: 'wall',
+};
 
 /**
  * 編集シートのタブ + カタログカード。
@@ -43,11 +51,12 @@ export class Catalog {
     this.activeTab = id;
     const extra = this.extraTabs.find((t) => t.id === id);
     this.tabsEl.innerHTML = [
-      ...this.groups.map((g) => [g, GROUP_LABELS[g]]),
-      ...this.extraTabs.map((t) => [t.id, t.label]),
+      ...this.groups.map((g) => [g, GROUP_ICONS[g] ?? 'box', GROUP_LABELS[g]]),
+      ...this.extraTabs.map((t) => [t.id, t.icon, t.label]),
     ]
-      .map(([tid, label]) => `<button data-tab="${tid}" class="${tid === id ? 'active' : ''}">${label}</button>`)
+      .map(([tid, ic, label]) => `<button data-tab="${tid}" class="${tid === id ? 'active' : ''}">${tabIb(ic, label)}</button>`)
       .join('');
+    this.tabsEl.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 名前が出て広がったタブを見切れさせない
     this.cardsEl.hidden = !!extra;
     if (!extra) this._renderCards();
     this.cardsEl.scrollLeft = 0; // タブを替えたら先頭のカードから
@@ -104,7 +113,7 @@ export class Catalog {
       const dia = def.unlock === 'dia' && !this.isOwned(def); // ダイヤで解放する物（押すと解放の確認）
       card.classList.toggle('dia-locked', dia);
       let badge = card.querySelector('.lock');
-      const text = locked ? tr('🔒 ステージ{0}', [def.requiredStage]) : dia ? tr('{0}{1}で解放', [icon('gem', 12), def.diaPrice]) : '';
+      const text = locked ? `${icon('lock', 11)} ${tr('ステージ{0}', [def.requiredStage])}` : dia ? tr('{0}{1}で解放', [icon('gem', 12), def.diaPrice]) : '';
       if (text && !badge) {
         badge = document.createElement('span');
         badge.className = 'lock';

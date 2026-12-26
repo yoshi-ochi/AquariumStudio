@@ -1,8 +1,10 @@
+import { installConfirm } from './ui/confirmClick.js';
 import './style.css';
 import './breeding/breed.css';
 import '@fontsource/m-plus-rounded-1c/500.css';
 import '@fontsource/m-plus-rounded-1c/700.css';
 import './ui/theme.css';
+import './ui/iconBtn.css';
 import * as THREE from 'three';
 import { SceneManager } from './core/scene.js';
 import { QUALITY } from './core/quality.js';
@@ -81,6 +83,7 @@ import { Operations } from './management/operations.js';
 import { CleanView, StaffView, ShopView } from './ui/opsViews.js';
 import { finishCleaning, needsCleaning } from './tanks/tankCleaning.js';
 import { icon } from './ui/icons.js';
+import { ib, setIb, fillIcons, esc } from './ui/iconBtn.js';
 import { AllianceApi } from './online/allianceApi.js';
 import { AllianceView } from './ui/allianceView.js';
 import { newToken } from './ui/allianceClaims.js';
@@ -168,6 +171,9 @@ import { startNews, deliverNews } from './online/news.js';
 import { t as tr, LOCALE, lang, LANGS, setLang } from './i18n/i18n.js';
 
 countPageView('game'); // Web版を開いた回数（日ごとの合計。supabase/page_views.sql）
+
+fillIcons();
+installConfirm(); // index.html に直接書いたボタンの中身
 
 const $ = (id) => document.getElementById(id);
 const MIN_SPLASH_MS = 1800;
@@ -340,11 +346,11 @@ async function boot() {
       });
       document.addEventListener('pointerdown', (ev) => !ev.target.closest('#stairs-pop') && (pop.hidden = true));
     }
-    const item = (dir, mark) => {
+    const item = (dir) => {
       const to = stairsTo(stairs.userData.floor, dir);
-      return to == null ? '' : `<button data-floor="${to}">${tr('{0} {1}へ', [mark, floorLabel(to)])}</button>`;
+      return to == null ? '' : `<button data-floor="${to}">${ib(dir, tr('{0}へ', [floorLabel(to)]), floorLabel(to))}</button>`;
     };
-    const items = item('up', '▲') + item('down', '▼');
+    const items = item('up') + item('down');
     pop.innerHTML = `<b>${tr('階段')}</b>${items || `<small>${tr('ほかの階はまだありません')}</small>`}`;
     pop.style.left = `${Math.min(e.clientX, innerWidth - 150)}px`;
     pop.style.top = `${Math.min(e.clientY, innerHeight - 130)}px`;
@@ -723,7 +729,9 @@ async function boot() {
     onClipboard: (show) => {
       const b = $('btn-paste');
       b.hidden = !show;
-      b.textContent = hall.pasting ? tr('✓ 貼り付け終了') : hall.clipboards.length > 1 ? tr('📋 貼り付け（{0}）', [hall.clipboards.length]) : tr('📋 貼り付け');
+      b.classList.toggle('active', hall.pasting);
+      if (hall.pasting) setIb(b, 'pasteEnd', tr('貼り付け終了'));
+      else setIb(b, 'paste', tr('水槽を貼り付け'), hall.clipboards.length > 1 ? hall.clipboards.length : '');
     },
   });
   afterApplyRoom = () => hall.refreshCenters();
@@ -769,7 +777,10 @@ async function boot() {
     },
   });
   /** 部屋の「クリア」は、部屋を選んでいる間だけ出す */
-  const syncRoomClear = () => ($('btn-room-clear').hidden = mode !== 'hall-edit' || !editRoom);
+  const syncRoomClear = () => {
+    $('btn-room-clear').hidden = mode !== 'hall-edit' || !editRoom;
+    roomBackBtn.hidden = $('btn-room-clear').hidden;
+  };
   $('btn-room-clear').addEventListener('click', () => {
     if (!editRoom) return;
     hall.cancelPlacement();
@@ -840,7 +851,7 @@ async function boot() {
       $('btn-clear').hidden = !h.tank;
       $('btn-undo').hidden = !h.tank;
       $('btn-undo').disabled = !h.size;
-      $('btn-undo').textContent = h.size ? tr('↶ 戻す {0}', [h.size]) : tr('↶ 戻す');
+      setIb($('btn-undo'), 'undo', tr('元に戻す'), h.size || '');
     },
   });
   $('btn-undo').addEventListener('click', () => interior.undo());
@@ -949,8 +960,8 @@ async function boot() {
     // 部屋を選んでから編集する（水槽内の編集から戻ったときは、その部屋の編集のまま）
     hall.setEnabled(!!editRoom);
     room.setEditVisible(true);
-    catalog.setDefs(HALL_DEFS, [{ id: 'build', label: tr('水槽建造') }, { id: 'room', label: tr('部屋') }, { id: 'expand', label: tr('増築') }]);
-    shell.setMode('hall-edit', tr('館内レイアウト編集'));
+    catalog.setDefs(HALL_DEFS, [{ id: 'build', label: tr('水槽建造'), icon: 'tankNew' }, { id: 'room', label: tr('部屋'), icon: 'roller' }, { id: 'expand', label: tr('増築'), icon: 'expand' }]);
+    shell.setMode('hall-edit', hallTitle());
     syncRoomClear();
     shell.setHint(editRoom ? HINT.hall : HINT.pick);
   }
@@ -1102,7 +1113,7 @@ async function boot() {
     cam.position.copy(c.target).addScaledVector(dir, -0.05);
     Object.assign(c, { minDistance: 0.05, maxDistance: 0.05, minPolarAngle: 0.15, maxPolarAngle: Math.PI - 0.15, enablePan: false, enableZoom: false, enableRotate: true, rotateSpeed: -0.45 });
     c.update();
-    previewBtn.textContent = tr('{0} のプレビューを終わる', [zone.name]);
+    setIb(previewBtn, 'close', tr('{0} のプレビューを終わる', [zone.name]), esc(zone.name));
     previewBtn.hidden = false;
     shell.setHint(tr('ドラッグで部屋の中を見渡せます'));
   }
@@ -1117,11 +1128,9 @@ async function boot() {
 
   // ---- レイアウト編集：部屋をタップして、その部屋を真上から見た2Dの画面で編集する ----
   let editRoom = null; // { zone, saved }
-  const roomBackBtn = document.createElement('button');
-  roomBackBtn.id = 'room-back';
-  roomBackBtn.hidden = true;
-  roomBackBtn.textContent = tr('部屋を選び直す');
-  $('room-bar').prepend(roomBackBtn);
+  const roomBackBtn = $('room-back');
+  /** 上のバーの題名：部屋を選んでいる間はその部屋の名前 */
+  const hallTitle = () => (editRoom ? getZone(editRoom.zone).name : tr('館内レイアウト編集'));
   roomBackBtn.addEventListener('click', () => leaveRoomEdit());
   function enterRoomEdit(zoneId) {
     const zone = getZone(zoneId);
@@ -1146,7 +1155,7 @@ async function boot() {
     roomPanel.setFocus(zoneId);
     syncHall();
     inPlace.setActive(catalog.activeTab === 'build');
-    roomBackBtn.textContent = tr('{0} ・ 部屋を選び直す', [zone.name]);
+    $('mode-title').textContent = hallTitle();
     roomBackBtn.hidden = false;
     syncRoomClear();
     shell.setHint(HINT.hall);
@@ -1166,6 +1175,7 @@ async function boot() {
     inPlace.setActive(false);
     renovator.close();
     if (mode === 'hall-edit') {
+      $('mode-title').textContent = hallTitle();
       hall.setEnabled(false);
       shell.setHint(HINT.pick);
     }
@@ -1675,7 +1685,7 @@ async function boot() {
     pin: null,
     html() {
       const name = String(this.pin?.label ?? '').replace(/[&<>"']/g, '');
-      return `<div class="st-sum"><b>${tr('{0} さんの水族館', [name])}</b><small>${this.pin?.kind === 'ally' ? tr('同盟の仲間') : tr('フレンド')}</small><button data-act="place-visit" class="primary">${tr('訪問する')}</button></div>`;
+      return `<div class="st-sum"><b>${tr('{0} さんの水族館', [name])}</b><small>${this.pin?.kind === 'ally' ? tr('同盟の仲間') : tr('フレンド')}</small><button data-act="place-visit" class="primary">${ib('enter', tr('訪問する'))}</button></div>`;
     },
     act(act) {
       if (act !== 'place-visit') return false;
@@ -2053,6 +2063,7 @@ async function boot() {
    * カメラの投影をずらす（OrbitControls の注視点は変えない）。
    */
   let viewShift = 0;
+  let editorTop = -1; // 編集シート（＋詳細パネル）の上端の、画面の下からの高さ
   const editorEl = $('editor');
   const panelEl = $('detail-panel');
   function updateViewShift() {
@@ -2061,6 +2072,7 @@ async function boot() {
     if (!editorEl.hidden) top = editorEl.getBoundingClientRect().top;
     if (!editorEl.hidden && !panelEl.hidden) top = Math.min(top, panelEl.getBoundingClientRect().top);
     const target = Math.max(0, (h - top) / 2 - 20);
+    if (editorTop !== h - top) document.documentElement.style.setProperty('--editor-h', `${(editorTop = h - top)}px`); // ヒントを編集シートの上に置く
     viewShift += (target - viewShift) * 0.2;
     const cam = sceneMgr.camera;
     if (viewShift < 0.5) {
