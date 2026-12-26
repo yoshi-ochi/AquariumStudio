@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import * as D from './data.js';
-import { heroGeo, axeGeo, penguinGeo, bearGeo, scarfGeo, flat, cyl } from './models.js';
+import { heroGeo, axeGeo, penguinGeo, flat, cyl } from './models.js';
+import { Bears, SORE } from './bear.js';
 import { Pad, Tag, mat } from './labels.js';
 import { t } from '../../i18n/i18n.js';
 
@@ -24,8 +25,7 @@ export function instanced(scene, geo, material, max, tint = false) {
 }
 const turn = (from, to, k) => { const d = to - from; return from + Math.atan2(Math.sin(d), Math.cos(d)) * k; };
 const TINT = D.BEAR_COLORS.map((c) => new THREE.Color(c));
-const PLAIN = new THREE.Color('#ffffff');
-const HOT = new THREE.Color('#ffffff').multiplyScalar(2.2);
+const RED = new THREE.Color(D.BOSS.color);
 const COLD = new THREE.Color('#b4e0ff');
 const WARM = new THREE.Color('#ffffff');
 const TRAIL = 9;
@@ -35,15 +35,12 @@ const AXE_GLOW = ['#ffffff', '#9fe8ff', '#5cc8ff', '#ffe45c', '#ff9f3d', '#ff7fe
 export class View {
   constructor(scene) {
     this.scene = scene;
-    this.bears = instanced(scene, bearGeo(), flat, 90, true);
-    this.scarves = instanced(scene, scarfGeo(), flat, 90, true);
+    this.bears = new Bears(scene, 80);
     this.guests = instanced(scene, penguinGeo('guest'), flat, 60, true);
     this.hunters = instanced(scene, penguinGeo('hunter'), flat, 10);
     this.carriers = instanced(scene, penguinGeo('carrier'), flat, 10);
     this.shade = instanced(scene, new THREE.CircleGeometry(0.62, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#23405f', transparent: true, opacity: 0.22, depthWrite: false }), 170);
-    this.boss = new THREE.Mesh(bearGeo(true), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-    this.boss.add(new THREE.Mesh(scarfGeo(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: D.BOSS.color })));
-    this.boss.visible = false;
+    this.boss = new Bears(scene, 1, SORE);
     this.hero = new THREE.Group();
     this.axe = new THREE.Mesh(axeGeo(0), flat);
     this.axe.position.set(0.5, 1.15, 0.05);
@@ -52,7 +49,7 @@ export class View {
     this.whirl = new THREE.Mesh(new THREE.RingGeometry(0.62, 1, 40, 1, 0, 5.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     this.trail = instanced(scene, new THREE.ShapeGeometry(new THREE.Shape([[-0.5, -0.32], [0, 0.18], [0.5, -0.32], [0.5, 0.05], [0, 0.55], [-0.5, 0.05]].map(([x, y]) => new THREE.Vector2(x, y)))).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd21f', side: THREE.DoubleSide, depthWrite: false, transparent: true }), TRAIL);
     this.mark = new THREE.Mesh(cyl(0.62, 0, 1.1, 10), new THREE.MeshBasicMaterial({ color: '#ffd21f' }));
-    scene.add(this.boss, this.hero, this.slash, this.whirl, this.mark);
+    scene.add(this.hero, this.slash, this.whirl, this.mark);
     this.pads = Object.keys(D.PADS).map((id) => ({ id, pad: new Pad(scene) }));
     this.shopMat = mat(scene, D.SHOP.x, D.SHOP.z - 1.7, 3.4, 1.7, '#ff7a5c');
     this.cashMat = mat(scene, D.CASH.x, D.CASH.z, 2.9, 2.5, '#3ecb72');
@@ -86,28 +83,19 @@ export class View {
   _shade(x, z, s) { if (this.n < 170) put(this.shade, this.n++, x, 0.045, z, 0, s); }
 
   _bears(sim, T) {
-    let i = 0;
     for (const c of sim.bears) {
-      if (i >= 90) break;
       const s = 1.05;
       const deep = Math.max(0, 1 - c.age * 3.5) * 1.5; // 雪の中から出てくる（大きさは変えない）
-      const w = Math.sin(T * 13 + c.id * 1.7);
-      // 走ると前後に揺れ、斬られると縮む
-      for (const m of [this.bears, this.scarves]) put(m, i, c.x, Math.abs(w) * 0.12 - deep, c.z, c.yaw, s * (1 + c.hit * 0.18), s * (1 - c.hit * 0.25), w * 0.1, w * 0.04);
-      this.bears.setColorAt(i, c.hit > 0.45 ? HOT : PLAIN);
-      this.scarves.setColorAt(i++, TINT[Math.min(c.area, TINT.length - 1)]);
+      const w = Math.sin(c.gait * 2);
+      this.bears.add(c.gait, TINT[Math.min(c.area, TINT.length - 1)], c.hit > 0.45, c.x, Math.abs(w) * 0.05 - deep, c.z, c.yaw, s * (1 + c.hit * 0.14), s * (1 - c.hit * 0.2), w * 0.03, 0);
       if (!deep) this._shade(c.x, c.z, s * 1.25);
     }
-    for (const m of [this.bears, this.scarves]) { m.count = i; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
+    this.bears.flush();
     const b = sim.boss;
-    this.boss.visible = Boolean(b);
-    if (!b) return this.bossTag.hide();
-    const step = Math.sin(T * 6);
+    if (!b) { this.boss.flush(); return this.bossTag.hide(); }
     // 鼻先が体の円に収まるよう、少し後ろへずらす
-    this.boss.position.set(b.x - Math.sin(b.yaw) * 1.2, Math.abs(step) * 0.25, b.z - Math.cos(b.yaw) * 1.2);
-    this.boss.rotation.set(0, b.yaw, step * 0.07);
-    this.boss.scale.setScalar(D.BOSS.size * (1 + b.hit * 0.06));
-    this.boss.material.emissive.setRGB(b.hit > 0.5 ? 0.3 : 0, 0, 0);
+    this.boss.add(T * 5, RED, b.hit > 0.7, b.x - Math.sin(b.yaw) * 1.2, 0, b.z - Math.cos(b.yaw) * 1.2, b.yaw, D.BOSS.size * (1 + b.hit * 0.04), undefined, 0, Math.sin(T * 5) * 0.025);
+    this.boss.flush();
     this._shade(b.x, b.z, 5);
     this.bossTag.show(b.x, 5.6, b.z, t('巨大グマ'), '#ff4a3c', Math.max(0, b.hp / b.max), 4.4);
   }

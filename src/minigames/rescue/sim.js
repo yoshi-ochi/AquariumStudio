@@ -58,7 +58,7 @@ export class CampSim {
       if (Math.abs(q.x) < D.HALF_W && q.z > D.Z0 && dist(q, this.p) > (near ? 3 : 6)) break;
     }
     const hp = D.bearHp(this.area);
-    this.bears.push({ id: this.nextId++, x: Math.max(-D.HALF_W, Math.min(D.HALF_W, q.x)), z: Math.max(D.Z0, q.z), yaw: this.rnd() * 6.28, hp, max: hp, area: this.area, hit: 0, age: 0, walk: this.rnd() * 9 });
+    this.bears.push({ id: this.nextId++, x: Math.max(-D.HALF_W, Math.min(D.HALF_W, q.x)), z: Math.max(D.Z0, q.z), yaw: this.rnd() * 6.28, hp, max: hp, area: this.area, hit: 0, age: 0, gait: this.rnd() * 6.28, walk: this.rnd() * 9 });
   }
 
   step(dt, dir) {
@@ -109,6 +109,7 @@ export class CampSim {
         c.yaw = Math.atan2(this.p.x - c.x, this.p.z - c.z);
         v = d > 1.3 ? D.BEAR.speed : 0;
       } else if ((c.walk -= dt) < 0) { c.walk = 2 + this.rnd() * 3; c.yaw = this.rnd() * 6.28; }
+      c.gait += v * dt * 3.6; // 進んだ分だけ脚を動かす
       c.x = Math.max(-D.HALF_W, Math.min(D.HALF_W, c.x + Math.sin(c.yaw) * v * dt));
       c.z = Math.max(D.Z0, Math.min(1, c.z + Math.cos(c.yaw) * v * dt));
       this._push(c, D.STOVE, this.warm + 0.5);

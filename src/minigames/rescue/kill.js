@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as D from './data.js';
-import { bearGeo, scarfGeo, flat } from './models.js';
+import { Bears } from './bear.js';
 import { instanced, put } from './view.js';
 
 const BODY = 46;
@@ -23,8 +23,7 @@ function starGeo(points, inner) {
 export class KillFx {
   constructor(scene, fx) {
     this.fx = fx;
-    this.mesh = instanced(scene, bearGeo(), flat, BODY, true);
-    this.scarf = instanced(scene, scarfGeo(), flat, BODY, true);
+    this.mesh = new Bears(scene, BODY);
     const star = (color, order) => {
       const m = instanced(scene, starGeo(9, 0.5), new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, depthWrite: false }), STAR);
       m.renderOrder = order;
@@ -74,7 +73,6 @@ export class KillFx {
   tick(dt, tilt) {
     for (const l of this.later) if ((l.t -= dt) <= 0) l.run();
     this.later = this.later.filter((l) => l.t > 0);
-    let i = 0;
     for (const b of this.bodies) {
       b.t += dt;
       b.vy -= 26 * dt;
@@ -84,15 +82,12 @@ export class KillFx {
       if (b.y < 0.3 && b.vy < 0) { b.y = 0.3; b.vy *= -0.45; b.vx *= 0.6; b.vz *= 0.6; }
       if (b.t >= b.life) continue;
       const k = b.t / b.life;
-      this.mesh.setColorAt(i, b.t < 0.07 ? C.set('#ffffff').multiplyScalar(2.4) : C.set('#ffffff'));
-      this.scarf.setColorAt(i, C.set(b.color));
-      // 最後は雪に沈んで消える（大きさは変えない）
-      for (const m of [this.mesh, this.scarf]) put(m, i, b.x, b.y - Math.max(0, k - 0.7) * 6 * b.size, b.z, b.yaw, b.size, undefined, b.rx * b.t, b.rz * b.t);
-      i++;
+      // 脚をばたつかせながら飛び、最後は雪に沈んで消える（大きさは変えない）
+      this.mesh.add(b.t * 26, C.set(b.color), b.t < 0.07, b.x, b.y - Math.max(0, k - 0.7) * 6 * b.size, b.z, b.yaw, b.size, undefined, b.rx * b.t, b.rz * b.t);
     }
     this.bodies = this.bodies.filter((b) => b.t < b.life);
-    for (const m of [this.mesh, this.scarf]) { m.count = i; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
-    i = 0;
+    this.mesh.flush();
+    let i = 0;
     for (const s of this.stars) {
       s.t += dt / 0.24;
       if (s.t >= 1) continue;
