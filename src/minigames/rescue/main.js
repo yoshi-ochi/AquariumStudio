@@ -106,7 +106,7 @@ function finish() {
   $('r-score').textContent = fmt(score);
   $('r-best').textContent = isBest ? t('自己ベスト更新！') : t('自己ベスト {0}', [fmt(best)]);
   $('r-served').textContent = fmt(s.served);
-  $('r-crabs').textContent = fmt(s.crabs);
+  $('r-bears').textContent = fmt(s.bears);
   $('r-boss').textContent = `${s.boss} / ${D.RAIDS.length}`;
   show('result');
   MG.finish(score, { ...s });
@@ -172,11 +172,11 @@ function react(e) {
         banner(t('雪がとけて広がった！'), 'rush');
       } else floats.add(`${D.PADS[e.id].name} Lv ${e.lv + 1}`, e.x, e.z, 'up', 2.4);
       break;
-    case 'raid': banner(t('巨大ガニが来た！'), 'danger'); shake = 1; buzz(60); break;
+    case 'raid': banner(t('巨大グマが来た！'), 'danger'); shake = 1; buzz(60); break;
     case 'bossdown':
       kills.boss(e, p);
       fan(24, 24, (d) => fx.send('bill', { x: e.x, y: 1.5, z: e.z }, { x: D.CASH.x, y: 0.6, z: D.CASH.z }, d));
-      banner(t('巨大ガニをたおした！'), 'rush');
+      banner(t('巨大グマをたおした！'), 'rush');
       shake = 1.7;
       punch = 2;
       freeze = 0.3;
@@ -216,7 +216,7 @@ function hud() {
   text('meat', `${sim.bag}/${sim.cap}`);
   $('meat').parentElement.classList.toggle('full', sim.full);
   text('hint', goalText(goal));
-  $('teach').classList.toggle('move', D.TIME - sim.time < 6 && sim.stats.crabs === 0);
+  $('teach').classList.toggle('move', D.TIME - sim.time < 6 && sim.stats.bears === 0);
 }
 
 function tick(real) {

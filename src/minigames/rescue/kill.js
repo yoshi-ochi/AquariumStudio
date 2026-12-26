@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as D from './data.js';
-import { crabGeo, flat } from './models.js';
+import { bearGeo, scarfGeo, flat } from './models.js';
 import { instanced, put } from './view.js';
 
 const BODY = 46;
@@ -19,11 +19,12 @@ function starGeo(points, inner) {
   return new THREE.ShapeGeometry(s);
 }
 
-/** 倒した瞬間の演出：カニが回りながら吹っ飛ぶ・衝撃マーク・時間差の爆発 */
+/** 倒した瞬間の演出：ホッキョクグマが回りながら吹っ飛ぶ・衝撃マーク・時間差の爆発 */
 export class KillFx {
   constructor(scene, fx) {
     this.fx = fx;
-    this.mesh = instanced(scene, crabGeo(), flat, BODY, true);
+    this.mesh = instanced(scene, bearGeo(), flat, BODY, true);
+    this.scarf = instanced(scene, scarfGeo(), flat, BODY, true);
     const star = (color, order) => {
       const m = instanced(scene, starGeo(9, 0.5), new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, depthWrite: false }), STAR);
       m.renderOrder = order;
@@ -48,13 +49,13 @@ export class KillFx {
 
   /** @param {boolean} mine 主人公が倒した（仲間のときは控えめ） */
   kill(e, hero) {
-    const color = D.CRAB_COLORS[Math.min(e.area, 6)];
+    const color = D.BEAR_COLORS[Math.min(e.area, 6)];
     this.launch(e.x, e.z, e.mine ? hero : D.STOVE, 1.05, color);
     this.star(e.x, 0.9, e.z, e.mine ? 1.9 : 1);
     this.fx.burst(e.x, 0.6, e.z, e.mine ? 16 : 6, [color, '#ffffff', '#ffe05c'], 9);
   }
 
-  /** 巨大ガニ：連続で爆発してから、空へ吹っ飛ぶ */
+  /** 巨大グマ：連続で爆発してから、空へ吹っ飛ぶ */
   boss(e, hero) {
     for (let i = 0; i < 7; i++) {
       const last = i === 6;
@@ -66,7 +67,7 @@ export class KillFx {
         this.fx.ring(x, z, last ? 15 : 5, last ? '#ffe05c' : '#ffffff');
       } });
     }
-    this.launch(e.x, e.z, hero, 3.5, '#d3263f', 1.25);
+    this.launch(e.x, e.z, hero, D.BOSS.size, D.BOSS.color, 1.25);
   }
 
   /** @param {number} tilt カメラの傾き（衝撃マークを正面に向ける） */
@@ -83,13 +84,14 @@ export class KillFx {
       if (b.y < 0.3 && b.vy < 0) { b.y = 0.3; b.vy *= -0.45; b.vx *= 0.6; b.vz *= 0.6; }
       if (b.t >= b.life) continue;
       const k = b.t / b.life;
-      this.mesh.setColorAt(i, b.t < 0.07 ? C.set('#ffffff').multiplyScalar(2.4) : C.set(b.color));
+      this.mesh.setColorAt(i, b.t < 0.07 ? C.set('#ffffff').multiplyScalar(2.4) : C.set('#ffffff'));
+      this.scarf.setColorAt(i, C.set(b.color));
       // 最後は雪に沈んで消える（大きさは変えない）
-      put(this.mesh, i++, b.x, b.y - Math.max(0, k - 0.7) * 6 * b.size, b.z, b.yaw, b.size, undefined, b.rx * b.t, b.rz * b.t);
+      for (const m of [this.mesh, this.scarf]) put(m, i, b.x, b.y - Math.max(0, k - 0.7) * 6 * b.size, b.z, b.yaw, b.size, undefined, b.rx * b.t, b.rz * b.t);
+      i++;
     }
     this.bodies = this.bodies.filter((b) => b.t < b.life);
-    this.mesh.count = i;
-    this.mesh.instanceMatrix.needsUpdate = this.mesh.instanceColor.needsUpdate = true;
+    for (const m of [this.mesh, this.scarf]) { m.count = i; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
     i = 0;
     for (const s of this.stars) {
       s.t += dt / 0.24;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as D from './data.js';
-import { heroGeo, axeGeo, penguinGeo, crabGeo, flat, cyl } from './models.js';
+import { heroGeo, axeGeo, penguinGeo, bearGeo, scarfGeo, flat, cyl } from './models.js';
 import { Pad, Tag, mat } from './labels.js';
 import { t } from '../../i18n/i18n.js';
 
@@ -23,7 +23,8 @@ export function instanced(scene, geo, material, max, tint = false) {
   return m;
 }
 const turn = (from, to, k) => { const d = to - from; return from + Math.atan2(Math.sin(d), Math.cos(d)) * k; };
-const TINT = D.CRAB_COLORS.map((c) => new THREE.Color(c));
+const TINT = D.BEAR_COLORS.map((c) => new THREE.Color(c));
+const PLAIN = new THREE.Color('#ffffff');
 const HOT = new THREE.Color('#ffffff').multiplyScalar(2.2);
 const COLD = new THREE.Color('#b4e0ff');
 const WARM = new THREE.Color('#ffffff');
@@ -34,12 +35,14 @@ const AXE_GLOW = ['#ffffff', '#9fe8ff', '#5cc8ff', '#ffe45c', '#ff9f3d', '#ff7fe
 export class View {
   constructor(scene) {
     this.scene = scene;
-    this.crabs = instanced(scene, crabGeo(), flat, 90, true);
+    this.bears = instanced(scene, bearGeo(), flat, 90, true);
+    this.scarves = instanced(scene, scarfGeo(), flat, 90, true);
     this.guests = instanced(scene, penguinGeo('guest'), flat, 60, true);
     this.hunters = instanced(scene, penguinGeo('hunter'), flat, 10);
     this.carriers = instanced(scene, penguinGeo('carrier'), flat, 10);
     this.shade = instanced(scene, new THREE.CircleGeometry(0.62, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#23405f', transparent: true, opacity: 0.22, depthWrite: false }), 170);
-    this.boss = new THREE.Mesh(crabGeo(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: '#d3263f' }));
+    this.boss = new THREE.Mesh(bearGeo(true), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    this.boss.add(new THREE.Mesh(scarfGeo(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: D.BOSS.color })));
     this.boss.visible = false;
     this.hero = new THREE.Group();
     this.axe = new THREE.Mesh(axeGeo(0), flat);
@@ -70,7 +73,7 @@ export class View {
 
   tick(sim, dt, T, goal) {
     this.n = 0;
-    this._crabs(sim, T);
+    this._bears(sim, T);
     this._birds(sim, dt, T);
     this._hero(sim, dt, T);
     this._guide(sim, T, goal);
@@ -82,30 +85,31 @@ export class View {
 
   _shade(x, z, s) { if (this.n < 170) put(this.shade, this.n++, x, 0.045, z, 0, s); }
 
-  _crabs(sim, T) {
+  _bears(sim, T) {
     let i = 0;
-    for (const c of sim.crabs) {
+    for (const c of sim.bears) {
       if (i >= 90) break;
       const s = 1.05;
       const deep = Math.max(0, 1 - c.age * 3.5) * 1.5; // 雪の中から出てくる（大きさは変えない）
       const w = Math.sin(T * 13 + c.id * 1.7);
-      put(this.crabs, i, c.x, Math.abs(w) * 0.07 - deep, c.z, c.yaw, s * (1 + c.hit * 0.18), s * (1 - c.hit * 0.25), 0, w * 0.09);
-      this.crabs.setColorAt(i++, c.hit > 0.45 ? HOT : TINT[Math.min(c.area, TINT.length - 1)]);
+      // 走ると前後に揺れ、斬られると縮む
+      for (const m of [this.bears, this.scarves]) put(m, i, c.x, Math.abs(w) * 0.12 - deep, c.z, c.yaw, s * (1 + c.hit * 0.18), s * (1 - c.hit * 0.25), w * 0.1, w * 0.04);
+      this.bears.setColorAt(i, c.hit > 0.45 ? HOT : PLAIN);
+      this.scarves.setColorAt(i++, TINT[Math.min(c.area, TINT.length - 1)]);
       if (!deep) this._shade(c.x, c.z, s * 1.25);
     }
-    this.crabs.count = i;
-    this.crabs.instanceMatrix.needsUpdate = true;
-    this.crabs.instanceColor.needsUpdate = true;
+    for (const m of [this.bears, this.scarves]) { m.count = i; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
     const b = sim.boss;
     this.boss.visible = Boolean(b);
     if (!b) return this.bossTag.hide();
     const step = Math.sin(T * 6);
-    this.boss.position.set(b.x, Math.abs(step) * 0.25, b.z);
+    // 鼻先が体の円に収まるよう、少し後ろへずらす
+    this.boss.position.set(b.x - Math.sin(b.yaw) * 1.2, Math.abs(step) * 0.25, b.z - Math.cos(b.yaw) * 1.2);
     this.boss.rotation.set(0, b.yaw, step * 0.07);
-    this.boss.scale.setScalar(3.5 * (1 + b.hit * 0.06));
-    this.boss.material.emissive.setScalar(b.hit > 0.5 ? 0.35 : 0);
+    this.boss.scale.setScalar(D.BOSS.size * (1 + b.hit * 0.06));
+    this.boss.material.emissive.setRGB(b.hit > 0.5 ? 0.3 : 0, 0, 0);
     this._shade(b.x, b.z, 5);
-    this.bossTag.show(b.x, 5.6, b.z, t('巨大ガニ'), '#ff4a3c', Math.max(0, b.hp / b.max), 4.4);
+    this.bossTag.show(b.x, 5.6, b.z, t('巨大グマ'), '#ff4a3c', Math.max(0, b.hp / b.max), 4.4);
   }
 
   _birds(sim, dt, T) {

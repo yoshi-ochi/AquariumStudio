@@ -47,7 +47,7 @@ export class CampSfx extends Sfx {
 
   hold(on) { if (this.ctx) on ? this.ctx.suspend() : this.ctx.resume(); }
 
-  /** 伴奏：先の 0.15 秒ぶんだけ置いていく。巨大ガニが来ている間は速くなる */
+  /** 伴奏：先の 0.15 秒ぶんだけ置いていく。巨大グマが来ている間は速くなる */
   music(rush, area) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;

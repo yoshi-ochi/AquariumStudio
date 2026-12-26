@@ -57,7 +57,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .flow { margin: 14px 0 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; list-style: none; }
 .flow li { padding: 12px 4px; border-radius: 18px; background: #e4f1fb; font-size: 15px; line-height: 1.3; }
 .flow i { display: block; width: 46px; height: 46px; margin: 0 auto 8px; }
-.crab { border-radius: 50% 50% 42% 42%; background: radial-gradient(circle at 34% 36%, #16395f 0 4px, #fff 5px 8px, transparent 9px), radial-gradient(circle at 66% 36%, #16395f 0 4px, #fff 5px 8px, transparent 9px), #ff6a4d; }
+.bear { background: radial-gradient(circle at 36% 48%, #1d2430 0 3px, transparent 4px), radial-gradient(circle at 64% 48%, #1d2430 0 3px, transparent 4px), radial-gradient(ellipse at 50% 63%, #1d2430 0 4px, transparent 5px), radial-gradient(ellipse at 50% 68%, #fff 0 10px, transparent 11px), radial-gradient(circle at 50% 56%, #f0dcb6 0 19px, transparent 20px), radial-gradient(circle at 20% 24%, #f0dcb6 0 8px, transparent 9px), radial-gradient(circle at 80% 24%, #f0dcb6 0 8px, transparent 9px); }
 .steak { border-radius: 14px; background: linear-gradient(#ff5a4a 0 34%, #fff1ea 34% 50%, #ff5a4a 50%); transform: rotate(-12deg) scale(1, .74); }
 .up { clip-path: polygon(50% 0, 100% 50%, 70% 50%, 70% 100%, 30% 100%, 30% 50%, 0 50%); background: #3ecb72; }
 .card button { width: 100%; min-height: 52px; margin-top: 16px; border-radius: 18px; background: #ff7a2f; color: #fff; font-size: 20px; }

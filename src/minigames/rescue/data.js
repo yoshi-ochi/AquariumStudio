@@ -2,7 +2,7 @@ import { t } from '../../i18n/i18n.js';
 
 /**
  * ペンギンキャンプの数値。長さは m、時間は秒。x は右、z は手前が正。ストーブが中心の少し奥、狩り場は奥（z が負）。
- * 流れ：カニを倒す → 肉を背負う → 売り場に渡す → ペンギンが代金を置く → 床に払って強化 → ストーブで雪が溶けて広がる
+ * 流れ：ホッキョクグマを倒す → 肉を背負う → 売り場に渡す → ペンギンが代金を置く → 床に払って強化 → ストーブで雪が溶けて広がる
  */
 export const TIME = 180;
 export const HALF_W = 12.5;
@@ -41,15 +41,16 @@ export const SPIN = { every: 4, reach: 1.55, power: 1.8 };
 /** 肉1つの値段（ストーブを強化して奥へ進むほど高い） */
 export const priceOf = (area) => 3 * 2.3 ** area;
 
-/** カニ。大きさは、この普通のカニと巨大ガニ（BOSS）の2種類だけ。奥へ進む（ストーブの Lv が上がる）ほど強く、肉が多い */
-export const CRAB = { n: 40, hp: 1.6, meat: 1, r: 0.6, speed: 2.7, see: 7, back: 1.6 };
-export const crabHp = (area) => CRAB.hp * 1.8 ** area;
-export const crabMeat = (area) => 1 + Math.floor(area * 0.7);
-export const CRAB_COLORS = ['#ff6a4d', '#ff9a3d', '#e8508f', '#9a6bff', '#3f8dff', '#22b8a0', '#ffcf3a'];
+/** ホッキョクグマ。大きさは、この普通のホッキョクグマと巨大グマ（BOSS）の2種類だけ。奥へ進む（ストーブの Lv が上がる）ほど強く、肉が多い */
+export const BEAR = { n: 40, hp: 1.6, meat: 1, r: 0.6, speed: 2.7, see: 7, back: 1.6 };
+export const bearHp = (area) => BEAR.hp * 1.8 ** area;
+export const bearMeat = (area) => 1 + Math.floor(area * 0.7);
+/** 段階ごとのマフラーの色 */
+export const BEAR_COLORS = ['#ff6a4d', '#ff9a3d', '#e8508f', '#9a6bff', '#3f8dff', '#22b8a0', '#ffcf3a'];
 
 export const HUNTER = { power: 0.4, speed: 7, reach: 1.9 };
 export const CARRIER = { speed: 8, cap: 14 };
 
-/** 巨大ガニが、この時刻（始まってからの秒数）にキャンプへ来る */
+/** 巨大グマが、この時刻（始まってからの秒数）にキャンプへ来る */
 export const RAIDS = [42, 88, 134];
-export const BOSS = { r: 2.3, speed: 1.55, sec: 5.5, meat: 26 };
+export const BOSS = { size: 3, color: '#e0263f', r: 2.3, solid: 3.3, speed: 1.55, sec: 5.5, meat: 26 };

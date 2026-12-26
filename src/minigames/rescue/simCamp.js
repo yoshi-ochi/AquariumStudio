@@ -86,7 +86,7 @@ export const campRules = {
     this.emit('up', { id: u.id, x: u.x, z: u.z, lv: this.lv[u.id], stage: this.stage === this.lv[u.id] });
   },
 
-  /** 仲間：狩り係はカニを倒し、運び係は落ちた肉を売り場へ運ぶ */
+  /** 仲間：狩り係はホッキョクグマを倒し、運び係は落ちた肉を売り場へ運ぶ */
   _helpers(dt) {
     const taken = new Set();
     for (const h of this.hunters) {
@@ -95,7 +95,7 @@ export const campRules = {
       let to = boss;
       if (!boss) {
         let best = Infinity;
-        for (const c of this.crabs) {
+        for (const c of this.bears) {
           if (taken.has(c)) continue;
           const d = dist(c, h) + dist(c, D.STOVE) * 0.4;
           if (d < best) { best = d; to = c; }
@@ -111,7 +111,7 @@ export const campRules = {
       else this._hurt(to, this.power * D.HUNTER.power * 1.6, false);
     }
     for (const c of this.carriers) {
-      const cap = D.CARRIER.cap * D.crabMeat(this.area) * (1 + this.lv.crew * 0.3);
+      const cap = D.CARRIER.cap * D.bearMeat(this.area) * (1 + this.lv.crew * 0.3);
       const d = c.n < cap && this.drops.filter((q) => !taken.has(q)).sort((a, b) => dist(a, c) - dist(b, c))[0];
       if (d && !(c.home && c.n > 0)) {
         taken.add(d);

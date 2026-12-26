@@ -139,7 +139,7 @@ export function goalText(goal) {
     case 'pad': return t('床に乗って強化しよう');
     case 'cash': return t('コインを受け取ろう');
     case 'shop': return t('お肉を売り場へ運ぼう');
-    case 'boss': return t('巨大ガニを止めよう！');
-    default: return t('カニを倒してお肉を集めよう');
+    case 'boss': return t('巨大グマを止めよう！');
+    default: return t('クマを倒してお肉を集めよう');
   }
 }

@@ -17,7 +17,7 @@ export function nextGoal(sim) {
   if (sim.full || (sim.bag && (home || sim.coins + sim.cash + (sim.bag + sim.stock) * sim.price >= need * 1.05))) return { why: 'shop', x: D.SHOP.x, z: D.SHOP.z - 1.6 };
   let best = null;
   let top = Infinity;
-  for (const c of sim.crabs) {
+  for (const c of sim.bears) {
     const d = dist(c, p) + dist(c, D.STOVE) * 0.15;
     if (d < top) { top = d; best = c; }
   }
