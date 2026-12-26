@@ -80,11 +80,11 @@ export class AllianceClaims {
     else this.mailbox.add({ key: `allyall:${Date.now()}`, kind: 'allyall', ...text, data: { n, by }, actionable: true });
   }
 
-  /** 全部受け取る。通信の間は、受け取る調査の採取の様子を再生し、終わると成果を出す（同盟画面・メールの両方から） */
-  async claimAll() {
+  /** 全部受け取る。通信の間は、受け取る調査の採取の様子を再生し、終わると成果を出す（同盟画面・メールの両方から）。read: false なら受け取ったメールを既読にしない */
+  async claimAll({ read = true } = {}) {
     if (this.busy) return null;
     this.busy = true;
-    const work = this._claim().finally(() => (this.busy = false));
+    const work = this._claim(read).finally(() => (this.busy = false));
     const text = work.then(gotText, (err) => t('受け取れませんでした（{0}）', [err.message]));
     const pids = Object.keys(this.counts());
     this.scene?.playSurveys(pids, text).catch((err) => console.warn(err.message));
@@ -96,7 +96,7 @@ export class AllianceClaims {
     }
   }
 
-  async _claim() {
+  async _claim(read) {
     const token = this.tokens.get() ?? this.tokens.renew();
     let runs;
     try {
@@ -122,7 +122,7 @@ export class AllianceClaims {
       const mail = this.mail ?? this.mailbox?.add({ key: `allyall:${Date.now()}`, kind: 'allyall', ...text, actionable: true });
       if (mail) {
         this.mailbox.update(mail.id, text);
-        this.mailbox.finish(mail.id, t('成果を受け取りました'));
+        this.mailbox.finish(mail.id, t('成果を受け取りました'), { read });
       }
     }
     Promise.resolve(this.save?.()).catch((err) => console.warn(err.message)); // 受け取りの直後はすぐ保存する

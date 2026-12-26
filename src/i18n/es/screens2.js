@@ -113,7 +113,6 @@ export default {
   '練習する': 'Practicar',
   'ミニゲームをやめますか': '¿Salir del minijuego?',
   '本番の途中でやめると、今回の1回は0点として数えます。': 'Si sales durante un intento oficial, cuenta como un intento de 0 puntos.',
-  'ミニゲームのランキングの報酬：{0}': 'Recompensa del ranking de minijuegos: {0}',
   '遊ぶ': 'Jugar',
   '練習': 'Práctica',
   '{0} 今日の最高 {1} ・ 本番 残り{2}/{3}回': '{0} Mejor de hoy {1} · Oficiales restantes {2}/{3}',

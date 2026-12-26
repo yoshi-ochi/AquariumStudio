@@ -140,4 +140,13 @@ export default {
   // ui/visitSplash.js
   '{0} さんの水族館へ': 'To {0}’s aquarium',
   '移動しています…': 'Moving…',
+  // メールで受け取る報酬（game/mailRewards.js）
+  'まだ報酬を受け取っていないメールです。削除すると受け取れません。削除しますか？': 'This mail still has an unclaimed reward. If you delete it, you can’t claim it. Delete it?',
+  'ミニゲームのランキングの報酬': 'Minigame ranking reward',
+  'ランキングの報酬がメールに届きました': 'Your ranking reward has arrived in Mail',
+  '達成したまま受け取っていなかったデイリーミッションの報酬です。': 'Rewards for daily missions you completed but didn’t claim.',
+  '図鑑に{0}（レア度 {1}）が載りました。発見の報酬を受け取ってください。': '{0} (rarity {1}) was added to the Field Guide. Claim your discovery reward.',
+  'メールの報酬': 'Mail rewards',
+  '{0}を環境保護区で初めて保護しました。': 'You protected {0} in the nature reserve for the first time.',
+  'ベストショットの報酬': 'Best Shot reward',
 };

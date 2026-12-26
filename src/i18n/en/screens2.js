@@ -119,7 +119,6 @@ export default {
   'ミニゲームをやめますか': 'Quit the minigame?',
   '本番の途中でやめると、今回の1回は0点として数えます。': 'Quitting an official run counts it as one run with 0 points.',
   // ui/minigameView.js
-  'ミニゲームのランキングの報酬：{0}': 'Minigame ranking reward: {0}',
   '遊ぶ': 'Play',
   '練習': 'Practice',
   '{0} 今日の最高 {1} ・ 本番 残り{2}/{3}回': '{0} Today’s best {1} · Official runs left {2}/{3}',

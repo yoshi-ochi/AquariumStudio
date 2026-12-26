@@ -2,7 +2,6 @@ import { ib } from './iconBtn.js';
 import { PLAYS_PER_DAY, STAR_REWARD, RANK_REWARD, starLabels, msToNextDay, getMinigame } from '../minigames/minigameData.js';
 import { getItem } from '../management/walletData.js';
 import { coin, dia } from './currency.js';
-import { gain } from './rewardReveal.js';
 import { starsHtml, scoreText } from './minigamePlayer.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
@@ -16,11 +15,11 @@ const RANK_AGE = 60000; // ランキングを読み直す間隔（タブを開�
 
 /**
  * イベントの「ミニゲーム」タブ：今日の3種・本番の残り回数・★、ゲームごとの今日のランキング、報酬の一覧。
- * タブを開いたとき、終わった日のランキングの報酬を受け取り、送れなかった点数を送り直す。
+ * タブを開いたとき、終わった日のランキングの報酬をメールに届け（onReward）、送れなかった点数を送り直す。
  */
 export class MinigameView {
-  constructor({ minigames, player, toast, isVisiting, onChange }) {
-    Object.assign(this, { minigames, player, toast, isVisiting, onChange });
+  constructor({ minigames, player, toast, isVisiting, onChange, onReward }) {
+    Object.assign(this, { minigames, player, toast, isVisiting, onChange, onReward });
     this.pick = null; // ランキングを見ているゲーム
     this.boards = {}; // { [id]: { data, error, loading, at } }
     this.claiming = false;
@@ -42,10 +41,10 @@ export class MinigameView {
     this.claiming = true;
     try {
       await this.minigames.flush();
-      const { gains, lines } = await this.minigames.claimRanks();
+      const { dia, items, lines } = await this.minigames.claimRanks();
       if (lines.length) {
-        gain(gains);
-        this.toast(t('ミニゲームのランキングの報酬：{0}', [lines.join('、')]));
+        this.onReward({ title: t('ミニゲームのランキングの報酬'), body: lines.join('\n'), dia, items });
+        this.toast(t('ランキングの報酬がメールに届きました'));
       }
     } catch (err) {
       console.warn(err.message);

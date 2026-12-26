@@ -3,11 +3,22 @@
  * 各メールは key で重複を防ぐ（同じ出来事から2通届かない）。指示ボタンの処理は mailView.js が受け持つ。
  */
 import { EARN } from '../management/walletData.js';
+import { isGift } from './mailRewards.js';
 import { t as tr } from '../i18n/i18n.js';
 
 const MAX_MAILS = 60;
 const MAX_KEYS = 300;
 const MAX_NEWS = 200; // 届けた運営のお知らせの id（src/online/news.js）
+/** 多すぎる分を古いものから消す：済んだメール → 対応待ち。受け取っていない報酬のメールは、上限を超えても消さない */
+function trim(items) {
+  while (items.length > MAX_MAILS) {
+    let i = items.findLastIndex((m) => m.done || !m.actionable);
+    if (i < 0) i = items.findLastIndex((m) => !isGift(m));
+    if (i < 0) break;
+    items.splice(i, 1);
+  }
+  return items;
+}
 const today = (t = Date.now()) => {
   const d = new Date(t);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -55,13 +66,15 @@ export class Mailbox extends EventTarget {
       this.keys.push(key);
       if (this.keys.length > MAX_KEYS) this.keys.splice(0, this.keys.length - MAX_KEYS);
     }
-    // 古いものから、済んだメールを優先して消す
-    while (this.items.length > MAX_MAILS) {
-      const i = this.items.findLastIndex((m) => m.done || !m.actionable);
-      this.items.splice(i >= 0 ? i : this.items.length - 1, 1);
-    }
+    trim(this.items);
     this._emit();
     return mail;
+  }
+
+  /** 報酬の入ったメールを届ける（中身は mailRewards.js の rewardOf。「受け取る」を押すまで渡さない） */
+  addReward({ key, kind = 'reward', title, body, coin = 0, dia = 0, items = [], data = {} }) {
+    // 図鑑のリセットのあとなど、同じ key でもう一度起きた出来事の報酬も届ける
+    return this.add({ key: key && this.has(key) ? null : key, kind, title, body, data: { ...data, coin, dia, items }, actionable: coin > 0 || dia > 0 || items.length > 0 });
   }
 
   /** 運営のお知らせを届けたことを残す */
@@ -95,11 +108,11 @@ export class Mailbox extends EventTarget {
     this._emit();
   }
 
-  /** 受け取り・指示が済んだ。result は本文の下に残す結果 */
-  finish(id, result) {
+  /** 受け取り・指示が済んだ。result は本文の下に残す結果。read: false なら既読にしない（開かずにまとめて受け取ったとき） */
+  finish(id, result, { read = true } = {}) {
     const m = this.get(id);
     if (!m) return;
-    Object.assign(m, { done: true, read: true, result });
+    Object.assign(m, { done: true, read: m.read || read, result });
     this._emit();
   }
 
@@ -141,7 +154,7 @@ export class Mailbox extends EventTarget {
     this.day = newDay(today(now));
     if (!d.income && !d.trips && !d.cleans && !d.feeds) return;
     const [, m, dd] = d.date.split('-').map(Number);
-    const dia = EARN.daily[gradeOf(d)] ?? 0; // 1日の評価のダイヤ（受け取りは daily.js）
+    const dia = EARN.daily[gradeOf(d)] ?? 0; // 1日の評価のダイヤ（受け取れるようにするのは daily.js）
     this.add({
       key: `daily:${d.date}`, kind: 'daily', title: tr('{0}月{1}日の報告（評価・まとめ）', [m, dd]),
       body: tr('{0}月{1}日の営業の評価とまとめです。', [m, dd]),
@@ -158,7 +171,7 @@ export class Mailbox extends EventTarget {
 
   fromJSON(data) {
     // 合同調査の出資の記録はメールに残さない（以前のセーブに残っている分も消す）
-    this.items = Array.isArray(data?.items) ? data.items.filter((m) => !(m.kind === 'ally' && /に出資しました$/.test(m.title ?? ''))).slice(0, MAX_MAILS) : [];
+    this.items = Array.isArray(data?.items) ? trim(data.items.filter((m) => !(m.kind === 'ally' && /に出資しました$/.test(m.title ?? '')))) : [];
     this.keys = Array.isArray(data?.keys) ? data.keys.slice(-MAX_KEYS) : [];
     this.news = Array.isArray(data?.news) ? data.news.slice(-MAX_NEWS) : [];
     this.seq = Math.max(data?.seq ?? 0, ...this.items.map((m) => m.id ?? 0));

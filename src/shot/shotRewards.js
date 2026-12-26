@@ -1,4 +1,3 @@
-import { gain } from '../ui/rewardReveal.js';
 import { getItem } from '../management/walletData.js';
 import { t } from '../i18n/i18n.js';
 
@@ -6,14 +5,14 @@ const KIND = { day: t('日間'), week: t('週間'), month: t('月間') };
 const BOOST = { 60: 'boost1h', 5: 'boost5m' };
 
 /**
- * 順位の報酬の受け取り。受け取れる分を1回の通信で全部受け取り、無償ダイヤと加速アイテムを足す。
+ * 順位の報酬の受け取り。受け取れる分を1回の通信で全部取り出し、無償ダイヤと加速アイテムをメールで届ける（onReward。メールの「受け取る」で足す）。
  * tokens：受け取りの合い言葉（{ get(), renew() }。セーブに入る）。返事が届かなかったとき・保存の前に閉じたときは、
- * 同じ合い言葉で呼び直すとサーバーが同じ報酬をもう一度返す。足したら作り直し、同じセーブに入れるので、取りこぼしも二重の受け取りも起きない。
+ * 同じ合い言葉で呼び直すとサーバーが同じ報酬をもう一度返す。届けたら作り直し、同じセーブに入れるので、取りこぼしも二重の受け取りも起きない。
  * save()：いますぐクラウドに保存する（できなければ例外）
  */
 export class ShotRewards {
-  constructor({ api, wallet, items, tokens, save, isVisiting, toast }) {
-    Object.assign(this, { api, wallet, items, tokens, save, isVisiting, toast });
+  constructor({ api, onReward, tokens, save, isVisiting, toast }) {
+    Object.assign(this, { api, onReward, tokens, save, isVisiting, toast });
     this.busy = false;
   }
 
@@ -41,20 +40,19 @@ export class ShotRewards {
   }
 
   _give(rows) {
-    const boosts = [];
+    let dia = 0;
+    const items = [];
     const lines = [];
     for (const r of rows) {
       const what = r.rank ? t('{0}{1}位', [KIND[r.kind], r.rank]) : t('{0}参加', [KIND[r.kind]]);
-      if (r.dia) this.wallet.grant(r.dia, t('ベストショット {0}', [what])); // 獲得アイテム一覧には granted で出る
+      dia += r.dia || 0;
       const id = BOOST[r.boost];
-      if (id && getItem(id)) {
-        this.items.add(id);
-        boosts.push({ kind: 'item', id });
-      }
+      if (id && getItem(id)) items.push(id);
       const [, m, d] = r.start.split('-');
       lines.push(`${+m}/${+d} ${what}`);
     }
-    if (boosts.length) gain(boosts);
-    if (lines.length) this.toast(t('ベストショットの報酬：{0}', [lines.join('、')]));
+    if (!lines.length) return;
+    this.onReward({ title: t('ベストショットの報酬'), body: lines.join('\n'), dia, items });
+    this.toast(t('ランキングの報酬がメールに届きました'));
   }
 }

@@ -53,7 +53,6 @@ export default {
   '繁殖技術 Lv2 が必要です': 'Requires Breeding Tech Lv2',
   '深海繁殖装置が必要です': 'Requires a deep-sea breeding unit',
   '保持枠が足りません': 'Not enough storage',
-  '保育成功：{0}': 'Raised: {0}',
   '（{0}が生まれました！）': ' ({0} born!)',
   // breeding/morphColor.js
   '変色個体（黄変）': 'Color morph (xanthic)',
@@ -233,7 +232,6 @@ export default {
   '2匹以上必要です': 'You need at least 2',
   '空いている育成カプセルがありません': 'No nursery capsule is free',
   'レイアウトでバックヤードに繁殖水槽を設置してください': 'Place a breeding tank in the Backyard from Layout',
-  '繁殖：{0}': 'Breeding: {0}',
   '{0}の赤ちゃんが{1}匹育ちました{2}。': '{0}: {1} babies grew up{2}.',
   '世話は{0}%でした。1日2回世話をすると、もっと多く育ちます。': ' Care was {0}%. Tend them twice a day to raise more.',
   '稚魚を回収': 'Collect fry',

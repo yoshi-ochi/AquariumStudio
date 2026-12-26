@@ -113,25 +113,23 @@ export class Minigames extends EventTarget {
     }
   }
 
-  /** 終わった日のランキングの報酬を受け取る。戻り値 { gains（アイテム）, lines（「12/9 投網 3位/20人」など）} */
+  /** 終わった日のランキングの報酬をサーバーから取り出す（渡すのはメール）。戻り値 { dia, items: [id], lines（「12/9 投網 3位/20人」など）} */
   async claimRanks() {
     const rows = await this.api.claim();
-    const gains = [];
+    let dia = 0;
+    const items = [];
     const lines = [];
     for (const r of rows) {
       const game = getMinigame(r.game);
       const rw = rankReward(r.rank);
       if (!game || !rw) continue;
-      this.wallet.grant(rw.dia, t('ミニゲーム「{0}」{1}位', [game.name, r.rank])); // 獲得アイテム一覧には granted で出る
-      if (rw.item) {
-        this.items.add(rw.item);
-        gains.push({ kind: 'item', id: rw.item });
-      }
+      dia += rw.dia;
+      if (rw.item) items.push(rw.item);
       const [, m, d] = String(r.day).split('-');
       lines.push(t('{0}/{1} {2} {3}位/{4}人', [+m, +d, game.name, r.rank, r.players]));
     }
     if (lines.length) this._emit();
-    return { gains, lines };
+    return { dia, items, lines };
   }
 
   _emit() {
