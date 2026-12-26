@@ -1,3 +1,5 @@
+import { confirmAttr } from '../ui/confirmClick.js';
+import { ib, tabIb } from '../ui/iconBtn.js';
 import * as THREE from 'three';
 import { buildObject, disposeObject } from '../tanks/tankBuilder.js';
 import { BUILD_SHAPES, customDef, normalizeSpec, registerCustom, validPoly, volumeOf } from '../tanks/customTanks.js';
@@ -135,7 +137,7 @@ export class BuildInPlace {
   // ---- パネル -----------------------------------------------------------------
 
   render() {
-    const seg = [['box', t('四角')], ['cylinder', t('円形')], ['poly', t('自由形')]].map(([k, l]) => `<button data-act="shape" data-v="${k}" class="${this.shape === k ? 'active' : ''}">${l}</button>`).join('');
+    const seg = [['box', 'shapeBox', t('四角')], ['cylinder', 'shapeCyl', t('円形')], ['poly', 'shapePoly', t('自由形')]].map(([k, ic, l]) => `<button data-act="shape" data-v="${k}" class="${this.shape === k ? 'active' : ''}">${tabIb(ic, l)}</button>`).join('');
     const how = {
       box: t('床をドラッグして水槽の範囲を決めます（10cm単位）。視点は2本指で動かせます。'),
       cylinder: t('水槽の中心から外へドラッグして、円の大きさを決めます（直径10cm単位）。視点は2本指で動かせます。'),
@@ -148,7 +150,7 @@ export class BuildInPlace {
       <p class="note">${how}</p>${size}
       <label class="slider">${t('高さ')}<input type="range" data-field="bip-height" min="${L[0]}" max="${L[1]}" step="5" value="${this.height}"><output>${this.height}cm</output></label>
       <div class="bip-info"></div>
-      <div class="seg">${this.shape === 'poly' ? `<button data-act="undo" ${this.pts.length ? '' : 'disabled'}>${t('1つ戻す')}</button>` : ''}<button data-act="clear">${t('やり直す')}</button><button data-act="build" class="primary">${t('建造して設置')}</button></div>`;
+      <div class="seg">${this.shape === 'poly' ? `<button data-act="undo" ${this.pts.length ? '' : 'disabled'}>${ib('undo', t('1つ戻す'))}</button>` : ''}<button data-act="clear" ${confirmAttr({ title: t('クリア'), text: t('床に描いた形をすべて消して、最初から描き直します。'), ok: t('すべて消す') })} ${this._plan || this.pts.length ? '' : 'disabled'}>${ib('eraser', t('やり直す'))}</button><button data-act="build" class="primary">${ib('hammer', t('建造して設置'))}</button></div>`;
     this._renderInfo();
   }
 

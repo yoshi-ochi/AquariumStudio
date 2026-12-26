@@ -1,3 +1,4 @@
+import { tabIb } from './iconBtn.js';
 import { segToggle } from './segToggle.js';
 import { toast } from './toast.js';
 import { t } from '../i18n/i18n.js';
@@ -16,7 +17,7 @@ export function setupNoticeSettings({ notifier, after }) {
   for (const [kind, label] of [...ROWS].reverse()) {
     const row = document.createElement('div');
     row.className = 'menu-row';
-    row.innerHTML = `<span>${label}</span><div class="menu-seg" role="group" aria-label="${label}"><button>${t('オン')}</button><button>${t('オフ')}</button></div>`;
+    row.innerHTML = `<span>${label}</span><div class="menu-seg" role="group" aria-label="${label}"><button>${tabIb('bell', t('オン'))}</button><button>${tabIb('bellOff', t('オフ'))}</button></div>`;
     sets[kind] = segToggle([...row.querySelectorAll('button')], async (i) => {
       const ok = await notifier.setKind(kind, i === 0).catch((err) => (console.warn(err), false));
       if (i === 0 && !ok) toast(t('通知が許可されていません。iPhone の「設定」→「通知」→「アクスタ」で許可してください'), { error: true, duration: 6000 });

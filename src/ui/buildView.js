@@ -1,6 +1,8 @@
+import { confirmAttr } from './confirmClick.js';
+import { ib, setIb } from './iconBtn.js';
 import { BUILD_SHAPES, DRAW_GRID, normalizeSpec, customDef, registerCustom, volumeOf, validPoly } from '../tanks/customTanks.js';
 import { tankCapacity } from '../expedition/tankLife.js';
-import { coin as yen, coinText } from './currency.js';
+import { coin as yen } from './currency.js';
 import { SHAPE_SPECS } from '../tanks/shapeSpecs.js';
 import { bindBuildGrid } from './buildGrid.js';
 import { specSliders, fieldValue, syncSpecSliders } from './specSliders.js';
@@ -45,18 +47,18 @@ export class BuildView {
     const note = NOTE[s.shape] ? `<p class="gs-empty">${NOTE[s.shape]}</p>` : '';
     const draw = s.shape === 'poly' ? `<p class="gs-empty">${t('上から見た形です。細い線が10cm、太い線が50cm（最大 {0}×{1}m）。押すと角を置き、ドラッグで動かせます。角は50cmの交点に吸い付き、同じ所で1.2秒押したままにすると自由に動かせます。最後の角と最初の角は自動で閉じます。', [DRAW_GRID.w / 10, DRAW_GRID.d / 10])}</p>
       <canvas data-grid class="bd-canvas" width="${DRAW_GRID.w * 8}" height="${DRAW_GRID.d * 8}" aria-label="${t('水槽の形を描く格子')}"></canvas>
-      <div class="gs-btns"><button data-act="build-undo" ${this.pts.length ? '' : 'disabled'}>${t('1つ戻す')}</button><button data-act="build-clear" ${this.pts.length ? '' : 'disabled'}>${t('クリア')}</button></div>
+      <div class="gs-btns"><button data-act="build-undo" ${this.pts.length ? '' : 'disabled'}>${ib('undo', t('1つ戻す'))}</button><button data-act="build-clear" ${confirmAttr({ title: t('クリア'), text: t('置いた角をすべて消して、最初から描き直します。'), ok: t('すべて消す') })} ${this.pts.length ? '' : 'disabled'}>${ib('eraser', t('クリア'))}</button></div>
       <label class="bd-slider"><span>${t('高さ')}</span><input type="range" data-field="build-height" min="${BUILD_SHAPES.poly.limits.h[0]}" max="${BUILD_SHAPES.poly.limits.h[1]}" step="5" value="${this.height}"><output>${this.height}cm</output></label>` : '';
     const sliders = s.shape === 'poly' ? '' : specSliders(s, 'bd-slider', (k) => `data-field="${fieldKey(k)}"`);
     const spec = this._spec;
     const price = spec ? customDef(spec).price : 0;
-    const done = this.built ? `<div class="gs-row"><div class="gs-info"><b>${t('{0} を建造しました', [this.built.name])}</b><small>${t('所持数 {0}', [this.inventory.count(this.built.id)])}</small></div><button data-act="place" data-id="${this.built.id}" class="primary">${t('設置')}</button></div>` : '';
-    return `<button data-act="build-back">${t('← アイテムへ')}</button>
+    const done = this.built ? `<div class="gs-row"><div class="gs-info"><b>${t('{0} を建造しました', [this.built.name])}</b><small>${t('所持数 {0}', [this.inventory.count(this.built.id)])}</small></div><button data-act="place" data-id="${this.built.id}" class="primary">${ib('enter', t('設置'))}</button></div>` : '';
+    return `<button data-act="build-back">${ib('back', t('アイテムへ'))}</button>
       <p class="gs-empty">${t('形と寸法を自由に決めて、水槽を特注で建造します。完成した水槽は所持品に入ります。')}</p>
       <div class="sp-seg">${shapes}</div>
       ${note}${draw}${sliders}
       <div class="st-sum bd-sum">${this._summary()}</div>
-      <button data-act="build-make" class="primary tv-wide" ${spec && this.economy.canAfford(price) ? '' : 'disabled'}>${t('建造する {0}', [spec ? yen(price) : ''])}</button>
+      <button data-act="build-make" class="primary tv-wide" ${spec && this.economy.canAfford(price) ? '' : 'disabled'}>${ib('hammer', t('建造する'), spec ? yen(price) : '')}</button>
       ${done}`;
   }
 
@@ -79,7 +81,7 @@ export class BuildView {
     const spec = this._spec;
     const price = spec ? customDef(spec).price : 0;
     const btn = list.querySelector('[data-act="build-make"]');
-    btn.textContent = t('建造する {0}', [spec ? coinText(price) : '']);
+    setIb(btn, 'hammer', t('建造する'), spec ? yen(price) : '');
     btn.disabled = !spec || !this.economy.canAfford(price);
   }
 

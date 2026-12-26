@@ -270,12 +270,11 @@ export class Breeding extends EventTarget {
     for (const [k, n] of Object.entries(morphs)) rec[k] = (rec[k] ?? 0) + n;
     if (success) rec.raised++;
     else rec.fail++;
-    const gem = this.reward(job, ratio);
-    if (gem) this.wallet?.grant(gem, success ? tr('保育成功：{0}', [c.name]) : tr('繁殖：{0}', [c.name]));
+    const gem = this.reward(job, ratio); // 結果のメールで受け取る
     const extra = Object.entries(morphs).map(([k, n]) => tr('{0} {1}匹', [kindName(job.id, k), n])).join(tr('・'));
     const text = tr('{0}の赤ちゃんが{1}匹育ちました{2}。', [c.name, babies, extra ? tr('（{0}が生まれました！）', [extra]) : ''])
       + (ratio < 1 ? tr('世話は{0}%でした。1日2回世話をすると、もっと多く育ちます。', [Math.round(ratio * 100)]) : '');
-    this.dispatchEvent(new CustomEvent('finished', { detail: { uid: +uid, id: job.id, kind: success ? 'raised' : 'partial', text, babies, morphs } }));
+    this.dispatchEvent(new CustomEvent('finished', { detail: { uid: +uid, id: job.id, kind: success ? 'raised' : 'partial', text, babies, morphs, gem } }));
   }
 
   /** 前の版の進行中の繁殖（期限つきの世話）を、いまの形に直す。段階と残り時間はそのまま、期限内にした世話を引き継ぐ */

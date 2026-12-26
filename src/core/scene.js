@@ -42,6 +42,7 @@ export class SceneManager {
     this.scene.add(sun, sun.target);
     this.sun = sun;
 
+    this.output = null; // 決まった大きさで描いている間（setOutput）の { w, h }
     this._onResize = () => this.resize();
     window.addEventListener('resize', this._onResize);
     this.resize();
@@ -63,6 +64,7 @@ export class SceneManager {
   }
 
   resize() {
+    if (this.output) return; // 動画・写真に書き出している間は変えない
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h);
@@ -84,8 +86,23 @@ export class SceneManager {
     cam.updateProjectionMatrix();
   }
 
+  /** 画面の大きさと関係なく w×h ピクセルで描く（src/shot/ の書き出し）。null で画面の大きさに戻す */
+  setOutput(w, h) {
+    this.output = w ? { w, h } : null;
+    this.refreshShadows();
+    if (!w) {
+      this.renderer.setPixelRatio(pixelRatio());
+      return this.resize();
+    }
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
   /** 画質の設定（core/quality.js）を変えたあと、画面の細かさを反映する */
   applyQuality() {
+    if (this.output) return; // 書き出しが終わったときに反映される
     this.renderer.setPixelRatio(pixelRatio());
     this.resize();
     this.refreshShadows();

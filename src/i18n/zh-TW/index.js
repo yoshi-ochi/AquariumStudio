@@ -17,6 +17,7 @@ import screens3 from './screens3.js';
 import server from './server.js';
 import store from './store.js';
 import tanks from './tanks.js';
+import buttons from './buttons.js';
 import ui from './ui.js';
 import minigames from './minigames.js';
 import morphs from './morphs.js';
@@ -30,4 +31,4 @@ import batches from './batches/index.js';
 export const species = { ...sp1, ...sp2, ...sp3, ...batches };
 export { places, joint } from './places.js';
 
-export default { ...account, ...build, ...data1, ...data2, ...furniture, ...hosts, ...seaweed, ...game, ...groups, ...guide, ...life, ...play, ...screens, ...screens2, ...screens3, ...server, ...store, ...tanks, ...ui, ...minigames, ...morphs, ...notice };
+export default { ...buttons, ...account, ...build, ...data1, ...data2, ...furniture, ...hosts, ...seaweed, ...game, ...groups, ...guide, ...life, ...play, ...screens, ...screens2, ...screens3, ...server, ...store, ...tanks, ...ui, ...minigames, ...morphs, ...notice };

@@ -1,5 +1,6 @@
 import { getCreature, JOINT_PROJECTS } from '../expedition/creatureData.js';
 import { gradeOf } from '../game/mailbox.js';
+import { rewardOf, rewardText } from '../game/mailRewards.js';
 import { coin as yen, coinText } from './currency.js';
 import { LOCALE, t as tr } from '../i18n/i18n.js';
 
@@ -40,7 +41,7 @@ export function mailDetail(m, { ops }) {
   if (m.kind === 'daily') {
     const sat = d.satN ? Math.round(d.satSum / d.satN) : null;
     return `<div class="ml-grade"><b>${gradeOf(d)}</b><small>${tr('総合評価')}</small></div>
-      <h5 class="ml-h">${tr('評価')}</h5>${dl([[tr('お客さまの満足度（平均）'), sat == null ? '—' : `${sat}%`], [tr('来館者（最大）'), tr('{0}人', [num(d.peak)])], d.dia ? [tr('評価のダイヤ'), tr('{0}（届いたときに受け取り済み）', [d.dia])] : null])}
+      <h5 class="ml-h">${tr('評価')}</h5>${dl([[tr('お客さまの満足度（平均）'), sat == null ? '—' : `${sat}%`], [tr('来館者（最大）'), tr('{0}人', [num(d.peak)])], d.dia ? [tr('評価のダイヤ'), state ? tr('{0}ダイヤ', [d.dia]) : tr('{0}（届いたときに受け取り済み）', [d.dia])] : null, d.dia && state ? [tr('状態'), state] : null])}
       <h5 class="ml-h">${tr('まとめ')}</h5>${dl([[tr('入館料などの収入'), yen(d.income)], [tr('帰還した調査隊'), tr('{0}隊（{1}匹）', [d.trips, d.caught])], [tr('掃除した水槽'), tr('{0}基', [d.cleans])]])}`;
   }
   if (m.kind === 'offline') {
@@ -55,7 +56,10 @@ export function mailDetail(m, { ops }) {
     const by = JOINT_PROJECTS.filter((p) => d.by?.[p.id]).map((p) => [esc(p.name), tr('{0}回', [num(d.by[p.id])])]);
     return dl([...by, [tr('状態'), state], catchCount(d.got)]);
   }
+  if (m.kind === 'discovery' && state) return dl([[tr('発見した生き物'), esc(getCreature(d.id)?.name ?? '—')], [tr('発見の報酬'), rewardText(rewardOf(m))], [tr('状態'), state]]);
+  if (['breedResult', 'reward'].includes(m.kind) && state) return dl([[tr('報酬'), rewardText(rewardOf(m))], [tr('状態'), state]]);
   if (m.kind === 'discovery') {
+    // 前の版で、発見したときに受け取った分
     return dl([[tr('発見した生き物'), esc(getCreature(d.id)?.name ?? '—')], [tr('発見の報酬'), tr('{0}{1}（受け取り済み）', [yen(d.yen), d.dia ? tr(' と {0}ダイヤ', [d.dia]) : ''])]]);
   }
   if (m.kind === 'feed') return dl([[tr('飼育員'), tr('{0}/{1}人', [ops.staff.keeper, ops.required.keeper])]]);

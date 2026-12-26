@@ -48,7 +48,7 @@ export class Reserve extends EventTarget {
     return Object.values(this.creaturesOf(id)).reduce((s, n) => s + n, 0);
   }
 
-  /** 在庫から保護区へ移した。初めて保護した種はダイヤ（大型の海の生き物と陸域の生き物だけ。firstProtectDia） */
+  /** 在庫から保護区へ移した。初めて保護した種はダイヤ（'reward' で知らせ、メールで受け取る。大型の海の生き物と陸域の生き物だけ。firstProtectDia） */
   add(id, cid, n) {
     const list = this.state.parcels[id]?.creatures;
     if (!list || n <= 0) return;
@@ -57,7 +57,7 @@ export class Reserve extends EventTarget {
       this.state.protectedOnce.push(cid);
       const c = getCreature(cid);
       const gem = firstProtectDia(c);
-      if (gem) this.wallet?.grant(gem, t('初めての保護：{0}', [c.name]));
+      if (gem) this.dispatchEvent(new CustomEvent('reward', { detail: { title: t('初めての保護：{0}', [c.name]), body: t('{0}を環境保護区で初めて保護しました。', [c.name]), dia: gem } }));
     }
     this._emit();
   }

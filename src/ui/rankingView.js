@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import { getCreature, RARITY_NAME } from '../expedition/creatureData.js';
 import { RANK_WEIGHT, MAX_PIECES, speciesPoints, totalScore } from '../expedition/growth.js';
 import { octagrams } from './octagram.js';
@@ -70,7 +71,7 @@ export class RankingView {
     const top = parts.slice(0, 5).map((p) => `<div class="gs-row">${creatureThumb(this.previews, p.id)}<div class="gs-info"><b>${p.c.name}</b>${octagrams(p.pieces, { mini: true })}<small>${tr('{0}/{1}ピース ・ レア度 {2} ×{3} ＝ {4}', [p.pieces, MAX_PIECES, RARITY_NAME[p.c.rarity], RANK_WEIGHT[p.c.rarity], num(p.pts)])}</small></div></div>`).join('');
     let board;
     if (!me) board = `<p class="gs-empty">${tr('ログインするとランキングに参加できます。')}</p>`;
-    else if (this.error) board = `<p class="gs-empty">${esc(this.error)}</p><button data-act="rank-reload">${tr('再読み込み')}</button>`;
+    else if (this.error) board = `<p class="gs-empty">${esc(this.error)}</p><button data-act="rank-reload">${ib('reload', tr('再読み込み'))}</button>`;
     else if (!this.data) board = `<p class="gs-empty">${tr('読み込み中…')}</p>`;
     else if (!this.data.rows.length) board = `<p class="gs-empty">${tr('まだ参加者がいません。')}</p>`;
     else {

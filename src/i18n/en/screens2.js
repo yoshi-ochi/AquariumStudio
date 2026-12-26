@@ -68,10 +68,8 @@ export default {
   '合計 {0}': 'Total {0}',
   '採取結果': 'Collecting results',
   '合同調査の成果': 'Joint expedition results',
-  '🎁 受け取れる{0} {1}件': '🎁 {0} to claim: {1}',
   'まとめて受け取る': 'Claim all',
   '{0} を受け取りました': 'Claimed {0}',
-  'エサやり {0}': 'Feed {0}',
   'メールの削除': 'Delete mail',
   'まだ対応していないメールです。削除しますか？': 'This mail hasn’t been handled yet. Delete it?',
   '削除する': 'Delete',
@@ -121,7 +119,6 @@ export default {
   'ミニゲームをやめますか': 'Quit the minigame?',
   '本番の途中でやめると、今回の1回は0点として数えます。': 'Quitting an official run counts it as one run with 0 points.',
   // ui/minigameView.js
-  'ミニゲームのランキングの報酬：{0}': 'Minigame ranking reward: {0}',
   '遊ぶ': 'Play',
   '練習': 'Practice',
   '{0} 今日の最高 {1} ・ 本番 残り{2}/{3}回': '{0} Today’s best {1} · Official runs left {2}/{3}',
@@ -151,9 +148,7 @@ export default {
   // ui/octagram.js
   '成長 {0}/{1}ピース': 'Growth {0}/{1} pieces',
   // ui/opsViews.js
-  '🔒 まとめて掃除': '🔒 Clean all',
   '水族館レベル{0}で解放（現在 Lv{1}）': 'Unlocks at aquarium level {0} (now Lv{1})',
-  'まとめて掃除 {0}基 ・ {1}': 'Clean all {0} tanks · {1}',
   '掃除が必要な水槽はありません': 'No tanks need cleaning',
   '要掃除': 'Needs cleaning',
   '掃除中': 'Cleaning',
@@ -167,8 +162,6 @@ export default {
   '掃除中 ・ 残り': 'Cleaning · left',
   '次まで {0}': 'Next in {0}',
   '職員{0}人で掃除': 'Clean with {0} staff',
-  '職員{0} {1}': 'Staff {0} {1}',
-  'ダイバー {0}': 'Divers {0}',
   '{0}基の掃除を始めました': 'Started cleaning {0} tanks',
   '{0} の掃除を始めました': 'Started cleaning {0}',
   '{0} ・ {1}/秒': '{0} · {1}/s',
@@ -186,7 +179,6 @@ export default {
   '店員が足りません。スタッフから配置してください': 'Not enough clerks. Assign them from Staff',
   '売店・食堂は、館内エリアで海獣広場の左に開けます': 'Open shops and restaurants in Zones, left of the marine mammal plaza',
   '販売 {0} ・ 原価 {1} ・ 在庫 {2}': 'Sells {0} · Cost {1} · Stock {2}',
-  '{0}個仕入れ {1}': 'Buy {0} {1}',
   // ui/poolView.js
   '観客席のあるショープール。生き物をタップして、プールに入れたり戻したりします。': 'A show pool with seating. Tap a creature to add it to or return it from the pool.',
   '収容 {0}/{1}枠': 'Capacity {0}/{1}',

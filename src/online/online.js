@@ -6,6 +6,7 @@ import { encodeRow, encodeRowAsync, decodeRow } from './saveCodec.js';
 import { socialSignIn, socialLink, afterRedirect, revokeApple } from './socialAuth.js';
 import { t } from '../i18n/i18n.js';
 import { serverText } from '../i18n/serverText.js';
+import { deleteAllShots } from '../shot/shotRemote.js';
 
 /** データベースに zdata 列がまだ無い（compress.sql 未実行） */
 const missingColumn = (err) => !!err && (err.code === '42703' || err.code === 'PGRST204') && /zdata/.test(err.message ?? '');
@@ -159,6 +160,7 @@ export class Online {
   /** アカウントとサーバー上の全データを削除し、この端末のログイン情報も消す */
   async deleteAccount() {
     await this._removeShareImages(); // 先に消す（失敗したら、アカウントを残してやり直せるように止める）
+    await deleteAllShots(this.sb).catch((err) => console.warn(err.message)); // ベストショットの動画。消せなくても、記録が消えれば毎晩の片付けで消える
     await revokeApple(this); // Apple の決まり：削除のときに Sign in with Apple の連携も取り消す
     const { error } = await this.sb.rpc('delete_my_account');
     if (error) {

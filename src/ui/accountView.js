@@ -1,4 +1,5 @@
 /** オンラインシート内のアカウント設定（表示名・メールアドレス・パスワード・ログイン方法の連携） */
+import { ib } from './iconBtn.js';
 import { providerButton, PROVIDER_NAME } from './socialButtons.js';
 import { t } from '../i18n/i18n.js';
 
@@ -21,7 +22,7 @@ export function accountHtml(online) {
     ${hasPw ? `<input id="fp-pass-cur" type="password" placeholder="${t('現在のパスワード')}" autocomplete="current-password" aria-label="${t('現在のパスワード')}">` : `<p class="muted">${t('パスワードを設定すると、メールアドレスでもログインできます。')}</p>`}
     <input id="fp-pass-new" type="password" placeholder="${t('新しいパスワード（6文字以上）')}" autocomplete="new-password" aria-label="${t('新しいパスワード')}">
     <div class="fp-row end"><button data-act="password" class="primary">${hasPw ? t('変更') : t('設定')}</button></div>`;
-  return `<button data-act="account-back">${t('← 戻る')}</button>
+  return `<button data-act="account-back">${ib('back', t('戻る'))}</button>
     <h4>${t('プレイヤー名')}</h4>
     <div class="fp-me"><input id="fp-rename" value="${esc(online.profile.name)}" maxlength="24" aria-label="${t('プレイヤー名')}"><button data-act="rename" class="primary">${t('変更')}</button></div>
     <p class="muted">${t('はじめはプレイヤーID（{0}）です。好きな名前に変えられます。', [esc(online.profile.friend_code)])}</p>

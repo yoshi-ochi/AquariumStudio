@@ -1,5 +1,8 @@
-/** 線画アイコン（24×24、currentColor） */
+import { ACTIONS } from './iconsAct.js';
+
+/** 線画アイコン（24×24、currentColor）。ボタンの操作の絵は iconsAct.js */
 const P = {
+  ...ACTIONS,
   gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8c-1.5-3-5-3.5-5-1.2C7 8.5 10 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8.5 14 8 12 8z"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
   layout: '<path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-7h6v7"/>',
@@ -20,6 +23,7 @@ const P = {
   event: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 15.3l2-.3z"/>',
   staff: '<circle cx="12" cy="7" r="3.5"/><path d="M5 21c.5-5 3.300-8 7-8s6.5 3 7 8"/><path d="M12 13v4"/>',
   map: '<path d="M9 4L3 6.5v14L9 18l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v14M15 6.5v14"/>',
+  camera: '<path d="M4 7.5h3.5l1.7-2.5h5.6l1.7 2.5H20a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13" r="3.8"/>',
   care: '<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>',
   zukan: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2H6"/><path d="M9 9c2-2.5 5-2.5 7 0-2 2.5-5 2.5-7 0z"/>',
   move: '<path d="M20.4 13.5A8.5 8.5 0 1 1 19.4 7.8"/><path d="M20 4.3l-.6 3.5-3.3-1.2"/><path d="M8.5 16.5v-5L12 9l3.5 2.5v5z"/><path d="M11 16.5V14h2v2.5"/>',

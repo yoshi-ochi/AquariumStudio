@@ -16,7 +16,6 @@ import { goalStats } from './goalStats.js';
 import { EARN } from '../management/walletData.js';
 import { Mailbox } from './mailbox.js';
 import { Monthly } from './monthly.js';
-import { coinText } from '../ui/currency.js';
 import { gain } from '../ui/rewardReveal.js';
 import { icon } from '../ui/icons.js';
 import { t as tr } from '../i18n/i18n.js';
@@ -70,17 +69,14 @@ export class LifeSystems {
     return n;
   }
 
-  /** 新種を初めて発見したら、レア度に応じた報酬を渡す */
+  /** 新種を初めて発見したら、レア度に応じた報酬をメールで届ける */
   _rewardDiscovery(ids) {
     for (const id of new Set(ids)) {
       const c = getCreature(id);
       const yen = DISCOVERY_REWARD[c?.rarity] ?? 0;
       if (!c || !yen) continue;
-      this.economy.earn(yen);
-      gain([{ kind: 'coin', n: yen }]);
       const gem = c.gacha || c.visit || c.promo ? 0 : EARN.discovery[c.rarity] ?? 0; // ガチャ・スタンプ限定種は発見のダイヤなし
-      if (gem) this.wallet?.grant(gem, tr('新種発見：{0}', [c.name]));
-      this.mail.add({ key: `discovery:${id}`, kind: 'discovery', title: tr('新種発見：{0}', [c.name]), body: tr('図鑑に{0}（レア度 {1}）が載りました。発見の報酬 {2}{3} を受け取りました。', [c.name, RARITY_NAME[c.rarity], coinText(yen), gem ? tr('と{0}ダイヤ', [gem]) : '']), data: { id, yen, dia: gem } });
+      this.mail.addReward({ key: `discovery:${id}`, kind: 'discovery', title: tr('新種発見：{0}', [c.name]), body: tr('図鑑に{0}（レア度 {1}）が載りました。発見の報酬を受け取ってください。', [c.name, RARITY_NAME[c.rarity]]), coin: yen, dia: gem, data: { id } });
     }
   }
 
@@ -148,9 +144,9 @@ export class LifeSystems {
     this.toast(tr('{0}の水槽で赤ちゃんが生まれました', [name]), { duration: 5000 });
   }
 
-  /** 繁殖の結果をメールで知らせる */
-  _breedResult({ id, text }) {
-    this.mail.add({ kind: 'breedResult', title: tr('{0}の赤ちゃんが育ちました', [getCreature(id)?.name ?? '']), body: text });
+  /** 繁殖の結果をメールで知らせる（ダイヤはメールで受け取る） */
+  _breedResult({ id, text, gem = 0 }) {
+    this.mail.addReward({ kind: 'breedResult', title: tr('{0}の赤ちゃんが育ちました', [getCreature(id)?.name ?? '']), body: text, dia: gem });
     this.toast(text, { duration: 5000 });
   }
 

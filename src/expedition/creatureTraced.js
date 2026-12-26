@@ -36,7 +36,7 @@ class Mesh {
 }
 
 /** 写真の座標 → モデル座標（吻端が +X、全長 1、体軸を水平に補正） */
-const projector = ({ origin: [ox, oy], slope, length }) => ([x, y], z = 0) => {
+export const projector = ({ origin: [ox, oy], slope, length }) => ([x, y], z = 0) => {
   const dx = x - ox;
   const dy = y - oy;
   return [0.5 - (dx + dy * slope) / length, -(dy - dx * slope) / length, z];
@@ -237,7 +237,7 @@ function profileAt(pts, x) {
  * 詰めた形式（grid ＋ cellsB64）を、通常の stations ／ cells に広げる（最初に使うときに1回だけ）。
  * grid: 背・腹の輪郭と、列の数 n・段の数 rows。cellsB64: 三角形ごとの色（RGB 3バイト）を並べたもの
  */
-function unpack(a) {
+export function unpack(a) {
   if (a.grid && !a.stations) {
     const { top, bot, x0, x1, n, rows } = a.grid;
     a.stations = Array.from({ length: n }, (_, i) => {

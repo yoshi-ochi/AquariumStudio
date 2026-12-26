@@ -1,3 +1,4 @@
+import { ib, setIb } from './iconBtn.js';
 import { DESTINATIONS } from '../expedition/creatureData.js';
 import { WorldMap } from '../map/worldMap.js';
 import { coinText } from './currency.js';
@@ -24,7 +25,7 @@ export class MapPage {
       <div id="map-actions">${TOOLS.map(([id, ic, label]) => `<button data-map="${id}" aria-label="${label}"><span class="sa-ico">${icon(ic, 24)}</span><span class="ma-label">${label}</span></button>`).join('')}</div>
       <p id="map-note" hidden></p>
       <div id="map-pick" hidden><b class="mp-spot"></b><small class="mp-cost"></small>
-        <div class="mp-btns"><button data-pick="cancel">${t('やめる')}</button><button data-pick="ok" class="primary" disabled></button></div></div>
+        <div class="mp-btns"><button data-pick="cancel">${ib('close', t('やめる'))}</button><button data-pick="ok" class="primary" disabled></button></div></div>
       <p id="map-legend"><i style="background:#ffd36b"></i>${t('自分')}<i class="buoy"></i>${t('採取地')}<i style="background:#35c98b"></i>${t('同盟')}<i style="background:#58b7ff"></i>${t('フレンド')}</p>`;
     this.map = new WorldMap({
       canvas: el.querySelector('#map-canvas'),
@@ -142,7 +143,7 @@ export class MapPage {
       : t('移転費用 {0}{1}。航海中の調査隊の残り時間も新しい距離に変わります', [coinText(cost), lack ? t('（コインが足りません）') : '']);
     cst.classList.toggle('lack', lack);
     const ok = q('[data-pick=ok]');
-    ok.textContent = moving ? t('ここに移転する') : t('ここに建てる');
+    setIb(ok, moving ? 'move' : 'building', moving ? t('ここに移転する') : t('ここに建てる'));
     ok.disabled = !c || lack || !!this._busy;
   }
 

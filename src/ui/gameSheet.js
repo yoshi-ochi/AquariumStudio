@@ -1,3 +1,4 @@
+import { ib, tabIb, capIb } from './iconBtn.js';
 import { PLACEABLE_TANKS as TANK_DEFS } from '../tanks/tankData.js';
 import { icon } from './icons.js';
 import { coin as yen } from './currency.js';
@@ -10,9 +11,9 @@ import { t, LOCALE } from '../i18n/i18n.js';
 const TAB_ACT = /^(tab|[a-z]+-tab|zk-mode|zk-genre)$/;
 const FIND_ACT = /^cg-(mode|genre)$/; // 生き物を選ぶ一覧のタブ（creatureBrowser.js）
 /** アイテムのタブ：所持品（生き物以外）・生物・ショップ（水槽の購入と建造、ダイヤで買う物） */
-const TABS = [['stock', t('所持品')], ['creatures', t('生物')], ['diashop', t('ショップ')]];
+const TABS = [['stock', 'items', t('所持品')], ['creatures', 'fish', t('生物')], ['diashop', 'shop', t('ショップ')]];
 /** ショップの中のタブ */
-const SHOP_TABS = [['tank', t('水槽')], ['dia', t('ダイヤ')], ['items', t('アイテム')], ['work', t('工事')]];
+const SHOP_TABS = [['tank', 'tankFish', t('水槽')], ['dia', 'gem', t('ダイヤ')], ['items', 'ticket', t('アイテム')], ['work', 'hammer', t('工事')]];
 
 /** 今後追加する機能の案内 */
 export const FEATURES = {
@@ -131,7 +132,7 @@ export class GameSheet {
   }
 
   _render() {
-    const head = (title) => `<div class="gs-head"><h3 id="gs-title" tabindex="-1">${title}</h3><button data-act="close" class="gs-close" aria-label="${t('閉じる')}">✕</button></div>`;
+    const head = (title) => `<div class="gs-head"><h3 id="gs-title" tabindex="-1">${title}</h3><button data-act="close" class="gs-close" aria-label="${t('閉じる')}">${ib('close', t('閉じる'))}</button></div>`;
     if (this.view.startsWith('feature:')) {
       const [ic, title, text] = FEATURES[this.view.slice(8)];
       this.el.innerHTML = `${head(title)}<div class="gs-soon">${icon(ic, 40)}<p>${text}</p><b>${t('準備中')}</b></div>`;
@@ -144,7 +145,7 @@ export class GameSheet {
       panel.view.afterRender?.(this.el);
       return;
     }
-    const tabs = TABS.map(([id, label]) => `<button data-act="tab" data-id="${id}" class="${this.view === id ? 'active' : ''}">${label}</button>`).join('');
+    const tabs = TABS.map(([id, ic, label]) => `<button data-act="tab" data-id="${id}" class="${this.view === id ? 'active' : ''}">${tabIb(ic, label)}</button>`).join('');
     this._fill(`${head(t('アイテム'))}<div class="gs-tabs">${tabs}</div>`, this[`_${this.view}`]());
   }
 
@@ -181,18 +182,18 @@ export class GameSheet {
   /** ショップ：水槽・ダイヤ・アイテム・工事 のタブ（タブは一覧の上に固定） */
   _diashop() {
     const tab = SHOP_TABS.some(([id]) => id === this.shopTab) ? this.shopTab : 'tank';
-    const tabs = SHOP_TABS.map(([id, label]) => `<button data-act="st-tab" data-id="${id}" class="${tab === id ? 'active' : ''}">${label}</button>`).join('');
+    const tabs = SHOP_TABS.map(([id, ic, label]) => `<button data-act="st-tab" data-id="${id}" class="${tab === id ? 'active' : ''}">${tabIb(ic, label)}</button>`).join('');
     const body = tab === 'tank' ? this._supplier() : this.panels.store.view.section(tab);
     return `<div class="gs-tabs st-tabs">${tabs}</div>${body}`;
   }
 
   _supplier() {
-    return `<button data-act="open-build" class="primary tv-wide bd-open">${t('🛠 水槽を建造する（形・サイズを自由に）')}</button><p class="gs-empty">${t('買った水槽はすぐ届きます。')}</p>` + this._available((d) => this._row(d, yen(d.price), `<button data-act="buy" data-id="${d.id}" class="primary" ${this.economy.canAfford(d.price) ? '' : 'disabled'}>${t('購入')}</button>`));
+    return `<button data-act="open-build" class="primary tv-wide bd-open">${capIb('tankNew', t('水槽を建造する（形・サイズを自由に）'))}</button><p class="gs-empty">${t('買った水槽はすぐ届きます。')}</p>` + this._available((d) => this._row(d, yen(d.price), `<button data-act="buy" data-id="${d.id}" class="primary" ${this.economy.canAfford(d.price) ? '' : 'disabled'}>${ib('cart', t('購入'))}</button>`));
   }
 
   /** 買える水槽（特注で建造した水槽は出さない。同じ物はレイアウトのコピーで増やせる） */
   _available(row) {
-    return this._cards(TANK_DEFS.filter((d) => !d.id.startsWith('cx_')).map((d) => (d.requiredStage > this._level ? this._row(d, t('🔒 ステージ{0}で解放', [d.requiredStage]), '', true) : row(d))).join(''));
+    return this._cards(TANK_DEFS.filter((d) => !d.id.startsWith('cx_')).map((d) => (d.requiredStage > this._level ? this._row(d, `${icon('lock', 12)} ${t('ステージ{0}で解放', [d.requiredStage])}`, '', true) : row(d))).join(''));
   }
 
   _tick() {

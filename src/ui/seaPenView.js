@@ -1,3 +1,5 @@
+import { confirmAttr } from './confirmClick.js';
+import { ib } from './iconBtn.js';
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
 import { PEN, PEN_N, sectionSize } from '../building/seaPen.js';
 import { qtyPanel, creatureInfo } from './creatureGrid.js';
@@ -22,7 +24,6 @@ export class SeaPenView {
     this.sel = null; // 選んでいる区画の id
     this.editing = null; // 形を変えている区画の id
     this.list = new CreatureBrowser({ previews, expeditions });
-    this.confirmAll = false; // 「すべて撤去」の確認中
   }
 
   html() {
@@ -33,7 +34,7 @@ export class SeaPenView {
       const ok = this.pen.canUnlock(level) && this.economy.canAfford(PEN.unlockCost);
       return `<p class="gs-empty">${t('本館の右手の海に、{0}m×{1}m の生け簀を作ります。{2}m 単位で自由に区切り、区画ごとに大型の生き物を展示できます。', [PEN.size, PEN.size, PEN.cell])}</p>
         ${level < PEN.unlockLevel ? `<p class="gs-empty">${t('水族館レベル{0}で解放できます（現在 Lv{1}）', [PEN.unlockLevel, level])}</p>` : ''}
-        <button data-act="pen-unlock" class="primary tv-wide" ${ok ? '' : 'disabled'}>${t('生け簀を作る {0}{1}', [yen(PEN.unlockCost), timeNote(PEN_UNLOCK_SECONDS)])}</button>`;
+        <button data-act="pen-unlock" class="primary tv-wide" ${ok ? '' : 'disabled'}>${ib('hammer', t('生け簀を作る'), `${yen(PEN.unlockCost)}${timeNote(PEN_UNLOCK_SECONDS)}`)}</button>`;
     }
     if (this.editing && !this.pen.getSection(this.editing)) this.editing = null;
     if (this.sel && !this.pen.getSection(this.sel)) this.sel = null;
@@ -42,7 +43,7 @@ export class SeaPenView {
     const hint = this.editing
       ? t('区画の新しい形を、対角になる2マスで選んでください（もとの区画と重なってかまいません。新しく網を張るマスの分だけ費用と時間がかかります）。')
       : t('空いているマスを2つタップすると、その2点を対角にした区画を作れます（1マス {0}m・費用 {1}/マス）。区画をタップすると生き物を出し入れできます。', [PEN.cell, yen(PEN.cellCost)]);
-    return `<div class="gs-btns"><button data-act="pen-look" class="primary">${t('生け簀を見る')}</button></div>
+    return `<div class="gs-btns"><button data-act="pen-look" class="primary">${ib('eye', t('生け簀を見る'))}</button></div>
       <p class="gs-empty">${hint}</p>
       ${cellJob ? `<div class="gs-row"><div class="gs-info"><b>${cellJob.label}</b>${jobHtml(cellJob)}</div>${boostButton(cellJob)}</div>` : ''}${this._grid()}${this._pending()}${s ? this._section(s) : this._layoutTools()}`;
   }
@@ -66,7 +67,7 @@ export class SeaPenView {
   }
 
   _pending() {
-    const cancel = `<button data-act="pen-cancel">${t('やめる')}</button>`;
+    const cancel = `<button data-act="pen-cancel">${ib('close', t('やめる'))}</button>`;
     if (this.anchor && !this.pending) return `<p class="gs-empty">${t('もう1つのマスをタップしてください。')}${cancel}</p>`;
     if (!this.pending) return this.editing ? `<div class="gs-btns">${cancel}</div>` : '';
     const r = this.pending;
@@ -77,7 +78,7 @@ export class SeaPenView {
     const s = this.editing && this.pen.getSection(this.editing);
     const over = s ? Math.max(0, this.pen.used(s) - cap) : 0;
     const title = s ? t('区画を {0}m×{1}m に変更', [w, d]) : t('新しい区画 {0}m×{1}m', [w, d]);
-    const label = s ? t('変える {0}{1}', [yen(cost), timeNote(cells * PEN_CELL_SECONDS)]) : t('作る {0}{1}', [yen(cost), timeNote(cells * PEN_CELL_SECONDS)]);
+    const label = ib(s ? 'resize' : 'hammer', title, `${yen(cost)}${timeNote(cells * PEN_CELL_SECONDS)}`);
     const warn = over ? `<em class="gs-alert">${t('狭くすると生き物が入りきりません（{0}枠 多い）。先に生き物を戻してください', [num(over)])}</em>` : '';
     return `<div class="gs-row wrap"><div class="gs-info"><b>${title}</b><small>${t('収容枠 {0} ・ 水深 {1}m', [num(cap), PEN.depth])}</small>${warn}</div>
       <div class="gs-btns"><button data-act="pen-build" class="primary" ${!over && this.economy.canAfford(cost) ? '' : 'disabled'}>${label}</button>${cancel}</div></div>`;
@@ -86,9 +87,7 @@ export class SeaPenView {
   /** 区画を選んでいないとき：区切りをまとめて片づける */
   _layoutTools() {
     if (this.editing || this.anchor || !this.pen.sections.length) return '';
-    if (!this.confirmAll) return `<div class="gs-btns"><button data-act="pen-clear" class="danger">${t('区画をすべて撤去')}</button></div>`;
-    return `<div class="gs-row wrap"><div class="gs-info"><b>${t('{0}区画をすべて撤去しますか？', [this.pen.sections.length])}</b><small>${t('中の生き物は在庫に戻ります。網の費用は戻りません。')}</small></div>
-      <div class="gs-btns"><button data-act="pen-clear-ok" class="danger">${t('撤去する')}</button><button data-act="pen-clear-no">${t('やめる')}</button></div></div>`;
+    return `<div class="gs-btns"><button data-act="pen-clear" class="danger" ${confirmAttr({ title: t('{0}区画をすべて撤去しますか？', [this.pen.sections.length]), text: t('中の生き物は在庫に戻ります。網の費用は戻りません。'), ok: t('撤去する') })}>${ib('trashAll', t('区画をすべて撤去'))}</button></div>`;
   }
 
   _section(s) {
@@ -100,7 +99,7 @@ export class SeaPenView {
       || `<p class="gs-empty">${t('在庫に生き物がいません。')}</p>`;
     return `<h4 class="gs-sub">${t('区画 {0}m×{1}m ・ 収容 {2}/{3}枠', [w, d, num(this.pen.used(s)), num(this.pen.capacity(s))])}</h4>
       <p class="gs-empty">${t('生き物をタップして、数を選んで入れたり戻したりします。')}</p>${grid}
-      <div class="gs-btns sp-tools"><button data-act="pen-edit">${t('区画の形を変える')}</button><button data-act="pen-remove" class="danger">${t('区画を撤去（生き物は在庫へ）')}</button><button data-act="pen-close">${t('閉じる')}</button></div>`;
+      <div class="gs-btns sp-tools"><button data-act="pen-edit">${ib('resize', t('区画の形を変える'))}</button><button data-act="pen-remove" class="danger" ${confirmAttr({ title: t('区画を撤去'), text: t('中の生き物は在庫に戻ります。網の費用は戻りません。'), ok: t('撤去する') })}>${ib('trash', t('区画を撤去（生き物は在庫へ）'))}</button><button data-act="pen-close">${ib('close', t('閉じる'))}</button></div>`;
   }
 
   /** 入れられる匹数。この区画を狭める工事中なら、狭めたあとの広さで数える */
@@ -119,10 +118,10 @@ export class SeaPenView {
     const have = this.expeditions.count(id);
     const inn = s.creatures[id] ?? 0;
     const fit = this._fit(s, id);
-    const back = inn ? `<div class="gs-btns pool-back"><button data-act="pen-out" data-id="${id}:1" data-repeat>${t('1匹戻す')}</button><button data-act="pen-out" data-id="${id}:${inn}">${t('全部戻す（{0}匹）', [num(inn)])}</button></div>` : '';
+    const back = inn ? `<div class="gs-btns pool-back"><button data-act="pen-out" data-id="${id}:1" data-repeat>${ib('out', t('1匹戻す'), 1)}</button><button data-act="pen-out" data-id="${id}:${inn}" ${confirmAttr({ title: t('全部戻す'), text: t('{0}を{1}匹、在庫に戻します。', [getCreature(id).name, num(inn)]), ok: t('全部戻す'), danger: false })}>${ib('outAll', t('全部戻す（{0}匹）', [num(inn)]), num(inn))}</button></div>` : '';
     return qtyPanel({
       title: getCreature(id)?.name ?? id, info: creatureInfo(id, t('在庫 {0} ・ 展示 {1}', [num(have), num(inn)])), max: Math.max(1, fit), qty: this.list.qty,
-      buttons: [{ act: 'pen-in', id: `${id}:{n}`, label: t('{n}匹 入れる'), primary: true, disabled: fit < 1 }],
+      buttons: [{ act: 'pen-in', id: `${id}:{n}`, icon: 'put', label: t('{n}匹 入れる'), primary: true, disabled: fit < 1 }],
       after: back,
     });
   }
@@ -141,7 +140,6 @@ export class SeaPenView {
     if (this.list.act(act, id)) return true;
     if (!act.startsWith('pen-')) return false;
     const pen = this.pen;
-    if (act !== 'pen-clear') this.confirmAll = false;
     if (act === 'pen-unlock') this.builder.orderPen();
     else if (act === 'pen-look') this.onLook();
     else if (act === 'pen-cancel') this.anchor = this.pending = this.editing = null;
@@ -159,8 +157,7 @@ export class SeaPenView {
     } else if (act === 'pen-remove') {
       this._giveBack(pen.removeSection(this.sel));
       this.sel = null;
-    } else if (act === 'pen-clear') this.confirmAll = true;
-    else if (act === 'pen-clear-ok') {
+    } else if (act === 'pen-clear') {
       const n = pen.sections.length;
       this._giveBack(pen.removeAll());
       this.sel = null;

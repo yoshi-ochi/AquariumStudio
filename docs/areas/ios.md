@@ -13,6 +13,7 @@
 - **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と2つの `InfoPlist.strings` の3か所をそろえる。
 - **プライバシー**：`PrivacyInfo.xcprivacy`。追跡なし。メールアドレス・ユーザーID・ゲームの進行・購入履歴・位置（正確／おおよそ）はアプリの機能、製品の操作は分析。UserDefaults は CA92.1。
 - **通知**：`@capacitor/local-notifications`（端末の中の予約だけ。プッシュ通知の権限・鍵は不要、集めるデータも増えない）。1.2.2 から。マージすると OTA の下限も 1.2.2 になり、1.2.1 以前には届かなくなる。決まりは `docs/spec.md` の「通知」。
+- **ベストショット**（#572）：アプリには出ない（Web 版だけ。`src/shot/shotMode.js` の `shotEnabled`）。出すのは審査を通す版から。条件は「次にやること」。
 - **描画が切られたとき**は読み込み直して復帰する（`src/core/contextGuard.js`。2回目で省エネ、3回目で止める）。
 - **Web版からの案内**：購入ボタンは「Web版では購入できません」と App Store へ（`src/online/appLinks.js`）。iPhone の Safari では、ログイン画面と共有ページにもリンクを出す。
 - TestFlight のアプリは常に Sandbox。自分の Apple アカウントのまま買えば請求されない。
@@ -37,6 +38,7 @@ TestFlight か公開版の iPhone で確かめる：
 - 起動から最初の画面まで白く光らないか、裏から戻ったときの描画、「省エネ」の発熱、水族館スタンプの位置の許可（確認が2回出るなら `@capacitor/geolocation` に替えるか決める）、プライバシーポリシーが開くか。
 
 そのほか：
+- ベストショットをアプリに出す版で、次をそろえる：`PrivacyInfo.xcprivacy` に写真またはビデオ・そのほかのユーザコンテンツを足す（いま足すと OTA の指紋が変わり、1.2.1 の人に更新が届かなくなるので見送った）、App Store Connect の申告（`docs/iphone-release.md`）、年齢制限の質問（ユーザー生成コンテンツ）、審査メモに通報・ブロック・24時間以内の対応を書く、古い版に OTA で出ないように版で判定する。
 - 2027年4月から、送るビルドは iOS 27 SDK 以降が必要（`codemagic.yaml` は `xcode: latest`）。
 
 ## 決まりごと

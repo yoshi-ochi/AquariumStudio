@@ -79,12 +79,12 @@ input[type=color] { width: 44px; height: 32px; border: none; padding: 0; backgro
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   z-index: 20; pointer-events: none;
 }
-#top-bar .slot { display: flex; gap: 8px; pointer-events: auto; min-width: 44px; }
+#top-bar .slot { display: flex; flex: none; gap: 6px; pointer-events: auto; }
 #top-bar .slot.right { justify-content: flex-end; }
 #top-bar button[hidden] { display: none; }
 #mode-title {
-  padding: 6px 14px; border-radius: 16px; background: var(--panel); font-weight: 700;
-  border: 1px solid var(--border); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60vw;
+  flex: 0 1 auto; min-width: 0; margin-right: auto; padding: 6px 14px; border-radius: 16px; background: var(--panel); font-weight: 700;
+  border: 1px solid var(--border); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 #mode-title:empty { display: none; }
 
@@ -103,7 +103,6 @@ input[type=color] { width: 44px; height: 32px; border: none; padding: 0; backgro
 .menu-seg { display: inline-flex; flex: none; padding: 2px; gap: 2px; border: 1px solid var(--border); border-radius: 10px; background: #eef4f8; }
 .menu-seg button { min-width: 64px; min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 600; }
 .menu-seg button[aria-pressed="true"] { color: #fff; background: var(--accent); }
-.menu-seg button[aria-pressed="true"]::before { content: '✓ '; }
 .menu-select { min-height: 36px; max-width: 62%; padding: 0 8px; border: 1px solid var(--border); border-radius: 10px; background: #eef4f8; color: inherit; font: inherit; font-weight: 600; }
 .floor-ctl { display: flex; align-items: center; gap: 8px; }
 .floor-ctl b { min-width: 52px; text-align: center; }
@@ -165,7 +164,7 @@ input[type=color] { width: 44px; height: 32px; border: none; padding: 0; backgro
 #detail-panel .swatch.on, .tv-look .swatch.on { position: relative; z-index: 1; outline: 3px solid var(--accent); outline-offset: 1px; border: 2px solid #fff; transform: scale(1.15); }
 #detail-panel .chip, .tv-look .chip { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.2); }
 #detail-panel .look-row, .tv-look .look-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
-#detail-panel .look-row span, .tv-look .look-row span { min-width: 56px; color: var(--muted); }
+#detail-panel .look-row > span, .tv-look .look-row > span { min-width: 56px; color: var(--muted); }
 #detail-panel .look-row button, .tv-look .look-row button { min-height: 30px; padding: 2px 10px; }
 
 /* ---------- 部屋パネル ---------- */
@@ -188,7 +187,7 @@ input[type=color] { width: 44px; height: 32px; border: none; padding: 0; backgro
 body.group-moving #catalog-tabs, body.group-moving #catalog-cards, body.group-moving #room-panel,
 body.group-moving #build-panel, body.group-moving #expand-panel, body.group-moving #detail-panel, body.group-moving #gizmo { display: none; }
 /* まとめて選んでいる間・改修工事の間は、部屋のクリアを出さない */
-body.group-moving #btn-room-clear, body.renovating #btn-room-clear { display: none; }
+body.group-moving :is(#btn-room-clear, #room-back), body.renovating :is(#btn-room-clear, #room-back) { display: none; }
 body.renovating #catalog-tabs, body.renovating #catalog-cards, body.renovating #room-panel,
 body.renovating #build-panel, body.renovating #expand-panel, body.renovating #detail-panel, body.renovating #gizmo { display: none; }
 
@@ -210,7 +209,7 @@ body.renovating #build-panel, body.renovating #expand-panel, body.renovating #de
   transition: opacity .6s;
 }
 #hint.faded { opacity: 0; }
-body.editing #hint { bottom: calc(var(--editor-h) + 10px + var(--safe-bottom)); }
+body.editing #hint { bottom: calc(var(--editor-h) + 10px); } /* --editor-h は main.js が実際の高さに合わせる */
 #hint:empty { display: none; }
 #toast {
   position: fixed; top: calc(64px + var(--safe-top)); left: 50%; transform: translateX(-50%);
@@ -332,6 +331,7 @@ body.editing .hud-stat.money, body[data-mode=tank] .hud-stat.money { grid-row: 1
 body.editing #top-bar, body[data-mode=tank] #top-bar { top: calc(42px + var(--safe-top)); }
 body[data-mode=home] #btn-edit { display: none; }
 #toast { top: calc(var(--hud-h) + 12px + var(--safe-top)); }
+body.editing #toast, body[data-mode=tank] #toast { top: calc(94px + var(--safe-top)); } /* 上のバーのボタンの下 */
 #friend-sheet { top: calc(var(--hud-h) + 10px + var(--safe-top)); max-height: calc(100dvh - var(--hud-h) - var(--nav-h) - 24px - var(--safe-top) - var(--safe-bottom)); }
 
 /* ---------- 下部メインメニュー ---------- */
@@ -418,6 +418,7 @@ body.visiting #side-actions { display: none; }
 .st-ctl { display: flex; flex: none; gap: 4px; }
 .st-ctl button { width: 38px; padding: 0; font-size: 18px; }
 .sp-seg { display: grid; grid-template-columns: repeat(3, 1fr); flex: 1 1 150px; gap: 3px; }
+.gs-list > .sp-seg { flex: none; } /* 縦の一覧にじかに置くときは、余った高さを取らない */
 .sp-seg button { min-height: 34px; padding: 2px; font-size: 12px; }
 
 /* ---------- 地図 ---------- */
@@ -514,6 +515,10 @@ body.visiting #view-rail { display: flex; }
 body.map-open #view-rail { display: none; }
 /* 今の表示（小さなボタン）と、タップで開く一覧 */
 #view-rail .vr-cur { display: flex; align-items: center; gap: 6px; min-width: 76px; min-height: 30px; padding: 2px 10px; color: #fff; background: var(--bar); border: 2px solid var(--bar-line); border-radius: 15px; font-size: 12px; font-weight: 700; }
+#view-rail .vr-top { display: flex; gap: 6px; }
+/* 自分の館を歩く（訪問中は src/visit/walkUi.js のボタンを使う） */
+#view-rail .vr-walk { display: flex; align-items: center; gap: 4px; min-height: 30px; padding: 2px 10px; color: #fff; background: var(--bar); border: 2px solid var(--bar-line); border-radius: 15px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+body.visiting #view-rail .vr-walk, body:not([data-view=floor]) #view-rail .vr-walk { display: none; }
 #view-rail .vr-cur i { font-style: normal; font-size: 18px; line-height: 1; color: #a9d3e6; transition: transform .15s; }
 #view-rail.open .vr-cur i { transform: rotate(180deg); }
 #view-rail .vr-list { display: flex; flex-direction: column; margin-top: 4px; overflow: hidden; background: var(--bar); border: 2px solid var(--bar-line); border-radius: 12px; }
@@ -619,6 +624,8 @@ body:not([data-view=floor]) #side-actions, body:not([data-view=floor]) #goal-car
 .cthumb.r4 { background: linear-gradient(160deg, #fff6d2, #e3a92b); }
 .zk-mode { grid-template-columns: repeat(3, 1fr); margin-bottom: 6px; }
 .zk-mode.ev-tabs { grid-template-columns: repeat(3, 1fr); } /* 特集・イベント／ランキング／ミニゲーム */
+.zk-mode.ev-tabs.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* ＋ベストショット */
+#game-sheet .ev-tabs.four button { padding: 4px 1px; font-size: clamp(9.5px, 2.9vw, 13px); line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
 
 /* メール */
 .ml-tools { flex: none; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
@@ -632,6 +639,7 @@ body:not([data-view=floor]) #side-actions, body:not([data-view=floor]) #goal-car
 .ml-title { font-size: 13px; line-height: 1.35; }
 .ml-head small { flex: none; color: #8a98a3; font-size: 11px; }
 .ml-todo { flex: none; padding: 1px 6px; border-radius: 8px; color: #fff; background: #e8862e; font-size: 10px; font-style: normal; font-weight: 700; }
+.ml-gift { flex: none; display: grid; place-items: center; color: #d9730d; } /* 受け取っていない報酬 */
 .ml-body { padding: 4px 12px 10px 50px; font-size: 13px; }
 .ml-body p { margin: 4px 0; white-space: pre-line; } /* お知らせの改行をそのまま出す */
 .ml-result { color: #2a7d4f; font-weight: 700; }
@@ -686,6 +694,8 @@ body:not([data-view=floor]) #side-actions, body:not([data-view=floor]) #goal-car
 /* 画面全体を切り替えるシート（地図と同じ範囲：上のステータスバーと下のメニューの間） */
 #game-sheet.gs-full { top: calc(var(--hud-h) + var(--safe-top)); bottom: calc(var(--nav-h) + var(--safe-bottom)); left: 0; right: 0; width: auto; max-height: none; padding: 12px max(12px, calc((100vw - 760px) / 2)) 12px; border-top: 0; border-radius: 0; }
 #game-sheet.gs-full .gs-list { flex: 1; }
+body.sheet-full:not([data-mode=home]) #top-bar { display: none; } /* 水槽を見ているときに全画面のシートを開いたら、上のボタンが見出しと閉じるボタンに重ならないようにする */
+#game-sheet.gs-full .gs-list::after { content: ''; flex: none; height: 24px; } /* 下のメニューからはみ出す地図ボタンの分（最後のボタンを隠さない） */
 body:not([data-mode=home]) #game-sheet.gs-full { bottom: 0; }
 body.sheet-full #view-rail, body.sheet-full #side-actions, body.sheet-full #goal-card, body.sheet-full #hint { display: none; }
 
@@ -734,19 +744,16 @@ body.sheet-full #view-rail, body.sheet-full #side-actions, body.sheet-full #goal
 /* ---- 小さな通知バッジ（数は出さず点だけ。数は読み上げ用に残す） ---- */
 .sa-badge, #clean-badge { top: 3px; right: 3px; min-width: 0; width: 10px; height: 10px; padding: 0; border-width: 1.5px; border-radius: 50%; font-size: 0; line-height: 0; }
 .zk-up { position: absolute; right: 4px; bottom: 22px; width: 9px; height: 9px; border: 1.5px solid #fff; border-radius: 50%; background: #ef3b3b; }
-/* 図鑑のジャンルのタブ（代表の生き物のシルエットと名前） */
+/* 図鑑のジャンルのタブ（代表の生き物のシルエットだけ。名前は読み上げ用） */
 /* 大分類は全部を1行に収める（数は --n） */
-.zk-genres, .zk-subs { container-type: inline-size; } /* 名前の文字の大きさを、置いた場所の幅（cqw）に合わせる */
 .zk-genres { flex: none; display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); gap: 2px; margin-bottom: 6px; padding: 2px 0 0; }
-.zk-genre { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: auto; min-width: 0; min-height: 0; padding: 3px 0; background: #fff; border: 2px solid var(--border); border-radius: 10px; }
-.zk-genre span { display: grid; place-items: center; flex: 1; max-width: 100%; color: var(--muted); font-size: 9px; font-weight: 700; line-height: 1.15; text-align: center; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
-.zk-genres .zk-genre span { font-size: clamp(8px, 2.6cqw, 10px); }
+.zk-genre { position: relative; display: grid; place-items: center; width: auto; min-width: 0; height: 44px; min-height: 0; padding: 3px 1px; background: #fff; border: 2px solid var(--border); border-radius: 10px; }
+.zk-genre span { color: var(--muted); font-size: 9px; white-space: normal; } /* 画像が無いときだけ名前を出す */
 /* シルエット：サムネイル（背景が透明）を型にして単色で塗る */
-.zk-sil { flex: none; display: block; width: 100%; height: 26px; background: #7f8f9a; -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; }
+.zk-sil { display: block; width: 100%; height: 100%; background: #7f8f9a; -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; }
 /* 小分類は4列。一覧と一緒に動く（上に固定するのは大分類と並べ方だけ） */
 .zk-subs { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
-.zk-subs .zk-genre { padding: 3px 1px; border-radius: 8px; }
-.zk-subs .zk-genre span { font-size: clamp(8px, 2.75cqw, 10px); }
+.zk-subs .zk-genre { padding: 4px; border-radius: 8px; }
 .zk-genre.active { background: #e3f3ff; border-color: #2f8fd0; }
 .zk-genre.active span { color: #2f6f9c; }
 .zk-genre.active .zk-sil { background: #2f6f9c; }
@@ -817,13 +824,10 @@ button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; us
 #stairs-pop button { min-height: 36px; border: 0; border-radius: 8px; color: #0f3550; font-weight: 700; background: var(--aqua); }
 
 /* ホームの部屋のプレビューを終わるボタン・レイアウト編集で部屋を選び直すボタン */
-#preview-exit, #room-bar { position: fixed; z-index: 55; left: 50%; top: 104px; transform: translateX(-50%); max-width: calc(100vw - 32px); }
-#room-bar { display: flex; gap: 8px; width: max-content; }
-#room-back { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#preview-exit { position: fixed; z-index: 55; left: 50%; top: calc(var(--hud-h) + 88px + var(--safe-top)); transform: translateX(-50%); max-width: calc(100vw - 32px); }
 #btn-room-clear { flex: none; }
-#preview-exit, #room-back, #btn-room-clear { min-height: 36px; padding: 0 16px; border: 1px solid var(--bar-line); border-radius: 18px; color: #fff; font-weight: 700; background: rgba(15, 53, 80, .92); }
-#room-bar button { padding: 0 12px; }
-#preview-exit[hidden], #room-back[hidden], #btn-room-clear[hidden] { display: none; }
+#preview-exit { min-height: 36px; padding: 0 16px; border: 1px solid var(--bar-line); border-radius: 18px; color: #fff; font-weight: 700; background: rgba(15, 53, 80, .92); }
+#preview-exit[hidden] { display: none; }
 
 /* 水槽の編集シートのタブと見た目の設定 */
 .tv-tabs { margin: 2px 0 10px; }
@@ -860,6 +864,9 @@ button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; us
 .gd-card.bottom { top: auto; bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px); transform: none; }
 .gd-card small { color: var(--muted); font-size: 11px; }
 .gd-card b { display: block; margin: 2px 0 4px; font-size: 16px; }
+.gd-line { display: flex; align-items: flex-start; gap: 8px; }
+.gd-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; color: var(--accent); border: 1px solid var(--border); border-radius: 10px; }
+.gd-ico[hidden] { display: none; }
 .gd-card p { margin: 0 0 8px; font-size: 13px; line-height: 1.6; }
 .gd-acts { display: flex; align-items: center; gap: 8px; }
 .gd-acts .gd-stop { margin-right: auto; color: var(--muted); background: none; border: none; }
@@ -879,6 +886,12 @@ button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; us
   #hud .hud-stat.money { grid-column: 4; grid-row: 1; height: 22px; border-radius: 11px; }
   #hud .hud-stat.money b { font-size: 13px; }
   #hud .hud-stat.gem { grid-column: 4; grid-row: 2; }
+}
+/* 幅の狭い画面の編集中・水槽の画面：1段に収める（天気と時計は出さない）。2段になると下の上部バーに重なる */
+@media (max-width: 359px) {
+  :is(body.editing, body[data-mode=tank]) #hud :is(.hud-weather, .hud-clock) { display: none; }
+  :is(body.editing, body[data-mode=tank]) #hud .hud-stat.money { grid-column: 2; grid-row: 1; }
+  :is(body.editing, body[data-mode=tank]) #hud .hud-stat.gem { grid-column: 3; grid-row: 1; }
 }
 body.editing #hud .hud-stat.gem, body[data-mode=tank] #hud .hud-stat.gem { display: none; }
 /* 訪問中は相手の資産（コイン・ダイヤ）と自分の保存の状態を出さない */

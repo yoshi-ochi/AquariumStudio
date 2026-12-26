@@ -11,6 +11,7 @@ const BADGES = [
   '[data-act="zk-claim"]', // 図鑑：達成報酬
   '.ml-head.unread', // メール：未読
   '.ml-todo', // メール：要対応
+  '.ml-gift', // メール：受け取っていない報酬
   '[data-badge]', // ほかの画面で付ける印
 ].join(', ');
 const ITEM = '.zk-cell, .zk-genre, .ml-mail, .gs-row, button'; // 中央へ出す単位

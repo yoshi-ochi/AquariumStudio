@@ -1,3 +1,6 @@
+import { icon } from './icons.js';
+import { confirmAttr } from './confirmClick.js';
+import { ib, tabIb } from './iconBtn.js';
 import { JOINT_PROJECTS, ALLIANCE_MEMBERS, ALLIANCE_NEXT_XP, allianceLevel, allianceBonus, getCreature } from '../expedition/creatureData.js';
 import { artIcon } from './artIcons.js';
 import { coin as yen, shortNum, usesMan } from './currency.js';
@@ -56,8 +59,8 @@ export class AllianceView {
 
   html() {
     const n = this.friends.incoming;
-    const tab = (id, name, count = 0) => `<button data-act="ally-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${name}${count ? `<i class="ml-count">${count}</i>` : ''}</button>`;
-    const tabs = `<div class="gs-tabs al-tabs">${tab('ally', t('同盟'))}${tab('friend', t('フレンド'), n)}</div>`;
+    const tab = (id, ic, name, count = 0) => `<button data-act="ally-tab" data-id="${id}" class="${this.tab === id ? 'active' : ''}">${tabIb(ic, name, count ? `<i class="ml-count">${count}</i>` : '')}</button>`;
+    const tabs = `<div class="gs-tabs al-tabs">${tab('ally', 'ally', t('同盟'))}${tab('friend', 'people', t('フレンド'), n)}</div>`;
     if (this.tab === 'friend') return `${tabs}${this.friends.section()}`;
     if (this.error) return `${tabs}<p class="gs-empty">${esc(this.error)}</p>`;
     if (this.loading && !this.api.state && !this.list) return `${tabs}<p class="gs-empty">${t('読み込み中…')}</p>`;
@@ -65,9 +68,9 @@ export class AllianceView {
   }
 
   _browse() {
-    const rows = (this.list ?? []).map((a) => `<div class="gs-row"><div class="gs-info"><b>${esc(a.name)}</b><small>${t('Lv{0} ・ {1}/{2}人', [allianceLevel(a.xp), a.count, ALLIANCE_MEMBERS])}</small></div><button data-act="ally-join" data-id="${a.id}" class="primary"${a.count >= ALLIANCE_MEMBERS ? ' disabled' : ''}>${a.count >= ALLIANCE_MEMBERS ? t('満員') : t('加入')}</button></div>`);
+    const rows = (this.list ?? []).map((a) => `<div class="gs-row"><div class="gs-info"><b>${esc(a.name)}</b><small>${t('Lv{0} ・ {1}/{2}人', [allianceLevel(a.xp), a.count, ALLIANCE_MEMBERS])}</small></div><button data-act="ally-join" data-id="${a.id}" class="primary"${a.count >= ALLIANCE_MEMBERS ? ' disabled' : ''}>${a.count >= ALLIANCE_MEMBERS ? ib('lock', t('満員')) : ib('userAdd', t('加入'))}</button></div>`);
     return `<p class="gs-empty">${t('同盟に入ると来館者が増え、仲間の水族館を訪問したり、合同調査に出資できます。')}</p>
-      <div class="al-new"><input id="al-name" maxlength="16" value="${esc(this.draft)}" placeholder="${t('新しい同盟の名前')}" aria-label="${t('新しい同盟の名前')}"><button data-act="ally-create" class="primary">${t('設立')}</button></div>
+      <div class="al-new"><input id="al-name" maxlength="16" value="${esc(this.draft)}" placeholder="${t('新しい同盟の名前')}" aria-label="${t('新しい同盟の名前')}"><button data-act="ally-create" class="primary">${ib('shieldAdd', t('設立'))}</button></div>
       <h4 class="gs-sub">${t('同盟を探す')}</h4>${rows.join('') || `<p class="gs-empty">${t('まだ同盟がありません。')}</p>`}`;
   }
 
@@ -81,7 +84,7 @@ export class AllianceView {
     const memberRows = members.map((m) => {
       const inner = `<b>${esc(m.name)}${m.id === a.owner ? t(' ・ 盟主') : ''}</b>`;
       if (m.id === me) return `<div class="gs-row"><div class="gs-info">${inner}</div></div>`;
-      return `<div class="gs-row">${this.friends.memberBar(m, inner)}<button data-act="ally-visit" data-id="${m.id}" data-name="${esc(m.name)}" class="primary">${t('訪問')}</button></div>`;
+      return `<div class="gs-row">${this.friends.memberBar(m, inner)}<button data-act="ally-visit" data-id="${m.id}" data-name="${esc(m.name)}" class="primary">${ib('enter', t('訪問'))}</button></div>`;
     });
     const projects = JOINT_PROJECTS.map((p) => this._project(p, level));
     return `<div class="st-sum"><div class="st-head"><b>${esc(a.name)} Lv${level}</b><small>${t('来館者 +{0}%', [bonus])}</small></div>
@@ -89,7 +92,7 @@ export class AllianceView {
         <small>${next ? t('次のレベルまで {0} 貢献', [(next - a.xp).toLocaleString(LOCALE)]) : t('最大レベル')}</small></div>
       <h4 class="gs-sub">${t('合同調査')}</h4>${this._claimBox()}${this._quota()}${projects.join('')}
       <h4 class="gs-sub">${t('メンバー {0}/{1}人', [members.length, ALLIANCE_MEMBERS])}</h4>${memberRows.join('')}
-      <button data-act="ally-leave" class="al-leave">${t('同盟を脱退')}</button>`;
+      <button data-act="ally-leave" ${confirmAttr({ title: t('同盟を脱退'), text: t('同盟{0}を脱退しますか？', [`「${a.name}」`]), ok: t('脱退する') })} class="al-leave">${ib('exit', t('同盟を脱退'))}</button>`;
   }
 
   /** 受け取れる成果（全部の調査をまとめて1回で受け取る） */
@@ -99,7 +102,7 @@ export class AllianceView {
     if (!list.length) return '';
     const n = list.reduce((s, p) => s + by[p.id], 0);
     const busy = this.claims.busy;
-    return `<div class="st-sum gf-ready"><b>${t('🎁 受け取れる{0} {1}件', [t('合同調査の成果'), n.toLocaleString(LOCALE)])}</b><small>${list.map((p) => `${p.name} ${t('{0}回', [by[p.id].toLocaleString(LOCALE)])}`).join(t('・'))}</small><button data-act="ally-claim" class="primary tv-wide" ${busy ? 'disabled' : ''}>${busy ? t('受け取り中…') : t('全部まとめて受け取る')}</button></div>`;
+    return `<div class="st-sum gf-ready"><b>${icon('gift', 18)} ${t('受け取れる{0} {1}件', [t('合同調査の成果'), n.toLocaleString(LOCALE)])}</b><small>${list.map((p) => `${p.name} ${t('{0}回', [by[p.id].toLocaleString(LOCALE)])}`).join(t('・'))}</small><button data-act="ally-claim" class="primary tv-wide" ${busy ? 'disabled' : ''}>${busy ? ib('take', t('受け取り中…'), '…') : ib('take', t('全部まとめて受け取る'), n.toLocaleString(LOCALE))}</button></div>`;
   }
 
   /** 今日あと何回始められるか（3つの調査を合わせて、同盟で1日300回。日本時間の0時に戻る） */
@@ -129,7 +132,7 @@ export class AllianceView {
     const full = running + starting >= MAX_PARALLEL;
     const stop = full || this._left() === 0;
     const species = p.pool.map((id) => getCreature(id).name).join('、');
-    const buttons = FUND_STEPS.map((n) => `<button data-act="ally-fund" data-repeat="300" data-id="${p.id}:${n}" ${!stop && this.economy.canAfford(n) ? '' : 'disabled'}>${t('{0}万出資', [usesMan ? n / 10000 : shortNum(n)])}</button>`).join('');
+    const buttons = FUND_STEPS.map((n) => `<button data-act="ally-fund" data-repeat="300" data-id="${p.id}:${n}" ${!stop && this.economy.canAfford(n) ? '' : 'disabled'}>${ib('put', t('{0}万出資', [usesMan ? n / 10000 : shortNum(n)]), yen(n))}</button>`).join('');
     const status = running ? `<small class="al-runs"><b>${t('調査中 {0}回', [running])}</b> ${t('・ 次の完了まで')} <span data-until="${next}"></span></small>` : '';
     return `<div class="gs-row wrap">${artIcon(p.id)}<div class="gs-info"><b>${p.name}</b><small>${t('発見：{0}', [species])}</small>
         ${status}

@@ -19,7 +19,7 @@ const KEYS = {
 };
 
 /**
- * 訪問中の「館内を歩く」視点。観客の目の高さにカメラを置き、仮想スティック・キーで歩き、ドラッグで向きを変える。
+ * 「館内を歩く」視点（訪問中と、自分の館）。観客の目の高さにカメラを置き、仮想スティック・キーで歩き、ドラッグで向きを変える。
  * 歩いている間はカメラ操作（OrbitControls）を止め、毎コマこちらでカメラを置く。
  * 水槽を見ている間・全館や外観の表示中などは止め（paused）、戻ったら同じ場所から続ける。
  */
@@ -33,6 +33,7 @@ export class WalkMode {
     this.pitch = -0.05; // 正で見上げる
     this.stick = { x: 0, y: 0 }; // 仮想スティック（右が +x、手前が +y）
     this.keys = new Set();
+    this.fovLock = null; // 画角を決め打ちにする間の値（src/shot/ の書き出し）
     this.nav = null;
     this.navKey = '';
     this.floor = null;
@@ -56,6 +57,8 @@ export class WalkMode {
     const up = (e) => look && e.pointerId === look.id && (look = null);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
+    // iPhone で指の知らせが欠けても、画面から指が全部離れたら終える（でないと向きを変えられなくなる）
+    for (const t of ['touchend', 'touchcancel']) window.addEventListener(t, (e) => e.touches.length === 0 && (look = null), true);
     window.addEventListener('keydown', (e) => {
       if (!this.active || !KEYS[e.code] || e.target.closest?.('input, textarea, select')) return;
       this.keys.add(KEYS[e.code]);
@@ -65,14 +68,18 @@ export class WalkMode {
     window.addEventListener('blur', () => this.keys.clear());
   }
 
-  /** 歩き始める。最初はエントランスの正面（+Z の端）から奥を向いて入館する */
-  enter() {
+  /**
+   * 歩き始める。最初はエントランスの正面（+Z の端）から奥を向いて入館する。
+   * here：いま見ている階から始める（1階以外なら、その階の階段の前）
+   */
+  enter({ here = false } = {}) {
     const cam = this.sceneMgr.camera;
     const c = this.cameraCtl.controls;
     this.saved = { fov: cam.fov, min: c.minDistance, max: c.maxDistance, minPolar: c.minPolarAngle, maxPolar: c.maxPolarAngle };
     this.active = true;
     this.paused = false;
-    this._entrance();
+    if (here && this.getFloor() !== 0) this._arrive();
+    else this._entrance();
     this._apply(true);
   }
 
@@ -106,6 +113,13 @@ export class WalkMode {
     this.onMove();
   }
 
+  /** 向きだけを変える（pitch は見上げ・見下ろしの限度まで） */
+  look(yaw, pitch) {
+    this.yaw = yaw;
+    this.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, pitch));
+    this.onMove();
+  }
+
   /** その階の (x,z) に近い立てる所へ移る（階が違えば階も切り替える）。zoneIndex を渡すとそのエリアの中から */
   teleport(floor, x, z, zoneIndex = null) {
     if (floor !== this.getFloor()) this.goFloor(floor);
@@ -132,6 +146,14 @@ export class WalkMode {
     this.nav = new WalkNav(plan, objs, this.manager);
   }
 
+  /** 止めている間に物の大きさや位置が変わったかもしれないので調べ直し、立てなくなっていたら近くへずらす */
+  _recheck() {
+    this._syncNav(true);
+    if (this.nav.ok(this.pos.x, this.pos.z)) return;
+    const p = this.nav.nearest(this.pos.x, this.pos.z);
+    if (p) this.place(p);
+  }
+
   /** 近くにある階段（なければ null） */
   stairsNear() {
     if (!this.active || this.paused || !this.nav) return null;
@@ -150,6 +172,7 @@ export class WalkMode {
     this.paused = false;
     // 階が外から切り替わった（表示の一覧など）：その階の階段の前、なければ最初の展示室へ
     if (this.getFloor() !== this.floor) this._arrive();
+    else if (resumed) this._recheck();
     this._syncNav();
     const k = this.keys;
     const turn = (k.has('tr') ? 1 : 0) - (k.has('tl') ? 1 : 0);
@@ -193,7 +216,7 @@ export class WalkMode {
       this.cameraCtl.setEnabled(false);
       Object.assign(c, { minDistance: 0, maxDistance: Infinity, minPolarAngle: 0, maxPolarAngle: Math.PI });
     }
-    const fov = walkFov(cam.aspect);
+    const fov = this.fovLock ?? walkFov(cam.aspect);
     if (Math.abs(cam.fov - fov) > 0.01) {
       cam.fov = fov;
       cam.updateProjectionMatrix();

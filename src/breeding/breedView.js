@@ -1,3 +1,4 @@
+import { ib, capIb } from '../ui/iconBtn.js';
 import { CREATURES, RARITY_NAME, getCreature } from '../expedition/creatureData.js';
 import { creatureThumb } from '../ui/creatureThumb.js';
 import { part } from '../ui/sheetPatch.js';
@@ -7,6 +8,7 @@ import { pickBoost, pickNurse } from '../ui/boostPicker.js';
 import { fmtLeft } from '../management/buildTimes.js';
 import { dia } from '../ui/currency.js';
 import { capsuleArt } from './capsule.js';
+import { CapsuleStage } from './capsuleStage.js';
 import { roadmapHtml } from './roadmap.js';
 import { stageNames, sexLabel, sexChangeOf, babiesOf, DEEP_DEVICE_PRICE, morphChance } from './breedData.js';
 import { t as tr } from '../i18n/i18n.js';
@@ -24,6 +26,12 @@ export class BreedView {
     this.sel = null; // 選んだカプセル（繁殖水槽の uid）
     this.list = new CreatureBrowser({ previews, expeditions, act: 'br' }); // 入れる生き物の一覧（開いているタブ）
     this.road = false;
+    this.stage = new CapsuleStage((uid) => ({ job: this.breeding.jobs[uid], deep: this.breeding.isDeepTank(uid) }));
+  }
+
+  /** 描き直すたびに呼ばれる：選んだカプセルの3D（capsuleStage.js）を入れ直す */
+  afterRender(root) {
+    this.stage.mount(root);
   }
 
   get breeding() {
@@ -35,7 +43,7 @@ export class BreedView {
     const list = this.backyard.breeders;
     const births = this._births();
     if (!list.length) {
-      return `${births}<p class="gs-empty">${tr('レイアウトでバックヤードに繁殖水槽を設置すると、1基につき1つ、育成カプセルが使えます。2匹いれば赤ちゃんを増やせます。親は減りません。')}</p><button data-act="br-layout" class="primary tv-wide">${tr('レイアウトを開く')}</button>`;
+      return `${births}<p class="gs-empty">${tr('レイアウトでバックヤードに繁殖水槽を設置すると、1基につき1つ、育成カプセルが使えます。2匹いれば赤ちゃんを増やせます。親は減りません。')}</p><button data-act="br-layout" class="primary tv-wide">${capIb('layout', tr('レイアウトを開く'))}</button>`;
     }
     if (!list.includes(this.sel)) this.sel = null;
     const ready = br.careable().length;
@@ -44,7 +52,7 @@ export class BreedView {
     const next = !ready && nexts.length ? `<small>${tr('次の世話まで {0}', [left(Math.min(...nexts))])}</small>` : '';
     const head = `<div class="st-sum"><div class="st-head"><b>${tr('育成カプセル {0}/{1}', [using, list.length])}</b><small>${tr('色違いの確率 {0}', [pct(morphChance(this.backyard.level('breeding')))])}</small></div>
       <small>${tr('朝と晩の1日2回、世話をすると全部育ちます。最長5日で育ち、忘れても死ぬことはありません（育つ数と報酬が減ります）。')}</small>
-      <button data-act="br-care-all" class="primary" ${ready ? '' : 'disabled'}>${ready ? tr('まとめて世話をする（{0}）', [ready]) : tr('世話は済んでいます')}</button>${next}</div>`;
+      <button data-act="br-care-all" class="primary" ${ready ? '' : 'disabled'}>${ready ? ib('care', tr('まとめて世話をする（{0}）', [ready]), `×${ready}`) : ib('check', tr('世話は済んでいます'))}</button>${next}</div>`;
     const at = list.indexOf(this.sel);
     const rowEnd = at >= 0 ? Math.min(list.length - 1, Math.floor(at / COLS) * COLS + COLS - 1) : -1;
     const cells = list.map((uid, i) => part(this._capsule(uid, i)) + (i === rowEnd ? part(this._detail(this.sel, at)) : '')).join('');
@@ -58,7 +66,7 @@ export class BreedView {
       const w = br.births.of(uid);
       const tank = this.manager.objects.get(+uid);
       if (!w.born || !tank) return '';
-      return `<div class="gs-row">${creatureThumb(this.previews, w.id)}<div class="gs-info"><b>${tr('{0}の赤ちゃんが生まれています', [getCreature(w.id).name])}</b><small>${esc(tankLabel(this.manager, tank))}</small></div><button data-act="br-tank" data-id="${uid}" class="primary">${tr('見に行く')}</button></div>`;
+      return `<div class="gs-row">${creatureThumb(this.previews, w.id)}<div class="gs-info"><b>${tr('{0}の赤ちゃんが生まれています', [getCreature(w.id).name])}</b><small>${esc(tankLabel(this.manager, tank))}</small></div><button data-act="br-tank" data-id="${uid}" class="primary">${ib('eye', tr('見に行く'))}</button></div>`;
     }).join('');
   }
 
@@ -91,14 +99,14 @@ export class BreedView {
     const nextAt = br.nextCareAt(job);
     const can = br.canCare(job);
     const care = can
-      ? `<div class="br-care"><b>${br.careText(job)}</b><button data-act="br-care" data-id="${uid}" class="primary">${tr('世話をする')}</button></div>`
+      ? `<div class="br-care"><b>${br.careText(job)}</b><button data-act="br-care" data-id="${uid}" class="primary">${ib('care', tr('世話をする'))}</button></div>`
       : `<small>${nextAt == null ? tr('世話は全部済みました') : nextAt < br.doneAt(job) ? tr('次の世話まで {0}', [left(nextAt)]) : tr('世話は済んでいます')}</small>`;
     const auto = job.autoUntil > Date.now() ? `<small class="br-auto">${tr('保育管理中 あと{0}', [left(job.autoUntil)])}</small>` : '';
     const btns = [
-      job.stage < 2 ? `<button data-act="br-boost" data-id="${uid}">${tr('⚡加速')}</button>` : `<button data-act="br-nurse" data-id="${uid}">${tr('保育管理')}</button>`,
-      `<button data-act="br-road">${this.road ? tr('ロードマップを閉じる') : tr('ロードマップ')}</button>`,
+      job.stage < 2 ? `<button data-act="br-boost" data-id="${uid}">${ib('bolt', tr('加速'))}</button>` : `<button data-act="br-nurse" data-id="${uid}">${ib('nurse', tr('保育管理'))}</button>`,
+      `<button data-act="br-road">${this.road ? ib('fold', tr('ロードマップを閉じる')) : ib('road', tr('ロードマップ'))}</button>`,
     ].join('');
-    return `<div class="cap-job"><b>${c.name}${job.wild ? ` <small>${tr('（水槽生まれ）')}</small>` : ''}</b><small class="br-steps">${steps}</small>
+    return `<div class="cap-job"><b>${c.name}${job.wild ? ` <small>${tr('（水槽生まれ）')}</small>` : ''}</b><div class="cap-3d" data-cap3d="${uid}">${capsuleArt(this.previews, job, br.isDeepTank(uid))}</div><small class="br-steps">${steps}</small>
       <small>${tr('{0}の残り {1} ・ 育つまで {2}', [names[job.stage], left(job.end), left(br.doneAt(job))])}</small>${hearts}
       <small>${tr('今の世話なら {0}匹と{1} ・ 全部すると {2}匹と{3}', [babiesOf(job.alive, br.ratio(job)), dia(br.reward(job)), job.alive, dia(br.reward(job, 1))])}</small>${auto}${care}<div class="gs-btns">${btns}</div>${this.road ? roadmapHtml(br, this.expeditions, job.id) : ''}</div>`;
   }
@@ -120,7 +128,7 @@ export class BreedView {
       return `<button class="br-sp" data-act="br-start" data-id="${uid}:${id}" aria-label="${tr('{0}（{1}）を繁殖させる', [c.name, RARITY_NAME[c.rarity]])}">${creatureThumb(this.previews, id)}<small>${c.name}</small><i class="br-sex">${sex}</i></button>`;
     };
     const pick = `<div class="br-find">${tabs}${subs}${groups.map((g) => `<h4 class="gs-sub">${tr('{0} {1}種', [g.name, g.ids.length])}</h4><div class="br-pick">${g.ids.map(cell).join('')}</div>`).join('')}</div>`;
-    const upgrade = deep ? '' : `<div class="gs-btns"><button data-act="br-deep" data-id="${uid}" ${this.wallet.canAfford(DEEP_DEVICE_PRICE) ? '' : 'disabled'}>${tr('深海繁殖装置に改造 {0}', [dia(DEEP_DEVICE_PRICE)])}</button></div>`;
+    const upgrade = deep ? '' : `<div class="gs-btns"><button data-act="br-deep" data-id="${uid}" ${this.wallet.canAfford(DEEP_DEVICE_PRICE) ? '' : 'disabled'}>${ib('deep', tr('深海繁殖装置に改造'), dia(DEEP_DEVICE_PRICE))}</button></div>`;
     return `<div class="cap-job"><b>${tr('繁殖させる生き物を選ぶ')}</b><small>${tr('在庫に2匹以上いる種を入れられます。親は減りません。')}${deep ? '' : tr('深海の種には深海繁殖装置が必要です。')}</small>
       ${ok.length ? pick : `<em class="gs-alert">${none}</em>`}${upgrade}</div>`;
   }

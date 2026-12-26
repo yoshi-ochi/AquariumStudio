@@ -1,4 +1,5 @@
 /** 英語の訳（日本語の原文 → 英語）。領域ごとのファイルをまとめる。未訳は npm run i18n:check。日本語の画面では読み込まない（i18n.js） */
+import buttons from './buttons.js';
 import ui from './ui.js';
 import account from './account.js';
 import store from './store.js';
@@ -30,4 +31,4 @@ import batches from './batches/index.js';
 export const species = { ...sp1, ...sp2, ...sp3, ...batches };
 export { places, joint } from './places.js';
 
-export default { ...ui, ...account, ...store, ...guide, ...life, ...game, ...groups, ...build, ...tanks, ...screens, ...screens2, ...screens3, ...play, ...data1, ...data2, ...furniture, ...hosts, ...seaweed, ...server, ...minigames, ...morphs, ...notice };
+export default { ...buttons, ...ui, ...account, ...store, ...guide, ...life, ...game, ...groups, ...build, ...tanks, ...screens, ...screens2, ...screens3, ...play, ...data1, ...data2, ...furniture, ...hosts, ...seaweed, ...server, ...minigames, ...morphs, ...notice };

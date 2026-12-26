@@ -1,3 +1,4 @@
+import { ib } from './iconBtn.js';
 import './purchaseWait.css';
 import { icon } from './icons.js';
 import { t } from '../i18n/i18n.js';
@@ -29,7 +30,7 @@ export function openPurchaseWait({ title, steps = [] }) {
       <ol class="pw-steps" style="--n:${steps.length}">${steps.map((s) => `<li><b></b><span>${s}</span></li>`).join('')}</ol>
       <p class="pw-text"></p>
       <div class="pw-bar" aria-hidden="true"><span></span></div>
-      <button type="button" class="pw-close" hidden>${t('閉じる')}</button>
+      <button type="button" class="pw-close" hidden>${ib('close', t('閉じる'))}</button>
     </div>`;
   document.body.appendChild(el);
   const $ = (s) => el.querySelector(s);
