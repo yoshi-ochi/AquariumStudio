@@ -576,8 +576,10 @@
 | ハシナガチョウチョウウオ | 同上。吻がやや長い | 抜粋：[WAS 2021](https://was.org/Meeting/Program/PaperDetail/157682)・[Rising Tide](https://www.risingtideconservation.org/copperband-butterflyfish-chelmon-rostratus-uf-ifas-irrec/)（孵化後10日で骨の板） | 体の比率 |
 | フエヤッコダイ・ハタタテダイ・ムレハタタテダイ・オニハタタテダイ | 同上 | 図説の科の記載（大半の種がトリクチス期を通る） | 種の記載は未確認。吻の長さ・体高 |
 | アカハタ・キジハタ・クエ・ナッソーグルーパー・イタヤラ | 背びれの第2棘と腹びれの棘が長くのび、縁がギザギザ、先が黒い。尾柄に黒点 | [図説 p1208-1259](https://www.nafo.int/Portals/0/PDFs/fahay/p1208-1259.pdf)（イタヤラは種の記載あり）、キジハタの棘の長さは抜粋：[PMC4899557](https://pmc.ncbi.nlm.nih.gov/articles/PMC4899557) | アカハタ・クエ・ナッソーは属から当てはめ。棘の長さ |
+| タマカイ・サラサハタ・バラハタ・ユカタハタ・アザハタ | 同上（ユーザーの指示で、幼魚の模様より仔魚の姿を優先） | 図説 p1208-1259（ハタ類の属の記載） | 種ごとの記載は未確認。棘の長さ・体の色 |
 | スジアラ | 同上 | 抜粋：[J-STAGE](https://www.jstage.jst.go.jp/article/jji1950/40/3/40_3_333/_article) | 体の色 |
 | クロマグロ・カツオ・サワラ・イソマグロ | 頭とあごがとても大きく、歯と前鰓蓋の棘がある | [図説 p1418-1461](https://www.nafo.int/Portals/0/PDFs/fahay/p1418-1461.pdf)、[Ueyanagi & Okiyama](https://apps-afsc.fisheries.noaa.gov/Publications/ProcRpt/PR1982-14.pdf) | サワラは同じ属から当てはめ。歯の数 |
+| バショウカジキ | 長い両あごと歯、前鰓蓋の長いギザギザの棘、帆のような背びれ、細長い腹びれ、体の点（約2cm） | 図説 p1418-1461 | 点の並び、体の透け方 |
 | アカマンボウ | 体高が高く、背びれ前方と腹びれの条が糸状にのびる。体は濃い色 | [図説 p824-841](https://www.nafo.int/Portals/0/PDFs/fahay/p824-841.pdf) | 糸の本数 |
 | タチウオ | 長くとがった吻、背びれの前端にギザギザの棘3本、先へ細る透ける体 | [図説 p1384-1417](https://www.nafo.int/Portals/0/PDFs/fahay/p1384-1417.pdf) | 色素の数 |
 | ハナミノカサゴ | 大きな頭・目・口と、扇形の大きな胸びれ。体に縞はない | [図説 p932-981](https://www.nafo.int/Portals/0/PDFs/fahay/p932-981.pdf)、[Zootaxa 5446](https://mapress.com/zt/article/download/zootaxa.5446.1.1/53395/64091)（同じ属） | この種そのものの記載は未確認 |
@@ -587,4 +589,4 @@
 | ホウライエソ | とても細長く透ける体、短い頭、腸がほぼ全長 | [図説 p306-351](https://www.nafo.int/Portals/0/PDFs/fahay/p306-351.pdf) | 筋節の数 |
 | オオクチホシエソ | 上下に平たい大きな頭、小さな目、体の外へ垂れる腸 | 図説 p306-351（科の記載）、抜粋：[SAIAB](https://fisheggs-and-larvae.saiab.ac.za/FIA3%20Malacosteus.html) | 腸の長さ・色素 |
 
-**調べて変えなかった種**：ツノダシ・オニダルマオコゼ・オニボウズギス・デメニギス・ヒフキアイゴ・トビウオ（仔魚の形の記載を確かめられなかった）、バショウカジキ（すでに図説の姿に合う）、タマカイ・サラサハタ・バラハタなど（独特の幼魚の模様を優先）。
+**調べて変えなかった種**：ツノダシ・オニダルマオコゼ・オニボウズギス・デメニギス・ヒフキアイゴ・トビウオ（仔魚の形の記載を確かめられなかった）。
