@@ -8,6 +8,9 @@
     "scheme": "Akusuta"
   },
   "plugins": {
+    "LocalNotifications": {
+      "presentationOptions": []
+    },
     "LiveUpdate": {
       "readyTimeout": 20000,
       "autoBlockRolledBackBundles": true,
