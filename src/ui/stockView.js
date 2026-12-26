@@ -12,7 +12,7 @@ import { t } from '../i18n/i18n.js';
 /**
  * アイテムの「所持品」：生き物以外の持ち物を4列のブロックで並べる。
  * 並びは 水槽 → カード（採取倍・加速・保育管理・イベント）→ 内装（館内オブジェ・水槽台などのデザイン）。区切りの見出しは付けない。
- * ブロックは絵の枠の中に名前、左上に個数。タップでその行の下に詳細（水槽は「設置」）。
+ * ブロックは絵の枠の中に名前、左上に個数。タップでその行の下に詳細（水槽は「設置」、採取倍は「使う」＝帰還した調査隊を選んで受け取る。catchUse.js）。
  */
 const COLS = 4;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -41,8 +41,8 @@ const defOrNull = (id) => {
 const cardName = (it) => it.name.replace(/^イベントカード：/, '').replace(/ /g, '');
 
 export class StockView {
-  constructor({ inventory, items, decor, previews }) {
-    Object.assign(this, { inventory, items, decor, previews });
+  constructor({ inventory, items, decor, previews, onUseCatch }) {
+    Object.assign(this, { inventory, items, decor, previews, onUseCatch });
     this.sel = null; // 詳細を開いているブロックのキー
   }
 
@@ -61,6 +61,7 @@ export class StockView {
     }).filter(Boolean);
     const cards = ITEMS.filter((it) => this.items?.count(it.id) > 0).map((it) => ({
       key: `item:${it.id}`, img: picture({ kind: 'item', id: it.id }, this.previews), label: cardName(it), n: this.items.count(it.id), tone: it.kind, title: it.name, text: it.text,
+      button: it.kind === 'catch' ? `<button data-act="it-use" data-id="${it.id}" class="primary">${ib('survey', t('調査隊を選んで使う'), t('使う'))}</button>` : '',
     }));
     const owned = DECOR_POOL.filter((p) => this.decor?.owns(p.key));
     const objects = [...owned.filter((p) => p.key.startsWith('obj:')), ...owned.filter((p) => !p.key.startsWith('obj:'))].map((p) => ({
@@ -91,6 +92,7 @@ export class StockView {
   }
 
   act(act, id) {
+    if (act === 'it-use') return this.onUseCatch(id), true;
     if (act !== 'it-pick') return false;
     this.sel = this.sel === id ? null : id;
     return true;

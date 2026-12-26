@@ -4,7 +4,9 @@ import { SEASONS, getCreature, getDestination, travelPlan, inSeason } from '../e
 import { getMethod, waterOf } from '../expedition/fishingData.js';
 import { catchPool, isSlugId, methodsAt } from '../expedition/slugMode.js';
 import { coin as yen } from './currency.js';
-import { pickBoost, pickCatchMult } from './boostPicker.js';
+import { pickBoost } from './boostPicker.js';
+import { askCatchMults } from './catchUse.js';
+import { catchLabel as label } from './catchBlocks.js';
 import { gain, creatureGains } from './rewardReveal.js';
 import { LOCALE, t as tr } from '../i18n/i18n.js';
 
@@ -134,14 +136,11 @@ export class ExpeditionView {
     const ex = this.expeditions;
     const trip = ex.trips[index];
     if (!trip || !ex.isDone(trip)) return;
-    const label = (list) => [...new Set(list)].map((c) => `${getCreature(c).name}×${list.filter((x) => x === c).length}`).join('、');
-    // 成果が全部、受取拒否の種なら採取倍は聞かない（増やしても放流するだけ）
-    const wanted = ex.preview(index).some((id) => !ex.refuses(id));
-    const mult = this.items && wanted ? await pickCatchMult({ items: this.items, toast: this.toast, caught: ex.preview(index), label }) : 1;
-    const i = ex.trips.indexOf(trip);
-    if (!mult || i < 0) return this.onChange?.();
+    const mults = await askCatchMults({ items: this.items, expeditions: ex, trips: [trip] });
+    const i = ex.trips.findIndex((x) => x.seed === trip.seed);
+    if (!mults || i < 0) return this.onChange?.();
     const seenBefore = { ...ex.seen }; // 初めての種に NEW を付けるため
-    const caught = ex.claim(i, Date.now(), mult);
+    const caught = ex.claim(i, Date.now(), mults[trip.seed]);
     gain([...creatureGains(caught, false, seenBefore), ...creatureGains(ex.released, true), ...creatureGains(ex.refused, 'refuse')]); // 採取の様子の再生が終わってから獲得アイテム一覧に出る
     const released = ex.released.length ? tr('／満杯のため放流：{0}', [label(ex.released)]) : '';
     const refused = ex.refused.length ? tr('／受取拒否のため放流：{0}', [label(ex.refused)]) : '';

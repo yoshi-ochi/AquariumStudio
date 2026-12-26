@@ -7,6 +7,7 @@ import { isCleaning, needsCleaning } from '../tanks/tankCleaning.js';
 import { tankLabel } from '../tanks/tankLabel.js';
 import { icon } from './icons.js';
 import { countIds } from './catchBlocks.js';
+import { askCatchMults } from './catchUse.js';
 import { TAB_OF } from '../game/mailbox.js';
 import { claimRewards, isGift, isReward, rewardText, sumRewards } from '../game/mailRewards.js';
 import { coin as yen, coinText, dia } from './currency.js';
@@ -97,8 +98,14 @@ export class MailView {
     } else if (open && !dirty) mb.finish(open.id, tr('掃除を済ませました'));
   }
 
-  /** 帰還した隊（seed で指定）の成果をまとめて受け取り、対応するメールを閉じる。{ got, released, trips } を返す */
-  claimTrips(seeds) {
+  /** 採取倍を使うか聞いてから、帰還した隊の成果を受け取る。やめたら null */
+  async askAndClaim(trips) {
+    const mults = await askCatchMults({ items: this.items, expeditions: this.expeditions, trips });
+    return mults && this.claimTrips(trips.map((t) => t.seed), mults);
+  }
+
+  /** 帰還した隊（seed で指定）の成果をまとめて受け取り、対応するメールを閉じる。mults：{ seed: 採取倍の倍数 }。{ got, released, trips } を返す */
+  claimTrips(seeds, mults = {}) {
     const ex = this.expeditions;
     const seenBefore = { ...ex.seen }; // 初めての種に NEW を付けるため、受け取る前の図鑑の記録
     const all = { got: [], released: [], refused: [], trips: 0 };
@@ -106,7 +113,7 @@ export class MailView {
     for (const seed of seeds) {
       const i = ex.trips.findIndex((x) => x.seed === seed);
       if (i < 0 || !ex.isDone(ex.trips[i])) continue;
-      const got = ex.claim(i);
+      const got = ex.claim(i, Date.now(), mults[seed]);
       const released = [...ex.released];
       all.got.push(...got);
       all.released.push(...released);
@@ -258,8 +265,10 @@ export class MailView {
       act = this.tab === 'report' ? 'mail-gift-all' : 'mail-ally-all';
     }
     if (act === 'mail-gift-all') {
-      const { bundle } = this.claimTrips(this.readyTrips.map((t) => t.seed));
-      if (bundle && this.open === 'pending:trip') this.open = `done:${bundle}`; // 受け取った結果をまとめのまま開いておく
+      this.askAndClaim(this.readyTrips).then((r) => {
+        if (r?.bundle && this.open === 'pending:trip') this.open = `done:${r.bundle}`; // 受け取った結果をまとめのまま開いておく
+        rerender?.();
+      });
       return true;
     }
     if (act.startsWith('mail-group')) return groupAct(this, act, id, (m) => TAB_OF(m.kind) === this.tab), true;
@@ -297,7 +306,9 @@ export class MailView {
     } else if (act === 'mail-take') {
       if (!m.done) this.takeOffline([m]);
     } else if (act === 'mail-claim') {
-      if (!this.claimTrips([m.data.seed]).trips) mb.finish(m.id, tr('受け取り済みです'));
+      const trip = this.readyTrips.find((t) => t.seed === m.data.seed);
+      if (trip) this.askAndClaim([trip]).then(() => rerender?.());
+      else mb.finish(m.id, tr('受け取り済みです'));
     } else if (act === 'mail-news') {
       this.news?.claim(m).catch((err) => this.toast(err.message, { error: true })).finally(() => rerender?.());
     } else if (act === 'mail-feed') {
