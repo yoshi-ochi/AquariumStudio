@@ -1,6 +1,6 @@
 # アプリ化（iOS）
 
-最終更新：2026-12-26
+最終更新：2026-12-27
 
 ## いまの状態
 - **App Store**：1.2.1（ビルド 16。英語対応）まで公開済み（2026-12-19 に確認）。出し方は `docs/iphone-release.md` の手順6。次に審査を通す版は、先に `MARKETING_VERSION` を上げる。OTA の下限 `minNativeVersion` は 1.2.2（次に審査を通す版）。
@@ -10,7 +10,7 @@
 - **配信コンテンツ**（`docs/remote-content.md`）：輪郭で作った新種は、マージだけでアプリに届く。実機は未確認。
 - **課金**：別のアカウントで復元すると、買い切りの解放だけを移す（`iap_transfer`。ダイヤとパスは元に残る。実機は未確認）。ダイヤ・調査隊の解放・「購入を復元」は TestFlight の実機で確かめた（2026-12-02）。館長パスは `aquastu.pass.30days`（非更新サブスクリプションのつもり。RevenueCat ではその種類だが、App Store Connect の API では非消耗型と出る。#386。旧 `aquastu.pass30` は返金用に受け付けるだけ。審査の提出に足さない）。購入・復元の間は全画面の待ち画面（`src/ui/purchaseWait.js`）。
 - **ログイン**：メール・Google・Apple（`docs/social-login.md`）。ゲスト（Supabase の匿名アカウント）は 2026-12 に新規を廃止。前からのゲスト（12/26 に15人、うち課金1人）は続けて遊べ、1日1回、登録を案内する（`src/ui/guestNotice.js`）。Supabase の匿名ログインは 2026-12-26 にオフにした（戻さない。理由は `docs/dev-notes.md`）。
-- **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と2つの `InfoPlist.strings` の3か所をそろえる。
+- **位置情報**（水族館スタンプ）：WebView の `navigator.geolocation`（`src/stamps/stampBook.js`）。利用目的の文は Info.plist と8つの `InfoPlist.strings`（ja・en・ko・zh-Hant・zh-HK・zh-Hans・es・th）の9か所をそろえる。
 - **プライバシー**：`PrivacyInfo.xcprivacy`。追跡なし。メールアドレス・ユーザーID・ゲームの進行・購入履歴・位置（正確／おおよそ）はアプリの機能、製品の操作は分析。UserDefaults は CA92.1。
 - **通知**：`@capacitor/local-notifications`（端末の中の予約だけ。プッシュ通知の権限・鍵は不要、集めるデータも増えない）。1.2.2 から。マージすると OTA の下限も 1.2.2 になり、1.2.1 以前には届かなくなる。決まりは `docs/spec.md` の「通知」。
 - **ベストショット**（#572）：アプリには出ない（Web 版だけ。`src/shot/shotMode.js` の `shotEnabled`）。出すのは審査を通す版から。条件は「次にやること」。
@@ -20,11 +20,12 @@
 
 ## 次にやること
 ユーザーの作業・判断：
+- 多言語のアプリ版（1.2.2）：このビルドを審査に出すときに、ストアの韓国語・繁體中文・简体中文・スペイン語（メキシコ）・タイ語の掲載文（`docs/appstore-listing.md`）を入れる。出すまで、これらの言語の端末のアプリは英語で始まる（メニューの「言語」で切り替えられる）。
 - 復元の移動（SQL と Edge Function は 2026-12-26 に本番へ入れた）：TestFlight で、あるアカウントで買い切りを買う → ログアウトして別のアカウントで「購入を復元」し、解放が移るか確かめる。
 - App内課金の版2（英語の商品名。12商品）の審査の結果を確かめる。
 - 館長パスを30日後に買い直せるか確かめ、商品を作り直すか決める（#386）。
-- 海外の地域への配信（App Store Connect の「価格および配信状況」）を決める。
 - ゲストの新規の廃止に合わせて、App Store Connect の審査メモ（`docs/iphone-release.md`）と英語の概要（`docs/appstore-listing.md`）を貼り直す。次の審査で 5.1.1(v)（ログインなしで使えること）を指摘される可能性がある。
+- 配信先は27地域（日・米・加・韓・台・香港・マカオ・マレーシア・シンガポール・インドネシア・フィリピン・タイ・豪・NZ・中南米13）。館長パスも同じ。2026-12-23に追加した19地域は反映を確かめる。現地代理人などが要る EU・英・エクアドル・ペルー・ウルグアイは足さない。インドネシアは法令上 IGRS レーティングと PSE 登録が要る（未対応。続けるか判断する）。
 - App Store Connect の「Appのプライバシー」を、上のマニフェストと同じ内容にそろえたか確かめる。
 
 TestFlight か公開版の iPhone で確かめる：
