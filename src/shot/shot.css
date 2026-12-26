@@ -37,3 +37,29 @@ body.shooting .walk-hint { visibility: hidden; } /* 消すと、戻ったとき�
 .shot-review small { opacity: .8; }
 .shot-acts { display: flex; gap: 10px; margin-top: 6px; }
 .shot-acts button { min-height: 44px; padding: 4px 22px; border-radius: 22px; font-weight: 700; }
+.shot-acts button:disabled { opacity: .5; }
+.shot-acts button[hidden], .shot-bar[hidden], .shot-err[hidden] { display: none; }
+.shot-gate:empty { display: none; }
+
+/* 投稿の画面：公開範囲・決まり・送信 */
+#shot-view:is([data-state="post"], [data-state="posted"]) { overflow-y: auto; }
+.shot-post { display: grid; gap: 12px; width: min(440px, 100%); }
+.shot-post-head { display: flex; align-items: center; gap: 12px; }
+.shot-post-head img { width: 72px; height: auto; aspect-ratio: 360 / 448; border-radius: 6px; }
+.shot-post h3, .shot-posted h3 { margin: 0; font-size: 18px; }
+.shot-post fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.shot-post legend { padding: 0 0 6px; font-size: 13px; font-weight: 700; }
+.shot-scope { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; background: rgba(255, 255, 255, .08); border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
+.shot-scope:has(input:checked) { border-color: #5cc8ff; background: rgba(92, 200, 255, .16); }
+.shot-scope.off { opacity: .55; cursor: default; }
+.shot-scope span { display: grid; gap: 2px; }
+.shot-scope small { font-size: 12px; line-height: 1.4; }
+.shot-post input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #5cc8ff; }
+.shot-rules { padding: 10px 14px; background: rgba(255, 255, 255, .08); border-radius: 10px; font-size: 13px; line-height: 1.55; }
+.shot-rules summary { font-weight: 700; cursor: pointer; }
+.shot-rules ul { display: grid; gap: 6px; margin: 8px 0; padding-left: 18px; }
+.shot-rules a { color: #9bdcff; }
+.shot-agree { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.shot-err { margin: 0; padding: 8px 12px; color: #fff; background: #a3222e; border-radius: 8px; font-size: 13px; }
+.shot-post .shot-acts { justify-content: center; margin-top: 0; }
+.shot-posted img { width: auto; height: min(42dvh, 320px); aspect-ratio: 360 / 448; }

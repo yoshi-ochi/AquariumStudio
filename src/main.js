@@ -73,6 +73,7 @@ import { showVisitSplash } from './ui/visitSplash.js';
 import { startLiveUpdate, updateOnLaunch, liveUpdateBooted, liveUpdateBootFailed, reloadApp } from './app/liveUpdate.js';
 import { createVisitWalk } from './visit/visitWalk.js';
 import { createShot, shotEnabled } from './shot/shotMode.js';
+import { ShotApi } from './shot/shotApi.js';
 import { welcomeBack } from './ui/welcomeBack.js';
 import { Expeditions } from './expedition/expeditions.js';
 import { Operations } from './management/operations.js';
@@ -805,7 +806,11 @@ async function boot() {
   // 観客の目線で館内を歩く（訪問中はエントランスから。自分の館は「館内を歩く」ボタンから。src/visit/）
   const visitWalk = createVisitWalk({ sceneMgr, cameraCtl, room, manager, views, getUnlocked: () => unlocked, getFloor: () => economy.floor, stairsTo });
   // ベストショットの撮影（src/shot/。試作の間は開発サーバーか ?shot のときだけ）
-  const shot = shotEnabled ? createShot({ sceneMgr, visitWalk, toast, hold: (on) => holdLoop(on), drawFrame: (dt) => drawShotFrame(dt) }) : null;
+  const shot = shotEnabled ? createShot({
+    sceneMgr, visitWalk, toast, hold: (on) => holdLoop(on), drawFrame: (dt) => drawShotFrame(dt),
+    getLevel: () => economy.stage.level,
+    getAlliance: async () => (await allianceApi.refresh({ maxAge: 600000 }))?.alliance.name ?? null,
+  }) : null;
   /** 自分の館を観客の目線で歩く（いま見ている階から）。「俯瞰で見る」でホームに戻る */
   function startStroll() {
     if (visiting || mode !== 'home' || views.mode !== 'floor' || interiorCam.busy) return;
@@ -1317,6 +1322,7 @@ async function boot() {
 
   // ---- オンライン：クラウド保存・フレンド・訪問 -------------------------------
   const online = new Online();
+  shot?.connect(new ShotApi(online));
   let visiting = null; // { mine: 自分のスナップショット }
   /** ホームの操作の案内。訪問中は水槽の管理ができないので出さない（歩き方の案内は visit/walkUi.js） */
   const homeHint = () => (visiting ? '' : HINT.home);
