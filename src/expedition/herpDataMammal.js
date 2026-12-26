@@ -1,6 +1,7 @@
 /**
  * 水辺の小型の哺乳類の行動の値（herpData.js の表に足す。読み方は herpData.js）。歩く速さは behaviorData.js、体の色は creatureSoftAmphiMammal.js。
  * paddle … 泳いで進むあいだの脚のかき（脚の踏み出しを水の中でも続ける幅）。low … 浮くときに水面の下へ沈める高さ（小さいほど背や頭が出る）。
+ * tuck … 潜って泳ぐあいだ、脚をたたんで体と尾を上下にくねらせる（mammalSwim.js の姿勢を持つ種だけ）
  * tilt … 浮くときに鼻先を上げる角度（ラジアン。頭が背より低い種だけ。無ければ水平）
  *
  * 出典（Wikipedia 英語版の Capybara・Platypus・Asian small-clawed otter、Animal Diversity Web の Castor canadensis）
@@ -74,7 +75,7 @@ export const HERP_MAMMAL = {
   /** コツメカワウソ：すばしこく泳ぎ回り、水の底を手で探る。陸でもよく歩き、寝そべる */
   kotsumekawauso: {
     home: 'both',
-    step: 0.15, turn: 2.6, wave: 0.012, swim: 1.15, beat: 2.6, swimWave: 0.035, paddle: 0.12, climb: 0.4, low: 0.78,
+    step: 0.15, turn: 2.6, wave: 0.012, swim: 1.15, beat: 2.6, swimWave: 0.02, paddle: 0.12, tuck: true, climb: 0.4, low: 0.78,
     acts: [
       act('swim', 'restless', 1.2, [10, 22], { at: 'water', roam: true, swim: true }),
       act('forage', 'hungry', 1.1, [12, 26], { at: 'water', roam: true, snap: 0.6, pause: [1, 3] }),

@@ -4,7 +4,8 @@
 --tag を付けると、表紙の題の上に札（例「Day 1」）を出す（Threads 用の画像には出さない）。
 --note を付けると、表紙の題の下に枠つきの1行を出す（Threads 用の画像には出さない）。
 生き物を追加する動画の表紙には、コメントで募集していることを --note で入れる（docs/areas/sns.md の決まりごと）。
---threads-labels を付けると、Threads 用の画像にも札と募集の枠を出す（2026-12-21 ユーザーの指示。Day 15 から）。"""
+--threads-labels を付けると、Threads 用の画像にも札と募集の枠を出す（2026-12-21 ユーザーの指示。Day 15 から）。
+--bold を付けると、題を大きくして紺の縁取りを付ける（空や氷など、明るい背景でも読める。tools/pr20）。"""
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -12,6 +13,9 @@ args = sys.argv[1:]
 labeled = '--threads-labels' in args
 if labeled:
     args.remove('--threads-labels')
+bold = '--bold' in args
+if bold:
+    args.remove('--bold')
 tag = None
 if '--tag' in args:
     i = args.index('--tag')
@@ -24,7 +28,10 @@ if '--note' in args:
     del args[i:i + 2]
 src, out, *lines = args
 FONT = 'C:/Windows/Fonts/YuGothB.ttc'
-big = ImageFont.truetype(FONT, 76)
+SIZE = 108 if bold else 76
+STEP = 128 if bold else 96
+LINE = {'stroke_width': 9, 'stroke_fill': '#0b2247'} if bold else {}
+big = ImageFont.truetype(FONT, SIZE)
 small = ImageFont.truetype(FONT, 44)
 
 
@@ -38,10 +45,10 @@ def draw(top, badge, memo=None):
         d.text((540, top - 54), badge, font=f, fill='#0b2247', anchor='mm')
         top += 70
     for i, line in enumerate(lines):
-        d.text((540, top + i * 96), line, font=big, fill='#ffffff', anchor='mm')
-    d.text((540, top - 13 + len(lines) * 96), '水族館をつくるゲーム「アクスタ」', font=small, fill='#bfe1ff', anchor='mm')
+        d.text((540, top + i * STEP), line, font=big, fill='#ffffff', anchor='mm', **LINE)
+    d.text((540, top - 13 + len(lines) * STEP), '水族館をつくるゲーム「アクスタ」', font=small, fill='#bfe1ff', anchor='mm', **({**LINE, 'stroke_width': 6} if bold else {}))
     if memo:
-        y = top + 80 + len(lines) * 96
+        y = top + 80 + len(lines) * STEP
         w = d.textlength(memo, font=small) + 72
         d.rounded_rectangle((540 - w / 2, y - 40, 540 + w / 2, y + 40), radius=40, fill='#0b2247', outline='#ffffff', width=3)
         d.text((540, y - 1), memo, font=small, fill='#ffffff', anchor='mm')

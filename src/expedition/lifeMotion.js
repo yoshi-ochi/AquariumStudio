@@ -15,6 +15,7 @@ import { zoneKeep } from './swimZones.js';
 import { initDiver, diver, resetDiver } from './lifeDiver.js';
 import { initSeal, seal, resetSeal } from './lifeSeal.js';
 import { initRaft, raft } from './lifeRaft.js';
+import { rideSwell } from './lifeSwell.js';
 import { initWade, wade } from './lifeWade.js';
 import { initBear, bear, resetBear } from './lifeBear.js';
 import { initHerp, herp, resetHerp } from './lifeHerp.js';
@@ -118,6 +119,7 @@ export function stepMotion(fish, m, ctx, dt, time) {
   }
   fish.position.set(m.rx, m.ry, m.rz);
   fish.rotation.set(m.roll, m.ryaw, m.rpitch, 'YZX');
+  if (ctx.waterAt) rideSwell(fish, m, ctx, dt, time);
   fish.visible = m.visible;
   if (m.pose || m.arch0 !== undefined) applyPose(fish, m);
   if (m.beh.curl) curlTail(fish, m, dt);

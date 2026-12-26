@@ -266,7 +266,7 @@ export function herp(m, ctx, dt, time) {
   m.pitch = ease(m.pitch, m.st === 'rise' || m.st === 'gulp' ? pitch : lean + pitch, 5, dt);
   m.sag = low ? standLift(m, lean) : 0;
   m.roll = 0;
-  m.pose.b = ease(m.pose.b, tail, 6, dt);
+  m.pose.b = S.tuck ? ease(m.pose.b, low ? 0 : a?.float ? 0.35 : 1, 4, dt) : ease(m.pose.b, tail, 6, dt); // カワウソ：潜って泳ぐあいだは脚をたたむ（mammalSwim.js）
   finish(m, dt, S, low, quiet);
 }
 

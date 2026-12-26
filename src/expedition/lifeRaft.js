@@ -2,12 +2,14 @@ import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, steer } from './lifeKi
 import { choose, initUrge, urge } from './lifeMind.js';
 import { bedY, depthOf, floorY, joinShore } from './lifeShore.js';
 import { RAFT, RAFT_NEED } from './semiData.js';
+import { snackPose } from './lifeSnack.js';
 
 // ---- ラッコ：仰向けで浮いて暮らし、底へ潜って餌をとり、水面へ戻って胸の上で食べる ----------------
 
 /**
  * モデルは仰向け（+Y が腹、y=0 が水面）。泳ぐ・潜るときは体を半回転させてうつぶせになり、頭を前へ伸ばす（uPose.x）。
  * 状態：float 浮く（毛づくろいで体を回す）→ dive 潜る → forage 底で探す → rise 浮き上がる → eat 胸の上で食べる → float
+ * 食べるときは、胸の上の石に貝を打ちつけて割り、口へ運ぶ（lifeSnack.js）。食べ終えると、体を1回まわして殻を落とす。
  * 浮いているあいだは仲間の近くに集まる（いかだ）。
  * 次の行動は欲求で選ぶ（下の think）：空腹なら潜る。餌は見つからないこともあり、満ちるまで続けて潜る。食べたあとは毛づくろい、疲れたら休む
  */
@@ -49,6 +51,7 @@ const rest = (m, ctx) => Math.max(ctx.box.surf, floorY(ctx) + m.low);
 
 function pose(m, dt, a, amp, hz) {
   m.pose.a = ease(m.pose.a, a, 3, dt);
+  if (m.st !== 'eat') m.pose.b = ease(m.pose.b, 0, 6, dt);
   m.pose.amp = ease(m.pose.amp, amp, 4, dt);
   m.pose.ph = (m.pose.ph + TAU * hz * dt) % TAU;
 }
@@ -107,6 +110,7 @@ const ST = {
       m.spin.t += dt;
       const p = m.spin.t / m.spin.dur;
       m.roll = m.spin.n * TAU * smooth(p);
+      if (m.snack && p > 0.45) m.snack = 0; // 裏返ったところで、殻と石が落ちる
       if (p >= 1) (m.spin = null), (m.roll = 0);
     } else m.roll = Math.sin(time * 0.6 + m.ph) * 0.07;
     if ((m.t -= dt) <= 0 && !m.spin) think(m, ctx);
@@ -138,6 +142,7 @@ const ST = {
     if (m.r() < dt / m.S.find) m.got = true;
     if ((m.t -= dt) <= 0 || (m.got && (m.p += dt) > 1.5)) {
       drift(m, ctx);
+      m.snack = m.got ? 1 : 0; // 貝と石を胸に抱えて上がる
       go(m, 'rise', 10);
     }
   },
@@ -152,13 +157,16 @@ const ST = {
     if (up < 0.1 && Math.abs(m.roll) < 0.25) go(m, m.got ? 'eat' : 'float', m.got ? span(m.r, m.S.eat) : span(m.r, [2, 5]));
   },
   eat(m, ctx, dt, time) {
-    // 胸の上の餌へ頭を寄せては起こす
     afloat(m, ctx, dt, time, 0.05);
     m.roll = ease(m.roll, 0, 4, dt);
-    const bite = Math.max(0, Math.sin(time * 7 + m.ph)) * (Math.sin(time * 0.9 + m.ph) > -0.2 ? 1 : 0);
-    m.pose.a = -0.16 * bite;
+    // 貝を割っては、頭を寄せて食べる
+    m.p += dt;
+    const { lift, bow } = snackPose(m.p, m.ph);
+    m.pose.a = ease(m.pose.a, -0.16 * bow, 14, dt);
+    m.pose.b = ease(m.pose.b, lift, 40, dt);
     if ((m.t -= dt) > 0) return;
     m.need.hungry = Math.max(0, m.need.hungry - m.S.meal);
+    m.spin = { t: 0, n: 1, dur: 1.8 };
     go(m, 'float', span(m.r, [2, 5]));
   },
 };
