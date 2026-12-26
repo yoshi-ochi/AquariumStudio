@@ -1,0 +1,2 @@
+/* 위치 정보 사용 목적(수족관 스탬프). 일본어: ja.lproj/InfoPlist.strings */
+"NSLocationWhenInUseUsageDescription" = "수족관 스탬프에서 지금 실제로 해당 수족관에 있는지 확인하기 위해 현재 위치를 사용합니다. 위치는 스탬프를 찍을 때 한 번만 가져오며, 어느 수족관을 방문했는지(수족관과 날짜)만 기록합니다.";

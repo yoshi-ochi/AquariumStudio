@@ -1,0 +1,2 @@
+/* Uso de la ubicación (sellos de acuarios)。ja.lproj/InfoPlist.strings */
+"NSLocationWhenInUseUsageDescription" = "Los sellos de acuarios usan tu ubicación actual para comprobar que de verdad estás en ese acuario. La ubicación se lee una sola vez, al obtener el sello, y solo se guarda qué acuario visitaste y la fecha.";
