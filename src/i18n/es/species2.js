@@ -80,7 +80,7 @@ export default {
   akagutsu: ['Pez murciélago estrellado', 'Un rape plano en forma de disco que camina por el fondo usando las aletas pectorales como patas.'],
   zarabikunin: ['Careproctus trachysoma', 'Un pez blando de color rosa pálido de mares fríos y profundos.'],
   kusauo: ['Pez caracol de Tanaka', 'Un pez de cuerpo blando con una ventosa en el vientre. En invierno sube a aguas someras a desovar.'],
-  dangouo: ['Lethotremus awae', 'Un pececito redondo de 1–2 cm que se pega a las algas con la ventosa del vientre. Los hay rojos, verdes y de otros colores.'],
+  dangouo: ['Eumicrotremus awae', 'Un pececito redondo de 1–2 cm de la costa del Pacífico de Honshu, en Japón. Se pega a las algas con la ventosa del vientre. Los hay rojos, verdes y de otros colores.'],
   aburabouzu: ['Pez bacalao gigante', 'Un gran pez abisal de carne muy grasa. Los jóvenes tienen manchas blancas.'],
   kichiji: ['Gallineta de cabeza espinosa', 'Un pez abisal rojo intenso, llamado también «kinki», con una mancha negra en la aleta dorsal.'],
   akoudai: ['Gallineta roja de Matsubara', 'Un pez rojo cuyos ojos se salen por el cambio de presión al subirlo desde las profundidades.'],

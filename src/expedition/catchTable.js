@@ -9,7 +9,7 @@ export const CATCH = {
     gill: 'iseebi nekozame kurodai nizadai nenbutsu oniokoze makogarei sayori ebisuzame mimiika',
     pots: 'kasago hakofugu ishidai utsubo kawahagi semiebi uchiwaebi kinchakudai torautsubo honegai',
     takotsubo: 'madako iidako',
-    diving: 'nabeka hanahaze datehaze nishikiteppouebi benikurage ebikurage kamikurage andonkurage bouzunira fuusenkurage himekomon kinuhadamodoki hakusenmino kanranumiushi yukiusagi kuchinashitsuno rotasumino sumizomemino kuriyairo kikkamino',
+    diving: 'nabeka hanahaze datehaze nishikiteppouebi benikurage ebikurage kamikurage andonkurage bouzunira fuusenkurage kuriyairo yukiusagi kuchinashitsuno sumizomemino kikkamino rotasumino himekomon kinuhadamodoki hakusenmino kanranumiushi',
   },
   // 三陸沖
   sanriku: {
@@ -17,7 +17,7 @@ export const CATCH = {
     gill: 'ainame mola katsuo umazura kuromebaru kitsunemebaru kujime kemushikajika hoshigarei makogarei',
     boatseine: 'maiwashi katakuchi kaginotekurage giyamankurage akachouchin',
     bouke: 'sanma',
-    diving: 'fusaginpo manamako itomakihitode magaki maboya kaginotekurage giyamankurage himehitode dainanginpo dangouo ezokasuri umifukuro nekojita hanasakiumiushi gerberamino hanayagi kozakuramino oomino suginoha futasujimino',
+    diving: 'dangouo fusaginpo manamako itomakihitode magaki maboya kaginotekurage giyamankurage himehitode dainanginpo ezokasuri umifukuro nekojita hanasakiumiushi gerberamino hanayagi kozakuramino oomino suginoha futasujimino',
   },
   // 慶良間諸島
   reef: {
@@ -25,7 +25,7 @@ export const CATCH = {
     gill: 'hanamino kasumiaji torafuzame inuzame onikamasu ojisan onidarumaokoze kobanzame madaraei isomaguro',
     oikomi: 'tsunodashi deba hatatate misuji kiirohagi shimayakko togecho fuuraicho sorasuzume hifukiaigo',
     pots: 'kingyohana oyabiccha yosujiryukyu keramahanadai gosikiebi monhanashako yashigani okayadokari goemonkoshioriebi horagai',
-    diving: 'otohime nishikianago rurisuzume murasame yashahaze akebono seguroumihebi habukurage shoujougai gaikotsupanda senjumino ooarimo yuriyagai amamikocho bekkouhikari komidoriryugu neakamino kurasakiumiushi tentoumiushi kanasankoyanagi',
+    diving: 'otohime nishikianago rurisuzume murasame yashahaze akebono seguroumihebi habukurage shoujougai gaikotsupanda bekkouhikari komidoriryugu neakamino tentoumiushi kurasakiumiushi amamikocho kanasankoyanagi senjumino ooarimo yuriyagai',
   },
   // オホーツク海
   okhotsk: {
@@ -49,7 +49,7 @@ export const CATCH = {
     oikomi: 'hagi2 gomamongara sazanamiyakko rokusenyakko somewakeyakko ruriyakko hashinagachou nettaisuzume otomebera kanmuribudai',
     longline: 'tsumaguro sujiara oguromejirozame shinonome torafuzame tamakai tongarisakata',
     pots: 'moyoufugu shimakinchakufugu sarasahata onihitode hoshidakara umiusagi suijigai shichisenbera sazanamihagi nishikiebi',
-    diving: 'tsubame tamakai hanahige adeyakko hanabirakumanomi perculaclown isoginchakuebi mimicoctopus mejirodako anboina accordion elisabeth renge kurosujiryugu lemonumiushi misujiaoiro hososujiiro toumonryugu sashakoyanagi nishikiryugu',
+    diving: 'tsubame tamakai hanahige adeyakko hanabirakumanomi perculaclown isoginchakuebi mimicoctopus mejirodako anboina accordion elisabeth renge kurosujiryugu lemonumiushi misujiaoiro hososujiiro nishikiryugu toumonryugu sashakoyanagi',
   },
   // 駿河湾の深海
   deep: {
@@ -95,10 +95,10 @@ export const CATCH = {
   // パラオ
   palau: {
     trawl: 'irokaeruankou kumadorikaeruankou aohitode manjuuhitode kairoudouketsu paipuuni baikanamako kobuhitode',
-    gill: 'rouninaji onihiraaji ojisan gingame harisenbon onidarumaokoze madaraei hikarikinmedai yosujifuedai umeiromodoki',
+    gill: 'rouninaji onihiraaji ojisan gingame harisenbon onidarumaokoze madaraei hikarikinmedai umeiromodoki kasumiaji',
     longline: 'nemuribuka tsumaguro sujiara tsumajiro oguromejirozame shinonome torafuzame yakkoei madaraei',
     pots: 'hanagoi heraldkogane tatejimayakko mizorechou misujichou onihatatate nanyoutsubame akakukuri kokutenfugu oumugai',
-    diving: 'nishikiteguri hamakumanomi sejirokumanomi touakakumanomi flameangel hekoayu kubiakahaze hatatatehaze akebonohaze pygmyseahorse akateniro buchedenoel konpeito pineapple yukiyama dianaumiushi emairo fuchibeniiro donutsmatsukasa sarasaumiushi',
+    diving: 'nishikiteguri hamakumanomi sejirokumanomi touakakumanomi flameangel hekoayu kubiakahaze hatatatehaze akebonohaze pygmyseahorse sarasaumiushi akateniro buchedenoel konpeito pineapple yukiyama donutsmatsukasa dianaumiushi emairo fuchibeniiro',
   },
   // ハワイ諸島
   hawaii: {
@@ -243,26 +243,26 @@ export const CATCH = {
   // 八丈島
   hachijo: {
     setnet: 'tobiuo bluejelly korodai kuromejina budai2 aigo hamafuefuki ikegatsuo ushimanbou yarimanbou',
-    gill: 'meshirozame shiira manta kinmedai mejina buri nizadai mola hammer aoumigame',
+    gill: 'meshirozame shiira manta kinmedai mejina nizadai buri mola hammer aoumigame',
     pole: 'maaji katsuo kuromaguro kanpachi isomaguro ishigakidai hiramasa hirenagakanpachi kihada binnaga',
     pots: 'asahigani zourieb iseebi semiebi somenyadokari ishidai kinchakudai magakigai torautsubo sorasuzume',
-    diving: 'honsomewake hanaika gangaze kongoufugu shirakodai aoyagara ibaratatsu kaeruankou yamabukibera hyoumondako shirahime fujiiro hanaotome tsunozaya hiroumiushi surugaryugu shojoumiushi yubiumiushi kurofuchikocho hanadensha',
+    diving: 'honsomewake hanaika gangaze kongoufugu shirakodai aoyagara ibaratatsu kaeruankou yamabukibera hyoumondako shirahime fujiiro hanadensha hanaotome tsunozaya hiroumiushi surugaryugu shojoumiushi yubiumiushi kurofuchikocho',
   },
   // 八重山諸島
   yaeyama: {
     trawl: 'moulinrouge irokaeruankou kumadorikaeruankou aohitode manjuuhitode gangaze onihitode rappauni baikanamako paipuuni',
-    gill: 'hanamino ojisan harisenbon chouchouuo inuzame kobanzame onikamasu akahata soushihagi torafuzame',
+    gill: 'hanamino akahata ojisan harisenbon inuzame kobanzame onikamasu yosujifuedai chouchouuo soushihagi',
     oikomi: 'budai amamisuzume akebono shimayakko togecho takasago nanyouhagi deba misuji tsunodashi',
-    pots: 'yaitohata shichisenbera kiirohagi fuuraicho rurisuzume murasame semiebi okayadokari otohime yashigani',
+    pots: 'yaitohata shichisenbera kiirohagi fuuraicho murasame otohime semiebi okayadokari rurisuzume somenyadokari',
     diving: 'chinanago nishikifuuraiuo kudagonbe nokogiridai sumirenagahanadai akanehanagoi azahata kinchakugani sakasakurage ibarakanzashi pandatsuno ichigomiruku kanokouroko serisuiro kisujikanten rujumino usagimo kusairomo madarakocho akaxenia',
   },
   // 屋久島
   yakushima: {
-    setnet: 'chouchouuo soushihagi korodai aigo murasakikurage karakasakurage choukurage aoyagara ikegatsuo',
-    gill: 'aoyagara ikegatsuo chouchouuo soushihagi korodai aigo',
-    oikomi: 'honsomewake yamabukibera sorasuzume oyabiccha murehatatate chouchouuo soushihagi korodai aigo',
-    pots: 'semiebi somenyadokari murehatatate torautsubo rappauni gangaze zourieb kongoufugu kaeruankou hanaokoze',
-    diving: 'magakigai isobana murasakikurage karakasakurage choukurage sorasuzume oyabiccha hanahaze hanaika nishikiteppouebi udefuritsunozaya enbinoaruda konekoumiushi sagamiryugu setoryugu ryuguumiushi akaboshiumiushi sesujimino tsutsuishimino hanamidorigai',
+    setnet: 'soushihagi korodai aigo aoyagara chouchouuo murasakikurage karakasakurage choukurage ikegatsuo',
+    gill: 'ikegatsuo chouchouuo soushihagi korodai aigo aoyagara',
+    oikomi: 'honsomewake yamabukibera chouchouuo sorasuzume oyabiccha murehatatate soushihagi korodai aigo',
+    pots: 'semiebi somenyadokari oyabiccha murehatatate rappauni gangaze zourieb kongoufugu kaeruankou hanaokoze',
+    diving: 'magakigai isobana murasakikurage karakasakurage choukurage chouchouuo sorasuzume torautsubo hanahaze hanaika udefuritsunozaya enbinoaruda konekoumiushi sagamiryugu setoryugu ryuguumiushi akaboshiumiushi sesujimino tsutsuishimino hanamidorigai',
   },
   // インドネシア・バリ島
   bali: {
@@ -291,7 +291,7 @@ export const CATCH = {
   // 南アフリカ・ケープ
   southafrica: {
     setnet: 'shiira osagame mola hammer aoumigame',
-    gill: 'mola hammer katsuo aoumigame shiira ebisuzame yoshikirizame hohojirozame osagame aozame',
+    gill: 'mola hammer katsuo aoumigame shiira ebisuzame osagame yoshikirizame hohojirozame aozame',
     pole: 'kihada binnaga katsuo shiira',
     longline: 'aozame maonaga shiroshumoku ebisuzame yoshikirizame hohojirozame yogore mebachi mekajiki kurokajiki',
     diving: 'osagame aomino janomeamefurashi tatsunamigai misugai daidaiumiushi mizutamaumiushi nekojita karasukisewata',
@@ -312,29 +312,29 @@ export const CATCH = {
     longline: 'yoshikirizame atlbluefin',
     pots: 'americanlobster lumpsucker',
   },
-  // インドネシア・ラジャアンパット
-  rajaampat: {
-    setnet: 'soushihagi manta takokurage aoumigame tenguhagi yosujifuedai umeiromodoki osagame takasago akahata',
-    gill: 'tsumaguro katsuo gingame hanamino ojisan inuzame rouninaji onikamasu kobanzame oguromejirozame',
-    oikomi: 'takasago tsunodashi deba hatatate akebono shimayakko tsubame hagi2 togecho fuuraicho',
-    pots: 'oumugai otohime akahata misuji rurisuzume murasame somenyadokari hanahige gosikiebi yashigani',
-    diving: 'chinanago tamakai adeyakko nemuribuka herayagara fueyakko sejirokumanomi touakakumanomi kamisoriuo kubiakahaze shiranamiiro anjinsai kiirotorafu kuchinashiiro michiyomino udefuritsunozaya mizoreumiushi kyarameru cinderella zougeiro',
+  // 奄美大島
+  amami: {
+    setnet: 'kagokaki gonzui takanoha aoumigame ishigakidai umeiromodoki takasago soushihagi chouchouuo yosujifuedai',
+    gill: 'ojisan hanamino harisenbon akahata nizadai onikamasu kobanzame onidarumaokoze tenguhagi kagokaki',
+    pole: 'gingame katsuo rouninaji kasumiaji shiira kugibera sumirenagahanadai keramahanadai hanagoi tsuyubera',
+    pots: 'hatatate misuji rurisuzume kingyohana okayadokari ishidai otohime hanahige fuuraicho deba',
+    diving: 'hagi2 gomamongara murasame mongara nishikiteguri hirenagahagi kurohoshiishimochi hamakumanomi hifukiaigo hatatatehaze cinderella madarairo shirotasuki fuchidoriusagi nagisanotsuyu hakutenmino monkoumiushi setoiro yamabuki tsunokiibo',
   },
   // 台湾・墾丁
   kenting: {
-    setnet: 'hammer akaei tachiuo harisenbon kue masaba matsukasauo kouika houbou ishigakidai',
-    gill: 'gingame ankou hanamino kagokaki barramundi kinmedai mejina oniokoze takanoha nizadai',
+    setnet: 'hammer akaei tachiuo harisenbon kue masaba matsukasauo kouika houbou takanoha',
+    gill: 'gingame ankou hanamino akahata barramundi kinmedai mejina kagokaki oniokoze nizadai',
     pole: 'rouninaji kasumiaji maaji shiira kanpachi kurodai kuromaguro katsuo moyoufugu kugibera',
-    pots: 'deba otohime hanahige sakuraebi okayadokari hakofugu oumugai akahata rurisuzume kingyohana',
-    diving: 'kakure nanyouhagi tsunodashi tsubame kumanomi hanagoi nijiginpo shiomaneki nishikifuuraiuo hekoayu shiratamakocho furisodemidori aosujitsubame soyokazeiro tenuunishiki bonboriiro mukademino tosakaryugu annaumiushi tengumo',
+    pots: 'deba otohime hanahige sakuraebi okayadokari hakofugu oumugai rurisuzume kingyohana murasame',
+    diving: 'kakure nanyouhagi tsunodashi tsubame kumanomi hanagoi nijiginpo shiomaneki nishikifuuraiuo hekoayu soyokazeiro bonboriiro tenuunishiki shiratamakocho furisodemidori aosujitsubame mukademino tosakaryugu annaumiushi tengumo',
   },
-  // 奄美大島
-  amami: {
-    setnet: 'akahata gonzui takanoha aoumigame ishigakidai umeiromodoki takasago soushihagi chouchouuo yosujifuedai',
-    gill: 'ojisan hanamino harisenbon nizadai kagokaki onikamasu kobanzame onidarumaokoze tenguhagi takanoha',
-    pole: 'gingame katsuo rouninaji kasumiaji shiira kugibera sumirenagahanadai keramahanadai hanagoi tsuyubera',
-    pots: 'hatatate misuji rurisuzume kingyohana okayadokari ishidai otohime fuuraicho hanahige deba',
-    diving: 'hagi2 gomamongara murasame mongara nishikiteguri hirenagahagi kurohoshiishimochi hamakumanomi hifukiaigo hatatatehaze cinderella fuchidoriusagi shirotasuki setoiro yamabuki tsunokiibo madarairo nagisanotsuyu hakutenmino monkoumiushi',
+  // インドネシア・ラジャアンパット
+  rajaampat: {
+    setnet: 'soushihagi manta takokurage aoumigame akahata tenguhagi yosujifuedai umeiromodoki osagame takasago',
+    gill: 'tsumaguro katsuo gingame hanamino ojisan inuzame rouninaji onikamasu kobanzame oguromejirozame',
+    oikomi: 'takasago tsunodashi deba hatatate akebono shimayakko tsubame hagi2 togecho nanyouhagi',
+    pots: 'oumugai otohime misuji rurisuzume murasame fuuraicho somenyadokari gosikiebi yashigani hanahige',
+    diving: 'chinanago tamakai adeyakko nemuribuka herayagara fueyakko sejirokumanomi touakakumanomi kamisoriuo kubiakahaze shiranamiiro anjinsai kiirotorafu michiyomino kuchinashiiro udefuritsunozaya mizoreumiushi kyarameru cinderella zougeiro',
   },
   // アフリカの川と湖
   africa: {
