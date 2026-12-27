@@ -74,6 +74,9 @@ export function initWade(m, ctx, sh) {
   // 足の着く所から始める
   let p = randXZ(around(ctx), m);
   for (let i = 0; i < 12 && (groundY(ctx, p.x, p.z) < ctx.box.surf - m.S.sink * m.L || groundY(ctx, p.x, p.z) > ctx.box.surf + m.L * 0.3); i++) p = randXZ(around(ctx), m);
+  // 保護区の陸の無い海：泳がない鳥は、浮島（reserve/fieldIsle.js）の上から始める
+  const isle = ctx.waterAt && !ctx.box.whole && (m.S.stand || m.S.still) && ctx.anchors.land[0];
+  if (isle) p = { x: isle.x + (m.r() - 0.5) * isle.w * 0.6, z: isle.z + (m.r() - 0.5) * isle.d * 0.6 };
   Object.assign(m, { x: p.x, z: p.z, gx: p.x, gz: p.z });
   m.y = footY(m, ctx, p.x, p.z);
   (sh.members ??= []).push(m);

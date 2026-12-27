@@ -30,7 +30,7 @@ export function initHerp(m, ctx, sh) {
   initUrge(m, S.need);
   joinShore(m, ctx);
   if (ctx.box.whole) (m.onLand = ctx.box.whole), (m.fit = { ...m.fit, ...landFit(ctx.box.whole) });
-  const at = startAt(m, navOf(m, ctx));
+  const at = startAt(m, navOf(m, ctx), ctx.waterAt && !ctx.box.whole);
   if (at) Object.assign(m, { x: at.x, z: at.z, yaw: at.yaw });
   else clampXZ(ctx.box.whole ?? ctx.box, m, m.margin);
   m.y = groundY(ctx, m.x, m.z);

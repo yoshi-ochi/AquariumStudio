@@ -1,6 +1,4 @@
 // 環境保護区の定義（データと計算だけ）。全体の設計は docs/monetization.md（段階6）
-import { getCreature, getDestination, CREATURES, DESTINATIONS } from '../expedition/creatureData.js';
-import { waterOf } from '../expedition/fishingData.js';
 import { t } from '../i18n/i18n.js';
 
 /** 水族館レベル6（環境保護区をもつ水族館）で解放 */
@@ -49,20 +47,5 @@ export const FIRST_PROTECT_DIA = { 1: 30, 2: 60, 3: 100, 4: 200 };
 const SEA_FORMS = new Set(['whale', 'shark', 'hammer', 'ray', 'turtle', 'mola']);
 const LAND_FORMS = new Set(['turtle', 'amphibian', 'reptile', 'bird']);
 
-/** 川・湖だけで捕れる種（海域には、体長1.5m以上か大型の体形のものだけ入る） */
-// 分布で決める（捕れる採取地は上限で絞るので使わない。catchLimit.js）
-const inWater = (c, sea) => (c.range ?? DESTINATIONS.filter((d) => d.pool.includes(c.id)).map((d) => d.id)).some((id) => (waterOf(getDestination(id)) === 'sea') === sea);
-const FRESH = new Set(CREATURES.filter((c) => inWater(c, false) && !inWater(c, true)).map((c) => c.id));
-
 /** 初めて保護した種のダイヤ。数の上限を無くす前から保護できた種（大型の海の生き物と、陸域の生き物）だけに出す（配るダイヤの総量を変えない） */
 export const firstProtectDia = (c) => (c && (c.len >= 1.5 || SEA_FORMS.has(c.form) || LAND_FORMS.has(c.form) || c.habitat === 'land' || c.habitat === 'shore') ? (FIRST_PROTECT_DIA[c.rarity] ?? 0) : 0);
-
-/** その区画で保護できる生き物か（海域は海の生き物すべてと大型の生き物、陸域は陸・水辺の生き物とウミガメ） */
-export function canProtect(parcel, id) {
-  const c = getCreature(id);
-  if (!c) return false;
-  if (parcel.kind === 'land') return LAND_FORMS.has(c.form) || c.habitat === 'land' || c.habitat === 'shore';
-  if (c.habitat === 'land' || c.form === 'bird') return false;
-  if (c.len >= 1.5 || SEA_FORMS.has(c.form)) return true; // 大型は川の生き物でも入る（上限を無くす前からの決まり）
-  return !FRESH.has(id) && c.form !== 'amphibian' && c.form !== 'reptile';
-}
