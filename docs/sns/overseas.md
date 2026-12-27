@@ -91,11 +91,11 @@ Gratis en la web ↓
 ## 投稿を入れる（Claude）
 1. 文面を `docs/sns/overseas-captions.json` に足す（必ず最後に。途中に入れると予約の番号がずれる）。元は投稿済みの日本語の文面。生き物の名前はゲームの訳（`src/i18n/<言語>/`）と同じにし、日本の地名は動画の字幕と同じ場所に合わせる。ハッシュタグは5個。
 2. 表紙：同じ JSON の `cover`（秒・Day・題）を書き、`node tools/sns/overseasCover.mjs`（`D:/AquariumStudio_reels/cover/<言語>/`。見た目は日本語の `tools/reel/cover.py` と同じ。書き方は道具の先頭）。**リールの表紙は投稿したあと API では変えられない**ので、必ず先に作る。直すときは Instagram アプリの「…」→「編集」→「カバー」。
-3. `node tools/sns/overseas.mjs --start <初日> --only <作った言語>`：動画を軽くした写し（`D:/AquariumStudio_reels/light/`。約半分の大きさ）と `docs/sns/posts/overseas.json` を作る（表紙が無ければ止まる。`posted: true` の行は残る）。1日1本、各地の 19:00（英語は米国東部、スペイン語はメキシコの冬の時刻）。
+3. `node tools/sns/overseas.mjs --start <初日> --only <作った言語>`：動画を軽くした写し（`D:/AquariumStudio_reels/light/`。約半分の大きさ）と `docs/sns/posts/overseas.json` を作る（表紙が無ければ止まる。`posted: true` の行は残る）。1日1本、各地の朝 10:00（英語は米国東部、スペイン語はメキシコの冬の時刻）。
 4. `npm run sns:add -- docs/sns/posts/overseas.json --days 5 --check` → `--check` を外して入れる。続きは数日おきに同じ行で入れる（入っているものは変えない）。
 - 素材の置き場は Supabase の無料プランで全部1GB。2026-12-27 の時点で、日本語の下書き66件だけで約786MB 使っている。6言語の1日分は約40MB なので、900MB を超える前に `sns:add` が止まる。投稿が済むと素材は消えて空く。
 - ウミウシモードの動画（`1220b`）には「無料」と書かない（有料の機能）。漁の2本は、ゲームに無い演出であることを書く。
 
 ## 次にやること
-- ユーザー：表紙の無い1本目（6件）を Instagram で削除してから、出し直しの6件（`docs/sns/posts/overseas-1205-again.json`）と12件の下書きを承認する。残り19本の文面と表紙を見る。
+- ユーザー：出し直しの6件（`docs/sns/posts/overseas-1205-again.json`）と12件の下書きを承認する。残り19本の文面と表紙を見る。
 - Claude：確認がもらえたら、残り19本を予約に入れる（置き場を空けてから、数日分ずつ）。

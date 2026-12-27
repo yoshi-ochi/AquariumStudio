@@ -1,6 +1,6 @@
 /**
  * 海外版リールの予約ファイルを作る（言語ごとの Instagram。手順は docs/sns/overseas.md）。
- *   node tools/sns/overseas.mjs --start 2027-01-10            … docs/sns/posts/overseas.json を作る（1日1本。各地の 19:00）
+ *   node tools/sns/overseas.mjs --start 2027-01-10            … docs/sns/posts/overseas.json を作る（1日1本。各地の朝 10:00）
  *   node tools/sns/overseas.mjs --start 2027-01-10 --only en,ko … その言語だけ
  *   npm run sns:add -- docs/sns/posts/overseas.json --days 5   … 5日先までを下書きとして入れる（続きは後日また同じ行で）
  *
@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const REELS = process.env.SNS_REELS ?? 'D:/AquariumStudio_reels';
 /** 投稿先と、その土地の時差。順番は予約の目印に使うので変えない（足すときは最後に） */
 const TARGETS = [['en', '-05:00'], ['ko', '+09:00'], ['zh-TW', '+08:00'], ['zh-HK', '+08:00'], ['es', '-06:00'], ['th', '+07:00']];
-const HOUR = '19:00';
+const HOUR = '10:00';
 
 const args = process.argv.slice(2);
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
