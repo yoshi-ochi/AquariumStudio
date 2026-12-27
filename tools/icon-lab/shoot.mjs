@@ -5,7 +5,7 @@
  *   node tools/icon-lab/shoot.mjs stop                      … serve を終わらせる
  * 採用した絵は icon('10_chinanago')。アイコンは透過なし（RGB）で置く。大きさごとに
  *   ffmpeg -i icon_10_chinanago.png -vf scale=192:192:flags=lanczos -pix_fmt rgb24 public/icon-192.png
- * （ios の AppIcon-512@2x.png は 1024、apple-touch-icon.png は 180、favicon.png は 48）
+ * （ios の AppIcon-512@2x.png は 1024、apple-touch-icon.png は 180、favicon.png は 48）。SNS の profile_icon_1024.png は icon('sns')、丸く切り抜いた見え方は round('round.png','sns')
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';

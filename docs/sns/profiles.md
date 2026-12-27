@@ -1,6 +1,6 @@
 # SNS アカウントの設定（貼り付け用）
 
-画像は `docs/sns/headers/`。アイコンは全SNS共通で `profile_icon_1024.png`（夜の紺の円形水槽）。
+画像は `docs/sns/headers/`。アイコンは全SNS共通で `profile_icon_1024.png`（チンアナゴ。アプリのアイコンと同じ絵を、丸く切り抜かれても欠けない配置にしたもの）。
 リンクの `utm_source` は、どのSNSから来たかを数えるための印（SNSごとに変えてある）。管理者ツールの「アクセス」タブの「来た元」に、この名前（`instagram`・`threads`）で出る（数えるのは `utm_source` だけ。`utm_medium`・`utm_campaign` は見分け用のメモ）。
 ゲームの URL を貼るときは、下のどれかをそのまま使う（`npm run sns:add` の点検は `utm_source` の無いゲームの URL を通さない）。
 

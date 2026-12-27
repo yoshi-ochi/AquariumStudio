@@ -29,18 +29,27 @@ const solo = (cvBg, scene, cam, after) => {
   return cv;
 };
 
-/** 砂から顔を出すチンアナゴ。list：[種, 全長, 手前を向く角度, 左向きか, x, z, 頭の高さ]。砂は 2D で重ねる */
-const garden = (list) => {
+/**
+ * 砂から顔を出すチンアナゴ。list：[種, 全長, 手前を向く角度, 左向きか, x, z, 頭の高さ]。砂は 2D で重ねる
+ * k：チンアナゴだけを、砂の上端を軸に縮める（丸く切り抜かれる SNS で頭が欠けないように）
+ */
+const garden = (list, { k = 1, air = [[190, 200, 42], [280, 110, 22]] } = {}) => {
   const s = stage();
   for (const [id, size, yaw, flip, x, z, top] of list) fish(s, id, { size, yaw, flip, at: [x, 0, z], top });
-  return solo((g) => { bg(g, SEA); rays(g, RAYS); }, s, camera({ pos: [0, 0, 10] }), (g) => {
-    const l = g.createLinearGradient(0, 780, 0, 1024);
-    l.addColorStop(0, '#fff0c9'); l.addColorStop(1, '#eec98a');
-    g.fillStyle = l;
-    g.beginPath(); g.moveTo(0, 850); g.quadraticCurveTo(300, 760, 560, 825); g.quadraticCurveTo(800, 880, 1024, 800); g.lineTo(1024, 1024); g.lineTo(0, 1024); g.fill();
-    bubbles(g, [[190, 200, 42], [280, 110, 22]]);
-  });
+  const [cv, g] = board();
+  bg(g, SEA);
+  rays(g, RAYS);
+  g.setTransform(k, 0, 0, k, 512 * (1 - k), 820 * (1 - k));
+  lay(g, shoot(s, camera({ pos: [0, 0, 10] })), VIVID);
+  g.resetTransform();
+  const l = g.createLinearGradient(0, 780, 0, 1024);
+  l.addColorStop(0, '#fff0c9'); l.addColorStop(1, '#eec98a');
+  g.fillStyle = l;
+  g.beginPath(); g.moveTo(0, 850); g.quadraticCurveTo(300, 760, 560, 825); g.quadraticCurveTo(800, 880, 1024, 800); g.lineTo(1024, 1024); g.lineTo(0, 1024); g.fill();
+  bubbles(g, air);
+  return cv;
 };
+const EELS = [['chinanago', 7.5, 40, false, 0, 0, 1.35], ['nishikianago', 4.8, 40, true, 1.12, 0.4, 0], ['chinanago', 4.6, 40, false, -1.12, 0.4, -0.2]];
 
 export const ICONS = {
   /** 1 クマノミのどアップ */
@@ -143,5 +152,7 @@ export const ICONS = {
     return solo((g) => bg(g, [[0, '#ffe27a'], [1, '#ffb347']]), s, camera({ pos: [9, 8.2, 11.5], look: [-0.05, 0.72, -0.1], fov: 21 }));
   },
   /** 10 チンアナゴ（採用：アプリと Web のアイコン） */
-  '10_chinanago': () => garden([['chinanago', 7.5, 40, false, 0, 0, 1.35], ['nishikianago', 4.8, 40, true, 1.12, 0.4, 0], ['chinanago', 4.6, 40, false, -1.12, 0.4, -0.2]]),
+  '10_chinanago': () => garden(EELS),
+  /** 10 の SNS のプロフィール用（丸く切り抜かれても欠けない配置） */
+  sns: () => garden(EELS, { k: 0.86, air: [[262, 262, 40], [345, 178, 22]] }),
 };
