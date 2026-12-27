@@ -6,6 +6,7 @@ import { buildTankLight } from './tankLights.js';
 import { DEFAULT_LIGHT_TYPE, lightTypeOf } from './tankLightData.js';
 import { normalizeLand } from './landData.js';
 import { applyPoolLand } from './poolLand.js';
+import { orderClearLife } from './clearOrder.js';
 import { applyFlow, defaultFlow, normalizeFlow } from './tankFlow.js';
 
 /**
@@ -167,4 +168,5 @@ export function applyTankLook(tank, def, lookIn) {
 
   // 水の流れ（水面のさざ波・泡や粒・水草のなびき）
   applyFlow(tank, look.flow);
+  orderClearLife(tank);
 }

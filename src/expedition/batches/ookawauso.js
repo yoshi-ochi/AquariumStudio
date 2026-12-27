@@ -1,6 +1,7 @@
 import { mix, smooth } from '../creatureKit.js';
 import { near, paint } from './skin73.js';
 import data from './ookawauso.skin.js';
+import { swimTuck } from '../mammalSwim.js';
 
 /**
  * オオカワウソ（参照なし型）。形は ookawauso.body.mjs（骨格 → 筋肉 → 1枚の皮）、数値と出典は docs/model/batches/73.md。ここでは色だけを決める。
@@ -13,7 +14,7 @@ const L2 = (B[0] - A[0]) ** 2 + (B[1] - A[1]) ** 2;
 
 export function ookawauso(c) {
   const [body, fin] = [mix(c.colors.body, 0x241c17, 0.42), c.colors.fin]; // 濃い褐色
-  return paint(data, (p, q, down) => {
+  const parts = paint(data, (p, q, down) => {
     const [u, v, w] = q;
     let k = mix(body, mix(body, 0x8a6a4c, 0.35), smooth(0.35, 0.9, down));
     k = mix(k, fin, 0.7 * (1 - smooth(0.012, 0.045, p.y)));
@@ -30,4 +31,6 @@ export function ookawauso(c) {
     if (t > -0.05 && t < 1.25 && front > 0.12 && blot > 0 && v < 1.5) k = CREAM;
     return k;
   }, { parts: { 5: mix(fin, 0x2a1e16, 0.25), 11: 0xc8b89c } });
+  (Array.isArray(parts) ? parts : parts.parts).forEach((g) => swimTuck(g, [0.15, 0.115, -0.1, 0.105])); // 水中では脚をたたむ
+  return parts;
 }

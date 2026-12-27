@@ -23,7 +23,7 @@ const when = (t) => {
   const hm = d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
   return sameDay ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
 };
-const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', allyall: 'ally', discovery: 'coin', news: 'event', breedCare: 'capsule', breedResult: 'capsule', baby: 'capsule', reward: 'gift' };
+const KIND_ICON = { trip: 'expedition', offline: 'coin', daily: 'mail', clean: 'clean', cleanAll: 'clean', feed: 'care', ally: 'ally', allyrun: 'ally', allyall: 'ally', discovery: 'coin', news: 'event', breedCare: 'capsule', breedResult: 'capsule', baby: 'capsule', build: 'layout', reward: 'gift' };
 const TABS = [['system', 'bell', tr('システム')], ['report', 'expedition', tr('報告')], ['ally', 'ally', tr('同盟')]];
 
 /**

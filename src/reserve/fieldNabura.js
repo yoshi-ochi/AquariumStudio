@@ -28,6 +28,8 @@ export class Nabura {
     this.nextDrive = this._wait();
     this.drops = this._buildDrops();
     stage.scene.add(this.drops);
+    // 跳んだ生き物が落ちた所に泡を残す（tankLife.js の surfaceSplash から）
+    tank.userData.onSplash = (x, z, L) => L >= 2 && this.marks.length < 20 && this.marks.push({ x, z, r: L * 0.3, s: 1, life: 3 + L * 0.4, max: 3 + L * 0.4 });
   }
 
   _wait() {

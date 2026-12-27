@@ -1,7 +1,7 @@
 /**
  * 建築の工事。同時に進められるのは1件。
- * job = { kind: 'stage'|'zone'|'pen'|'penCell', id, label, start, until, data? }
- * 完了したら onComplete(job) を呼ぶ（main.js が今までの解放処理をする）。
+ * job = { kind: 'stage'|'zone'|'pen'|'penCell'|'reserve', id, label, start, until, seconds, data? }（seconds＝始めたときの長さ。加速しても変わらない）
+ * 完了したら onComplete(job) を呼ぶ（main.js が今までの解放処理をする）。始めたら 'started'（すぐ終わるものは除く）。
  */
 export const MAX_JOBS = 1;
 
@@ -28,8 +28,10 @@ export class Construction extends EventTarget {
       return true;
     }
     if (this.busy) return false;
-    this.jobs.push({ kind, id, label, start: now, until: now + seconds * 1000, ...(data && { data }) });
+    const job = { kind, id, label, start: now, until: now + seconds * 1000, seconds, ...(data && { data }) };
+    this.jobs.push(job);
     this._emit();
+    this.dispatchEvent(new CustomEvent('started', { detail: job }));
     return true;
   }
 

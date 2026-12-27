@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-28T10:00+09:00",
+      "media": [
+        "docs/sns/reel-22/reel-22-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/reel-22/cover.jpg",
+      "caption": "Day 21｜冷たい海の魚が追加されたよ🐟\n\n・フサギンポ：フサギンポはタウエガジ科の魚で、眼の上に房状の触手をもちます。北西太平洋の岩礁にすみます。\n・アブラボウズ：アブラボウズは筋肉の脂質が50%近くになる、全長2mほどの大型魚です。\n・アカグツ：アカグツは頭が平たい円盤状で、吻の先に誘引突起（エスカ）があります。最大で全長30cmほどです。\n\n会える場所（入手方法は種ごとに違います）\n・フサギンポ：三陸沖・男鹿半島\n・アブラボウズ：三陸沖・駿河湾の深海\n・アカグツ：駿河湾の深海\n※動画の大きさは実物の比ではなく、水槽の見せ方は演出です。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #深海魚 #水族館",
+      "note": "reel-22（Day 21 フサギンポ・アブラボウズ・アカグツ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-28T10:00+09:00",
+      "media": [
+        "docs/sns/reel-22/threads.jpg"
+      ],
+      "caption": "冷たい海の魚が追加されたよ🐟\n冷たい海のへんな魚3種が仲間入り。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "reel-22（Day 21 フサギンポ・アブラボウズ・アカグツ）（Threads）"
+    }
+  ]
+}

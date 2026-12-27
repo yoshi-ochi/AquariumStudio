@@ -1,0 +1,45 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-22/reel-22.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-22/reel-22-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "冷たい海の、へんな魚。"
+    },
+    {
+      "at": 2.8,
+      "text": "フサギンポ。",
+      "speed": 1.45
+    },
+    {
+      "at": 4.5,
+      "text": "眼の上に房状の触手。"
+    },
+    {
+      "at": 7.5,
+      "text": "アブラボウズ。",
+      "speed": 1.45
+    },
+    {
+      "at": 9.2,
+      "text": "筋肉の脂が半分近い。"
+    },
+    {
+      "at": 12.1,
+      "text": "アカグツ。",
+      "speed": 1.45
+    },
+    {
+      "at": 13.3,
+      "text": "平たい頭に誘引突起。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}

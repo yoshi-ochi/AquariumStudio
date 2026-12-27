@@ -1,10 +1,13 @@
 import * as THREE from 'three';
+import { LeapMist } from './leapMist.js';
 
 /**
  * 水面のしぶき（跳躍・飛び込みで、生き物が水へ落ちたとき。ペンギンは陸へ跳び上がるときも）。座標は水槽ローカル。
  * 小さな粒の InstancedMesh（飛ぶ向きへ伸ばす。重力で落ちて水面で消える。水槽の外へは飛ばさない）
  */
 const DROPS = 420;
+/** この体長（m）以上の生き物は、しぶきに白い水煙が加わる（leapMist.js） */
+export const BIG = 4;
 const STRETCH = 0.5; // 速い粒ほど飛ぶ向きへ伸ばす量（速さ ÷ 立てたときの速さ の倍数）
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -20,13 +23,14 @@ export class LeapFx {
     this.inside = inside;
     this.group = new THREE.Group();
     this.group.name = 'leapFx';
-    const dropMat = new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.85, depthWrite: false });
+    const dropMat = new THREE.MeshBasicMaterial({ color: 0xf2f9ff, transparent: true, opacity: 0.85, toneMapped: false, depthWrite: false });
     this.drops = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), dropMat, DROPS);
     this.drops.renderOrder = 1.9; // 水（1）の後・ガラス（2）の前：水面の色で沈まないように
     this.drops.frustumCulled = false;
     this.drops.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.drops.count = 0;
     this.group.add(this.drops);
+    this.mist = null; // 大きな生き物が跳んだときに作る
     this.d = []; // { x, y, z, vx, vy, vz, g, r }
   }
 
@@ -36,6 +40,11 @@ export class LeapFx {
    */
   splash(x, z, L, v, { fx = 0, fz = 0, k = 1, up = 1 } = {}) {
     const g = Math.max(0.5, (v * v) / (L * 1.4)); // しぶきは体長の半分ほどまで上がる重力にする
+    if (L >= BIG) {
+      if (!this.mist) this.group.add((this.mist = new LeapMist(this.surf)).points);
+      this.mist.burst(x, z, L, k);
+      k *= 2;
+    }
     const n = Math.min(DROPS - this.d.length, Math.round((40 + 40 * Math.min(1, v / 2)) * 1.5 * k));
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -48,7 +57,7 @@ export class LeapFx {
         vy: (0.4 + Math.random() * 0.8) * v * 0.6 * up,
         vz: Math.sin(a) * h * 0.6 + fz * v * (0.3 + Math.random() * 0.7),
         g,
-        r: L * (0.01 + Math.random() ** 2 * 0.026), // 細かい粒ほど多い
+        r: Math.min(L, 4 + (L - 4) * 0.2) * (0.01 + Math.random() ** 2 * 0.026), // 細かい粒ほど多い。クジラでも粒は大きくしすぎない
         v0: v,
       });
     }
@@ -62,10 +71,11 @@ export class LeapFx {
   }
 
   get busy() {
-    return this.d.length > 0;
+    return this.d.length > 0 || !!this.mist?.p.length;
   }
 
   update(dt) {
+    this.mist?.update(dt);
     if (!this.busy) return;
     // 水面より下へ落ちたら・ガラスまで飛んだら消える
     this.d = this.d.filter((p) => {

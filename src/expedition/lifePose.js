@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ease } from './lifeKit.js';
+import { showSnack } from './lifeSnack.js';
 
 /**
  * 半陸生の生き物の姿勢をモデルに反映する（lifeMotion.js の stepMotion から）。
@@ -15,10 +16,11 @@ const _v = new THREE.Vector3();
 export function applyPose(fish, m) {
   const u = fish.userData.uni;
   if (m.pose) u.uPose.value.set(m.pose.a, m.pose.b, m.pose.amp, m.pose.ph);
+  if (m.snack !== undefined) showSnack(fish, m); // ラッコの貝と石
   if (m.feet && u.uFeet) u.uFeet.value.forEach((v, i) => v.fromArray(m.feet, i * 3)); // 四つ足の足のずれ（lifeStep.js）
   if (m.sag) fish.position.y -= m.sag * m.L; // 四つ足が腹ばいになる（足は床に残す。lifeBear.js）
   if (m.arch0 !== undefined) (u.uArch.value = m.arch0), (u.uKick.value = m.still ? 0.12 : 1);
-  if (m.spin) fish.quaternion.multiply(_q.setFromAxisAngle(_y, m.spin)); // ガラスの面の中での向き（lifeHerpWall.js）
+  if (typeof m.spin === 'number') fish.quaternion.multiply(_q.setFromAxisAngle(_y, m.spin)); // ガラスの面の中での向き（lifeHerpWall.js）。ラッコの m.spin は毛づくろいの回転の予定（lifeRaft.js）で、数ではない
   if (m.stand === undefined || m.stand >= 1) return;
   const lie = 1 - m.stand;
   _q.setFromAxisAngle(_z, (-Math.PI / 2) * lie);

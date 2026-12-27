@@ -102,7 +102,7 @@ npm run app:ios        # Xcode が開く
 ゲスト（ログインせずに始める）の新規は 2026-12 に廃止した。ガイドライン 5.1.1(v) は、アカウントが重要な機能でないアプリにログインなしで使えることを求めるので、審査メモでアカウントを使う機能を説明する。
 
 ### ログインの設定（ユーザーの作業）
-- Supabase → Authentication → Sign In / Providers → **Allow anonymous sign-ins** は、ゲストの入口がある古い版が残っている間だけオン。行き渡ったらオフにしてよい
+- Supabase → Authentication → Sign In / Providers → **Allow anonymous sign-ins** はオフのまま（2026-12-26 にオフにした）
 - 「Manual linking」はオンのまま（前からのゲストが Apple・Google を登録するのに使う）
 
 ### デモアカウントを作る（ユーザーの作業）
@@ -133,6 +133,16 @@ IN-APP PURCHASES
 RANDOM ITEMS (GACHA)
 - Tap the egg button ("ガチャ") in the side buttons of the main screen, then tap one of the machines in the list.
 - Tap "詳細（出る確率）" on each machine's page to see the odds of every item before purchasing.
+
+USER-GENERATED CONTENT (BEST SHOT, new in 1.2.2)
+- Tap the walking-person icon ("館内を歩く") at the top left of the main screen, then the camera icon ("撮影"), to record a 5-second in-game video. Players can post one video per day. Only in-game footage recorded by the app can be posted; there is no camera, photo library, caption or comment.
+- Posts are listed in Event > "ベストショット". Players must agree to the posting rules before their first post.
+- Report: open a post, tap the menu button and choose "この投稿を通報". A post reported by 3 players is hidden automatically, and we review every report within 24 hours and remove violating posts and users.
+- Block: the same menu has "この人をブロック". Blocked players can be managed in "ユーザー設定".
+- Contact information is shown in the posting rules and the privacy policy.
+
+NOTIFICATIONS (new in 1.2.2)
+- Local notifications only (breeding care, babies grown, long construction finished, offline income full). No push server is used. They are optional and can be turned off in the settings.
 
 LOCATION (AQUARIUM STAMPS)
 - Map > "スタンプ": players who actually visit one of 37 real aquariums in Japan can press "現在地でスタンプを押す" to get a stamp.
@@ -209,7 +219,7 @@ ACCOUNT DELETION
   - 追跡：しない
   - 連絡先情報 → メールアドレス／ID → ユーザID／ユーザコンテンツ → ゲームプレイコンテンツ／購入 → 購入履歴／位置情報 → 正確な位置情報・おおよその位置情報（水族館スタンプ）／使用状況データ → 製品の操作（ログインの記録）
   - どれも「ユーザに関連付けられる」。用途は「アプリの機能」、製品の操作だけ「アナリティクス」。購入履歴は RevenueCat の案内に従い「アナリティクス」も選ぶ
-  - ベストショットをアプリに出す版からは、ユーザコンテンツ → 写真またはビデオ（投稿した動画・写真）・そのほかのユーザコンテンツ（いいね・通報・ブロック）も足す。「ユーザに関連付けられる」、用途は「アプリの機能」。`PrivacyInfo.xcprivacy` も同じ版で変える
+  - 1.2.2（ベストショット）からは、ユーザコンテンツ → 写真またはビデオ（投稿した動画・写真）・そのほかのユーザコンテンツ（いいね・通報・ブロック）も足す。「ユーザに関連付けられる」、用途は「アプリの機能」。`PrivacyInfo.xcprivacy` も同じ版で変える
   - Google・Apple から受け取る名前とプロフィール画像はサーバーに残さない（`supabase/strip_profile.sql`）ので申告しない
   - 位置情報：緯度・経度は端末の中で判定に使うだけで送らないが、来館した館と日付がセーブデータで送られ、施設の座標から居場所が分かるので、正確・おおよその両方を申告する（安全側）。利用目的の文は `Info.plist` の `NSLocationWhenInUseUsageDescription`（端末の言語で出す文は `ja.lproj`／`en.lproj` の `InfoPlist.strings`。変えるときは3つそろえる）
 - 審査用のデモアカウントを作り、審査メモを貼る（手順5。ユーザーの作業）

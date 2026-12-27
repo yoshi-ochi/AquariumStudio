@@ -16,6 +16,9 @@ definitions:
       bundle_identifier: com.aquariumstudio.akusuta # capacitor.config.json の appId と同じ
     groups:
       - app_env
+    vars:
+      # 水槽の共有とベストショットの投稿の送り先（GitHub の変数 SHARE_BASE と同じ。公開の URL）
+      VITE_SHARE_BASE: https://aquastu-share.tank-preview.workers.dev
     node: 22 # Capacitor 8 は Node 22 以上
     xcode: latest
   scripts:

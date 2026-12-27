@@ -28,6 +28,11 @@ export function zoneSeconds(z) {
   return Math.round(Math.min(12 * H, Math.max(600, 600 * (z.cost / 150000) ** 1.07)) / 60) * 60;
 }
 
+/** 長い工事（完了をメールと iPhone の通知で知らせる）：1時間以上。加速しても、始めたときの長さで決める */
+const LONG_JOB_SECONDS = H;
+export const jobSeconds = (job) => job.seconds ?? (job.until - job.start) / 1000;
+export const isLongJob = (job) => jobSeconds(job) >= LONG_JOB_SECONDS;
+
 /** 残り時間の表示（例：2日3時間・5時間12分・8分30秒） */
 export function fmtLeft(sec) {
   const s = Math.max(0, Math.ceil(sec));

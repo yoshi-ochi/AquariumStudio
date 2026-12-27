@@ -50,7 +50,7 @@ export class VisitsPanel {
     return `<section class="ad-card"><h3>ページを開いた回数 <small>${since}</small></h3>
         <p class="ad-note">Web版の URL を開いた回数（ログインの前に閉じた人も数える。同じタブの再読み込み・ログインの戻り・アプリ版は数えない）。日ごとの合計だけで人数は分からない。誰でも送れる数なので目安。</p>
         <div class="lc-tiles">${tiles}</div>
-        <h4>日ごとの回数 <small>直近${DAYS}日・合計 ${num(sum)} 回</small></h4>${loginChartHtml(s.daily ?? [], null, DAYS, { series: PAGES, key: 'page', label: 'ページを開いた' })}
+        <h4>日ごとの回数 <small>直近${DAYS}日・合計 ${num(sum)} 回</small></h4>${loginChartHtml(s.daily ?? [], null, DAYS, { series: PAGES, key: 'page', label: 'ページを開いた回数' })}
         <h4>来た元 <small>直近${DAYS}日の上位20。URL に ?utm_source=instagram などを付けると、その名前で数える</small></h4>
         ${rows ? `<table class="ad-table lc-recent"><thead><tr><th>来た元</th><th>本体</th><th>共有した水槽</th><th>合計</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="ad-note">まだ記録がありません。</p>'}</section>`;
   }

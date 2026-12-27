@@ -1,0 +1,45 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-20/reel-20.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-20/reel-20-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "海のけもの、追加。"
+    },
+    {
+      "at": 2.8,
+      "text": "ラッコ。",
+      "speed": 1.45
+    },
+    {
+      "at": 4.5,
+      "text": "石を道具に使う。"
+    },
+    {
+      "at": 7.5,
+      "text": "ゴマフアザラシ。",
+      "speed": 1.45
+    },
+    {
+      "at": 9.2,
+      "text": "赤ちゃんは真っ白な毛。"
+    },
+    {
+      "at": 12.1,
+      "text": "バイカルアザラシ。",
+      "speed": 1.45
+    },
+    {
+      "at": 13.3,
+      "text": "淡水にすむアザラシ。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}

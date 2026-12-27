@@ -6,7 +6,7 @@ import { t } from '../i18n/i18n.js';
  * 置くたびに、まとめた種ぶんの形・色のどれかになる（floraSpecs.js の pals）。
  * 形・色と根拠は expedition/slugHostData.js、組み立ては slugHosts.js、置くときの寸法は slugHostSpecs.js、
  * ウミウシが乗る動きは expedition/lifePerch.js。
- * aomino（アオミノウミウシ）の相手は水面に浮くギンカクラゲで、底に置けないので入れない（生き物の ginkakurage がいる）。
+ * aomino（アオミノウミウシ）の相手は水面に浮くギンカクラゲで、底に置けないので入れない（生き物の ginkakurage・katsuonoeboshi にくっつく。lifeFloat.js）。
  */
 const SPONGE = [
   ['host_senten', t('赤茶のなめらかなカイメン'), 3, 'senten'],
@@ -17,14 +17,14 @@ const SPONGE = [
   ['host_shirahime', t('黄色のうすいカイメン'), 1.5, 'shirahime'],
   ['host_mizore', t('黒褐色のカイメン'), 3, 'mizoreumiushi'],
   ['host_ao', t('砂まじりの青灰色のカイメン'), 3, 'aoumiushi'],
-  ['host_violacea', t('紫のうすいカイメン'), 5, 'kikamoyo', 'hyomon'],
+  ['host_violacea', t('紫のうすいカイメン'), 5, 'kikamoyo', 'hyomon', 'fuchidoriusagi', 'kuchinashiiro'],
   ['host_quadricolor', t('赤い指形のカイメン'), 4, 'quadricolor'],
   ['host_shiraito', t('橙色の指形のカイメン'), 6, 'shiraito'],
   ['host_anna', t('黒いカイメン'), 4, 'annaumiushi'],
   ['host_kiiro', t('クリーム色の穴だらけのカイメン'), 6, 'kiiroumiushi'],
   ['host_nishiki', t('とがった青灰色のカイメン'), 10, 'nishikiumiushi'],
   ['host_shirousagi', t('桃色のうすいカイメン'), 1.5, 'shirousagi'],
-  ['host_renge', t('灰紫色のカイメン'), 2.5, 'renge'],
+  ['host_renge', t('灰紫色のカイメン'), 2.5, 'renge', 'soyokazeiro', 'anjinsai'],
   ['host_igaguri', t('オリーブ褐色のうすいカイメン'), 2, 'igaguri'],
   ['host_mikado', t('黄褐色のカイメン'), 25, 'mikado'],
   ['host_buchi', t('青いカイメン'), 5, 'buchiumiushi'],
@@ -34,7 +34,7 @@ const SPONGE = [
   ['host_tatehidaibo', t('黄色いカイメン'), 7, 'tatehidaibo'],
   ['host_toumon', t('暗い灰色のざらついたカイメン'), 1, 'toumonkocho'],
   ['host_sorairo', t('枝の立つ橙色のカイメン'), 4, 'sorairoibo'],
-  ['host_honkuro', t('灰褐色の硬いカイメン'), 5, 'honkuroshitanashi'],
+  ['host_honkuro', t('灰褐色の硬いカイメン'), 5, 'honkuroshitanashi', 'misujiaoiro'],
   ['host_ezokasuri', t('薄紫のうすいカイメン'), 6, 'ezokasuri'],
   ['host_erafuri', t('青紫のカイメン'), 2.5, 'erafuriiro'],
   ['host_splendidus', t('黄橙色のカイメン'), 3.5, 'splendidus'],
@@ -47,12 +47,13 @@ const SPONGE = [
   ['host_picta', t('とがった灰色のカイメン'), 10, 'felimarepicta'],
   ['host_nobilis', t('紫がかったカイメン'), 10, 'nobilis'],
   ['host_chigire', t('クリーム色のうすいカイメン'), 4, 'chigirefushiera'],
-  ['host_lemon', t('レモン色の石灰海綿'), 5, 'lemonumiushi'],
+  ['host_lemon', t('レモン色の石灰海綿'), 5, 'lemonumiushi', 'kiirotorafu'],
+  ['host_kuriya', t('黄褐色のうすいカイメン'), 1.5, 'kuriyairo'],
 ];
 const ANIMAL = [
   // コケムシ・ホヤ
   ['host_acanthus', t('とげのあるコケムシ'), 1.2, 'hiroumiushi'],
-  ['host_crust', t('岩を覆うコケムシ'), 2.5, 'mitsuirameri', 'edaumiushi', 'kanzashi'],
+  ['host_crust', t('岩を覆うコケムシ'), 2.5, 'mitsuirameri', 'edaumiushi', 'kanzashi', 'hopkinsrose'],
   ['host_shojo', t('暗い褐色のコケムシ'), 3, 'shojoumiushi'],
   ['host_amathia', t('半透明の枝のコケムシ'), 0.8, 'shiroibara'],
   ['host_dentata', t('青緑のコケムシ'), 7, 'midoriryugu'],
@@ -61,9 +62,10 @@ const ANIMAL = [
   ['host_bugula', t('褐色のフサコケムシの仲間'), 7, 'mizutamaumiushi', 'catalinae'],
   ['host_bryozoa', t('樹枝状のコケムシ'), 8, 'hikariumiushi', 'tsunozaya', 'hagoromo'],
   ['host_yaguruma', t('灰緑の樹枝状のコケムシ'), 1.5, 'yaguruma'],
+  ['host_kosode', t('砂に生えるコケムシ'), 1.2, 'kosodeumiushi'],
   ['host_signifera', t('濃い青の群体ボヤ'), 8, 'akafuchiryugu'],
   ['host_tosaka', t('橙色の群体ボヤ'), 5, 'tosakaryugu'],
-  ['host_ascidian', t('群体ボヤ'), 5, 'kamenokofushiera', 'nekojita'],
+  ['host_ascidian', t('群体ボヤ'), 5, 'kamenokofushiera', 'nekojita', 'toumonryugu'],
   ['host_clavelina', t('群れて立つホヤ'), 5, 'kurosujiryugu'],
   ['host_rhopalaea', t('青いホヤ'), 7, 'seguroryugu'],
   // ヒドロ虫・サンゴの仲間・イソギンチャク
@@ -71,13 +73,13 @@ const ANIMAL = [
   ['host_ectopleura', t('ベニクダウミヒドラ'), 3, 'akaeramino'],
   ['host_tubularia', t('クダウミヒドラの仲間'), 4, 'opalescens'],
   ['host_kerama', t('柄のある小さなヒドロ虫'), 1.5, 'keramamino'],
-  ['host_solanderia', t('センナリウミヒドラ'), 4, 'sakuramino', 'gerberamino'],
+  ['host_solanderia', t('センナリウミヒドラ'), 4, 'sakuramino', 'gerberamino', 'sumizomemino'],
   ['host_eudendrium', t('枝分かれするヒドロ虫'), 4, 'adeyakamino', 'kozakuramino', 'peregrina', 'affinis'],
   ['host_ramosum', t('橙色のポリプのヒドロ虫'), 5, 'spanishshawl'],
   ['host_aglaophenia', t('褐色の羽の形のヒドロ虫'), 1, 'goshikimino'],
   ['host_shirogaya', t('シロガヤ'), 1, 'matsukasa'],
-  ['host_plumularia', t('羽の形のヒドロ虫'), 5, 'hiodoshiyubi'],
-  ['host_salacia', t('羽状のヒドロ虫'), 3, 'hibusamino'],
+  ['host_plumularia', t('羽の形のヒドロ虫'), 5, 'hiodoshiyubi', 'donutsmatsukasa'],
+  ['host_salacia', t('羽状のヒドロ虫'), 3, 'hibusamino', 'michiyomino'],
   ['host_yubi', t('小さなヒドロ虫の茂み'), 4, 'yubiumiushi'],
   ['host_obelia', t('細く枝分かれするヒドロ虫'), 3, 'suginoha'],
   ['host_aiptasia', t('細長い触手のイソギンチャク'), 4, 'iromino'],
@@ -87,18 +89,19 @@ const ANIMAL = [
   ['host_gorgon', t('ヤギの仲間'), 3, 'hanaotome'],
   ['host_web', t('網につながった八放サンゴ'), 3, 'shirohokuyo'],
   ['host_sarcophyton', t('ウミキノコの仲間'), 12, 'ookonohamino'],
-  ['host_sinularia', t('ソフトコーラルの仲間'), 4, 'yubinouhanagasa'],
+  ['host_sinularia', t('ソフトコーラルの仲間'), 4, 'yubinouhanagasa', 'kikkamino'],
 ];
 const PLANT = [
   ['host_avrainvillea', t('ハウチワ類'), 1, 'tengumo', 'hohobenimo', 'minamiaomo', 'usagimo', 'kusairomo'],
   ['host_kanoko', t('うすい葉の緑藻'), 0.9, 'kanokouroko'],
   ['host_udotea', t('ハゴロモ類'), 2, 'kurosujiuroko'],
+  ['host_pseudochloro', t('糸のような緑藻'), 0.9, 'ooarimo'],
   ['host_ulva', t('アオサの仲間の葉'), 1.2, 'migakibudou'],
   ['host_codium', t('ミルの茂み'), 1.5, 'kuromidorigai', 'midoriamamo'],
   ['host_codium2', t('ミルの仲間'), 0.8, 'tentoumiushi'],
   ['host_hiramiru', t('ヒラミルの仲間'), 2, 'hiramirumidorigai'],
-  ['host_racemosa', t('海ぶどうの仲間'), 2, 'tamamiru'],
-  ['host_caulerpa', t('イワヅタの仲間'), 3, 'fusenumiushi'],
+  ['host_racemosa', t('海ぶどうの仲間'), 2, 'tamamiru', 'furisodemidori'],
+  ['host_caulerpa', t('イワヅタの仲間'), 3, 'fusenumiushi', 'nagisanotsuyu'],
   ['host_bryopsis', t('ハネモの仲間'), 4, 'konohamidorigai', 'lettuce'],
   ['host_halimeda', t('サボテングサの仲間'), 4, 'uchiwamidorigai', 'chidorimidorigai'],
   ['host_laurencia', t('ソゾの仲間'), 30, 'janomeamefurashi', 'janboamefurashi'],
@@ -106,7 +109,7 @@ const PLANT = [
   ['host_redalgae', t('紅藻の茂み'), 20, 'amefurashi'],
   ['host_zostera', t('アマモの株'), 2, 'fujitaumiushi'],
   ['host_macrocystis', t('オオウキモの葉'), 10, 'lionmeribe'],
-  ['host_cirratulidae', t('砂とミズヒキゴカイ'), 4, 'benishibori', 'misugai'],
+  ['host_cirratulidae', t('砂とミズヒキゴカイ'), 4, 'benishibori', 'misugai', 'beniyakata'],
 ];
 
 // [タブ, 物, 値段, 集客, 直径（体長の倍数）]

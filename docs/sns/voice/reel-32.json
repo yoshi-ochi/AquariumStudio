@@ -1,0 +1,45 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "base": "docs/sns/reel-32/reel-32.mp4",
+  "bgm": "docs/sns/reel-01/bgm_dreamy.wav",
+  "out": "docs/sns/reel-32/reel-32-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.3,
+      "text": "にょろにょろの仲間、追加。"
+    },
+    {
+      "at": 2.8,
+      "text": "ハナヒゲウツボ。",
+      "speed": 1.45
+    },
+    {
+      "at": 4.5,
+      "text": "黒から青、黄色に変身。"
+    },
+    {
+      "at": 7.5,
+      "text": "ゼブラウツボ。",
+      "speed": 1.45
+    },
+    {
+      "at": 9.2,
+      "text": "臼状の歯で殻を砕く。"
+    },
+    {
+      "at": 12.1,
+      "text": "チンアナゴ。",
+      "speed": 1.45
+    },
+    {
+      "at": 13.3,
+      "text": "巣穴を粘液で固める。"
+    },
+    {
+      "at": 16.5,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ],
+  "speed": 1.25
+}
