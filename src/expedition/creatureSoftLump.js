@@ -275,4 +275,4 @@ function dango(c, { solid }) {
   return { parts, mode: 0, rest: 1 };
 }
 
-export const lumpKind = (c, helpers) => (c.kind !== 'dango' ? null : c.id === 'dangouo' ? awaeLump(c) : dango(c, helpers));
+export const lumpKind = (c, helpers) => (c.kind !== 'dango' ? null : c.id === 'dangouo' ? awaeLump() : dango(c, helpers));

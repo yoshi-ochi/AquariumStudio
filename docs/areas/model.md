@@ -12,7 +12,7 @@
 **参考画像のある作り方（画像登録型）と無い作り方（参照なし型）の2つがあり、依頼の文から決める：`docs/model/modes.md`**（判定の表・情報の補完・確認・本番への流れ・報告の形。3つの Skill に共通）。弾ごとの工夫とユーザーの指示は `docs/model/fish.md`・`slug.md`・`creature.md`（作る分類のものだけ読む）。
 
 ## いまの状態
-- **ダンゴウオ（太平洋側の種。画像登録型）を、サクラダンゴウオの採用版を元に作り直した**（ブランチ `fish/dangouo`、ユーザーの確認待ち）：`creatureSoftLumpAwae.js`。地の色は桃色、緑は変色個体。作り方は `docs/model/creature.md`。
+- **ダンゴウオ（太平洋側の種）を、サクラダンゴウオの採用版の形のまま、あごの管・目の筋・模様だけ変えて作り直した**（ブランチ `fish/dangouo`、ユーザーの確認待ち）：`creatureSoftLumpAwae.js`。地の色は桃色、緑は変色個体。作り方は `docs/model/creature.md`。
 - **実在の変色個体・品種（97種191点。アルビノ・白変・黄変・黒化・改良品種・ロングフィンなど）を作り、繁殖で生まれるようにした**（ブランチ `fish/color-morphs`、ユーザーの確認待ち）：`src/morphs/`・`src/breeding/variantKinds.js`。しくみは `docs/model/morphs.md`。
 - **幼体のモデル484種**（保育の段階で表示）：`docs/model/juvenile.md`。後から公開した約260種の分は無い。
 - 本番の生き物は1,002種（うちウミウシ256種）、モデル待ちは232種。
