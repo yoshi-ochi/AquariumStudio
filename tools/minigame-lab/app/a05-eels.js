@@ -5,7 +5,7 @@ const CALL = [
   { text: 'チンアナゴ', ok: ['chinanago'], color: '#fff6da' }, { text: 'ニシキアナゴ', ok: ['nishikianago'], color: '#ffc27a' }, { text: 'みんな', ok: ['chinanago', 'nishikianago'], color: '#bff0c8' },
 ];
 export default {
-  id: 'a05', name: 'チンアナゴ点呼', time: 45, stars: [900, 2100, 3400], bgm: 'happy',
+  id: 'a05', name: 'チンアナゴ点呼', time: 45, stars: [1200, 3600, 7000], bgm: 'happy',
   sprites: ['chinanago', 'nishikianago', 'seguroumihebi', 'krill'],
   how: ['上に出る<b>お題の子</b>だけをタップして点呼', 'お題は<b>とちゅうで変わる</b>ので注意', '黒と黄色の<b>ウミヘビ</b>にさわると減点'],
   create(g) {

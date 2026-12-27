@@ -4,7 +4,7 @@ import { grad, circ, txt, rr, clamp, lerp } from '../kit/draw.js';
 const TH = 54, IN = ['kakure', 'nanyouhagi', 'kiirohagi', 'flameangel', 'rurisuzume', 'hakofugu', 'dangouo', 'mizukurage', 'tatsu', 'harisenbon', 'kingyohana', 'fuusen'];
 const WATER = ['#58c4dc', '#4aa9e0', '#5cd0b8', '#6fb4f0', '#79cfe8'];
 export default {
-  id: 'a07', name: '水槽タワー', stars: [600, 1500, 3000], bgm: 'puzzle', simLimit: 240,
+  id: 'a07', name: '水槽タワー', stars: [900, 2500, 6000], bgm: 'puzzle', simLimit: 240,
   sprites: [...IN, 'jinbei', 'tobiuo'],
   how: ['左右に動く水槽を、<b>タップで落とす</b>', 'はみ出した分は<b>切れて細くなる</b>', '<b>ぴったり</b>を続けると、水槽が少し広がる'],
   create(g) {

@@ -1,5 +1,6 @@
 import { GAMES } from './catalog.js';
 import { open, close, verdictRow } from './kit/player.js';
+import { urlOf } from './kit/env.js';
 import { VERDICTS, getVerdict, setVerdict, onVerdict } from './kit/verdict.js';
 
 const $ = (s) => document.querySelector(s);
@@ -9,7 +10,7 @@ let filter = 'app';
 function render() {
   const list = GAMES.filter((g) => (filter === 'todo' ? !getVerdict(g.id).v : g.kind === filter));
   $('#list').innerHTML = list.map((g) => `<article class="card" data-id="${g.id}">
-    <button type="button" class="shot" data-open="${g.id}" style="background-image:url(shots/${g.id}.jpg)" aria-label="${esc(g.name)}を遊ぶ"><span>遊ぶ</span></button>
+    <button type="button" class="shot" ${g.wip ? 'disabled' : `data-open="${g.id}"`} style="background-image:url(shots/${g.id}.jpg)" aria-label="${esc(g.name)}を遊ぶ"><span>${g.wip ? '制作中' : '遊ぶ'}</span></button>
     <div class="info"><span class="tag">${esc(g.tag)}</span><h2>${esc(g.name)}</h2><p>${esc(g.line)}</p></div>
     <div class="act"><div class="verdict"></div><textarea id="memo-${g.id}" rows="1" placeholder="メモ（直してほしい点など）" aria-label="${esc(g.name)}のメモ">${esc(getVerdict(g.id).memo ?? '')}</textarea></div>
   </article>`).join('') || '<p class="empty">すべて判定ずみです。「判定をコピー」を押して、Claude に貼り付けてください。</p>';
@@ -43,10 +44,11 @@ onVerdict(count);
 
 let shown = null;
 function route() {
-  const g = GAMES.find((x) => `#${x.id}` === location.hash);
+  const g = GAMES.find((x) => !x.wip && `#${x.id}` === location.hash);
   if (g && g !== shown) { shown = g; open(g); } else if (!g && shown) { shown = null; close(); render(); }
 }
 addEventListener('hashchange', route);
-$('#swim').innerHTML = [['jinbei', '56%', '40px', '190px', '7s'], ['kakure', '6%', '34px', '74px', '4s'], ['nanyouhagi', '27%', '16px', '66px', '5s'], ['aoumigame', '42%', '66px', '70px', '6s']].map(([i, l, b, w, d]) => `<img src="thumbs/c_${i}.webp" alt="" style="--l:${l};--b:${b};--w:${w};--d:${d}">`).join('');
+$('#swim').innerHTML = [['jinbei', '56%', '40px', '190px', '7s'], ['kakure', '6%', '34px', '74px', '4s'], ['nanyouhagi', '27%', '16px', '66px', '5s'], ['aoumigame', '42%', '66px', '70px', '6s']].map(([i, l, b, w, d]) => `<img data-id="${i}" alt="" style="--l:${l};--b:${b};--w:${w};--d:${d}">`).join('');
+for (const m of document.querySelectorAll('#swim img')) urlOf(m.dataset.id).then((u) => { m.src = u; });
 render();
 route();

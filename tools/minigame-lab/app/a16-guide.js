@@ -4,7 +4,7 @@ import { circ, txt, rr, clamp, dist, line } from '../kit/draw.js';
 const TANK = [{ id: 'jinbei', col: '#3f8fe0', w: 84 }, { id: 'emperorpenguin', col: '#f0a52a', h: 54 }, { id: 'mizukurage', col: '#b06fe0', h: 52 }, { id: 'kakure', col: '#e8574a', w: 58 }];
 const SKIN = ['#f6d3b0', '#e8b98e', '#c98f62'], HAIR = ['#3a2a22', '#5b3b24', '#22262e', '#8a5a34'];
 export default {
-  id: 'a16', name: '館内ガイド', stars: [600, 1500, 2800], bgm: 'happy', simLimit: 200,
+  id: 'a16', name: '館内ガイド', stars: [700, 2000, 5000], bgm: 'happy', simLimit: 200,
   sprites: TANK.map((t) => t.id),
   how: ['来館者を指で押さえ、<b>同じ色の水槽</b>まで線を引く', '引いた線のとおりに歩く。何人でも同時に案内できる', '<b>ぶつかると不満</b>。3回で終わり'],
   create(g) {

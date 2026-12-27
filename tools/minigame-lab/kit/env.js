@@ -1,14 +1,17 @@
 import { SPRITES } from '../data/sprites.js';
 import { Sound } from './sound.js';
+import { PACK } from '../data/pack.js';
 
 /** ブラウザ用の env（画像・音・保存） */
 const imgs = new Map(), sils = new Map(), caches = new Map();
 export const sound = new Sound();
 const BASE = new URL('../thumbs/', import.meta.url).href;
+/** 画像の場所。まとめがあれば、その中身から作る */
+export const urlOf = async (id) => { const p = PACK && (await PACK)[id]; return p ? `data:image/webp;base64,${p}` : `${BASE}c_${id}.webp`; };
 export function loadImage(id) {
   if (!SPRITES[id]) throw new Error(`画像が無い: ${id}`);
   let m = imgs.get(id);
-  if (!m) { const src = new Image(); m = { src, x: SPRITES[id][0], y: SPRITES[id][1], w: SPRITES[id][2], h: SPRITES[id][3], ok: false }; m.ready = new Promise((r) => { src.onload = () => { m.ok = true; r(); }; src.onerror = r; }); src.src = `${BASE}c_${id}.webp`; imgs.set(id, m); }
+  if (!m) { const src = new Image(); m = { src, x: SPRITES[id][0], y: SPRITES[id][1], w: SPRITES[id][2], h: SPRITES[id][3], ok: false }; m.ready = new Promise((r) => { src.onload = () => { m.ok = true; r(); }; src.onerror = r; }); urlOf(id).then((u) => { src.src = u; }, () => src.onerror()); imgs.set(id, m); }
   return m;
 }
 export const preload = (ids = []) => Promise.all(ids.map((i) => loadImage(i).ready));

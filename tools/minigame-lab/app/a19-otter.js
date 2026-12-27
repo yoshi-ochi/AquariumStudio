@@ -5,7 +5,7 @@ const KIND = { a: { id: 'hotategai', hp: 1, pt: 20 }, b: { id: 'magaki', hp: 2, 
 const MAPS = [['.aaaaa.', 'aaaaaaa', '.uuuuu.'], ['a.a.a.a', '.b.b.b.', 'a.a.a.a', '.u.u.u.'], ['bbbbbbb', 'a.....a', 'a.ccc.a', 'a.....a', 'uuuuuuu'], ['c.....c', '.b...b.', '..aca..', '.b...b.', 'c.....c'], ['abababa', 'babcbab', 'abababa', '.uuuuu.', '..ccc..']];
 const ITEM = { ika: { id: 'surume', name: '石が3つに' }, uni: { id: 'murasakiumikocho', name: '' }, kai: { id: 'hoshidakara', name: 'お腹が広がる' } };
 export default {
-  id: 'a19', name: 'ラッコの貝くずし', stars: [900, 2500, 5000], bgm: 'happy', simLimit: 260,
+  id: 'a19', name: 'ラッコの貝くずし', stars: [1800, 4500, 7500], bgm: 'happy', simLimit: 260,
   sprites: ['rakko', 'surume', 'hoshidakara', ...Object.values(KIND).map((k) => k.id)],
   how: ['指を左右に動かして<b>ラッコ</b>を動かす', 'お腹で<b>石をはね返し</b>、貝をぜんぶ割る', '落ちてくる<b>イカは石が3つ</b>、<b>宝貝はお腹が広がる</b>'],
   create(g) {

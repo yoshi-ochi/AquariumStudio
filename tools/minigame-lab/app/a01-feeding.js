@@ -17,7 +17,7 @@ function foodIcon(g, c, k, x, y, s = 1) {
 }
 
 export default {
-  id: 'a01', name: '給餌タイム', time: 60, stars: [900, 2200, 3600], bgm: 'happy',
+  id: 'a01', name: '給餌タイム', time: 60, stars: [4000, 8000, 10500], bgm: 'happy',
   sprites: [...FISH.map((f) => f.id), 'krill', 'asari'],
   how: ['ふきだしの<b>食べたいエサ</b>を、下のボタンで選ぶ', 'その子の<b>真上あたりをタップ</b>してエサを落とす', '食べ残しが底にたまると<b>水がよごれて</b>得点が下がる'],
   create(g) {

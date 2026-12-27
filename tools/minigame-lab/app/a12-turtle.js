@@ -3,7 +3,7 @@ import { circ, txt, rr, clamp, line, ease } from '../kit/draw.js';
 /** 子ガメ、海へ：1歩ずつ進む。カニ・自動車・鳥の影をよけ、海まで。3匹まで挑戦できる */
 const N = 7, S = 390 / N;
 export default {
-  id: 'a12', name: '子ガメ、海へ', stars: [600, 1500, 2800], bgm: 'happy', simLimit: 180,
+  id: 'a12', name: '子ガメ、海へ', stars: [200, 800, 2200], bgm: 'happy', simLimit: 180,
   sprites: ['akaumigame', 'shiomaneki', 'yurikamome', 'okayadokari'],
   how: ['<b>タップで1歩前へ</b>。左右や後ろは<b>その向きにはらう</b>', 'カニ・バギー・<b>鳥の影</b>をよけて、海まで進む', 'とまっていると鳥にねらわれる。<b>3匹</b>で終わり'],
   create(g) {
@@ -45,7 +45,7 @@ export default {
         c.fillStyle = '#efdca8'; c.fillRect(-20, -20, g.W + 40, g.H + 40);
         for (let r = Math.floor(cam) - 3; r < cam + 14; r++) {
           const y = Y(r), l = rows[r];
-          if (r >= len) { const k = Math.min(1, (r - len) / 5), wv = Math.sin(g.t * 1.6) * 7; c.fillStyle = `rgb(${Math.round(96 - 70 * k)},${Math.round(204 - 70 * k)},${Math.round(220 - 40 * k)})`; c.fillRect(-20, y - S / 2 - 1 + (r === len ? wv : 0), g.W + 40, S + 2); if (r === len) { c.fillStyle = '#fff'; for (let x = -10; x < 400; x += 26) circ(c, x, y + S / 2 + wv, 14, '#fff'); } continue; }
+          if (r >= len) { const k = Math.min(1, (r - len) / 5), wv = Math.sin(g.t * 1.6) * 7; c.fillStyle = `rgb(${Math.round(96 - 70 * k)},${Math.round(204 - 70 * k)},${Math.round(220 - 40 * k)})`; if (r === len) c.fillRect(-20, y - S / 2 - 9 + wv, g.W + 40, S + 10); else c.fillRect(-20, y - S / 2 - 1, g.W + 40, S + 2); if (r === len) { c.fillStyle = '#fff'; for (let x = -10; x < 400; x += 26) circ(c, x, y + S / 2 + wv, 14, '#fff'); } continue; }
           c.fillStyle = !l ? '#dcc68c' : l.k === 'road' ? '#cbb27a' : r % 2 ? '#f0deac' : '#ead59d'; c.fillRect(-20, y - S / 2, g.W + 40, S + 1);
           if (l?.k === 'road') { for (const q of [-14, 10]) { c.fillStyle = 'rgba(120,90,46,.28)'; for (let x = -20; x < 410; x += 15) c.fillRect(x, y + q, 9, 6); } }
           if (l?.rocks) for (const k of l.rocks) { const x = X(k); c.fillStyle = '#7f8a92'; c.beginPath(); c.moveTo(x - 23, y + 17); c.lineTo(x - 17, y - 11); c.lineTo(x + 2, y - 22); c.lineTo(x + 20, y - 7); c.lineTo(x + 24, y + 17); c.fill(); c.fillStyle = '#a7b2b9'; c.beginPath(); c.moveTo(x - 17, y - 11); c.lineTo(x + 2, y - 22); c.lineTo(x + 3, y + 3); c.lineTo(x - 23, y + 17); c.fill(); }

@@ -84,7 +84,7 @@ export class Stage {
     const st = this.def;
     if (st.stars) {
       rr(c, 10, 9, 150, 38, 19, 'rgba(6,34,52,.62)');
-      txt(c, `${Math.round(this.shown).toLocaleString('ja-JP')}`, 24, 29, { size: 22, align: 'left', base: 'middle', weight: 800 });
+      txt(c, `${Math.round(this.shown).toLocaleString('ja-JP')}`, 24, 29, { size: this.score >= 1e5 ? 15 : this.score >= 1e4 ? 18 : 22, align: 'left', base: 'middle', weight: 800 });
       const goal = st.stars.find((v) => this.score < v), n = this.stars;
       for (let i = 0; i < st.stars.length; i++) star(c, 111 + i * 13, 24, 6, i < n ? '#ffd44f' : 'rgba(255,255,255,.25)');
       const base = n ? st.stars[n - 1] : 0, k = goal ? clamp((this.score - base) / (goal - base), 0, 1) : 1;

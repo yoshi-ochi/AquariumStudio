@@ -3,7 +3,7 @@ import { circ, txt, rr, clamp, dist, grad, line } from '../kit/draw.js';
 /** ペンギンカーリング：はじいてすべらせ、すべっている間は氷をこすると伸びる。全部で3エンド×4投 */
 const RING = [[118, '#3f8fd0', 20], [82, '#f4fafc', 40], [50, '#e2543a', 70], [20, '#f4fafc', 120]];
 export default {
-  id: 'a13', name: 'ペンギンカーリング', stars: [200, 420, 650], bgm: 'calm', simLimit: 260,
+  id: 'a13', name: 'ペンギンカーリング', stars: [160, 350, 520], bgm: 'calm', simLimit: 260,
   sprites: ['emperorpenguin', 'adelie', 'gomafuazarashi', 'maiwashi'],
   how: ['ペンギンを<b>上へはじいて</b>すべらせる', 'すべっている間に<b>氷をこする</b>と、遠くまで伸びる', '<b>3回戦×4投</b>。円の中心に近いほど高得点'],
   create(g) {

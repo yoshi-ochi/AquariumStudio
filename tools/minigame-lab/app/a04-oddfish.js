@@ -8,7 +8,7 @@ const PAIRS = [ // 前ほど見分けやすい
   ['hatatate', 'murehatatate'], ['aoumigame', 'akaumigame'], ['yamame', 'amago'], ['kakure', 'perculaclown'], ['maaji', 'maiwashi'], ['bandou', 'hashinagairuka'], ['katsuo', 'kuromaguro'], ['chouhan', 'seguro'], ['kingpenguin', 'emperorpenguin'], ['masaba', 'maaji'],
 ];
 export default {
-  id: 'a04', name: 'ひとりだけ違う', time: 45, stars: [800, 1900, 3200], bgm: 'puzzle',
+  id: 'a04', name: 'ひとりだけ違う', time: 45, stars: [1200, 3000, 4800], bgm: 'puzzle',
   sprites: [...new Set(PAIRS.flat())],
   how: ['群れの中に<b>1匹だけ別の種</b>がまぎれている', '見つけて<b>タップ</b>。見つけるたびに時間が少し増える', '後半は<b>そっくりな種</b>や、<b>逆を向いた子</b>も'],
   create(g) {

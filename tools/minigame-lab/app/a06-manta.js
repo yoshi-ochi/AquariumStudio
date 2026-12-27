@@ -2,7 +2,7 @@ import { grad, circ, txt, rr, clamp, lerp } from '../kit/draw.js';
 
 /** マンタの大ジャンプ：うねりの下りで押して加速、上りで離して飛ぶ */
 export default {
-  id: 'a06', name: 'マンタの大ジャンプ', time: 50, stars: [900, 1700, 2600], unit: 'm', bgm: 'happy', hint: true,
+  id: 'a06', name: 'マンタの大ジャンプ', time: 50, stars: [1300, 2400, 3400], unit: 'm', bgm: 'happy', hint: true,
   sprites: ['manta', 'tobiuo', 'maiwashi'],
   how: ['画面を<b>押している間</b>、マンタが重くなる', 'うねりの<b>下り坂で押し</b>、<b>上り坂で離す</b>と大ジャンプ', '坂にそって着水すると<b>ナイス着水</b>。続けるほど速くなる'],
   create(g) {

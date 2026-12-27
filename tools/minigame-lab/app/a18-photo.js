@@ -7,7 +7,7 @@ const CAST = [
 ];
 const FW = 214, FH = 164;
 export default {
-  id: 'a18', name: '決定的シャッター', stars: [500, 850, 1150], bgm: 'calm', simLimit: 200,
+  id: 'a18', name: '決定的シャッター', stars: [500, 800, 1050], bgm: 'calm', simLimit: 200,
   sprites: CAST.map((c) => c.id),
   how: ['画面を押すと<b>カメラの枠</b>が出る。動かしてねらう', '<b>指を離した瞬間</b>にシャッター。フィルムは8枚', '<b>お題の生き物</b>をはみ出さず、まん中に入れると高得点'],
   create(g) {

@@ -6,7 +6,7 @@ const FRESH = 'ayu amago yamame iwana oikawa kawamutsu miyakotanago kamuruchi bi
 const SEA = 'kakure nanyouhagi maiwashi katsuo madai jinbei hammer mola tatsu hirame kinmedai buri maaji ishidai torafugu madako iseebi zuwai utsubo aoumigame manta tsunodashi hanahige napoleon shiroiruka surume mizukurage tachiuo'.split(' ');
 const TRASH = [['ペットボトル', (c) => { rr(c, -17, -34, 34, 74, 10, '#bfe6f2', '#6fa9bd', 3); rr(c, -8, -48, 16, 15, 4, '#3a7fc4'); rr(c, -17, -8, 34, 22, 0, '#e8574a'); }], ['空き缶', (c) => { rr(c, -22, -34, 44, 68, 7, '#d8483e', '#8f2a24', 3); rr(c, -22, -34, 44, 9, 4, '#dfe6ea'); rr(c, -22, 25, 44, 9, 4, '#dfe6ea'); }], ['ビニール袋', (c) => { rr(c, -30, -22, 60, 62, 14, 'rgba(255,255,255,.88)', '#b8c8d0', 3); line(c, [[-20, -20], [-22, -46], [-9, -46], [-7, -20]], '#d5e0e5', 7); line(c, [[20, -20], [22, -46], [9, -46], [7, -20]], '#d5e0e5', 7); }]];
 export default {
-  id: 'a10', name: '淡水？海水？', time: 45, stars: [900, 2100, 3500], bgm: 'rush',
+  id: 'a10', name: '淡水？海水？', time: 45, stars: [1600, 6500, 18000], bgm: 'rush',
   sprites: [...FRESH, ...SEA],
   how: ['<b>左へはらう</b>＝川や湖の魚、<b>右へはらう</b>＝海の魚', '途中からまざる<b>ごみは上へ</b>はらう', '連続で当てるほど点が増える。まちがいは<b>2秒</b>へる'],
   create(g) {

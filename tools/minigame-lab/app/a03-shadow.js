@@ -7,7 +7,7 @@ const HARD = 'chochin mendako seela demenigisu nokogiri leafysea weedysea napole
 const by = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 const lenText = (m) => (m >= 1 ? `全長 ${m}m` : m >= 0.01 ? `全長 ${Math.round(m * 1000) / 10}cm` : `全長 ${m * 1000}mm`);
 export default {
-  id: 'a03', name: 'かげ絵ずかん', time: 45, stars: [900, 2000, 3300], bgm: 'puzzle',
+  id: 'a03', name: 'かげ絵ずかん', time: 45, stars: [800, 2800, 7000], bgm: 'puzzle',
   sprites: [...EASY, ...HARD],
   how: ['<b>影の形</b>だけを見て、生き物の名前を選ぶ', '早く当てるほど高得点。<b>連続正解</b>で倍率アップ', 'まちがえると<b>3秒</b>へる'],
   create(g) {

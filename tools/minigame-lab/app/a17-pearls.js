@@ -3,7 +3,7 @@ import { sea, circ, txt, rr, clamp } from '../kit/draw.js';
 /** 真珠さがし：数字は、まわり8マスにいるウニの数。ウニをよけて貝を全部あける */
 const NUM = ['', '#2f86d6', '#2f9a5c', '#e0573c', '#7a4bd0', '#b23a2c', '#1f8f98', '#333', '#777'];
 export default {
-  id: 'a17', name: '真珠さがし', time: 100, stars: [600, 1500, 2800], bgm: 'puzzle',
+  id: 'a17', name: '真珠さがし', time: 100, stars: [1500, 4500, 8000], bgm: 'puzzle',
   sprites: ['magaki', 'gangaze', 'paipuuni', 'rakko'],
   how: ['貝をタップしてあける。<b>数字は、まわり8マスのウニの数</b>', 'ウニだと思う所は<b>長押し</b>（または旗ボタン）で印', '<b>ラッコの手助け</b>は1面に1回。ウニは3回で終わり'],
   create(g) {

@@ -7,14 +7,14 @@ import { fileURLToPath } from 'node:url';
 
 const LAB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.resolve(LAB, '../../public');
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
-export function serve(port = 5195, host = '0.0.0.0') {
+export function serve(port = 5195, host = '0.0.0.0', top = LAB) {
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
     // 画像は public/thumbs のものをそのまま使う（複製を持たない）
-    const root = p.startsWith('/thumbs/') ? PUBLIC : LAB;
+    const root = p.startsWith('/thumbs/') ? PUBLIC : top;
     const file = path.join(root, p);
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       res.writeHead(404).end('not found');

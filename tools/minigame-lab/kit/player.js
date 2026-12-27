@@ -83,7 +83,7 @@ cv.addEventListener('pointerdown', (e) => { if (mode !== 'run' || pid !== null) 
 cv.addEventListener('pointermove', (e) => { if (e.pointerId === pid && mode === 'run') for (const v of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) stage.pointer('move', ...at(v)); });
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, (e) => { if (e.pointerId !== pid) return; pid = null; if (stage && mode === 'run') stage.pointer('up', ...at(e)); });
 for (const t of ['touchmove', 'gesturestart', 'contextmenu']) cv.addEventListener(t, (e) => e.preventDefault(), { passive: false });
-addEventListener('resize', () => { if (mode !== 'off') fit(); });
+addEventListener('resize', () => { if (mode !== 'off') { fit(); if (stage) paint(); } });
 document.addEventListener('visibilitychange', () => { last = performance.now(); acc = 0; if (document.hidden) sound.ctx?.suspend(); else if (mode === 'run') sound.resume(); });
 $('#t-start').onclick = () => start();
 $('#r-again').onclick = () => { sound.play('ui'); start(); };

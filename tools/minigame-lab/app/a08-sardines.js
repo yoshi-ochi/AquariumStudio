@@ -2,7 +2,7 @@ import { sea, circ, txt, rr, clamp, dist, line, rock, weed } from '../kit/draw.j
 
 /** イワシトルネード：群れを指で導く。はぐれた子を仲間にし、突進するマグロをかわす */
 export default {
-  id: 'a08', name: 'イワシトルネード', time: 60, stars: [3000, 5500, 8000], bgm: 'rush',
+  id: 'a08', name: 'イワシトルネード', time: 60, stars: [3000, 6000, 8000], bgm: 'rush',
   sprites: ['maiwashi', 'kuromaguro', 'bashou', 'bandou'],
   how: ['指で<b>ひっぱるように</b>群れを導く', '光るプランクトンを食べ、<b>はぐれイワシ</b>を仲間にする', '<b>赤い線</b>はマグロの突進の合図。群れごとよける'],
   create(g) {

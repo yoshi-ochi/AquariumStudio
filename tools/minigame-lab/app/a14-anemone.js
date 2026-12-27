@@ -2,7 +2,7 @@ import { sea, circ, txt, rr, clamp, rock, coral, line } from '../kit/draw.js';
 
 /** クマノミの度胸だめし：押している間は外でエサを食べ、離すと隠れる。隠れて初めて点になる */
 export default {
-  id: 'a14', name: 'クマノミの度胸だめし', time: 60, stars: [2500, 6000, 11000], bgm: 'deep',
+  id: 'a14', name: 'クマノミの度胸だめし', time: 60, stars: [3500, 6500, 9000], bgm: 'deep',
   sprites: ['kakure', 'dokuutsubo', 'aoumigame', 'isoginchakuebi', 'hanahige'],
   how: ['<b>押している間</b>、外に出てエサを食べる', '<b>離すとかくれて</b>、ためた点が自分のものになる', '長く出るほど倍率が上がる。<b>ほら穴の目が光ったら</b>すぐ離す'],
   create(g) {

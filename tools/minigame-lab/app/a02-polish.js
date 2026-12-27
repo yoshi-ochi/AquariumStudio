@@ -10,7 +10,7 @@ const SCENE = [
   { fish: ['napoleon', 'madaraotobi', 'tsumaguro'], sea: { top: '#58c6cf', bottom: '#0d5d7a' } },
 ];
 export default {
-  id: 'a02', name: 'ガラスみがき', time: 45, stars: [1500, 3200, 5200], bgm: 'happy',
+  id: 'a02', name: 'ガラスみがき', time: 45, stars: [9000, 20000, 29000], bgm: 'happy',
   sprites: [...new Set(SCENE.flatMap((s) => s.fish))],
   how: ['指で<b>ごしごしこすって</b>コケを落とす', 'ピンクの<b>かたい汚れ</b>は何度もこする', 'スポンジが黒くなったら、右下の<b>バケツ</b>ですすぐ'],
   create(g) {

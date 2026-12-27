@@ -6,7 +6,7 @@ const JUNK = {
 };
 const NAMES = Object.keys(JUNK), LIFE = [['aoumigame', 88], ['mizukurage', 62], ['tatsu', 40], ['mola', 78], ['harisenbon', 66]];
 export default {
-  id: 'a20', name: '海ごみスラッシュ', time: 60, stars: [1500, 3200, 5500], bgm: 'rush',
+  id: 'a20', name: '海ごみスラッシュ', time: 60, stars: [2000, 5500, 8000], bgm: 'rush',
   sprites: LIFE.map((l) => l[0]),
   how: ['飛び出す<b>ごみをなぞって</b>回収する', '<b>1本のなぞり</b>でまとめて取るほど高得点', '生き物には<b>さわらない</b>。網にからまったカメは、何度もなぞって助ける'],
   create(g) {

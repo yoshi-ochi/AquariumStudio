@@ -5,7 +5,7 @@ const D = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 上右下左
 const SHAPES = { I: [0, 2], L: [0, 1], T: [0, 1, 3], X: [0, 1, 2, 3] };
 const FISH = ['kakure', 'nanyouhagi', 'hakofugu', 'flameangel', 'mizukurage', 'tatsu', 'harisenbon', 'aoumigame', 'madako', 'tsunodashi'];
 export default {
-  id: 'a09', name: 'ろ過パイプ', time: 75, stars: [600, 1400, 2400], bgm: 'puzzle',
+  id: 'a09', name: 'ろ過パイプ', time: 75, stars: [1000, 5000, 15000], bgm: 'puzzle',
   sprites: FISH,
   how: ['管を<b>タップして回す</b>', '左上の<b>ポンプ</b>から右下の<b>水槽</b>まで水をつなぐ', '早く直すほど高得点。直すたびに<b>時間が増える</b>'],
   create(g) {

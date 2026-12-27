@@ -6,7 +6,7 @@ const WHALE = [
   { id: 'makkoukujira', name: 'マッコウ', n: 52, to: 52, col: '#ffb27a', w: 160 }, { id: 'shachi', name: 'シャチ', n: 69, to: 74, col: '#ff8fae', w: 130 }, { id: 'bandou', name: 'バンドウイルカ', n: 84, to: 88, col: '#8ef0c0', w: 118 },
 ];
 export default {
-  id: 'a15', name: 'クジラのうた', stars: [400, 1100, 2200], bgm: null, simLimit: 300,
+  id: 'a15', name: 'クジラのうた', stars: [800, 2200, 3800], bgm: null, simLimit: 300,
   sprites: WHALE.map((w) => w.id),
   how: ['クジラたちが<b>順番に歌う</b>のを聞く', '<b>同じ順番</b>にタップして歌を返す', '1曲ごとに1音のびる。<b>3回まちがえる</b>と終わり'],
   create(g) {

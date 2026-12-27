@@ -13,7 +13,7 @@ function bugArt(c, k, t) {
   if (k === 'bee') { wing(-7, -11, 10, 5, -0.6, 'rgba(255,255,255,.8)'); wing(7, -11, 10, 5, 0.6, 'rgba(255,255,255,.8)'); c.fillStyle = '#ffc62e'; c.beginPath(); c.ellipse(0, 0, 14, 10, 0, 0, 7); c.fill(); c.fillStyle = '#2a2018'; c.fillRect(-4, -9.5, 4, 19); c.fillRect(4, -8.5, 4, 17); circ(c, -11, -2, 6, '#2a2018'); }
 }
 export default {
-  id: 'a11', name: 'テッポウウオの的あて', time: 60, stars: [3000, 7000, 12000], bgm: 'happy',
+  id: 'a11', name: 'テッポウウオの的あて', time: 60, stars: [3500, 9500, 15000], bgm: 'happy',
   sprites: ['archerfish'],
   how: ['下へ<b>引っぱって放す</b>と、水がぴゅっと飛ぶ', '虫を落とすと食べに行く。<b>続けて当てる</b>と倍率アップ', '<b>ハチ</b>に当てると減点。カブトムシは2発'],
   create(g) {
