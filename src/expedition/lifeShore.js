@@ -177,7 +177,7 @@ export function stepOnto(m, ctx, dt, extra = 0) {
 /** 仲間（list）と重ならないよう、ゆっくり間をあける。near は間隔（体長の倍数） */
 export function spread(m, list, near, dt) {
   for (const o of list) {
-    if (o === m) continue;
+    if (o === m || o.fly) continue;
     const dx = m.x - o.x;
     const dz = m.z - o.z;
     const d = Math.hypot(dx, dz);

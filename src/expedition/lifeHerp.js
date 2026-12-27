@@ -26,7 +26,7 @@ export function initHerp(m, ctx, sh) {
   m.tall = m.fit?.tall ?? m.L * 0.12;
   m.margin = Math.min(m.margin, m.L * 0.32);
   m.pose = { a: 0, b: 0, amp: 0, ph: 0 };
-  Object.assign(m, { step: m.r() * TAU, alt: 0, altT: 0, spin: 0, bend: 0, sh, air: true, act: null, way: null });
+  Object.assign(m, { step: m.r() * TAU, alt: 0, altT: 0, spin: S.side ? Math.PI / 2 : 0, bend: 0, sh, air: true, act: null, way: null });
   initUrge(m, S.need);
   joinShore(m, ctx);
   if (ctx.box.whole) (m.onLand = ctx.box.whole), (m.fit = { ...m.fit, ...landFit(ctx.box.whole) });
@@ -41,7 +41,7 @@ export function initHerp(m, ctx, sh) {
 
 /** 置き物が変わった：今の行き先をやめ、その場から選び直す */
 export function resetHerp(m, ctx) {
-  Object.assign(m, { way: null, leg: null, wallAt: null, spin: 0, pitch: 0, goal: null, hopT: 0, up: 0 });
+  Object.assign(m, { way: null, leg: null, wallAt: null, spin: m.S.side ? Math.PI / 2 : 0, pitch: 0, goal: null, hopT: 0, up: 0 });
   const hit = solidPush(ctx.anchors.solids, m.x, m.y + m.L * 0.05, m.z, m.L * 0.1);
   if (hit && groundY(ctx, m.x, m.z) > m.y + m.L * 0.3) (m.x = hit.tx), (m.z = hit.tz); // 岩が重なって置かれた
   clampXZ(m.onLand ?? ctx.box, m, m.margin);

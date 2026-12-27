@@ -10,7 +10,7 @@ import { ANATOMY } from './creatureAnatomy.js';
 import { tracedParts } from './creatureTraced.js';
 import { FIN, tagFin, ensureFinAttrs } from './finTag.js';
 import { swimOf } from './swimStyles.js';
-import { ensurePose } from './creaturePose.js';
+import { ensurePose, POSE_MODE } from './creaturePose.js';
 import { recolorPart } from '../breeding/morphColor.js';
 import { applyMorph } from '../morphs/applyMorph.js';
 import { morphOf } from '../morphs/morphData.js';
@@ -63,7 +63,7 @@ function faceted(geo) {
   return new THREE.IcosahedronGeometry(1, 1).scale(size.x, size.y, size.z).translate(center.x, center.y, center.z);
 }
 
-function solid(geo0, hex, matrix) {
+export function solid(geo0, hex, matrix) {
   const geo = faceted(geo0);
   const g = geo.index ? geo.toNonIndexed() : geo;
   g.deleteAttribute('uv');
@@ -449,12 +449,12 @@ export function softParts(c) {
   return { parts, mode: 1 };
 }
 
-export const VERT_DECL = 'uniform float uTime;\n#ifdef SWIM_FISH\nconst float uMode = 0.0;\n#else\nuniform float uMode;\n#endif\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nuniform vec4 uPose;\n#ifdef HAS_FEET\nuniform vec3 uFeet[4];\n#endif\nattribute float aFin;\nattribute float aFinT;\n#ifdef HAS_POSE_A\nattribute vec3 aPoseA;\n#else\nconst vec3 aPoseA = vec3(0.0);\n#endif\n#ifdef HAS_POSE_B\nattribute vec3 aPoseB;\n#else\nconst vec3 aPoseB = vec3(0.0);\n#endif\n#include <common>';
+export const VERT_DECL = 'uniform float uTime;\n#ifdef SWIM_FISH\nconst float uMode = 0.0;\n#else\nuniform float uMode;\n#endif\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nuniform vec4 uPose;\n#ifdef HAS_FEET\nuniform vec3 uFeet[4];\n#endif\n#ifdef HAS_WING\nuniform vec4 uWing;\n#endif\nattribute float aFin;\nattribute float aFinT;\n#ifdef HAS_POSE_A\nattribute vec3 aPoseA;\n#else\nconst vec3 aPoseA = vec3(0.0);\n#endif\n#ifdef HAS_POSE_B\nattribute vec3 aPoseB;\n#else\nconst vec3 aPoseB = vec3(0.0);\n#endif\n#include <common>';
 /**
  * 形に合わせたシェーダーの切り替え（材質の defines）。形に無い頂点属性を宣言したまま描くと、Android の一部の端末で
  * 不定の値が読まれ、頂点が遠くへ飛んで帯になる。持っている属性だけを宣言し、魚（mode 0）では使わない分岐も取り除く
  */
-export const swimDefines = (g, mode) => ({ ...(mode < 0.5 && { SWIM_FISH: 1 }), ...(g.attributes.aPoseA && { HAS_POSE_A: 1 }), ...(g.attributes.aPoseB && { HAS_POSE_B: 1 }), ...(mode > 9.5 && { HAS_FEET: 1 }) });
+export const swimDefines = (g, mode) => ({ ...(mode < 0.5 && { SWIM_FISH: 1 }), ...(g.attributes.aPoseA && { HAS_POSE_A: 1 }), ...(g.attributes.aPoseB && { HAS_POSE_B: 1 }), ...(mode > 9.5 && { HAS_FEET: 1 }), ...(mode === POSE_MODE.flyer && { HAS_WING: 1 }) });
 export const VERT_BODY = `#include <begin_vertex>
 if (uMode < 0.5) {
   // 魚：泳法ごとに、体の波（頭→尾へ進む）・尾びれ・背びれと尻びれ・胸びれを別々に動かす（swimStyles.js）
@@ -563,6 +563,25 @@ if (uMode < 0.5) {
     transformed.z -= (position.z < 0.0 ? -1.0 : 1.0) * aFinT * (1.0 - cos(fa));
   }
 } else if (uMode > 5.5) {
+#ifdef HAS_WING
+  // 飛ぶ鳥（creatureBirdWing.js。動きは lifeFly.js）：翼を肩と手首の2か所で上げ下げし、たたむ。uWing（肩の横・高さ、腕の長さ、手首の前後）・uPose（肩の角度・手首の角度・たたむ割合）
+  if (aFin > 5.5) {
+    float ws = position.z < 0.0 ? -1.0 : 1.0;
+    float wd = abs(position.z) - uWing.x;
+    float wx = position.x - uWing.w;
+    float wa = uPose.z * 1.35 * aFinT;
+    float wo = wd - uWing.z;
+    transformed.x = mix(position.x, uWing.w + wx * cos(wa) - wo * sin(wa), step(0.001, aFinT));
+    if (aFinT > 0.001) wd = uWing.z + wo * cos(wa) + wx * sin(wa) * 0.35;
+    wd = wd > 0.0 ? (min(wd, uWing.z) * (1.0 - 0.78 * uPose.z) + max(wd - uWing.z, 0.0)) : wd;
+    float wm = uWing.z * (1.0 - 0.78 * uPose.z);
+    float w1 = clamp(wd, 0.0, wm);
+    float w2 = max(wd - wm, 0.0);
+    float wy = position.y - uWing.y;
+    transformed.y = uWing.y + wy + sin(uPose.x) * w1 + sin(uPose.x + uPose.y) * w2;
+    transformed.z = ws * (uWing.x + min(wd, 0.0) + cos(uPose.x) * w1 + cos(uPose.x + uPose.y) * w2);
+  }
+#else
   // 半陸生（ペンギン 6・水鳥 7・ラッコ 8）：姿勢を混ぜ、翼・脚・後ろ足を動かす（creaturePose.js。動きは lifeDiver.js・lifeWade.js・lifeRaft.js）
   transformed += aPoseA * uPose.x + aPoseB * uPose.y;
   float side = position.z < 0.0 ? -1.0 : 1.0;
@@ -583,6 +602,7 @@ if (uMode < 0.5) {
     // ラッコ：後ろ足と尾を上下に振って泳ぐ
     transformed.y += sin(position.x * 5.0 + uPose.w) * uPose.z * (1.0 - smoothstep(-0.5, 0.15, position.x));
   }
+#endif
 }
 if (uArch != 0.0 && (uMode < 1.5 || (uMode > 4.5 && uMode < 5.5))) {
   // 上下の向きを変えているあいだ、体を軌道に沿って弓なりにする（背骨を y = -uArch·x² に。断面は背骨に垂直のまま。lifeTurn.js）
@@ -603,7 +623,7 @@ export function shapeOf(c, variant = null) {
   if (s) return s;
   const f = c.make || c.kind === 'salamander' || c.kind === 'catfish' || c.kind === 'dango' || c.kind === 'chaunax' || c.kind === 'akagutsu' || c.kind === 'megamouth' || c.kind === 'iguana' || RELIEF[c.id] || hasBatch(c) ? null : FORMS[c.form]; // オオサンショウウオ（体形 eel）・メコンオオナマズ（cod）・サクラダンゴウオ（lump）は、組み立てで作る
   const make = (a) => {
-    const { parts, mode = 0, opacity = 1, rest = 0 } = a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
+    const { parts, mode = 0, opacity = 1, rest = 0, wing = null } = a ? { parts: tracedParts(c, a), mode: a.mode ?? 0, opacity: a.opacity ?? 1 } : f ? { parts: fishParts(c, f) } : softParts(c);
     const real = morphOf(c.id, variant); // 実在の変色個体・品種（src/morphs/）
     if (real) applyMorph(parts, real, a?.eye);
     else if (variant) parts.forEach((g) => !g.userData.glow && recolorPart(g, variant));
@@ -625,7 +645,7 @@ export function shapeOf(c, variant = null) {
     const clearGeo = clear.length ? merge(clear) : null;
     const glowGeo = glow.length ? merge(glow) : null;
     parts.forEach((g) => g.dispose());
-    return { geo, clearGeo, clearAlpha, glowGeo, mode, opacity, rest };
+    return { geo, clearGeo, clearAlpha, glowGeo, mode, opacity, rest, wing };
   };
   const aid = ANATOMY[c.id] ? c.id : c.base ?? c.id;
   s = make(ANATOMY[aid]);
@@ -655,10 +675,10 @@ export function buildCreature(c, variant = null) {
   const { geo, clearGeo, glowGeo, mode, opacity } = shape;
   const sw = swimOf(c);
   // 水紋の uniform（uCauOn など）：水槽に入れたら、その水槽のものに差し替える（tankLife.js）
-  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uPose: { value: new THREE.Vector4(shape.rest) }, ...(mode > 9.5 && { uFeet: { value: Array.from({ length: 4 }, () => new THREE.Vector3()) } }), uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
+  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uPose: { value: new THREE.Vector4(shape.rest) }, ...(mode > 9.5 && { uFeet: { value: Array.from({ length: 4 }, () => new THREE.Vector3()) } }), ...(shape.wing && { uWing: { value: new THREE.Vector4(...shape.wing) } }), uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
   // 色は焼き込み済みなので、館内の照明に左右されない
   const addMesh = (g, alpha, parent = root) => {
-    const mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1 });
+    const mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: shape.wing ? THREE.FrontSide : THREE.DoubleSide /* 広げた翼は、同じ位置に上の面と下の面がある */, transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1 });
     mat.defines = swimDefines(g, mode);
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uni);

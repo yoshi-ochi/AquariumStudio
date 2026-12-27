@@ -2,6 +2,7 @@
  * 弾のモデルを「横・上・正面・斜め」で1枚に並べた画像を作る（開発用。ゲームの描画をそのまま使う）。
  *   node tools/batch/sheet.mjs 75                 → reference/batch/75.jpg（git 管理外）
  *   node tools/batch/sheet.mjs yashigani zuwaigani → 並べて比べる（既存の種も可）
+ *   --fly=0.3,0.2,0 鳥を飛ぶ形で撮る（肩の角度,手首の角度,翼をたたむ割合）
  *   --w=640 1こまの幅（既定 420）　--t=0.4 動きの時刻　--bg=%230f3d55 背景　--out=ファイル
  * 自分で空いているポートに Vite を立て、画面なしの Chrome で撮り、終わったら自分が起動したものだけを閉じる。
  */
@@ -44,7 +45,7 @@ const timer = setTimeout(() => done.ng(new Error('60秒たっても撮れなか�
 try {
   await s.listen();
   const { port } = s.httpServer.address();
-  const q = new URLSearchParams({ ids: ids.join(','), w: opt('w', '420'), t: opt('t', '0.4'), bg: decodeURIComponent(opt('bg', '#0f3d55')) });
+  const q = new URLSearchParams({ ids: ids.join(','), w: opt('w', '420'), t: opt('t', '0.4'), fly: opt('fly', ''), bg: decodeURIComponent(opt('bg', '#0f3d55')) });
   chrome = spawn(CHROME, ['--headless=new', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--enable-unsafe-swiftshader', `http://127.0.0.1:${port}/__sheet/?${q}`], { stdio: 'ignore' });
   const jpg = await result;
   fs.mkdirSync(path.dirname(out), { recursive: true });

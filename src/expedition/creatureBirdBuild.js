@@ -3,6 +3,7 @@ import { limb } from './creatureArthro.js';
 import { LIMB, tagLimb } from './creaturePose.js';
 import { both, eye, line, oval } from './creatureZone.js';
 import { backbone, curve, Faces, hash3, thorns, trunk, V } from './creatureSpineKit.js';
+import { FLY } from './creatureBirdWing.js';
 import { beside, birdBody, feather, finishBird, tailFan, webLeg, wingFold } from './creatureBirdKit.js';
 
 /**
@@ -184,6 +185,7 @@ export function buildBird(spec, { solid }) {
   const edges = spec.edges ?? [];
   const n = spec.n ?? (edges.length ? null : [10]);
   const A = spine(rest);
+  if (FLY.now) Object.assign(FLY.now, { K, mark: { mid: sOf(hipU), neck: sOf(1), head: sOf(2), bill: sOf(3) }, body: spec.body.map((v) => v * K), leg: L, prim: spec.wing.prim, belly: (h) => spec.color(n.length - 1, 0.45, 165, h) });
   const bd = birdBody({
     A, others: { aPoseA: dipped(lo) }, keys: sections(spec, sOf, K), us: [...new Set(us)].map(sOf),
     zones: n.map((c, z) => ({ n: c, to: edges[z] ? inS(edges[z]) : () => 180, hex: (s, deg, h) => spec.color(z, uOf(s), deg, h) })),

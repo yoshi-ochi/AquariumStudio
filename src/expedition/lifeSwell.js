@@ -1,11 +1,11 @@
 import { ease } from './lifeKit.js';
 
 /**
- * 保護区の海で、水面に浮かぶ生き物（ラッコ・休むペンギン）を波に乗せる。
+ * 保護区の海で、水面に浮かぶ生き物（ラッコ・休むペンギン・浮いている鳥）を波に乗せる。
  * 動きの計算は平らな水面のまま行い、描く直前に、体の前後2点の波の高さで上下と前後の傾きだけを足す。
  * ctx.waterAt(x, z, time)：波の高さ（保護区のフィールドだけが持つ。水槽では何もしない）
  */
-const afloat = (m) => (m.mode === 'raft' ? m.st === 'float' || m.st === 'eat' : m.mode === 'diver' && m.st === 'float' && m.p > 0);
+const afloat = (m) => (m.mode === 'raft' ? m.st === 'float' || m.st === 'eat' : m.mode === 'diver' ? m.st === 'float' && m.p > 0 : m.mode === 'wade' && !!m.bird && !!m.sunk);
 
 export function rideSwell(fish, m, ctx, dt, time) {
   const on = afloat(m);

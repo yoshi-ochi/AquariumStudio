@@ -22,6 +22,7 @@ import { getDef, hasDef } from '../tanks/tankData.js';
 import { faceFlow } from './lifeFace.js';
 import { contact } from './lifeContact.js';
 import { SCHOOL, schoolOn } from './school/schoolOption.js';
+import { fieldForm } from './lifeField.js';
 import { schoolable, addSchool, dropSchools, updateSchools, preyOf } from './school/schoolLife.js';
 
 /** 水槽内の展示生物：収容枠の計算、モデルの同期、遊泳アニメーション */
@@ -85,6 +86,13 @@ function lifeScale(box, c, id) {
   return Math.min(1, room / c.len) * sizeOf(speciesPieces(id));
 }
 
+/** 保護区のフィールド：浅い水辺では、泳ぐ種を水深に収まる大きさまで小さく見せる（クジラが湿原の水面から突き出ないように） */
+const DEEP = new Set(['wade', 'herp', 'diver', 'seal', 'raft']); // 陸へ上がる・水面に浮く種はそのまま
+const fieldScale = (box, c, id) => {
+  const base = lifeScale(box, c, id);
+  return DEEP.has(behaviorOf(c).mode) ? base : zoneScale(box, bodyBox(c), c.len, base);
+};
+
 /** 水深（底から水面まで、m） */
 export const waterDepth = (tank) => {
   const I = tank.userData.interior;
@@ -127,7 +135,9 @@ export function syncLife(tank) {
   // 水の流れの向き（チンアナゴなどが一斉に向く）は水槽ごとに決まっている
   const ctx = { box, anchors: lifeAnchors(tank), sig: anchorSig(tank), current: mulberry32(tank.userData.uid * 31 + 7)() * Math.PI * 2, checked: 0, last: null };
   group.userData.ctx = ctx;
-  ctx.waterAt = tank.userData.field?.waterAt; // 保護区の波（lifeSwell.js）
+  ctx.waterAt = tank.userData.field?.waterAt;
+  ctx.heightAt = tank.userData.field?.heightAt; // 飛ぶ鳥が越える地形（lifeFly.js）
+  // waterAt は保護区の波（lifeSwell.js）
   if (tank.userData.field) ctx.schools = () => preyOf(tank); // 保護区のフィールド：狩りの相手になる群れ（lifeBout.js）
   const zctx = zones.map((z) => (zones.length > 1 ? zoneCtx(ctx, z) : ctx));
   // 岸のある海域：大きく泳ぎ回る種と陸へ上がる種のほかは、群れと同じく岸の斜面の外で暮らす（驚き・狩りの相手は同じ一覧を見る）
@@ -143,15 +153,15 @@ export function syncLife(tank) {
     const cap = field?.schoolMax ?? Infinity;
     // フィールドで狩りをする種は、先頭の数匹を1匹ずつのモデルで泳がせる（群れの計算は狩りをしないため）
     const solo = (id) => (field && behaviorOf(getCreature(id)).hunt > 0 ? HUNTERS : 0);
-    for (const [id, n] of big) addSchool(tank, getCreature(id), (sum <= cap ? n : Math.max(SCHOOL.min, Math.round((n / sum) * cap))) - solo(id), I.shore ? { ...box, ...I.shore } : box, lifeScale(box, getCreature(id), id), !!field);
+    for (const [id, n] of big) addSchool(tank, getCreature(id), (sum <= cap ? n : Math.max(SCHOOL.min, Math.round((n / sum) * cap))) - solo(id), I.shore ? { ...box, ...I.shore } : box, field ? fieldScale(box, getCreature(id), id) : lifeScale(box, getCreature(id), id), !!field);
     entries = entries.map((e) => (big.includes(e) ? [e[0], solo(e[0])] : e)).filter(([, n]) => n > 0);
   }
   const total = entries.reduce((s, [, n]) => s + n, 0);
   for (const [id, n] of entries) {
-    const c = getCreature(id);
+    const c = field ? fieldForm(getCreature(id), !!box.whole) : getCreature(id);
     const shown = total <= MAX_MODELS ? n : Math.max(1, Math.round((n / total) * MAX_MODELS));
     const looks = variantList(tank, id); // アルビノ・変色個体は先頭から（数を絞っても見えるように）
-    const base = lifeScale(box, c, id);
+    const base = field ? fieldScale(box, c, id) : lifeScale(box, c, id);
     const shares = zoneShares(zones, c, c.len * base, shown, mulberry32(tank.userData.uid * 59 + index * 13 + 5));
     let look = 0;
     for (const [zi, count] of shares.entries()) {

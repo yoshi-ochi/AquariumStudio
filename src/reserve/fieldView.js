@@ -90,7 +90,7 @@ export class FieldView {
       uid: seed,
       creatures: {},
       interior: fieldInterior(f),
-      field: { schoolMax: fieldSchoolMax(), footing: this.stage.footing, waterAt: this.stage.waterAt },
+      field: { schoolMax: fieldSchoolMax(), footing: this.stage.footing, waterAt: this.stage.waterAt, heightAt: this.stage.heightAt },
     };
     this.stage.scene.add(tank);
     this.nabura = new Nabura(this.stage, f, tank, seed);
@@ -218,12 +218,12 @@ export class FieldView {
     const group = lifeOf(this.tank);
     if (group && group.userData.ctx.last === null) return; // 1回動かすまで位置が決まらない
     this.faced = true;
-    const ashore = (group?.children ?? []).filter((o) => o.position.y > this.f.depth);
+    const ashore = (group?.children ?? []).filter((o) => o.position.y > this.f.depth && !o.userData.motion.fly); // 飛んでいる鳥は除く
     const fish = ashore.sort((a, b) => b.userData.motion.L - a.userData.motion.L)[0];
     if (!fish || !this.dive.idle) return;
     const { x, y, z } = fish.position;
     const d = fish.userData.motion.L * 1.8 + 2.5;
-    const [sx, sz] = this.f.coast ? [0.7, 0.7] : [-0.85, 0.5];
+    const [sx, sz] = this.f.land ? [-0.85, 0.5] : [0.7, 0.7];
     this.dive.look([x + d * sx, Math.max(this.f.depth + 0.9, y + d * 0.3), z + d * sz], [x, y, z]);
   }
 

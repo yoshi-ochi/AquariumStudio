@@ -3,6 +3,7 @@ import { limb } from './creatureArthro.js';
 import { LIMB, setPose, tagLimb } from './creaturePose.js';
 import { zoned } from './creatureZone.js';
 import { ANG, curve, spineBody, thorns, hash3, Faces, V } from './creatureSpineKit.js';
+import { FLY, flyBird, flySpine, unused } from './creatureBirdWing.js';
 
 /**
  * 水辺に立つ海鳥の部品（第55弾：ウミウ・ウミネコ・モモイロペリカン・ワタリアホウドリ）。
@@ -25,6 +26,8 @@ export const dipped = (rest, dip, head, drop) => { const c = curve([...dip, [hea
  * S(s, 角度, 側) は体の面。pose(部品, s) は、その部品を背骨の s の所に付けたまま、姿勢に合わせて動かす
  */
 export function birdBody({ A, others, keys, us, zones }) {
+  const T = FLY.now;
+  if (T) others = { aPoseA: (T.F = flySpine((T.A = A), T.mark, us[us.length - 1], T.tags.has('s'))) }; // 飛ぶ形（creatureBirdWing.js）
   const a = spineBody(A, keys);
   const S = (s, deg, side = 1) => a.S(s, tOf(deg), side);
   const seen = new Map();
@@ -61,6 +64,11 @@ export const beside = (frame, s, up, side, q) => { const f = frame(s); return f.
  * rows：縦の分割。color(j, i, h, k)：前から j 番目・上から i 番目、k は升目の上半分 0・下半分 1。ふちは体の面まで折り返して厚みを見せる
  */
 export function wingFold({ on, frame, stations, rows = 5, color, q }) {
+  if (FLY.now) {
+    const n = stations.length - 1;
+    FLY.now.fold ??= (x, y, h) => color(Math.floor(x * n), Math.floor(y * rows), h, 1);
+    return unused();
+  }
   const f = new Faces();
   const P = stations.map((w, j) => Array.from({ length: rows + 1 }, (_, i) => {
     const k = i / rows;
@@ -92,6 +100,7 @@ export const feather = (pts, w, wide, hex, prof = [0.7, 1, 0.92, 0.3]) => blade(
 
 /** 尾羽の扇。from 付け根の s・len 長さ・spread 外の羽の開き（度）・n 片側の枚数・hex(r, k)（r 付け根 0〜先 1、k 内側から 0〜n） */
 export function tailFan({ frame, s, len, spread, n, w, hex, up = 0, droop = 0, round = 0.12 }) {
+  if (FLY.now) spread = Math.min(38, spread * 1.7 + 3);
   const { o, t, n: N, b } = frame(s);
   const R = [0, 0.32, 0.6, 0.74, 0.9, 1];
   const out = [];
@@ -102,6 +111,7 @@ export function tailFan({ frame, s, len, spread, n, w, hex, up = 0, droop = 0, r
     const pts = R.map((r) => o.clone().addScaledVector(N, up - 0.0028 * k - droop * r * r).addScaledVector(b, q * w * 0.42 * k).addScaledVector(dir, L * r));
     out.push(feather(pts, w, b, (j) => hex((R[j] + R[j + 1]) / 2, k), [0.6, 0.9, 1, 1, 0.92, 0.35]));
   }
+  if (FLY.now) out.forEach((g) => { g.userData.tail = true; });
   return out;
 }
 
@@ -154,6 +164,7 @@ export function webLeg({ q, hip, heel, foot, thigh, r, toe, hex, web, claw, plum
 
 /** 仕上げ：面の向きをそろえ、姿勢を付ける。head：頭の s と部品、trunk：胴の s と部品、legs は動かさない */
 export function finishBird(body, head, trunk, legs) {
+  if (FLY.now) return flyBird(FLY.now, body, head, trunk, legs);
   const parts = [body.skin, ...head.parts, ...trunk.parts, ...legs];
   wound(parts.filter((g) => !g.userData.wound));
   head.parts.forEach((g) => body.pose(g, head.s));
