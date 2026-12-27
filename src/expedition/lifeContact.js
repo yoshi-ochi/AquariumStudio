@@ -217,7 +217,7 @@ export function contact(fishes, ctx, dt) {
   list.length = 0;
   for (const f of fishes) {
     const m = f.userData.motion;
-    if (!m || !f.visible || !m.visible || SKIP.has(m.mode) || (m.wallAt && !m.perch) || (m.air && m.mode === 'cruise')) continue;
+    if (!m || !f.visible || !m.visible || m.fly || SKIP.has(m.mode) || (m.wallAt && !m.perch) || (m.air && m.mode === 'cruise')) continue;
     const b = shape(m);
     b.f = f;
     b.c = f.userData.ctx ?? ctx;

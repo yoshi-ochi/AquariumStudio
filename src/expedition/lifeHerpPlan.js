@@ -87,9 +87,9 @@ export function placeFor(m, ctx, N, P, a) {
 /** 今の所から (x, z) までの道。まとまりの外なら null */
 export const wayTo = (m, N, P, x, z) => route(N, m, x, z, P.id, others(m));
 
-/** 水槽に入れたときに居る所：陸の種は陸、水の種は水の底、行き来する種はどちらか（isle：陸の無い海の浮島では、縁が高く登れない種があるので陸） */
-export function startAt(m, N, isle = false) {
-  const want = m.S.home === 'land' || (isle && m.S.home !== 'water') ? DRY : m.S.home === 'water' ? WET : m.r() < 0.5 ? DRY : WET;
+/** 水槽に入れたときに居る所：陸の種は陸、水の種は水の底、行き来する種はどちらか */
+export function startAt(m, N) {
+  const want = m.S.home === 'land' ? DRY : m.S.home === 'water' ? WET : m.r() < 0.5 ? DRY : WET;
   const pool = N.patches.filter((p) => p.kind === want && p.cells.length > 3);
   const list = pool.length ? pool : N.patches;
   if (!list.length) return null;

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { CREATURES } from '/src/expedition/creatureData.js';
 import { PLANNED } from '/src/expedition/speciesRoster.js';
 import { buildCreature } from '/src/expedition/creatureBuilder.js';
+import { flyForm } from '/src/expedition/creatureBirdFly.js';
 
 const q = new URLSearchParams(location.search);
 const ids = q.get('ids').split(',');
@@ -26,7 +27,9 @@ function run() {
     if (!c) return g.fillText(`${id}：種のデータに無い`, 8, top + 18);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(q.get('bg'));
-    const obj = buildCreature(c);
+    const fly = q.get('fly');
+    const obj = buildCreature(fly ? flyForm(c) : c);
+    if (fly) obj.userData.uni.uPose.value.set(...fly.split(',').map(Number), 0);
     obj.userData.uni.uTime.value = Number(q.get('t'));
     scene.add(obj);
     obj.updateMatrixWorld(true);

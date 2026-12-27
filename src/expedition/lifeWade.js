@@ -1,6 +1,7 @@
 import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, turnTo, wrap, landFit } from './lifeKit.js';
 import { claim, groundY, joinShore, spread } from './lifeShore.js';
 import { WADER } from './semiData.js';
+import { fly, initFly, mayFly } from './lifeFly.js';
 
 // ---- 長い脚で立つ鳥：フラミンゴ・ハシビロコウ ------------------------------------------------
 
@@ -40,7 +41,7 @@ function blocked(m, p) {
   const dz = p.z - m.z;
   const l2 = Math.max(1e-9, dx * dx + dz * dz);
   return m.shore.some((o) => {
-    if (o === m) return false;
+    if (o === m || o.fly) return false;
     const t = clamp(((o.x - m.x) * dx + (o.z - m.z) * dz) / l2, 0, 1);
     const near = Math.hypot(m.x + dx * t - o.x, m.z + dz * t - o.z);
     return near < (m.L + o.L) * 0.32 && near < Math.hypot(m.x - o.x, m.z - o.z) * 0.95; // 離れていく向きなら通れる
@@ -49,7 +50,7 @@ function blocked(m, p) {
 
 /** 行き先：仲間の近くで、重ならず、できれば足の着く所 */
 function aim(m, ctx, radius) {
-  const mates = m.sh.members;
+  const mates = m.sh.members.filter((o) => !o.fly);
   let best = null;
   for (let i = 0; i < 10; i++) {
     const p = randXZ(around(ctx), m, i < 7 ? { x: m.x, z: m.z } : null, radius * m.L);
@@ -74,9 +75,6 @@ export function initWade(m, ctx, sh) {
   // 足の着く所から始める
   let p = randXZ(around(ctx), m);
   for (let i = 0; i < 12 && (groundY(ctx, p.x, p.z) < ctx.box.surf - m.S.sink * m.L || groundY(ctx, p.x, p.z) > ctx.box.surf + m.L * 0.3); i++) p = randXZ(around(ctx), m);
-  // 保護区の陸の無い海：泳がない鳥は、浮島（reserve/fieldIsle.js）の上から始める
-  const isle = ctx.waterAt && !ctx.box.whole && (m.S.stand || m.S.still) && ctx.anchors.land[0];
-  if (isle) p = { x: isle.x + (m.r() - 0.5) * isle.w * 0.6, z: isle.z + (m.r() - 0.5) * isle.d * 0.6 };
   Object.assign(m, { x: p.x, z: p.z, gx: p.x, gz: p.z });
   m.y = footY(m, ctx, p.x, p.z);
   (sh.members ??= []).push(m);
@@ -86,6 +84,7 @@ export function initWade(m, ctx, sh) {
   m.air = true; // 高さは自分で決める（岩の上・水面の上へ出る）
   if (m.bird === 'shoebill') go(m, 'still', span(m.r, m.S.still) * m.r());
   else choose(m, ctx), (m.t *= m.r());
+  initFly(m, ctx); // 保護区のフィールドでは飛ぶ
 }
 
 /** 向きを err だけ直す。回る中心は、体の中心より少し後ろ（四つ足は腰を軸に、前足を横へ運んで回る） */
@@ -203,7 +202,7 @@ function lineUp(m, ctx) {
 
 function marchClock(m, ctx, time) {
   const { sh, S } = m;
-  const all = sh.members;
+  const all = sh.members.filter((o) => !o.fly);
   if (all[0] !== m || all.length < 4) return;
   sh.marchAt ??= time + span(m.r, S.march) * 0.5;
   if (time > sh.marchAt) {
@@ -267,6 +266,12 @@ function stayOn(m, ctx, at, dt) {
 
 export function wade(m, ctx, dt, time) {
   if (dt <= 0) return;
+  if (m.fly) {
+    fly(m, ctx, dt, time);
+    if (!m.fly) m.bird === 'shoebill' ? go(m, 'still', span(m.r, m.S.still)) : choose(m, ctx); // 着いた
+    return;
+  }
+  if (mayFly(m, ctx, dt)) return;
   if (m.S.march) marchClock(m, ctx, time);
   onBody(m, ctx, dt);
   const at = { x: m.x, z: m.z };

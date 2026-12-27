@@ -22,6 +22,7 @@ import { getDef, hasDef } from '../tanks/tankData.js';
 import { faceFlow } from './lifeFace.js';
 import { contact } from './lifeContact.js';
 import { SCHOOL, schoolOn } from './school/schoolOption.js';
+import { fieldForm } from './lifeField.js';
 import { schoolable, addSchool, dropSchools, updateSchools, preyOf } from './school/schoolLife.js';
 
 /** 水槽内の展示生物：収容枠の計算、モデルの同期、遊泳アニメーション */
@@ -134,7 +135,9 @@ export function syncLife(tank) {
   // 水の流れの向き（チンアナゴなどが一斉に向く）は水槽ごとに決まっている
   const ctx = { box, anchors: lifeAnchors(tank), sig: anchorSig(tank), current: mulberry32(tank.userData.uid * 31 + 7)() * Math.PI * 2, checked: 0, last: null };
   group.userData.ctx = ctx;
-  ctx.waterAt = tank.userData.field?.waterAt; // 保護区の波（lifeSwell.js）
+  ctx.waterAt = tank.userData.field?.waterAt;
+  ctx.heightAt = tank.userData.field?.heightAt; // 飛ぶ鳥が越える地形（lifeFly.js）
+  // waterAt は保護区の波（lifeSwell.js）
   if (tank.userData.field) ctx.schools = () => preyOf(tank); // 保護区のフィールド：狩りの相手になる群れ（lifeBout.js）
   const zctx = zones.map((z) => (zones.length > 1 ? zoneCtx(ctx, z) : ctx));
   // 岸のある海域：大きく泳ぎ回る種と陸へ上がる種のほかは、群れと同じく岸の斜面の外で暮らす（驚き・狩りの相手は同じ一覧を見る）
@@ -155,7 +158,7 @@ export function syncLife(tank) {
   }
   const total = entries.reduce((s, [, n]) => s + n, 0);
   for (const [id, n] of entries) {
-    const c = getCreature(id);
+    const c = field ? fieldForm(getCreature(id), !!box.whole) : getCreature(id);
     const shown = total <= MAX_MODELS ? n : Math.max(1, Math.round((n / total) * MAX_MODELS));
     const looks = variantList(tank, id); // アルビノ・変色個体は先頭から（数を絞っても見えるように）
     const base = field ? fieldScale(box, c, id) : lifeScale(box, c, id);

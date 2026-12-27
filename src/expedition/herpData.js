@@ -268,4 +268,4 @@ export const HERP = {
 addBatch(HERP, 'herp', { ...HERP_MAMMAL, ...HERP }); // 第70〜80弾（batches/lifeNN.js）
 
 /** 種の値（配布の色ちがい axolotl_gold などは、もとの種の値） */
-export const herpOf = (c) => HERP[c.id] ?? HERP_MAMMAL[c.id] ?? HERP_LAND[c.id] ?? HERP[c.base] ?? HERP[c.id.split('_')[0]] ?? LEOPA;
+export const herpOf = (c) => (typeof c.herp === 'object' ? c.herp : HERP[c.herp]) ?? HERP[c.id] ?? HERP_MAMMAL[c.id] ?? HERP_LAND[c.id] ?? HERP[c.base] ?? HERP[c.id.split('_')[0]] ?? LEOPA;

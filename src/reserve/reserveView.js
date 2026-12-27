@@ -7,6 +7,7 @@ import { CreatureBrowser } from '../ui/creatureBrowser.js';
 import { coin } from '../ui/currency.js';
 import { jobHtml, boostButton, timeNote } from '../building/builder.js';
 import { PARCELS, getParcel, RESERVE_LEVEL, PARCEL_BUILD_SECONDS, MAX_BONUS } from './reserveData.js';
+import { canProtect, fitText } from './parcelFit.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
 const num = (n) => Math.round(n).toLocaleString(LOCALE);
@@ -61,13 +62,13 @@ export class ReserveView {
     if (!r.isOpen(p.id)) {
       return `${head}<button data-act="rv-open" data-id="${p.id}" class="primary tv-wide" ${this.economy.canAfford(p.cost) ? '' : 'disabled'}>${ib('hammer', t('整備する'), `${coin(p.cost)}${timeNote(PARCEL_BUILD_SECONDS)}`)}</button>`;
     }
-    // 在庫にいる種と、区画にいる種（どの区画にも、どの種でも入る）。左上に在庫、右下に「保護 n」
+    // 在庫にいてこの区画に合う種（parcelFit.js）と、区画にいる種。左上に在庫、右下に「保護 n」
     const ex = this.expeditions;
     const inside = r.creaturesOf(p.id);
-    const ids = CREATURES.filter((c) => inside[c.id] > 0 || ex.count(c.id) > 0).map((c) => c.id);
+    const ids = CREATURES.filter((c) => inside[c.id] > 0 || (ex.count(c.id) > 0 && canProtect(p, c.id))).map((c) => c.id);
     const grid = this.list.html(ids, { count: (id) => ex.count(id), shown: (id) => inside[id] ?? 0, panel: (id) => this._pickPanel(p, id), grid: { shownLabel: t('保護'), shownLow: true } })
-      || `<p class="gs-empty">${t('保護できる生き物が在庫にいません。')}</p>`;
-    const body = `<p class="gs-empty">${t('どの生き物でも保護でき、数に上限はありません。アルビノなどの色違いは入れません。生き物をタップして、数を選んで入れたり戻したりします。')}</p>${grid}`;
+      || `<p class="gs-empty">${t('この区画で保護できる生き物が在庫にいません。')}</p>`;
+    const body = `<p class="gs-empty">${fitText(p)}${t('数に上限はありません。アルビノなどの色違いは入れません。生き物をタップして、数を選んで入れたり戻したりします。')}</p>${grid}`;
     return inField ? body : `${head}<h4 class="gs-sub">${t('保護している生き物（{0}匹）', [num(r.count(p.id))])}</h4>${body}`;
   }
 
@@ -80,7 +81,7 @@ export class ReserveView {
     const back = inn ? `<div class="gs-btns rv-back"><button data-act="rv-out" data-id="${id}:1" data-repeat>${ib('out', t('1匹戻す'), 1)}</button><button data-act="rv-out" data-id="${id}:${inn}" ${confirmAttr({ title: t('全部戻す'), text: t('{0}を{1}匹、在庫に戻します。', [getCreature(id).name, num(inn)]), ok: t('全部戻す'), danger: false })}>${ib('outAll', t('全部戻す（{0}匹）', [num(inn)]), num(inn))}</button></div>` : '';
     return qtyPanel({
       title: getCreature(id)?.name ?? id, info: creatureInfo(id, t('在庫 {0} ・ 保護 {1}', [num(have), num(inn)])), max: Math.max(1, fit), qty: this.list.qty,
-      buttons: [{ act: 'rv-in', id: `${id}:{n}`, icon: 'put', label: t('{n}匹 保護する'), primary: true, disabled: fit < 1 }],
+      buttons: [{ act: 'rv-in', id: `${id}:{n}`, icon: 'put', label: t('{n}匹 保護する'), primary: true, disabled: fit < 1 || !canProtect(p, id) }],
       after: back,
     });
   }
@@ -120,7 +121,7 @@ export class ReserveView {
     const r = this.reserve;
     if (into) {
       const m = Math.min(n, ex.count(id) - ex.variantTotal(id));
-      if (m > 0 && ex.take(id, m)) r.add(p.id, id, m);
+      if (m > 0 && canProtect(p, id) && ex.take(id, m)) r.add(p.id, id, m);
     } else {
       const room = Math.floor((ex.getCapacity() - ex.usedSlots) / (getCreature(id)?.slots ?? 1));
       const m = Math.min(n, Math.max(0, room));

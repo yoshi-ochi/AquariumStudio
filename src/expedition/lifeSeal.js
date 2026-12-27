@@ -97,7 +97,7 @@ function reaim(m, ctx) {
 
 export function initSeal(m, ctx, sh) {
   m.reaim = reaim;
-  m.S = SEAL[m.c.id] ?? SEAL.gomafuazarashi;
+  m.S = m.c.seal ?? SEAL[m.c.id] ?? SEAL.gomafuazarashi;
   initUrge(m, SEAL_NEED);
   joinShore(m, ctx);
   m.low = m.fit?.low ?? m.L * 0.12;

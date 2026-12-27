@@ -17,6 +17,7 @@ import { initSeal, seal, resetSeal } from './lifeSeal.js';
 import { initRaft, raft } from './lifeRaft.js';
 import { rideSwell } from './lifeSwell.js';
 import { initWade, wade } from './lifeWade.js';
+import { dressWings, flyPlace } from './lifeFlyPose.js';
 import { initBear, bear, resetBear } from './lifeBear.js';
 import { initHerp, herp, resetHerp } from './lifeHerp.js';
 import { applyPose, curlTail } from './lifePose.js';
@@ -75,7 +76,7 @@ export function createMotion(c, L, ctx, r, sh, index) {
     beh,
     L,
     r,
-    mode: MODES[beh.mode] && (BATCH_BEH[c.id]?.[0] === beh.mode || [NEEDS[beh.mode] ?? c.kind].flat().includes(c.kind)) ? beh.mode : 'wander',
+    mode: MODES[beh.mode] && (c.ownLife || BATCH_BEH[c.id]?.[0] === beh.mode || [NEEDS[beh.mode] ?? c.kind].flat().includes(c.kind)) ? beh.mode : 'wander',
     cs: Math.max(0.002, beh.cruise * L),
     x: 0,
     y: 0,
@@ -113,9 +114,10 @@ export function stepMotion(fish, m, ctx, dt, time) {
   else if (m.mode !== 'float' || !rideJelly(m, ctx, dt)) {
     if (m.partner) followPartner(m, ctx, time);
     else moveOf(m)[1](m, ctx, dt, time);
-    social(m, ctx, dt, time);
+    if (m.fly) flyPlace(m);
+    else social(m, ctx, dt, time);
   }
-  if (m.fit && !m.wallAt) {
+  if (m.fit && !m.wallAt && !m.fly) {
     const { rx, rz } = m;
     zoneKeep(m, ctx.box); // 体をガラスの内・水面の下・（トンネル水槽では）アーチの外に収める
     if (m.reaim && !m.air) (m.x += m.rx - rx), (m.z += m.rz - rz); // ガラスで止まった所から動く（見えない位置だけガラスへ食い込んでいかない。lifeSkirt.js）
@@ -125,6 +127,7 @@ export function stepMotion(fish, m, ctx, dt, time) {
   if (ctx.waterAt) rideSwell(fish, m, ctx, dt, time);
   fish.visible = m.visible;
   if (m.pose || m.arch0 !== undefined) applyPose(fish, m);
+  if (m.wing) dressWings(fish, m); // 飛ぶ鳥（保護区）
   if (m.beh.curl) curlTail(fish, m, dt);
   // 胸びれで泳ぐ魚は止まっていても胸びれを漕ぎ続ける（idle）。速く泳ぐと尾びれ泳ぎに切り替わる（gait）
   m.clock += dt * m.tempo * Math.max(m.tail, m.sw.idle ?? 0);

@@ -16,7 +16,6 @@ import { buildFieldScene } from './fieldScenery.js';
 import { FieldDive } from './fieldDive.js';
 import { Nabura } from './fieldNabura.js';
 import { Seabirds } from './fieldBirds.js';
-import { buildIsle, isleWanted } from './fieldIsle.js';
 import { seabirdOf } from './seabirdData.js';
 import { getCreature } from '../expedition/creatureData.js';
 import './field.css';
@@ -91,7 +90,7 @@ export class FieldView {
       uid: seed,
       creatures: {},
       interior: fieldInterior(f),
-      field: { schoolMax: fieldSchoolMax(), footing: this.stage.footing, waterAt: this.stage.waterAt },
+      field: { schoolMax: fieldSchoolMax(), footing: this.stage.footing, waterAt: this.stage.waterAt, heightAt: this.stage.heightAt },
     };
     this.stage.scene.add(tank);
     this.nabura = new Nabura(this.stage, f, tank, seed);
@@ -114,7 +113,6 @@ export class FieldView {
     this.renderer.setAnimationLoop(null);
     dropSchools(this.tank);
     disposeObject(this.tank);
-    this._setIsle(false);
     this.birds.dispose();
     this.nabura.dispose();
     this.stage.dispose();
@@ -143,7 +141,6 @@ export class FieldView {
         else swim[id] = n;
       }
       this.tank.userData.creatures = swim;
-      this._setIsle(isleWanted(this.f, Object.keys(swim)));
       syncLife(this.tank);
       const scenery = Object.entries(this.f.birds ?? {}).map(([kind, n]) => ({ kind, n })); // 景色の鳥（断崖）
       this.birds.set([...fly, ...scenery, ...(this.demo ?? [])]);
@@ -151,22 +148,6 @@ export class FieldView {
     const kinds = Object.keys(list).length;
     this.$('.rf-count').textContent = kinds ? tr('{0}種 {1}匹', [kinds, num(this.reserve.count(this.id))]) : tr('生き物はまだいません');
     if (!this.$('.rf-panel').hidden) this._renderPanel();
-  }
-
-  /** 陸の無い海域の浮島（陸で暮らす生き物がいる間だけ。fieldIsle.js） */
-  _setIsle(on) {
-    if (on === !!this.isle) return;
-    const { scene, solids, footing } = this.stage;
-    if (on) {
-      this.isle = buildIsle(this.f, this.tank.userData.uid);
-      scene.add(this.isle.group);
-      solids.push(this.isle.solid);
-    } else {
-      solids.splice(solids.indexOf(this.isle.solid), 1);
-      this.isle.dispose();
-      this.isle = null;
-    }
-    this.tank.userData.field.footing = this.isle?.footing ?? footing;
   }
 
   _panel(on) {
@@ -223,7 +204,7 @@ export class FieldView {
   _faceSchool() {
     if (this.f.land) return this._faceAnimal();
     const s = lifeOf(this.tank)?.userData.ctx?.schools?.().sort((a, b) => b.n - a.n)[0];
-    if (!s && (this.f.coast || this.isle) && !this.tank.children.some((o) => o.name === 'lifeSchool')) return this._faceAnimal(); // 群れがいなければ、陸や流氷にいる生き物
+    if (!s && this.f.coast && !this.tank.children.some((o) => o.name === 'lifeSchool')) return this._faceAnimal(); // 群れがいなければ、陸や流氷にいる生き物
     if (s && this.dive.idle) this.dive.face(s);
     // 群れの計算の最初の結果は、重いときは数秒かかる。群れがいる間は届くまで待つ
     if (s || !this.dive.idle || !this.tank.children.some((o) => o.name === 'lifeSchool')) this.faced = true;
@@ -237,7 +218,7 @@ export class FieldView {
     const group = lifeOf(this.tank);
     if (group && group.userData.ctx.last === null) return; // 1回動かすまで位置が決まらない
     this.faced = true;
-    const ashore = (group?.children ?? []).filter((o) => o.position.y > this.f.depth);
+    const ashore = (group?.children ?? []).filter((o) => o.position.y > this.f.depth && !o.userData.motion.fly); // 飛んでいる鳥は除く
     const fish = ashore.sort((a, b) => b.userData.motion.L - a.userData.motion.L)[0];
     if (!fish || !this.dive.idle) return;
     const { x, y, z } = fish.position;
