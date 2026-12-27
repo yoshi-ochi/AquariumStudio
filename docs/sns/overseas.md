@@ -12,7 +12,9 @@
 1. **SQL**（2026-12-27 に本番へ入れた）：Supabase の SQL Editor で `supabase/sns.sql` を Run（入っている予約と鍵はそのまま残る）。
 2. **Function を置き直す**（2026-12-27 に済み。日本語は接続済みのまま）：`npx supabase functions deploy sns-publish --no-verify-jwt --project-ref <プロジェクト>` → 管理者ツールの「SNS予約」→「確かめる」で日本語が接続済みのままか見る。
 3. **アカウントを作る**（6言語とも作成済み。プロアカウントで公開になっているかを確かめる）：Instagram アプリ → プロフィール → 上のユーザー名 →「アカウントを追加」→ 新しいアカウント。下の表のユーザー名・表示名・自己紹介・リンクを貼る。アイコンは `docs/sns/headers/profile_icon_1024.png`。「プロアカウントに切り替える」（カテゴリはゲーム）、公開のまま、2段階認証をオン。
-4. **鍵に足す**：developers.facebook.com → 日本語で使っているアプリ → ユースケース「Instagram API」→「API setup with Unified login」→「アクセストークンを生成」→「アカウントを追加」で新しいアカウントを招待 → Instagram（Web）の 設定 → ウェブサイトのアクセス許可 → アプリとウェブサイト → テスターの招待 で承認 → **日本語も含めて全部のアカウントを選んで**鍵を作り直す（権限は `instagram_basic`・`instagram_content_publish`・`instagram_manage_comments`、期限は「なし」）→ Supabase の Secrets の `IG_ACCESS_TOKEN` を入れ替える。
+4. **鍵を作る**（7アカウントとも Meta のアプリに追加済み）：developers.facebook.com → 日本語で使っているアプリ → ユースケース「Instagram API」→「API setup with Unified login」→「アクセストークンを生成」の表で、言語ごとの行の「トークンを生成」を押す。**1回に選べるのは1アカウントだけ**（2026-12-27 にユーザーが確認）。権限は `instagram_basic`・`instagram_content_publish`・`instagram_manage_comments`、期限は「なし」。
+   - 英語と韓国語の2つを作ったところで、韓国語の鍵を Meta の Graph API エクスプローラに入れ、`me/assigned_instagram_accounts?fields=username` を送る。両方出れば鍵は足されていくので、残りも作って最後の1本を `IG_ACCESS_TOKEN` に入れる（7つ全部が出るのを見てから）。公式には「共有した全アカウントに1本で使える」とあるが、この表の鍵がそうなるかは書かれていない。
+   - 韓国語だけなら言語ごとの鍵にする：Secrets に `IG_ACCESS_TOKEN_EN`・`_KO`・`_ZH_TW`・`_ZH_HK`・`_ES`・`_TH` を足す。日本語の `IG_ACCESS_TOKEN` は触らない。
 5. **ユーザー名を入れる**：管理者ツールの「SNS予約」→「海外のアカウント」に入れて保存 →「確かめる」で「接続済み」と出れば完了。
 6. **テスト**：1つの言語で1件だけ承認し、時刻どおりに出るかを見てから残りを承認する。
 
