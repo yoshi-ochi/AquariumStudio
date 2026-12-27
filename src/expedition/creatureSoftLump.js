@@ -3,6 +3,7 @@ import { loft, mix, rod, smooth } from './creatureKit.js';
 import { curve, finish, hash3 } from './creatureHerpKit.js';
 import { Faces, V, line, onSurf, oval, zoned } from './creatureZone.js';
 import { FIN, tagFin } from './finTag.js';
+import { awaeLump } from './creatureSoftLumpAwae.js';
 import { restPose } from './creatureSoftLumpRest.js';
 
 /**
@@ -274,4 +275,4 @@ function dango(c, { solid }) {
   return { parts, mode: 0, rest: 1 };
 }
 
-export const lumpKind = (c, helpers) => (c.kind === 'dango' ? dango(c, helpers) : null);
+export const lumpKind = (c, helpers) => (c.kind !== 'dango' ? null : c.id === 'dangouo' ? awaeLump(c) : dango(c, helpers));

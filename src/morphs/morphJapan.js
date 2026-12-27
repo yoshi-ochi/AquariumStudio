@@ -32,6 +32,9 @@ export const JAPAN_MORPHS = {
     { key: 'red', type: 'color', name: t('赤い個体'), src: '相模川ふれあい科学館（2020）', pupils: [0x07090b], paint: ramp(0x7c1a18, 0xc43c34, 0xee9a8a) },
     { key: 'pink', type: 'color', name: t('ピンクの個体'), src: '相模川ふれあい科学館（2020）', pupils: [0x07090b], paint: ramp(0xb4506c, 0xe890a4, 0xfad4da) },
   ],
+  dangouo: [
+    { key: 'green', type: 'color', name: t('緑の個体'), src: '参考写真（reference/fish/ダンゴウオ の ref-top・ref-2）', pupils: [0x0b0d0e], irisHex: 0xd9602e, paint: ramp(0x2f4a22, 0x64873a, 0xc2cf88) },
+  ],
   sakuradangouo: [
     { key: 'green', type: 'color', name: t('緑の個体'), src: 'Zootaxa 4282（2017）・新江ノ島水族館', pupils: [0x0b0d0e], irisHex: 0xd9602e, paint: ramp(0x2c4a20, 0x6c9444, 0xc4da9c) },
     { key: 'red', type: 'color', name: t('暗赤色の個体'), src: 'Zootaxa 4282（2017）・新江ノ島水族館', pupils: [0x0b0d0e], irisHex: 0xd9602e, paint: ramp(0x4c1014, 0x942c2c, 0xd88070) },

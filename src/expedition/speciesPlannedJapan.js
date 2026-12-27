@@ -96,7 +96,7 @@ export const PLANNED_JAPAN = [
   q('midorifusaankou', 'ミドリフサアンコウ', 'Chaunax abei', 'lump', 0.3, 3, 6, 0xd4706a, 0xf0ccc0, 0xe09a74, 'trawl', 'deep', '緑色の点が散る赤い深海のアンコウ。水を吸い込んで体をふくらませる。', { pat: 'spots', mark: 0x7a8a40, kind: 'chaunax', model: true }),
   q('zarabikunin', 'ザラビクニン', 'Careproctus trachysoma', 'lump', 0.3, 3, 6, 0xe8c8c0, 0xf8e8e4, 0xd8b0a8, 'trawl', 'deep toyama', '深い冷たい海にすむ、ぷよぷよした淡いピンクの魚。'),
   q('kusauo', 'クサウオ', 'Liparis tanakae', 'lump', 0.5, 2, 4, 0x8a7a68, 0xd8ccc0, 0x7a6a58, 'trawl', 'toyama sanriku', '体が柔らかく、腹に吸盤を持つ。冬に浅場へ来て産卵する。'),
-  q('dangouo', 'ダンゴウオ', 'Lethotremus awae', 'lump', 0.03, 3, 6, 0xd84a4a, 0xf0a0a0, 0xc83a3a, 'diving', 'sanriku iso', '1〜2cmの丸い小魚。腹の吸盤で海藻にくっつく。色は赤・緑などさまざま。'),
+  q('dangouo', 'ダンゴウオ', 'Eumicrotremus awae', 'lump', 0.03, 3, 6, 0xd67a9c, 0xf2ccd4, 0xc8688a, 'diving', 'sanriku iso', '本州の太平洋側にすむ、1〜2cmの丸い小魚。背びれが三角の帆のように立ち、腹の吸盤で海藻にくっつく。色は赤・緑などさまざま。', { kind: 'dango', model: true }),
   q('aburabouzu', 'アブラボウズ', 'Erilepis zonifer', 'grouper', 1.5, 3, 18, 0x4a4a48, 0x7a7a78, 0x3a3a38, 'longline', 'deep sanriku', '深海にすむ大型魚。脂が非常に多い。若魚は白い斑紋がある。'),
   q('kichiji', 'キチジ', 'Sebastolobus macrochir', 'grouper', 0.3, 2, 4, 0xe84a2a, 0xf8b098, 0xe03a20, 'trawl longline', 'okhotsk sanriku', '「キンキ」とも呼ばれる真っ赤な深海魚。背びれに黒い斑紋がある。', { bigEye: true }),
   q('akoudai', 'アコウダイ', 'Sebastes matsubarae', 'grouper', 0.6, 2, 5, 0xe8503a, 0xf8b8a8, 0xe0402a, 'longline', 'deep', '深海から釣り上げると水圧の変化で目が飛び出す赤い魚。', { bigEye: true }),

@@ -80,7 +80,7 @@ export default {
   akagutsu: ['Starry handfish', 'A flat, disc-shaped anglerfish that walks on the seabed using its pectoral fins as legs.'],
   zarabikunin: ['Careproctus trachysoma', 'A soft, pale pink fish of deep, cold seas.'],
   kusauo: ['Tanaka\'s snailfish', 'A soft-bodied fish with a sucker on its belly. It comes to shallow water to spawn in winter.'],
-  dangouo: ['Lethotremus awae', 'A round little fish 1–2 cm long that clings to seaweed with its belly sucker. It comes in red, green and other colors.'],
+  dangouo: ['Eumicrotremus awae', 'A round little fish 1–2 cm long from the Pacific side of Honshu, Japan. Its back fin stands up like a triangular sail, and it clings to seaweed with its belly sucker. It comes in red, green and other colors.'],
   aburabouzu: ['Skilfish', 'A large deep-sea fish with very oily flesh. Young fish have white spots.'],
   kichiji: ['Broadbanded thornyhead', 'A bright red deep-sea fish, also called “kinki”, with a black spot on its dorsal fin.'],
   akoudai: ['Matsubara\'s red rockfish', 'A red fish whose eyes bulge out from the pressure change when hauled up from the deep.'],

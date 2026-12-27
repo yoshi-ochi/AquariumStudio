@@ -3,7 +3,7 @@
 実装済みの種（ウミウシ・ガチャ限定種を除く334種。第70〜80弾は調査の後に入ったので対象外）を調べ、記録のある97種191点を作った。形は元の種のまま、三角形ごとの色だけを変える（枚数は191点とも元と同じ）。ひれ長だけは、ひれの頂点を動かす。
 
 ## しくみ
-- `buildCreature(c, 'real:<key>')` で描く。繁殖で生まれる種類・名前・数え方は `src/breeding/variantKinds.js`（この97種では、全種共通の `albino`・`morph` は生まれない）。`key` はセーブに残るので、公開した後は変えない。塗り方を変えたら `MORPH_REV`（`morphData.js`）を上げる（端末に保存した画像の撮り直し）。
+- `buildCreature(c, 'real:<key>')` で描く。繁殖で生まれる種類・名前・数え方は `src/breeding/variantKinds.js`（この97種では、全種共通の `albino`・`morph` は生まれない）。`key` はセーブに残るので、公開した後は変えない。2026-12-27 にダンゴウオの緑を足した（98種192点）。塗り方を変えたら `MORPH_REV`（`morphData.js`）を上げる（端末に保存した画像の撮り直し）。
 - 前の版で生まれたアルビノは、実在のアルビノがある種なら読み込みのときに置き換わる。無い種のアルビノと、前の黄変はそのまま残り、図鑑にも枠が出る。
 - 品種を足すときは、名前を `t()` で包み、`src/i18n/<言語>/morphs.js` に訳を足す。
 - データは `src/morphs/morph{Shark,Reef,Japan,Coast,River,Fresh,Shell}.js`、入口は `morphData.js`。1点＝`{ key, type, name, src, guess?, paint, eye?, iris?, pupils?, irisHex?, fins? }`。`guess` は推定で決めた所。
