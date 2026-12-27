@@ -6,7 +6,7 @@
 -- 承認できるのは管理者アカウントでログインした本人の操作だけ（下のトリガーで強制。service_role の鍵や道具では承認できない）。
 
 -- 投稿先のアカウント（言語ごと）。username は、ユーザーがアカウントを作ったあと管理者ツールの「SNS予約」で入れる。
--- 空のあいだは、そのアカウントの予約は承認できない（下のトリガー）。鍵は1本で全部のアカウントに使える（docs/sns/auto-post.md）
+-- 空のあいだは、そのアカウントの予約は承認できない（下のトリガー）。鍵はアカウントごと（docs/sns/auto-post.md）
 create table if not exists public.sns_accounts (
   key text primary key check (key ~ '^[A-Za-z-]+$'), -- ja / en / ko / zh-TW …（src/i18n の言語と同じ名前）
   label text not null,
