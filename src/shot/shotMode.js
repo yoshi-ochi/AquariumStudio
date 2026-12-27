@@ -2,6 +2,7 @@ import { t } from '../i18n/i18n.js';
 import { serverText } from '../i18n/serverText.js';
 import { showCareDots } from '../tanks/tankCleaning.js';
 import { ShotUi } from './shotUi.js';
+import { askWithdraw, canWithdraw } from './shotWithdraw.js';
 import { VIDEO, PHOTO, FRAMES, guideFov, resamplePath } from './shotPath.js';
 import { videoConfig, createVideoWriter, makeThumb, copyCanvas, toJpeg, pause } from './shotEncode.js';
 
@@ -174,15 +175,36 @@ export function createShot({ sceneMgr, visitWalk, hold, drawFrame, toast, getLev
     if (api.online.isGuest) return serverText('ゲストは見ることだけできます。アカウントを登録してください');
     const me = await api.me().catch(() => null);
     if (me?.banned) return serverText('投稿が止められています。お問い合わせください');
+    if (canWithdraw(me)) return t('今日はもう投稿しました。取り下げると、これを投稿できます');
     if (me?.today) return t('今日はもう投稿しました。次は日本時間の0時から投稿できます');
     return null;
   }
 
   function review() {
     state = 'review';
+    ui.review(result);
+    regate();
+  }
+
+  /** 投稿できるかを確かめて、見直しの画面に出す */
+  async function regate() {
     const shown = result;
-    ui.review(shown);
-    gateOf().then((reason) => state === 'review' && result === shown && ui.gate(reason));
+    const reason = await gateOf();
+    if (state === 'review' && result === shown) ui.gate(reason, !!reason && !!canWithdraw(api?.state));
+  }
+
+  /** 今日の投稿を取り下げる。見直し中の動画はそのまま残り、続けて投稿できる */
+  async function withdraw() {
+    const mine = canWithdraw(api.state);
+    if (state !== 'review' || !mine || !(await askWithdraw(true)) || state !== 'review') return;
+    ui.gate(undefined);
+    try {
+      await api.remove(mine.id);
+      toast(t('投稿を取り下げました'));
+    } catch (err) {
+      toast(err.message, { error: true });
+    }
+    regate();
   }
 
   async function post() {
@@ -210,7 +232,7 @@ export function createShot({ sceneMgr, visitWalk, hold, drawFrame, toast, getLev
     });
   }
 
-  const ui = new ShotUi({ onOpen: open, onClose: close, onShutter: shutter, onRetake: open, onPost: post, onBack: () => state === 'post' && review() });
+  const ui = new ShotUi({ onOpen: open, onClose: close, onShutter: shutter, onRetake: open, onPost: post, onBack: () => state === 'post' && review(), onWithdraw: withdraw });
   return {
     tick,
     close,

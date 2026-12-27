@@ -4,6 +4,7 @@ import { t } from '../i18n/i18n.js';
 import { shotRulesUrl } from '../online/appLinks.js';
 import { cell, esc, num } from './shotCell.js';
 import { ShotRankView } from './shotRankView.js';
+import { canWithdraw, withdrawBtn } from './shotWithdraw.js';
 import './shotFeed.css';
 
 /** 読めなかった静止画を読み直す（中身が同じマスは作り直されないので、自分で読ませる） */
@@ -54,7 +55,7 @@ export class ShotFeedView {
     const p = me.today;
     if (me.banned) return t('投稿が止められています。お問い合わせください');
     if (!p) return t('今日はまだ投稿していません。自分の館の「館内を歩く」で「撮影」を押すと投稿できます');
-    if (p.state !== 'live') return t('今日の投稿は消しました');
+    if (p.state !== 'live') return t('今日はもう投稿しました。次は日本時間の0時から投稿できます');
     if (p.hidden) return t('今日の投稿は通報が集まったため、確認が終わるまで隠れています');
     return t('今日の投稿のいいね：{0}', [num(this.feed.post(p.id)?.likes ?? p.likes)]);
   }
@@ -63,7 +64,8 @@ export class ShotFeedView {
     const box = this._box;
     const sort = (id, ic, label) => `<button data-act="sf-sort" data-id="${id}" class="${this.sort === id ? 'active' : ''}">${tabIb(ic, label)}</button>`;
     const head = `<div class="sf-bar"><div class="sp-seg rf-seg">${sort('new', 'clock', t('新着'))}${sort('hot', 'flame', t('今日の人気'))}</div><button data-act="sf-reload">${ib('reload', t('再読み込み'))}</button></div>`;
-    const mine = `<p class="gs-empty">${this._mine()} <a href="${shotRulesUrl()}" target="_blank" rel="noopener">${t('投稿の決まり')}</a></p>`;
+    const undo = canWithdraw(this.api.state?.uid === this.api.uid ? this.api.state : null) ? withdrawBtn('sf-withdraw') : '';
+    const mine = `<p class="gs-empty sf-mine"><span>${this._mine()}</span>${undo}<a href="${shotRulesUrl()}" target="_blank" rel="noopener">${t('投稿の決まり')}</a></p>`;
     const cells = box.ids.map((id) => part(cell(this.feed.post(id)))).join('');
     let foot = '';
     if (box.error) foot = `<p class="gs-empty">${esc(box.error)}</p>${box.ids.length ? `<button data-act="sf-more">${ib('moreList', t('続きを読み込む'))}</button>` : ''}`;
@@ -97,6 +99,10 @@ export class ShotFeedView {
       this.feed.loadList(this.tab, this.sort, { force: true });
     } else if (act === 'sf-more') this.feed.loadList(this.tab, this.sort, { next: true });
     else if (act === 'sf-open') this.viewer.open(id);
+    else if (act === 'sf-withdraw') {
+      const mine = canWithdraw(this.api.state);
+      if (mine) this.viewer.withdraw(mine.id, true).catch((err) => this.viewer.toast(err.message, { error: true }));
+    }
     else return this.rank.act(act, id);
     return true;
   }

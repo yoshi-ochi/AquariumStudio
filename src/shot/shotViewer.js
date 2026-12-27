@@ -1,9 +1,11 @@
 import { ib, setIb } from '../ui/iconBtn.js';
 import { askConfirm, choose } from '../ui/dialog.js';
+import { askWithdraw, withdrawBtn } from './shotWithdraw.js';
 import { t } from '../i18n/i18n.js';
 import { serverText } from '../i18n/serverText.js';
 import { shotThumbUrl, shotUrl } from './shotRemote.js';
 import { esc, heart, nameOf, num, timeText } from './shotCell.js';
+import { jstToday } from './shotFeed.js';
 
 /** 通報の理由（supabase/shots_safety.sql の shot_report と同じ） */
 const REASONS = () => [
@@ -15,7 +17,7 @@ const REASONS = () => [
 ];
 
 /**
- * 開いた投稿：動画（音なしで繰り返す）か写真・いいね・訪問かフレンド申請・通報とブロック（自分の投稿は削除）。
+ * 開いた投稿：動画（音なしで繰り返す）か写真・いいね・訪問かフレンド申請・通報とブロック（自分の投稿は取り下げ）。
  * getTie(user)：相手との間柄（Promise。'friend'・'ally'・'sent'・null）、onVisit(post)、onRequest(post) → 出す文（Promise）
  */
 export class ShotViewer {
@@ -56,7 +58,7 @@ export class ShotViewer {
         <div class="shot-acts">
           <button type="button" class="pill sv-like" data-act="like"></button>
           <button type="button" class="pill accent" data-act="tie" hidden></button>
-          <button type="button" class="pill" data-act="menu">${this.own ? ib('trash', t('削除')) : ib('dots', t('その他'))}</button>
+          ${this.own ? withdrawBtn('withdraw', 'pill') : `<button type="button" class="pill" data-act="menu">${ib('dots', t('その他'))}</button>`}
         </div>
       </div>`;
     this.el.hidden = false;
@@ -129,15 +131,16 @@ export class ShotViewer {
       }
       return;
     }
-    if (act === 'menu') return this.own ? this._remove(post) : this._menu(post);
+    if (act === 'withdraw') return this.withdraw(post.id, post.day === jstToday());
+    if (act === 'menu') return this._menu(post);
   }
 
-  async _remove(post) {
-    const ok = await askConfirm({ title: t('この投稿を消しますか？'), text: t('順位からも外れ、元に戻せません。今日の投稿を消しても、今日はもう投稿できません。'), ok: t('削除する'), danger: true });
-    if (!ok) return;
-    await this.feed.remove(post.id);
-    if (this.id === post.id) this.close();
-    this.toast(t('投稿を消しました'));
+  /** 自分の投稿を取り下げる（一覧の「今日の投稿」の行からも呼ぶ） */
+  async withdraw(id, today) {
+    if (!(await askWithdraw(today))) return;
+    await this.feed.remove(id);
+    if (this.id === id) this.close();
+    this.toast(t('投稿を取り下げました'));
   }
 
   async _menu(post) {

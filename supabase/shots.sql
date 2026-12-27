@@ -12,7 +12,8 @@ create table if not exists public.shots (
   kind text not null check (kind in ('video', 'photo')),
   level smallint not null default 1 check (level between 1 and 999), -- 館のレベル（端末の申告。表示だけに使う）
   pose real[] not null check (cardinality(pose) = 6), -- 撮った場所：階・x・z・向き・上下の向き・画角
-  state text not null default 'pending', -- pending 送信中・live 公開中・ended 期間が終わって動画を消した（いいねの数だけ週間・月間に使う）・deleted 消した
+  state text not null default 'pending', -- pending 送信中・live 公開中・ended 期間が終わって動画を消した（いいねの数だけ週間・月間に使う）
+    -- withdrawn 本人が取り下げた（その日の1本に数えず、投稿し直せる）・deleted 運営が消した、または隠れている間に本人が消した（その日はもう投稿できない）
   hidden boolean not null default false, -- 通報か管理者が隠した
   cleared boolean not null default false, -- 管理者が「問題なし」にした（通報で再び隠れない）
   likes integer not null default 0, -- 表示する数
@@ -20,12 +21,14 @@ create table if not exists public.shots (
   reports integer not null default 0,
   tries smallint not null default 1, -- その日に送信を始めた回数
   started_at timestamptz not null default now(),
-  created_at timestamptz not null default now(), -- 公開した時刻
-  unique (user_id, day) -- 1人1日1本。消しても行は残すので、その日はもう投稿できない
+  created_at timestamptz not null default now() -- 公開した時刻
 );
 alter table public.shots add column if not exists keep_until date; -- 3位までに入った投稿を残す日（shot_finalize が入れる）。null はまだ期間の途中
 alter table public.shots drop constraint if exists shots_state_check;
-alter table public.shots add constraint shots_state_check check (state in ('pending', 'live', 'ended', 'deleted'));
+alter table public.shots add constraint shots_state_check check (state in ('pending', 'live', 'ended', 'withdrawn', 'deleted'));
+-- 1人1日1本。取り下げた投稿は数えない（記録は残し、送信の回数に数える）
+create unique index if not exists shots_one_a_day on public.shots (user_id, day) where state <> 'withdrawn';
+alter table public.shots drop constraint if exists shots_user_id_day_key;
 create index if not exists shots_world_new on public.shots (created_at desc) where state = 'live' and scope = 'world' and not hidden;
 create index if not exists shots_world_day on public.shots (day, likes desc) where state = 'live' and scope = 'world' and not hidden;
 create index if not exists shots_ally_new on public.shots (alliance_id, created_at desc) where state = 'live' and scope = 'ally';
@@ -141,6 +144,7 @@ declare
   d date := shot_today();
   v_ally uuid;
   v_id uuid;
+  v_tries integer;
 begin
   if p_scope is null or p_scope not in ('world', 'ally') or p_kind is null or p_kind not in ('video', 'photo')
     or p_level is null or p_level not between 1 and 999
@@ -157,18 +161,21 @@ begin
     if v_ally is null then raise exception '同盟に入っていません'; end if;
   end if;
 
-  insert into shots as s (user_id, day, scope, alliance_id, kind, level, pose) values (me, d, p_scope, v_ally, p_kind, p_level, p_pose)
-  on conflict (user_id, day) do update
-    set id = gen_random_uuid(), scope = excluded.scope, alliance_id = excluded.alliance_id, kind = excluded.kind,
-      level = excluded.level, pose = excluded.pose, tries = s.tries + 1, started_at = now()
-    where s.state = 'pending' and s.tries < 10
-  returning id into v_id;
-  if v_id is null then
-    if exists (select 1 from shots where user_id = me and day = d and state = 'pending') then
-      raise exception '送信の回数が多すぎます。明日またお試しください';
-    end if;
+  -- 送信は、取り下げた分も合わせて1日10回まで（同じ人の同時の送信で超えないように、順番に通す）
+  perform pg_advisory_xact_lock(hashtextextended('shot_post:' || me::text, 0));
+  if exists (select 1 from shots where user_id = me and day = d and state not in ('pending', 'withdrawn')) then
     raise exception '今日はもう投稿しました';
   end if;
+  select coalesce(sum(tries), 0) into v_tries from shots where user_id = me and day = d;
+  if v_tries >= 10 then raise exception '送信の回数が多すぎます。明日またお試しください'; end if;
+
+  insert into shots as s (user_id, day, scope, alliance_id, kind, level, pose) values (me, d, p_scope, v_ally, p_kind, p_level, p_pose)
+  on conflict (user_id, day) where state <> 'withdrawn' do update
+    set id = gen_random_uuid(), scope = excluded.scope, alliance_id = excluded.alliance_id, kind = excluded.kind,
+      level = excluded.level, pose = excluded.pose, tries = s.tries + 1, started_at = now()
+    where s.state = 'pending'
+  returning id into v_id;
+  if v_id is null then raise exception '今日はもう投稿しました'; end if; -- 確かめたあとに、前の送信が公開された
   return v_id;
 end $$;
 
@@ -185,12 +192,14 @@ begin
   return p_id;
 end $$;
 
--- 投稿を消す（本人）。動画と画像は Worker が続けて消す。もう消してあっても true（やり直せるように）
+-- 投稿を取り下げる（本人）。動画と画像は Worker が続けて消す。もう消してあっても true（やり直せるように）。
+-- 隠れている投稿は deleted にする（取り下げと投稿し直しで、確認を避けられないように）
 create or replace function public.shot_delete(p_id uuid) returns boolean
 language plpgsql security definer set search_path = public as $$
 declare me uuid := shot_uid();
 begin
-  update shots set state = 'deleted' where id = p_id and user_id = me;
+  update shots set state = case when state = 'withdrawn' or (state in ('pending', 'live') and not hidden) then 'withdrawn' else 'deleted' end
+    where id = p_id and user_id = me;
   return found;
 end $$;
 
@@ -201,7 +210,7 @@ declare
   me uuid := shot_uid();
   v_ids uuid[];
 begin
-  with x as (update shots set state = 'deleted' where user_id = me returning id)
+  with x as (update shots set state = case state when 'withdrawn' then state else 'deleted' end where user_id = me returning id)
   select coalesce(array_agg(id), '{}') into v_ids from x;
   return v_ids;
 end $$;
@@ -213,7 +222,7 @@ language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'day', shot_today(),
     'today', (select jsonb_build_object('id', id, 'state', state, 'hidden', hidden, 'likes', likes) from shots
-      where user_id = auth.uid() and day = shot_today() and state <> 'pending'),
+      where user_id = auth.uid() and day = shot_today() and state not in ('pending', 'withdrawn')),
     'agreed', coalesce((select agreed_at is not null from shot_users where user_id = auth.uid()), false),
     'banned', coalesce((select banned from shot_users where user_id = auth.uid()), false),
     'claimable', (select count(*) from shot_ranks where user_id = auth.uid() and claimed_at is null and not revoked and created_at > now() - interval '30 days'),

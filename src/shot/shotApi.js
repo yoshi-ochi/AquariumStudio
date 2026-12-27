@@ -25,7 +25,7 @@ export class ShotApi {
     this.state = null; // shot_me の返事 { today, agreed, banned, claimable, … }
     this.at = 0;
     this.unsure = null; // 送ったが、届いたか分からない投稿（返事が無かった）
-    this.onStale = () => {}; // 投稿した・ブロックを解除した（一覧を読み直すため。shotFeed.js）
+    this.onStale = () => {}; // 投稿した・取り下げた・ブロックを解除した（一覧を読み直すため。shotFeed.js）
   }
 
   /** 投稿の仕組みがあるビルドか */
@@ -96,6 +96,7 @@ export class ShotApi {
   async remove(id) {
     await deleteShot(this.online.sb, id);
     this.at = 0;
+    this.onStale();
   }
 
   /**

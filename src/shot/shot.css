@@ -39,6 +39,7 @@ body.shooting .walk-hint { visibility: hidden; } /* 消すと、戻ったとき�
 .shot-acts button { min-height: 44px; padding: 4px 22px; border-radius: 22px; font-weight: 700; }
 .shot-acts button:disabled { opacity: .5; }
 .shot-acts button[hidden], .shot-bar[hidden], .shot-err[hidden] { display: none; }
+.shot-gate { text-wrap: balance; }
 .shot-gate:empty { display: none; }
 
 /* 投稿の画面：公開範囲・決まり・送信 */
