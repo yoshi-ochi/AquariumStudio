@@ -13,10 +13,17 @@ Claude が素材と文面を「下書き」として入れ、ユーザーが管�
 - Function が投稿するのは `approved` で承認の記録がある行だけ。`approved → processing → posted` の順にしか進まない。公開済みのコンテナは二重に公開しない。
 - 24時間の上限は、仕組み側で Instagram 5件・Threads 10件（Secrets の `SNS_DAILY_CAP_INSTAGRAM`・`SNS_DAILY_CAP_THREADS` で変えられる）。投稿の前に Meta 側の残りも確かめ、超えていたら1時間後に回す。
 
+## 複数のアカウント（言語別の Instagram）
+- 投稿先は表 `sns_accounts`（ja・en・ko・zh-TW・zh-HK・es・th）。予約の `"account"` で選び、書かなければ日本語。アカウントの作り方と使い始める手順は `docs/sns/overseas.md`。
+- 鍵はアカウントごと：日本語は `IG_ACCESS_TOKEN`、ほかは Secrets の `IG_ACCESS_TOKEN_EN`・`IG_ACCESS_TOKEN_ZH_TW` のような名前。言語の鍵が無ければ `IG_ACCESS_TOKEN` を使うが、アプリの画面で作る鍵は1アカウント専用だった（2026-12-27 に確認）。Threads の鍵も1アカウント専用なので日本語だけ。
+- 投稿先の守り：ユーザー名が一致するアカウントが鍵に無ければ失敗にする（ほかのアカウントには出さない）。ユーザー名が空のアカウントは承認できない。投稿先を変えると承認は外れる。素材のファイル名の言語と投稿先が違うと `sns:add` の点検で止まる。
+- 24時間の上限（5件）はアカウントごとに数える。コメントの取り込みは日本語のアカウントだけ。
+- 日本語以外は、管理者ツールでアカウントを1つ選ぶと、時刻がこれからの承認待ちをまとめて承認できる（日本語は1件ずつのまま）。
+
 ## Meta の上限と仕様（2026-11-29 に公式ページで確認）
-- Instagram：API の投稿は24時間で100件（カルーセルは1件。カルーセルの項だけ50件の記載あり）。画像は JPEG だけ。カルーセルは20枚まで。キャプション2200文字・ハッシュタグ5個まで（2025年12月から。`docs/sns/instagram-en.md`）。
+- Instagram：API の投稿は24時間で100件（カルーセルは1件。アカウントごと。カルーセルの項だけ50件の記載あり）。画像は JPEG だけ。カルーセルは20枚まで。キャプション2200文字・ハッシュタグ5個まで（2025年12月から。`docs/sns/instagram-en.md`）。
 - Threads：24時間で250件（カルーセルは1件）。本文500文字（絵文字は UTF-8 のバイト数で数える）。リンク5つまで。画像は JPEG・PNG で8MB まで。動画は MP4・MOV（moov が先頭：ffmpeg の `-movflags +faststart`）で5分・1GB まで。カルーセルは2〜20枚。
-- Instagram は統合ログイン（Unified Login）の API。鍵はビジネスポートフォリオのシステムユーザーの鍵で、期限は設定で決まる（「なし」を選ぶ）。API の送り先は graph.facebook.com、アカウントは `/me/assigned_instagram_accounts` で引く。
+- Instagram は統合ログイン（Unified Login）の API。鍵はビジネスポートフォリオのシステムユーザーの鍵で、期限は設定で決まる（「なし」を選ぶ）。API の送り先は graph.facebook.com、アカウントは `/me/assigned_instagram_accounts` で引く。公式のスタートガイドには「1本で共有した全アカウントに使える」とあるが、アプリの画面の「トークンを生成」は1アカウントずつ。
 - Threads の鍵は60日。発行から24時間以降に更新できる。週1回（月曜 12:00 JST）に Function が更新して表 `sns_tokens` に書き戻す。
 - 自分のアカウントだけで使うので、Meta の審査（App Review）は要らない。審査が要る機能（ハッシュタグ検索・キーワード検索など）とコメントの返信は入れていない（コメントは読むだけ。下の「コメントの取り込み」）。
 - 出典：developers.facebook.com の Instagram Platform「Content Publishing」「Unified Loginを利用したInstagram API」（スタートガイド・認証とアクセストークン）、Threads API「Overview」「Posts」「Long-lived tokens」。
@@ -33,7 +40,7 @@ Claude が素材と文面を「下書き」として入れ、ユーザーが管�
    `select vault.create_secret('<合言葉>', 'sns_cron_secret');`
    `select vault.create_secret('<anon の公開キー>', 'sns_anon_key');`（`.env.local` の `VITE_SUPABASE_ANON_KEY`。無いと Supabase の入口で 401 になる）
 6. **Edge Function を置く**：`npx supabase login` → `npx supabase functions deploy sns-publish --no-verify-jwt --project-ref <プロジェクト>`（ダッシュボードで作る場合は名前 `sns-publish`、`supabase/functions/sns-publish/` の3つのファイルを貼り、「Verify JWT」をオフ）。
-7. **Secrets に鍵を入れる**：Supabase → Edge Functions → Secrets に `IG_ACCESS_TOKEN`（3 の鍵）・`THREADS_ACCESS_TOKEN`（4 の鍵）・`SNS_CRON_SECRET`（5 の合言葉と同じ値）。あれば `THREADS_APP_SECRET` も（Threads の短い鍵を自動で60日の鍵に替える）。Instagram のアカウントが複数共有されたときだけ `IG_USERNAME` も。
+7. **Secrets に鍵を入れる**：Supabase → Edge Functions → Secrets に `IG_ACCESS_TOKEN`（3 の鍵）・`THREADS_ACCESS_TOKEN`（4 の鍵）・`SNS_CRON_SECRET`（5 の合言葉と同じ値）。あれば `THREADS_APP_SECRET` も（Threads の短い鍵を自動で60日の鍵に替える）。投稿先のユーザー名は表 `sns_accounts` にある（`IG_USERNAME`・`IG_ACCOUNT_ID` は使わなくなった）。
 8. **確かめる**：管理者ツールの「SNS予約」→「確かめる」で、両方に @アカウント名と期限が出れば完了（投稿はしない）。
 9. **テストの投稿**：Claude が下書きを1件入れ、ユーザーが承認して時刻どおりに出るかを見る。開発モードのアプリからの投稿がほかの人にも見えるかも、ここで確かめる。
 

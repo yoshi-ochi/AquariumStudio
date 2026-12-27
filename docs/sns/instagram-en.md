@@ -7,7 +7,7 @@
 1. ゲームの英語表示が本番（Web）に入ったのを確かめる。
 2. App Store Connect で英語の掲載文を入れ、海外の地域への配信を有効にする（App Store のリンクを貼るのはそのあと）。
 3. Instagram でアカウントを作る（プロアカウント・カテゴリは「ゲーム」か「ビデオゲーム」）。日本語のアカウントの「アカウントセンター」につなぐと切り替えが楽。
-4. 予約投稿の仕組み（`docs/sns/auto-post.md`）は今は日本語のアカウント1つ分だけ。英語のアカウントは手で投稿するか、仕組みを2つ目のアカウントに広げる（開発の作業。広げるまでは手動）。
+4. 予約投稿につなぐ（`docs/sns/overseas.md` の「使い始める手順」）。
 
 ## ユーザー名の候補
 `@aquariumstudio.game`・`@aquariumstudio_official`・`@aquastu.en`（空きはユーザーが Instagram で確かめる）。
@@ -42,9 +42,9 @@ Free on web & iPhone ↓
 - 1行目で内容を言い切る → 2〜3行の説明 → 「Free to play on web — link in bio」→ 問いかけ1つ → タグ5個。
 - 絵文字は1投稿に1〜2個。誇張しない。生き物の話は図鑑の解説（`note`）と確かめた資料だけを元にする。
 - 生き物の英名はゲームの英語版の名前と同じものを使う（ゲームとずれないように）。
-- 動画は日本語の文字と声（ずんだもん）を外し、英語の文字に差し替えたものを使う（音は水の音と曲だけ）。
+- 動画は英語の文字と声の版を使う（`D:/AquariumStudio_reels/voice/en/`。置き場と文面は `docs/sns/overseas.md`）。
 
-## 最初の投稿の案
+## 投稿の案（最初の3本の文面は `docs/sns/overseas-captions.json` が正。ここは元の案）
 ### 1本目：リール「An empty tank, then three fish arrive」
 日本語の最初のリール（`docs/sns/reel-01.md`）の絵をそのまま使い、画面の文字を英語に、声なしで書き出し直す（道具は `tools/reel/reel01.js`。動画は `docs/sns/reel-01-en/`、git 管理外）。
 
@@ -92,5 +92,4 @@ What kind of tank should I build next?
 日本語の「生き物の話」シリーズ（Day 1〜）の絵を英語の文字で出し直す。1日1本から始め、反応を見て増やす。
 
 ## 次にやること
-- 英語版の本番公開を待つ（開発領域。Issue は多言語化の Issue）。
-- 公開後、1本目の英語版の動画を書き出してユーザーに見せる → 手で投稿（予約の仕組みを広げるまで）。
+- `docs/sns/overseas.md` の「次にやること」に従う。

@@ -23,8 +23,8 @@
 - 2つ目のリンク（App Store）：`https://apps.apple.com/jp/app/id6840069551?utm_source=instagram&utm_medium=social&utm_campaign=profile`（表示名「iPhone アプリ」）
 - キャプションの URL は押せないので書かない（「プロフィールのリンクから」と書く）。
 
-## Instagram（英語・海外向け）
-- 別のアカウント。文面・リンク（`utm_source=instagram_en`）・ハッシュタグは `docs/sns/instagram-en.md`。ゲームの英語版が本番に出てから始める。
+## Instagram（海外向け。言語ごとに別のアカウント）
+- 文面・リンク（`utm_source=instagram_<言語>`）は `docs/sns/overseas.md`。英語のハッシュタグの方針は `docs/sns/instagram-en.md`。
 
 ## Threads
 - Instagram のアカウントでログインすると、名前・アイコン・ユーザー名がそのまま使われる。

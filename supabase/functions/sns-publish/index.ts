@@ -25,7 +25,7 @@ const later = (sec: number) => new Date(Date.now() + sec * 1000).toISOString();
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 500);
 
 type Row = {
-  id: string; platform: meta.Platform; kind: string; caption: string; media: meta.Media[]; cover_path: string | null;
+  id: string; account: string; platform: meta.Platform; kind: string; caption: string; media: meta.Media[]; cover_path: string | null;
   options: Record<string, unknown>; status: string; approved_by: string | null; approved_at: string | null;
   progress: { container?: string; children?: string[] }; attempts: number;
 };
@@ -46,21 +46,25 @@ async function allowed(sb: SupabaseClient, req: Request) {
   return admin === true;
 }
 
-const postedIn24h = async (sb: SupabaseClient, p: meta.Platform) =>
-  (await sb.from('sns_posts').select('id', { count: 'exact', head: true }).eq('platform', p).eq('status', 'posted').gte('posted_at', later(-86400))).count ?? 0;
+/** 鍵の入れ物の名前（SNS とアカウントの組） */
+const slot = (p: meta.Platform, account: string) => `${p}:${account}`;
+type Tokens = Map<string, Token | string>; // 使えないときは理由の文
+
+const postedIn24h = async (sb: SupabaseClient, p: meta.Platform, account: string) =>
+  (await sb.from('sns_posts').select('id', { count: 'exact', head: true }).eq('platform', p).eq('account', account).eq('status', 'posted').gte('posted_at', later(-86400))).count ?? 0;
 
 async function fail(sb: SupabaseClient, row: Row, error: string) {
   await sb.from('sns_posts').update({ status: 'failed', error, next_check_at: null }).eq('id', row.id);
 }
 
 /** 承認済みで時刻が来た予約：上限を確かめ、processing に移してからコンテナを作る */
-async function start(sb: SupabaseClient, row: Row, tokens: Map<string, Token | null>) {
+async function start(sb: SupabaseClient, row: Row, tokens: Tokens) {
   if (row.status !== 'approved' || !row.approved_by || !row.approved_at) return 'skip: 未承認';
-  const t = tokens.get(row.platform);
-  if (!t) return fail(sb, row, `${row.platform} の鍵がありません（Secrets を確認）`).then(() => 'fail: 鍵なし');
+  const t = tokens.get(slot(row.platform, row.account));
+  if (!t || typeof t === 'string') return fail(sb, row, t || `${row.platform} の鍵がありません（Secrets を確認）`).then(() => 'fail: 鍵なし');
 
   // 上限：仕組み側の上限と Meta 側の残り。超えていたら1時間後にまた見る（承認はそのまま）
-  let wait = (await postedIn24h(sb, row.platform)) >= CAP[row.platform] ? `24時間の上限（${CAP[row.platform]}件）待ち` : '';
+  let wait = (await postedIn24h(sb, row.platform, row.account)) >= CAP[row.platform] ? `24時間の上限（${CAP[row.platform]}件）待ち` : '';
   if (!wait) {
     try {
       const q = await meta.quota(row.platform, t.access_token, t.account_id);
@@ -104,13 +108,13 @@ async function start(sb: SupabaseClient, row: Row, tokens: Map<string, Token | n
 }
 
 /** 処理中の予約：コンテナの処理が終わっていれば公開し、投稿済みにして素材を消す */
-async function step(sb: SupabaseClient, row: Row, tokens: Map<string, Token | null>) {
+async function step(sb: SupabaseClient, row: Row, tokens: Tokens) {
   const now = new Date().toISOString();
   const lease = await sb.from('sns_posts').update({ next_check_at: later(120), attempts: row.attempts + 1 })
     .eq('id', row.id).eq('status', 'processing').or(`next_check_at.is.null,next_check_at.lte.${now}`).select('id');
   if (lease.error || !lease.data?.length) return 'skip';
-  const t = tokens.get(row.platform);
-  if (!t) return fail(sb, row, '鍵がありません').then(() => 'fail');
+  const t = tokens.get(slot(row.platform, row.account));
+  if (!t || typeof t === 'string') return fail(sb, row, t || '鍵がありません').then(() => 'fail');
   if (row.attempts + 1 > MAX_ATTEMPTS) return fail(sb, row, 'Meta 側の処理が終わりませんでした（時間切れ）').then(() => 'fail');
 
   const p = { ...row.progress };
@@ -153,43 +157,46 @@ async function step(sb: SupabaseClient, row: Row, tokens: Map<string, Token | nu
 
 async function runPublish(sb: SupabaseClient) {
   const now = new Date().toISOString();
-  const tokens = new Map<string, Token | null>();
-  const tokenOf = async (p: meta.Platform) => {
-    if (!tokens.has(p)) tokens.set(p, await getToken(sb, p).catch(() => null));
+  const tokens: Tokens = new Map();
+  const tokenOf = async ({ platform: p, account }: Row) => {
+    const k = slot(p, account);
+    if (!tokens.has(k)) tokens.set(k, await getToken(sb, p, account).then((t) => t ?? '', msg));
   };
   const out: string[] = [];
   const due = await sb.from('sns_posts').select('*').eq('status', 'approved').lte('scheduled_at', now)
     .or(`next_check_at.is.null,next_check_at.lte.${now}`).order('scheduled_at').limit(3);
   for (const row of (due.data ?? []) as Row[]) {
-    await tokenOf(row.platform);
+    await tokenOf(row);
     out.push(`${row.id} ${await start(sb, row, tokens)}`);
   }
   const proc = await sb.from('sns_posts').select('*').eq('status', 'processing')
     .or(`next_check_at.is.null,next_check_at.lte.${now}`).order('scheduled_at').limit(5);
   for (const row of (proc.data ?? []) as Row[]) {
-    await tokenOf(row.platform);
+    await tokenOf(row);
     out.push(`${row.id} ${await step(sb, row, tokens)}`);
   }
   return out;
 }
 
-/** 管理者ツールの「鍵の状態」：鍵そのものは返さない */
-async function runStatus(sb: SupabaseClient) {
-  const out: Record<string, unknown> = {};
-  for (const p of ['instagram', 'threads'] as meta.Platform[]) {
-    try {
-      const t = await getToken(sb, p);
-      if (!t) {
-        out[p] = { connected: false };
-        continue;
-      }
-      const q = await meta.quota(p, t.access_token, t.account_id).catch((e) => ({ error: msg(e) }));
-      out[p] = { connected: true, username: t.username, expires_at: t.expires_at, quota: q, cap: CAP[p], posted24h: await postedIn24h(sb, p) };
-    } catch (e) {
-      out[p] = { connected: false, error: msg(e) };
-    }
+async function statusOf(sb: SupabaseClient, p: meta.Platform, account: string) {
+  try {
+    const t = await getToken(sb, p, account);
+    if (!t) return { connected: false };
+    const q = await meta.quota(p, t.access_token, t.account_id).catch((e) => ({ error: msg(e) }));
+    return { connected: true, username: t.username, expires_at: t.expires_at, quota: q, cap: CAP[p], posted24h: await postedIn24h(sb, p, account) };
+  } catch (e) {
+    return { connected: false, error: msg(e) };
   }
-  return out;
+}
+
+/** 管理者ツールの「鍵の状態」：鍵そのものは返さない。accounts は日本語以外で、ユーザー名が入っているもの（Instagram） */
+async function runStatus(sb: SupabaseClient) {
+  const { data } = await sb.from('sns_accounts').select('key').neq('key', 'ja').not('username', 'is', null).order('sort');
+  const keys = (data ?? []).map((a) => a.key as string);
+  const [instagram, threads, ...rest] = await Promise.all([
+    statusOf(sb, 'instagram', 'ja'), statusOf(sb, 'threads', 'ja'), ...keys.map((k) => statusOf(sb, 'instagram', k)),
+  ]);
+  return { instagram, threads, accounts: Object.fromEntries(keys.map((k, i) => [k, rest[i]])) };
 }
 
 Deno.serve(async (req) => {
