@@ -4,16 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
-    <title>生物設定 管理者ツール</title>
+    <title>アクスタ 管理者ツール</title>
   </head>
   <body>
     <header id="ad-head">
-      <b>生物設定 管理者ツール</b>
-      <nav id="ad-tabs"></nav>
-      <span id="ad-status"></span>
-      <button id="ad-save" class="primary" disabled>保存して全プレイヤーに反映</button>
+      <div class="hd-row">
+        <a class="hd-brand" href="#/" aria-label="総合案内へ"><img id="ad-logo" alt="" width="32" height="32" /><span>AquariumStudio</span></a>
+        <div id="ad-here">管理者ツール</div>
+        <span id="ad-state"></span>
+      </div>
+      <nav id="ad-tabs" aria-label="同じ分類の画面"></nav>
     </header>
     <main id="ad-main"><p class="ad-note">読み込み中…</p></main>
+    <div id="ad-savebar" hidden>
+      <span id="ad-status" role="status"></span>
+      <button id="ad-save" class="primary">保存して全プレイヤーに反映</button>
+    </div>
     <script type="module" src="./main.js"></script>
   </body>
 </html>

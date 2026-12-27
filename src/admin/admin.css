@@ -1,13 +1,16 @@
 /* 管理者ツール（admin/）。影は使わない */
 :root {
-  --bg: #eef4f8;
+  --bg: #eef3f6;
   --card: #ffffff;
-  --fg: #16303f;
-  --muted: #5d7381;
-  --line: #cfdde6;
-  --accent: #2b8fd6;
+  --fg: #1a2f42;
+  --muted: #5a6f7d;
+  --line: #d9e3e8;
+  --accent: #146c79;
+  --link: #12616d;
   --danger: #c8412f;
-  --sel: #dcefff;
+  --sel: #e0f0f0;
+  --todo: #a3380f;
+  --todo-bg: #ffe6da;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -17,12 +20,17 @@
     --fg: #dce8ef;
     --muted: #8ea4b1;
     --line: #2a4152;
-    --sel: #1d3a52;
+    --accent: #1b7784;
+    --link: #74cbd4;
+    --danger: #e5705f;
+    --sel: #1a3a44;
+    --todo: #ffb596;
+    --todo-bg: #4a2718;
     color-scheme: dark;
   }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 500 14px/1.5 'M PLUS Rounded 1c', system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
 button:disabled { opacity: 0.45; cursor: default; }
@@ -34,10 +42,7 @@ input[type='color'] { height: 34px; padding: 2px; }
 small { display: block; color: var(--muted); font-size: 11px; }
 i { font-style: normal; font-size: 11px; padding: 0 4px; border-radius: 4px; background: var(--sel); }
 
-#ad-head { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
-#ad-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-#ad-status { margin-left: auto; color: var(--muted); font-size: 12px; }
-#ad-main { padding: 16px; max-width: 1400px; margin: 0 auto; display: grid; gap: 16px; }
+#ad-main { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 
 .ad-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
 .ad-card h3 { margin: 0 0 8px; font-size: 16px; }
@@ -47,14 +52,14 @@ i { font-style: normal; font-size: 11px; padding: 0 4px; border-radius: 4px; bac
 .ad-note { color: var(--muted); font-size: 12px; margin: 4px 0; }
 .ad-warn { color: var(--danger); font-size: 12px; }
 .ad-split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 16px; align-items: start; }
-.ad-edit { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; }
+.ad-edit { position: sticky; top: calc(var(--head) + 12px); max-height: calc(100vh - var(--head) - var(--bar) - 28px); overflow: auto; scroll-margin-top: calc(var(--head) + 8px); }
 @media (max-width: 900px) {
   .ad-split { grid-template-columns: 1fr; }
   .ad-edit { position: static; max-height: none; }
 }
 
 .ad-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
-.ad-bar input, .ad-bar select { width: auto; flex: 1 1 160px; }
+.ad-bar input, .ad-bar select { width: auto; min-width: 0; max-width: 100%; flex: 1 1 160px; }
 .ad-scroll { overflow: auto; max-height: 70vh; }
 .ad-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ad-table th { position: sticky; top: 0; background: var(--card); text-align: left; font-size: 12px; color: var(--muted); }
@@ -74,7 +79,7 @@ i { font-style: normal; font-size: 11px; padding: 0 4px; border-radius: 4px; bac
 .ad-checks { border: 1px solid var(--line); border-radius: 8px; margin: 10px 0 0; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .ad-checks legend { font-size: 12px; color: var(--muted); padding: 0 4px; }
 .ad-checks label { display: flex; gap: 4px; align-items: center; font-size: 13px; }
-.ad-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ad-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .ad-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 
 .ad-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -237,14 +242,17 @@ a.ad-dl { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; 
 .am-check.on { background: var(--accent); }
 .am-wait { position: absolute; top: 4px; right: 4px; background: #c8412f; color: #fff; }
 .am-selbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px; margin-bottom: 8px; border-radius: 8px; background: var(--sel); }
-.am-side { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; }
+.am-side { position: sticky; top: calc(var(--head) + 12px); max-height: calc(100vh - var(--head) - var(--bar) - 28px); overflow: auto; }
 .am-qh { margin-top: 16px; }
 .am-warn { color: var(--danger); }
 .am-queue { list-style: none; margin: 0 0 8px; padding: 0; }
 .am-queue li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .am-queue li > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .am-queue button { padding: 0 8px; }
-@media (max-width: 900px) { .am-side { position: static; max-height: none; } }
+@media (max-width: 900px) {
+  .am-side { position: static; max-height: none; scroll-margin-top: calc(var(--head) + 8px); }
+  .am-list { max-height: 70vh; overflow: auto; }
+}
 /* 投稿（ベストショット） */
 .sh-thumb { display: block; width: 90px; height: 112px; object-fit: cover; background: var(--line); border-radius: 6px; }
 .ad-table td .ad-acts { margin-top: 0; min-width: 200px; }

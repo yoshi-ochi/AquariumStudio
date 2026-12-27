@@ -122,7 +122,7 @@ export class SpeciesTab {
     for (const p of allPools()) if (chosen.has(p.id) !== p.pool.includes(c.id)) setInPool(this.state.cfg, p.id, c.id, chosen.has(p.id));
     const same = JSON.stringify(pruneConfig(this.state.cfg)) === before;
     this.changed();
-    toast(same ? `${f.name.trim()}：変更はありません` : `${f.name.trim()} の内容を確定しました。全プレイヤーへは右上の「保存して全プレイヤーに反映」で公開されます`, same ? 'info' : 'ok');
+    toast(same ? `${f.name.trim()}：変更はありません` : `${f.name.trim()} の内容を確定しました。全プレイヤーへは画面下の「保存して全プレイヤーに反映」で公開されます`, same ? 'info' : 'ok');
   }
 
   _setRemoved(on) {
