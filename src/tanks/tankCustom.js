@@ -8,6 +8,7 @@ import { SAND_TYPES } from './sandLook.js';
 import { LIGHT_TYPES } from './tankLightData.js';
 import { flowSection } from './tankFlowUi.js';
 import { landSection, poolLandSection } from './landUi.js';
+import { standSection } from './standUi.js';
 import { floorLabel } from '../building/blueprint.js';
 import { canRenovate } from './renovate.js';
 import { specOf, pointCount, LEVELS } from '../flora/floraBuilder.js';
@@ -123,6 +124,12 @@ export class TankCustomizer {
     refreshWaterNote(tank, snapLevel(value) === 0 && lv > 0);
   }
 
+  /** 高さのスライダーを動かしている間は、パネルを作り直さずサイズの表示だけ合わせる */
+  syncSize() {
+    const { size } = this.getDef(this.selected.userData.defId);
+    this.panelEl.querySelector('[data-size]').textContent = [size.w, size.d, this.selected.userData.height ?? size.h].map(cm).join('×');
+  }
+
   deselect() {
     if (!this.selected) return;
     this.selected = null;
@@ -166,7 +173,7 @@ export class TankCustomizer {
       <h3>${obj.userData.name ? `${esc(obj.userData.name)}<small> ${def.name}</small>` : def.name}</h3>
       <div class="cat">${CATEGORY_LABELS[def.category]} · ${where}${obj.userData.embed ? tr(' · 壁に埋め込み中') : ''}</div>
       <dl>
-        <dt>${tr('サイズ')}</dt><dd>${cm(w)}×${cm(d)}×${cm(obj.userData.landH ?? h)}cm</dd>
+        <dt>${tr('サイズ')}</dt><dd><span data-size>${cm(w)}×${cm(d)}×${cm(obj.userData.landH ?? obj.userData.height ?? h)}</span>cm</dd>
         <dt>${tr('回転')}</dt><dd>${deg}°</dd>
         ${def.unlock === 'gacha' && byCount() ? `<dt>${tr('在庫')}</dt><dd>×${this.getDecorLeft(def)}</dd>` : `<dt>${tr('価格')}</dt><dd>${yen(def.price)}</dd>`}
         ${isTank && this.getAppeal ? `<dt>${tr('集客')}</dt><dd>${Math.round(this.getAppeal(obj) * 10) / 10}</dd>` : ''}
@@ -184,6 +191,7 @@ export class TankCustomizer {
         ${this.allowEmbed && !obj.userData.interiorItem && !def.stairs ? `<button data-action="group-remove" class="danger" title="${tr('水槽などを複数選んで、一度に撤去する')}">${ib('trashAll', tr('まとめて撤去'))}</button>` : ''}
       </div>
       ${def.stairs ? this._stairsSection(obj) : ''}
+      ${def.heightRange ? standSection(obj, def, slider) : ''}
       ${def.skin && this.getSkins ? this._skinSection(obj, def) : ''}
       ${isTank && this.allowEmbed && !def.atrium && !def.lookUp && def.shape !== 'cross' ? this._embedSection(obj) : ''}
       ${isTank ? waterSection(obj, slider) : ''}

@@ -1,5 +1,12 @@
 /** 英語：水槽の設定・見た目・建造 */
 export default {
+  // tanks/standUi.js
+  '台の高さ': 'Stand height',
+  '1cm 下げる': 'Lower 1 cm',
+  '1cm 上げる': 'Raise 1 cm',
+  '標準の高さ': 'Standard height',
+  'いちばん上の段の高さです。水槽は奥の端がかかる段に載り、高さを変えると一緒に動きます': 'This is the height of the top step. A tank rests on the step under its back edge and moves with the height',
+  '上に載せた水槽も一緒に上下します': 'Tanks on top move up and down with it',
   // tanks/customTanks.js
   '自由に描く': 'Draw freely',
   // tanks/shapeSpecs.js

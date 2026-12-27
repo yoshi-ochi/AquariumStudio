@@ -488,6 +488,15 @@ async function boot() {
         customizer.renderPanel(); // 選択中の印と残りの数（同じ物の select は描き直さない）
         return;
       }
+      if (action === 'param-stand-h') {
+        manager.setStandHeight(obj, value);
+        return customizer.syncSize();
+      }
+      if (action.startsWith('stand-h-')) {
+        const std = getDef(obj.userData.defId).size.h;
+        manager.setStandHeight(obj, action === 'stand-h-reset' ? std : (obj.userData.height ?? std) + Number(action.slice(8)) / 100);
+        return customizer.renderPanel();
+      }
       if (action.startsWith('land-') || action === 'param-land-h') return interior.setLand(obj, action, value);
       if (action.startsWith('rockshape-')) return interior.setRockShape(obj, action === 'rockshape-random' ? 'random' : +action.slice(10));
       if (action.startsWith('grow-')) return interior.setGrowMode(action === 'grow-off' ? null : action.slice(5));

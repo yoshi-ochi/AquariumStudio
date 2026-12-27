@@ -20,6 +20,7 @@ import { updateFlow } from './tankFlow.js';
 import { syncDiscPlate } from './discTank.js';
 import { touchAppeal, appealVersion } from './appealVersion.js';
 import { loadVariants } from '../breeding/variants.js';
+import { sizedDef, snapHeight, standTop } from './standHeight.js';
 
 /**
  * 館内に配置されたオブジェクトの管理。
@@ -43,12 +44,14 @@ export class TankManager {
 
   // ---- 追加・削除 ---------------------------------------------------------
 
-  add(defId, { x = 0, z = 0, rotY = 0, floor = this.currentFloor, uid, contents = [], embed = null, look = null, creatures = null, variants = null, clean = null, care = null, name = null, skin = null, waterLevel = null } = {}) {
-    const def = getDef(defId);
+  add(defId, { x = 0, z = 0, rotY = 0, floor = this.currentFloor, uid, contents = [], embed = null, look = null, creatures = null, variants = null, clean = null, care = null, name = null, skin = null, waterLevel = null, height } = {}) {
+    height = snapHeight(getDef(defId), height); // 水槽台・ボックス台・ひな壇の高さ（標準のままなら undefined）
+    const def = sizedDef(getDef(defId), height);
     const obj = buildObject(def, { skin: def.skin ? skin : undefined }); // 水槽台・説明プレートのデザイン
     obj.userData.uid = uid ?? this.nextUid++;
     this.nextUid = Math.max(this.nextUid, obj.userData.uid + 1);
     obj.userData.floor = floor;
+    if (height !== undefined) obj.userData.height = height;
     obj.position.set(x, 0, z);
     obj.rotation.y = rotY;
     obj.visible = this._visibleOn(obj, this.currentFloor);
@@ -206,10 +209,21 @@ export class TankManager {
   /** 水槽の見た目（バックスクリーン・フレーム・ライト）を部分的に変更 */
   /** 水槽台・説明プレートのデザインを変える */
   setSkin(obj, skin) {
-    const def = getDef(obj.userData.defId);
+    const def = this.defOf(obj);
     if (!def.skin) return;
     rebuildBody(obj, def, { skin });
     obj.visible = this._visibleOn(obj, this.currentFloor);
+  }
+
+  /** 台の高さを変える（標準に戻すときは def.size.h を渡す）。上の水槽も一緒に上下する */
+  setStandHeight(obj, value) {
+    const def = getDef(obj.userData.defId);
+    if (!def.heightRange) return;
+    const h = snapHeight(def, value);
+    if (h === undefined) delete obj.userData.height;
+    else obj.userData.height = h;
+    rebuildBody(obj, this.defOf(obj), { skin: obj.userData.skin });
+    this.refreshElevations(obj.userData.floor);
   }
 
   setTankLook(tank, patch) {
@@ -315,8 +329,9 @@ export class TankManager {
 
   // ---- 参照 -----------------------------------------------------------------
 
+  /** 物の定義。高さを変えた台は、その高さの定義 */
   defOf(obj) {
-    return getDef(obj.userData.defId);
+    return sizedDef(getDef(obj.userData.defId), obj.userData.height);
   }
 
   /** レイキャスト対象（現在の階のオブジェクト） */
@@ -409,17 +424,21 @@ export class TankManager {
   /** 点 (x,z) が水槽台の天板の上にあるか */
   static isOnStand(stand, x, z) {
     const def = getDef(stand.userData.defId);
+    const { lx, lz } = TankManager.toStand(stand, x, z);
+    return Math.abs(lx) <= def.size.w / 2 && Math.abs(lz) <= def.size.d / 2;
+  }
+
+  /** 点 (x,z) を台のローカル座標にする */
+  static toStand(stand, x, z) {
     const dx = x - stand.position.x;
     const dz = z - stand.position.z;
     const c = Math.cos(-stand.rotation.y);
     const s = Math.sin(-stand.rotation.y);
-    const lx = dx * c + dz * s;
-    const lz = -dx * s + dz * c;
-    return Math.abs(lx) <= def.size.w / 2 && Math.abs(lz) <= def.size.d / 2;
+    return { lx: dx * c + dz * s, lz: -dx * s + dz * c };
   }
 
-  /** 水槽を (x,z) に置いたときの床からの高さ */
-  elevationAt(def, x, z, floor) {
+  /** 水槽を (x,z) に向き rotY で置いたときの床からの高さ */
+  elevationAt(def, x, z, floor, rotY = 0) {
     if (def.atrium) return floor * 0;
     if (def.category !== CATEGORY.TANK || def.lookUp) return 0; // 見上げ型は床の開口に据える（台には載せない）
     // 水槽台は床の上（埋め込み水槽は対象外）
@@ -427,7 +446,10 @@ export class TankManager {
     for (const o of this.objects.values()) {
       if (o.userData.floor !== floor) continue;
       const od = this.defOf(o);
-      if (od.supportsTanks && TankManager.isOnStand(o, x, z)) y = Math.max(y, od.size.h);
+      if (od.supportsTanks && TankManager.isOnStand(o, x, z)) {
+        const half = TankManager.footprintHalf(def, rotY - o.rotation.y).hz; // 台から見た奥行きの半分
+        y = Math.max(y, standTop(od, TankManager.toStand(o, x, z).lz, half));
+      }
     }
     return y;
   }
@@ -438,7 +460,7 @@ export class TankManager {
       if (o.userData.floor !== floor) continue;
       syncDiscPlate(o, this.defOf(o));
       if (o.userData.embed || this.defOf(o).atrium) continue;
-      o.position.y = this.elevationAt(this.defOf(o), o.position.x, o.position.z, floor) - (o.userData.drop ?? 0);
+      o.position.y = this.elevationAt(this.defOf(o), o.position.x, o.position.z, floor, o.rotation.y) - (o.userData.drop ?? 0);
     }
   }
 
@@ -472,6 +494,7 @@ export class TankManager {
       ...(o.userData.creatures && { creatures: { ...o.userData.creatures } }),
       ...(o.userData.variants && { variants: structuredClone(o.userData.variants) }),
       ...(o.userData.skin && { skin: o.userData.skin }),
+      ...(o.userData.height !== undefined && { height: o.userData.height }),
       ...(o.userData.clean && { clean: { ...o.userData.clean } }),
       ...(o.userData.care && { care: { ...o.userData.care } }),
       ...(o.userData.clip && { contents: this.dumpInterior(o) }),

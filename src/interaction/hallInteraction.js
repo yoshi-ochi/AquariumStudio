@@ -232,7 +232,7 @@ export class HallInteraction {
     const shift = this._fits(p.def, p.rotY, x, z) ? null : this._nearestFit(p.def, p.rotY, x, z, null);
     if (shift) (x += shift.dx), (z += shift.dz);
     const fits = this._fits(p.def, p.rotY, x, z);
-    p.ghost.position.set(x, this.manager.elevationAt(p.def, x, z, this.manager.currentFloor), z);
+    p.ghost.position.set(x, this.manager.elevationAt(p.def, x, z, this.manager.currentFloor, p.rotY), z);
     p.ghost.rotation.y = p.rotY;
     p.ghost.visible = true;
     const lack = this._lack(p.def, p.copy);

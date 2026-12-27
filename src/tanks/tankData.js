@@ -41,9 +41,15 @@ export const TANK_DEFS = [
 ].map(withCategory(CATEGORY.TANK));
 
 export const STRUCTURE_DEFS = [
-  { id: 'stand60', name: t('水槽台 60cm'), shape: 'stand', size: { w: 0.6, h: 0.7, d: 0.32 }, price: 5000, supportsTanks: true, skin: 'stand' },
-  { id: 'stand120', name: t('水槽台 120cm'), shape: 'stand', size: { w: 1.2, h: 0.7, d: 0.47 }, price: 12000, supportsTanks: true, skin: 'stand' },
-  { id: 'stand180', name: t('水槽台 180cm'), shape: 'stand', size: { w: 1.8, h: 0.7, d: 0.62 }, price: 20000, supportsTanks: true, skin: 'stand' },
+  { id: 'stand60', name: t('水槽台 60cm'), shape: 'stand', size: { w: 0.6, h: 0.7, d: 0.32 }, price: 5000, supportsTanks: true, heightRange: { min: 0.2, max: 2 }, skin: 'stand' },
+  { id: 'stand120', name: t('水槽台 120cm'), shape: 'stand', size: { w: 1.2, h: 0.7, d: 0.47 }, price: 12000, supportsTanks: true, heightRange: { min: 0.2, max: 2 }, skin: 'stand' },
+  { id: 'stand180', name: t('水槽台 180cm'), shape: 'stand', size: { w: 1.8, h: 0.7, d: 0.62 }, price: 20000, supportsTanks: true, heightRange: { min: 0.2, max: 2 }, skin: 'stand' },
+  // シンプルな台（standBox.js）。steps：ひな壇の段数（1段の奥行は 50cm。手前が低く、h はいちばん上の段）。heightRange：高さを変えられる範囲（standHeight.js）
+  { id: 'boxStand60', name: t('ボックス台 60cm'), shape: 'standBox', size: { w: 0.6, h: 0.4, d: 0.6 }, price: 4000, supportsTanks: true, heightRange: { min: 0.05, max: 2 } },
+  { id: 'boxStand120', name: t('ボックス台 120cm'), shape: 'standBox', size: { w: 1.2, h: 0.4, d: 0.6 }, price: 8000, supportsTanks: true, heightRange: { min: 0.05, max: 2 } },
+  { id: 'boxStand180', name: t('ボックス台 180cm'), shape: 'standBox', size: { w: 1.8, h: 0.4, d: 0.8 }, price: 12000, supportsTanks: true, heightRange: { min: 0.05, max: 2 } },
+  { id: 'stepStand120', name: t('ひな壇 120cm（3段）'), shape: 'standBox', steps: 3, size: { w: 1.2, h: 0.9, d: 1.5 }, price: 15000, supportsTanks: true, heightRange: { min: 0.15, max: 2 } },
+  { id: 'stepStand240', name: t('ひな壇 240cm（3段）'), shape: 'standBox', steps: 3, size: { w: 2.4, h: 0.9, d: 1.5 }, price: 28000, supportsTanks: true, heightRange: { min: 0.15, max: 2 } },
   { id: 'wall', name: t('仕切り壁'), shape: 'wall', size: { w: 3, h: 2.4, d: 0.12 }, price: 8000 },
   { id: 'staffDoor', name: t('飼育員用ドア'), shape: 'staffDoor', size: { w: 0.9, h: 2.05, d: 0.14 }, price: 20000, wallMount: true },
   { id: 'researchLab', name: t('研究室'), shape: 'researchLab', size: { w: 1.8, h: 2, d: 1.2 }, price: 200000, yardOnly: true },
