@@ -74,7 +74,7 @@ begin
   update shots set
     hidden = case p_action when 'hide' then true when 'show' then false else hidden end,
     cleared = case p_action when 'hide' then false when 'show' then true else cleared end,
-    state = case p_action when 'delete' then 'deleted' else state end
+    state = case when p_action = 'delete' and state <> 'withdrawn' then 'deleted' else state end
   where id = p_id returning * into s;
   if not found then return false; end if;
   update shot_ranks set revoked = p_action <> 'show'

@@ -3,6 +3,7 @@ import { t } from '../i18n/i18n.js';
 import { VIDEO, guideRect } from './shotPath.js';
 import { preloadWait, waitHtml } from './shotWait.js';
 import { renderPost, renderPosted } from './shotPostUi.js';
+import { withdrawBtn } from './shotWithdraw.js';
 import './shot.css';
 
 /**
@@ -12,7 +13,7 @@ import './shot.css';
  *   ・書き出し中・見直し・投稿（shotPostUi.js）：画面全体を覆う（#shot-view。core/viewCover.js で 3D の描画を止める）
  */
 export class ShotUi {
-  constructor({ onOpen, onClose, onShutter, onRetake, onPost, onBack }) {
+  constructor({ onOpen, onClose, onShutter, onRetake, onPost, onBack, onWithdraw }) {
     const open = Object.assign(document.createElement('button'), { type: 'button', className: 'shot-open pill' });
     open.innerHTML = ib('camera', t('撮影'));
     open.addEventListener('click', onOpen);
@@ -39,6 +40,7 @@ export class ShotUi {
       if (act === 'close') onClose();
       if (act === 'post') onPost();
       if (act === 'back') onBack();
+      if (act === 'withdraw') onWithdraw();
     });
     this.urls = [];
     window.addEventListener('resize', () => this._place());
@@ -110,6 +112,7 @@ export class ShotUi {
         ${shot.fallback ? `<p>${t('動画を作れなかったので、写真にしました')}</p>` : ''}
         <small>${video ? t('動画 {0}MB・書き出し {1}秒', [mb, (shot.ms / 1000).toFixed(1)]) : t('写真 {0}MB', [mb])}</small>
         <p class="shot-gate"></p>
+        ${withdrawBtn('withdraw', 'pill')}
         <div class="shot-acts">
           <button class="pill" type="button" data-act="close">${ib('close', t('閉じる'))}</button>
           <button class="pill" type="button" data-act="retake">${ib('camera', t('撮り直す'))}</button>
@@ -125,13 +128,14 @@ export class ShotUi {
     }
   }
 
-  /** 投稿できるかの表示だけを替える（見直しの動画は流したまま） */
-  gate(reason) {
+  /** 投稿できるかの表示だけを替える（見直しの動画は流したまま）。undo：今日の投稿を取り下げれば投稿できる */
+  gate(reason, undo = false) {
     if (this.view.dataset.state !== 'review') return;
     this.view.querySelector('.shot-gate').textContent = reason ?? '';
     const btn = this.view.querySelector('[data-act="post"]');
     btn.hidden = !!reason;
     btn.disabled = reason === undefined;
+    this.view.querySelector('[data-act="withdraw"]').hidden = !undo;
   }
 
   /** 投稿の画面。返り値は renderPost と同じ */
