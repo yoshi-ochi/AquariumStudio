@@ -1,2 +1,4 @@
 /* 位置資訊的使用目的（水族館戳章）。日文：ja.lproj/InfoPlist.strings */
 "NSLocationWhenInUseUsageDescription" = "水族館印章會使用目前位置，確認您是否身處該水族館。位置只在蓋章時取得一次，僅記錄到訪的水族館（水族館與日期）。";
+/* ホーム画面の名前。日本語以外は切れずに入る短い名前（docs/appstore-listing.md） */
+"CFBundleDisplayName" = "AquaStudio";

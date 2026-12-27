@@ -59,6 +59,10 @@ App Store Connect の「iOSアプリ 1.0」と App内課金の欄に、そのま
 - **カテゴリ**：ゲーム／サブカテゴリ：シミュレーション（2つ目は任意：カジュアル）
 - **年齢制限**：質問票で「ガチャ（有料のランダムなアイテム）」にあたる項目を「はい」にする。ベストショット（1.2.2 から）があるので「ユーザー生成コンテンツ」も「はい」にする。投稿の一覧に「いいね」があり、Apple の定義の「ソーシャルメディア」にも当てはまる（世界共通の区分は13+。いまも競技が「頻繁」で同じ区分）。ほかは実際の内容どおり。
 
+## アプリの名前（言語ごと）
+- ストアの名前は国ではなく言語ごと（繁体字は台湾・香港で共通の1つ）。変えられるのは審査に出す前だけなので、1.2.2 の次の版を作ったときに、下の各言語の「アプリ名」を App Store Connect に入れる。ほかの開発者が使用中だと保存できない（空きは未確認。だめなら `Aquarium Studio - ` のあとを替える）。英語は `Aquarium Studio - Akusuta` のまま。
+- ホーム画面の名前は `ios/App/App/<言語>.lproj/InfoPlist.strings` の `CFBundleDisplayName`：日本語は「アクスタ」、ほかは「AquaStudio」（「Aquarium Studio」は長く、アイコンの下で途中が切れる見込み）。通知の案内文（`src/i18n/<言語>/notice.js`）の名前もこれにそろえる。
+
 ## このバージョンの新機能（1.2.2）
 日本語は `release_notes.json` にも同じ文を入れる（Codemagic が使う）。
 
@@ -213,7 +217,7 @@ Visit real aquariums in Japan to collect a stamp and receive each aquarium's sig
 ## 韓国語（한국어）
 App Store Connect の「App情報」でローカリゼーションに「韓国語」を足し、版のページと App内課金の各商品に下の文を入れる（未入力）。アプリの画面が端末の言語で韓国語になる版（`CFBundleLocalizations` に ko を入れた版）を審査に出すときに入れる。画像は当面、英語の版を使う。
 
-- **アプリ名**（30文字まで）：`Aquarium Studio - Akusuta`
+- **アプリ名**（30文字まで）：`Aquarium Studio: 수족관 만들기`（1.2.2 の次の版から。1.2.2 は `Aquarium Studio - Akusuta`）
 - **サブタイトル**（30文字まで）：`3D 수족관 건설·경영 시뮬레이션`
 - **プロモーション用テキスト**：
 ```
@@ -256,7 +260,7 @@ Aquarium Studio는 3D로 나만의 수족관을 만들고 키우는 수족관 �
 ## 繁體中文（台灣・香港）
 App Store Connect の「App情報」でローカリゼーションに「中国語（繁体字）」を足し（台湾と香港で共通の1つ）、版のページと App内課金の各商品に下の文を入れる（未入力）。アプリの画面が端末の言語で繁体字になる版（`CFBundleLocalizations` に zh-Hant を入れた版）を審査に出すときに入れる。画像は当面、英語の版を使う。
 
-- **アプリ名**（30文字まで）：`Aquarium Studio - Akusuta`
+- **アプリ名**（30文字まで）：`Aquarium Studio：水族館建造`（1.2.2 の次の版から。1.2.2 は `Aquarium Studio - Akusuta`）
 - **サブタイトル**（30文字まで）：`3D水族館建造經營模擬`
 - **プロモーション用テキスト**：
 ```
@@ -299,7 +303,7 @@ Aquarium Studio 是一款用 3D 打造、培育自己水族館的建造經營模
 ## スペイン語（Español・メキシコ）
 App Store Connect の「App情報」でローカリゼーションに「スペイン語（メキシコ）」を足し、版のページと App内課金の各商品に下の文を入れる（未入力）。アプリの画面が端末の言語でこの言語になる版（`CFBundleLocalizations` に es を入れた版）を審査に出すときに入れる。画像は当面、英語の版を使う。
 
-- **アプリ名**（30文字まで）：`Aquarium Studio - Akusuta`
+- **アプリ名**（30文字まで）：`Aquarium Studio: Tu acuario 3D`（1.2.2 の次の版から。1.2.2 は `Aquarium Studio - Akusuta`）
 - **サブタイトル**（30文字まで）：`Crea tu acuario 3D`
 - **プロモーション用テキスト**：
 ```
@@ -342,7 +346,7 @@ Visita acuarios reales de Japón para conseguir su sello y la criatura emblemát
 ## タイ語（ไทย）
 App Store Connect の「App情報」でローカリゼーションに「タイ語」を足し、版のページと App内課金の各商品に下の文を入れる（未入力）。アプリの画面が端末の言語でこの言語になる版（`CFBundleLocalizations` に th を入れた版）を審査に出すときに入れる。画像は当面、英語の版を使う。
 
-- **アプリ名**（30文字まで）：`Aquarium Studio - Akusuta`
+- **アプリ名**（30文字まで）：`Aquarium Studio สร้างอควาเรียม`（1.2.2 の次の版から。1.2.2 は `Aquarium Studio - Akusuta`）
 - **サブタイトル**（30文字まで）：`สร้างพิพิธภัณฑ์สัตว์น้ำ 3D`
 - **プロモーション用テキスト**：
 ```
@@ -385,7 +389,7 @@ Aquarium Studio คือเกมจำลองการสร้างแล�
 ## 簡体字中国語（简体中文）
 App Store Connect の「App情報」でローカリゼーションに「中国語（簡体字）」を足し、版のページと App内課金の各商品に下の文を入れる（未入力）。アプリの画面が端末の言語でこの言語になる版（`CFBundleLocalizations` に zh-Hans を入れた版）を審査に出すときに入れる。画像は当面、英語の版を使う。中国本土には配信しない（シンガポール・マレーシアなど向け）。
 
-- **アプリ名**（30文字まで）：`Aquarium Studio - Akusuta`
+- **アプリ名**（30文字まで）：`Aquarium Studio：水族馆建造`（1.2.2 の次の版から。1.2.2 は `Aquarium Studio - Akusuta`）
 - **サブタイトル**（30文字まで）：`3D水族馆建造经营模拟`
 - **プロモーション用テキスト**：
 ```
