@@ -1,5 +1,6 @@
 import { t } from '../i18n/i18n.js';
 import { serverText } from '../i18n/serverText.js';
+import { showCareDots } from '../tanks/tankCleaning.js';
 import { ShotUi } from './shotUi.js';
 import { VIDEO, PHOTO, FRAMES, guideFov, resamplePath } from './shotPath.js';
 import { videoConfig, createVideoWriter, makeThumb, copyCanvas, toJpeg, pause } from './shotEncode.js';
@@ -45,6 +46,7 @@ export function createShot({ sceneMgr, visitWalk, hold, drawFrame, toast, getLev
     if (api?.ready) api.me().catch(() => {}); // 今日の投稿の有無を先に聞いておく（5分は聞き直さない）
     ready = false;
     state = 'aim';
+    showCareDots(false); // 掃除の印は写さない。構図を決めるときから隠し、close() で戻す
     ui.aim(null); // 動画を作れるかの確認は初回に1秒以上かかることがあるので、構図の画面を先に出す
     config = forcePhoto ? null : await videoConfig();
     if (state !== 'aim') return;
@@ -57,6 +59,7 @@ export function createShot({ sceneMgr, visitWalk, hold, drawFrame, toast, getLev
     state = 'off';
     samples = [];
     result = null;
+    showCareDots(true);
     ui.hide();
   }
 
