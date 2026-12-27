@@ -50,6 +50,12 @@ export function finishCleaning(tanks, now = Date.now()) {
 }
 
 let dotMaterial = null;
+let dotsShown = true;
+/** 全水槽のアカポチをまとめて隠す・戻す（ベストショットの撮影中は写さない） */
+export function showCareDots(on) {
+  dotsShown = on;
+  if (dotMaterial) dotMaterial.visible = on;
+}
 function getDotMaterial() {
   if (dotMaterial) return dotMaterial;
   const canvas = document.createElement('canvas');
@@ -67,6 +73,7 @@ function getDotMaterial() {
   map.colorSpace = THREE.SRGBColorSpace;
   dotMaterial = new THREE.SpriteMaterial({ map, sizeAttenuation: false, depthTest: false, depthWrite: false, transparent: true });
   dotMaterial.userData.shared = true;
+  dotMaterial.visible = dotsShown;
   return dotMaterial;
 }
 
