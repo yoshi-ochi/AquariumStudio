@@ -1,0 +1,105 @@
+/* 管理者ツールの上の帯・総合案内（adminHome.js）・未保存の帯。影は使わない */
+:root { --head: 57px; --bar: 0px; }
+body.has-tabs { --head: 102px; }
+body.dirty { --bar: 64px; }
+a { color: var(--link); }
+h1, h2, h3, h4, b, strong, th { font-weight: 700; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+/* ---- 上の帯 */
+#ad-head { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+.hd-row { display: flex; align-items: center; gap: 14px; height: 56px; max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+.hd-brand { display: flex; align-items: center; gap: 10px; color: var(--fg); font-size: 17px; font-weight: 700; text-decoration: none; }
+.hd-brand img { display: block; width: 32px; height: 32px; border-radius: 6px; }
+#ad-here { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 14px; border-left: 1px solid var(--line); color: var(--muted); font-size: 13px; white-space: nowrap; }
+#ad-here svg { flex: none; }
+#ad-here a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: inherit; text-decoration: none; }
+#ad-here a:hover { color: var(--link); }
+#ad-here b { overflow: hidden; color: var(--fg); text-overflow: ellipsis; }
+#ad-here i, .hm-hero i { padding: 0; background: none; font-size: inherit; opacity: 0.6; }
+#ad-state { flex: none; margin-left: auto; padding: 3px 10px; border-radius: 6px; background: var(--sel); color: var(--link); font-size: 12px; font-weight: 700; }
+#ad-state:empty { display: none; }
+#ad-tabs { display: flex; gap: 4px; max-width: 1400px; height: 45px; margin: 0 auto; padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
+#ad-tabs::-webkit-scrollbar { display: none; }
+#ad-tabs:empty { display: none; }
+#ad-tabs a { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 3px solid transparent; color: var(--muted); font-size: 13px; text-decoration: none; }
+#ad-tabs a:hover { color: var(--link); }
+#ad-tabs a.active { border-color: var(--link); color: var(--fg); font-weight: 700; }
+
+/* ---- 未保存の変更があるときだけ、下に出す帯 */
+#ad-savebar { position: fixed; inset: auto 0 0; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 8px 16px; min-height: 64px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); }
+#ad-savebar[hidden] { display: none; }
+#ad-status { font-size: 13px; font-weight: 700; }
+#ad-save { min-height: 44px; padding: 0 20px; font-weight: 700; }
+#ad-main { padding: 20px 24px calc(32px + var(--bar)); }
+.ad-toast { bottom: calc(20px + var(--bar)); }
+
+/* ---- 総合案内 */
+.hm { width: 100%; max-width: 1120px; margin: 0 auto; padding: 24px 0; }
+.hm-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
+.hm-hero p { margin: 0; }
+.hm-hero h1 { margin: 2px 0 0; font-size: 44px; line-height: 1.2; letter-spacing: -0.01em; }
+.hm-eyebrow { display: flex; gap: 14px; color: var(--link); font-size: 13px; font-weight: 700; }
+.hm-meta { display: flex; gap: 14px; padding-bottom: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+.hm-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.hm-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--fg); text-decoration: none; transition: border-color 0.15s; }
+.hm-card:hover { border-color: var(--link); }
+.hm-pic { position: relative; display: block; overflow: hidden; background: var(--sel); }
+.hm-pic img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 5; object-fit: cover; transition: transform 0.3s; }
+.hm-card:hover img { transform: scale(1.03); }
+.hm-ico { position: absolute; left: 14px; bottom: 12px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 10px; background: var(--card); color: var(--fg); }
+.hm-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 20px; }
+.hm-body b { font-size: 18px; line-height: 1.3; }
+.hm-text { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.hm-link { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: auto; padding-top: 8px; color: var(--link); font-size: 13px; font-weight: 700; }
+.hm-stat { flex: none; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.hm-stat.todo { padding: 1px 8px; border-radius: 6px; background: var(--todo-bg); color: var(--todo); font-weight: 700; }
+.hm-go { flex: none; }
+
+.hm-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 28px; margin-top: 36px; }
+.hm-group h2 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 4px 12px; font-size: 16px; }
+.hm-group h2 svg { color: var(--link); }
+.hm-group ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.hm-group li { border-bottom: 1px solid var(--line); }
+.hm-group li a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px; color: var(--fg); text-decoration: none; }
+.hm-group li a:hover { background: var(--sel); }
+.hm-group li a > svg { flex: none; color: var(--muted); }
+.hm-group li a > span:first-of-type { flex: 1; min-width: 0; }
+
+@media (max-width: 980px) {
+  .hm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .hd-row { gap: 10px; padding: 0 16px; }
+  .hd-brand span, #ad-here a span { display: none; }
+  #ad-here { padding-left: 10px; }
+  #ad-tabs { padding: 0 8px; }
+  #ad-main { padding: 12px 12px calc(24px + var(--bar)); }
+  .hm { padding: 8px 4px; }
+  .hm-hero { flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 16px; }
+  .hm-hero h1 { font-size: 32px; }
+  .hm-meta { padding: 0; }
+  .hm-cards { gap: 12px; }
+  .hm-card { border-radius: 14px; }
+  .hm-ico { left: 10px; bottom: 8px; width: 34px; height: 34px; }
+  .hm-body { gap: 4px; padding: 12px; }
+  .hm-body b { font-size: 15px; }
+  .hm-text { display: none; }
+  .hm-link { padding-top: 4px; font-size: 12px; }
+  .hm-groups { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 28px; }
+  .hm-group li a { min-height: 48px; }
+  /* 枠に収まらない表は、画面ごとではなくカードの中で横に送る */
+  .ad-card:has(> .ad-table) { overflow-x: auto; }
+  .ad-card { padding: 12px; }
+  .ad-table th { white-space: nowrap; }
+  .ad-at { min-width: 190px; } /* 狭い幅で1文字ずつ折り返さない */
+  /* iPhone は 16px 未満の入力欄を押すと画面が拡大される */
+  input, select, textarea { font-size: 16px; }
+  #ad-savebar { justify-content: space-between; }
+  #ad-save { padding: 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-card, .hm-pic img { transition: none; }
+}

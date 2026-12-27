@@ -206,6 +206,7 @@
 - App Store へのリンク（`src/online/appLinks.js` の `appStoreUrl`・`isIOSWeb`）：iPhone の Safari で開いたときだけ、ログイン画面と共有ページの下に出す。ショップの購入ボタンの案内とプライバシーポリシーにもある。UA を差し替えて判定と共有ページの配置だけ確認。iPhone 実機は未確認。
 
 ## 管理者ツール
+- 総合案内（#594、`adminHome.js`・`adminPages.js`・`adminStats.js`・`home.css`）：今の画面は URL の `#/<id>` に持つ。件数は `adminStats.js` がサーバーから読み（1分以内の戻りでは読み直さない）、読めなかった画面だけ「—」にする。カードの絵は `docs/sns/pr20/` の表紙から切り出した（`src/admin/img/`）。保存ボタンは、未保存の変更があるときだけ画面の下に出る。パソコンとスマホの幅を、偽のサーバーと見本のデータで確かめた。本番のログインと iPhone 実機は未確認。
 - 管理者ツール「モデル待ち」タブ：リストに無い種を和名だけで仮登録できる（入力のたびに、既存の種・追加予定種・仮登録との重複を知らせる。#115 でマージ済み）。SQL の変更は無い。情報の補完は `docs/species-add.md`（`npm run species:add`）。
 - 管理者ツールの「魚種」「モデル待ち」タブは、分類のタブ（魚類・ウミウシ・クラゲ…）で絞り込める。分類の定義はモデル確認ビューアーと共有（`src/expedition/speciesCategories.js`、タブの部品は `src/admin/categoryTabs.js`）。和名だけの仮登録は体形が未定なので「すべて」にだけ出る。
 - 管理者ツール「モデル一覧」タブ（`src/admin/adminModels.js`・`modelRedoStore.js`）：`CREATURES` の全種を分類（`categoryOf`）ごとのブロックで並べる。レア度の色は `style.css` の `.cthumb.r1〜r4` と同じ。画像は配信サムネイル（`public/thumbs/c_<id>.webp`。管理者ツールは別サイトなので、開発中は本番の URL を見る）。試し見は `swimPreview.js` を共用し、動作ボタンは `c.beh` を重ねた複製を渡す（種が使えない動作は `lifeMotion.js` の `createMotion` が「泳いでは止まる」にする）。再生成待ちは `model_redo` 表（RLS は `is_admin()`。表が無いときはブラウザの localStorage に退避して警告）。PC 側は `tools/model-redo.mjs`（`npm run model:redo`、`-- --done <id>` で外す。`.env.local` の service_role キーが要る）。
