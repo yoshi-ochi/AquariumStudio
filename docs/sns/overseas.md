@@ -9,8 +9,8 @@
 
 ## 使い始める手順（ユーザー）
 順番を守る。1と2の前に3〜4をすると、いま動いている日本語の投稿が止まることがある（古い Function は、鍵にアカウントが複数あると選べない）。
-1. **SQL**：Supabase の SQL Editor で `supabase/sns.sql` を Run（入っている予約と鍵はそのまま残る）。
-2. **Function を置き直す**：`npx supabase functions deploy sns-publish --no-verify-jwt --project-ref <プロジェクト>` → 管理者ツールの「SNS予約」→「確かめる」で日本語が接続済みのままか見る。
+1. **SQL**（2026-12-27 に本番へ入れた）：Supabase の SQL Editor で `supabase/sns.sql` を Run（入っている予約と鍵はそのまま残る）。
+2. **Function を置き直す**（2026-12-27 に済み。日本語は接続済みのまま）：`npx supabase functions deploy sns-publish --no-verify-jwt --project-ref <プロジェクト>` → 管理者ツールの「SNS予約」→「確かめる」で日本語が接続済みのままか見る。
 3. **アカウントを作る**（6言語とも作成済み。プロアカウントで公開になっているかを確かめる）：Instagram アプリ → プロフィール → 上のユーザー名 →「アカウントを追加」→ 新しいアカウント。下の表のユーザー名・表示名・自己紹介・リンクを貼る。アイコンは `docs/sns/headers/profile_icon_1024.png`。「プロアカウントに切り替える」（カテゴリはゲーム）、公開のまま、2段階認証をオン。
 4. **鍵に足す**：developers.facebook.com → 日本語で使っているアプリ → ユースケース「Instagram API」→「API setup with Unified login」→「アクセストークンを生成」→「アカウントを追加」で新しいアカウントを招待 → Instagram（Web）の 設定 → ウェブサイトのアクセス許可 → アプリとウェブサイト → テスターの招待 で承認 → **日本語も含めて全部のアカウントを選んで**鍵を作り直す（権限は `instagram_basic`・`instagram_content_publish`・`instagram_manage_comments`、期限は「なし」）→ Supabase の Secrets の `IG_ACCESS_TOKEN` を入れ替える。
 5. **ユーザー名を入れる**：管理者ツールの「SNS予約」→「海外のアカウント」に入れて保存 →「確かめる」で「接続済み」と出れば完了。
