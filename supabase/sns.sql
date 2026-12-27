@@ -16,7 +16,7 @@ create table if not exists public.sns_accounts (
 );
 insert into public.sns_accounts (key, label, username, sort) values
   ('ja', '日本語', 'aqu.sta_aquarium', 0), ('en', '英語', null, 1), ('ko', '韓国語', null, 2), ('zh-TW', '台湾', null, 3),
-  ('zh-HK', '香港', null, 4), ('zh-CN', '簡体字', null, 5), ('es', 'スペイン語', null, 6), ('th', 'タイ語', null, 7)
+  ('zh-HK', '香港', null, 4), ('es', 'スペイン語', null, 5), ('th', 'タイ語', null, 6)
 on conflict (key) do nothing;
 create unique index if not exists sns_accounts_username on public.sns_accounts (username);
 alter table public.sns_accounts enable row level security;

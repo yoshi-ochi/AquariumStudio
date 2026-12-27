@@ -11,7 +11,7 @@
  *
  * ファイルの形：{ "posts": [ { "platform": "instagram", "kind": "reel", "at": "2026-12-01T19:00+09:00",
  *   "media": ["docs/sns/reel-02/reel-02.mp4"], "cover": "docs/sns/reel-02/cover.jpg", "caption": "…", "options": {} } ] }
- * "account"（ja / en / ko / zh-TW / zh-HK / zh-CN / es / th）で投稿先の Instagram を選ぶ。書かなければ日本語。
+ * "account"（ja / en / ko / zh-TW / zh-HK / es / th）で投稿先の Instagram を選ぶ。書かなければ日本語。
  */
 import fs from 'node:fs';
 import path from 'node:path';

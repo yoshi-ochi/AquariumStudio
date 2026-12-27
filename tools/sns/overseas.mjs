@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REELS = process.env.SNS_REELS ?? 'D:/AquariumStudio_reels';
 /** 投稿先と、その土地の時差。順番は予約の目印に使うので変えない（足すときは最後に） */
-const TARGETS = [['en', '-05:00'], ['ko', '+09:00'], ['zh-TW', '+08:00'], ['zh-HK', '+08:00'], ['zh-CN', '+08:00'], ['es', '-06:00'], ['th', '+07:00']];
+const TARGETS = [['en', '-05:00'], ['ko', '+09:00'], ['zh-TW', '+08:00'], ['zh-HK', '+08:00'], ['es', '-06:00'], ['th', '+07:00']];
 const HOUR = '19:00';
 
 const args = process.argv.slice(2);

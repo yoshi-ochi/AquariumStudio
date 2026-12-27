@@ -14,7 +14,7 @@ Claude が素材と文面を「下書き」として入れ、ユーザーが管�
 - 24時間の上限は、仕組み側で Instagram 5件・Threads 10件（Secrets の `SNS_DAILY_CAP_INSTAGRAM`・`SNS_DAILY_CAP_THREADS` で変えられる）。投稿の前に Meta 側の残りも確かめ、超えていたら1時間後に回す。
 
 ## 複数のアカウント（言語別の Instagram）
-- 投稿先は表 `sns_accounts`（ja・en・ko・zh-TW・zh-HK・zh-CN・es・th）。予約の `"account"` で選び、書かなければ日本語。アカウントの作り方と使い始める手順は `docs/sns/overseas.md`。
+- 投稿先は表 `sns_accounts`（ja・en・ko・zh-TW・zh-HK・es・th）。予約の `"account"` で選び、書かなければ日本語。アカウントの作り方と使い始める手順は `docs/sns/overseas.md`。
 - 鍵は `IG_ACCESS_TOKEN` の1本で全部に使える（統合ログインの鍵は、共有した Instagram アカウント全部に効く）。言語ごとに分けたいときだけ、Secrets に `IG_ACCESS_TOKEN_EN`・`IG_ACCESS_TOKEN_ZH_TW` のように足す（あればそちらを使う）。Threads の鍵は1アカウント専用なので日本語だけ。
 - 投稿先の守り：ユーザー名が一致するアカウントが鍵に無ければ失敗にする（ほかのアカウントには出さない）。ユーザー名が空のアカウントは承認できない。投稿先を変えると承認は外れる。素材のファイル名の言語と投稿先が違うと `sns:add` の点検で止まる。
 - 24時間の上限（5件）はアカウントごとに数える。コメントの取り込みは日本語のアカウントだけ。

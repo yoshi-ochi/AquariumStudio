@@ -7,7 +7,7 @@ import path from 'node:path';
 
 export const KINDS = { instagram: ['reel', 'image', 'carousel', 'story'], threads: ['text', 'image', 'video', 'carousel'] };
 /** 投稿先のアカウント（supabase/sns.sql の sns_accounts と同じ）。"account" を書かない予約は日本語 */
-export const ACCOUNTS = ['ja', 'en', 'ko', 'zh-TW', 'zh-HK', 'zh-CN', 'es', 'th'];
+export const ACCOUNTS = ['ja', 'en', 'ko', 'zh-TW', 'zh-HK', 'es', 'th'];
 /** ファイル名の言語の印（<名前>_en.mp4・<名前>_en_voice.mp4）。無ければ null */
 const langOf = (f) => path.basename(f).match(/_(ja|en|ko|zh-TW|zh-HK|zh-CN|es|th)(?:_voice)?\.[^.]+$/)?.[1] ?? null;
 const MAX_BYTES = 50 * 1024 * 1024; // ストレージ sns-media の1ファイルの上限（Supabase 無料プラン）
