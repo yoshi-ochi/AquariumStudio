@@ -1,6 +1,6 @@
 # SNS
 
-最終更新：2026-12-25
+最終更新：2026-12-27
 
 ## いまの状態
 | SNS | アカウント | 投稿のしかた | 資料 |
@@ -8,7 +8,7 @@
 | Instagram・Threads | @aqu.sta_aquarium（運用中） | Claude が下書き → ユーザーが「SNS予約」で承認 → Supabase（pg_cron ＋ `sns-publish`）が投稿 | `docs/sns/auto-post.md` |
 | X | @natureadvdev（運用中） | Claude が動画と文を用意 → ユーザーが手動で投稿 | `docs/sns/x.md` |
 | TikTok・YouTube ショート | まだない（2026-12-14 に始めると決めた） | 最初は手動 | `docs/sns/short-video.md` |
-| 英語の Instagram | まだない（準備だけ） | それまでは手動（予約の仕組みは1アカウント分） | `docs/sns/instagram-en.md` |
+| 海外の Instagram（英・韓・台・港・簡・西・泰） | まだない（ユーザーが作る） | 日本語と同じ承認制の予約投稿（言語別に対応済み。SQL と Function は本番に未適用） | `docs/sns/overseas.md` |
 
 - 表示名「アクスタ｜水族館づくりゲーム」。アイコンは `docs/sns/headers/profile_icon_1024.png`。文面は `docs/sns/profiles.md`。
 - 生き物の話のシリーズ（Instagram リール＋Threads の画像）：Day 1〜12 は投稿済み（〜2026-12-18）。Day 13（モンハナシャコ・ハナイカ・ニシキテグリ、12/19 10:00）と Day 14（リーフィー・ウィーディー・タツノオトシゴ、12/20 10:00）はユーザーの承認済みで、自動で投稿される。台本と裏取りは `docs/sns/reel-NN.md`、道具は `tools/reel/reelNN.js`。Day 15〜17（深海の3種・大河の3魚・黒い水槽のクラゲ3種。`docs/sns/reel-16.md`、道具は `reel16.js`〜`reel18.js`・`reelTrio.js`）は予約に下書きで入れた（12/22〜24 10:00。承認待ち）。
@@ -29,7 +29,7 @@
 - 漁法のアニメの続き（まき網・定置網・一本釣りなど。漁法 id を替える）。要望の回の続き（`request01.js` を手本に）。コメントした人への返信をするかはユーザーが決める。
 - X：2本目の題材を決める。表示名・自己紹介・ヘッダーはユーザーが決める。
 - その他：ユーザーが TikTok のアカウントと YouTube のチャンネルを作る。最初の1本は非公開で上げ、文字の位置と音をスマホで確かめる。
-- 英語の Instagram：ゲームの英語版は本番に出た。ユーザーがアカウントを作り、1本目（`reel-01` の英語の文字・声なし版）を書き出して見せる。
+- 海外の Instagram：`docs/sns/overseas.md` の「使い始める手順」（SQL → Function → アカウント作成 → 鍵 → ユーザー名）。文面は最初の3本×7言語まで（残り19本はユーザーが文面の形を確かめてから）。
 - コメントの依頼：溜まったコメントを管理者ツールで仕分ける。種類の推定（`src/admin/commentData.js`）が外れるものが多ければ調整する。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
 

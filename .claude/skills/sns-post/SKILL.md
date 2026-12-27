@@ -11,7 +11,7 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
 - セッションは3つ。自分の SNS の資料だけを足して読む：
   | セッション | 状態 | 足して読む資料 |
   |---|---|---|
-  | Instagram・Threads | 運用中（承認制の予約投稿）。英語の Instagram は準備中 | `docs/sns/auto-post.md`、英語は `docs/sns/instagram-en.md` |
+  | Instagram・Threads | 運用中（承認制の予約投稿）。海外の言語別アカウントは準備中 | `docs/sns/auto-post.md`、海外は `docs/sns/overseas.md` |
   | X（Twitter） | 運用中（`@natureadvdev`。投稿はユーザーが手動） | `docs/sns/x.md` |
   | その他（TikTok・YouTube ショート） | 始めると決めた。アカウントはまだない | `docs/sns/short-video.md` |
 - PR 用の動画を撮る前に `docs/sns/pr-video.md` を読む。水槽・展示・館内の紹介は俯瞰で撮らず、館内を歩いて見て回る視点で撮る。
@@ -42,6 +42,7 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
 1. `docs/sns/posts/<名前>.json` に書く。1つの投稿が1件（Instagram と Threads は別の件。承認も別）。
    `{ "posts": [ { "platform": "instagram", "kind": "reel", "at": "2026-12-01T19:00+09:00", "media": ["docs/sns/reel-02/reel-02.mp4"], "cover": "docs/sns/reel-02/cover.jpg", "caption": "…" }, { "platform": "threads", "kind": "text", "at": "…", "caption": "…", "options": { "topic_tag": "アクスタ" } } ] }`
    - kind：Instagram は reel / image / carousel / story、Threads は text / image / video / carousel。Instagram の画像は JPEG だけ。
+   - 海外のアカウント：`"account": "en"` のように投稿先を書く（書かなければ日本語）。海外版リールは `docs/sns/overseas.md` の手順（`tools/sns/overseas.mjs`）で作る。
    - options：`share_to_feed`（リールをフィードにも出す。既定 true）、`thumb_offset`、Threads の `topic_tag`・`link_attachment`（文章だけ）・`reply_to`（投稿済みの予約への返信。`<ファイル名>#<番号>`、例 `reel-01#3`。権限 `threads_manage_replies` と Function の置き直しが要る）。
 2. `npm run sns:add -- docs/sns/posts/<名前>.json --check` で点検 → `--check` を外して入れる（素材は git 管理外のまま、ストレージに上がる）。
 3. ユーザーに「管理者ツールの SNS予約 で承認してください」と伝える。結果は `npm run sns:add -- --list`。

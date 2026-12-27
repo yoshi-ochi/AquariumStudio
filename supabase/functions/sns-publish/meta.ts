@@ -35,19 +35,18 @@ export async function call(method: 'GET' | 'POST', url: string, token: string, p
 
 /** 鍵の持ち主（Instagram はプロアカウントの ID、Threads はユーザー ID）。
  * 統合ログインの鍵では /me はシステムユーザーなので、共有された Instagram アカウントを /me/assigned_instagram_accounts で引く。
- * 複数あるときは Secrets の IG_ACCOUNT_ID（または @ユーザー名 IG_USERNAME）で選ぶ */
-export async function whoAmI(p: Platform, token: string) {
+ * username は表 sns_accounts の名前。違うアカウントに投稿しないよう、一致するものが無ければ止める（ほかのアカウントで代用しない） */
+export async function whoAmI(p: Platform, token: string, username: string) {
   if (p === 'instagram') {
-    const r = await call('GET', `${IG}/me/assigned_instagram_accounts`, token, { fields: 'id,username' });
+    const r = await call('GET', `${IG}/me/assigned_instagram_accounts`, token, { fields: 'id,username', limit: 50 });
     const list = (r.data ?? []) as { id: string; username?: string }[];
-    const want = Deno.env.get('IG_ACCOUNT_ID');
-    const name = Deno.env.get('IG_USERNAME')?.replace(/^@/, '');
-    const a = list.find((x) => x.id === want || (name && x.username === name)) ?? (list.length === 1 ? list[0] : null);
-    if (!a) throw new Error(list.length ? `Instagram アカウントが${list.length}件あります。Secrets に IG_USERNAME を入れてください` : '鍵に Instagram アカウントが共有されていません');
-    return { id: String(a.id), username: String(a.username ?? '') };
+    const a = list.find((x) => x.username === username);
+    if (!a) throw new Error(`鍵に @${username} が共有されていません（いま使えるのは ${list.map((x) => `@${x.username}`).join('・') || 'なし'}）`);
+    return { id: String(a.id), username };
   }
   const r = await call('GET', `${TH}/me`, token, { fields: 'id,username' });
-  return { id: String(r.id), username: String(r.username ?? '') };
+  if (r.username !== username) throw new Error(`Threads の鍵は @${r.username} のものです（投稿先は @${username}）`);
+  return { id: String(r.id), username };
 }
 
 /** Threads：短期の鍵を60日の鍵に替える（Threads アプリの秘密鍵が Secrets にあるときだけ。すでに長期なら失敗するので呼び出し側で無視する） */

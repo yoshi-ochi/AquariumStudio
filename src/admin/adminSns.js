@@ -1,7 +1,9 @@
 import { esc, toast } from './adminUi.js';
+import { SnsAccounts } from './adminSnsAccounts.js';
 
 /**
  * SNS予約タブ：Claude が npm run sns:add で入れた下書きを、動画・画像・文面を見て1件ずつ承認する（supabase/sns.sql の sns_posts）。
+ * 日本語以外のアカウントは、アカウントで絞ると、表示中の承認待ちをまとめて承認できる（_bulk）。
  * 承認した予約だけが、決まった時刻に Edge Function sns-publish から投稿される。承認は DB のトリガーで管理者本人の操作に限っている。
  * 承認したあとに文面や時刻を変えると、承認は外れる（もう一度承認が要る）。
  */
@@ -32,6 +34,8 @@ export class SnsTab {
     this.rows = null;
     this.sel = null;
     this.filter = 'open';
+    this.acc = 'all'; // 表示するアカウント（sns_accounts の key）
+    this.accounts = new SnsAccounts(sb, () => this.rerender());
     this.urls = new Map(); // path → 期限つき URL（選んだ予約の分だけ作る）
     this.keys = null; // 鍵の状態（Edge Function の status）
     this.busy = false;
@@ -41,7 +45,7 @@ export class SnsTab {
   async _load() {
     if (this._loading) return;
     this._loading = true;
-    const res = await this.sb.from('sns_posts').select('*').order('scheduled_at', { ascending: true });
+    const [res] = await Promise.all([this.sb.from('sns_posts').select('*').order('scheduled_at', { ascending: true }), this.accounts.load()]);
     this._loading = false;
     if (res.error) {
       this.error = `読み込めませんでした（supabase/sns.sql を実行してください）：${res.error.message}`;
@@ -56,20 +60,22 @@ export class SnsTab {
       this._load();
       return `<section class="ad-card"><p class="ad-note">${esc(this.error || '読み込み中…')}</p></section>`;
     }
-    const shown = this.rows.filter((r) => inFilter(r, this.filter));
-    const count = (f) => this.rows.filter((r) => inFilter(r, f)).length;
+    const mine = this.rows.filter((r) => this.acc === 'all' || r.account === this.acc);
+    const shown = mine.filter((r) => inFilter(r, this.filter));
+    const count = (f) => mine.filter((r) => inFilter(r, f)).length;
     const x = this.rows.find((r) => r.id === this.sel);
     return `<div class="ad-split"><section class="ad-card">
       <h3>SNS予約 <small>承認したものだけが、予定の時刻に投稿されます</small></h3>
       <div class="ad-bar ad-seg" id="ad-sfilters">${FILTERS.map(([f, t]) => `<button data-filter="${f}" class="${this.filter === f ? 'active' : ''}">${t} ${count(f)}</button>`).join('')}
         <button id="ad-sreload">再読み込み</button></div>
+      ${this.accounts.pickerHtml(this.acc)}${this._bulkHtml()}
       <div class="ad-scroll"><table class="ad-table"><thead><tr><th>予定</th><th>SNS</th><th>状態</th><th>文面</th></tr></thead><tbody id="ad-slist">
       ${shown.map((r) => `<tr data-id="${r.id}" class="${r.id === this.sel ? 'sel' : ''}"><td>${esc(when(r.scheduled_at))}</td>
-        <td>${PLAT[r.platform]}<small>${KIND[r.kind] ?? r.kind}</small></td>
+        <td>${PLAT[r.platform]}<small>${esc(this.accounts.label(r.account))}・${KIND[r.kind] ?? r.kind}</small></td>
         <td><i class="ad-mst ${STATES[r.status][1]}">${STATES[r.status][0]}</i></td>
         <td class="ad-at">${esc(r.caption.slice(0, 60))}${r.caption.length > 60 ? '…' : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="ad-note">予約はありません</td></tr>'}
       </tbody></table></div>
-      ${this._keysHtml()}</section>
+      ${this._keysHtml()}${this.accounts.html(this.keys)}</section>
       <section class="ad-card ad-edit">${x ? this._detailHtml(x) : '<p class="ad-note">左の一覧から予約を選んでください。</p>'}</section></div>`;
   }
 
@@ -106,7 +112,7 @@ export class SnsTab {
       + (x.cover_path ? this._dlHtml(x.cover_path, '表紙をダウンロード', `${stem}-cover.jpg`) : '');
     const len = [...x.caption].length;
     const past = new Date(x.scheduled_at) <= new Date();
-    return `<h3>${PLAT[x.platform]}・${KIND[x.kind] ?? x.kind} <i class="ad-mst ${STATES[x.status][1]}">${STATES[x.status][0]}</i></h3>
+    return `<h3>${PLAT[x.platform]}（${esc(this.accounts.name(x.account))}）・${KIND[x.kind] ?? x.kind} <i class="ad-mst ${STATES[x.status][1]}">${STATES[x.status][0]}</i></h3>
       ${x.note ? `<p class="ad-note">${esc(x.note)}</p>` : ''}
       <div class="ad-sns-media">${media || '<p class="ad-note">素材なし（文章だけ）</p>'}</div>
       ${downloads ? `<div class="ad-acts">${downloads}</div>` : ''}
@@ -133,6 +139,8 @@ export class SnsTab {
       if (b) (this.filter = b.dataset.filter), this.rerender();
     });
     root.querySelector('#ad-sreload')?.addEventListener('click', () => ((this.rows = null), this.rerender()));
+    this.accounts.bind(root, (key) => ((this.acc = key), (this.sel = null), this.rerender()));
+    root.querySelector('#ad-sbulk')?.addEventListener('click', () => !this.busy && this._bulk(root));
     root.querySelector('#ad-skeys')?.addEventListener('click', () => this._checkKeys());
     root.querySelector('#ad-slist')?.addEventListener('click', (e) => {
       const tr = e.target.closest('[data-id]');
@@ -191,6 +199,35 @@ export class SnsTab {
     return false;
   }
 
+  /** まとめて承認できるもの：日本語以外のアカウントを1つ選んでいるときの、時刻がこれからの承認待ち */
+  _bulkRows() {
+    if (this.acc === 'all' || this.acc === 'ja' || this.filter === 'posted') return [];
+    return this.rows.filter((r) => r.account === this.acc && r.status === 'draft' && new Date(r.scheduled_at) > new Date());
+  }
+
+  _bulkHtml() {
+    const n = this._bulkRows().length;
+    return n ? `<div class="ad-acts"><button id="ad-sbulk" data-act="bulk" ${this.busy ? 'disabled' : ''}>承認待ち ${n}件をまとめて承認</button></div>` : '';
+  }
+
+  async _bulk(root) {
+    const rows = this._bulkRows();
+    if (!rows.length) return;
+    // 2回目を押すまでに中身が変わっていたら承認しない（更新時刻が同じ行だけを承認にする）
+    if (!this._sure(root, 'bulk', `${rows.length}件を ${this.accounts.name(this.acc)} へ、それぞれの時刻に投稿します。もう一度押して承認`)) return;
+    this.busy = true;
+    const errors = [];
+    for (const r of rows) {
+      const res = await this.sb.from('sns_posts').update({ status: 'approved' }).eq('id', r.id).eq('updated_at', r.updated_at).select().maybeSingle();
+      if (res.error) errors.push(res.error.message);
+      else if (!res.data) errors.push('内容が変わった予約があります。再読み込みしてください');
+      else this.rows = this.rows.map((x) => (x.id === r.id ? res.data : x));
+    }
+    this.busy = false;
+    toast(errors.length ? `${rows.length - errors.length}件を承認、${errors.length}件は承認できませんでした：${errors[0]}` : `${rows.length}件を承認しました。`, errors.length ? 'error' : undefined);
+    this.rerender();
+  }
+
   async _act(act, root) {
     const x = this.rows.find((r) => r.id === this.sel);
     if (!x) return;
@@ -199,7 +236,7 @@ export class SnsTab {
       if (root.querySelector('#ad-stext').value !== x.caption || minute(root.querySelector('#ad-swhen').value) !== minute(x.scheduled_at)) {
         return toast('文面か時刻が変わっています。先に「保存」してから承認してください。', 'error');
       }
-      if (!this._sure(root, 'approve', `${when(x.scheduled_at)} に ${PLAT[x.platform]} へ投稿します。もう一度押して承認`)) return;
+      if (!this._sure(root, 'approve', `${when(x.scheduled_at)} に ${PLAT[x.platform]}（${this.accounts.name(x.account)}）へ投稿します。もう一度押して承認`)) return;
       return this._update(x.id, { status: 'approved' }, '承認しました。予定の時刻に投稿されます。');
     }
     if (act === 'unapprove') return this._update(x.id, { status: 'draft' }, '承認を取り消しました。');

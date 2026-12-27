@@ -6,6 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const KINDS = { instagram: ['reel', 'image', 'carousel', 'story'], threads: ['text', 'image', 'video', 'carousel'] };
+/** 投稿先のアカウント（supabase/sns.sql の sns_accounts と同じ）。"account" を書かない予約は日本語 */
+export const ACCOUNTS = ['ja', 'en', 'ko', 'zh-TW', 'zh-HK', 'zh-CN', 'es', 'th'];
+/** ファイル名の言語の印（<名前>_en.mp4・<名前>_en_voice.mp4）。無ければ null */
+const langOf = (f) => path.basename(f).match(/_(ja|en|ko|zh-TW|zh-HK|zh-CN|es|th)(?:_voice)?\.[^.]+$/)?.[1] ?? null;
 const MAX_BYTES = 50 * 1024 * 1024; // ストレージ sns-media の1ファイルの上限（Supabase 無料プラン）
 const VIDEO = ['.mp4', '.mov'];
 const IMAGE = { instagram: ['.jpg', '.jpeg'], threads: ['.jpg', '.jpeg', '.png'] };
@@ -50,6 +54,9 @@ export function checkPost(p, root) {
   const warns = [];
   if (!KINDS[p.platform]) return { errors: [`platform は instagram か threads：${p.platform}`], warns };
   if (!KINDS[p.platform].includes(p.kind)) errors.push(`${p.platform} の kind は ${KINDS[p.platform].join(' / ')}：${p.kind}`);
+  const account = p.account ?? 'ja';
+  if (!ACCOUNTS.includes(account)) errors.push(`account は ${ACCOUNTS.join(' / ')}：${account}`);
+  if (p.platform !== 'instagram' && account !== 'ja') errors.push('日本語以外のアカウントは Instagram だけ');
   const at = new Date(p.at);
   if (!/[zZ]|[+-]\d\d:?\d\d$/.test(String(p.at ?? '')) || Number.isNaN(at.getTime())) errors.push(`at は時差つきの日時（例 2026-12-01T19:00+09:00）：${p.at}`);
   else if (at <= new Date()) errors.push(`at が過去です：${p.at}`);
@@ -64,6 +71,8 @@ export function checkPost(p, root) {
     if ([...caption].length > 2200) errors.push(`キャプションが2200文字を超えています（${[...caption].length}）`);
     const tags = caption.match(/#[^\s#]+/g) ?? [];
     if (tags.length > 30) errors.push(`ハッシュタグが30個を超えています（${tags.length}）`);
+    else if (tags.length > 5) (account === 'ja' ? warns : errors).push(`ハッシュタグは5個まで（${tags.length}）`);
+    if (account !== 'ja' && /[ぁ-んァ-ヶ]/.test(caption)) errors.push(`日本語（かな）が残っています：${account}`);
     if (p.kind === 'story' && caption) warns.push('ストーリーズにキャプションは付きません（文字は素材に入れる）');
   } else {
     if (threadsLength(caption) > 500) errors.push(`Threads の本文が500文字を超えています（${threadsLength(caption)}）`);
@@ -85,6 +94,8 @@ export function checkPost(p, root) {
       errors.push(`素材がありません：${rel}`);
       continue;
     }
+    const lang = langOf(file);
+    if ((lang ?? 'ja') !== account) errors.push(`素材の言語（${lang ?? '印なし'}）と投稿先（${account}）が違います：${rel}`);
     const ext = path.extname(file).toLowerCase();
     const t = typeOf(file);
     if (t === 'image' && !IMAGE[p.platform].includes(ext)) errors.push(`${p.platform} の画像は ${IMAGE[p.platform].join(' / ')} だけ：${rel}`);

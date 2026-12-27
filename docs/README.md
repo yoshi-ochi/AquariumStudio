@@ -43,6 +43,7 @@
 | モデル作成（ウミウシ） | `slug-model` | ワークツリー | `model-viewer` |
 | モデル作成（それ以外） | `creature-model` | ワークツリー | `model-viewer` |
 | SNS（Instagram・Threads） | `sns-post` ＋ `docs/sns/auto-post.md` | ワークツリー | `dev-reel` |
+| SNS（海外の Instagram） | `sns-post` ＋ `docs/sns/overseas.md` | ワークツリー | `dev-reel` |
 | SNS（X） | `sns-post` ＋ `docs/sns/x.md` | ワークツリー | `dev-reel` |
 | SNS（TikTok・YouTube） | `sns-post` ＋ `docs/sns/short-video.md` | ワークツリー | `dev-reel` |
 
