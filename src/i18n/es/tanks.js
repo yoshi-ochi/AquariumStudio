@@ -1,5 +1,12 @@
 /** スペイン語（中南米・米国）の訳（tanks）。分け方は src/i18n/en/ と同じ */
 export default {
+  // tanks/standUi.js
+  '台の高さ': 'Altura del soporte',
+  '1cm 下げる': 'Bajar 1 cm',
+  '1cm 上げる': 'Subir 1 cm',
+  '標準の高さ': 'Altura estándar',
+  'いちばん上の段の高さです。水槽は奥の端がかかる段に載り、高さを変えると一緒に動きます': 'Es la altura del nivel superior. La pecera se apoya en el nivel que queda bajo su borde trasero y se mueve al cambiar la altura',
+  '上に載せた水槽も一緒に上下します': 'Las peceras de encima suben y bajan con él',
   '自由に描く': 'Dibujo libre',
   '十字トンネル': 'Túnel en cruz',
   '円窓': 'Ventana redonda',

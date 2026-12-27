@@ -14,6 +14,7 @@ import { markWater, markSurface } from './waterLevel.js';
 import { tunnelShape, tunnelWater, tunnelSurface, tunnelDims } from './tunnelShape.js';
 import { buildLand } from './landShape.js';
 import { DECOR_BUILDERS, buildStandSkin } from '../decor/decorBuilders.js';
+import { buildStandBox } from './standBox.js';
 
 /** 水平な水面ジオメトリ（XZ 平面）を高さ y に置く */
 function addSurface(parent, geometry, y, x = 0) {
@@ -430,6 +431,7 @@ const BUILDERS = {
   up: buildLookUpTank,
   mammal: buildMammalTank,
   stand: buildStand,
+  standBox: buildStandBox,
   souvenirShop: buildSouvenirShop,
   cafe: buildCafe,
   researchLab: buildResearchLab,
@@ -450,7 +452,7 @@ const BUILDERS = {
   ...DECOR_BUILDERS,
 };
 
-/** 見た目（デザイン）を変えて体を作り直す。水槽台・説明プレートのデザインの差し替え用 */
+/** 見た目（デザイン）・高さを変えて体を作り直す。水槽台・説明プレートのデザインの差し替えと、台の高さ用 */
 export function rebuildBody(obj, def, opts = {}) {
   const old = obj.getObjectByName('body');
   const body = new THREE.Group();
