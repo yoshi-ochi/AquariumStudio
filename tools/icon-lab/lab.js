@@ -1,7 +1,7 @@
 import { ICONS } from './icons.js';
 import { S } from './kit.js';
 
-const NAMES = { now: 'いまのアイコン', '01_kumanomi': '1 クマノミ', '02_tank': '2 四角い水槽', '03_jinbei': '3 ジンベエと来館者', '04_round': '4 円形水槽', '05_penguin': '5 ペンギン', '06_tunnel': '6 トンネル水槽', '07_kurage': '7 ミズクラゲ', '08_trio': '8 人気の3種', '09_diorama': '9 水族館の箱庭', '10_chinanago': '10 チンアナゴ', final: '採用' };
+const NAMES = { now: 'いまのアイコン', '01_kumanomi': '1 クマノミ', '02_tank': '2 四角い水槽', '03_jinbei': '3 ジンベエと来館者', '04_round': '4 円形水槽', '05_penguin': '5 ペンギン', '06_tunnel': '6 トンネル水槽', '07_kurage': '7 ミズクラゲ', '08_trio': '8 人気の3種', '09_diorama': '9 水族館の箱庭', '10_chinanago': '10 チンアナゴ（採用）' };
 const NOW = '/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png';
 const load = (src) => new Promise((ok, ng) => { const m = new Image(); m.onload = () => ok(m); m.onerror = ng; m.src = src; });
 

@@ -3,8 +3,8 @@
  *   node tools/icon-lab/shoot.mjs serve                     … 開発サーバーと Chrome を起動したままにする（最初の読み込みに約1分。Ctrl+C か stop で終わる）
  *   node tools/icon-lab/shoot.mjs <出力フォルダ> [式 …]      … 描く。式は lab.js の window.lab の関数（省くと全案を1024pxで）
  *   node tools/icon-lab/shoot.mjs stop                      … serve を終わらせる
- * 採用した絵は icon('final')。アイコンは透過なし（RGB）で置く。大きさごとに
- *   ffmpeg -i icon_final.png -vf scale=192:192:flags=lanczos -pix_fmt rgb24 public/icon-192.png
+ * 採用した絵は icon('10_chinanago')。アイコンは透過なし（RGB）で置く。大きさごとに
+ *   ffmpeg -i icon_10_chinanago.png -vf scale=192:192:flags=lanczos -pix_fmt rgb24 public/icon-192.png
  * （ios の AppIcon-512@2x.png は 1024、apple-touch-icon.png は 180、favicon.png は 48）
  */
 import { spawn } from 'node:child_process';
@@ -39,7 +39,12 @@ async function serve() {
 
 async function draw(out, jobs) {
   fs.mkdirSync(out, { recursive: true });
-  const t = (await (await fetch(`http://127.0.0.1:${CDP}/json/list`)).json()).find((x) => x.type === 'page');
+  let t;
+  for (let i = 0; i < 60 && !t; i++) { // Chrome が立ち上がるまで待つ
+    t = await fetch(`http://127.0.0.1:${CDP}/json/list`).then((r) => r.json()).then((l) => l.find((x) => x.type === 'page')).catch(() => null);
+    if (!t) await sleep(500);
+  }
+  if (!t) throw new Error('Chrome につながらない（先に serve を動かす）');
   const ws = new WebSocket(t.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
   let id = 0;
