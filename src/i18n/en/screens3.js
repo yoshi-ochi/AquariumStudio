@@ -149,4 +149,13 @@ export default {
   'メールの報酬': 'Mail rewards',
   '{0}を環境保護区で初めて保護しました。': 'You protected {0} in the nature reserve for the first time.',
   'ベストショットの報酬': 'Best Shot reward',
+  '水族館スタンプで手に入ります。': 'Available from Aquarium Stamps.',
+  '生き物ガチャで手に入ります。': 'Available from the Creature Gacha.',
+  'プレゼントで手に入る限定種です。': 'A limited species received as a gift.',
+  '同盟の合同調査でも手に入ります。': 'Also available from alliance joint expeditions.',
+  '採取できる場所': 'Where to catch',
+  '{0}の採取画面を開く': 'Open the expedition screen for {0}',
+  'ウミウシモードの調査隊で捕れます（ウミウシ館の解放が必要）。': 'Caught by Sea Slug Mode teams (requires the Sea Slug Hall).',
+  '旗か名前をタップすると、採取画面を開きます。': 'Tap a flag or name to open the expedition screen.',
+  '手に入れ方': 'How to get it',
 };

@@ -22,6 +22,14 @@ export class ExpeditionView {
     this.methodId = null; // 選んだ漁法
   }
 
+  /** 図鑑の地図から：採取地 dest を、その種が捕れる隊（通常／ウミウシ）と漁法を選んだ状態にする */
+  aim(dest, creature) {
+    this.focus = dest;
+    this.slugMode = isSlugId(creature) && !!this.hasSlug?.();
+    const m = methodsAt(getDestination(dest), this.slugMode ? 'slug' : 'normal').find((x) => x.catches.includes(creature));
+    if (m) this.methodId = m.method.id;
+  }
+
   html() {
     const ex = this.expeditions;
     const level = this.economy.stage.level;

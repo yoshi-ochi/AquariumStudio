@@ -6,18 +6,18 @@ import { icon } from './icons.js';
 import { t } from '../i18n/i18n.js';
 
 /** 右側の操作ボタン（ホームのメールなどと同じ線アイコン＋短いラベル） */
-const TOOLS = [['home', 'move', t('立地')], ['trips', 'survey', t('調査隊')], ['stamps', 'stamp', t('スタンプ')]];
+const TOOLS = [['home', 'move', t('立地')], ['trips', 'survey', t('調査隊')], ['stamps', 'stamp', t('スタンプ')], ['zukan', 'zukan', t('図鑑')]];
 
 /**
- * 地図ページ：採取地・自分の立地・同盟の仲間とフレンドの水族館を表示する。「スタンプ」で現実の水族館のスタンプ帳（stampView.js）を開く。
+ * 地図ページ：採取地・自分の立地・同盟の仲間とフレンドの水族館を表示する。「スタンプ」で現実の水族館のスタンプ帳（stampView.js）、「図鑑」で生き物図鑑を開く。
  * 開くと自分の立地を中心に表示する（立地が無ければ日本全体）。世界全体はピンチ・ホイールで縮小して見る。
  * 採取地のブイ・水族館のピンをタップすると onDest / onPlace を呼ぶ。仲間とフレンドは縮尺で名前・ピン・非表示が変わる（mapPins.js）。
  * 立地の位置決め（「立地」／「移転」）：ボタンで位置決めモードに入り、その間だけ地図のタップが候補地の印になる（ピンは反応しない）。
  * 候補地は何度でも置き直せ、下の帯の「ここに移転する」で初めて確定する（onHomeSet）。「やめる」か地図を閉じると元の立地のまま。
  */
 export class MapPage {
-  constructor({ el, getHome, getLevel, getMoveCost, canAfford, isTripDone, loadPlaces, onDest, onPlace, onHomeSet, onTrips, onStamps, toast }) {
-    Object.assign(this, { el, getHome, getLevel, getMoveCost, canAfford, isTripDone, loadPlaces, onDest, onPlace, onHomeSet, onTrips, onStamps, toast });
+  constructor({ el, getHome, getLevel, getMoveCost, canAfford, isTripDone, loadPlaces, onDest, onPlace, onHomeSet, onTrips, onStamps, onZukan, toast }) {
+    Object.assign(this, { el, getHome, getLevel, getMoveCost, canAfford, isTripDone, loadPlaces, onDest, onPlace, onHomeSet, onTrips, onStamps, onZukan, toast });
     this.picking = false;
     this.cand = null; // 位置決め中の候補地 { lat, lon }（確定前）
     this.places = [];
@@ -37,6 +37,7 @@ export class MapPage {
       if (id === 'home') this._setPicking(!this.picking);
       else if (id === 'trips') this.onTrips();
       else if (id === 'stamps') this.onStamps();
+      else if (id === 'zukan') this.onZukan();
     });
     el.querySelector('#map-pick').addEventListener('click', (e) => {
       const act = e.target.closest('button[data-pick]')?.dataset.pick;
