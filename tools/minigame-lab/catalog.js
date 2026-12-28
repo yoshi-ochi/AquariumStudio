@@ -1,6 +1,6 @@
 /** 30本の一覧。load は開いたときだけ読む。kind：app＝アプリ内のミニゲーム、solo＝別アプリ */
 /** まだ遊べないもの（一覧では「制作中」と出す） */
-const WIP = new Set('s06 s10'.split(' '));
+const WIP = new Set([]);
 const a = (id, file, name, tag, line, use) => ({ id, name, tag, line, use, wip: WIP.has(id), kind: id[0] === 'a' ? 'app' : 'solo', load: () => import(`./${id[0] === 'a' ? 'app' : 'solo'}/${id}-${file}.js`) });
 export const GAMES = [
   a('a01', 'feeding', '給餌タイム', '采配', 'お腹をすかせた魚にエサを配る。落としすぎると水がよごれる'),

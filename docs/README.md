@@ -65,6 +65,7 @@
 | `layout-viewer` | 間取りの確認（4つの間取りの外観・全館・各階の模型と、各階のマス目） | 5183 |
 | `moss-lab` | 苔の殻（シェルテクスチャ）の試作。層の数・厚み・風の切り替えと負荷の計測 | 5183 |
 | `fish-intake` | 魚種追加ツール（参考画像の登録） | 5180 |
+| `minigame-lab` | ミニゲームの試作30本（遊んで採用・要改良・不採用を付ける。`tools/minigame-lab/README.md`） | 5195 |
 | `app-preview` | iPhone アプリ用ビルドの確認（先に `npx vite build --mode app`） | 5177 |
 | `prod-web` / `prod-admin` | 本番の Web アプリ / 管理者ツール | — |
 
