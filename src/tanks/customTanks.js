@@ -4,6 +4,7 @@
  *   例: cx_box_150_60_45（幅150・高さ60・奥行45cm） / cx_cylinder_120_150_120
  *   通路のある水槽・円窓・見上げ型は shapeSpecs.js
  *   描いた形: cx_poly_<高さcm>_<頂点>（頂点は10cm単位の x.z を36進で '-' 区切り）
+ *   図形を重ねた形: cx_polyc_…（同じ書き方で、頂点は1cm単位。曲線があるので細かい）。仕様では fine: true
  */
 import { addDef, hasDef, getDef } from './tankData.js';
 import { polyArea, isSimplePoly } from './polyTank.js';
@@ -24,7 +25,7 @@ export const BUILD_SHAPES = {
   ...SHAPE_SPECS,
 };
 const ID_RE = /^cx_(box|cylinder)_(\d+)_(\d+)_(\d+)$/;
-const POLY_RE = /^cx_poly_(\d+)_([0-9a-z]+\.[0-9a-z]+(?:-[0-9a-z]+\.[0-9a-z]+){2,39})$/;
+const POLY_RE = /^cx_poly(c?)_(\d+)_([0-9a-z]+\.[0-9a-z]+(?:-[0-9a-z]+\.[0-9a-z]+){2,39})$/;
 const H = 3600;
 
 const clamp = (v, [lo, hi]) => Math.min(hi, Math.max(lo, Math.round(Number(v) || lo)));
@@ -32,14 +33,15 @@ const clamp = (v, [lo, hi]) => Math.min(hi, Math.max(lo, Math.round(Number(v) ||
 /** 寸法（cm）を範囲内に丸める。円柱は奥行＝直径 */
 export function normalizeSpec(spec) {
   if (SHAPE_SPECS[spec.shape]) return normalizeShape(spec);
-  const { shape, w, h, d, pts } = spec;
+  const { shape, w, h, d, pts, fine } = spec;
   if (shape === 'poly') {
     // 頂点を格子に合わせ、左上を原点へ寄せる
     const q = (pts ?? []).map(([x, z]) => [Math.round(x), Math.round(z)]).filter(([x, z], i, a) => i === 0 || x !== a[i - 1][0] || z !== a[i - 1][1]);
     const mx = Math.min(...q.map((p) => p[0]));
     const mz = Math.min(...q.map((p) => p[1]));
-    const norm = q.map(([x, z]) => [Math.min(DRAW_GRID.w, x - mx), Math.min(DRAW_GRID.d, z - mz)]);
-    return { shape: 'poly', h: clamp(h, BUILD_SHAPES.poly.limits.h), pts: norm };
+    const k = fine ? DRAW_GRID.unit : 1;
+    const norm = q.map(([x, z]) => [Math.min(DRAW_GRID.w * k, x - mx), Math.min(DRAW_GRID.d * k, z - mz)]);
+    return { shape: 'poly', h: clamp(h, BUILD_SHAPES.poly.limits.h), pts: norm, ...(fine && { fine: true }) };
   }
   const s = BUILD_SHAPES[shape] ? shape : 'box';
   const L = BUILD_SHAPES[s].limits;
@@ -48,14 +50,14 @@ export function normalizeSpec(spec) {
 }
 
 export const customId = (spec) =>
-  SHAPE_SPECS[spec.shape] ? shapeId(spec) : spec.shape === 'poly' ? `cx_poly_${spec.h}_${spec.pts.map(([x, z]) => `${x.toString(36)}.${z.toString(36)}`).join('-')}` : `cx_${spec.shape}_${spec.w}_${spec.h}_${spec.d}`;
+  SHAPE_SPECS[spec.shape] ? shapeId(spec) : spec.shape === 'poly' ? `cx_poly${spec.fine ? 'c' : ''}_${spec.h}_${spec.pts.map(([x, z]) => `${x.toString(36)}.${z.toString(36)}`).join('-')}` : `cx_${spec.shape}_${spec.w}_${spec.h}_${spec.d}`;
 
 /** 描いた形が水槽にできるか（3点以上・辺が交差しない） */
 export const validPoly = (spec) => spec.shape !== 'poly' || (spec.pts.length >= 3 && isSimplePoly(spec.pts));
 
-/** 頂点（10cm単位）→ 中心を原点にした m 単位 */
-function polyMeters(pts) {
-  const u = DRAW_GRID.unit / 100;
+/** 頂点（10cm単位。fine なら1cm単位）→ 中心を原点にした m 単位 */
+function polyMeters({ pts, fine }) {
+  const u = (fine ? 1 : DRAW_GRID.unit) / 100;
   const xs = pts.map((p) => p[0]);
   const zs = pts.map((p) => p[1]);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
@@ -65,7 +67,7 @@ function polyMeters(pts) {
 
 export function parseCustomId(id) {
   const p = POLY_RE.exec(id ?? '');
-  if (p) return normalizeSpec({ shape: 'poly', h: +p[1], pts: p[2].split('-').map((s) => s.split('.').map((v) => parseInt(v, 36))) });
+  if (p) return normalizeSpec({ shape: 'poly', fine: !!p[1], h: +p[2], pts: p[3].split('-').map((s) => s.split('.').map((v) => parseInt(v, 36))) });
   const m = ID_RE.exec(id ?? '');
   return m ? normalizeSpec({ shape: m[1], w: +m[2], h: +m[3], d: +m[4] }) : parseShapeId(id);
 }
@@ -82,7 +84,7 @@ export function specFields(s) {
 /** 水量（m³） */
 export function volumeOf(spec) {
   if (SHAPE_SPECS[spec.shape]) return shapeVolume(spec);
-  if (spec.shape === 'poly') return spec.pts.length >= 3 ? polyArea(polyMeters(spec.pts)) * (spec.h / 100) : 0;
+  if (spec.shape === 'poly') return spec.pts.length >= 3 ? polyArea(polyMeters(spec)) * (spec.h / 100) : 0;
   const [w, h, d] = [spec.w / 100, spec.h / 100, spec.d / 100];
   return spec.shape === 'cylinder' ? Math.PI * (w / 2) ** 2 * h : w * h * d;
 }
@@ -97,11 +99,12 @@ export function customDef(spec) {
     return { id: shapeId(s), name: shapeName(s), shape: s.shape, size: { w: s.w / 100, h: s.h / 100, d: s.d / 100 }, ...shapeExtra(s), price: Math.round((buildPrice(s) * 1.1) / 100) * 100, custom: true };
   }
   if (s.shape === 'poly') {
-    const poly = polyMeters(s.pts);
+    const poly = polyMeters(s);
     const w = Math.max(...poly.map((p) => p[0])) * 2;
     const d = Math.max(...poly.map((p) => p[1])) * 2;
     // 描いた形は手間がかかるので、さらに1割高い
-    return { id: customId(s), name: t('特注 自由形 {0}角・高さ{1}cm', [s.pts.length, s.h]), shape: 'poly', poly, size: { w, h: s.h / 100, d }, volume: volumeOf(s), price: Math.round((buildPrice(s) * 1.1) / 100) * 100, custom: true };
+    const name = s.fine ? t('特注 組み合わせ形 {0}×{1}×{2}cm', [Math.round(w * 100), Math.round(d * 100), s.h]) : t('特注 自由形 {0}角・高さ{1}cm', [s.pts.length, s.h]);
+    return { id: customId(s), name, shape: 'poly', poly, ...(s.fine && { curved: true }), size: { w, h: s.h / 100, d }, volume: volumeOf(s), price: Math.round((buildPrice(s) * 1.1) / 100) * 100, custom: true };
   }
   const name = s.shape === 'cylinder' ? t('特注円形 Φ{0}×高さ{1}cm', [s.w, s.h]) : t('特注 {0}×{1}×{2}cm', [s.w, s.d, s.h]);
   return { id: customId(s), name, shape: s.shape, size: { w: s.w / 100, h: s.h / 100, d: s.d / 100 }, price: buildPrice(s), custom: true };
