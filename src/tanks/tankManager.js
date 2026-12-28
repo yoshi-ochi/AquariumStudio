@@ -18,7 +18,7 @@ import { FLOOR_COUNT, STORY_H, floorLevel } from '../building/blueprint.js';
 import { applyWater, snapLevel } from './waterLevel.js';
 import { updateTankLod } from './tankLod.js';
 import { updateFlow } from './tankFlow.js';
-import { syncDiscPlate } from './discTank.js';
+import { syncDiscCradle } from './discTank.js';
 import { touchAppeal, appealVersion } from './appealVersion.js';
 import { loadVariants } from '../breeding/variants.js';
 import { sizedDef, snapHeight, standTop } from './standHeight.js';
@@ -460,7 +460,7 @@ export class TankManager {
     touchAppeal(); // 物を置いた・動かした・撤去したあとに呼ばれる（エリアのテーマのボーナスは置き場所で決まる）
     for (const o of this.objects.values()) {
       if (o.userData.floor !== floor) continue;
-      syncDiscPlate(o, this.defOf(o));
+      syncDiscCradle(o, this.defOf(o));
       if (o.userData.embed || this.defOf(o).atrium) continue;
       o.position.y = this.elevationAt(this.defOf(o), o.position.x, o.position.z, floor, o.rotation.y) - (o.userData.drop ?? 0);
     }

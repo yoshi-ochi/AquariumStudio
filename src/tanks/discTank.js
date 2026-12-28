@@ -4,7 +4,7 @@ import { waterSurfaceMesh } from '../water/waterSurface.js';
 
 /**
  * 円窓：横（正面）から見ると円形に見える水槽。寝かせた円筒（軸は奥行 z）で、クラゲの大水槽のように正面から全体を眺める。
- * 底は曲面なので砂は敷かない。壁に埋め込んだときは、四角い壁の穴の四隅を板でふさぐ（syncDiscPlate）
+ * 底は曲面なので砂は敷かない。壁に埋め込むときは、壁に丸い穴を開ける（room/wallHoles.js）
  */
 const SEG = 72;
 
@@ -62,23 +62,12 @@ export function buildDiscTank(g, def) {
     cradle.lineTo(x, R - Math.sqrt(R * R - x * x));
   }
   const len = Math.max(d * 0.5, d - 0.16);
-  mesh(new THREE.ExtrudeGeometry(cradle, { depth: len, bevelEnabled: false }).translate(0, 0, -len / 2), MATERIALS.frame);
-
-  // 壁に埋め込んだときだけ出す、四隅の板
-  const hole = new THREE.Shape([[-R, 0], [R, 0], [R, w], [-R, w]].map(([x, y]) => new THREE.Vector2(x, y)));
-  hole.holes.push(new THREE.Path().absarc(0, R, R - 0.002, 0, Math.PI * 2, true));
-  const plate = mesh(new THREE.ExtrudeGeometry(hole, { depth: 0.02, bevelEnabled: false, curveSegments: SEG }), MATERIALS.trim);
-  plate.name = 'disc-plate';
-  plate.visible = false;
+  mesh(new THREE.ExtrudeGeometry(cradle, { depth: len, bevelEnabled: false }).translate(0, 0, -len / 2), MATERIALS.frame).name = 'disc-cradle';
 
   g.userData.interior = { shape: 'box', floorY: t, halfW: ri, halfD: di / 2, waterTop: top, disc: { r: ri, cy: R } };
 }
 
-/** 円窓の四隅の板を、埋め込みの状態に合わせる（壁の面の位置に出す） */
-export function syncDiscPlate(tank, def) {
-  if (def.shape !== 'disc') return;
-  const plate = tank.getObjectByName('body').getObjectByName('disc-plate');
-  const e = tank.userData.embed;
-  plate.visible = !!e;
-  if (e) plate.position.z = def.size.d * (e.ratio - 0.5) - 0.021; // embed.js の placeEmbedded：前面が壁から d × (1 − ratio) 出る
+/** 床置き用の受け台は、壁に埋め込んだら隠す（壁から四角くはみ出すため） */
+export function syncDiscCradle(tank, def) {
+  if (def.shape === 'disc') tank.getObjectByName('body').getObjectByName('disc-cradle').visible = !tank.userData.embed;
 }
