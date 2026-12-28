@@ -31,7 +31,8 @@ import { Room } from './room/room.js';
 import { CELL, FloorPlan } from './room/floorPlan.js';
 import { setRoomWalls } from './room/wallLook.js';
 import { defaultRoomSettings, defaultLight, normalizeLight, zoneLookOf, setZoneLook } from './room/roomData.js';
-import { findRunByKey, placeEmbedded, holesFor } from './room/embed.js';
+import { findRunByKey, hallRuns, placeEmbedded, holesFor, inPartWall } from './room/embed.js';
+import { PartWalls } from './room/partWalls.js';
 import { SkyTanks } from './room/skyTanks.js';
 import { normalizeLook } from './tanks/tankLook.js';
 import { flowPatch } from './tanks/tankFlowUi.js';
@@ -111,7 +112,7 @@ import { RefuseView } from './ui/refuseView.js';
 import { setupRefusePrompt } from './ui/refusePrompt.js';
 import { ExpandPanel } from './ui/expandPanel.js';
 import { ZoneView } from './building/buildingViews.js';
-import { migrateToLayout, relocateInvalid, migrateLayoutV4, migrateGridV5, migrateGridV6, migrateWingV6, freeFloorSpot, zonesForLegacyStage } from './building/migrate.js';
+import { migrateToLayout, relocateInvalid, migrateLayoutV4, migrateGridV5, migrateGridV6, migrateWingV6, zonesForLegacyStage } from './building/migrate.js';
 import { FishingScene } from './expedition/fishingScene.js';
 import { zoneOf } from './expedition/husbandry.js';
 import { isSlugId } from './expedition/slugMode.js';
@@ -311,22 +312,6 @@ async function boot() {
     manager.add('atriumTank', { ...ATRIUM_TANK_POS, floor: 0 });
     manager.setFloor(economy.floor);
   }
-  /** 各階に階段を1つずつ置く（なければ、その階の最初の展示室の左奥の隅に近い空いた床へ。動かすのは自由、撤去はできない） */
-  function ensureStairs() {
-    const def = getDef('stairs');
-    for (const floor of floorOrder(unlocked)) {
-      if ([...manager.objects.values()].some((o) => o.userData.floor === floor && manager.defOf(o).stairs)) continue;
-      // 展示室がない階（地下の機械室だけなど）はバックヤードに置く
-      const open = ZONES.filter((z) => z.floor === floor && unlocked.has(z.id) && !z.facility && z.type !== 'outdoor');
-      const zone = open.find((z) => z.type === 'hall') ?? open[0];
-      const type = zone?.type === 'hall' ? CELL.FLOOR : CELL.YARD;
-      // 左奥（-X・-Z）の隅から少し内側
-      const [x0, z0] = zone?.rects[0] ?? [];
-      const corner = zone && { x: (x0 - GRID_X / 2) * CELL_SIZE + 1.5, z: (z0 - GRID_Z0) * CELL_SIZE + 2.5 };
-      const spot = zone && freeFloorSpot({ manager, floor, unlocked, hx: def.size.w / 2, hz: def.size.d / 2, target: corner, type });
-      if (spot) manager.add('stairs', { ...spot, floor });
-    }
-  }
   /** 階段で行ける上下の階（なければ null） */
   function stairsTo(floor, dir) {
     // ウミウシ館だけの階（3F 以上）は、ウミウシ館の中だけでつながる（本館・別館の階段からは行かない）
@@ -361,7 +346,7 @@ async function boot() {
   }
   /** 埋め込み水槽を壁に合わせ直し、穴あきの壁を作り直す */
   function refreshRoom() {
-    const runs = room.plan.runs();
+    const runs = hallRuns(room.plan, manager); // 部屋の壁と、置いた「壁」
     const holes = [];
     for (const tank of manager.embeddedObjects()) {
       const def = manager.defOf(tank);
@@ -377,7 +362,8 @@ async function boot() {
       } else {
         delete tank.userData.embed;
         const b = room.plan.bounds(CELL.FLOOR);
-        tank.position.set(b.cx, 0, b.cz);
+        if (inPartWall(e)) tank.position.y = 0; // 置いた「壁」を撤去した：その場の床へ下ろす
+        else tank.position.set(b.cx, 0, b.cz);
         toast(tr('{0} の埋め込み先の壁がなくなったため、床に戻しました', [def.name]));
       }
     }
@@ -401,7 +387,6 @@ async function boot() {
     scenery.sync(LAYOUT.id, unlocked);
     manager.extraAppeal = (unlocked.has('pool') ? POOL_APPEAL : 0) + Object.entries(OUTDOOR_APPEAL).reduce((s, [id, n]) => s + (unlocked.has(id) ? n : 0), 0);
     ensureAtriumTank();
-    ensureStairs();
     room.applyLook(roomSettings);
     room.setLights(roomSettings.lights);
     refreshRoom();
@@ -451,6 +436,7 @@ async function boot() {
     wingShell.visible = floorView && wings + slugs > 0;
     wingShell.position.y = -drop;
   }
+  const partWalls = new PartWalls({ room, manager, getSettings: () => roomSettings, onMoved: () => (wallsDirty = true) });
   applyRoom(true);
   const views = new ViewModes({
     sceneMgr, cameraCtl, room, manager, pool, scenery, labels: zoneLabels, railEl: $('view-rail'),
@@ -481,7 +467,13 @@ async function boot() {
     getGrowMode: () => interior.growMode,
     getFloraRadius: () => interior.floraRadius,
     getSkins: (kind) => decor.ownedSkins(kind),
+    getWallLook: (o) => partWalls.lookOf(o),
     onAction: (action, obj, value) => {
+      if (action.startsWith('pwall-') || action === 'look-color-pwall') {
+        partWalls.edit(obj, action, value);
+        if (action !== 'look-color-pwall') customizer.renderPanel(); // 色を選んでいる間は描き直さない
+        return;
+      }
       if (action.startsWith('skin-')) {
         if (!decor.canUseSkin(getDef(obj.userData.defId).skin, action.slice(5))) return;
         manager.setSkin(obj, action.slice(5));
@@ -1171,7 +1163,7 @@ async function boot() {
     $('mode-title').textContent = hallTitle();
     roomBackBtn.hidden = false;
     syncRoomClear();
-    shell.setHint(HINT.hall);
+    shell.setHint(hall.placing ? HINT.place : HINT.hall);
   }
   /** 2Dの部屋の編集から、部屋を選ぶ画面に戻る */
   function leaveRoomEdit() {
@@ -2199,6 +2191,7 @@ async function boot() {
   function frame(dt, time, gameDt = dt) {
     clock.elapsedTime = time;
     updateViewShift();
+    partWalls.update();
     if (wallsDirty) refreshRoom();
     interiorCam.update(dt);
     updateWater(clock.elapsedTime);
@@ -2228,6 +2221,7 @@ async function boot() {
     sceneMgr.farView = camDist > FAR_VIEW;
     room.updateCut(camDist, dt);
     room.updateOcclusion(sceneMgr.camera.position, cameraCtl.controls.target, dt);
+    partWalls.updateCaps();
     life.crowd.setVisible(showVisitors && views.mode === 'floor' && mode !== 'interior-edit' && mode !== 'tank' && !mapPage.isOpen);
     if (!visiting && introDone && !rewardBusy()) tutorial.check(); // ログインボーナスなどの獲得アイテム一覧を閉じてから
     if (guide.active && mode === 'home') visitWalk.endOwn(); // 案内はホームのボタンを指すので俯瞰に戻す

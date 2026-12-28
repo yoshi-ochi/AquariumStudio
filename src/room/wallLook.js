@@ -71,6 +71,19 @@ export function setRoomWalls(settings, plan, zoneId, look) {
   for (const w of roomWallFaces(plan, zoneId)) setWallLook(settings, plan.floor, w, look);
 }
 
+/** 部屋 zoneId の壁でいちばん長く使われている見た目 { color, type }（壁の無い部屋は部屋の設定） */
+export function mainWallLook(settings, plan, zoneId) {
+  const sum = new Map();
+  for (const w of roomWallFaces(plan, zoneId)) {
+    const { color, type } = wallLookOf(settings, plan, w);
+    const key = `${color}|${type}`;
+    sum.set(key, { color, type, n: (sum.get(key)?.n ?? 0) + w.e - w.s });
+  }
+  const top = [...sum.values()].sort((a, b) => b.n - a.n)[0];
+  const look = zoneLookOf(settings, zoneId);
+  return top ? { color: top.color, type: top.type } : { color: look.wall, type: look.wallType };
+}
+
 /** 面の両端のワールド座標 [[x0, z0], [x1, z1]] */
 export function faceEnds(plan, w) {
   const at = (s) => (w.axis === 'x' ? plan.cellMin(s, w.line) : plan.cellMin(w.line, s));

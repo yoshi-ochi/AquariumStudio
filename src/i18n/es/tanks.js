@@ -29,7 +29,6 @@ export default {
   '特注 {0}×{1}×{2}cm': 'A medida {0}×{1}×{2} cm',
   'お土産': 'Recuerdos',
   'カフェ': 'Cafetería',
-  '階段は移せません': 'Las escaleras no se pueden mover',
   '吹き抜けの大水槽は移せません': 'La gran pecera del atrio no se puede mover',
   '壁に埋め込んだ物は、壁から外してから選んでください': 'Separa de la pared los objetos empotrados antes de seleccionarlos',
   '丸い岩': 'Roca redonda',

@@ -1,5 +1,6 @@
 import { WALKABLE } from '../room/floorPlan.js';
 import { TankManager } from '../tanks/tankManager.js';
+import { hiddenInWall } from '../room/embed.js';
 import { inTunnelPass } from '../tanks/tunnelShape.js';
 
 /** 観客の体の半径(m)。壁・水槽からこれだけ離れて歩く */
@@ -14,7 +15,7 @@ export class WalkNav {
   /** plan: FloorPlan、objects: その階の物（Object3D） */
   constructor(plan, objects, manager) {
     this.plan = plan;
-    this.boxes = objects.filter((o) => !o.userData.embed && !manager.defOf(o).walk).map((o) => {
+    this.boxes = objects.filter((o) => !hiddenInWall(o) && !manager.defOf(o).walk).map((o) => {
       const { hx, hz } = TankManager.footprintHalf(manager.defOf(o), o.rotation.y);
       return { x: o.position.x, z: o.position.z, hx, hz, obj: o, def: manager.defOf(o) };
     });

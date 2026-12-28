@@ -1,6 +1,6 @@
 import { ib } from '../ui/iconBtn.js';
 import { GroupMover } from './groupMover.js';
-import { cannotRemove, removalSummary, roomIdOf, roomObjects } from '../tanks/groupRemove.js';
+import { removalSummary, roomIdOf, roomObjects } from '../tanks/groupRemove.js';
 import { CATEGORY } from '../tanks/tankData.js';
 import { askConfirm } from '../ui/dialog.js';
 import { icon } from '../ui/icons.js';
@@ -10,7 +10,7 @@ import { LOCALE, t } from '../i18n/i18n.js';
  * まとめて撤去の操作（館内レイアウト編集）。
  *   選ぶ：物をタップして足す・外す（選び方とパネルの枠は一括移築 groupMover.js と同じ）→ 確認 → 撤去
  *   clearRoom：部屋にある物をすべて撤去する（部屋の編集の「クリア」）
- * 水槽と中の生き物は在庫へ戻り、ほかの物は払い戻し（1つずつの撤去と同じ）。階段は残す。
+ * 水槽と中の生き物は在庫へ戻り、ほかの物は払い戻し（1つずつの撤去と同じ）。
  */
 export class GroupRemover extends GroupMover {
   constructor({ isBreeding, ...rest }) {
@@ -24,8 +24,8 @@ export class GroupRemover extends GroupMover {
     return [...this.picked];
   }
 
-  _blocked(obj) {
-    return cannotRemove(this.manager, obj);
+  _blocked() {
+    return '';
   }
 
   /** 選んだ物と同じ部屋にある水槽をすべて選ぶ */
@@ -79,7 +79,7 @@ export class GroupRemover extends GroupMover {
     await this._confirmRemove(objs, {
       title: t('部屋のレイアウトをすべてクリア'),
       lead: t('「{0}」に置いてある物 {1}点をすべて撤去します。', [name, objs.length]),
-      keep: t('・階段・壁・床・天井・照明はそのまま残ります'),
+      keep: t('・部屋の壁・床・天井・照明はそのまま残ります'),
     });
     this.busy = false;
   }

@@ -60,7 +60,6 @@ export default {
   // interaction/buildInPlace.js
   '四角': 'Box',
   '円形': 'Round',
-  '自由形': 'Freeform',
   '床をドラッグして水槽の範囲を決めます（10cm単位）。視点は2本指で動かせます。': 'Drag on the floor to set the tank’s area (10 cm steps). Move the view with two fingers.',
   '水槽の中心から外へドラッグして、円の大きさを決めます（直径10cm単位）。視点は2本指で動かせます。': 'Drag outward from the center to set the circle’s size (10 cm diameter steps). Move the view with two fingers.',
   '床をタップして水槽の角を順に置きます（10cm単位）。最後の角と最初の角は自動でつながります。': 'Tap the floor to place the tank’s corners in order (10 cm steps). The last corner joins the first automatically.',
@@ -100,7 +99,6 @@ export default {
   '移す先の階を選び、置きたい場所をタップするか見本をドラッグします。別の階では、今と同じ位置（真上・真下）に見本が出ます。互いの位置と向きはそのまま保ちます。': 'Choose the floor to move to, then tap a spot or drag the preview. On another floor, the preview appears directly above or below. Positions and directions relative to each other are kept.',
   'ここに移築する': 'Move here',
   // interaction/groupRemover.js・tanks/groupRemove.js
-  '階段は撤去できません': 'Stairs can’t be removed',
   '水槽などを複数選んで、一度に撤去する': 'Select several tanks or objects and remove them at once',
   '撤去する物をタップして選びます（もう一度タップで外す）。水槽と中の生き物は在庫に戻ります。': 'Tap items to remove (tap again to deselect). Tanks and their creatures go back to your stock.',
   '同じ部屋の水槽を全部選ぶ': 'Select all tanks in this room',
@@ -114,7 +112,6 @@ export default {
   'この部屋に撤去できる物がありません': 'There’s nothing to remove in this room',
   '部屋のレイアウトをすべてクリア': 'Clear the whole room layout',
   '「{0}」に置いてある物 {1}点をすべて撤去します。': 'Remove all {1} items placed in “{0}”.',
-  '・階段・壁・床・天井・照明はそのまま残ります': '· Stairs, walls, floor, ceiling and lights stay as they are',
   // interaction/hallInteraction.js
   '{0}・レイアウト{1}個': '{0} · {1} layout items',
   '{0} をコピーしました。置く場所を続けてタップできます（やめるときは「貼り付け終了」）': 'Copied {0}. Keep tapping to place copies (tap “Stop pasting” when done)',
@@ -202,4 +199,21 @@ export default {
   '塗り壁': 'Plaster',
   '木目': 'Wood grain',
   'レンガ': 'Brick',
+  // 置ける壁・その場の水槽建造（room/partWalls.js・interaction/buildInPlace.js）
+  '水槽を埋め込んだ壁は、水槽を壁から外してから選んでください': 'This wall has a tank built into it. Take the tank out of the wall first',
+  '衝立': 'Folding screen',
+  '壁 1m': 'Wall 1 m',
+  '壁 3m': 'Wall 3 m',
+  '壁 6m': 'Wall 6 m',
+  '部屋の壁に合わせる': 'Match room walls',
+  'この壁だけに決めた素材と色を消して、部屋の壁と同じにします。': 'This clears the material and color chosen for this wall only and matches it to the room walls.',
+  '壁の見た目': 'Wall look',
+  'この壁だけの見た目です。': 'This look is for this wall only.',
+  '部屋の壁と同じ見た目です。部屋の壁を変えると、この壁も変わります。': 'Same look as the room walls. If you change the room walls, this wall changes too.',
+  '水槽を壁際に置いて「近くの壁に埋め込む」を押すと、この壁にも埋め込めます。': ' You can also build a tank into this wall: place it beside the wall and tap “Embed in nearby wall”.',
+  '壁の裏に水槽の奥が収まりません。壁を部屋の内側へ動かしてください': 'The back of the tank doesn’t fit behind the wall. Move the wall further into the room',
+  '寸法を決めて、置く所の床をタップします（ドラッグで動かせます）。視点は2本指で動かせます。': 'Set the size, then tap the floor where you want it (drag to move). Use two fingers to move the view.',
+  '90°回す': 'Turn 90°',
+  'まだ置く所が決まっていません': 'Choose where to place it',
+  '・部屋の壁・床・天井・照明はそのまま残ります': '· Room walls, floor, ceiling and lights stay as they are',
 };

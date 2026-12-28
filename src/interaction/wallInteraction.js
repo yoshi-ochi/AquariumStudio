@@ -1,3 +1,4 @@
+import { hiddenInWall } from '../room/embed.js';
 import * as THREE from 'three';
 import { TankManager } from '../tanks/tankManager.js';
 import { WALL_EDITS } from '../building/blueprint.js';
@@ -72,7 +73,7 @@ export class WallInteraction {
     const vertical = a !== c;
     const mid = vertical ? [x, z + plan.cell / 2] : [x + plan.cell / 2, z];
     return [...this.manager.objects.values()].some((o) => {
-      if (o.userData.floor !== plan.floor || o.userData.embed) return false;
+      if (o.userData.floor !== plan.floor || hiddenInWall(o)) return false;
       const { hx, hz } = TankManager.footprintHalf(this.manager.defOf(o), o.rotation.y);
       return Math.abs(o.position.x - mid[0]) < hx && Math.abs(o.position.z - mid[1]) < hz;
     });

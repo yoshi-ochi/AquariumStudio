@@ -11,10 +11,10 @@ const TAU = Math.PI * 2;
 const EPS = 0.005; // 縁が触れるだけなら重なりにしない（m）
 const norm = (a) => ((a % TAU) + TAU) % TAU;
 
-/** 移築できない物なら理由を返す（壁に埋めた物・壁掛け・階段・吹き抜けの大水槽） */
+/** 移築できない物なら理由を返す（壁に埋めた物・壁掛け・水槽を埋め込んである「壁」・吹き抜けの大水槽） */
 export function cannotMove(manager, o) {
   const def = manager.defOf(o);
-  if (def.stairs) return t('階段は移せません');
+  if (def.partWall && [...manager.objects.values()].some((x) => x.userData.embed?.key?.startsWith(`wall:${o.userData.uid}:`))) return t('水槽を埋め込んだ壁は、水槽を壁から外してから選んでください');
   if (def.atrium) return t('吹き抜けの大水槽は移せません');
   if (o.userData.embed || def.wallMount) return t('壁に埋め込んだ物は、壁から外してから選んでください');
   return '';

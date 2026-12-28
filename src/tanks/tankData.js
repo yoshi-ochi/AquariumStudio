@@ -4,6 +4,7 @@ import { byCount } from '../decor/decorData.js';
 import { FURNITURE_DEFS, FURNITURE_GROUPS } from '../decor/furniture/data.js';
 import { HOST_DEFS, HOST_GROUPS } from '../flora/slugHostItems.js';
 import { SEAWEED_EXTRA } from '../flora/seaweedItems.js';
+import { CEILING_H } from '../room/roomData.js';
 // オブジェクト定義（データのみ。メッシュ生成は tankBuilder.js）
 // 単位はすべてメートル。size は回転0のときの幅(x)・高さ(y)・奥行(z)。
 
@@ -50,7 +51,11 @@ export const STRUCTURE_DEFS = [
   { id: 'boxStand180', name: t('ボックス台 180cm'), shape: 'standBox', size: { w: 1.8, h: 0.4, d: 0.8 }, price: 12000, supportsTanks: true, heightRange: { min: 0.05, max: 2 } },
   { id: 'stepStand120', name: t('ひな壇 120cm（3段）'), shape: 'standBox', steps: 3, size: { w: 1.2, h: 0.9, d: 1.5 }, price: 15000, supportsTanks: true, heightRange: { min: 0.15, max: 2 } },
   { id: 'stepStand240', name: t('ひな壇 240cm（3段）'), shape: 'standBox', steps: 3, size: { w: 2.4, h: 0.9, d: 1.5 }, price: 28000, supportsTanks: true, heightRange: { min: 0.15, max: 2 } },
-  { id: 'wall', name: t('仕切り壁'), shape: 'wall', size: { w: 3, h: 2.4, d: 0.12 }, price: 8000 },
+  { id: 'wall', name: t('衝立'), shape: 'wall', size: { w: 3, h: 2.4, d: 0.12 }, price: 8000 },
+  // 部屋を仕切る壁：高さは部屋の壁と同じ。色と壁材を変えられ、水槽を埋め込める（room/partWalls.js）
+  { id: 'partWall1', name: t('壁 1m'), shape: 'partWall', partWall: true, size: { w: 1, h: CEILING_H, d: 0.12 }, price: 6000 },
+  { id: 'partWall3', name: t('壁 3m'), shape: 'partWall', partWall: true, size: { w: 3, h: CEILING_H, d: 0.12 }, price: 15000 },
+  { id: 'partWall6', name: t('壁 6m'), shape: 'partWall', partWall: true, size: { w: 6, h: CEILING_H, d: 0.12 }, price: 28000 },
   { id: 'staffDoor', name: t('飼育員用ドア'), shape: 'staffDoor', size: { w: 0.9, h: 2.05, d: 0.14 }, price: 20000, wallMount: true },
   { id: 'researchLab', name: t('研究室'), shape: 'researchLab', size: { w: 1.8, h: 2, d: 1.2 }, price: 200000, yardOnly: true },
   { id: 'breedingTank', name: t('繁殖水槽'), shape: 'breedingTank', size: { w: 1.6, h: 1.3, d: 0.9 }, price: 80000, yardOnly: true },
@@ -64,8 +69,8 @@ export const STRUCTURE_DEFS = [
   { id: 'souvenirShop', name: t('お土産店'), shape: 'souvenirShop', size: { w: 1.5, h: 1.9, d: 1.1 }, price: 30000, hidden: true },
   { id: 'cafe', name: t('カフェ'), shape: 'cafe', size: { w: 1.7, h: 1.9, d: 1.3 }, price: 50000, hidden: true },
   { id: 'entrance', name: t('館内入口'), shape: 'entrance', size: { w: 3, h: 2.8, d: 0.6 }, price: 30000 },
-  // 階の移動用の階段：各階に1つずつ自動で置く（動かすのは自由、撤去はできない）
-  { id: 'stairs', name: t('階段'), shape: 'stairs', size: { w: 1.4, h: 2.6, d: 3.2 }, price: 0, hidden: true, stairs: true },
+  // 階の移動用の階段：置くのも撤去も自由（無料）。以前は各階に1つずつ自動で置いていた（id: 'stairs'。定義が無いので、以前のセーブの分は読み込むときに消える）
+  { id: 'stairway', name: t('階段'), shape: 'stairs', size: { w: 1.4, h: 2.6, d: 3.2 }, price: 0, stairs: true },
   // 説明プレート：水槽のそばに立てる解説板（デザインは内装ガチャで増える）
   { id: 'infoPlate', name: t('説明プレート'), shape: 'infoPlate', size: { w: 0.5, h: 1.05, d: 0.3 }, price: 8000, skin: 'plate' },
   // 内装ガチャで出る館内オブジェ（unlock: 'gacha'。当たった数だけ置ける。price は「解放」だったころの値段で、切り替え後は 0 になる＝decorPrice）。src/decor/

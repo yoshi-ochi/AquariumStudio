@@ -163,7 +163,6 @@ export default {
   'ボックス台 180cm': 'Tarima 180 cm',
   'ひな壇 120cm（3段）': 'Tarima escalonada 120 cm (3 niveles)',
   'ひな壇 240cm（3段）': 'Tarima escalonada 240 cm (3 niveles)',
-  '仕切り壁': 'Pared divisoria',
   '飼育員用ドア': 'Puerta de personal',
   '研究室': 'Laboratorio',
   '繁殖水槽': 'Pecera de cría',

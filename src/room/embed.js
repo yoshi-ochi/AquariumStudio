@@ -1,16 +1,49 @@
 /**
  * 壁への水槽埋め込み。
  * embed = { key, along, ratio, bottom }
- *   key    : 壁ランのキー（同じ直線・同じ向き）
- *   along  : ラン方向の座標（axis='x' なら x、'z' なら z）
+ *   key    : 壁ランのキー（同じ直線・同じ向き）。置いた「壁」（tankData.js の partWall）は `wall:<uid>:f`（表）・`:b`（裏）
+ *   along  : ラン方向の座標（axis='x' なら x、'z' なら z）。置いた「壁」では、壁の中心からの位置（壁を動かすと水槽もついてくる）
  *   ratio  : 奥行きのうち壁の向こうに入る割合 0.5（半分）〜 1（前面が壁と面一）
  *   bottom : 水槽底面の高さ(m)
  */
 export const EMBED_RATIO_MIN = 0.5;
 export const EMBED_RATIO_MAX = 1;
 
-export const runPoint = (run, along) => (run.axis === 'x' ? [along, run.line] : [run.line, along]);
-export const alongOf = (run, x, z) => (run.axis === 'x' ? x : z);
+/** 置いた「壁」のランは、中心 base と向き dir（±1）を持ち、along を壁の中心から測る */
+const toWorld = (run, along) => (run.base === undefined ? along : run.base + run.dir * along);
+export const runPoint = (run, along) => (run.axis === 'x' ? [toWorld(run, along), run.line] : [run.line, toWorld(run, along)]);
+export function alongOf(run, x, z) {
+  const a = run.axis === 'x' ? x : z;
+  return run.base === undefined ? a : (a - run.base) * run.dir;
+}
+
+const PART = 'wall:';
+/** 置いた「壁」への埋め込みか */
+export const inPartWall = (embed) => !!embed?.key?.startsWith(PART);
+/** 部屋の壁の中に入っていて、通り道をふさがない物か（置いた「壁」の水槽は、裏へ出た分が部屋の中にある） */
+export const hiddenInWall = (o) => !!o.userData.embed && !inPartWall(o.userData.embed);
+
+/** 置いた「壁」o（定義 def）の、表と裏の面のラン */
+export function partWallRuns(o, def) {
+  const { w, d } = def.size;
+  const [s, c] = [Math.round(Math.sin(o.rotation.y)), Math.round(Math.cos(o.rotation.y))]; // 向きは90度ごと
+  const axis = c ? 'x' : 'z';
+  const line = axis === 'x' ? o.position.z : o.position.x;
+  const base = axis === 'x' ? o.position.x : o.position.z;
+  const face = (side, n) => ({ kind: 'part', key: `${PART}${o.userData.uid}:${side}`, axis, line: line + (n * (s + c) * d) / 2, from: -w / 2, to: w / 2, base, dir: c || -s, normal: [n * s, n * c] });
+  return [face('f', 1), face('b', -1)];
+}
+
+/** 水槽を埋め込める壁のもと：部屋の壁と、その階に置いた「壁」 */
+export function hallRuns(plan, manager) {
+  const out = [...plan.runs()];
+  for (const o of manager.objects.values()) {
+    if (o.userData.floor !== plan.floor) continue;
+    const def = manager.defOf(o);
+    if (def.partWall) out.push(...partWallRuns(o, def));
+  }
+  return out;
+}
 /** 壁の内向き法線が水槽の前面(+Z)になる回転 */
 export const runTheta = (run) => Math.atan2(run.normal[0], run.normal[1]);
 
@@ -92,7 +125,7 @@ export function placeEmbedded(tank, def, run, embed) {
 }
 
 /**
- * 壁に開ける穴（ラン座標系）。奥行が深く、裏のバックヤードなどの向こうの壁まで届くときは、その壁にも開ける
+ * 壁に開ける穴（ラン座標系。at は階の座標での位置）。奥行が深く、裏のバックヤードなどの向こうの壁まで届くときは、その壁にも開ける
  * （開けないと、水槽の中に壁が見える）。side = 水槽の正面が、壁のランの法線と同じ側なら 1、裏なら -1
  */
 export function holesFor(def, embed, run, runs) {
@@ -106,11 +139,14 @@ export function holesFor(def, embed, run, runs) {
   const n = run.normal[0] + run.normal[1];
   const depth = def.size.d * embed.ratio; // 壁の向こう側へ出る奥行き（外壁の張り出しの深さ）
   const out = [];
+  const [px, pz] = runPoint(run, embed.along);
   for (const r of runs) {
-    if (r.axis !== run.axis || r.kind === 'rail' || r.kind === 'shutter' || embed.along < r.from || embed.along > r.to) continue;
-    const behind = (run.line - r.line) * n; // 埋め込んだ壁から奥への距離
+    const along = alongOf(r, px, pz);
+    if (r.axis !== run.axis || r.kind === 'rail' || r.kind === 'shutter' || along < r.from || along > r.to) continue;
+    let behind = (run.line - r.line) * n; // 埋め込んだ壁から奥への距離
+    if (run.kind === 'part' && r.key.slice(0, -1) === run.key.slice(0, -1)) behind = 0; // 置いた「壁」の表と裏は1枚の板
     if (behind < -1e-6 || behind >= depth) continue;
-    out.push({ ...base, key: r.key, side: Math.sign((r.normal[0] + r.normal[1]) * n), depth: depth - behind });
+    out.push({ ...base, along, at: run.axis === 'x' ? px : pz, key: r.key, side: Math.sign((r.normal[0] + r.normal[1]) * n), depth: depth - behind });
   }
   return out;
 }

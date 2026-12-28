@@ -1,15 +1,11 @@
 import { zoneAt } from '../building/blueprint.js';
 import { REFUND_RATE } from '../management/stageData.js';
 import { CATEGORY } from './tankData.js';
-import { t } from '../i18n/i18n.js';
 
 /**
  * まとめて撤去の計算（館内レイアウト編集の「まとめて撤去」と、部屋ごとの「クリア」）。
  * 実際に撤去するのは interaction/hallInteraction.js の removeMany。
  */
-
-/** 撤去できない物なら理由を返す */
-export const cannotRemove = (manager, o) => (manager.defOf(o).stairs ? t('階段は撤去できません') : '');
 
 /** 物が置いてある部屋の id。壁に埋めた物・壁掛けは中心が壁の裏にあるので、正面の少し手前の部屋にする */
 export function roomIdOf(manager, o) {
@@ -19,8 +15,8 @@ export function roomIdOf(manager, o) {
   return zoneAt(o.userData.floor, x, z)?.id ?? null;
 }
 
-/** 部屋にある、撤去できる物 */
-export const roomObjects = (manager, zoneId) => [...manager.objects.values()].filter((o) => !cannotRemove(manager, o) && roomIdOf(manager, o) === zoneId);
+/** 部屋にある物 */
+export const roomObjects = (manager, zoneId) => [...manager.objects.values()].filter((o) => roomIdOf(manager, o) === zoneId);
 
 /** 撤去したときの払い戻し（水槽本体は在庫へ戻るので、水槽内レイアウトの分だけ） */
 export function refundOf(manager, o) {

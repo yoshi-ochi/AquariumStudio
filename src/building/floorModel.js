@@ -1,3 +1,4 @@
+import { hiddenInWall } from '../room/embed.js';
 import * as THREE from 'three';
 import { FloorPlan, CELL } from '../room/floorPlan.js';
 import { TankManager } from '../tanks/tankManager.js';
@@ -59,7 +60,7 @@ export function buildFloorModel({ floor, unlocked, manager = null }) {
   });
   walls.raycast = () => {};
   g.add(walls);
-  const objs = manager ? [...manager.objects.values()].filter((o) => o.userData.floor === floor && !o.userData.embed) : [];
+  const objs = manager ? [...manager.objects.values()].filter((o) => o.userData.floor === floor && !hiddenInWall(o)) : [];
   if (objs.length) {
     const items = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.4 }), objs.length);
     objs.forEach((o, k) => {

@@ -149,6 +149,10 @@ export const ACTIONS = {
   shapeBox: '<path d="M3 8l5-4h13v12l-5 4H3zM3 8h13v12M16 8l5-4"/>',
   shapeCyl: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/>',
   shapePoly: '<path d="M4 9l7-5.5 9 4-2 11-10 2z"/><path d="M4 9h.01M11 3.5h.01M20 7.5h.01M18 18.5h.01M8 20.5h.01" stroke-width="3.2"/>',
+  shapeTunnel: '<path d="M3 20V5h18v15M3 20h5v-6a4 4 0 0 1 8 0v6h5"/>',
+  shapeCross: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/><circle cx="12" cy="12" r="2.2"/>',
+  shapeDisc: '<circle cx="12" cy="11" r="8"/><path d="M4.5 13.5c2.5-1.5 5-1.5 7.5 0s5 1.5 7.5 0M8 21h8"/>',
+  shapeUp: '<path d="M3 4h18v7H3zM12 21v-7M9 17l3-3 3 3"/>',
   // ---- カタログの分類
   stairs: '<path d="M3 20h4.5v-4H12v-4h4.5V8H21M3 20V16M21 8V4"/>',
   rock: '<path d="M3 19.5l2-8 4.5-5 6 1.5 4 5 1.5 6.5zM9.5 6.5l1.5 6-6-1M11 12.5l5 1.5 3.5-1M11 12.5l-1 7"/>',
