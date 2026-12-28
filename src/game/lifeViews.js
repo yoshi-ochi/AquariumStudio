@@ -13,6 +13,7 @@ import { growPanel, growSpecies, shownCounts } from '../ui/growPanel.js';
 import { part } from '../ui/sheetPatch.js';
 import { updateQty } from '../ui/creatureGrid.js';
 import { refuseRow, refuseAct } from '../ui/refuseView.js';
+import { zukanMap } from '../ui/zukanMap.js';
 import { coin as yen, dia } from '../ui/currency.js';
 import { gain } from '../ui/rewardReveal.js';
 import { EARN, cardFor } from '../management/walletData.js';
@@ -109,12 +110,12 @@ export class ZukanView {
   }
 
   _pop(id, col) {
-    // 並び：和名 → 学名 → レア度など → 全長・水温 → 説明 → 星の育成 → 受取拒否 → 色違い → 繁殖ロードマップ
+    // 並び：和名 → 学名 → レア度など → 全長・水温 → 説明 → 星の育成 → 採取できる場所 → 受取拒否 → 色違い → 繁殖ロードマップ
     const c = getCreature(id);
     const sci = c.sci || c.aka ? `<small class="zk-sci">${c.sci ? `<i>${c.sci}</i>` : ''}${c.aka ? tr('{0}別名 {1}', [c.sci ? tr(' ・ ') : '', c.aka]) : ''}</small>` : '';
     const facts = `<div class="zk-note"><small>${tr('全長 {0} ・ {1}', [c.len >= 1 ? `${c.len}m` : `${Math.round(c.len * 100)}cm`, WATER[zoneOf(id)].label])}</small><small class="zk-text">${NOTES[id] ?? ''}</small></div>`;
     const road = this.backyard ? roadmapHtml(this.backyard.breeding, this.expeditions, id) : '';
-    return `<div class="cg-pop" style="--tip:${((col + 0.5) / 4) * 100}%">${growPanel({ expeditions: this.expeditions, manager: this.manager, id, qty: this.qty, sub: sci, note: facts, after: refuseRow(this.expeditions, id) + (this.backyard ? colorRow(this, id) : '') + road })}</div>`;
+    return `<div class="cg-pop" style="--tip:${((col + 0.5) / 4) * 100}%">${growPanel({ expeditions: this.expeditions, manager: this.manager, id, qty: this.qty, sub: sci, note: facts, after: zukanMap(id, this.economy.stage.level) + refuseRow(this.expeditions, id) + (this.backyard ? colorRow(this, id) : '') + road })}</div>`;
   }
 
   html() {
@@ -179,6 +180,10 @@ export class ZukanView {
   act(act, id) {
     if (act === 'rf-open') {
       this.onRefuse?.(); // 設定の画面へ（main.js）
+      return false;
+    }
+    if (act === 'zk-place') {
+      this.onPlace?.(...id.split('|')); // 採取画面へ（main.js）
       return false;
     }
     if (refuseAct(this.expeditions, act, id)) return true;

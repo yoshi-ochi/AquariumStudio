@@ -1726,6 +1726,7 @@ async function boot() {
       gameSheet.openPanel('expedition');
     },
     onStamps: () => gameSheet.openPanel('stamps'),
+    onZukan: () => gameSheet.openPanel('zukan'),
     getMoveCost: () => relocateCost(economy.stage.level),
     canAfford: (cost) => economy.canAfford(cost),
     // 地図の確認ボタン（費用を出した「ここに移転する」）を押したときだけ呼ばれる。できなかったら false
@@ -1837,6 +1838,10 @@ async function boot() {
   setVariantShotsReady(() => gameSheet.view === 'zukan' && gameSheet.render());
   setBreedShotsReady(() => gameSheet.view === 'breed' && gameSheet.render());
   life.panels.zukan.view.onRefuse = () => gameSheet.openPanel('refuse');
+  life.panels.zukan.view.onPlace = (dest, creature) => {
+    expeditionView.aim(dest, creature); // 図鑑の地図の旗から
+    gameSheet.openPanel('expedition');
+  };
   const gameSheet = new GameSheet({
     el: $('game-sheet'), economy, inventory, expeditions, ops, previews, toast,
     panels: {

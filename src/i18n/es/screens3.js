@@ -140,4 +140,13 @@ export default {
   'メールの報酬': 'Recompensas del correo',
   '{0}を環境保護区で初めて保護しました。': 'Protegiste {0} en la reserva natural por primera vez.',
   'ベストショットの報酬': 'Recompensa de Mejor toma',
+  '水族館スタンプで手に入ります。': 'Se consigue con los Sellos del acuario.',
+  '生き物ガチャで手に入ります。': 'Se consigue en el Gacha de criaturas.',
+  'プレゼントで手に入る限定種です。': 'Especie limitada que se recibe como regalo.',
+  '同盟の合同調査でも手に入ります。': 'También se consigue en las expediciones conjuntas de la alianza.',
+  '採取できる場所': 'Dónde se captura',
+  '{0}の採取画面を開く': 'Abrir la pantalla de expedición de {0}',
+  'ウミウシモードの調査隊で捕れます（ウミウシ館の解放が必要）。': 'Se captura con un equipo en modo babosas marinas (requiere el Pabellón de babosas marinas).',
+  '旗か名前をタップすると、採取画面を開きます。': 'Toca una bandera o un nombre para abrir la pantalla de expedición.',
+  '手に入れ方': 'Cómo conseguirlo',
 };
