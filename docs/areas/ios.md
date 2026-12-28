@@ -3,10 +3,11 @@
 最終更新：2026-12-27
 
 ## いまの状態
-- **App Store**：1.2.1（ビルド 16。英語対応）まで公開済み（2026-12-19 に確認）。出し方は `docs/iphone-release.md` の手順6。次に審査を通す版は、先に `MARKETING_VERSION` を上げる。OTA の下限 `minNativeVersion` は 1.2.2（次に審査を通す版）。
+- **App Store**：1.2.2 まで公開済み（2026-12-28 に確認）。出し方は `docs/iphone-release.md` の手順6。次に審査を通す版は、先に `MARKETING_VERSION` を上げる。OTA の下限 `minNativeVersion` は 1.2.2。
 - **ストアの掲載**：日本語と英語（English (U.S.)。1.2.1 から）。英語のアプリ名は「Aquarium Studio - Akusuta」（「Aquarium Studio」はほかの開発者が使用中）。App内課金12商品の英語の商品名は、商品ごとの版2に入れ、2026-12-19 に審査へ提出した（通るまでは日本語だけが出る）。
 - **作り**：Capacitor 8（`capacitor.config.json`、appId `com.aquariumstudio.akusuta`）。Codemagic の `ios-testflight`（手で動かす。TestFlight まで）と `ios-release`（`v*` のタグで TestFlight → 審査に提出 → 通ったら自動で公開）。main への push では動かない。
-- **ライブアップデート（OTA）**：`@capawesome/capacitor-live-update` を自前の配信で使う。main へのマージで `deploy.yml` が `/AquariumStudio/ota/` に zip と `ota/latest.json` を置き、アプリは起動の画面で最新と比べ、古ければ取って SHA-256 を確かめ、その場で切り替える（電波が無い・遅いときは今の版で始め、次の起動で切り替える。`src/app/liveUpdate.js`）。壊れた版は戻す（20秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。実機は未確認。
+- **ライブアップデート（OTA）**：`@capawesome/capacitor-live-update` を自前の配信で使う。main へのマージで `deploy.yml` が `/AquariumStudio/ota/` に zip と `ota/latest.json` を置き、アプリは起動の画面で最新と比べ、古ければ取って SHA-256 を確かめ、その場で切り替える（電波が無い・遅いときは今の版で始め、次の起動で切り替える。`src/app/liveUpdate.js`）。壊れた版は戻す（20秒以内に起動を知らせない／3回続けて準備まで届かない／起動に失敗）。1.2.2 の実機で届くのを確かめた（2026-12-28）。
+- **差分の更新**：変わったファイルだけを Worker の `/ota/` から取る。だめなら zip（約22MB）を丸ごと取る。一覧が無い 1.2.2 の同梱の版からの1回目は zip。GitHub の Variables の `OTA_FILES_BASE`（Worker の URL）が無ければ zip だけ。仕組みと公開の順は `docs/iphone-release.md` の「差分」。実機は未確認。
 - **配信コンテンツ**（`docs/remote-content.md`）：輪郭で作った新種は、マージだけでアプリに届く。実機は未確認。
 - **課金**：別のアカウントで復元すると、買い切りの解放だけを移す（`iap_transfer`。ダイヤとパスは元に残る。実機は未確認）。ダイヤ・調査隊の解放・「購入を復元」は TestFlight の実機で確かめた（2026-12-02）。館長パスは `aquastu.pass.30days`（非更新サブスクリプションのつもり。RevenueCat ではその種類だが、App Store Connect の API では非消耗型と出る。#386。旧 `aquastu.pass30` は返金用に受け付けるだけ。審査の提出に足さない）。購入・復元の間は全画面の待ち画面（`src/ui/purchaseWait.js`）。
 - **ログイン**：メール・Google・Apple（`docs/social-login.md`）。ゲスト（Supabase の匿名アカウント）は 2026-12 に新規を廃止。前からのゲスト（12/26 に15人、うち課金1人）は続けて遊べ、1日1回、登録を案内する（`src/ui/guestNotice.js`）。Supabase の匿名ログインは 2026-12-26 にオフにした（戻さない。理由は `docs/dev-notes.md`）。
@@ -25,12 +26,12 @@
 - 復元の移動（SQL と Edge Function は 2026-12-26 に本番へ入れた）：TestFlight で、あるアカウントで買い切りを買う → ログアウトして別のアカウントで「購入を復元」し、解放が移るか確かめる。
 - App内課金の版2（英語の商品名。12商品）の審査の結果を確かめる。
 - 館長パスを30日後に買い直せるか確かめ、商品を作り直すか決める（#386）。
-- 1.2.2 の審査：審査メモ・概要・新機能の文は `docs/iphone-release.md`・`docs/appstore-listing.md` のもの。5.1.1(v)（ログインなしで使えること）や 1.2（ベストショットの通報・ブロック）を指摘されたら、審査メモの説明で返す。公開されたら GitHub の Variables の `OTA_HOLD_NATIVE` を消す。
+- 次の審査：公開されたら `OTA_HOLD_NATIVE` を消し、`gh workflow run deploy.yml --ref main` で配信をやり直す（消すだけでは次のマージまで届かない。1.2.2 で抜けた）。
 - 配信先は27地域（日・米・加・韓・台・香港・マカオ・マレーシア・シンガポール・インドネシア・フィリピン・タイ・豪・NZ・中南米13）。館長パスも同じ。2026-12-23に追加した19地域は反映を確かめる。現地代理人などが要る EU・英・エクアドル・ペルー・ウルグアイは足さない。インドネシアは法令上 IGRS レーティングと PSE 登録が要る（未対応。続けるか判断する）。
 - App Store Connect の「Appのプライバシー」を、上のマニフェストと同じ内容にする（1.2.2 の提出の前に「写真またはビデオ」「そのほかのユーザコンテンツ」を足す）。
 
 TestFlight か公開版の iPhone で確かめる：
-- OTA（1.2.0 向けの配信は 2026-12-19 に始めた）：マージ後に閉じて1回開き直し（この仕組みが入った版から）、右上の版に `(sha)` が付くか・機内モードで起動できるか。
+- OTA：差分で届くか（差分の入った版に1度更新したあとの、次のマージで。右上の `(sha)` が変わる）・更新したあと機内モードで起動できるか。
 - 英語（1.2.1）：iPhone の 設定 → アプリ → アクスタ → 言語 を English にして、最初の画面と位置の許可の確認が英語で出るか（出なければ `src/i18n/i18n.js` の判定にネイティブの言語を足す）。
 - ログイン：Apple のシート、Google の Safari からの戻り、連携、アカウント削除。署名のエラーが出たら、App ID の Sign In with Apple を確かめ、古いプロファイルを消してビルドし直す（`docs/social-login.md`）。
 - 前からのゲストに登録の案内が出るか。Apple を登録 → ログアウトして Apple で入り直し、同じ水族館に入れるか。館長パス（新しい ID）の購入と期限の表示。
@@ -51,7 +52,7 @@ TestFlight か公開版の iPhone で確かめる：
 - 共有の閲覧ページ（`share.html`）はアプリに入れない（`vite.config.js` の `--mode app`）。
 - Capacitor のプラグイン（`registerPlugin` の戻り値）を、async 関数の戻り値や `resolve()` の値にしない。`then` を持つように見えるので、Promise がそれを呼んで止まる。`{ RC }` のように包むか、プロパティに置く。
 - 起動画面の右上の版は、Web版は `MARKETING_VERSION`（`vite.config.js`）、アプリは端末の版（OTA の版ならコミットの短い ID を添える）。
-- OTA で出すのは、遊びの調整・不具合の修正・画面の改善だけ（利用許諾契約 3.3.1(B)、審査ガイドライン 2.5.2）。新しい機能・大きな変更・課金・ログイン・集めるデータの変更は、審査を通す版で出す。プラグインや Info.plist などを変えたら `MARKETING_VERSION` を上げて `npm run ota:native`（しないと CI が OTA を出さない）。画面に「更新」「ダウンロード」と出さない。プラグインは zip を取るとき端末の識別子（identifierForVendor）を `X-Capawesome-Device-Id` で GitHub Pages に送るが、こちらは記録も読みもしないので申告の対象にしていない。
+- OTA で出すのは、遊びの調整・不具合の修正・画面の改善だけ（利用許諾契約 3.3.1(B)、審査ガイドライン 2.5.2）。新しい機能・大きな変更・課金・ログイン・集めるデータの変更は、審査を通す版で出す。プラグインや Info.plist などを変えたら `MARKETING_VERSION` を上げて `npm run ota:native`（しないと CI が OTA を出さない）。画面に「更新」「ダウンロード」と出さない。プラグインは zip を取るとき端末の識別子（identifierForVendor）を `X-Capawesome-Device-Id` で GitHub Pages と自前の Worker に送るが、こちらは記録も読みもしないので申告の対象にしていない。
 - App Store で版を出したら、次のビルドの前に `MARKETING_VERSION`（`project.pbxproj` の2か所）を App Store Connect の次の版と同じにする。公開済みの版の番号では TestFlight に送れない。
 - Mac が無いので、ビルドの失敗は Codemagic のログを見て直す。鍵や証明書の値はチャットに書かない。
 - Xcode に入れるファイルを足すときは `ios/App/App.xcodeproj/project.pbxproj` を手で編集する（`cap sync` はこのファイルを書き換えない）。
