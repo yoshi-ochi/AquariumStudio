@@ -4,6 +4,7 @@
  *   node tools/ota/pack.mjs --out dist/ota
  *   --src <dir>   zip にするフォルダ（既定 dist-app）
  *   --out <dir>   出力先（<id>.zip と latest.json）
+ * 環境変数 OTA_FILES_BASE：差分の更新を中継する Worker の URL（worker/src/ota.js）。あれば files/<id>/ に1ファイルずつも置く
  * 環境変数 OTA_HOLD_NATIVE：配らないネイティブの版（カンマ区切り。審査中の版など）
  */
 import fs from 'node:fs';
@@ -12,6 +13,7 @@ import crypto from 'node:crypto';
 import { zipSync } from 'fflate';
 import { buildInfo } from './buildInfo.mjs';
 import { readNative, fingerprint } from './native.mjs';
+import { MANIFEST, writeFiles } from './manifest.mjs';
 
 const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -25,8 +27,8 @@ if (native.fingerprint !== fingerprint()) {
   console.error('ネイティブの部分（プラグイン・Info.plist など）が tools/ota/native.json の記録と違います。npm run ota:native で minNativeVersion を上げてください。OTA は出しません');
   process.exit(2);
 }
-if (!fs.existsSync(path.join(src, 'index.html'))) {
-  console.error(`${src} に index.html がありません。先に npx vite build --mode app を実行してください`);
+if (!fs.existsSync(path.join(src, 'index.html')) || !fs.existsSync(path.join(src, MANIFEST))) {
+  console.error(`${src} に index.html か ${MANIFEST} がありません。先に npx vite build --mode app を実行してください`);
   process.exit(1);
 }
 
@@ -57,6 +59,8 @@ const sha256 = crypto.createHash('sha256').update(zip).digest('hex');
 
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, `${info.id}.zip`), zip);
+const base = (process.env.OTA_FILES_BASE ?? '').trim().replace(/\/$/, '');
+if (base) writeFiles(src, path.join(out, 'files', info.id));
 const hold = (process.env.OTA_HOLD_NATIVE ?? '').split(',').map((v) => v.trim()).filter(Boolean);
 const latest = {
   schema: 1,
@@ -69,6 +73,7 @@ const latest = {
   url: `${info.id}.zip`, // latest.json からの相対
   sha256,
   size: zip.length,
+  ...(base ? { files: `${base}/ota/${info.id}` } : {}), // 差分で取るときの URL（?href= を付ける）
   builtAt: new Date().toISOString(),
 };
 fs.writeFileSync(path.join(out, 'latest.json'), `${JSON.stringify(latest, null, 2)}\n`);

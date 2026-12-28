@@ -4,6 +4,7 @@
  *   /?ota-mock&ota-seq=0           … 同梱の版を古いことにして、更新の確認→取得→SHA-256→次の版の設定まで通す
  *   読み込み直す                    … 「次の起動」として、次の版に切り替わる（右上の版に ID が付く）
  *                                    （起動の画面で取れたときは、自分で読み込み直して切り替わる）
+ *   latest.json に files があれば差分で取る（手元で試す手順は docs/iphone-release.md の「差分」）
  *   &ota-native=1.1.0              … 古いアプリ（minNativeVersion 未満）として、配られないことを確かめる
  *   &ota-slow=60                   … 取るのに 60 秒かかる遅い電波（待たずに今の版で始まる）
  *   &ota-stuck                     … 切り替えを頼んでも切り替わらない端末（5秒で今の版のまま始まる）
@@ -12,6 +13,24 @@
 const KEY = 'aquastu.ota.mock';
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+async function take(url, checksum) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`取得できません：${res.status}`);
+  const body = await res.arrayBuffer();
+  const sum = hex(await crypto.subtle.digest('SHA-256', body));
+  const want = checksum ?? res.headers.get('x-checksum');
+  if (want && sum !== want) throw new Error(`SHA-256 が違います：${sum}`);
+  return body;
+}
+const zip = (url, checksum) => take(url, checksum);
+/** 差分：手元の一覧に無い中身のファイルだけを、プラグインと同じ URL の形で取る */
+async function diff(url) {
+  const name = 'capawesome-live-update-manifest.json';
+  const mine = new Set((await (await fetch(name)).json()).map((f) => f.checksum));
+  const next = JSON.parse(new TextDecoder().decode(await take(`${url}?href=${name}`)));
+  for (const f of next.filter((x) => !mine.has(x.checksum))) await take(`${url}?href=${encodeURIComponent(f.href)}`);
+}
 
 export function createLiveUpdateMock({ build, nativeVersion }) {
   const q = new URLSearchParams(location.search);
@@ -44,11 +63,9 @@ export function createLiveUpdateMock({ build, nativeVersion }) {
     async getNextBundle() {
       return { bundleId: read().next };
     },
-    async downloadBundle({ url, bundleId, checksum }) {
-      const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`取得できません：${res.status}`);
-      const sum = hex(await crypto.subtle.digest('SHA-256', await res.arrayBuffer()));
-      if (sum !== checksum) throw new Error(`SHA-256 が違います：${sum}`);
+    async downloadBundle({ url, bundleId, checksum, artifactType }) {
+      if (artifactType === 'manifest') await diff(url);
+      else await zip(url, checksum);
       const slow = Number(q.get('ota-slow') ?? 2);
       for (let i = 1; i <= 20; i++) {
         await new Promise((r) => setTimeout(r, slow * 50));

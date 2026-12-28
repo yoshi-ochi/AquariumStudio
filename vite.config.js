@@ -2,19 +2,23 @@ import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 import { contentPlugin } from './tools/content/vitePlugin.mjs';
 import { buildInfo, marketingVersion } from './tools/ota/buildInfo.mjs';
+import { pruneFonts } from './tools/ota/fonts.mjs';
+import { manifestPlugin } from './tools/ota/manifest.mjs';
 
 // 起動画面の右上に出す版。iPhone アプリの版（Xcode の MARKETING_VERSION）を Web版にも同じに出す（アプリでは端末の版に置き換える：src/app/liveUpdate.js）
 const appVersion = marketingVersion();
 const versionTag = { name: 'app-version', transformIndexHtml: (html) => html.replaceAll('%APP_VERSION%', appVersion) };
 
 // 丸ゴシック（@fontsource）は woff2 だけ使う（対応する端末はすべて woff2 を読める。予備の woff を外してアプリの容量を減らす）
-const woff2Only = {
+const woff2Only = (app) => ({
   name: 'woff2-only',
   enforce: 'pre',
   transform(code, id) {
-    if (id.includes('@fontsource') && id.endsWith('.css')) return code.replace(/,\s*url\([^)]*\.woff\) format\('woff'\)/g, '');
+    if (!id.includes('@fontsource') || !id.endsWith('.css')) return;
+    const css = code.replace(/,\s*url\([^)]*\.woff\) format\('woff'\)/g, '');
+    return app ? pruneFonts(css, id) : css; // アプリ：ミニゲームで使わない字のファイルも外す
   },
-};
+});
 
 const page = (name) => fileURLToPath(new URL(`./${name}`, import.meta.url));
 /** ミニゲーム（イベントのミニゲームのタブから全画面の枠で開く。ゲームごとに別ページ） */
@@ -37,7 +41,7 @@ export default defineConfig(({ command, mode }) => {
     // 依存の事前バンドルを行わない。three は ESM なのでそのまま読み込める。
     optimizeDeps: { noDiscovery: true, include: [] },
     // 配信コンテンツ（content/。アプリへ審査なしで生き物を届ける）を Web版のビルドに書き出し、開発サーバーでも返す。アプリの中には入れない
-    plugins: app ? [woff2Only, versionTag] : [woff2Only, versionTag, contentPlugin()],
+    plugins: app ? [woff2Only(true), versionTag, manifestPlugin()] : [woff2Only(false), versionTag, contentPlugin()],
     // PORT：デスクトップアプリが、既定のポートが使用中のときに割り当てる空きポート（複数のセッションで同時に開ける）
     server: { port: Number(process.env.PORT) || 5173, strictPort: true, watch: { ignored: [skipWatch] } },
     // ゲーム本体と、共有された水槽の閲覧ページ（share.html。ログインなしで1つの水槽を見る。アプリには入れない）

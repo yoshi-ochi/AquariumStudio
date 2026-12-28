@@ -35,6 +35,22 @@ export function judgeLatest(latest, { nativeVersion, runningSeq, blocked }) {
   return 'ok';
 }
 
+/** 差分で取るファイルの数の上限（1つずつ取るので、多いときは zip のほうが速い） */
+const MAX_FILES = 250;
+
+/**
+ * 差分で取るか。手元に無い中身のファイルだけを数え、zip より十分小さいときだけ { count, bytes } を返す（null なら zip）
+ * @param {{ checksum: string }[]} mine 動いている版のファイルの一覧
+ * @param {{ checksum: string, sizeInBytes: number, z?: number }[]} next 新しい版のファイルの一覧（z は送る大きさ）
+ */
+export function diffPlan(mine, next, zipSize) {
+  if (!Array.isArray(mine) || !Array.isArray(next) || !next.length) return null;
+  const have = new Set(mine.map((f) => f.checksum));
+  const need = next.filter((f) => !have.has(f.checksum));
+  const bytes = need.reduce((n, f) => n + (f.z ?? f.sizeInBytes), 0);
+  return need.length <= MAX_FILES && bytes < zipSize * 0.7 ? { count: need.length, bytes } : null;
+}
+
 /**
  * 起動の画面で、新しい版をまだ待つか。電波が悪いときに起動を止めない。
  * 確かめる間は3秒まで。取る間は20秒までで、5秒たっても20秒で終わりそうにない速さなら待たない

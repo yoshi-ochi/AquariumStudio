@@ -173,7 +173,7 @@ ACCOUNT DELETION
 1. `ios/App/App.xcodeproj/project.pbxproj` の `MARKETING_VERSION`（2か所）を上げる。公開済みの版と同じだと送信で失敗する。プラグインや Info.plist なども変えたなら `npm run ota:native` も実行する
 2. `release_notes.json`（ルート）の `ja` の `text` に「このバージョンの新機能」を書く（TestFlight の「テスト内容」にも同じ文が入る。`<` `>` は使えない。「★」なども避ける）
 3. main に入れたら、そのコミットに `v<版>` のタグを付けて push する（例：`git tag v1.2.0 origin/main` → `git push origin v1.2.0`）。タグと `MARKETING_VERSION` が違うとビルドの最初で止まる
-4. Codemagic が TestFlight へ送り、そのまま審査に提出する（`submit_to_app_store`）。通ったら自動で公開される（`release_type: AFTER_APPROVAL`）。審査中の版には OTA を配らないよう、GitHub の Variables の `OTA_HOLD_NATIVE` にその版（例 `1.2.0`）を入れ、公開されたら消す
+4. Codemagic が TestFlight へ送り、そのまま審査に提出する（`submit_to_app_store`）。通ったら自動で公開される（`release_type: AFTER_APPROVAL`）。審査中の版には OTA を配らないよう、GitHub の Variables の `OTA_HOLD_NATIVE` にその版（例 `1.2.0`）を入れる。公開されたら消し、`gh workflow run deploy.yml --ref main` で配信をやり直す（消すだけでは、次のマージまで届かない）
 - 最初に使う前に（ユーザーの作業）：Codemagic のアプリ設定 → Webhooks で、このリポジトリの Webhook を有効にする（タグの push を受けるため）。API キーは App Manager で足りる
 - 先に App Store Connect に同じ番号の版を作っておく（`asc versions create --app 6840069551 --version <版> --copy-metadata-from <前の版> --release-type AFTER_APPROVAL`。版が無いときに Codemagic が作るかは未確認）。デモアカウントと審査メモは前の版から引き継がれる（1.2.0 で確認）。「このバージョンの新機能」は前の版の文が入ることがあるので、`release_notes.json` の文に直す。英語の「新機能」は `release_notes.json` に無いので、`asc localizations update --locale en-US --whats-new` で版ごとに入れる
 - 外部テストの審査（`submit_to_testflight`）は使わない。テスト情報（フィードバック用のメール・連絡先）が未入力だと失敗し、審査への提出まで止まる（1.2.0 で起きた）。内部テストはアップロードだけで届く
@@ -199,7 +199,14 @@ ACCOUNT DELETION
 - 待つ上限（`liveUpdateRules.js` の `launchWait`）：確かめるのは3秒、取るのは20秒まで（5秒たって20秒で終わりそうにない速さなら待たない）。超えたら今の版で始め、取り終えたら次の起動の版にする。遊んでいる間に出た版も、裏で取って次の起動で切り替える（途中では切り替えない）。同じ版への起動時の切り替えは1回だけ
 - 壊れた版：時間切れで戻された版・3回続けて準備まで届かなかった版・起動に失敗した版は、同梱の版に戻して二度と取らない。App Store から新しいアプリを入れると、Capacitor が同梱の版に戻す
 - 最初の起動は必ず同梱の版。電波が無くても同梱の版か前に取った版で遊べる
+- 差分：下の「差分」
 - ネイティブの部分（プラグイン・`capacitor.config.json`・Info.plist・権限・プライバシーマニフェスト）の指紋を `tools/ota/native.json` に記録している。変えたら `MARKETING_VERSION` を上げて `npm run ota:native` を実行する（`minNativeVersion` がその版になり、古いアプリには配らない）。忘れると CI は OTA を出さない（Web版の公開は続く）
+
+### 差分（変わったファイルだけ取る）
+- アプリ用ビルドは、全ファイルの SHA-256 の一覧 `capawesome-live-update-manifest.json` を必ず持つ（`tools/ota/manifest.mjs`）。アプリは動いている版の一覧と新しい一覧を比べ、同じ中身はプラグインが手元から写し、違うものだけを取る。一覧が無い版（1.2.2 の同梱の版）・250ファイルより多い・zip の7割以上・取るのに失敗、のどれかなら zip を丸ごと取る（`liveUpdateRules.js` の `diffPlan`）
+- プラグインは `<URL>?href=<ファイル>` の形で取りに来る。GitHub Pages は読めないので、Worker（`worker/src/ota.js`）が `ota/files/<版>/` のファイルを中継する。文字のファイルは圧縮済みで置き、`X-Checksum` で中身を確かめさせる。Pages には最新の版しか無いので、取っている途中で次のマージが公開されると失敗し、次の起動で取り直す
+- 始める順：`npm run share:deploy` で Worker を公開 → GitHub の Variables の `OTA_FILES_BASE` に Worker の URL（`SHARE_BASE` と同じ）→ 次のマージから効く。やめるときは `OTA_FILES_BASE` を消して配信をやり直す
+- Worker の無料枠は1日10万回（共有・ベストショットと合算）。更新1回で1台あたり「変わったファイルの数＋1〜2回」使う
 
 ### 設定（ユーザーの作業・最初に1回）
 - GitHub → Settings → Secrets and variables → Actions → Variables に `REVENUECAT_IOS_KEY`（RevenueCat の Apple 用公開キー。Codemagic の `app_env` と同じ値）。無いと OTA を出さない

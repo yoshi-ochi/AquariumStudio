@@ -5,6 +5,7 @@ LINE・インスタ・X などでリンクを送ったときに、水槽ごと�
 - `https://<worker>/t/<id>`：人が開くと閲覧ページ（GitHub Pages の `share.html?id=<id>`）へ移る。リンクの絵を取りに来た相手には、題名と画像（og:image）を書いた HTML を返す
 - `https://<worker>/i/<id>.jpg`：共有したときに撮った画像（Supabase の公開ストレージ `share-img`）を中継してキャッシュする
 - `https://<worker>/shots`・`/s/<id>…`：今日のベストショットの動画・画像の受け取り・削除と配信（毎晩の片付けも。`src/shots.js`。決まりは `docs/best-shot.md`）。中身は R2 のバケット `aquastu-shots` に置く
+- `https://<worker>/ota/<版>?href=<ファイル>`：iPhone アプリの差分の更新。GitHub Pages の `ota/files/<版>/` のファイルを中継する（`src/ota.js`。決まりは `docs/iphone-release.md` の「差分」）
 
 ## 準備（初回だけ）
 1. Supabase の SQL Editor で `supabase/share.sql` を実行

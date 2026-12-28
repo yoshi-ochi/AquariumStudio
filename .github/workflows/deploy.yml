@@ -43,6 +43,7 @@ jobs:
       # iPhone アプリのライブアップデート（OTA）：アプリ用ビルドを zip にして /AquariumStudio/ota/ に置く（tools/ota/pack.mjs）
       # アプリと同じ設定で作るため、RevenueCat の Apple 用公開キー（appl_）を Variables の REVENUECAT_IOS_KEY に置く。無ければ出さない
       # 止めるとき：Variables の OTA_PAUSED を 1（latest.json を置かない）。審査中の版に配らないとき：OTA_HOLD_NATIVE に版（例 1.2.0）
+      # 差分の更新：OTA_FILES_BASE に Worker の URL（worker/src/ota.js を公開してから入れる）。無ければ zip だけ
       # ネイティブの部分（プラグイン・Info.plist など）が tools/ota/native.json の記録と違うときも出さない（公開は止めない）
       - name: ライブアップデート（OTA）の版を作る
         if: vars.OTA_PAUSED != '1'
@@ -62,6 +63,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
           VITE_REVENUECAT_IOS_KEY: ${{ vars.REVENUECAT_IOS_KEY }}
           OTA_HOLD_NATIVE: ${{ vars.OTA_HOLD_NATIVE }}
+          OTA_FILES_BASE: ${{ vars.OTA_FILES_BASE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
