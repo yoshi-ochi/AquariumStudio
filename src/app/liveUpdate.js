@@ -5,6 +5,7 @@
  *   起動直後 startLiveUpdate()：ready() で「動いた」と知らせる（20 秒以内に来なければ、プラグインが同梱の版へ戻す）
  *   重い準備の前に updateOnLaunch()：latest.json を見て、新しければ取って SHA-256 を確かめ、その場で切り替える（読み込み直す）
  *     電波が無い・遅いときは待たずに今の版で始め、取り終えたら次の起動の版にする
+ *     変わったファイルだけを取れるときは差分で（latest.json の files。Worker の /ota/）、だめなら zip を丸ごと取る
  *   準備が済んだら liveUpdateBooted()：遊んでいる間に出た版を裏で取り、次の起動の版にする
  *   起動に MAX_TRIES 回続けて失敗した OTA の版は、同梱の版へ戻して二度と取らない
  * 起動の画面を過ぎたら切り替えない（読み込み直しで遊んでいる途中が消えないように）。Web版では何もしない。
@@ -12,12 +13,13 @@
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { LiveUpdate } from '@capawesome/capacitor-live-update';
-import { judgeLatest, launchWait, parseBundleId, versionLabel } from './liveUpdateRules.js';
+import { diffPlan, judgeLatest, launchWait, parseBundleId, versionLabel } from './liveUpdateRules.js';
 import { createLiveUpdateMock } from './liveUpdateMock.js';
 
 /** アプリの Web の版（vite.config.js）。Web版では null */
 const BUILD = typeof __APP_BUILD__ === 'undefined' ? null : __APP_BUILD__;
 const LATEST_URL = import.meta.env.VITE_OTA_URL || 'https://yoshi-ochi.github.io/AquariumStudio/ota/latest.json';
+const MANIFEST = 'capawesome-live-update-manifest.json'; // ファイルの一覧（tools/ota/manifest.mjs）
 const STORE = 'aquastu.ota';
 const MAX_TRIES = 3;
 const RECHECK_MS = 60 * 60 * 1000; // 裏から戻ったときに見直す間隔
@@ -81,7 +83,7 @@ async function start() {
     const { versionName } = await picked.LU.getVersionName();
     const current = r.currentBundleId ?? null;
     ctx = { ...picked, nativeVersion: versionName, current, runningSeq: parseBundleId(current)?.seq ?? BUILD.seq };
-    ctx.LU.addListener('downloadBundleProgress', (e) => (download.progress = e.progress)).catch(() => {});
+    ctx.LU.addListener('downloadBundleProgress', (e) => (download.progress = Math.min(1, e.progress))).catch(() => {});
     showVersion();
     status('ready', current ?? 'bundled');
     if (!current) return;
@@ -192,8 +194,11 @@ async function run() {
     if (!bundleIds.includes(latest.id)) {
       download = { at: performance.now(), progress: 0 };
       status('downloading', latest.id);
-      // checksum：取ったあとプラグインが SHA-256 を確かめ、違えば捨てる
-      await LU.downloadBundle({ url: new URL(latest.url, latest.from).href, bundleId: latest.id, checksum: latest.sha256 });
+      if (!(await downloadDiff(LU, latest))) {
+        download = { at: performance.now(), progress: 0 };
+        // checksum：取ったあとプラグインが SHA-256 を確かめ、違えば捨てる
+        await LU.downloadBundle({ url: new URL(latest.url, latest.from).href, bundleId: latest.id, checksum: latest.sha256 });
+      }
     }
     const { bundleId: next } = await LU.getNextBundle();
     if (next !== latest.id) await LU.setNextBundle({ bundleId: latest.id });
@@ -201,6 +206,34 @@ async function run() {
     return latest.id;
   } catch (err) {
     status('error', err?.message ?? String(err));
+  }
+}
+
+/** 変わったファイルだけを取る（同じ中身のファイルは、プラグインが動いている版から写す）。取れたら true。だめなら zip にする */
+async function downloadDiff(LU, latest) {
+  if (!latest.files) return false;
+  try {
+    const [mine, next] = await Promise.all([fetchList(new URL(MANIFEST, document.baseURI)), fetchList(`${latest.files}?href=${MANIFEST}`)]);
+    const plan = diffPlan(mine, next, latest.size);
+    if (!plan) return false;
+    status('downloading', `${latest.id} 差分 ${plan.count} ファイル ${(plan.bytes / 1e6).toFixed(1)}MB`);
+    await LU.downloadBundle({ artifactType: 'manifest', url: latest.files, bundleId: latest.id });
+    return true;
+  } catch (err) {
+    console.warn('[ota] 差分で取れないので zip にします', err?.message ?? err);
+    return false;
+  }
+}
+
+/** ファイルの一覧。無ければ null（一覧が入る前の版） */
+async function fetchList(url) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), LATEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: ctl.signal });
+    return res.ok ? await res.json().catch(() => null) : null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

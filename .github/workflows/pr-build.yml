@@ -34,3 +34,7 @@ jobs:
       - run: npm run admin:build
         env:
           ADMIN_OUT_DIR: dist/admin
+      # iPhone アプリの更新（OTA）が作れるか。deploy.yml では失敗しても公開を止めないので、ここで気づけるようにする
+      - run: npx vite build --mode app && node tools/ota/pack.mjs --out dist/ota
+        env:
+          OTA_FILES_BASE: https://example.com
