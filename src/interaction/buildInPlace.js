@@ -5,13 +5,16 @@ import { buildObject, disposeObject } from '../tanks/tankBuilder.js';
 import { BUILD_SHAPES, customDef, normalizeSpec, registerCustom, validPoly, volumeOf } from '../tanks/customTanks.js';
 import { SHAPE_SPECS } from '../tanks/shapeSpecs.js';
 import { specSliders, fieldValue, syncSpecSliders, SHAPE_NOTE } from '../ui/specSliders.js';
+import { ComboGesture, ShapeCombo } from '../tanks/shapeCombo.js';
+import { ComboFloor } from './comboFloor.js';
+import { comboAct, comboEditHtml, comboError, comboInput, comboNote, comboToolsHtml, FULL_TEXT, polyModeHtml } from '../ui/comboPanel.js';
 import { tankCapacity } from '../expedition/tankLife.js';
 import { coin as yen } from '../ui/currency.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
 /**
  * 館内でその場に水槽を設計して建造する。
- *   四角：床をドラッグして範囲を決める / 円形：中心からドラッグして半径を決める / 自由形：床をタップして角を置く
+ *   四角：床をドラッグして範囲を決める / 円形：中心からドラッグして半径を決める / 自由形：床に四角と円を重ねて領域を選ぶ（tanks/shapeCombo.js）か、床をタップして角を置く
  *   トンネル・十字トンネル・円窓・見上げ型：寸法はパネルで決め、床をタップ（ドラッグ）した所に置く
  * 形の選択肢はアイテムの「水槽を建造する」（ui/buildView.js）と同じ。10cm の格子に合わせ、高さはパネルで決める。確定するとその位置に設置する。
  */
@@ -31,6 +34,9 @@ export class BuildInPlace {
     this.height = 60;
     this.rect = null; // { a: [x,z], b: [x,z] }
     this.pts = []; // 自由形の角（ワールド座標）
+    this.polyMode = 'combo'; // 自由形の描き方：図形を重ねる（combo）か、角を置く（pts）
+    this.gesture = new ComboGesture(new ShapeCombo(), GRID * 100);
+    this.floor = new ComboFloor(sceneMgr.scene);
     this.spec = null; // 寸法をパネルで決める形（shapeSpecs.js）の仕様
     this.at = null; // その形を置く位置 [x,z]
     this.rotY = 0;
@@ -45,6 +51,7 @@ export class BuildInPlace {
     sceneMgr.scene.add(this.helper, this.marks);
 
     this.dom.addEventListener('pointerdown', this._onDown);
+    window.addEventListener('pointerdown', this._onSecond, true);
     window.addEventListener('pointermove', this._onMove);
     window.addEventListener('pointerup', this._onUp);
     panelEl.addEventListener('click', (e) => {
@@ -52,6 +59,7 @@ export class BuildInPlace {
       if (b) this._act(b.dataset.act, b.dataset.v);
     });
     panelEl.addEventListener('input', (e) => {
+      if (comboInput(this.gesture.combo, e.target)) return this._update(false);
       const k = e.target.dataset.bip;
       if (k) {
         this.spec = normalizeSpec({ ...this.spec, [k]: fieldValue(this.spec, k, e.target.value) });
@@ -72,6 +80,11 @@ export class BuildInPlace {
       this._clear();
       this._endDrag();
     } else this.render();
+  }
+
+  /** 床に図形を重ねて作っているところか */
+  get _combo() {
+    return this.shape === 'poly' && this.polyMode === 'combo' ? this.gesture.combo : null;
   }
 
   // ---- 設計中の水槽 -----------------------------------------------------------
@@ -97,6 +110,10 @@ export class BuildInPlace {
       if (dia < 0.3) return null;
       return { spec: normalizeSpec({ shape: 'cylinder', w: Math.round(dia * 100), h: this.height }), x: ax, z: az, rotY: 0 };
     }
+    if (this._combo) {
+      const spec = this._combo.spec(this.height);
+      return spec && { spec, x: this._combo.outline.x / 100, z: this._combo.outline.z / 100, rotY: 0 };
+    }
     if (this.pts.length < 3) return null;
     const units = this.pts.map(([x, z]) => [Math.round(x / GRID), Math.round(z / GRID)]);
     const spec = normalizeSpec({ shape: 'poly', h: this.height, pts: units });
@@ -109,6 +126,8 @@ export class BuildInPlace {
   _clear() {
     this.rect = this.at = null;
     this.pts = [];
+    this.gesture.combo.clear();
+    this.floor.clear();
     this._setGhost(null);
     this.marks.visible = false;
   }
@@ -134,12 +153,13 @@ export class BuildInPlace {
     return this.hall._fits(def, rotY, x, z) && this.economy.canAfford(def.price);
   }
 
-  /** 入力が変わったら見本とパネルを更新（rebuild=false でも見本は作り直す） */
-  _update(rerender = true) {
-    const plan = this._plan;
+  /** 入力が変わったら見本とパネルを更新（rerender=false でも見本は作り直す）。live：図形を動かしている間は、床の図だけにして見本を出さない */
+  _update(rerender = true, live = false) {
+    if (this._combo) this.floor.show(this._combo);
+    const plan = live ? null : this._plan;
     this._setGhost(plan ? customDef(plan.spec) : null, plan?.x, plan?.z, plan?.rotY);
     // 自由形の途中は、置いた角を線で見せる
-    if (this.shape === 'poly' && this.pts.length) {
+    if (this.shape === 'poly' && !this._combo && this.pts.length) {
       const p = this.pts.map(([x, z]) => new THREE.Vector3(x, 0.03, z));
       if (this.pts.length >= 3) p.push(p[0]);
       this.marks.geometry.dispose();
@@ -163,6 +183,15 @@ export class BuildInPlace {
       <div class="seg"><button data-act="turn">${ib('rotL', t('90°回す'))}</button><button data-act="build" class="primary">${ib('hammer', t('建造して設置'))}</button></div>`;
       return this._renderInfo();
     }
+    const height = (L) => `<label class="slider">${t('高さ')}<input type="range" data-field="bip-height" min="${L[0]}" max="${L[1]}" step="5" value="${this.height}"><output>${this.height}cm</output></label>`;
+    if (this._combo) {
+      this.panelEl.innerHTML = `<div class="seg wrap">${seg}</div>${polyModeHtml(this.polyMode, 'seg')}${comboToolsHtml(this.gesture.tool, 'seg')}
+      <p class="note">${comboNote(this.gesture.tool)}${t('視点は2本指で動かせます。')}</p>
+      ${comboEditHtml(this._combo, { slider: 'slider', row: 'seg' })}${height(BUILD_SHAPES.poly.limits.h)}
+      <div class="bip-info"></div>
+      <div class="seg"><button data-act="build" class="primary">${ib('hammer', t('建造して設置'))}</button></div>`;
+      return this._renderInfo();
+    }
     const how = {
       box: t('床をドラッグして水槽の範囲を決めます（10cm単位）。視点は2本指で動かせます。'),
       cylinder: t('水槽の中心から外へドラッグして、円の大きさを決めます（直径10cm単位）。視点は2本指で動かせます。'),
@@ -171,9 +200,9 @@ export class BuildInPlace {
     const L = BUILD_SHAPES[this.shape].limits.h;
     const max = BUILD_SHAPES[this.shape].limits.w;
     const size = max ? `<p class="note">${t('最大 {0}m{1}・高さ {2}m まで', [max[1] / 100, this.shape === 'cylinder' ? t('（直径）') : `×${BUILD_SHAPES.box.limits.d[1] / 100}m`, L[1] / 100])}</p>` : `<p class="note">${t('最大 10m×10m・高さ {0}m まで', [L[1] / 100])}</p>`;
-    this.panelEl.innerHTML = `<div class="seg wrap">${seg}</div>
+    this.panelEl.innerHTML = `<div class="seg wrap">${seg}</div>${this.shape === 'poly' ? polyModeHtml(this.polyMode, 'seg') : ''}
       <p class="note">${how}</p>${size}
-      <label class="slider">${t('高さ')}<input type="range" data-field="bip-height" min="${L[0]}" max="${L[1]}" step="5" value="${this.height}"><output>${this.height}cm</output></label>
+      ${height(L)}
       <div class="bip-info"></div>
       <div class="seg">${this.shape === 'poly' ? `<button data-act="undo" ${this.pts.length ? '' : 'disabled'}>${ib('undo', t('1つ戻す'))}</button>` : ''}<button data-act="clear" ${confirmAttr({ title: t('クリア'), text: t('床に描いた形をすべて消して、最初から描き直します。'), ok: t('すべて消す') })} ${this._plan || this.pts.length ? '' : 'disabled'}>${ib('eraser', t('やり直す'))}</button><button data-act="build" class="primary">${ib('hammer', t('建造して設置'))}</button></div>`;
     this._renderInfo();
@@ -185,7 +214,7 @@ export class BuildInPlace {
     if (!info) return;
     const plan = this._plan;
     if (!plan) {
-      info.innerHTML = `<p class="note">${this.shape === 'poly' && this.pts.length >= 3 ? t('辺が交差しています。1つ戻すかやり直してください') : this.spec ? t('まだ置く所が決まっていません') : t('まだ形が決まっていません')}</p>`;
+      info.innerHTML = `<p class="note">${this._combo ? comboError(this._combo) : this.shape === 'poly' && this.pts.length >= 3 ? t('辺が交差しています。1つ戻すかやり直してください') : this.spec ? t('まだ置く所が決まっていません') : t('まだ形が決まっていません')}</p>`;
       btn.disabled = true;
       return;
     }
@@ -208,6 +237,12 @@ export class BuildInPlace {
       this._clear();
       this.rotY = 0;
       this.spec = SHAPE_SPECS[v] ? normalizeSpec({ shape: v, ...SHAPE_SPECS[v].first }) : null;
+    } else if (act === 'poly-mode') {
+      if (v === this.polyMode) return;
+      this._clear();
+      this.polyMode = v;
+    } else if (comboAct(this.gesture, act, v)) {
+      // 図形の操作は comboPanel.js が済ませている
     } else if (act === 'turn') {
       this.rotY = (this.rotY + QUARTER) % (Math.PI * 2);
     } else if (act === 'clear') this._clear();
@@ -238,8 +273,19 @@ export class BuildInPlace {
     const p = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     this.raycaster.setFromCamera(p, this.sceneMgr.camera);
     const out = new THREE.Vector3();
-    return this.raycaster.ray.intersectPlane(this.plane, out) ? [snap(out.x), snap(out.z)] : null;
+    if (!this.raycaster.ray.intersectPlane(this.plane, out)) return null;
+    return this._combo ? [out.x * 100, out.z * 100] : [snap(out.x), snap(out.z)]; // 図形を重ねるときは cm のまま（格子には shapeCombo.js が合わせる）
   }
+
+  /** 2本目の指が触れたら、描きかけの図形をやめて視点の操作に任せる（OrbitControls より先に受ける） */
+  _onSecond = (e) => {
+    if (!this.active || e.isPrimary || !this.dragging || e.target !== this.dom) return;
+    if (this._combo) this.gesture.cancel();
+    else this.rect = null;
+    this.down = null;
+    this._endDrag();
+    this._update();
+  };
 
   _endDrag() {
     if (!this.dragging) return;
@@ -250,9 +296,15 @@ export class BuildInPlace {
   _onDown = (e) => {
     if (!this.active || !e.isPrimary || e.button !== 0) return;
     this.down = { x: e.clientX, y: e.clientY };
-    if (this.shape === 'poly') return;
+    if (this.shape === 'poly' && !this._combo) return;
     const h = this._hit(e);
     if (!h) return;
+    if (this._combo) {
+      this.gesture.down(h);
+      if (this.gesture.tool === 'pick') return; // 領域を選ぶときのドラッグは、視点の操作
+      this.cameraCtl.setEnabled(false);
+      return void (this.dragging = true);
+    }
     this.cameraCtl.setEnabled(false);
     this.dragging = true;
     if (this.spec) this.at = h;
@@ -263,6 +315,12 @@ export class BuildInPlace {
   _onMove = (e) => {
     if (!this.active || !this.dragging || !e.isPrimary) return;
     const h = this._hit(e);
+    if (this._combo) {
+      const r = h && this.gesture.move(h, this._far(e));
+      if (r === 'full') this.toast(FULL_TEXT, { error: true });
+      else if (r) this._update(false, true);
+      return;
+    }
     const last = this.spec ? this.at : this.rect?.b;
     if (!h || !last || (h[0] === last[0] && h[1] === last[1])) return;
     if (this.spec) this.at = h;
@@ -270,8 +328,20 @@ export class BuildInPlace {
     this._update(false);
   };
 
+  _far(e) {
+    return !this.down || Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) >= 6;
+  }
+
   _onUp = (e) => {
     if (!this.active || !e.isPrimary) return;
+    if (this._combo) {
+      const h = this.down && this._hit(e);
+      const changed = h && this.gesture.up(h, this._far(e) || e.target !== this.dom);
+      this.down = null;
+      this._endDrag();
+      if (changed) this._update();
+      return;
+    }
     const down = this.down;
     this.down = null;
     if (this.dragging) {

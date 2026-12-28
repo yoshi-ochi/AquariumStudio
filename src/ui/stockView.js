@@ -24,7 +24,7 @@ export function tankShortName(def) {
   if (spec?.shape === 'box') return t('特注 {0}×{1}×{2}', [spec.w, spec.d, spec.h]);
   if (spec?.shape === 'cylinder') return t('特注 円形 {0}×{1}', [spec.w, spec.h]);
   if (SHAPE_SPECS[spec?.shape]) return shapeShortName(spec);
-  if (spec) return t('特注 自由形 高さ{0}', [spec.h]);
+  if (spec) return spec.fine ? t('特注 組み合わせ {0}×{1}×{2}', [Math.round(def.size.w * 100), Math.round(def.size.d * 100), spec.h]) : t('特注 自由形 高さ{0}', [spec.h]);
   return SHORT[def.id] ?? def.name;
 }
 

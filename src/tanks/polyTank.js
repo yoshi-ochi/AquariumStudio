@@ -10,15 +10,31 @@ import { markWater, markSurface } from './waterLevel.js';
 const RIM_H = 0.025;
 
 /** 平面の Shape（XY）。rotateX(-π/2) で XZ に寝かせる（z = -y） */
-function insetPts(poly, inset) {
+function insetPts(poly, inset, curved) {
+  if (curved && inset) return offsetIn(poly, inset);
   return poly.map(([x, z]) => {
     const k = inset ? Math.max(0, (Math.hypot(x, z) - inset) / (Math.hypot(x, z) || 1)) : 1;
     return [x * k, z * k];
   });
 }
 
-function shapeOf(poly, inset = 0) {
-  return new THREE.Shape(insetPts(poly, inset).map(([x, z]) => new THREE.Vector2(x, -z)));
+/** 辺に平行に、内側へ寄せる（三日月のように中心が輪郭の外にある形でも、ガラスの内側に収まる） */
+function offsetIn(poly, inset) {
+  const n = poly.length;
+  const turn = poly.reduce((a, [x, z], i) => a + x * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * z, 0) > 0 ? 1 : -1;
+  const normal = ([ax, az], [bx, bz]) => {
+    const l = Math.hypot(bx - ax, bz - az) || 1;
+    return [(-(bz - az) / l) * turn, ((bx - ax) / l) * turn];
+  };
+  return poly.map((p, i) => {
+    const [u, v] = [normal(poly[(i + n - 1) % n], p), normal(p, poly[(i + 1) % n])];
+    const k = inset / Math.max(0.3, 1 + u[0] * v[0] + u[1] * v[1]); // とがった角では伸ばしすぎない
+    return [p[0] + (u[0] + v[0]) * k, p[1] + (u[1] + v[1]) * k];
+  });
+}
+
+function shapeOf(poly, inset = 0, curved = false) {
+  return new THREE.Shape(insetPts(poly, inset, curved).map(([x, z]) => new THREE.Vector2(x, -z)));
 }
 
 function slab(shape, depth, material, y) {
@@ -57,7 +73,7 @@ export function buildPolyTank(g, def) {
     }
   }
   const outer = shapeOf(poly);
-  const inner = shapeOf(poly, t);
+  const inner = shapeOf(poly, t, def.curved);
   const bottom = slab(outer, t, MATERIALS.glass, 0);
   bottom.renderOrder = RENDER_ORDER.GLASS;
   g.add(bottom);
@@ -83,7 +99,7 @@ export function buildPolyTank(g, def) {
     halfW: Math.max(...xs.map(Math.abs)) - t,
     halfD: Math.max(...zs.map(Math.abs)) - t,
     waterTop: t + waterH,
-    poly: insetPts(poly, t), // 内側の輪郭（水槽ローカルの [x, z]）
+    poly: insetPts(poly, t, def.curved), // 内側の輪郭（水槽ローカルの [x, z]）
   };
 }
 
