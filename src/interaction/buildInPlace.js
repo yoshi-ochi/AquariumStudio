@@ -3,6 +3,8 @@ import { ib, tabIb } from '../ui/iconBtn.js';
 import * as THREE from 'three';
 import { buildObject, disposeObject } from '../tanks/tankBuilder.js';
 import { BUILD_SHAPES, customDef, normalizeSpec, registerCustom, validPoly, volumeOf } from '../tanks/customTanks.js';
+import { SHAPE_SPECS } from '../tanks/shapeSpecs.js';
+import { specSliders, fieldValue, syncSpecSliders, SHAPE_NOTE } from '../ui/specSliders.js';
 import { tankCapacity } from '../expedition/tankLife.js';
 import { coin as yen } from '../ui/currency.js';
 import { LOCALE, t } from '../i18n/i18n.js';
@@ -10,9 +12,12 @@ import { LOCALE, t } from '../i18n/i18n.js';
 /**
  * 館内でその場に水槽を設計して建造する。
  *   四角：床をドラッグして範囲を決める / 円形：中心からドラッグして半径を決める / 自由形：床をタップして角を置く
- * 10cm の格子に合わせ、高さはパネルで決める。確定するとその位置に設置する。
+ *   トンネル・十字トンネル・円窓・見上げ型：寸法はパネルで決め、床をタップ（ドラッグ）した所に置く
+ * 形の選択肢はアイテムの「水槽を建造する」（ui/buildView.js）と同じ。10cm の格子に合わせ、高さはパネルで決める。確定するとその位置に設置する。
  */
 const GRID = 0.1; // m
+const ICONS = { box: 'shapeBox', cylinder: 'shapeCyl', poly: 'shapePoly', tunnel: 'shapeTunnel', cross: 'shapeCross', disc: 'shapeDisc', up: 'shapeUp' };
+const QUARTER = Math.PI / 2;
 const snap = (v) => Math.round(v / GRID) * GRID;
 
 export class BuildInPlace {
@@ -26,6 +31,9 @@ export class BuildInPlace {
     this.height = 60;
     this.rect = null; // { a: [x,z], b: [x,z] }
     this.pts = []; // 自由形の角（ワールド座標）
+    this.spec = null; // 寸法をパネルで決める形（shapeSpecs.js）の仕様
+    this.at = null; // その形を置く位置 [x,z]
+    this.rotY = 0;
     this.ghost = null;
     this.helper = new THREE.Box3Helper(new THREE.Box3(), 0x4cd18a);
     this.helper.material.depthTest = false;
@@ -44,6 +52,12 @@ export class BuildInPlace {
       if (b) this._act(b.dataset.act, b.dataset.v);
     });
     panelEl.addEventListener('input', (e) => {
+      const k = e.target.dataset.bip;
+      if (k) {
+        this.spec = normalizeSpec({ ...this.spec, [k]: fieldValue(this.spec, k, e.target.value) });
+        // ほかの寸法で範囲が変わる。並びが変わるとき（ドームが入る・入らない）はパネルごと作り直す
+        return this._update(!syncSpecSliders(this.panelEl, this.spec, 'data-bip', (f) => f));
+      }
       if (e.target.dataset.field !== 'bip-height') return;
       this.height = Number(e.target.value);
       e.target.parentElement.querySelector('output').textContent = `${this.height}cm`;
@@ -64,6 +78,7 @@ export class BuildInPlace {
 
   /** 今の入力の仕様と設置位置。形になっていなければ null */
   get _plan() {
+    if (this.spec) return this.at && { spec: this.spec, x: this.at[0], z: this.at[1], rotY: this.rotY };
     if (this.shape === 'box') {
       if (!this.rect) return null;
       const [ax, az] = this.rect.a;
@@ -72,7 +87,7 @@ export class BuildInPlace {
       const d = Math.round(Math.abs(bz - az) * 100);
       if (w < 20 || d < 20) return null;
       const spec = normalizeSpec({ shape: 'box', w, d, h: this.height });
-      return { spec, x: (ax + bx) / 2, z: (az + bz) / 2 };
+      return { spec, x: (ax + bx) / 2, z: (az + bz) / 2, rotY: 0 };
     }
     if (this.shape === 'cylinder') {
       if (!this.rect) return null;
@@ -80,7 +95,7 @@ export class BuildInPlace {
       const [bx, bz] = this.rect.b;
       const dia = Math.round((2 * Math.hypot(bx - ax, bz - az)) / GRID) * GRID;
       if (dia < 0.3) return null;
-      return { spec: normalizeSpec({ shape: 'cylinder', w: Math.round(dia * 100), h: this.height }), x: ax, z: az };
+      return { spec: normalizeSpec({ shape: 'cylinder', w: Math.round(dia * 100), h: this.height }), x: ax, z: az, rotY: 0 };
     }
     if (this.pts.length < 3) return null;
     const units = this.pts.map(([x, z]) => [Math.round(x / GRID), Math.round(z / GRID)]);
@@ -88,17 +103,17 @@ export class BuildInPlace {
     if (!validPoly(spec)) return null;
     const xs = units.map((p) => p[0]);
     const zs = units.map((p) => p[1]);
-    return { spec, x: ((Math.min(...xs) + Math.max(...xs)) / 2) * GRID, z: ((Math.min(...zs) + Math.max(...zs)) / 2) * GRID };
+    return { spec, x: ((Math.min(...xs) + Math.max(...xs)) / 2) * GRID, z: ((Math.min(...zs) + Math.max(...zs)) / 2) * GRID, rotY: 0 };
   }
 
   _clear() {
-    this.rect = null;
+    this.rect = this.at = null;
     this.pts = [];
     this._setGhost(null);
     this.marks.visible = false;
   }
 
-  _setGhost(def, x = 0, z = 0) {
+  _setGhost(def, x = 0, z = 0, rotY = 0) {
     if (this.ghost) {
       this.sceneMgr.scene.remove(this.ghost);
       disposeObject(this.ghost);
@@ -108,20 +123,21 @@ export class BuildInPlace {
     if (!def) return;
     this.ghost = buildObject(def);
     this.ghost.position.set(x, 0, z);
+    this.ghost.rotation.y = rotY;
     this.sceneMgr.scene.add(this.ghost);
     this.helper.box.setFromObject(this.ghost);
-    this.helper.material.color.set(this._valid(def, x, z) ? 0x4cd18a : 0xff6b6b);
+    this.helper.material.color.set(this._valid(def, rotY, x, z) ? 0x4cd18a : 0xff6b6b);
     this.helper.visible = true;
   }
 
-  _valid(def, x, z) {
-    return this.hall._fits(def, 0, x, z) && this.economy.canAfford(def.price);
+  _valid(def, rotY, x, z) {
+    return this.hall._fits(def, rotY, x, z) && this.economy.canAfford(def.price);
   }
 
   /** 入力が変わったら見本とパネルを更新（rebuild=false でも見本は作り直す） */
   _update(rerender = true) {
     const plan = this._plan;
-    this._setGhost(plan ? customDef(plan.spec) : null, plan?.x, plan?.z);
+    this._setGhost(plan ? customDef(plan.spec) : null, plan?.x, plan?.z, plan?.rotY);
     // 自由形の途中は、置いた角を線で見せる
     if (this.shape === 'poly' && this.pts.length) {
       const p = this.pts.map(([x, z]) => new THREE.Vector3(x, 0.03, z));
@@ -137,7 +153,16 @@ export class BuildInPlace {
   // ---- パネル -----------------------------------------------------------------
 
   render() {
-    const seg = [['box', 'shapeBox', t('四角')], ['cylinder', 'shapeCyl', t('円形')], ['poly', 'shapePoly', t('自由形')]].map(([k, ic, l]) => `<button data-act="shape" data-v="${k}" class="${this.shape === k ? 'active' : ''}">${tabIb(ic, l)}</button>`).join('');
+    const seg = Object.entries(BUILD_SHAPES).map(([k, s]) => `<button data-act="shape" data-v="${k}" class="${this.shape === k ? 'active' : ''}">${tabIb(ICONS[k], s.label)}</button>`).join('');
+    if (this.spec) {
+      this.panelEl.innerHTML = `<div class="seg wrap">${seg}</div>
+      <p class="note">${SHAPE_NOTE[this.shape]}</p>
+      <p class="note">${t('寸法を決めて、置く所の床をタップします（ドラッグで動かせます）。視点は2本指で動かせます。')}</p>
+      ${specSliders(this.spec, 'slider', (k) => `data-bip="${k}"`)}
+      <div class="bip-info"></div>
+      <div class="seg"><button data-act="turn">${ib('rotL', t('90°回す'))}</button><button data-act="build" class="primary">${ib('hammer', t('建造して設置'))}</button></div>`;
+      return this._renderInfo();
+    }
     const how = {
       box: t('床をドラッグして水槽の範囲を決めます（10cm単位）。視点は2本指で動かせます。'),
       cylinder: t('水槽の中心から外へドラッグして、円の大きさを決めます（直径10cm単位）。視点は2本指で動かせます。'),
@@ -146,7 +171,7 @@ export class BuildInPlace {
     const L = BUILD_SHAPES[this.shape].limits.h;
     const max = BUILD_SHAPES[this.shape].limits.w;
     const size = max ? `<p class="note">${t('最大 {0}m{1}・高さ {2}m まで', [max[1] / 100, this.shape === 'cylinder' ? t('（直径）') : `×${BUILD_SHAPES.box.limits.d[1] / 100}m`, L[1] / 100])}</p>` : `<p class="note">${t('最大 10m×10m・高さ {0}m まで', [L[1] / 100])}</p>`;
-    this.panelEl.innerHTML = `<div class="seg">${seg}</div>
+    this.panelEl.innerHTML = `<div class="seg wrap">${seg}</div>
       <p class="note">${how}</p>${size}
       <label class="slider">${t('高さ')}<input type="range" data-field="bip-height" min="${L[0]}" max="${L[1]}" step="5" value="${this.height}"><output>${this.height}cm</output></label>
       <div class="bip-info"></div>
@@ -160,21 +185,31 @@ export class BuildInPlace {
     if (!info) return;
     const plan = this._plan;
     if (!plan) {
-      info.innerHTML = `<p class="note">${this.shape === 'poly' && this.pts.length >= 3 ? t('辺が交差しています。1つ戻すかやり直してください') : t('まだ形が決まっていません')}</p>`;
+      info.innerHTML = `<p class="note">${this.shape === 'poly' && this.pts.length >= 3 ? t('辺が交差しています。1つ戻すかやり直してください') : this.spec ? t('まだ置く所が決まっていません') : t('まだ形が決まっていません')}</p>`;
       btn.disabled = true;
       return;
     }
     const def = customDef(plan.spec);
-    const fits = this.hall._fits(def, 0, plan.x, plan.z);
+    const fits = this.hall._fits(def, plan.rotY, plan.x, plan.z);
     const money = this.economy.canAfford(def.price);
-    info.innerHTML = `<p class="note"><b>${def.name}</b> ${t('・ 水量 {0}L ・ 収容枠 {1}', [Math.round(volumeOf(plan.spec) * 1000).toLocaleString(LOCALE), tankCapacity(def)])}<br>${t('建造費')} <b>${yen(def.price)}</b>${fits ? '' : ` ${t('・')} <b class="bip-ng">${t('床からはみ出しています')}</b>`}${money ? '' : ` ${t('・')} <b class="bip-ng">${t('資金が足りません')}</b>`}</p>`;
+    info.innerHTML = `<p class="note"><b>${def.name}</b> ${t('・ 水量 {0}L ・ 収容枠 {1}', [Math.round(volumeOf(plan.spec) * 1000).toLocaleString(LOCALE), tankCapacity(def)])}<br>${t('建造費')} <b>${yen(def.price)}</b>${fits ? '' : ` ${t('・')} <b class="bip-ng">${this._why(def)}</b>`}${money ? '' : ` ${t('・')} <b class="bip-ng">${t('資金が足りません')}</b>`}</p>`;
     btn.disabled = !fits || !money;
+  }
+
+  /** 置けない理由 */
+  _why(def) {
+    return def.lookUp ? t('見上げ型は、真下の階に解放済みの部屋がある所にだけ置けます（1階と地下には置けません）') : t('床からはみ出しています');
   }
 
   _act(act, v) {
     if (act === 'shape') {
+      if (v === this.shape) return;
       this.shape = v;
       this._clear();
+      this.rotY = 0;
+      this.spec = SHAPE_SPECS[v] ? normalizeSpec({ shape: v, ...SHAPE_SPECS[v].first }) : null;
+    } else if (act === 'turn') {
+      this.rotY = (this.rotY + QUARTER) % (Math.PI * 2);
     } else if (act === 'clear') this._clear();
     else if (act === 'undo') this.pts.pop();
     else if (act === 'build') return this._build();
@@ -185,10 +220,10 @@ export class BuildInPlace {
     const plan = this._plan;
     if (!plan) return;
     const def = customDef(plan.spec);
-    if (!this.hall._fits(def, 0, plan.x, plan.z)) return this.toast(t('床からはみ出しています'), { error: true });
+    if (!this.hall._fits(def, plan.rotY, plan.x, plan.z)) return this.toast(this._why(def), { error: true });
     if (!this.economy.spend(def.price)) return this.toast(t('コインが足りません'), { error: true });
     registerCustom(plan.spec);
-    const obj = this.manager.add(def.id, { x: plan.x, z: plan.z });
+    const obj = this.manager.add(def.id, { x: plan.x, z: plan.z, rotY: plan.rotY });
     this.manager.refreshElevations();
     this.toast(t('{0} を建造して設置しました', [def.name]));
     this._clear();
@@ -220,15 +255,18 @@ export class BuildInPlace {
     if (!h) return;
     this.cameraCtl.setEnabled(false);
     this.dragging = true;
-    this.rect = { a: h, b: h };
+    if (this.spec) this.at = h;
+    else this.rect = { a: h, b: h };
     this._update(false);
   };
 
   _onMove = (e) => {
     if (!this.active || !this.dragging || !e.isPrimary) return;
     const h = this._hit(e);
-    if (!h || (h[0] === this.rect.b[0] && h[1] === this.rect.b[1])) return;
-    this.rect.b = h;
+    const last = this.spec ? this.at : this.rect?.b;
+    if (!h || !last || (h[0] === last[0] && h[1] === last[1])) return;
+    if (this.spec) this.at = h;
+    else this.rect.b = h;
     this._update(false);
   };
 

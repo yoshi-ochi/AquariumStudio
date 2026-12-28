@@ -9,6 +9,7 @@ import { LIGHT_TYPES } from './tankLightData.js';
 import { flowSection } from './tankFlowUi.js';
 import { landSection, poolLandSection } from './landUi.js';
 import { standSection } from './standUi.js';
+import { partWallSection } from './partWallUi.js';
 import { floorLabel } from '../building/blueprint.js';
 import { canRenovate } from './renovate.js';
 import { specOf, pointCount, LEVELS } from '../flora/floraBuilder.js';
@@ -50,8 +51,8 @@ export function format(fmt, v) {
  * パネルの追加セクション：岩肌ブラシ（ライブロック）、成長（サンゴ・流木・海藻）、壁埋め込み（水槽・館内編集時）
  */
 export class TankCustomizer {
-  constructor({ scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins, getDecorLeft, getAppeal }) {
-    Object.assign(this, { scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins, getDecorLeft, getAppeal });
+  constructor({ scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins, getDecorLeft, getAppeal, getWallLook }) {
+    Object.assign(this, { scene, camera, panelEl, gizmoEl, getDef, onAction, getGrowMode, getFloraRadius, stairsTo, getSkins, getDecorLeft, getAppeal, getWallLook });
     // 水位のスライダーはここで処理する（詳細パネルと編集シートの「見た目」タブのどちらからも onAction で届く）
     this.onAction = (action, obj, value) => (action === 'param-water-level' ? this._setWater(obj, value) : onAction(action, obj, value));
     this.selected = null;
@@ -111,9 +112,6 @@ export class TankCustomizer {
       btn.setAttribute('aria-label', locked ? tr('ロック解除') : tr('ロック'));
     }
     this.gizmoEl.querySelectorAll('[data-action^="rotate"],[data-action="delete"]').forEach((b) => (b.disabled = locked));
-    // 階段は撤去できない
-    const fixed = !!(obj && this.getDef(obj.userData.defId).stairs);
-    this.gizmoEl.querySelectorAll('[data-action="delete"]').forEach((b) => (b.hidden = fixed));
   }
 
   /** 水位を変える。生き物がいて 0% にできないときはスライダーを戻して知らせる */
@@ -186,12 +184,13 @@ export class TankCustomizer {
         ${isTank ? `<button data-action="share" title="${tr('URL で水槽を見せる（LINE・インスタなど）')}">${ib('share', tr('この水槽を共有'))}</button>` : ''}
         ${isTank && !def.atrium && this.allowEmbed ? `<button data-action="copy" title="${tr('サイズ・見た目・水槽内レイアウトを複製（展示生物は除く）')}">${ib('copy', tr('コピー'))}</button>` : ''}
         ${this.allowEmbed && isTank && canRenovate(def) && !obj.userData.embed ? `<button data-action="renovate" title="${tr('水槽の寸法（幅・奥行・高さ・通路の半径など）を変える')}">${ib('resize', tr('改修工事'))}</button>` : ''}
-        ${this.allowEmbed && !obj.userData.interiorItem && !def.stairs && !def.atrium ? `<button data-action="group-move" title="${tr('複数の物を、位置関係を保ったまま別の場所・別の階へ移す')}">${ib('truck', tr('まとめて移築'))}</button>` : ''}
-        ${def.stairs ? '' : `<button data-action="delete" class="danger">${ib('trash', tr('撤去'))}</button>`}
-        ${this.allowEmbed && !obj.userData.interiorItem && !def.stairs ? `<button data-action="group-remove" class="danger" title="${tr('水槽などを複数選んで、一度に撤去する')}">${ib('trashAll', tr('まとめて撤去'))}</button>` : ''}
+        ${this.allowEmbed && !obj.userData.interiorItem && !def.atrium ? `<button data-action="group-move" title="${tr('複数の物を、位置関係を保ったまま別の場所・別の階へ移す')}">${ib('truck', tr('まとめて移築'))}</button>` : ''}
+        <button data-action="delete" class="danger">${ib('trash', tr('撤去'))}</button>
+        ${this.allowEmbed && !obj.userData.interiorItem ? `<button data-action="group-remove" class="danger" title="${tr('水槽などを複数選んで、一度に撤去する')}">${ib('trashAll', tr('まとめて撤去'))}</button>` : ''}
       </div>
       ${def.stairs ? this._stairsSection(obj) : ''}
       ${def.heightRange ? standSection(obj, def, slider) : ''}
+      ${def.partWall && this.getWallLook ? partWallSection(this.getWallLook(obj)) : ''}
       ${def.skin && this.getSkins ? this._skinSection(obj, def) : ''}
       ${isTank && this.allowEmbed && !def.atrium && !def.lookUp && def.shape !== 'cross' ? this._embedSection(obj) : ''}
       ${isTank ? waterSection(obj, slider) : ''}

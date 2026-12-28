@@ -33,7 +33,6 @@ export default {
   'お土産': 'Gifts',
   'カフェ': 'Café',
   // tanks/groupMove.js
-  '階段は移せません': 'Stairs can’t be moved',
   '吹き抜けの大水槽は移せません': 'The atrium tank can’t be moved',
   '壁に埋め込んだ物は、壁から外してから選んでください': 'Remove wall-embedded items from the wall before selecting them',
   // tanks/interiorBuilder.js

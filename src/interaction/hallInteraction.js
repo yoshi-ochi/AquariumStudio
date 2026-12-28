@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import { getDef, CATEGORY } from '../tanks/tankData.js';
 import { buildObject, disposeObject } from '../tanks/tankBuilder.js';
 import { TankManager } from '../tanks/tankManager.js';
-import { cannotRemove, refundOf } from '../tanks/groupRemove.js';
+import { refundOf } from '../tanks/groupRemove.js';
 import { CELL } from '../room/floorPlan.js';
 import { BASEMENT, zoneAt } from '../building/blueprint.js';
-import { findPartition, findEmbedWall, findRunByKey, embedRuns, placeEmbedded, alongOf, runTheta, EMBED_RATIO_MAX } from '../room/embed.js';
+import { findPartition, findEmbedWall, findRunByKey, embedRuns, hallRuns, inPartWall, placeEmbedded, alongOf, runPoint, runTheta, EMBED_RATIO_MAX } from '../room/embed.js';
 import { AlignGuides } from './alignGuides.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 import { byCount } from '../decor/decorData.js';
@@ -131,6 +131,11 @@ export class HallInteraction {
   }
 
   // ---- ユーティリティ -------------------------------------------------------
+
+  /** 水槽を埋め込める壁（部屋の壁と、この階に置いた「壁」） */
+  get _runs() {
+    return hallRuns(this.room.plan, this.manager);
+  }
 
   _setPointer(e) {
     const r = this.dom.getBoundingClientRect();
@@ -335,14 +340,12 @@ export class HallInteraction {
 
   remove(obj) {
     const def = this.manager.defOf(obj);
-    if (def.stairs) return; // 階段は撤去できない
     this.removeMany([obj]);
     this.toast(def.category === CATEGORY.TANK ? t('{0} を在庫に戻しました', [def.name]) : counted(def) ? t('{0} を持ち物に戻しました', [def.name]) : t('{0} を撤去しました', [def.name]));
   }
 
-  /** 物を撤去する。水槽本体は在庫へ戻し、中身は売却する（階段は残す） */
-  removeMany(objs) {
-    const list = objs.filter((o) => !cannotRemove(this.manager, o));
+  /** 物を撤去する。水槽本体は在庫へ戻し、中身は売却する */
+  removeMany(list) {
     const embedded = list.some((o) => o.userData.embed);
     const decor = list.some((o) => this.manager.defOf(o).unlock === 'gacha');
     let refund = 0;
@@ -385,11 +388,11 @@ export class HallInteraction {
     const same = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.01;
     const { w } = def.size;
     let best = null;
-    for (const run of embedRuns(this.room.plan.runs())) {
+    for (const run of embedRuns(this._runs)) {
       if (!same(runTheta(run), want)) continue;
       if (run.to - run.from < w + 0.02) continue;
       const along = Math.min(Math.max(alongOf(run, tank.position.x, tank.position.z), run.from + w / 2 + 0.01), run.to - w / 2 - 0.01);
-      const [px, pz] = run.axis === 'x' ? [along, run.line] : [run.line, along];
+      const [px, pz] = runPoint(run, along);
       const d = Math.hypot(px - tank.position.x, pz - tank.position.z);
       if (d <= 3 && (!best || d < best.d)) best = { run, along, d };
     }
@@ -409,13 +412,20 @@ export class HallInteraction {
   embed(tank) {
     const def = this.manager.defOf(tank);
     if (def.category !== CATEGORY.TANK) return;
-    const { near, shut } = findEmbedWall(this.room.plan.runs(), tank.position.x, tank.position.z, TankManager.footprintHalf(def, tank.rotation.y), 1.5);
+    const { near, shut } = findEmbedWall(this._runs, tank.position.x, tank.position.z, TankManager.footprintHalf(def, tank.rotation.y), 1.5);
     if (!near) {
       const why = !shut ? t('近くに壁がありません。水槽を壁際へ動かしてください') : shut.kind === 'shutter' ? t('未解放エリアとの境の壁には埋め込めません。ほかの壁際へ動かしてください') : t('この壁や手すりには埋め込めません。ほかの壁際へ動かしてください');
       return this.toast(why, { error: true });
     }
     const embed = { key: near.run.key, along: near.along, ratio: EMBED_RATIO_MAX, bottom: Math.max(0.3, tank.position.y) };
+    const from = [tank.position.clone(), tank.rotation.y];
     if (!placeEmbedded(tank, def, near.run, embed)) return this.toast(t('この壁は水槽より短いため埋め込めません'), { error: true });
+    // 置いた「壁」は裏も部屋なので、奥へ出る分も床に収まるか見る
+    if (inPartWall(embed) && !this._fits(def, tank.rotation.y, tank.position.x, tank.position.z, tank)) {
+      tank.position.copy(from[0]);
+      tank.rotation.y = from[1];
+      return this.toast(t('壁の裏に水槽の奥が収まりません。壁を部屋の内側へ動かしてください'), { error: true });
+    }
     tank.userData.embed = embed;
     this.manager.refreshElevations();
     this.onWallsChanged?.();
@@ -428,7 +438,7 @@ export class HallInteraction {
     if (!embed) return;
     delete tank.userData.embed;
     // 部屋側へ出して床に戻す
-    const run = findRunByKey(this.room.plan.runs(), embed.key, embed.along);
+    const run = findRunByKey(this._runs, embed.key, embed.along);
     if (run) {
       const [nx, nz] = run.normal;
       tank.position.x += nx * def.size.d;
@@ -443,7 +453,7 @@ export class HallInteraction {
     const embed = tank.userData.embed;
     if (!embed) return;
     embed[key] = value;
-    const run = findRunByKey(this.room.plan.runs(), embed.key, embed.along);
+    const run = findRunByKey(this._runs, embed.key, embed.along);
     if (run) placeEmbedded(tank, this.manager.defOf(tank), run, embed);
     this.onWallsChanged?.();
   }
@@ -508,7 +518,7 @@ export class HallInteraction {
     if (obj.userData.embed) {
       // 埋め込み水槽は壁に沿ってスライド
       const embed = obj.userData.embed;
-      const run = findRunByKey(this.room.plan.runs(), embed.key, embed.along);
+      const run = findRunByKey(this._runs, embed.key, embed.along);
       if (run) {
         embed.along = alongOf(run, x, z);
         placeEmbedded(obj, def, run, embed);

@@ -1,3 +1,4 @@
+import { hiddenInWall } from '../room/embed.js';
 import { ib } from '../ui/iconBtn.js';
 import { ZONES, floorLabel, floorOrder, zoneCenter } from '../building/blueprint.js';
 import { FloorPlan, WALKABLE } from '../room/floorPlan.js';
@@ -125,7 +126,7 @@ export class FloorMap {
     });
     // 置いた物（階段は金色）
     for (const o of this.manager.objects.values()) {
-      if (o.userData.floor !== this.floor || o.userData.embed) continue;
+      if (o.userData.floor !== this.floor || hiddenInWall(o)) continue;
       const def = this.manager.defOf(o);
       const { hx, hz } = TankManager.footprintHalf(def, o.rotation.y);
       const [ci, cj] = [o.position.x / p.cell + p.GX / 2, o.position.z / p.cell + p.Z0];

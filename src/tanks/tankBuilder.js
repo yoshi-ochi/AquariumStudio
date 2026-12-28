@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildPartWall } from './partWallShape.js';
 import { MATERIALS, RENDER_ORDER } from './materials.js';
 import { CATEGORY } from './tankData.js';
 import { buildLiveRock, buildDriftwood } from './interiorBuilder.js';
@@ -442,6 +443,7 @@ const BUILDERS = {
   liveFeed: buildLiveFeed,
   foodPrep: buildFoodPrep,
   wall: buildWall,
+  partWall: buildPartWall,
   entrance: buildEntrance,
   stairs: buildStairs,
   liveRock: buildLiveRock,

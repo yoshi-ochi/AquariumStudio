@@ -1,3 +1,4 @@
+import { hiddenInWall } from '../room/embed.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { WALKABLE } from '../room/floorPlan.js';
@@ -110,7 +111,7 @@ export class Crowd {
   _rebuildGrid() {
     const plan = this.room.plan;
     const floor = this.manager.currentFloor;
-    const objects = [...this.manager.objects.values()].filter((o) => o.userData.floor === floor && !o.userData.embed);
+    const objects = [...this.manager.objects.values()].filter((o) => o.userData.floor === floor && !hiddenInWall(o));
     const key = `${plan.signature}:${floor}:${objects.map((o) => `${o.userData.uid},${o.userData.defId},${o.position.x},${o.position.z},${o.rotation.y}`).join(';')}`;
     if (key === this.gridKey && this.plan === plan) return;
     this.gridKey = key;

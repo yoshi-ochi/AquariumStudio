@@ -1,3 +1,4 @@
+import { cleanWall } from './partWallShape.js';
 import * as THREE from 'three';
 import { getDef, hasDef, CATEGORY } from './tankData.js';
 import { buildObject, disposeObject, rebuildBody } from './tankBuilder.js';
@@ -44,7 +45,7 @@ export class TankManager {
 
   // ---- 追加・削除 ---------------------------------------------------------
 
-  add(defId, { x = 0, z = 0, rotY = 0, floor = this.currentFloor, uid, contents = [], embed = null, look = null, creatures = null, variants = null, clean = null, care = null, name = null, skin = null, waterLevel = null, height } = {}) {
+  add(defId, { x = 0, z = 0, rotY = 0, floor = this.currentFloor, uid, contents = [], embed = null, look = null, creatures = null, variants = null, clean = null, care = null, name = null, skin = null, waterLevel = null, height, wall = null } = {}) {
     height = snapHeight(getDef(defId), height); // 水槽台・ボックス台・ひな壇の高さ（標準のままなら undefined）
     const def = sizedDef(getDef(defId), height);
     const obj = buildObject(def, { skin: def.skin ? skin : undefined }); // 水槽台・説明プレートのデザイン
@@ -52,6 +53,7 @@ export class TankManager {
     this.nextUid = Math.max(this.nextUid, obj.userData.uid + 1);
     obj.userData.floor = floor;
     if (height !== undefined) obj.userData.height = height;
+    if (def.partWall && wall) obj.userData.wall = cleanWall(wall); // 置いた「壁」だけの色と壁材（無ければ部屋の壁と同じ）
     obj.position.set(x, 0, z);
     obj.rotation.y = rotY;
     obj.visible = this._visibleOn(obj, this.currentFloor);
@@ -494,6 +496,7 @@ export class TankManager {
       ...(o.userData.creatures && { creatures: { ...o.userData.creatures } }),
       ...(o.userData.variants && { variants: structuredClone(o.userData.variants) }),
       ...(o.userData.skin && { skin: o.userData.skin }),
+      ...(o.userData.wall && { wall: { ...o.userData.wall } }),
       ...(o.userData.height !== undefined && { height: o.userData.height }),
       ...(o.userData.clean && { clean: { ...o.userData.clean } }),
       ...(o.userData.care && { care: { ...o.userData.care } }),
@@ -506,7 +509,7 @@ export class TankManager {
     const floors = new Set();
     for (const item of list) {
       if (!hasDef(item.defId)) {
-        console.warn('Skip unknown object', item.defId);
+        if (item.defId !== 'stairs') console.warn('Skip unknown object', item.defId); // 以前の自動で置いた階段は廃止
         continue;
       }
       this.add(item.defId, item);

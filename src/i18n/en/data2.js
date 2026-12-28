@@ -163,7 +163,6 @@ export default {
   'ボックス台 180cm': 'Box riser 180 cm',
   'ひな壇 120cm（3段）': 'Stepped riser 120 cm (3 steps)',
   'ひな壇 240cm（3段）': 'Stepped riser 240 cm (3 steps)',
-  '仕切り壁': 'Partition wall',
   '飼育員用ドア': 'Staff door',
   '研究室': 'Lab',
   '繁殖水槽': 'Breeding tank',

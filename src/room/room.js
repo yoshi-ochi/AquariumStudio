@@ -145,6 +145,8 @@ export class Room {
     this.group.add(this.built, this.lightGroup, this.helperGroup);
     this.lights = []; // { spot, bulb, aim, line }
     this.holes = [];
+    this.partWalls = []; // 置いた「壁」のメッシュ（partWalls.js。視線をさえぎるときに部屋の壁と同じく低くする）
+    this.onRebuilt = null; // 壁を作り直したあと（見た目の設定・穴が変わったとき）
     // 展示室の間の壁は、引いて見るときだけ腰の高さで切って部屋の中を見せる
     this.cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 3.6);
     sceneMgr.renderer.localClippingEnabled = true;
@@ -512,6 +514,7 @@ export class Room {
     const b = plan.bounds();
     this.built.add(this._dirtMesh(b));
     this.sceneMgr.fitShadow(b.cx, b.cz, Math.max(b.w, b.d) / 2 + DIRT_MARGIN);
+    this.onRebuilt?.();
   }
 
   /** 部屋ごとの床材と色で床を張る（床材の種類ごとに1枚）。floor は部屋を調べる階 */
@@ -646,7 +649,7 @@ export class Room {
     const k = Math.min(1, dt * 8);
     const dx = target.x - cam.x;
     const dz = target.z - cam.z;
-    for (const m of this.built.children) {
+    for (const m of [...this.built.children, ...this.partWalls]) {
       const w = m.userData.wall;
       if (!w) continue;
       let block = false;
@@ -672,7 +675,7 @@ export class Room {
     const side = (p, h) => (w.axis === 'x' ? p.z - w.line : p.x - w.line) * n * h.side; // 水槽の正面の側が正
     const at = w.axis === 'x' ? target.x : target.z;
     return this.holes.some((h) => {
-      if (h.key !== w.key || Math.abs(at - h.along) > h.width / 2 + 0.3 || side(cam, h) <= 0) return false;
+      if (h.key !== w.key || Math.abs(at - (h.at ?? h.along)) > h.width / 2 + 0.3 || side(cam, h) <= 0) return false;
       const off = side(target, h);
       return off <= 0.8 && off >= -(h.depth + 0.6);
     });

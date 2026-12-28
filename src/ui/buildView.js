@@ -5,17 +5,10 @@ import { tankCapacity } from '../expedition/tankLife.js';
 import { coin as yen } from './currency.js';
 import { SHAPE_SPECS } from '../tanks/shapeSpecs.js';
 import { bindBuildGrid } from './buildGrid.js';
-import { specSliders, fieldValue, syncSpecSliders } from './specSliders.js';
+import { specSliders, fieldValue, syncSpecSliders, SHAPE_NOTE as NOTE } from './specSliders.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
 const fieldKey = (k) => `build-${k}`;
-/** 形ごとの説明 */
-const NOTE = {
-  tunnel: t('奥行の方向に通路が抜け、来館者がくぐれます。通路の半径と長さは、置いたあとも「改修工事」で変えられます。'),
-  cross: t('2本の通路が中央で交わり、来館者が4方向へ通り抜けられます。交わる所をドーム状にくり抜けます。'),
-  disc: t('正面から見ると円形に見える水槽です。底が丸いので砂は敷けません。'),
-  up: t('底がガラスで、下の階の天井から見上げられます。真下に部屋のある 2F 以上に設置できます。'),
-};
 
 /** 水槽建造：形と寸法を決めて水槽を作り、在庫に加える */
 export class BuildView {
