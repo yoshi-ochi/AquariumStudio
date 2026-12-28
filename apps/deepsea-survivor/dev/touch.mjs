@@ -31,7 +31,8 @@ try {
   ok('離すと止まる', await p.evaluate('!__ds.world.moving'));
   await p.evaluate('__ds.world.xp=__ds.world.need'); await p.until(`__ds.mode==='choose'`, 3000); await sleep(350); await shot('4-choose');
   await click('[data-act=take]'); ok('力を選ぶ', (await mode()) === 'play' && (await p.evaluate('Object.values(__ds.world.arms).concat(Object.values(__ds.world.gifts)).reduce((a,b)=>a+b)')) === 2);
-  await p.evaluate('__ds.auto(75)'); await sleep(200); await shot('5-play');
+  await p.evaluate('__ds.auto(75)');
+  await p.until(`(()=>{if(__ds.mode==='choose')document.querySelector('[data-act=take]').click();return __ds.mode==='play'&&!__ds.world.offers})()`, 4000); await sleep(100); await shot('5-play');
   await click('#pause'); ok('中断', (await mode()) === 'pause'); await shot('6-pause');
   const T = await p.evaluate('__ds.world.T'); await sleep(300); ok('中断中は進まない', (await p.evaluate('__ds.world.T')) === T);
   await p.goto(`http://127.0.0.1:${srv.address().port}/?again`); await sleep(300); await p.until(`globalThis.__ds?.mode==='home'`);

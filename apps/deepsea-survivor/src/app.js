@@ -42,6 +42,7 @@ function pause() { if (mode !== 'play' || world.ended) return; keep(); show('pau
 function finish() {
   const r = world.ended, d = store.d, fresh = r.score > d.best;
   d.coin += r.coins; d.runs++; d.kills += r.kills; if (r.won) d.wins++;
+  d.deep = Math.max(d.deep, Math.round(r.deepest));
   if (fresh) d.best = r.score;
   d.run = null; store.save(); sound.bgm('deep');
   show('result', S.result(r, world, d, fresh));

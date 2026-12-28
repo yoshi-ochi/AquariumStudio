@@ -1,20 +1,23 @@
 /**
- * 当たり判定の区画分け。敵を区画ごとに入れておき、近くの区画だけを調べる。
- * 大きい主（big）は区画に入れず、毎回調べる（数が少ないので速い）。
+ * 当たり判定の区画分け。敵を区画ごとの一覧に入れ、近くの区画だけを調べる。
+ * 毎コマ作り直すので、配列を作らず、番号のつながり（head → next → next …）で持つ。
+ * 大きい主は区画に入れず、毎回調べる（数が少ないので速い）。
  */
-const CELL = 64, OFF = 4096, ROW = 8192;
+const CELL = 64, SIZE = 1024, CAP = 1024;
+const slot = (i, j) => (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) & (SIZE - 1);
 export class Grid {
-  constructor() { this.cells = new Map(); this.pool = []; this.big = []; this.maxR = 30; }
+  constructor(maxR = 30) {
+    this.maxR = maxR; this.list = []; this.big = [];
+    this.head = new Int32Array(SIZE).fill(-1); this.next = new Int32Array(CAP); this.cx = new Int32Array(CAP); this.cy = new Int32Array(CAP);
+  }
   rebuild(list) {
-    for (const l of this.cells.values()) { l.length = 0; this.pool.push(l); }
-    this.cells.clear(); this.big.length = 0;
-    for (const f of list) {
+    this.list = list; this.head.fill(-1); this.big.length = 0;
+    for (let n = 0; n < list.length && n < CAP; n++) {
+      const f = list[n];
       if (f.dead) continue;
       if (f.boss) { this.big.push(f); continue; }
-      const key = (Math.floor(f.x / CELL) + OFF) * ROW + Math.floor(f.y / CELL) + OFF;
-      let l = this.cells.get(key);
-      if (!l) this.cells.set(key, (l = this.pool.pop() ?? []));
-      l.push(f);
+      const i = Math.floor(f.x / CELL), j = Math.floor(f.y / CELL), s = slot(i, j);
+      this.cx[n] = i; this.cy[n] = j; this.next[n] = this.head[s]; this.head[s] = n;
     }
   }
   /** (x, y) から r 以内（敵の半径 × edge を足す）にいる生きた敵ごとに fn(敵, 距離)。fn が true を返したら打ち切る */
@@ -22,10 +25,10 @@ export class Grid {
     for (const f of this.big) if (!f.dead) { const d = Math.hypot(f.x - x, f.y - y); if (d < r + f.r * edge && fn(f, d)) return; }
     const m = r + this.maxR * edge;
     const x0 = Math.floor((x - m) / CELL), x1 = Math.floor((x + m) / CELL), y0 = Math.floor((y - m) / CELL), y1 = Math.floor((y + m) / CELL);
-    for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
-      const l = this.cells.get((i + OFF) * ROW + j + OFF);
-      if (!l) continue;
-      for (const f of l) { if (f.dead) continue; const d = Math.hypot(f.x - x, f.y - y); if (d < r + f.r * edge && fn(f, d)) return; }
+    for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) for (let n = this.head[slot(i, j)]; n >= 0; n = this.next[n]) {
+      if (this.cx[n] !== i || this.cy[n] !== j) continue;
+      const f = this.list[n], a = f.x - x, b = f.y - y, q = r + f.r * edge, d2 = a * a + b * b;
+      if (!f.dead && d2 < q * q && fn(f, Math.sqrt(d2))) return;
     }
   }
   /** 近い順に n 匹（skip は除く敵の番号の配列） */

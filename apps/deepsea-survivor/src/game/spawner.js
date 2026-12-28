@@ -1,8 +1,9 @@
 import { FOES, BOSSES, FOE_MAX } from '../data/foes.js';
+import { RATES } from '../data/depth.js';
 
 export function spawnFoe(w, kind, a = w.rng.angle(), R = 300 + w.viewH * 0.12) {
-  const f = FOES[kind], hp = f.hp * (1 + w.T / 110);
-  w.foes.push({ n: w.nid++, kind, spr: f.spr, w: f.w, r: f.w * 0.32, hp, max: hp, sp: f.sp * w.rng.range(0.9, 1.12) * (1 + w.T / 900), dmg: f.dmg, xp: f.xp, x: w.x + Math.cos(a) * R, y: w.y + Math.sin(a) * R * 1.35, hit: 0, slow: 0, flip: false });
+  const f = FOES[kind], z = w.deep, hp = f.hp * (1 + w.T / 110) * (1 + RATES.hp * z);
+  w.foes.push({ n: w.nid++, kind, spr: f.spr, w: f.w, r: f.w * 0.32, hp, max: hp, sp: f.sp * w.rng.range(0.9, 1.12) * (1 + w.T / 900), dmg: f.dmg * (1 + RATES.dmg * z), xp: f.xp * (1 + RATES.xp * z), pt: Math.round((4 + f.xp * 3) * (1 + RATES.score * z)), x: w.x + Math.cos(a) * R, y: w.y + Math.sin(a) * R * 1.35, hit: 0, slow: 0, flip: false });
 }
 function spawnBoss(w) {
   const b = BOSSES[w.bossN++], a = w.rng.angle();
@@ -10,7 +11,7 @@ function spawnBoss(w) {
   w.foes.push(f);
   w.on('boss', f);
 }
-/** いまの分（m）に合わせて、出す種を決める */
+/** いまの分（m）と深さに合わせて、出す種を決める */
 function kindAt(w, m) {
   const r = w.rng.next();
   if (r < 0.5 - m * 0.1) return 'shrimp';
@@ -24,7 +25,7 @@ export function spawnTick(w, dt) {
   w.nextSpawn -= dt;
   if (w.nextSpawn <= 0 && w.foes.length < FOE_MAX) {
     const n = 1 + Math.floor(m * 1.5 + rng.next());
-    for (let i = 0; i < n; i++) spawnFoe(w, kindAt(w, m));
+    for (let i = 0; i < n; i++) spawnFoe(w, kindAt(w, Math.max(0, m + w.deep * RATES.mix)));
     w.nextSpawn = Math.max(0.3, 0.72 - m * 0.12);
     // エビの群れが一方から押し寄せる
     if (rng.next() < 0.03 + m * 0.012) { const a = rng.angle(); for (let i = 0; i < 9 + m * 4; i++) spawnFoe(w, 'shrimp', a + rng.range(-0.35, 0.35), 330 + rng.range(0, 60)); }

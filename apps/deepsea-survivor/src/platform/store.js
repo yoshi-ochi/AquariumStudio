@@ -5,7 +5,7 @@
 const KEY = 'deepsea:save';
 const FIRST = {
   v: 1, coin: 0, own: { mendako: 1 }, hero: 'mendako', perm: { hp: 0, pow: 0, luck: 0 },
-  best: 0, wins: 0, runs: 0, kills: 0, run: null, seenHow: false, set: { bgm: true, se: true, vib: true },
+  best: 0, deep: 0, wins: 0, runs: 0, kills: 0, run: null, seenHow: false, set: { bgm: true, se: true, vib: true },
 };
 const native = () => globalThis.Capacitor?.Plugins?.Preferences;
 export class Store {

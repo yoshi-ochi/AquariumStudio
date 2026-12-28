@@ -14,7 +14,7 @@ export function harm(w, f, v, kx = 0, ky = 0, push = 0) {
   w.on('hurt', f, v);
   if (f.hp > 0) return;
   f.dead = true; w.kills++;
-  w.score += f.boss ? 500 * f.boss : 4 + f.xp * 3;
+  w.score += f.boss ? 500 * f.boss : f.pt;
   if (!f.boss) { dropGem(w, f.x, f.y, f.xp); w.on('kill', f); return; }
   w.coin += 30 * f.boss;
   for (let i = 0; i < 16; i++) dropGem(w, f.x + w.rng.range(-60, 60), f.y + w.rng.range(-60, 60), 6);

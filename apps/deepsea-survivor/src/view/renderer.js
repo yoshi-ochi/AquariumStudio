@@ -3,6 +3,7 @@ import { Sprites } from './sprites.js';
 import { Backdrop } from './backdrop.js';
 import { drawWorld, drawDark } from './scene.js';
 import { drawHud } from './hud.js';
+import { seaColor } from '../data/depth.js';
 
 export const W = 390;
 /** キャンバスの大きさ合わせと、1コマの描画。横は 390 固定、縦は画面の比で決める */
@@ -28,16 +29,16 @@ export class Renderer {
     this.t += dt; fx.update(dt);
     const [sx, sy] = fx.shakeOffset();
     c.setTransform(this.px, 0, 0, this.px, sx * this.px, sy * this.px);
-    this.backdrop.draw(c, world, H, this.t, '#071c33');
+    this.backdrop.draw(c, world, H, this.t, seaColor(world.depth));
+    if (bare) return;
     c.save(); c.translate(W / 2 - world.x, H / 2 - world.y);
     drawWorld(c, world, this.sprites, this.t, H);
     fx.drawWorld(c);
     c.restore();
-    if (bare) { c.fillStyle = "rgba(1,6,16,.45)"; c.fillRect(-30, -30, W + 60, H + 60); return; }
-    drawDark(c, W, H, H * 0.62);
+    drawDark(c, W, H, H * (0.66 - 0.05 * Math.min(2.4, Math.max(0, world.deep))));
     c.save(); c.translate(W / 2 - world.x, H / 2 - world.y); fx.drawTexts(c); c.restore();
     c.setTransform(this.px, 0, 0, this.px, 0, 0);
-    if (!bare) drawHud(c, world, stick, this.safe, W, H, hint);
+    drawHud(c, world, stick, this.safe, W, H, hint);
     fx.drawScreen(c, W, H);
   }
 }

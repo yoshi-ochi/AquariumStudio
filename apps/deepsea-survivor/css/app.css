@@ -29,6 +29,11 @@ h2 { font-size: 26px; font-weight: 800; text-align: center; line-height: 1.25; }
 .btn.main { background: var(--coral); border-color: var(--coral); color: #2a1009; font-size: 22px; min-height: 62px; }
 .btn.warn { color: #ffb3a0; }
 .btn + .btn { margin-top: 10px; }
+.btn small { font-size: 13px; }
+.pair { display: flex; gap: 10px; }
+.pair .btn { min-height: 62px; }
+.pair .btn + .btn { margin-top: 0; flex: 1.7; }
+.pair .btn:first-child { flex: 1; }
 
 .coin { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .coin::before { content: ""; width: 1em; height: 1em; border-radius: 50%; background: radial-gradient(circle, #f0b429 0 26%, #ffd44f 30%); border: 2px solid #c98a12; }

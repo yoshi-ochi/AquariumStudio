@@ -5,8 +5,11 @@ export function moveGems(w, dt) {
   const reach = 74 + 30 * w.gift('magnet');
   let got = 0;
   for (const q of w.gems) {
-    const d = Math.hypot(q.x - w.x, q.y - w.y);
-    if (d < reach || q.go) { q.go = true; const v = Math.min(1, 380 * dt / (d || 1)); q.x += (w.x - q.x) * v; q.y += (w.y - q.y) * v; }
+    const a = w.x - q.x, b = w.y - q.y, d2 = a * a + b * b;
+    if (!q.go && d2 >= reach * reach) continue;
+    q.go = true;
+    const d = Math.sqrt(d2), v = Math.min(1, 380 * dt / (d || 1));
+    q.x += a * v; q.y += b * v;
     if (d < 18) { q.got = true; got++; w.xp += q.xp; }
   }
   if (got) { w.gems = w.gems.filter((q) => !q.got); w.on('gem', got); }

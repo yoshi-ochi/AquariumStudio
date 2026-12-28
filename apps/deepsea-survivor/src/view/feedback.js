@@ -1,10 +1,14 @@
 import { t } from '../i18n/i18n.js';
+import { ZONES } from '../data/depth.js';
 
 /** 戦いで起きたことを、演出・音・振動に変える */
 export function feedback({ fx, sound, haptics, world }) {
   const last = 3;
+  let warned = false;
   return {
-    start() { fx.banner(t('4分間、生きのびろ'), { life: 1.6 }); sound.play('up'); },
+    zone(z) { fx.banner(t(ZONES[z].name), { color: '#7fe0f0', sub: t(ZONES[z].note), life: 2.2 }); sound.play('good'); },
+    press() { const w = world(); fx.flash('#b03a3a', 0.6, 0.26); fx.shake(3, 0.3); sound.play('creak'); haptics.light(); if (!warned) { warned = true; fx.banner(t('水圧で体がきしむ'), { color: '#ff9a7a', sub: t('レベルを上げると、もっと深くもぐれる') }); } fx.burst(w.x, w.y, { n: 4, colors: ['#ff8d6a'], speed: 70 }); },
+    start() { warned = false; fx.banner(t('4分間、生きのびろ'), { life: 1.6 }); sound.play('up'); },
     hurt(f, v) { if (f.boss || Math.random() < 0.35) fx.pop(String(Math.max(1, Math.round(v))), f.x + (Math.random() - 0.5) * 20, f.y - f.r, { size: f.boss ? 15 : 12 }); },
     kill(f) { fx.burst(f.x, f.y, { n: 5, colors: ['#9ff0ff', '#fff'] }); },
     boss(f) { fx.banner(t(f.name), { color: '#ff9a7a', sub: f.boss === last ? t('これが最後。たおせば夜明け') : t('光をたくさん落とす'), life: 1.9 }); sound.play('boom'); haptics.heavy(); },
