@@ -209,7 +209,7 @@ ACCOUNT DELETION
 - Worker の無料枠は1日10万回（共有・ベストショットと合算）。更新1回で1台あたり「変わったファイルの数＋1〜2回」使う
 
 ### 設定（ユーザーの作業・最初に1回）
-- GitHub → Settings → Secrets and variables → Actions → Variables に `REVENUECAT_IOS_KEY`（RevenueCat の Apple 用公開キー。Codemagic の `app_env` と同じ値）。無いと OTA を出さない
+- GitHub → Settings → Secrets and variables → Actions → Variables に `REVENUECAT_IOS_KEY`（RevenueCat の Apple 用公開キー。Codemagic の `app_env` と同じ値）と `SHARE_BASE`（`codemagic.yaml` の `VITE_SHARE_BASE` と同じ値）。どちらかが無いと OTA を出さない
 - 止めたいとき：Variables の `OTA_PAUSED` を `1`（次のマージから `latest.json` を置かない。取った版はそのまま）。審査中の版を外すとき：`OTA_HOLD_NATIVE` に版（カンマ区切り）
 - 戻したいとき：main で元に戻すコミットを入れてマージする（新しい版として配られる）
 
