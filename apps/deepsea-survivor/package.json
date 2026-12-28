@@ -1,0 +1,10 @@
+{
+  "name": "deepsea-survivor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev/server.mjs",
+    "sim": "node dev/sim.mjs",
+    "touch": "node dev/touch.mjs"
+  }
+}
