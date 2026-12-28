@@ -53,6 +53,9 @@ jobs:
             appl_*) ;;
             *) echo "::warning::REVENUECAT_IOS_KEY（appl_ で始まる）が Variables に無いので、OTA は出しません"; exit 0 ;;
           esac
+          if [ -z "$VITE_SHARE_BASE" ]; then
+            echo "::warning::SHARE_BASE が Variables に無いので、OTA は出しません（アプリのベストショットが「準備中」になる）"; exit 0
+          fi
           if ! npm run ota:native -- --check; then
             echo "::warning::ネイティブの部分が変わったので OTA は出しません（npm run ota:native で minNativeVersion を上げる）"; exit 0
           fi
@@ -61,6 +64,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          VITE_SHARE_BASE: ${{ vars.SHARE_BASE }}
           VITE_REVENUECAT_IOS_KEY: ${{ vars.REVENUECAT_IOS_KEY }}
           OTA_HOLD_NATIVE: ${{ vars.OTA_HOLD_NATIVE }}
           OTA_FILES_BASE: ${{ vars.OTA_FILES_BASE }}
