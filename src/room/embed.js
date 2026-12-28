@@ -135,6 +135,7 @@ export function holesFor(def, embed, run, runs) {
     bottom: embed.bottom - 0.002,
     top: embed.bottom + def.size.h + 0.004,
     lightTop: def.size.h + 0.12, // 水槽ライトの分の余裕
+    round: def.shape === 'disc', // 円窓は丸い穴
   };
   const n = run.normal[0] + run.normal[1];
   const depth = def.size.d * embed.ratio; // 壁の向こう側へ出る奥行き（外壁の張り出しの深さ）

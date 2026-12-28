@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { zoneAt } from '../building/blueprint.js';
 import { partWallGeometry, paintWall, wallMaterial, cleanWall } from '../tanks/partWallShape.js';
 import { findRunByKey, hallRuns, inPartWall, partWallRuns, placeEmbedded } from './embed.js';
-import { mergeHoles } from './room.js';
+import { holeRect, holeSlices, mergeHoles } from './wallHoles.js';
 import { mainWallLook } from './wallLook.js';
 
 /**
@@ -112,18 +112,13 @@ export class PartWalls {
     if (!map !== !it.mat.map) it.mat.needsUpdate = true;
 
     const [run] = partWallRuns(o, def);
-    const rects = [];
-    for (const k of this.room.holes) {
-      if (k.key !== run.key) continue;
-      const r = { x0: Math.max(-w / 2 + 0.01, k.along - k.width / 2), x1: Math.min(w / 2 - 0.01, k.along + k.width / 2), y0: Math.max(0.005, k.bottom), y1: Math.min(h - 0.01, k.top) };
-      if (r.x1 - r.x0 > 0.02 && r.y1 - r.y0 > 0.02) rects.push(r);
-    }
+    const rects = this.room.holes.filter((k) => k.key === run.key).map((k) => holeRect(k, k.along, w, h)).filter(Boolean);
     const shape = JSON.stringify(rects);
     if (shape !== it.shape) {
       it.shape = shape;
       it.mesh.geometry.dispose();
       it.mesh.geometry = partWallGeometry(def.size, mergeHoles(rects));
-      this._caps(it, def.size, rects);
+      this._caps(it, def.size, holeSlices(rects));
     }
     const base = run.base;
     it.mesh.userData.wall = { axis: run.axis, line: run.line - ((run.normal[0] + run.normal[1]) * d) / 2, from: base - w / 2, to: base + w / 2, H: h, key: run.key, normal: run.normal };

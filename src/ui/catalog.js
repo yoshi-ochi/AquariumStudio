@@ -56,7 +56,7 @@ export class Catalog {
     ]
       .map(([tid, ic, label]) => `<button data-tab="${tid}" class="${tid === id ? 'active' : ''}">${tabIb(ic, label)}</button>`)
       .join('');
-    this.tabsEl.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 名前が出て広がったタブを見切れさせない
+    this.tabsEl.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 端のタブを見切れさせない
     this.cardsEl.hidden = !!extra;
     if (!extra) this._renderCards();
     this.cardsEl.scrollLeft = 0; // タブを替えたら先頭のカードから

@@ -5,14 +5,21 @@
 .ib-val { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 button:has(> .ib) { min-width: 44px; min-height: 44px; padding-inline: 8px; }
 
-/* タブ：選んでいるものだけ名前を出す。残りの幅はアイコンのタブで等分する */
+/* タブ：選んでいるものだけ、アイコンの下に名前を出す（2行まで）。押すたびに隣のタブが動かないよう、幅と高さは選んでも変えない */
 :is(.active, [aria-pressed="true"]) > .ib-tab .ib-name,
 .ib-cap .ib-name { position: static; width: auto; height: auto; clip-path: none; text-overflow: ellipsis; }
+.ib-tab { width: 100%; flex-wrap: wrap; gap: 1px 4px; }
+.ib-tab svg { width: 20px; height: 20px; }
+:is(.active, [aria-pressed="true"]) > .ib-tab .ib-name {
+  order: 1; flex: 0 0 100%; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  font-size: 10px; line-height: 1.1; text-align: center; white-space: normal; overflow-wrap: anywhere; word-break: auto-phrase; text-wrap: balance;
+}
+#room-panel, #build-panel, .gs-list { scrollbar-gutter: stable; } /* PC で、スクロールバーが出てもタブの幅を変えない */
 :is(.seg, .gs-tabs, .sp-seg):has(> button > .ib-tab) { display: flex; flex-wrap: nowrap; }
-:is(.seg, .gs-tabs, .sp-seg) > button:has(> .ib-tab) { flex: 1 1 0; min-width: 40px; min-height: 40px; padding: 2px 4px; }
-:is(.seg, .gs-tabs, .sp-seg) > button.active:has(> .ib-tab) { flex: 0 1 auto; padding-inline: 12px; }
+:is(.seg, .gs-tabs, .sp-seg) > button:has(> .ib-tab) { flex: 1 1 0; min-width: 40px; height: 50px; padding: 2px; }
+.menu-seg > button:has(> .ib-tab) { width: 64px; height: 50px; padding: 2px; }
 
-#catalog-tabs button:has(> .ib-tab) { flex: none; min-width: 48px; min-height: 40px; padding: 4px 12px; border-radius: 20px; }
+#catalog-tabs button:has(> .ib-tab) { flex: 1 0 52px; min-width: 0; height: 50px; padding: 2px; border-radius: 14px; }
 /* 設定の行の小さなボタンも、アイコンだけのときは押しやすい大きさにする */
 :is(#detail-panel, .tv-look) .look-row button:has(> .ib) { min-height: 40px; }
 .ib-dot { width: 22px; height: 22px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 50%; }
