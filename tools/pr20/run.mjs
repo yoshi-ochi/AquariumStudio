@@ -23,7 +23,7 @@ const { chromium } = await import(process.env.PW_CORE ? pathToFileURL(process.en
 const MUX = '/@pr20/mp4-muxer.mjs';
 const muxFile = path.join(path.dirname(createRequire(import.meta.url).resolve('mp4-muxer')), 'mp4-muxer.mjs');
 const muxer = { name: 'pr20-muxer', resolveId: (id) => (id === MUX ? id : null), load: (id) => (id === MUX ? fs.readFileSync(muxFile, 'utf8') : null) };
-const vite = await createServer({ root, configFile: path.join(root, 'vite.config.js'), plugins: [muxer], server: { port: PORT, strictPort: true, hmr: false, watch: null, fs: { strict: false } }, logLevel: 'error' });
+const vite = await createServer({ root, configFile: path.join(root, 'vite.config.js'), plugins: [muxer], server: { port: PORT, strictPort: true, hmr: false, watch: { ignored: ['**'] }, fs: { strict: false } }, logLevel: 'error' });
 await vite.listen();
 const recv = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');

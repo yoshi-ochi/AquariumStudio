@@ -1,0 +1,17 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "speed": 1.25,
+  "base": "docs/sns/penguin-01/penguin-01.mp4",
+  "bgm": "docs/sns/gear-01/bgm_loop.wav",
+  "out": "docs/sns/penguin-01/penguin-01-zundamon-bgm.mp4",
+  "lines": [
+    { "at": 0.3, "text": "ペンギンの、一番。" },
+    { "at": 3.8, "text": "一番大きい、コウテイペンギン。" },
+    { "at": 6.2, "speed": 1.42, "text": "背の高さは、1メートルをこえる。" },
+    { "at": 8.4, "text": "一番小さい、コガタペンギン。" },
+    { "at": 10.8, "speed": 1.42, "text": "背の高さは、30センチほど。" },
+    { "at": 15.8, "speed": 1.3, "text": "泳ぎが一番速いとされる、ジェンツーペンギン。" },
+    { "at": 20.3, "text": "ほしい生き物、コメントで募集中。" }
+  ]
+}

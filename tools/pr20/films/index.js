@@ -4,6 +4,7 @@ import { CHECK } from './check.js';
 import { HALL } from './hall.js';
 import { SEA } from './sea.js';
 import { SMALL } from './small.js';
+import { SERIES } from './series.js';
 import { TANKS } from './tanks.js';
 
-export const FILMS = [...SEA, ...TANKS, ...SMALL, ...HALL, ...CHECK].map((f) => ({ ...f, lines: linesOf(f.id), cover: COVER_AT[f.id.slice(0, 2)] })).sort((a, b) => a.id.localeCompare(b.id));
+export const FILMS = [...SEA, ...TANKS, ...SMALL, ...HALL, ...CHECK, ...SERIES].map((f) => ({ ...f, lines: f.lines?.length ? f.lines : linesOf(f.id), cover: f.cover ?? COVER_AT[f.id.slice(0, 2)] })).sort((a, b) => a.id.localeCompare(b.id));

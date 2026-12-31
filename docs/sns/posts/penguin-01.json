@@ -1,0 +1,22 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-31T22:00+09:00",
+      "media": ["docs/sns/penguin-01/penguin-01-zundamon-bgm.mp4"],
+      "cover": "docs/sns/penguin-01/cover.jpg",
+      "caption": "Day 18｜ペンギンの「いちばん」を3種🐧\n\n・いちばん大きい：コウテイペンギン。背の高さは1mをこえます。\n・いちばん小さい：コガタペンギン。背の高さは30cmほど。\n・泳ぎがいちばん速いとされる：ジェンツーペンギン。時速36kmに達するともいわれます。\n\n並ぶと、大きさのちがいがよく分かります。動画の3種の大きさの比は、実物に近くしています。\n※実際には、同じ場所で暮らす組み合わせではありません。一緒にいるのは演出です。\n\n撮影場所は、ゲームの環境保護区「流氷の海」。氷の上を歩いて、海へ飛び込みます。\n\n会える場所\n・コウテイペンギン：南極海の調査隊（潜水採集）\n・コガタペンギン、ジェンツーペンギン：生き物ガチャ（鳥類）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n好きなペンギンと、次に追加してほしい生き物を、コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #ペンギン #コウテイペンギン #海の生き物 #水族館",
+      "note": "penguin-01（Day 18 ペンギンの「いちばん」：コウテイ・コガタ・ジェンツー）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-31T22:00+09:00",
+      "media": ["docs/sns/penguin-01/threads.jpg"],
+      "caption": "いちばん大きいコウテイペンギンと、いちばん小さいコガタペンギン。並ぶと、これだけちがいます🐧\n背の高さは、1mごえと30cmほど。\n好きなペンギンがいたら、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": { "topic_tag": "アクスタ" },
+      "note": "penguin-01（Day 18 ペンギン）（Threads）"
+    }
+  ]
+}

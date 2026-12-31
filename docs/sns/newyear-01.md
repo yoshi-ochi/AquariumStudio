@@ -1,6 +1,6 @@
-# Day 18「ひつじ年の、葉っぱのヒツジ」
+# お正月の特別編「ひつじ年の、葉っぱのヒツジ」
 
-作成 2026-12-31（ユーザーの指示：1/1 0:10 に投稿、英名がヒツジであることの説明を入れる）。縦 9:16・25.5秒。以前の Day 18（`reel-19`。予約は取り消し済み）の代わり。
+作成 2026-12-31（ユーザーの指示：1/1 0:10 に投稿、英名がヒツジであることの説明を入れる）。縦 9:16・25.5秒。連続シリーズ（Day）には数えない特別枠（ユーザーの指示）。
 動画は `docs/sns/newyear-01/newyear-01-zundamon-bgm.mp4`（git の外）、投稿文は `docs/sns/posts/newyear-01.json`、声は `docs/sns/voice/newyear-01.json`。
 
 ## 構成（字幕＝声）
@@ -14,7 +14,7 @@
 
 ## 道具
 - コマ：`node tools/reel/capture.mjs newyear01.js <出力>`（画面を出さない Chrome で撮る。`--still`・`--cover` で確認用の1枚）。台本は `tools/reel/newyear01.js`。乗る海藻はゲームの着底生物（`host_avrainvillea`・`host_pseudochloro`）。
-- 表紙：`cover.py <raw.jpg> docs/sns/newyear-01 "ひつじ年の" "葉っぱのヒツジ" --tag "Day 18" --note "ほしい生き物、コメントで募集中" --threads-labels`
+- 表紙：`cover.py <raw.jpg> docs/sns/newyear-01 "ひつじ年の" "葉っぱのヒツジ" --tag "お正月の特別編" --note "ほしい生き物、コメントで募集中" --threads-labels`
 
 ## 入手（2026-12-31、main のデータ。`methodsAt` で確かめた）
 3種ともウミウシモードの調査隊の潜水採集だけ。テングモ＝バリ島・墾丁、ウサギモ＝八重山諸島、オオアリモ＝慶良間諸島。解放にお金がかかるので、「無料で遊べます」は書かない。
