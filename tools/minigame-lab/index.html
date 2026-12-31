@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>アクスタ ミニゲーム試作30</title>
+<meta name="claude:search" content="水族館をテーマにしたミニゲームの試作30本を遊んで、採用・要改良・不採用を付けるページ。アプリ内ミニゲーム20本と、別アプリ向けの10本。スマホの縦画面で遊べる。">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <h1>ミニゲーム試作 30本</h1>
+    <p>遊んで、「採用・要改良・不採用」を付けてください。メモも書けます。</p>
+    <p class="count"><b id="done">0</b> / 30 判定ずみ <span id="sum"></span></p>
+  </div>
+  <div class="swim" aria-hidden="true" id="swim"></div>
+</header>
+<nav class="bar" aria-label="表示の切り替え">
+  <div class="seg" id="seg">
+    <button type="button" data-f="app" aria-pressed="true">アプリ内 20</button>
+    <button type="button" data-f="solo" aria-pressed="false">別アプリ 10</button>
+    <button type="button" data-f="todo" aria-pressed="false">未判定</button>
+  </div>
+  <button type="button" class="copy" id="copy">判定をコピー</button>
+</nav>
+<main id="list" class="list"></main>
+<dialog id="copied"><p id="copied-text"></p><textarea id="copied-out" readonly rows="10" aria-label="判定のまとめ"></textarea><form method="dialog"><button>閉じる</button></form></dialog>
+
+<section id="play" hidden aria-label="ゲーム">
+  <div class="p-bar">
+    <button type="button" id="p-close">一覧へ</button>
+    <span id="p-name"></span>
+    <button type="button" id="p-sound">音あり</button>
+  </div>
+  <div id="screen">
+    <canvas id="cv"></canvas>
+    <p id="wait">読み込み中…</p>
+    <div id="title" class="panel" hidden>
+      <h2 id="t-name"></h2>
+      <p id="t-line"></p>
+      <ol id="t-how"></ol>
+      <button type="button" class="go" id="t-start">はじめる</button>
+      <p class="small" id="t-best"></p>
+    </div>
+    <div id="result" class="panel" hidden>
+      <h2 id="r-head"></h2>
+      <div id="r-score"></div>
+      <div id="r-stars"></div>
+      <p id="r-best"></p>
+      <p class="small" id="r-note"></p>
+      <button type="button" class="go" id="r-again">もう一度</button>
+      <p class="small">この試作の判定</p>
+      <div class="verdict" id="r-verdict"></div>
+    </div>
+  </div>
+</section>
+<script type="module" src="lab.js"></script>
+</body>
+</html>

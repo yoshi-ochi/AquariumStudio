@@ -137,6 +137,14 @@
       "port": 5185
     },
     {
+      "name": "minigame-lab",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/minigame-lab/dev/server.mjs"
+      ],
+      "port": 5195
+    },
+    {
       "name": "prod-web",
       "url": "https://yoshi-ochi.github.io/AquariumStudio/"
     },
