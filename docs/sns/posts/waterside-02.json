@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-31T22:00+09:00",
+      "media": [
+        "docs/sns/waterside-02/waterside-02-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/waterside-02/cover.jpg",
+      "caption": "水辺の動物が追加されました 第2弾｜カピバラ・アメリカビーバー・コビトカバ🦫\n\n・カピバラ：ネズミの仲間（げっ歯類）で、いちばん大きい動物です。\n・アメリカビーバー：木をかじって倒し、枝や泥でダムをつくります。\n・コビトカバ：体重は、カバのおよそ10分の1です。\n\n撮影場所は、ゲームの環境保護区「湿原」。\n※実際には、同じ場所で暮らす組み合わせではありません。一緒にいるのは演出です。\n\n会える場所：生き物ガチャ（海獣）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #カピバラ #ビーバー #コビトカバ #水族館",
+      "note": "waterside-02（水辺の動物 第2弾：カピバラ・アメリカビーバー・コビトカバ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-31T22:00+09:00",
+      "media": [
+        "docs/sns/waterside-02/threads.jpg"
+      ],
+      "caption": "水辺の動物が追加されました（第2弾）🦫\nカピバラと、アメリカビーバーと、コビトカバ。湿原に放すと、のんびりした景色になります。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "waterside-02（水辺の動物 第2弾）（Threads）"
+    }
+  ]
+}

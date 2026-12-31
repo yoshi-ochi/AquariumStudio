@@ -16,6 +16,8 @@ export const H = 1920;
 export const FPS = 30;
 export const DUR = 45;
 const DT = 1 / FPS;
+/** 1本の長さ（秒）。film.dur が無ければ 45 秒 */
+const durOf = (film) => film.dur ?? DUR;
 const FONT = '"Yu Gothic", "YuGothic", "Meiryo", sans-serif';
 const RECV = new URLSearchParams(location.search).get('recv');
 
@@ -74,8 +76,8 @@ function compose(film, t, shot, lt, bare) {
     rows.forEach((s, i) => text(s, W / 2, (l.y ?? 370) + i * size * 1.32 - (1 - a) * 12, size, i === l.hot ? '#ffe27a' : '#fff'));
   }
   // 終わりの名札
-  const e0 = film.end ?? DUR - 4;
-  const ea = smooth(e0, e0 + 0.35, t) * (1 - smooth(DUR - 0.35, DUR - 0.1, t));
+  const e0 = film.end ?? durOf(film) - 4;
+  const ea = smooth(e0, e0 + 0.35, t) * (1 - smooth(durOf(film) - 0.35, durOf(film) - 0.1, t));
   if (ea > 0) {
     ctx.globalAlpha = ea;
     text('水族館をつくるゲーム', W / 2, 372, 58);
@@ -84,7 +86,7 @@ function compose(film, t, shot, lt, bare) {
   }
   // 暗転（shot.fade：[入り, 終わり] 秒）と、最初・最後
   const [fi, fo] = shot.fade ?? [0, 0];
-  const dark = Math.max(fi ? 1 - smooth(0, fi, lt) : 0, fo ? smooth(shot.d - fo, shot.d, lt) : 0, smooth(DUR - 0.25, DUR, t));
+  const dark = Math.max(fi ? 1 - smooth(0, fi, lt) : 0, fo ? smooth(shot.d - fo, shot.d, lt) : 0, smooth(durOf(film) - 0.25, durOf(film), t));
   if (dark > 0) {
     ctx.globalAlpha = dark;
     ctx.fillStyle = '#01040c';
@@ -94,7 +96,7 @@ function compose(film, t, shot, lt, bare) {
 }
 
 /** 1本を通しで動かす。each(k, t, 描いたか) を1コマごとに呼ぶ。want(k) が false のコマは動きだけ進めて描かない */
-async function play(film, { want = () => true, each, bare = false, from = 0, to = DUR }) {
+async function play(film, { want = () => true, each, bare = false, from = 0, to = durOf(film) }) {
   window.reseed(film.seed ?? 7);
   window.vt = 100000;
   const sets = await film.sets();
@@ -172,7 +174,7 @@ const find = (id) => FILMS.find((f) => f.id === id || f.id.startsWith(id));
 /** 確認用：times の秒のコマを縮めて1枚に並べる */
 async function probe(id, { times = null, step = 3, cols = 5, w = 360, bare = false, name = null } = {}) {
   const film = find(id);
-  const list = times ?? Array.from({ length: Math.floor(DUR / step) }, (_, i) => i * step + step / 2);
+  const list = times ?? Array.from({ length: Math.floor(durOf(film) / step) }, (_, i) => i * step + step / 2);
   const ks = new Set(list.map((t) => Math.round(t * FPS)));
   const h = Math.round((w * H) / W);
   const sheet = document.createElement('canvas');
@@ -202,7 +204,7 @@ async function still(id, t, name, bare = true) {
 }
 
 /** 本撮影：MP4（音なし）を受け取りサーバーへ送る */
-async function record(id, { from = 0, to = DUR, name = null, bitrate = 16e6, stills = null } = {}) {
+async function record(id, { from = 0, to = durOf(find(id)), name = null, bitrate = 16e6, stills = null } = {}) {
   const film = find(id);
   const target = new ArrayBufferTarget();
   const muxer = new Muxer({ target, fastStart: 'in-memory', video: { codec: 'avc', width: W, height: H, frameRate: FPS }, firstTimestampBehavior: 'offset' });

@@ -1,0 +1,22 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-31T22:30+09:00",
+      "media": ["docs/sns/request-02/request-02-zundamon-bgm.mp4"],
+      "cover": "docs/sns/request-02/cover.jpg",
+      "caption": "【リクエスト】フサギンポとアブラボウズ🐟\n\n「フサギンポやアブラボウスも実装出来ますかね。」のコメント、ありがとうございます。2種とも追加しました。\n\nフサギンポは、頭に枝分かれした房のような皮弁が並ぶ、大型のギンポ。海藻の生えた岩場にすみ、貝やナマコなどを食べます。\nアブラボウズは、大きいもので全長1.8mほどになる深海魚。若いうちは、体に白い斑があります。\n\n会える場所（調査隊を出して探す）\n・フサギンポ：三陸沖（潜水採集）、男鹿半島（刺し網・かご漁）\n・アブラボウズ：駿河湾の深海（はえ縄）\n※2種を同じ水槽に入れているのは演出です。大きさは実物の比ではありません。\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで募集しています。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #フサギンポ #アブラボウズ #深海魚 #水族館",
+      "note": "request-02（リクエスト② フサギンポ・アブラボウズ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-31T22:30+09:00",
+      "media": ["docs/sns/request-02/threads.jpg"],
+      "caption": "【リクエスト】フサギンポとアブラボウズを追加しました🐟\n頭に房が並ぶ岩場の魚と、大きいもので1.8mほどになる深海魚です。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": { "topic_tag": "アクスタ" },
+      "note": "request-02（リクエスト②）（Threads）"
+    }
+  ]
+}

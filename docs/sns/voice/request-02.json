@@ -1,0 +1,17 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "speed": 1.25,
+  "base": "docs/sns/request-02/request-02.mp4",
+  "bgm": "docs/sns/gear-01/bgm_loop.wav",
+  "out": "docs/sns/request-02/request-02-zundamon-bgm.mp4",
+  "lines": [
+    { "at": 0.6, "text": "リクエストが、届きました。" },
+    { "at": 3.2, "text": "2種とも、追加しました。" },
+    { "at": 5.2, "text": "フサギンポ。" },
+    { "at": 6.7, "text": "頭に、枝分かれした、ふさが並ぶ。" },
+    { "at": 10.8, "text": "アブラボウズ。" },
+    { "at": 12.3, "speed": 1.35, "text": "大きいもので全長1.8メートル。深い海にすむ魚。" },
+    { "at": 16.2, "text": "次のリクエストも、コメントで。" }
+  ]
+}

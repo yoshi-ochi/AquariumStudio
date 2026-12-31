@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-31T22:00+09:00",
+      "media": [
+        "docs/sns/waterside-01/waterside-01-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/waterside-01/cover.jpg",
+      "caption": "水辺の動物が追加されました 第1弾｜コツメカワウソ・カモノハシ・ラッコ🦦\n\n・コツメカワウソ：カワウソの仲間で、いちばん小さい種類です。\n・カモノハシ：卵を産む、めずらしいほ乳類です。\n・ラッコ：おなかの上で貝を割って食べます。\n\n撮影場所は、ゲームの環境保護区「マングローブ」「湿原」「海藻の森」。\n\n会える場所：生き物ガチャ（海獣）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #カワウソ #カモノハシ #ラッコ #水族館",
+      "note": "waterside-01（水辺の動物 第1弾：コツメカワウソ・カモノハシ・ラッコ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-31T22:00+09:00",
+      "media": [
+        "docs/sns/waterside-01/threads.jpg"
+      ],
+      "caption": "水辺の動物が追加されました（第1弾）🦦\nいちばん小さなカワウソと、卵を産むカモノハシと、おなかの上で貝を割るラッコ。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "waterside-01（水辺の動物 第1弾）（Threads）"
+    }
+  ]
+}
