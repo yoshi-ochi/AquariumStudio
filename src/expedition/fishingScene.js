@@ -5,6 +5,7 @@ import { getMethod } from './fishingData.js';
 import { buildStage } from './fishingStage.js';
 import { School } from './fishingFx.js';
 import { pixelRatio } from '../core/quality.js';
+import { watchSize } from '../core/watchSize.js';
 import { t } from '../i18n/i18n.js';
 
 // 作業ごとのカメラ（位置, 注視点）が無い漁法の既定
@@ -20,6 +21,7 @@ export class FishingScene {
         <details><summary id="fs-about"></summary><p id="fs-how"></p><p id="fs-note"></p></details>
         <button id="fs-skip">${ib('skip', t('スキップ'))}</button></div>`;
     this.$ = (id) => el.querySelector(`#fs-${id}`);
+    watchSize(el, () => this.renderer && this.view && !el.hidden && this._resize()); // 再現の途中で画面を回しても伸びない
     this.$('skip').addEventListener('click', () => this._finish());
   }
 
@@ -96,6 +98,7 @@ export class FishingScene {
   _resize() {
     const w = this.el.clientWidth;
     const h = this.el.clientHeight;
+    if (!w || !h) return;
     this.renderer.setSize(w, h, false);
     const { camera } = this.view;
     camera.aspect = w / h;

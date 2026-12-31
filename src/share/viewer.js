@@ -9,6 +9,7 @@ import { localizeData } from '../i18n/dataLocale.js';
 import { WAVE_PARAMS, bakeWaves, waveCacheKey } from '../water/waveBaker.js';
 import { loadCached, saveCached } from '../water/waveCache.js';
 import { setWaveData } from '../water/waterSurface.js';
+import { watchSize } from '../core/watchSize.js';
 import { countPageView } from '../online/pageView.js';
 import { appStoreUrl, isIOSWeb } from '../online/appLinks.js';
 import { t } from '../i18n/i18n.js';
@@ -99,6 +100,7 @@ async function start(snap) {
   const resize = () => {
     const w = view.clientWidth;
     const h = view.clientHeight;
+    if (!w || !h) return;
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -109,7 +111,7 @@ async function start(snap) {
   controls.minDistance = fit.radius * 0.4;
   controls.maxDistance = fit.distance * 2.5;
   controls.update();
-  addEventListener('resize', () => {
+  watchSize(view, () => {
     resize();
     controls.update();
   });

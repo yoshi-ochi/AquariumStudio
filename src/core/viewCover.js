@@ -26,8 +26,9 @@ function band(id, w) {
 
 /** いまの隠れ方。返す入れ物は使い回す（top・bottom は画面の上からの px） */
 export function viewCover() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
+  // キャンバスと同じ大きさで数える（innerHeight だけが縮むと、下の方が描かれずに古い絵が残る）
+  const w = el('viewport')?.clientWidth || window.innerWidth;
+  const h = el('viewport')?.clientHeight || window.innerHeight;
   out.state = 'show';
   out.top = 0;
   out.bottom = h;

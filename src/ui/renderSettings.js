@@ -1,5 +1,6 @@
 import { QUALITY, setLowQuality } from '../core/quality.js';
 import { AUTO_LOW_KEY, reloadFresh } from '../core/contextGuard.js';
+import { clearLightBoot } from '../core/bootGuard.js';
 import { toast } from './toast.js';
 import { segToggle } from './segToggle.js';
 import { t } from '../i18n/i18n.js';
@@ -11,6 +12,7 @@ import { t } from '../i18n/i18n.js';
 export function setupRenderSettings({ sceneMgr, buttons, lostBox, reloadButton }) {
   const set = segToggle(buttons, (i) => {
     setLowQuality(i === 1);
+    if (i === 0) clearLightBoot();
     sceneMgr.applyQuality();
   });
   set(QUALITY.low ? 1 : 0);
@@ -25,9 +27,10 @@ export function setupRenderSettings({ sceneMgr, buttons, lostBox, reloadButton }
     /* 保存できない環境 */
   }
 
-
-  sceneMgr.onContextGiveUp = () => {
+  const showLost = () => {
     lostBox.hidden = false;
   };
+  sceneMgr.onContextGiveUp = showLost;
+  if (sceneMgr.contextGaveUp) showLost();
   reloadButton.addEventListener('click', reloadFresh);
 }

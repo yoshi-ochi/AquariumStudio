@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LAYOUTS, BASEMENT, ZONES, setLayout } from '../building/blueprint.js';
 import { buildFloorModel } from '../building/floorModel.js';
 import { Exterior } from '../building/exterior.js';
+import { watchSize } from '../core/watchSize.js';
 import { t } from '../i18n/i18n.js';
 
 const MODES = [['exterior', t('外観')], ['all', t('全館')], ['1', '2F'], ['0', '1F'], [String(BASEMENT), 'B1']];
@@ -105,12 +106,13 @@ function createPreview(canvas) {
   };
   const resize = () => {
     const r = canvas.parentElement.getBoundingClientRect();
+    if (!r.width || !r.height) return;
     renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / r.height;
     camera.updateProjectionMatrix();
     dirty = true;
   };
-  window.addEventListener('resize', resize);
+  const unwatch = watchSize(canvas.parentElement, resize);
   resize();
   renderer.setAnimationLoop(() => {
     controls.update();
@@ -145,7 +147,7 @@ function createPreview(canvas) {
       dirty = true;
     },
     dispose() {
-      window.removeEventListener('resize', resize);
+      unwatch();
       renderer.setAnimationLoop(null);
       clearModels();
       controls.dispose();

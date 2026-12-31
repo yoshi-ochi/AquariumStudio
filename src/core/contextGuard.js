@@ -1,4 +1,5 @@
 import { QUALITY, setLowQuality } from './quality.js';
+import { settledFor } from './bootGuard.js';
 
 /**
  * 描画（WebGL）が切られたときの復帰。
@@ -9,7 +10,7 @@ import { QUALITY, setLowQuality } from './quality.js';
 const KEY = 'aq.glStrikes';
 /** 自動で画質を下げたことを、読み込み直したあとの画面で知らせるための印 */
 export const AUTO_LOW_KEY = 'aq.glAutoLow';
-const STABLE_MS = 30000; // 読み込んでからこの時間もてば、前の読み込み直しは効いたとみなす
+const STABLE_MS = 30000; // 起動し終えてからこの時間もてば、前の読み込み直しは効いたとみなす
 const WAIT_VISIBLE_MS = 4000; // 表に出たまま切られたとき、復帰を待つ時間
 const WAIT_RETURN_MS = 1500; // 裏から戻ったとき、復帰を待つ時間
 
@@ -24,8 +25,9 @@ const store = {
   set(key, value) {
     try {
       sessionStorage.setItem(key, value);
+      return true;
     } catch {
-      /* 保存できない環境 */
+      return false; // 保存できない環境
     }
   },
 };
@@ -47,13 +49,13 @@ export function guardContext(canvas, { onGiveUp } = {}) {
   const recover = () => {
     clearTimeout(timer);
     // 読み込み直してすぐまた切られた回数。しばらくもったあとなら数え直す
-    const strikes = performance.now() < STABLE_MS ? Number(store.get(KEY)) || 0 : 0;
+    const strikes = settledFor(STABLE_MS) ? 0 : Number(store.get(KEY)) || 0;
     if (strikes >= 2) return onGiveUp?.();
     if (strikes === 1 && !QUALITY.low) {
       setLowQuality(true);
       store.set(AUTO_LOW_KEY, '1');
     }
-    store.set(KEY, String(strikes + 1));
+    if (!store.set(KEY, String(strikes + 1))) return onGiveUp?.(); // 回数を残せないと止められないので、自動では読み込み直さない
     location.reload();
   };
   const waitThenRecover = (ms) => {

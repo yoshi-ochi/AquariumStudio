@@ -16,15 +16,38 @@ const STAGES = {
   apply: [0.9, 1], // セーブを館に反映する
 };
 
+/** 起動画面の文の下に出すボタン */
+export function splashButton(label, text, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'primary splash-retry';
+  b.textContent = text;
+  b.onclick = onClick;
+  label.after(b);
+  return b;
+}
+
 /** 起動時スプラッシュ：ローポリの地球の周りを鯨類が層を分けて周回する（絵は splash/host.js が裏のスレッドで描く） */
 export class Splash {
-  constructor({ root, canvas, bar, label }) {
+  /** still：絵を動かさない（軽い起動。core/bootGuard.js） */
+  constructor({ root, canvas, bar, label, still = false }) {
     this.root = root;
     this.bar = bar;
     this.label = label;
     this.ratio = 0;
 
-    this.view = runSplashScene(canvas);
+    this.view = still ? null : runSplashScene(canvas);
+  }
+
+  /** 文と、押すまで進まないボタンを出す */
+  ask(text, button) {
+    this.label.textContent = text;
+    return new Promise((resolve) => {
+      const b = splashButton(this.label, button, () => {
+        b.remove();
+        resolve();
+      });
+    });
   }
 
   /** 段階 stage（STAGES）の中の進み具合 r（0〜1）。text は今していること */
@@ -88,7 +111,7 @@ export class Splash {
     return new Promise((resolve) => {
       this.root.classList.add('fade');
       setTimeout(() => {
-        this.view.stop();
+        this.view?.stop();
         this.root.remove();
         resolve();
       }, 850);

@@ -7,7 +7,7 @@ import './ui/theme.css';
 import './ui/iconBtn.css';
 import * as THREE from 'three';
 import { SceneManager } from './core/scene.js';
-import { QUALITY } from './core/quality.js';
+import { QUALITY, setLowQuality } from './core/quality.js';
 import { CameraController } from './core/controls.js';
 import { generatePreviews } from './core/previewRenderer.js';
 import { SKIN_SAMPLES, sampleKey, buildSkinSample } from './decor/skinSample.js';
@@ -37,7 +37,8 @@ import { SkyTanks } from './room/skyTanks.js';
 import { normalizeLook } from './tanks/tankLook.js';
 import { flowPatch } from './tanks/tankFlowUi.js';
 import { poolLandPatch } from './tanks/landUi.js';
-import { Splash } from './ui/splash.js';
+import { Splash, splashButton } from './ui/splash.js';
+import { beginBoot, bootShown, lightBoot } from './core/bootGuard.js';
 import { Catalog } from './ui/catalog.js';
 import { hostsFirst } from './ui/hostCards.js';
 import { AppShell } from './ui/shell.js';
@@ -202,9 +203,14 @@ async function boot() {
   const startedAt = performance.now();
   startLiveUpdate(); // iPhone アプリ：この版で起動できたと知らせる（src/app/liveUpdate.js）
   installHoldRepeat(); // 出資・＋−などのボタンは長押しで連続タップ
-  const splash = new Splash({ root: $('splash'), canvas: $('splash-canvas'), bar: $('splash-bar'), label: $('splash-label') });
+  const guard = beginBoot(); // 起動の途中で続けて落ちていたら、軽い起動にする（core/bootGuard.js）
+  if (lightBoot && !QUALITY.low) setLowQuality(true);
+  const splash = new Splash({ root: $('splash'), canvas: $('splash-canvas'), bar: $('splash-bar'), label: $('splash-label'), still: lightBoot });
   // iPhone アプリ：新しい版があれば、重い準備の前に取って切り替える（切り替えるときはここで読み込み直す。Web版は素通り）
   await updateOnLaunch((r) => splash.step('latest', r, tr('データを読み込み中… {0}%', [Math.round(r * 100)])));
+
+  // 軽い起動でも落ち続けるときは、自動では始めない（新しい版は上で受け取れるので、直った版が出れば抜けられる）
+  if (guard.stop) await splash.ask(tr('起動の途中で続けて止まりました。ほかのアプリを閉じるか、端末を再起動してからお試しください。'), tr('もう一度起動する'));
 
   // ---- コア -----------------------------------------------------------------
   const sceneMgr = new SceneManager($('viewport'));
@@ -2086,12 +2092,7 @@ async function boot() {
     const target = Math.max(0, (h - top) / 2 - 20);
     if (editorTop !== h - top) document.documentElement.style.setProperty('--editor-h', `${(editorTop = h - top)}px`); // ヒントを編集シートの上に置く
     viewShift += (target - viewShift) * 0.2;
-    const cam = sceneMgr.camera;
-    if (viewShift < 0.5) {
-      if (cam.view?.enabled) cam.clearViewOffset();
-    } else {
-      cam.setViewOffset(window.innerWidth, h, 0, viewShift, window.innerWidth, h);
-    }
+    sceneMgr.shiftView(viewShift < 0.5 ? 0 : viewShift);
   }
 
   /** 同盟に入っている間の来館者ボーナス */
@@ -2136,6 +2137,7 @@ async function boot() {
   setupNoticeSettings({ notifier: notices.notifier, after: $('btn-vol-0').closest('.menu-row') });
 
   const clock = new THREE.Clock();
+  let drawing = false; // 起動画面の裏では館内を描かない（セーブの反映と重なると、iPhone でメモリが足りなくなる）
   let splashDone = false; // スプラッシュを閉じてから（セーブ反映後に）チュートリアルを判定する
   let introDone = false; // 起動時のお知らせ（新しい生き物）を閉じてからチュートリアルを出す（重ねない）
   let manual = false; // 録画中（開発用の録画・ベストショットの書き出し）は時計を止め、frame() を外から1コマずつ呼ぶ
@@ -2150,7 +2152,7 @@ async function boot() {
     sound.update(Math.min((t - soundAt) / 1000, 0.1), { tank: soundTank(), paused: mgView.player.isOpen });
     soundAt = t;
     // 間取りを選んでいる間・ミニゲームを遊んでいる間は裏の館内を描画しない
-    if (!$('layout-picker').hidden || manual || mgView.player.isOpen) return;
+    if (!drawing || !$('layout-picker').hidden || manual || mgView.player.isOpen) return;
     // 120Hz の画面でも 60 コマ/秒まで（発熱を抑える。core/quality.js）
     if (t - lastFrame < 1000 / QUALITY.maxFps - 2) return;
     lastFrame = t;
@@ -2297,12 +2299,15 @@ async function boot() {
   } else if (import.meta.env.DEV && new URLSearchParams(location.search).has('layout')) {
     startNewAquarium(await pickLayout($('layout-picker'))); // 開発用：オフラインで間取りを試す
   }
-  splash.step('apply', 1);
+  drawing = true;
+  await splash.paint('apply', 1); // 最初の1コマ（重い）を、起動画面を出したまま描く
   await splash.hide();
   splashDone = true;
+  bootShown();
+  if (guard.eased) toast(tr('前回うまく起動できなかったため、軽い表示で開きました（メニュー → 画質 で戻せます）'), { duration: 6000 });
   // 留守中の収入：スプラッシュのあとに「おかえりなさい、館長」で受け取る（メールには出さない）
   await showOffline();
-  tankShots.request(manager.tanks); // 一覧の写真を先に撮っておく
+  if (!lightBoot) tankShots.request(manager.tanks); // 一覧の写真を先に撮っておく
   // ダイヤ：有償の残高と権利を読み、閉じている間の1日の評価・今日のログインボーナスを渡す
   await purchases.load();
   // 運営からのお知らせ：メールの「システム」タブへ（他人の水族館を見ているときは届けない）
@@ -2333,10 +2338,5 @@ boot().catch((err) => {
   // 3D（WebGL）が使えないときは日本語で案内し、読み込み直せるようにする
   const gl = /WebGL/i.test(err?.message ?? '');
   label.textContent = gl ? tr('3D の表示を始められませんでした。ほかのアプリを閉じるか、端末を再起動してからお試しください。') : tr('起動に失敗しました：{0}', [err?.message ?? err]);
-  const retry = document.createElement('button');
-  retry.type = 'button';
-  retry.className = 'primary splash-retry';
-  retry.textContent = tr('読み込み直す');
-  retry.onclick = () => reloadApp();
-  label.after(retry);
+  splashButton(label, tr('読み込み直す'), () => reloadApp());
 });
