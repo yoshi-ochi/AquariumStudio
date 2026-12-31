@@ -32,7 +32,7 @@ const recv = http.createServer((req, res) => {
     res.end('ok');
   });
 }).listen(5297);
-const vite = await createServer({ root, configFile: path.join(root, 'vite.config.js'), server: { port: PORT, strictPort: true, hmr: false, watch: null, fs: { strict: false } }, logLevel: 'error' });
+const vite = await createServer({ root, configFile: path.join(root, 'vite.config.js'), server: { port: PORT, strictPort: true, hmr: false, watch: { ignored: ['**'] }, fs: { strict: false } }, logLevel: 'error' });
 await vite.listen();
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-background-timer-throttling'] });
 let code = 0;
