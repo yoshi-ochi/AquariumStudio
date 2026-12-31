@@ -4,7 +4,7 @@ import { creatureGrid, updateQty } from './creatureGrid.js';
 import { t } from '../i18n/i18n.js';
 
 /** 並べ方ごとのまとまり（図鑑と同じ 地域別・レア度別・育成）。ids は並べ終えた種の id。同じ種が複数の地域に出ることがある */
-function groupsOf(ids, mode) {
+export function groupsOf(ids, mode) {
   if (mode === 'star') {
     return [...RARITY_LIST].reverse().map((r) => ({ id: `r${r}`, name: t('レア度 {0}', [RARITY_NAME[r]]), ids: ids.filter((id) => getCreature(id).rarity === r) })).filter((g) => g.ids.length);
   }

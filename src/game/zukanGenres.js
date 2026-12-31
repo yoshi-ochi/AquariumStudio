@@ -52,22 +52,25 @@ export function modeTabs(mode, act = 'zk-mode', tag = '', color = false) {
   return `<div class="sp-seg zk-mode${color ? ' four' : ''}">${tab('area', 'map', t('地域別'))}${tab('star', 'star', t('レア度別'))}${tab('grow', 'grow', t('育成'))}${color ? tab('color', 'palette', t('色違い')) : ''}</div>`;
 }
 
-function tab(g, on, { previews, dots, act, tag }) {
+/** 専用の画像の置き場所（管理者ツールは別の場所から読むので、base で差し替える） */
+const BASE = `${import.meta.env.BASE_URL}thumbs/`;
+
+function tab(g, on, { previews, dots, act, tag, base }) {
   // 画像は形だけ使い、CSS で単色に塗る（選んでいるタブは青）。専用の画像が無い小分類は先頭の種のサムネイル
   // 変数の中の url() は CSS ファイル（assets/）基準で解決されるため、アプリ版（base './'）の相対パスは絶対 URL にする
-  const src = g.icon ? `${import.meta.env.BASE_URL}thumbs/${iconFile(g.key)}` : previews.get(`creature:${g.ids[0]}`);
+  const src = g.icon ? `${base}${iconFile(g.key)}` : previews.get(`creature:${g.ids[0]}`);
   const sil = src ? `<i class="zk-sil" style="--img:url('${new URL(src, document.baseURI).href}')"></i>` : '';
   const name = esc(g.name.replace(/[\u00AD\u200B]/g, ''));
   return `<button data-act="${act}" data-id="${tag}${g.key}" class="zk-genre ${on ? 'active' : ''}" role="tab" aria-selected="${on}" aria-label="${name}" title="${name}">${sil || `<span>${name}</span>`}${dots.has(g.key) ? `<i class="zk-dot" aria-label="${t('お知らせあり')}"></i>` : ''}</button>`;
 }
 
 /** 大分類のタブ。全部を1行に収める。dots：バッジ（成長できる・達成報酬）があるジャンルのキー */
-export function genreTabs(genres, active, previews, dots, act = 'zk-genre', tag = '') {
-  return `<div class="zk-genres" role="tablist" style="--n:${genres.length}">${genres.map((g) => tab(g, g.key === topOf(active), { previews, dots, act, tag })).join('')}</div>`;
+export function genreTabs(genres, active, previews, dots, act = 'zk-genre', tag = '', base = BASE) {
+  return `<div class="zk-genres" role="tablist" style="--n:${genres.length}">${genres.map((g) => tab(g, g.key === topOf(active), { previews, dots, act, tag, base })).join('')}</div>`;
 }
 
 /** 開いている大分類の小分類のタブ（4列）。どれも選んでいなければ大分類の全部。種が少なければ出さない */
-export function subTabs(genres, active, previews, dots, act = 'zk-genre', tag = '') {
+export function subTabs(genres, active, previews, dots, act = 'zk-genre', tag = '', base = BASE) {
   const subs = genres.find((g) => g.key === topOf(active))?.subs ?? [];
-  return subs.length ? `<div class="zk-subs" role="tablist">${subs.map((g) => tab(g, g.key === active, { previews, dots, act, tag })).join('')}</div>` : '';
+  return subs.length ? `<div class="zk-subs" role="tablist">${subs.map((g) => tab(g, g.key === active, { previews, dots, act, tag, base })).join('')}</div>` : '';
 }

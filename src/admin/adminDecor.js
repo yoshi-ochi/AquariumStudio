@@ -5,14 +5,13 @@ import { getDef } from '../tanks/tankData.js';
 import { buildObject } from '../tanks/tankBuilder.js';
 import { sampleOf, buildSkinSample } from '../decor/skinSample.js';
 import { DecorPreview } from './decorPreview.js';
+import { THUMB } from './adminThumb.js';
 import { esc } from './adminUi.js';
 
 /**
  * 内装一覧タブ：内装ガチャの景品をブロックで並べる（ガチャの台ごと・レア度の色はゲーム内と同じ）。見るだけで、編集はしない。
  * ブロックを押すと、右の試し見で形を回して見られる。画像は配信サムネイル（開発中は手元の public/thumbs/）。
  */
-const LOCAL = '../../public/thumbs/';
-const THUMB = import.meta.env.DEV ? new URL(LOCAL, import.meta.url).href : /github\.io$/.test(location.hostname) ? '../thumbs/' : 'https://yoshi-ochi.github.io/AquariumStudio/thumbs/';
 const RARITIES = [[0, 'すべて'], ...[1, 2, 3, 4].map((r) => [r, RARITY_NAME[r]])];
 const nameOf = (id) => themeOf(id)?.name ?? 'テーマなしガチャ';
 const objOf = (key) => (key.startsWith('obj:') ? getDef(key.slice(4)) : null);
