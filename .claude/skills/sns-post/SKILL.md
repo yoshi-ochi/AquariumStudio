@@ -26,7 +26,7 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
    - 文字は短く中央寄り（上220px・下420px は置かない）。声はずんだもん（`docs/sns/reel-edit.md`）。英語版は文字だけで声なし。
    - MP4 は H.264・AAC、`-movflags +faststart`（Threads の必須条件）。50MB 以下。
 2. 撮影の道具は `tools/reel/reelNN.js`（いちばん新しい `reelNN.js` を手本に、置く物・魚・カメラの動きを表で持つ）。
-3. `preview_start {name: "dev-reel"}`（5178。使われていれば `dev-offline-alt`）で開き、コンソールから道具を読み込んでコマを撮る → ffmpeg で MP4 にまとめる。
+3. `node tools/reel/capture.mjs <道具>.js <出力>` でコマを撮る（画面を出さない Chrome。先に `--still` で構図を確かめる）。使えないときは `preview_start {name: "dev-reel"}`（5178。使われていれば `dev-offline-alt`）で開き、コンソールから撮る → ffmpeg で MP4 にまとめる。
 4. 動画・音は git に入れない（`docs/sns/reel-NN/` に置く。`.gitignore` 済み）。台本と道具だけコミットする。
 5. 生き物を追加する動画（「新しい仲間」・リクエストの回）は、コメントで欲しい生き物を募集していることを入れる：終わりの字幕と声「ほしい生き物、コメントで募集中」、表紙（`tools/reel/cover.py` の `--note`）、投稿文の1行。
 6. 出来た動画をユーザーに見せ、確認をもらう。
