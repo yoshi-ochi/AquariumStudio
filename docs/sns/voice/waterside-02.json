@@ -1,0 +1,46 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "speed": 1.25,
+  "base": "docs/sns/waterside-02/waterside-02.mp4",
+  "bgm": "docs/sns/gear-01/bgm_loop.wav",
+  "out": "docs/sns/waterside-02/waterside-02-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.15,
+      "speed": 1.42,
+      "text": "水辺の動物が、追加されました。第二弾。"
+    },
+    {
+      "at": 3.4,
+      "text": "カピバラ。"
+    },
+    {
+      "at": 4.85,
+      "speed": 1.32,
+      "text": "ネズミの仲間で、一番大きい。"
+    },
+    {
+      "at": 7.8,
+      "text": "アメリカビーバー。"
+    },
+    {
+      "at": 9.25,
+      "speed": 1.32,
+      "text": "木をかじって、ダムをつくる。"
+    },
+    {
+      "at": 12.2,
+      "text": "コビトカバ。"
+    },
+    {
+      "at": 13.65,
+      "speed": 1.32,
+      "text": "体重は、カバの10分の1ほど。"
+    },
+    {
+      "at": 16.8,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ]
+}

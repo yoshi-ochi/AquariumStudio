@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2026-12-31T22:00+09:00",
+      "media": [
+        "docs/sns/waterside-03/waterside-03-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/waterside-03/cover.jpg",
+      "caption": "水辺の動物が追加されました 第3弾｜ゴマフアザラシ・スナメリ・ホッキョクグマ🐻‍❄️\n\n・ゴマフアザラシ：ゴマをまいたような、まだら模様が名前の由来です。\n・スナメリ：背びれのない、小さなクジラの仲間です。\n・ホッキョクグマ：白く見える毛の下の皮膚は、黒い色をしています。\n\n撮影場所は、ゲームの環境保護区「流氷の海」「入り江」。\n\n会える場所：生き物ガチャ（海獣）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #ゴマフアザラシ #スナメリ #ホッキョクグマ #水族館",
+      "note": "waterside-03（水辺の動物 第3弾：ゴマフアザラシ・スナメリ・ホッキョクグマ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2026-12-31T22:00+09:00",
+      "media": [
+        "docs/sns/waterside-03/threads.jpg"
+      ],
+      "caption": "水辺の動物が追加されました（第3弾）🐻‍❄️\nゴマフアザラシと、スナメリと、ホッキョクグマ。ホッキョクグマは、白い毛の下の皮膚が黒い色をしています。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "waterside-03（水辺の動物 第3弾）（Threads）"
+    }
+  ]
+}

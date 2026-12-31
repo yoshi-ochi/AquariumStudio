@@ -1,0 +1,18 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "speed": 1.25,
+  "base": "docs/sns/whale-01/whale-01.mp4",
+  "bgm": "docs/sns/gear-01/bgm_loop.wav",
+  "out": "docs/sns/whale-01/whale-01-zundamon-bgm.mp4",
+  "lines": [
+    { "at": 0.3, "text": "海獣の、すごい3種。" },
+    { "at": 3.7, "text": "シロナガスクジラ。" },
+    { "at": 5.5, "text": "地球で、一番大きい動物。" },
+    { "at": 9.1, "text": "マッコウクジラ。" },
+    { "at": 10.8, "speed": 1.35, "text": "深さ1000メートルより深く潜って、イカを食べる。" },
+    { "at": 14.9, "text": "イッカク。" },
+    { "at": 16.4, "text": "長いツノは、のびた歯。" },
+    { "at": 20.4, "text": "ほしい生き物、コメントで募集中。" }
+  ]
+}

@@ -1,7 +1,7 @@
 /** 生き物の話のシリーズ（Day）のうち、環境保護区の海で撮る回（開発用）。長さは dur、字幕は lines に書く */
 import * as THREE from 'three';
 import { makeField } from '../sets.js';
-import { crowdCam, follow, gathered, motions, plunge } from '../kit.js';
+import { crowdCam, follow, gathered, inView, motions, plunge } from '../kit.js';
 
 /** 終わりの募集の字幕 */
 const ask = (at, to) => [
@@ -65,3 +65,66 @@ export const SERIES = [
 /** Day 18 の表紙：コガタとコウテイが並ぶ所を引いて撮る（still d18c、10秒） */
 const [d18] = SERIES;
 SERIES.push({ ...d18, id: 'd18c-cover', lines: [{ at: 0, to: 0, cap: '' }], shots: [...d18.shots.slice(0, 2), { ...d18.shots[2], make: () => follow({ id: 'emperorpenguin', pick: posing(228, { mate: 'kogatapenguin', turn: 3 }), rel: false, sea: true, d: 5.6, az: 228, el: 3, up: 0.5, fov: 34 }) }] });
+
+/** 個体の頭の向き（+X）が、世界の向き az（度）のカメラの斜め前を向き、間に物が無いほど高い。land：1 = 陸の上、-1 = 水の中、0 = どちらでも */
+const facing = (az, { land = 0, face = 0.55, el = 6, r = 6, back = 0.2, side = 1.1 } = {}) => (m, f) => {
+  const a = (az * Math.PI) / 180;
+  const h = new THREE.Vector3(1, 0, 0).applyQuaternion(f.quaternion);
+  const dry = f.position.y - f.parent.userData.ctx.box.surf > -0.02;
+  const crowd = f.parent.children.filter((o) => {
+    const [dx, dz] = [o.position.x - f.position.x, o.position.z - f.position.z];
+    const near = dx * Math.sin(a) + dz * Math.cos(a);
+    return o !== f && near > back && near < r && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < side;
+  }).length;
+  return -3 * Math.abs(h.x * Math.sin(a) + h.z * Math.cos(a) - face) - 2 * crowd - (land && dry !== land > 0 ? 9 : 0) - (m.st === 'move' || m.st === 'slip' ? 3 : 0) - 3 * [-14, -7, 0, 7, 14].filter((q) => !inView(f, az + q, el, r)).length;
+};
+const one = (id, set, o, p = {}) => ({ d: 4.4, set, make: () => follow({ id, rel: false, up: 0.1, fov: 40, pick: facing(o.az[0], p), ...o }) });
+/** 「水辺の動物が追加されました」の3本（各3種）。a：[種の名前, ひとこと] */
+const trio = (n, id, sets, open, cuts, a) => ({
+  id, field: true, pre: 6, dur: 20, end: 99, cover: 1.2, sets,
+  grade: { con: 1.08, sat: 1.15 },
+  shots: [open, ...cuts, { ...open, d: 3.6, skip: 3 }],
+  lines: [
+    { at: 0.1, to: 3, cap: '水辺の動物が、\n追加されました', size: 88 },
+    { at: 0.1, to: 3, cap: `第${n}弾`, size: 54, y: 590 },
+    ...a.flatMap(([name, text], i) => [{ at: 3.3 + i * 4.4, to: 7.5 + i * 4.4, cap: name, size: 88 }, { at: 4.8 + i * 4.4, to: 7.5 + i * 4.4, cap: text, size: 58, y: 560 }]),
+    ...ask(16.6, 19.8),
+  ],
+});
+SERIES.push(
+  trio(1, 'w1-otter', () => ({ m: makeField({ id: 'mangrove', creatures: { kotsumekawauso: 16 } }), p: makeField({ id: 'wetland', creatures: { kamonohashi: 20 } }), k: makeField({ id: 'kelp', creatures: { rakko: 12 } }) }),
+    { ...one('kotsumekawauso', 'm', { d: [2.6, 2.2], az: [215, 225], el: 10 }, { land: 1 }), d: 3.2 },
+    [one('kotsumekawauso', 'm', { d: [1.7, 1.4], az: [240, 228], el: 8 }, { land: 1 }), one('kamonohashi', 'p', { d: [1.3, 1], az: [225, 240], el: 14 }, { land: 1 }), one('rakko', 'k', { d: [2.6, 2.1], az: [215, 235], el: 16 })],
+    [['コツメカワウソ', 'いちばん小さなカワウソ'], ['カモノハシ', '卵を産む、ほ乳類'], ['ラッコ', 'おなかの上で、貝を割る']]),
+  trio(2, 'w2-capybara', () => ({ m: makeField({ id: 'wetland', creatures: { kapibara: 8 } }), c: makeField({ id: 'wetland', creatures: { kobitokaba: 6 } }), b: makeField({ id: 'wetland', creatures: { amerikabiibaa: 9 } }) }),
+    { ...one('kapibara', 'm', { d: [4, 3.4], az: [215, 225], el: 9 }, { land: 1, back: -1, side: 1.8 }), d: 3.2 },
+    [one('kapibara', 'm', { d: [2.4, 2], az: [240, 228], el: 7 }, { land: 1 }), one('amerikabiibaa', 'b', { d: [2.2, 1.8], az: [225, 240], el: 13, fill: 0.85 }, { land: 1, el: 2, r: 3, side: 1.6, back: -0.6 }), one('kobitokaba', 'c', { d: [3.4, 2.8], az: [215, 232], el: 8 }, { land: 1, back: -2, side: 2.6 })],
+    [['カピバラ', 'ネズミの仲間で、いちばん大きい'], ['アメリカビーバー', '木をかじって、ダムをつくる'], ['コビトカバ', '体重は、カバの10分の1ほど']]),
+  trio(3, 'w3-seal', () => ({ m: makeField({ id: 'icefloe', creatures: { gomafuazarashi: 16 } }), b: makeField({ id: 'icefloe', creatures: { hokkyokuguma: 7 } }), k: makeField({ id: 'bay', creatures: { sunameri: 9 } }) }),
+    { ...one('gomafuazarashi', 'm', { d: [4.4, 3.8], az: [220, 230], el: 9 }, { land: 1 }), d: 3.2 },
+    [one('gomafuazarashi', 'm', { d: [2.8, 2.3], az: [240, 228], el: 6 }, { land: 1 }), { ...one('sunameri', 'k', { d: [3.6, 3], az: [55, 75], el: 4, rel: true, fov: 50, under: true, fill: 0.74 }), skip: 2 }, one('hokkyokuguma', 'b', { d: [5, 4.2], az: [218, 234], el: 6 }, { land: 1 })],
+    [['ゴマフアザラシ', 'ゴマのような、まだら模様'], ['スナメリ', '背びれのない、小さなクジラの仲間'], ['ホッキョクグマ', '白い毛の下の、皮膚は黒い']]),
+);
+
+/** 泳いでいる大きな個体のうち、水面・底から離れ、水平に近いもの */
+const cruising = (m, f) => -Math.abs(f.position.y - f.parent.userData.ctx.box.surf * 0.6) - 8 * Math.abs(new THREE.Vector3(1, 0, 0).applyQuaternion(f.quaternion).y);
+const swim = (id, set, o) => ({ d: 5, set, skip: 2, make: () => follow({ id, pick: cruising, rel: true, el: 4, fov: 55, fill: 0.86, sea: false, under: true, ...o }) });
+SERIES.push({
+  id: 'd19-whale', field: true, pre: 6, dur: 24, end: 99, cover: 6,
+  sets: () => ({ a: makeField({ id: 'whale', creatures: { shironagasu: 2 } }), b: makeField({ id: 'whale', creatures: { makkoukujira: 4 } }), c: makeField({ id: 'icefloe', creatures: { ikkaku: 9 } }) }),
+  grade: { con: 1.1, sat: 1.15 },
+  shots: [
+    { ...swim('shironagasu', 'a', { d: [9, 12], az: [35, 60], el: -8, fov: 62, fill: 1.1 }), d: 3.4, exp: 1.45 },
+    { ...swim('shironagasu', 'a', { d: [12, 15], az: [42, 62], fill: 0.95 }), d: 5.4, exp: 1.45 },
+    { ...swim('makkoukujira', 'b', { d: [9, 11], az: [50, 80], fill: 0.95 }), d: 5.8, exp: 1.9 },
+    { ...swim('ikkaku', 'c', { d: [5, 6], az: [60, 95] }), d: 5.4 },
+    { ...swim('ikkaku', 'c', { d: [8, 9], az: [40, 70], el: -10 }), d: 4 },
+  ],
+  lines: [
+    { at: 0.1, to: 3.2, cap: '海獣の、\n「すごい」3種', size: 96 },
+    { at: 3.6, to: 8.6, cap: 'シロナガスクジラ', size: 88 }, { at: 5.4, to: 8.6, cap: '地球で、いちばん大きい動物', size: 58, y: 560 },
+    { at: 9, to: 14.4, cap: 'マッコウクジラ', size: 88 }, { at: 10.7, to: 14.4, cap: '深さ1000mより深く潜って、\nイカを食べる', size: 58, y: 560 },
+    { at: 14.8, to: 19.8, cap: 'イッカク', size: 88 }, { at: 16.3, to: 19.8, cap: '長い「角」は、のびた歯', size: 58, y: 560 },
+    ...ask(20.3, 23.8),
+  ],
+});

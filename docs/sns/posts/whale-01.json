@@ -1,0 +1,22 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-02T10:00+09:00",
+      "media": ["docs/sns/whale-01/whale-01-zundamon-bgm.mp4"],
+      "cover": "docs/sns/whale-01/cover.jpg",
+      "caption": "Day 19｜海獣の「すごい」を3種🐋\n\n・シロナガスクジラ：地球でいちばん大きい動物。小さなオキアミを食べます。\n・マッコウクジラ：歯のあるクジラでいちばん大きい種類。1000mより深く潜って、イカを食べます。\n・イッカク：長い「角」に見えるのは、のびた歯。おもにオスにあります。\n\n撮影場所は、ゲームの環境保護区「クジラの回廊」「流氷の海」。\n※3種の大きさは、動画の中では同じくらいに映していますが、実物の比ではありません。\n\n会える場所：生き物ガチャ（海獣）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n好きな海獣と、次に追加してほしい生き物を、コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #シロナガスクジラ #マッコウクジラ #イッカク #水族館",
+      "note": "whale-01（Day 19 海獣の「すごい」：シロナガスクジラ・マッコウクジラ・イッカク）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-02T10:00+09:00",
+      "media": ["docs/sns/whale-01/threads.jpg"],
+      "caption": "イッカクの長い「角」は、実はのびた歯です🐋\nシロナガスクジラ、マッコウクジラと一緒に、海獣の「すごい」を3種まとめました。\n好きな海獣がいたら、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": { "topic_tag": "アクスタ" },
+      "note": "whale-01（Day 19 海獣）（Threads）"
+    }
+  ]
+}

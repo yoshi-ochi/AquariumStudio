@@ -1,0 +1,46 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "speed": 1.25,
+  "base": "docs/sns/waterside-01/waterside-01.mp4",
+  "bgm": "docs/sns/gear-01/bgm_loop.wav",
+  "out": "docs/sns/waterside-01/waterside-01-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.15,
+      "speed": 1.42,
+      "text": "水辺の動物が、追加されました。第一弾。"
+    },
+    {
+      "at": 3.4,
+      "text": "コツメカワウソ。"
+    },
+    {
+      "at": 4.85,
+      "speed": 1.32,
+      "text": "一番小さなカワウソ。"
+    },
+    {
+      "at": 7.8,
+      "text": "カモノハシ。"
+    },
+    {
+      "at": 9.25,
+      "speed": 1.32,
+      "text": "卵を産む、ほ乳類。"
+    },
+    {
+      "at": 12.2,
+      "text": "ラッコ。"
+    },
+    {
+      "at": 13.65,
+      "speed": 1.32,
+      "text": "おなかの上で、貝を割る。"
+    },
+    {
+      "at": 16.8,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ]
+}

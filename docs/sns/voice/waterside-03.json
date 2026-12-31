@@ -1,0 +1,46 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "speed": 1.25,
+  "base": "docs/sns/waterside-03/waterside-03.mp4",
+  "bgm": "docs/sns/gear-01/bgm_loop.wav",
+  "out": "docs/sns/waterside-03/waterside-03-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.15,
+      "speed": 1.42,
+      "text": "水辺の動物が、追加されました。第三弾。"
+    },
+    {
+      "at": 3.4,
+      "text": "ゴマフアザラシ。"
+    },
+    {
+      "at": 4.85,
+      "speed": 1.32,
+      "text": "ゴマのような、まだら模様。"
+    },
+    {
+      "at": 7.8,
+      "text": "スナメリ。"
+    },
+    {
+      "at": 9.25,
+      "speed": 1.32,
+      "text": "背びれのない、小さなクジラの仲間。"
+    },
+    {
+      "at": 12.2,
+      "text": "ホッキョクグマ。"
+    },
+    {
+      "at": 13.65,
+      "speed": 1.32,
+      "text": "白い毛の下の、皮膚は黒い。"
+    },
+    {
+      "at": 16.8,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ]
+}

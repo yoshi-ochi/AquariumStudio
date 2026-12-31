@@ -1,4 +1,4 @@
-# Day 19「コメントの要望② フサギンポとアブラボウズ」
+# Day 20「コメントの要望② フサギンポとアブラボウズ」
 
 作成 2026-12-31。2026-12-18 のコメント（「フサギンポやアブラボウスも実装出来ますかね。」）への答え。2種とも 2026-12-21 に公開済み。縦 9:16・20秒。
 動画は `docs/sns/request-02/request-02-zundamon-bgm.mp4`（git の外）、投稿文は `docs/sns/posts/request-02.json`、声は `docs/sns/voice/request-02.json`。
@@ -14,7 +14,7 @@
 ## 道具
 - コマ：`node tools/reel/capture.mjs request02.js <出力>`。台本は `tools/reel/request02.js`。
 - カード：`python tools/reel/commentCard.py docs/sns/request-02/card.png "フサギンポやアブラボウスも実装出来ますかね。"`
-- 表紙：`cover.py <raw.jpg> docs/sns/request-02 "コメントから" "追加した2種" --tag "Day 19" --note "ほしい生き物、コメントで募集中" --threads-labels`
+- 表紙：`cover.py <raw.jpg> docs/sns/request-02 "コメントから" "追加した2種" --tag "Day 20" --note "ほしい生き物、コメントで募集中" --threads-labels`
 
 ## 入手（2026-12-31、main のデータ。`methodsAt` で確かめた）
 フサギンポ＝三陸沖（潜水採集）・男鹿半島（刺し網・かご漁）、アブラボウズ＝駿河湾の深海（はえ縄）。
