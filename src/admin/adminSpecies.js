@@ -6,8 +6,9 @@ import { baseCreature } from '../expedition/creatureConfig.js';
 import { speciesEntry, allPools, setInPool, validId, idTaken, pruneConfig } from './adminState.js';
 import { esc, hex, unhex, field, select, checks, readFields, readChecks, toast } from './adminUi.js';
 import { swimHtml, bindSwim, readSwim } from './adminSwim.js';
-import { nextGenre, genreOf } from '../game/zukanGenres.js';
-import { listSpecies, tabsHtml, headHtml, groupsHtml, openCard, bindCard } from './speciesGrid.js';
+import { genreOf } from '../game/zukanGenres.js';
+import { newFilter, listSpecies, tabsHtml, headHtml, barHtml, setFilter, bindFilter } from './speciesFilter.js';
+import { speciesList, openCard, bindCard } from './speciesGrid.js';
 
 const FORMS = () => [...new Set(CREATURES.map((c) => c.form))].sort();
 const PATTERNS = [['', 'なし'], ['spots', '斑点'], ['bands', '横帯'], ['stripes', '縦じま'], ['mottle', 'まだら'], ['mask', '目の帯'], ['lateral', '側線'], ['clown', 'クマノミ'], ['palette', 'ナンヨウハギ']];
@@ -16,11 +17,7 @@ const ZONES = [['', '自動（採取地から）'], ...Object.entries(WATER).map
 /** 魚種タブ：図鑑と同じ見せ方の一覧（speciesGrid.js）と、詳細の「編集する」で開く編集画面 */
 export class SpeciesTab {
   constructor(state, changed) {
-    Object.assign(this, { state, changed });
-    this.q = '';
-    this.pool = '';
-    this.genre = null; // ジャンルのキー（zukanGenres.js）。null は最初のジャンル
-    this.mode = 'area';
+    Object.assign(this, { state, changed }, newFilter());
     this.sel = null; // 詳細を開いている種
     this.group = null; // その種をタップしたまとまり
     this.editing = false; // sel の編集画面を開いている
@@ -33,10 +30,8 @@ export class SpeciesTab {
     if (!c) this.editing = false;
     if (this.editing) return `<section class="ad-card sp-form"><div class="ad-acts"><button id="sp-back">← 一覧に戻る</button></div>${this._editor(c)}</section>`;
     const list = listSpecies(this);
-    return `<section class="ad-card"><div class="ad-bar"><input id="ad-q" type="search" placeholder="和名・学名・id で検索" value="${esc(this.q)}">
-      <select id="ad-pool" aria-label="採取地"><option value="">すべての採取地</option>${allPools().map((p) => `<option value="${p.id}" ${p.id === this.pool ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
-      <button id="ad-new">＋ 魚種を追加</button></div><div class="sp-top">${tabsHtml(list, this.mode)}</div>
-      <div id="sp-list">${headHtml(list)}${groupsHtml(list.groups, this)}</div></section>`;
+    return `<section class="ad-card">${barHtml(this, '<button id="ad-new">＋ 魚種を追加</button>')}<div class="sp-top">${tabsHtml(list, this.mode)}</div>
+      <div id="sp-list">${headHtml(list)}${speciesList(list.groups, this)}</div></section>`;
   }
 
   _editor(c) {
@@ -72,15 +67,6 @@ export class SpeciesTab {
     else this._bindList(root);
   }
 
-  /** 絞り込みや分け方を変えて描き直す。一覧の途中にいたら、一覧の先頭へ戻す */
-  _filter(set) {
-    Object.assign(this, set);
-    this.changed();
-    const top = document.getElementById('sp-list').getBoundingClientRect().top;
-    const bar = document.querySelector('.sp-top').getBoundingClientRect().bottom;
-    if (top < bar) window.scrollBy(0, top - bar);
-  }
-
   /** 詳細を開く・閉じる（一覧は描き直さない）。上の詳細が閉じても、タップしたブロックは画面の同じ高さに残す */
   _pick(cell) {
     const [group, id] = cell.dataset.pick.split('|');
@@ -92,32 +78,15 @@ export class SpeciesTab {
   }
 
   _bindList(root) {
-    const q = root.querySelector('#ad-q');
-    const search = () => {
-      if (q.value === this.q) return;
-      this._filter({ q: q.value });
-      const el = document.getElementById('ad-q');
-      el.focus({ preventScroll: true });
-      el.setSelectionRange(el.value.length, el.value.length);
-    };
-    // 日本語の変換中に描き直すと入力が途切れるので、確定してから絞り込む
-    q.oninput = (e) => !e.isComposing && search();
-    q.addEventListener('compositionend', search);
-    root.querySelector('#ad-pool').onchange = (e) => this._filter({ pool: e.target.value });
-    root.querySelector('.sp-top').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-act]');
-      if (b?.dataset.act === 'sp-mode') this._filter({ mode: b.dataset.id });
-      else if (b) this._filter({ genre: nextGenre(this.genre, b.dataset.id) });
-    });
+    bindFilter(root, this, this.changed);
     root.querySelector('#sp-list').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-pick], [data-act], #sp-edit');
+      const b = e.target.closest('[data-pick], [data-act="zk-place"], #sp-edit');
       if (!b) return;
       if (b.id === 'sp-edit') this._open(this.sel);
       else if (b.dataset.pick) this._pick(b);
-      else if (b.dataset.act === 'sp-genre') this._filter({ genre: nextGenre(this.genre, b.dataset.id) });
       else {
         const [pool, id] = b.dataset.id.split('|'); // 地図の旗
-        this._filter({ pool, q: '', genre: genreOf(id), sel: null });
+        setFilter(this, { pool, q: '', genre: genreOf(id), sel: null }, this.changed);
       }
     });
     root.querySelector('#ad-new').onclick = () => this._add();

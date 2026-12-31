@@ -8,7 +8,12 @@ import { esc } from './adminUi.js';
  * 魚種タブの「色違い」：その種の繁殖で生まれる種類を、図鑑の「色違い」と同じ枠で並べる（管理者には全部を見せる）。
  * 色違いの画像は配信していないので、画面に入った枠だけをこの端末で撮る（breeding/variantShots.js）。
  */
-const slots = (id) => `<span class="sp-slots">${kindsOf(id).map((k) => `<span class="sp-slot"><img data-shot="${esc(`${id}|${k}`)}" src="${THUMB}c_${esc(id)}.webp" alt="" loading="lazy"><small>${esc(kindName(id, k))}</small></span>`).join('')}</span>`;
+const done = new Map(); // 撮れた画像（`種id|種類` → URL）。描き直しても、すぐ出せるように持つ
+const shot = (id, k) => {
+  const url = done.get(`${id}|${k}`);
+  return `data-shot="${esc(`${id}|${k}`)}" src="${url ?? `${THUMB}c_${esc(id)}.webp`}"${url ? ' class="on"' : ''}`;
+};
+const slots = (id) => `<span class="sp-slots">${kindsOf(id).map((k) => `<span class="sp-slot"><img ${shot(id, k)} alt="" loading="lazy"><small>${esc(kindName(id, k))}</small></span>`).join('')}</span>`;
 
 /** 種の詳細に出す枠 */
 export const colorRow = (id) => `<div class="sp-colorrow"><b>色違い</b>${slots(id)}</div>`;
@@ -24,6 +29,7 @@ export const countKinds = (ids) => ids.reduce((s, id) => s + kindsOf(id).length,
 function fill(img) {
   const url = variantShot(...img.dataset.shot.split('|'));
   if (!url) return;
+  done.set(img.dataset.shot, url);
   img.src = url;
   img.classList.add('on');
   delete img.dataset.wait;
