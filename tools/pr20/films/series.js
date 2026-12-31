@@ -128,3 +128,27 @@ SERIES.push({
     ...ask(20.3, 23.8),
   ],
 });
+
+/** カメラ（世界の向き az 度）から見て、さえぎる物が無く、水面と底から離れている個体 */
+const open = (az, r = 5) => (m, f) => -4 * [-12, 0, 12].filter((q) => !inView(f, az + q, 0, r)).length - 0.2 * Math.abs(f.position.y - f.parent.userData.ctx.box.surf * 0.5);
+const deep = (id, set, o) => ({ set, make: () => follow({ id, rel: false, pick: open(o.az[0]), fov: 45, under: true, ...o }) });
+/** 【リクエスト】③ ミズヒキイカとコウモリダコ。はじめの3秒に重ねるコメントのカードは、書き出しのときに ffmpeg で足す（docs/sns/request-03.md） */
+SERIES.push({
+  id: 'r3-vampire', field: true, pre: 6, dur: 22, end: 99, cover: 7,
+  sets: () => ({ a: makeField({ id: 'trench', creatures: { mizuhikiika: 8 } }), b: makeField({ id: 'trench', creatures: { vampire: 24 } }) }),
+  grade: { con: 1.1, sat: 1.15 },
+  shots: [
+    { ...deep('mizuhikiika', 'a', { d: [6, 5], az: [20, 30], el: -6, up: 0.5 }), d: 4.8, exp: 1.6 },
+    { ...deep('mizuhikiika', 'a', { d: [1.9, 1.6], az: [60, 85], el: 4, up: 0.62, fill: 0 }), d: 2.2, exp: 1.8 },
+    { ...deep('mizuhikiika', 'a', { d: [3, 2.6], az: [60, 95], el: 2, up: 0.45 }), d: 3.6, exp: 1.8 },
+    { ...deep('vampire', 'b', { d: [0.9, 0.7], az: [30, 60], el: 6 }), d: 7.4, exp: 1.8 },
+    { ...deep('vampire', 'b', { d: [0.95, 1.1], az: [70, 95], el: 8 }), d: 4, exp: 1.7 },
+  ],
+  lines: [
+    { at: 0.4, to: 2.7, cap: 'リクエストが、\n届きました', size: 88 },
+    { at: 3.1, to: 4.7, cap: '2種とも、\n追加しました', size: 88 },
+    { at: 4.9, to: 10.4, cap: 'ミズヒキイカ', size: 88 }, { at: 7, to: 10.4, cap: '糸のような腕の先は、\n体長の20倍になることも', size: 58, y: 560 },
+    { at: 10.8, to: 17.8, cap: 'コウモリダコ', size: 88 }, { at: 12.2, to: 14.7, cap: 'タコでもイカでもない、\n独自の仲間', size: 58, y: 560 }, { at: 14.9, to: 17.8, cap: '沈んでくる\nマリンスノーを食べる', size: 58, y: 560 },
+    { at: 18.2, to: 21.8, cap: '次のリクエストも、\nコメントで', size: 78 }, { at: 18.6, to: 21.8, cap: '水族館をつくるゲーム「アクスタ」', size: 46, y: 590 },
+  ],
+});
