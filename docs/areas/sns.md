@@ -13,7 +13,7 @@
 - 表示名「アクスタ｜水族館づくりゲーム」。アイコンは `docs/sns/headers/profile_icon_1024.png`。文面は `docs/sns/profiles.md`。
 - 生き物の話のシリーズ（Instagram リール＋Threads の画像）：Day 1〜14・17・18 は投稿済み（〜2026-12-31）。Day 15・16 は Threads だけ投稿済みで、Instagram の予約は記録が残っていない（投稿したかはユーザーに確かめる）。台本と裏取りは `docs/sns/reel-NN.md`、道具は `tools/reel/reelNN.js`（3種の共通は `reelTrio.js`）。Day 18 は「ペンギンの、いちばん」（コウテイ・コガタ・ジェンツー。`docs/sns/penguin-01.md`）。Day 19「海獣の、すごい3種」（1/2 10:00。`docs/sns/whale-01.md`）と Day 20「コメントの要望② フサギンポとアブラボウズ」（1/3 10:00。`docs/sns/request-02.md`）は予約に下書きで入れた（承認待ち）。
 - 「水辺の動物が、追加されました」第1〜3弾（各3種。12/31 22:00。`docs/sns/waterside.md`）も予約に下書きで入れた（承認待ち）。連続シリーズには数えない。
-- お正月の特別編「ひつじ年の、葉っぱのヒツジ」（ウミウシ3種。1/1 0:10。`docs/sns/newyear-01.md`）は承認済み。連続シリーズ（Day）には数えない。
+- お正月の特別編「ひつじ年の、葉っぱのヒツジ」（ウミウシ3種。1/1 0:00。`docs/sns/newyear-01.md`）は承認済み。連続シリーズ（Day）には数えない。
 - 展示水槽のシリーズ（以前の Day 18〜40）と PR 動画20本は、予約を 2026-12-27 にすべて取り消した。台本と道具は残してある（`docs/sns/exhibit-series.md`・`docs/sns/pr20.md`）。使い直すときは、Day の番号と採取地（`methodsAt`）を見直す。
 - コメントの要望の回 ①「海牛類4種」は投稿済み（2026-12-18。`docs/sns/request-01.md`、道具は `request01.js`・`requestEdit.py`・`flagMap.py`・`commentCard.py`）。コメントした人の名前が入るスクショとカードは git に入れない。
 - お知らせ「ウミウシモード」（2026-12-20 作成。`docs/sns/slug-01.md`、道具は `tools/reel/slugMode.js`）：16種を1種ずつアップで映し、最後に本番の55種を並べる30秒。課金であることは出さない（ユーザーの指示）。投稿済み（2026-12-20）。
