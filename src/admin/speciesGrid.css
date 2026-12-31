@@ -1,9 +1,19 @@
 /* 魚種タブの一覧と詳細（speciesGrid.js）。ブロックは .am-cell（admin.css）と同じ。影は使わない */
-.sp-top { position: sticky; top: var(--head); z-index: 2; margin: -14px -16px 0; padding: 12px 16px 2px; background: var(--card); border-radius: 12px 12px 0 0; }
-.sp-top .ad-bar > span { white-space: nowrap; }
-.sp-genres { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
-.sp-genres button { flex: none; }
-.sp-mode button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; }
+/* 図鑑と同じタブ（style.css の .zk-genres・.zk-subs、theme.css の .sp-seg）。大分類と並べ方は上に固定し、小分類は一覧と一緒に動く */
+.sp-top { position: sticky; top: var(--head); z-index: 2; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 6px 16px; align-items: center; margin: 0 -11px; padding: 6px 11px; background: var(--card); }
+.zk-genres { display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); gap: 2px; }
+.zk-genre { display: grid; place-items: center; min-width: 0; height: 44px; padding: 3px 1px; border: 2px solid transparent; border-radius: 10px; background: var(--bg); }
+.zk-genre span { font-size: 9px; }
+.zk-sil { display: block; width: 100%; height: 100%; padding: 0; border-radius: 0; background: var(--muted); -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; }
+.zk-subs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin: 2px 0 4px; }
+.zk-subs .zk-genre { padding: 4px; border-radius: 8px; }
+.zk-genre.active { background: var(--sel); border-color: var(--link); }
+.zk-genre.active .zk-sil { background: var(--link); }
+.sp-seg { gap: 3px; padding: 2px; border-radius: 12px; background: var(--bg); }
+.sp-seg button { border: 0; border-radius: 10px; background: none; color: var(--muted); }
+.sp-seg button.active { background: var(--card); color: var(--link); font-weight: 700; }
+.sp-count { margin: 6px 0; }
+.sp-count b { color: var(--fg); }
 
 /* 詳細は選んだブロックの直後に置き、1行全部を使う。dense で、後ろのブロックが同じ行の空きを埋める */
 .sp-grid { position: relative; grid-auto-flow: row dense; }
@@ -15,7 +25,7 @@
 .sp-flags { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; }
 .sp-flags i { background: var(--danger); color: #fff; }
 
-.sp-card { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; margin: 6px 0 4px; padding: 14px 16px; border: 2px solid var(--accent); border-radius: 12px; background: var(--card); scroll-margin: calc(var(--head) + 220px) 0 calc(var(--bar) + 12px); }
+.sp-card { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; margin: 6px 0 4px; padding: 14px 16px; border: 2px solid var(--accent); border-radius: 12px; background: var(--card); scroll-margin: calc(var(--head) + 190px) 0 calc(var(--bar) + 12px); }
 .sp-card::before { content: ''; position: absolute; top: -10px; left: var(--tip, 50%); width: 16px; height: 16px; margin-left: -8px; background: var(--card); border: 2px solid var(--accent); border-right: 0; border-bottom: 0; transform: rotate(45deg); }
 .sp-head { display: flex; gap: 14px; align-items: center; }
 .sp-head > div { min-width: 0; }
@@ -49,12 +59,11 @@
 .sp-form .ad-swim-view { max-width: 640px; }
 
 @media (max-width: 900px) {
-  /* 狭い画面では、検索の欄は流し、ジャンルのタブだけを上に残す */
-  .sp-top { display: contents; }
-  .sp-genres:not(.sp-genres + .sp-genres) { position: sticky; top: var(--head); z-index: 2; margin: 0 -11px; padding: 8px 11px; background: var(--card); }
-  .sp-genres { scrollbar-width: none; }
-  .sp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-  .sp-grid.colors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sp-card { grid-template-columns: minmax(0, 1fr); padding: 12px; scroll-margin-top: calc(var(--head) + 150px); }
+  .sp-top { grid-template-columns: minmax(0, 1fr); }
+  .zk-subs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #ad-q { flex-basis: 100%; }
+  .am-grid.sp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .am-grid.sp-grid.colors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp-card { grid-template-columns: minmax(0, 1fr); padding: 12px; scroll-margin-top: calc(var(--head) + 228px); }
   .sp-card .sp-pic { width: 96px; }
 }

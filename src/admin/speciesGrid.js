@@ -1,12 +1,13 @@
+import '../ui/iconBtn.css';
 import './speciesGrid.css';
 import { CREATURES, SEASONS, RARITY_NAME, getCreature } from '../expedition/creatureData.js';
 import { SPECIES_METHODS, getMethod } from '../expedition/fishingData.js';
 import { NOTES } from '../expedition/creatureNotes.js';
 import { WATER, zoneOf } from '../expedition/husbandry.js';
-import { zukanGenres, findGenre, byRarity } from '../game/zukanGenres.js';
+import { zukanGenres, genreTabs, subTabs, findGenre, byRarity } from '../game/zukanGenres.js';
 import { groupsOf } from '../ui/creatureBrowser.js';
 import { creatureInfo } from '../ui/creatureGrid.js';
-import { icon } from '../ui/icons.js';
+import { tabIb } from '../ui/iconBtn.js';
 import { zukanMap } from '../ui/zukanMap.js';
 import { allPools } from './adminState.js';
 import { colorRow, colorCell, byKinds, countKinds, watchShots } from './speciesColors.js';
@@ -18,9 +19,10 @@ import { esc } from './adminUi.js';
  * タップした種のすぐ下に詳細のカードを出す。詳細の並びも図鑑と同じ（和名 → 学名 → レア度 → 全長・水温 → 解説 → 採取できる場所 → 色違い）。
  * 図鑑の「育成」はプレイヤーの在庫とピースで並べるものなので、ここには無い。
  */
-export const ALL = 'all';
 const MODES = [['area', 'map', '地域別'], ['star', 'star', 'レア度別'], ['color', 'palette', '色違い']];
 const plain = (s) => esc(s.replace(/[\u00AD\u200B]/g, '')); // ジャンル名に入っている折り返し用の見えない文字を除く
+const previews = { get: (key) => `${THUMB}c_${key.slice('creature:'.length)}.webp` }; // 専用の画像が無い小分類のタブに使う
+const NONE = new Set();
 const size = (len) => (len >= 1 ? `${len}m` : `${Math.round(len * 1000) / 10}cm`);
 const img = (id) => `<img src="${THUMB}c_${esc(id)}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
 
@@ -30,23 +32,21 @@ export function listSpecies(view) {
   const pool = view.pool && allPools().find((p) => p.id === view.pool);
   const hit = new Set(CREATURES.filter((c) => (!q || [c.name, c.id, c.sci, c.aka].some((s) => s?.toLowerCase().includes(q))) && (!pool || pool.pool.includes(c.id))).map((c) => c.id));
   const genres = zukanGenres((c) => hit.has(c.id));
-  // 絞り込みで種が無くなったジャンルを開いていたら、全部から出す
-  const genre = view.genre === ALL ? null : findGenre(genres, view.genre) ?? null;
-  const ids = byRarity(genre ? genre.ids : [...hit]);
+  // 開いているジャンルに検索で当たる種が無ければ、当たる種のある最初のジャンルを出す
+  const genre = findGenre(genres, view.genre) ?? genres[0];
+  const ids = byRarity(genre?.ids ?? []);
   if (view.mode === 'color') return { total: hit.size, genres, genre, ids, groups: ids.length ? [{ id: 'color', name: '色違い', color: true, ids: byKinds(ids) }] : [] };
   const groups = pool && view.mode === 'area' ? [{ id: pool.id, name: pool.name, ids }].filter((g) => g.ids.length) : groupsOf(ids, view.mode);
   return { total: hit.size, genres, genre, ids, groups };
 }
 
-export function genreHtml({ total, genres, genre }) {
-  const tab = (key, name, n, on) => `<button data-genre="${key}" role="tab" aria-selected="${on}" class="${on ? 'active' : ''}">${name}<small>${n}</small></button>`;
-  const top = genre && genres.find((g) => g.key === genre.key.split('.')[0]);
-  const row = (html, label) => `<div class="ad-chips ad-cats sp-genres" role="tablist" aria-label="${label}">${html}</div>`;
-  const tops = tab(ALL, 'すべて', total, !genre) + genres.map((g) => tab(g.key, plain(g.name), g.ids.length, g === top)).join('');
-  return row(tops, 'ジャンル') + (top?.subs.length ? row(top.subs.map((s) => tab(s.key, plain(s.name), s.ids.length, s.key === genre.key)).join(''), '小分類') : '');
-}
+/** 図鑑と同じタブ：上に固定する大分類と並べ方（シルエットとアイコン） */
+export const tabsHtml = ({ genres, genre }, mode) => `${genreTabs(genres, genre?.key, previews, NONE, 'sp-genre', '', THUMB)}
+  <div class="sp-seg">${MODES.map(([k, ic, name]) => `<button data-act="sp-mode" data-id="${k}" class="${mode === k ? 'active' : ''}">${tabIb(ic, name)}</button>`).join('')}</div>`;
 
-export const modeHtml = (mode) => `<span class="ad-seg sp-mode">${MODES.map(([k, ic, name]) => `<button data-mode="${k}" class="${mode === k ? 'active' : ''}" aria-pressed="${mode === k}">${icon(ic, 16)}${name}</button>`).join('')}</span>`;
+/** 一覧と一緒に動く小分類のタブと、開いているジャンルの名前 */
+export const headHtml = ({ total, genres, genre }) => `${subTabs(genres, genre?.key, previews, NONE, 'sp-genre', '', THUMB)}
+  ${genre ? `<p class="ad-note sp-count"><b>${plain(genre.name)} ${genre.ids.length}種</b> ・ 全体 ${total}種</p>` : ''}`;
 
 const flags = (c) => `${c.added ? '<i>追加</i>' : ''}${c.retired ? '<i>削除済</i>' : ''}`;
 

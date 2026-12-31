@@ -6,8 +6,8 @@ import { baseCreature } from '../expedition/creatureConfig.js';
 import { speciesEntry, allPools, setInPool, validId, idTaken, pruneConfig } from './adminState.js';
 import { esc, hex, unhex, field, select, checks, readFields, readChecks, toast } from './adminUi.js';
 import { swimHtml, bindSwim, readSwim } from './adminSwim.js';
-import { nextGenre } from '../game/zukanGenres.js';
-import { ALL, listSpecies, genreHtml, modeHtml, groupsHtml, openCard, bindCard } from './speciesGrid.js';
+import { nextGenre, genreOf } from '../game/zukanGenres.js';
+import { listSpecies, tabsHtml, headHtml, groupsHtml, openCard, bindCard } from './speciesGrid.js';
 
 const FORMS = () => [...new Set(CREATURES.map((c) => c.form))].sort();
 const PATTERNS = [['', 'なし'], ['spots', '斑点'], ['bands', '横帯'], ['stripes', '縦じま'], ['mottle', 'まだら'], ['mask', '目の帯'], ['lateral', '側線'], ['clown', 'クマノミ'], ['palette', 'ナンヨウハギ']];
@@ -19,7 +19,7 @@ export class SpeciesTab {
     Object.assign(this, { state, changed });
     this.q = '';
     this.pool = '';
-    this.genre = ALL; // ジャンルのキー（zukanGenres.js）
+    this.genre = null; // ジャンルのキー（zukanGenres.js）。null は最初のジャンル
     this.mode = 'area';
     this.sel = null; // 詳細を開いている種
     this.group = null; // その種をタップしたまとまり
@@ -33,10 +33,10 @@ export class SpeciesTab {
     if (!c) this.editing = false;
     if (this.editing) return `<section class="ad-card sp-form"><div class="ad-acts"><button id="sp-back">← 一覧に戻る</button></div>${this._editor(c)}</section>`;
     const list = listSpecies(this);
-    return `<section class="ad-card"><div class="sp-top"><div class="ad-bar"><input id="ad-q" type="search" placeholder="和名・学名・id で検索" value="${esc(this.q)}">
+    return `<section class="ad-card"><div class="ad-bar"><input id="ad-q" type="search" placeholder="和名・学名・id で検索" value="${esc(this.q)}">
       <select id="ad-pool" aria-label="採取地"><option value="">すべての採取地</option>${allPools().map((p) => `<option value="${p.id}" ${p.id === this.pool ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
-      ${modeHtml(this.mode)}<span>${list.ids.length}種</span><button id="ad-new">＋ 魚種を追加</button></div>${genreHtml(list)}</div>
-      <div id="sp-list">${groupsHtml(list.groups, this)}</div></section>`;
+      <button id="ad-new">＋ 魚種を追加</button></div><div class="sp-top">${tabsHtml(list, this.mode)}</div>
+      <div id="sp-list">${headHtml(list)}${groupsHtml(list.groups, this)}</div></section>`;
   }
 
   _editor(c) {
@@ -75,11 +75,9 @@ export class SpeciesTab {
   /** 絞り込みや分け方を変えて描き直す。一覧の途中にいたら、一覧の先頭へ戻す */
   _filter(set) {
     Object.assign(this, set);
-    const lefts = [...document.querySelectorAll('.sp-genres')].map((el) => el.scrollLeft);
     this.changed();
-    document.querySelectorAll('.sp-genres').forEach((el, i) => (el.scrollLeft = lefts[i] ?? 0));
     const top = document.getElementById('sp-list').getBoundingClientRect().top;
-    const bar = Math.max(...['.sp-top', '.sp-genres'].map((x) => document.querySelector(x).getBoundingClientRect().bottom)); // 狭い画面はジャンルの1行だけが上に残る
+    const bar = document.querySelector('.sp-top').getBoundingClientRect().bottom;
     if (top < bar) window.scrollBy(0, top - bar);
   }
 
@@ -107,16 +105,20 @@ export class SpeciesTab {
     q.addEventListener('compositionend', search);
     root.querySelector('#ad-pool').onchange = (e) => this._filter({ pool: e.target.value });
     root.querySelector('.sp-top').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-genre], [data-mode]');
-      if (b?.dataset.mode) this._filter({ mode: b.dataset.mode });
-      else if (b) this._filter({ genre: b.dataset.genre === ALL ? ALL : nextGenre(this.genre, b.dataset.genre) });
+      const b = e.target.closest('[data-act]');
+      if (b?.dataset.act === 'sp-mode') this._filter({ mode: b.dataset.id });
+      else if (b) this._filter({ genre: nextGenre(this.genre, b.dataset.id) });
     });
     root.querySelector('#sp-list').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-pick], [data-act="zk-place"], #sp-edit');
+      const b = e.target.closest('[data-pick], [data-act], #sp-edit');
       if (!b) return;
       if (b.id === 'sp-edit') this._open(this.sel);
       else if (b.dataset.pick) this._pick(b);
-      else this._filter({ pool: b.dataset.id.split('|')[0], q: '', genre: ALL, sel: null });
+      else if (b.dataset.act === 'sp-genre') this._filter({ genre: nextGenre(this.genre, b.dataset.id) });
+      else {
+        const [pool, id] = b.dataset.id.split('|'); // 地図の旗
+        this._filter({ pool, q: '', genre: genreOf(id), sel: null });
+      }
     });
     root.querySelector('#ad-new').onclick = () => this._add();
     bindCard(root);
@@ -138,6 +140,8 @@ export class SpeciesTab {
     edit.querySelector('#sp-back').onclick = () => {
       if (this.touched && !confirm('「この内容にする」で確定していない変更があります。破棄して一覧に戻りますか？')) return;
       Object.assign(this, { editing: false, touched: false });
+      const genre = genreOf(this.sel); // 追加した種や体形を変えた種は、いるジャンルを開いて戻る
+      if (this.genre?.split('.')[0] !== genre) this.genre = genre;
       this.changed();
       window.scrollTo(0, this.back);
     };
@@ -187,7 +191,7 @@ export class SpeciesTab {
     if (idTaken(id)) return alert('その id はすでに使われています');
     this.state.cfg.added ??= [];
     this.state.cfg.added.push({ id, name: name.trim(), form: 'perch', len: 0.2, rarity: 1, appeal: 1, colors: { body: 0x8a8a8a, belly: 0xe0e0e0, fin: 0x6a6a6a }, methods: ['setnet', 'diving'] });
-    Object.assign(this, { q: '', pool: '', genre: ALL, group: null });
+    Object.assign(this, { q: '', pool: '', group: null });
     this._open(id);
   }
 }
