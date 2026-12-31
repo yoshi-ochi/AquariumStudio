@@ -6,17 +6,20 @@ import { WATER, zoneOf } from '../expedition/husbandry.js';
 import { zukanGenres, findGenre, byRarity } from '../game/zukanGenres.js';
 import { groupsOf } from '../ui/creatureBrowser.js';
 import { creatureInfo } from '../ui/creatureGrid.js';
+import { icon } from '../ui/icons.js';
 import { zukanMap } from '../ui/zukanMap.js';
 import { allPools } from './adminState.js';
+import { colorRow, colorCell, byKinds, countKinds, watchShots } from './speciesColors.js';
 import { THUMB } from './adminThumb.js';
 import { esc } from './adminUi.js';
 
 /**
- * 魚種タブの一覧：ゲームの図鑑と同じ分け方（ジャンルの2段のタブ、地域別・レア度別）でブロックを並べ、
- * タップした種のすぐ下に詳細のカードを出す。詳細の並びも図鑑と同じ（和名 → 学名 → レア度 → 全長・水温 → 解説 → 採取できる場所）。
+ * 魚種タブの一覧：ゲームの図鑑と同じ分け方（ジャンルの2段のタブ、地域別・レア度別・色違い）でブロックを並べ、
+ * タップした種のすぐ下に詳細のカードを出す。詳細の並びも図鑑と同じ（和名 → 学名 → レア度 → 全長・水温 → 解説 → 採取できる場所 → 色違い）。
+ * 図鑑の「育成」はプレイヤーの在庫とピースで並べるものなので、ここには無い。
  */
 export const ALL = 'all';
-const MODES = [['area', '地域別'], ['star', 'レア度別']];
+const MODES = [['area', 'map', '地域別'], ['star', 'star', 'レア度別'], ['color', 'palette', '色違い']];
 const plain = (s) => esc(s.replace(/[\u00AD\u200B]/g, '')); // ジャンル名に入っている折り返し用の見えない文字を除く
 const size = (len) => (len >= 1 ? `${len}m` : `${Math.round(len * 1000) / 10}cm`);
 const img = (id) => `<img src="${THUMB}c_${esc(id)}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
@@ -30,6 +33,7 @@ export function listSpecies(view) {
   // 絞り込みで種が無くなったジャンルを開いていたら、全部から出す
   const genre = view.genre === ALL ? null : findGenre(genres, view.genre) ?? null;
   const ids = byRarity(genre ? genre.ids : [...hit]);
+  if (view.mode === 'color') return { total: hit.size, genres, genre, ids, groups: ids.length ? [{ id: 'color', name: '色違い', color: true, ids: byKinds(ids) }] : [] };
   const groups = pool && view.mode === 'area' ? [{ id: pool.id, name: pool.name, ids }].filter((g) => g.ids.length) : groupsOf(ids, view.mode);
   return { total: hit.size, genres, genre, ids, groups };
 }
@@ -42,7 +46,7 @@ export function genreHtml({ total, genres, genre }) {
   return row(tops, 'ジャンル') + (top?.subs.length ? row(top.subs.map((s) => tab(s.key, plain(s.name), s.ids.length, s.key === genre.key)).join(''), '小分類') : '');
 }
 
-export const modeHtml = (mode) => `<span class="ad-seg sp-mode">${MODES.map(([k, name]) => `<button data-mode="${k}" class="${mode === k ? 'active' : ''}" aria-pressed="${mode === k}">${name}</button>`).join('')}</span>`;
+export const modeHtml = (mode) => `<span class="ad-seg sp-mode">${MODES.map(([k, ic, name]) => `<button data-mode="${k}" class="${mode === k ? 'active' : ''}" aria-pressed="${mode === k}">${icon(ic, 16)}${name}</button>`).join('')}</span>`;
 
 const flags = (c) => `${c.added ? '<i>追加</i>' : ''}${c.retired ? '<i>削除済</i>' : ''}`;
 
@@ -53,9 +57,10 @@ export function groupsHtml(groups, { sel, group }) {
     const cells = g.ids.map((id) => {
       const c = getCreature(id);
       const on = g === home && id === sel;
+      if (g.color) return `<button class="am-cell sp-color r${c.rarity} ${on ? 'sel' : ''} ${c.retired ? 'retired' : ''}" data-pick="${g.id}|${id}" aria-expanded="${on}">${colorCell(id)}</button>${on ? detailHtml(c) : ''}`;
       return `<button class="am-cell r${c.rarity} ${on ? 'sel' : ''} ${c.retired ? 'retired' : ''}" data-pick="${g.id}|${id}" aria-expanded="${on}" title="${esc(c.name)}（${RARITY_NAME[c.rarity]}）">${img(id)}<span class="sp-flags">${flags(c)}</span><small>${esc(c.name)}</small></button>${on ? detailHtml(c) : ''}`;
     }).join('');
-    return `<h4>${esc(g.name)} <small>${g.ids.length}種</small></h4><div class="am-grid sp-grid">${cells}</div>`;
+    return `<h4>${esc(g.name)} <small>${g.ids.length}種${g.color ? ` ・ ${countKinds(g.ids)}点` : ''}</small></h4><div class="am-grid sp-grid${g.color ? ' colors' : ''}">${cells}</div>`;
   }).join('') || '<p class="ad-note">該当する魚種がありません。</p>';
 }
 
@@ -73,7 +78,7 @@ function detailHtml(c) {
       <p class="sp-text">${esc(NOTES[c.id] ?? '（解説はまだありません）')}</p>
       <dl>${row('季節', season)}${row('漁法', methods)}${joint ? row('合同調査', joint) : ''}</dl>
       <div class="ad-acts"><button id="sp-edit" class="primary">編集する</button></div></div>
-    <div class="sp-where">${map || '<p class="ad-note">どの採取地・合同調査でも捕れません。</p>'}</div></div>`;
+    <div class="sp-where">${map || '<p class="ad-note">どの採取地・合同調査でも捕れません。</p>'}${colorRow(c.id)}</div></div>`;
 }
 
 /** 押したブロックの詳細を開く（開いていれば閉じる）。詳細は一覧に1つだけ。開いたら true */
@@ -87,12 +92,13 @@ export function openCard(cell) {
   cell.classList.add('sel');
   cell.setAttribute('aria-expanded', 'true');
   cell.insertAdjacentHTML('afterend', detailHtml(getCreature(cell.dataset.pick.split('|')[1])));
-  pointCard(list);
+  bindCard(list);
   return true;
 }
 
-/** カードの吹き出しの先を、選んだブロックに合わせる（列の数は画面の幅で変わる） */
-export function pointCard(root) {
+/** 色違いの画像を頼み、カードの吹き出しの先を選んだブロックに合わせる（列の数は画面の幅で変わる） */
+export function bindCard(root) {
+  watchShots(root);
   const card = root.querySelector('#sp-card');
   const cell = card?.previousElementSibling;
   if (!card) return;

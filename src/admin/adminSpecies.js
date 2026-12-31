@@ -7,7 +7,7 @@ import { speciesEntry, allPools, setInPool, validId, idTaken, pruneConfig } from
 import { esc, hex, unhex, field, select, checks, readFields, readChecks, toast } from './adminUi.js';
 import { swimHtml, bindSwim, readSwim } from './adminSwim.js';
 import { nextGenre } from '../game/zukanGenres.js';
-import { ALL, listSpecies, genreHtml, modeHtml, groupsHtml, openCard, pointCard } from './speciesGrid.js';
+import { ALL, listSpecies, genreHtml, modeHtml, groupsHtml, openCard, bindCard } from './speciesGrid.js';
 
 const FORMS = () => [...new Set(CREATURES.map((c) => c.form))].sort();
 const PATTERNS = [['', 'なし'], ['spots', '斑点'], ['bands', '横帯'], ['stripes', '縦じま'], ['mottle', 'まだら'], ['mask', '目の帯'], ['lateral', '側線'], ['clown', 'クマノミ'], ['palette', 'ナンヨウハギ']];
@@ -119,7 +119,7 @@ export class SpeciesTab {
       else this._filter({ pool: b.dataset.id.split('|')[0], q: '', genre: ALL, sel: null });
     });
     root.querySelector('#ad-new').onclick = () => this._add();
-    pointCard(root);
+    bindCard(root);
   }
 
   /** 編集画面を開く */
