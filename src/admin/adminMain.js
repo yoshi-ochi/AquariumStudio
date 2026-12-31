@@ -116,7 +116,7 @@ window.addEventListener('hashchange', () => {
 
 /** 1列に並ぶ幅（スマホ）では編集欄が一覧の下に回るので、一覧で選んだら編集欄まで送る */
 $('ad-main').addEventListener('click', (e) => {
-  if (!e.target.closest('.ad-split [data-id]') || e.target.closest('.ad-edit, .am-side, a') || document.querySelector('.am-selbar') || !matchMedia('(max-width: 900px)').matches) return;
+  if (!e.target.closest('.ad-split [data-id]') || e.target.closest('.ad-edit, .am-side, a, .sp-top, .zk-subs') || document.querySelector('.am-selbar') || !matchMedia('(max-width: 900px)').matches) return;
   setTimeout(() => document.querySelector('.ad-split :is(.ad-edit, .am-side)')?.scrollIntoView({ block: 'start' }));
 });
 

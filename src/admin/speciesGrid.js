@@ -1,67 +1,33 @@
-import '../ui/iconBtn.css';
-import './speciesGrid.css';
-import { CREATURES, SEASONS, RARITY_NAME, getCreature } from '../expedition/creatureData.js';
+import { SEASONS, RARITY_NAME, getCreature } from '../expedition/creatureData.js';
 import { SPECIES_METHODS, getMethod } from '../expedition/fishingData.js';
 import { NOTES } from '../expedition/creatureNotes.js';
 import { WATER, zoneOf } from '../expedition/husbandry.js';
-import { zukanGenres, genreTabs, subTabs, findGenre, byRarity } from '../game/zukanGenres.js';
-import { groupsOf } from '../ui/creatureBrowser.js';
 import { creatureInfo } from '../ui/creatureGrid.js';
-import { tabIb } from '../ui/iconBtn.js';
 import { zukanMap } from '../ui/zukanMap.js';
 import { allPools } from './adminState.js';
-import { colorRow, colorCell, byKinds, countKinds, watchShots } from './speciesColors.js';
+import { colorRow, colorCell, watchShots } from './speciesColors.js';
+import { groupsHtml } from './speciesFilter.js';
 import { THUMB } from './adminThumb.js';
 import { esc } from './adminUi.js';
 
 /**
- * 魚種タブの一覧：ゲームの図鑑と同じ分け方（ジャンルの2段のタブ、地域別・レア度別・色違い）でブロックを並べ、
+ * 魚種タブの一覧：図鑑と同じ分け方（speciesFilter.js）でブロックを並べ、
  * タップした種のすぐ下に詳細のカードを出す。詳細の並びも図鑑と同じ（和名 → 学名 → レア度 → 全長・水温 → 解説 → 採取できる場所 → 色違い）。
- * 図鑑の「育成」はプレイヤーの在庫とピースで並べるものなので、ここには無い。
  */
-const MODES = [['area', 'map', '地域別'], ['star', 'star', 'レア度別'], ['color', 'palette', '色違い']];
-const plain = (s) => esc(s.replace(/[\u00AD\u200B]/g, '')); // ジャンル名に入っている折り返し用の見えない文字を除く
-const previews = { get: (key) => `${THUMB}c_${key.slice('creature:'.length)}.webp` }; // 専用の画像が無い小分類のタブに使う
-const NONE = new Set();
 const size = (len) => (len >= 1 ? `${len}m` : `${Math.round(len * 1000) / 10}cm`);
 const img = (id) => `<img src="${THUMB}c_${esc(id)}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
-
-/** 検索と採取地で絞り込み、開いているジャンルとまとまりを返す。view は { q, pool, genre, mode } */
-export function listSpecies(view) {
-  const q = view.q.trim().toLowerCase();
-  const pool = view.pool && allPools().find((p) => p.id === view.pool);
-  const hit = new Set(CREATURES.filter((c) => (!q || [c.name, c.id, c.sci, c.aka].some((s) => s?.toLowerCase().includes(q))) && (!pool || pool.pool.includes(c.id))).map((c) => c.id));
-  const genres = zukanGenres((c) => hit.has(c.id));
-  // 開いているジャンルに検索で当たる種が無ければ、当たる種のある最初のジャンルを出す
-  const genre = findGenre(genres, view.genre) ?? genres[0];
-  const ids = byRarity(genre?.ids ?? []);
-  if (view.mode === 'color') return { total: hit.size, genres, genre, ids, groups: ids.length ? [{ id: 'color', name: '色違い', color: true, ids: byKinds(ids) }] : [] };
-  const groups = pool && view.mode === 'area' ? [{ id: pool.id, name: pool.name, ids }].filter((g) => g.ids.length) : groupsOf(ids, view.mode);
-  return { total: hit.size, genres, genre, ids, groups };
-}
-
-/** 図鑑と同じタブ：上に固定する大分類と並べ方（シルエットとアイコン） */
-export const tabsHtml = ({ genres, genre }, mode) => `${genreTabs(genres, genre?.key, previews, NONE, 'sp-genre', '', THUMB)}
-  <div class="sp-seg">${MODES.map(([k, ic, name]) => `<button data-act="sp-mode" data-id="${k}" class="${mode === k ? 'active' : ''}">${tabIb(ic, name)}</button>`).join('')}</div>`;
-
-/** 一覧と一緒に動く小分類のタブと、開いているジャンルの名前 */
-export const headHtml = ({ total, genres, genre }) => `${subTabs(genres, genre?.key, previews, NONE, 'sp-genre', '', THUMB)}
-  ${genre ? `<p class="ad-note sp-count"><b>${plain(genre.name)} ${genre.ids.length}種</b> ・ 全体 ${total}種</p>` : ''}`;
 
 const flags = (c) => `${c.added ? '<i>追加</i>' : ''}${c.retired ? '<i>削除済</i>' : ''}`;
 
 /** まとまりごとのブロック。sel の種は group のまとまり（無ければ最初に出てくる所）に1つだけ詳細を開く */
-export function groupsHtml(groups, { sel, group }) {
+export function speciesList(groups, { sel, group }) {
   const home = groups.find((g) => g.id === group && g.ids.includes(sel)) ?? groups.find((g) => g.ids.includes(sel));
-  return groups.map((g) => {
-    const cells = g.ids.map((id) => {
-      const c = getCreature(id);
-      const on = g === home && id === sel;
-      if (g.color) return `<button class="am-cell sp-color r${c.rarity} ${on ? 'sel' : ''} ${c.retired ? 'retired' : ''}" data-pick="${g.id}|${id}" aria-expanded="${on}">${colorCell(id)}</button>${on ? detailHtml(c) : ''}`;
-      return `<button class="am-cell r${c.rarity} ${on ? 'sel' : ''} ${c.retired ? 'retired' : ''}" data-pick="${g.id}|${id}" aria-expanded="${on}" title="${esc(c.name)}（${RARITY_NAME[c.rarity]}）">${img(id)}<span class="sp-flags">${flags(c)}</span><small>${esc(c.name)}</small></button>${on ? detailHtml(c) : ''}`;
-    }).join('');
-    return `<h4>${esc(g.name)} <small>${g.ids.length}種${g.color ? ` ・ ${countKinds(g.ids)}点` : ''}</small></h4><div class="am-grid sp-grid${g.color ? ' colors' : ''}">${cells}</div>`;
-  }).join('') || '<p class="ad-note">該当する魚種がありません。</p>';
+  return groupsHtml(groups, (g, id) => {
+    const c = getCreature(id);
+    const on = g === home && id === sel;
+    const body = g.color ? colorCell(id) : `${img(id)}<span class="sp-flags">${flags(c)}</span><small>${esc(c.name)}</small>`;
+    return `<button class="am-cell ${g.color ? 'sp-color' : ''} r${c.rarity} ${on ? 'sel' : ''} ${c.retired ? 'retired' : ''}" data-pick="${g.id}|${id}" aria-expanded="${on}" title="${esc(c.name)}（${RARITY_NAME[c.rarity]}）">${body}</button>${on ? detailHtml(c) : ''}`;
+  });
 }
 
 /** 詳細のカード（図鑑の詳細と同じ並び＋季節・漁法・合同調査） */
