@@ -18,9 +18,10 @@ function otherWays(c) {
 
 /**
  * 図鑑の種の詳細の「採取できる場所」：世界地図に採取地の旗を立て、旗か下の名前のタップで採取画面を開く（data-act="zk-place"）。
+ * 管理者ツールでは案内の文（hint）と読み上げ（label）を差し替えて使う（src/admin/speciesGrid.js）。
  * まだ解放していない採取地は灰色の旗（開くと解放の条件が出る）。採取地で捕れない種は、地図の代わりに手に入れ方だけを出す。
  */
-export function zukanMap(id, level) {
+export function zukanMap(id, level, { hint = t('旗か名前をタップすると、採取画面を開きます。'), label = (name) => t('{0}の採取画面を開く', [name]) } = {}) {
   const c = getCreature(id);
   const places = DESTINATIONS.filter((d) => d.pool.includes(id));
   const note = otherWays(c);
@@ -28,12 +29,12 @@ export function zukanMap(id, level) {
   if (!places.length) return `<div class="zm-box"><b>${t('手に入れ方')}</b><small>${note}</small></div>`;
   const many = places.length > 1;
   const spots = plotFlags(places);
-  const attrs = (d) => `data-act="zk-place" data-id="${d.id}|${id}" aria-label="${t('{0}の採取画面を開く', [d.name])}"`;
+  const attrs = (d) => `data-act="zk-place" data-id="${d.id}|${id}" aria-label="${label(d.name)}"`;
   const off = (d) => (d.stage > level ? ' locked' : '');
   const lines = spots.map((s) => `${s.moved ? `<path d="M${s.spot.x.toFixed(1)} ${s.spot.y.toFixed(1)}L${(s.x + FLAG / 2).toFixed(1)} ${(s.y + FLAG - 1).toFixed(1)}"/>` : ''}<circle cx="${s.spot.x.toFixed(1)}" cy="${s.spot.y.toFixed(1)}" r="2"/>`).join('');
   const flags = places.map((d, i) => `<button class="zm-flag${off(d)}" ${attrs(d)} style="left:${pct(spots[i].x, MAP_W)};top:${pct(spots[i].y, MAP_H)}">${flag(many ? i + 1 : 0)}</button>`).join('');
   const names = places.map((d, i) => `<button class="zm-name${off(d)}" ${attrs(d)}>${many ? `<i>${i + 1}</i>` : ''}${d.name}</button>`).join('');
-  const notes = [t('旗か名前をタップすると、採取画面を開きます。'), isSlugId(id) && t('ウミウシモードの調査隊で捕れます（ウミウシ館の解放が必要）。'), note].filter(Boolean).map((x) => `<small>${x}</small>`).join('');
+  const notes = [hint, isSlugId(id) && t('ウミウシモードの調査隊で捕れます（ウミウシ館の解放が必要）。'), note].filter(Boolean).map((x) => `<small>${x}</small>`).join('');
   return `<div class="zm-box"><b>${t('採取できる場所')}</b><div class="zm-map" style="aspect-ratio:${MAP_W}/${MAP_H}"><svg class="zm-lines" viewBox="0 0 ${MAP_W} ${MAP_H}" aria-hidden="true">${lines}</svg>${flags}</div>
     <div class="zm-names">${names}</div>${notes}</div>`;
 }

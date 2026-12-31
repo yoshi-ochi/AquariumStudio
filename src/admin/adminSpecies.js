@@ -1,45 +1,42 @@
 import { CREATURES, SEASONS, RARITY_LIST, RARITY_NAME, getCreature } from '../expedition/creatureData.js';
 import { METHODS, SPECIES_METHODS } from '../expedition/fishingData.js';
 import { NOTES } from '../expedition/creatureNotes.js';
-import { WATER, zoneOf } from '../expedition/husbandry.js';
+import { WATER } from '../expedition/husbandry.js';
 import { baseCreature } from '../expedition/creatureConfig.js';
 import { speciesEntry, allPools, setInPool, validId, idTaken, pruneConfig } from './adminState.js';
 import { esc, hex, unhex, field, select, checks, readFields, readChecks, toast } from './adminUi.js';
 import { swimHtml, bindSwim, readSwim } from './adminSwim.js';
-import { categoryOf } from '../expedition/speciesCategories.js';
-import { categoryTabsHtml, inCategory, bindCategoryTabs } from './categoryTabs.js';
+import { nextGenre } from '../game/zukanGenres.js';
+import { ALL, listSpecies, genreHtml, modeHtml, groupsHtml, openCard, pointCard } from './speciesGrid.js';
 
 const FORMS = () => [...new Set(CREATURES.map((c) => c.form))].sort();
 const PATTERNS = [['', 'なし'], ['spots', '斑点'], ['bands', '横帯'], ['stripes', '縦じま'], ['mottle', 'まだら'], ['mask', '目の帯'], ['lateral', '側線'], ['clown', 'クマノミ'], ['palette', 'ナンヨウハギ']];
 const ZONES = [['', '自動（採取地から）'], ...Object.entries(WATER).map(([k, v]) => [k, v.label])];
 
-/** 魚種タブ：一覧（検索・採取地・分類で絞り込み）と、選んだ魚種の編集 */
+/** 魚種タブ：図鑑と同じ見せ方の一覧（speciesGrid.js）と、詳細の「編集する」で開く編集画面 */
 export class SpeciesTab {
   constructor(state, changed) {
     Object.assign(this, { state, changed });
     this.q = '';
     this.pool = '';
-    this.cat = 'all'; // 分類のタブ（speciesCategories.js のキー）
-    this.sel = null;
+    this.genre = ALL; // ジャンルのキー（zukanGenres.js）
+    this.mode = 'area';
+    this.sel = null; // 詳細を開いている種
+    this.group = null; // その種をタップしたまとまり
+    this.editing = false; // sel の編集画面を開いている
+    this.touched = false; // 編集画面に、確定していない入力がある
+    this.back = 0; // 一覧に戻ったときのスクロール位置
   }
 
   html() {
-    const pools = allPools();
-    const q = this.q.trim();
-    const found = CREATURES.filter((c) => (!q || c.name.includes(q) || c.id.includes(q)) && (!this.pool || pools.find((p) => p.id === this.pool)?.pool.includes(c.id)));
-    const list = found.filter((c) => inCategory(categoryOf(c), this.cat));
-    const rows = list.map((c) => {
-      const at = pools.filter((p) => p.pool.includes(c.id)).map((p) => p.name).join('・') || '—';
-      const season = c.seasons?.length ? c.seasons.map((i) => SEASONS[i]).join('') : '通年';
-      return `<tr data-id="${c.id}" class="${c.retired ? 'retired' : ''} ${this.sel === c.id ? 'sel' : ''}"><td>${esc(c.name)}${c.added ? ' <i>追加</i>' : ''}${c.retired ? ' <i>削除済</i>' : ''}<small>${c.id}</small></td>
-        <td><i class="ad-rar r${c.rarity}">${RARITY_NAME[c.rarity]}</i></td><td>${c.len}m</td><td>${season}</td><td>${WATER[zoneOf(c.id)].label}</td><td class="ad-at">${esc(at)}</td></tr>`;
-    }).join('');
-    const filter = `<div class="ad-bar"><input id="ad-q" placeholder="名前・id で検索" value="${esc(this.q)}">
-      <select id="ad-pool"><option value="">すべての採取地</option>${pools.map((p) => `<option value="${p.id}" ${p.id === this.pool ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
-      <span>${list.length}種</span><button id="ad-new">＋ 魚種を追加</button></div>${categoryTabsHtml(found.map(categoryOf), this.cat)}`;
-    const editor = this.sel && getCreature(this.sel) ? this._editor(getCreature(this.sel)) : '<p class="ad-note">一覧の行を選ぶと編集できます。</p>';
-    return `<div class="ad-split"><section class="ad-card">${filter}<div class="ad-scroll"><table class="ad-table"><thead><tr><th>名前</th><th>レア度</th><th>体長</th><th>季節</th><th>生息環境</th><th>採取地</th></tr></thead><tbody>${rows}</tbody></table></div></section>
-      <section class="ad-card ad-edit">${editor}</section></div>`;
+    const c = this.sel && getCreature(this.sel);
+    if (!c) this.editing = false;
+    if (this.editing) return `<section class="ad-card sp-form"><div class="ad-acts"><button id="sp-back">← 一覧に戻る</button></div>${this._editor(c)}</section>`;
+    const list = listSpecies(this);
+    return `<section class="ad-card"><div class="sp-top"><div class="ad-bar"><input id="ad-q" type="search" placeholder="和名・学名・id で検索" value="${esc(this.q)}">
+      <select id="ad-pool" aria-label="採取地"><option value="">すべての採取地</option>${allPools().map((p) => `<option value="${p.id}" ${p.id === this.pool ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+      ${modeHtml(this.mode)}<span>${list.ids.length}種</span><button id="ad-new">＋ 魚種を追加</button></div>${genreHtml(list)}</div>
+      <div id="sp-list">${groupsHtml(list.groups, this)}</div></section>`;
   }
 
   _editor(c) {
@@ -71,32 +68,80 @@ export class SpeciesTab {
   }
 
   bind(root) {
+    if (this.editing) this._bindEditor(root);
+    else this._bindList(root);
+  }
+
+  /** 絞り込みや分け方を変えて描き直す。一覧の途中にいたら、一覧の先頭へ戻す */
+  _filter(set) {
+    Object.assign(this, set);
+    const lefts = [...document.querySelectorAll('.sp-genres')].map((el) => el.scrollLeft);
+    this.changed();
+    document.querySelectorAll('.sp-genres').forEach((el, i) => (el.scrollLeft = lefts[i] ?? 0));
+    const top = document.getElementById('sp-list').getBoundingClientRect().top;
+    const bar = Math.max(...['.sp-top', '.sp-genres'].map((x) => document.querySelector(x).getBoundingClientRect().bottom)); // 狭い画面はジャンルの1行だけが上に残る
+    if (top < bar) window.scrollBy(0, top - bar);
+  }
+
+  /** 詳細を開く・閉じる（一覧は描き直さない）。上の詳細が閉じても、タップしたブロックは画面の同じ高さに残す */
+  _pick(cell) {
+    const [group, id] = cell.dataset.pick.split('|');
+    const y = cell.getBoundingClientRect().top;
+    this.sel = openCard(cell) ? id : null;
+    this.group = group;
+    window.scrollBy(0, cell.getBoundingClientRect().top - y);
+    document.getElementById('sp-card')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  _bindList(root) {
     const q = root.querySelector('#ad-q');
-    q.oninput = () => {
-      this.q = q.value;
-      this.changed();
+    const search = () => {
+      if (q.value === this.q) return;
+      this._filter({ q: q.value });
       const el = document.getElementById('ad-q');
-      el.focus();
+      el.focus({ preventScroll: true });
       el.setSelectionRange(el.value.length, el.value.length);
     };
-    root.querySelector('#ad-pool').onchange = (e) => {
-      this.pool = e.target.value;
-      this.changed();
-    };
-    bindCategoryTabs(root, (key) => ((this.cat = key), this.changed()));
-    root.querySelector('tbody').onclick = (e) => {
-      const tr = e.target.closest('tr[data-id]');
-      if (!tr) return;
-      this.sel = tr.dataset.id;
-      this.changed();
-      // スマホ（1列の表示）では一覧の下の編集欄へ移る
-      if (matchMedia('(max-width: 900px)').matches) document.querySelector('.ad-edit')?.scrollIntoView({ behavior: 'smooth' });
-    };
+    // 日本語の変換中に描き直すと入力が途切れるので、確定してから絞り込む
+    q.oninput = (e) => !e.isComposing && search();
+    q.addEventListener('compositionend', search);
+    root.querySelector('#ad-pool').onchange = (e) => this._filter({ pool: e.target.value });
+    root.querySelector('.sp-top').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-genre], [data-mode]');
+      if (b?.dataset.mode) this._filter({ mode: b.dataset.mode });
+      else if (b) this._filter({ genre: b.dataset.genre === ALL ? ALL : nextGenre(this.genre, b.dataset.genre) });
+    });
+    root.querySelector('#sp-list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pick], [data-act="zk-place"], #sp-edit');
+      if (!b) return;
+      if (b.id === 'sp-edit') this._open(this.sel);
+      else if (b.dataset.pick) this._pick(b);
+      else this._filter({ pool: b.dataset.id.split('|')[0], q: '', genre: ALL, sel: null });
+    });
     root.querySelector('#ad-new').onclick = () => this._add();
-    const edit = root.querySelector('.ad-edit');
-    const c = this.sel && getCreature(this.sel);
-    if (c) bindSwim(edit, c);
-    edit.querySelector('#ad-apply')?.addEventListener('click', () => this._save(edit));
+    pointCard(root);
+  }
+
+  /** 編集画面を開く */
+  _open(id) {
+    this.back = window.scrollY;
+    Object.assign(this, { sel: id, editing: true, touched: false });
+    this.changed();
+    window.scrollTo(0, 0);
+  }
+
+  _bindEditor(root) {
+    const edit = root.querySelector('.sp-form');
+    bindSwim(edit, getCreature(this.sel));
+    edit.addEventListener('input', (e) => (this.touched ||= e.target.id !== 'ad-swim-with'));
+    edit.addEventListener('click', (e) => (this.touched ||= e.target.id === 'ad-swim-reset'));
+    edit.querySelector('#sp-back').onclick = () => {
+      if (this.touched && !confirm('「この内容にする」で確定していない変更があります。破棄して一覧に戻りますか？')) return;
+      Object.assign(this, { editing: false, touched: false });
+      this.changed();
+      window.scrollTo(0, this.back);
+    };
+    edit.querySelector('#ad-apply').addEventListener('click', () => this._save(edit));
     edit.querySelector('#ad-remove')?.addEventListener('click', () => this._setRemoved(true));
     edit.querySelector('#ad-restore')?.addEventListener('click', () => this._setRemoved(false));
   }
@@ -121,6 +166,7 @@ export class SpeciesTab {
     const chosen = new Set(readChecks(root, 'pool'));
     for (const p of allPools()) if (chosen.has(p.id) !== p.pool.includes(c.id)) setInPool(this.state.cfg, p.id, c.id, chosen.has(p.id));
     const same = JSON.stringify(pruneConfig(this.state.cfg)) === before;
+    this.touched = false;
     this.changed();
     toast(same ? `${f.name.trim()}：変更はありません` : `${f.name.trim()} の内容を確定しました。全プレイヤーへは画面下の「保存して全プレイヤーに反映」で公開されます`, same ? 'info' : 'ok');
   }
@@ -141,10 +187,7 @@ export class SpeciesTab {
     if (idTaken(id)) return alert('その id はすでに使われています');
     this.state.cfg.added ??= [];
     this.state.cfg.added.push({ id, name: name.trim(), form: 'perch', len: 0.2, rarity: 1, appeal: 1, colors: { body: 0x8a8a8a, belly: 0xe0e0e0, fin: 0x6a6a6a }, methods: ['setnet', 'diving'] });
-    this.sel = id;
-    this.q = '';
-    this.pool = '';
-    this.cat = 'all';
-    this.changed();
+    Object.assign(this, { q: '', pool: '', genre: ALL, group: null });
+    this._open(id);
   }
 }
