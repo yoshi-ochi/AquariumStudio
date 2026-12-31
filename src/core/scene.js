@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { QUALITY, isMobile, pixelRatio } from './quality.js';
 import { guardContext } from './contextGuard.js';
+import { watchSize } from './watchSize.js';
 
 const SKY = 0xbfe6ff;
 
@@ -26,7 +27,13 @@ export class SceneManager {
     container.appendChild(this.renderer.domElement);
     // 描画（WebGL）が切られたら読み込み直して復帰する（core/contextGuard.js）
     this.onContextGiveUp = null; // 読み込み直しても戻らなかったときに呼ぶ（ui/renderSettings.js が知らせを出す）
-    guardContext(this.renderer.domElement, { onGiveUp: () => this.onContextGiveUp?.() });
+    this.contextGaveUp = false; // 起動の途中（知らせの用意の前）にあきらめたとき用
+    guardContext(this.renderer.domElement, {
+      onGiveUp: () => {
+        this.contextGaveUp = true;
+        this.onContextGiveUp?.();
+      },
+    });
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(SKY);
@@ -43,8 +50,7 @@ export class SceneManager {
     this.sun = sun;
 
     this.output = null; // 決まった大きさで描いている間（setOutput）の { w, h }
-    this._onResize = () => this.resize();
-    window.addEventListener('resize', this._onResize);
+    watchSize(container, () => this.resize());
     this.resize();
   }
 
@@ -70,6 +76,19 @@ export class SceneManager {
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+  }
+
+  /**
+   * 映る範囲を y ピクセル下へずらす（0 で戻す）。縦横比は必ず描いている大きさに合わせる
+   * （window の大きさを使うと、画面を回した直後などにキャンバスとずれて、絵が横や縦に伸びる）
+   */
+  shiftView(y) {
+    const cam = this.camera;
+    const { x: w, y: h } = this.renderer.getSize(_size);
+    if (y > 0 && !this.output) return cam.setViewOffset(w, h, 0, y, w, h);
+    if (!cam.view?.enabled && cam.aspect === w / h) return;
+    cam.aspect = w / h;
+    cam.clearViewOffset();
   }
 
   /**

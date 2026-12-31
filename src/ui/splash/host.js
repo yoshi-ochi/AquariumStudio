@@ -1,7 +1,6 @@
 import { SplashScene } from './scene.js';
 import { pixelRatio } from '../../core/quality.js';
-
-const size = () => ({ width: window.innerWidth, height: window.innerHeight, pixelRatio: pixelRatio() });
+import { watchSize } from '../../core/watchSize.js';
 
 /** 裏のスレッドで WebGL を描けるか（iPhone は iOS 17 から。それより前は OffscreenCanvas が無いか、WebGL を使えない） */
 function canUseWorker() {
@@ -20,6 +19,8 @@ function canUseWorker() {
  * 戻り値の stop() で止めて片づける
  */
 export function runSplashScene(canvas) {
+  const box = canvas.parentElement; // キャンバスは CSS で親いっぱいに広がる
+  const size = () => ({ width: box.clientWidth || window.innerWidth, height: box.clientHeight || window.innerHeight, pixelRatio: pixelRatio() });
   let worker = null;
   let scene = null;
   let stopped = false;
@@ -54,12 +55,12 @@ export function runSplashScene(canvas) {
     if (worker) worker.postMessage({ type: 'resize', width, height });
     else scene?.resize(width, height);
   };
-  window.addEventListener('resize', onResize);
+  const unwatch = watchSize(box, onResize);
 
   return {
     stop() {
       stopped = true;
-      window.removeEventListener('resize', onResize);
+      unwatch();
       worker?.postMessage({ type: 'stop' });
       scene?.dispose();
     },

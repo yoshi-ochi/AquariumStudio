@@ -1,6 +1,7 @@
 import { ib } from '../ui/iconBtn.js';
 import * as THREE from 'three';
 import { pixelRatio, QUALITY } from '../core/quality.js';
+import { watchSize } from '../core/watchSize.js';
 import { syncLife, updateLife } from '../expedition/tankLife.js';
 import { dropSchools, setSchoolAvoid } from '../expedition/school/schoolLife.js';
 import { setIntruder } from '../expedition/lifeIntruder.js';
@@ -53,7 +54,7 @@ export class FieldView {
     });
     this.$('.rf-list').addEventListener('input', (e) => this.panel.input?.(e.target));
     reserve.addEventListener('change', () => this.isOpen && this._changed());
-    window.addEventListener('resize', () => this.isOpen && this._resize());
+    watchSize(el, () => this.isOpen && this._resize());
   }
 
   get isOpen() {

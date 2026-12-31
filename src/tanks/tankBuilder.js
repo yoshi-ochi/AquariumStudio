@@ -5,6 +5,7 @@ import { CATEGORY } from './tankData.js';
 import { buildLiveRock, buildDriftwood } from './interiorBuilder.js';
 import { buildFlora, normalizeFlora } from '../flora/floraBuilder.js';
 import { buildSouvenirShop, buildCafe, buildResearchLab, buildBreedingTank, buildWaterPlant, buildCleanCenter, buildFreezer, buildLiveFeed, buildFoodPrep } from './facilityBuilder.js';
+import { packed } from './facilityPack.js';
 import { buildAirstone } from './aeration.js';
 import { buildPolyTank } from './polyTank.js';
 import { buildCrossTank } from './crossTank.js';
@@ -435,13 +436,13 @@ const BUILDERS = {
   standBox: buildStandBox,
   souvenirShop: buildSouvenirShop,
   cafe: buildCafe,
-  researchLab: buildResearchLab,
-  breedingTank: buildBreedingTank,
-  waterPlant: buildWaterPlant,
-  cleanCenter: buildCleanCenter,
-  freezer: buildFreezer,
+  researchLab: packed(buildResearchLab),
+  breedingTank: packed(buildBreedingTank),
+  waterPlant: packed(buildWaterPlant),
+  cleanCenter: packed(buildCleanCenter),
+  freezer: packed(buildFreezer),
   liveFeed: buildLiveFeed,
-  foodPrep: buildFoodPrep,
+  foodPrep: packed(buildFoodPrep),
   wall: buildWall,
   partWall: buildPartWall,
   entrance: buildEntrance,
