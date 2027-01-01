@@ -1,3 +1,4 @@
+import { PenPlanView, HUES } from './penPlanView.js';
 import { confirmAttr } from './confirmClick.js';
 import { ib } from './iconBtn.js';
 import { CREATURES, getCreature } from '../expedition/creatureData.js';
@@ -10,10 +11,9 @@ import { PEN_UNLOCK_SECONDS, PEN_CELL_SECONDS } from '../management/buildTimes.j
 import { LOCALE, t } from '../i18n/i18n.js';
 
 const num = (n) => Math.round(n).toLocaleString(LOCALE);
-const HUES = [150, 40, 280, 340, 90, 20, 200, 120, 60, 310];
 
 /**
- * 屋外生け簀の画面：解放、区画づくり（5m 格子の2点を選ぶ）、区画の形の変更・撤去、区画ごとの生き物の出し入れ。
+ * 屋外生け簀の画面：解放、再区画整備（penPlanView.js）、区画づくり（5m 格子の2点を選ぶ）、区画の形の変更・撤去、区画ごとの生き物の出し入れ。
  * 生き物は水槽・プール・保護区と同じ一覧（creatureBrowser）で選び、数を選んで入れる・戻す。
  */
 export class SeaPenView {
@@ -24,6 +24,7 @@ export class SeaPenView {
     this.sel = null; // 選んでいる区画の id
     this.editing = null; // 形を変えている区画の id
     this.list = new CreatureBrowser({ previews, expeditions });
+    this.plan = new PenPlanView({ pen, economy, builder, toast }); // 再区画整備
   }
 
   html() {
@@ -36,16 +37,22 @@ export class SeaPenView {
         ${level < PEN.unlockLevel ? `<p class="gs-empty">${t('水族館レベル{0}で解放できます（現在 Lv{1}）', [PEN.unlockLevel, level])}</p>` : ''}
         <button data-act="pen-unlock" class="primary tv-wide" ${ok ? '' : 'disabled'}>${ib('hammer', t('生け簀を作る'), `${yen(PEN.unlockCost)}${timeNote(PEN_UNLOCK_SECONDS)}`)}</button>`;
     }
+    if (this.plan.open) return this.plan.html();
     if (this.editing && !this.pen.getSection(this.editing)) this.editing = null;
     if (this.sel && !this.pen.getSection(this.sel)) this.sel = null;
     const s = this.sel && !this.editing && this.pen.getSection(this.sel);
-    const cellJob = this.builder.job('penCell');
+    const cellJob = this._job();
     const hint = this.editing
       ? t('区画の新しい形を、対角になる2マスで選んでください（もとの区画と重なってかまいません。新しく網を張るマスの分だけ費用と時間がかかります）。')
       : t('空いているマスを2つタップすると、その2点を対角にした区画を作れます（1マス {0}m・費用 {1}/マス）。区画をタップすると生き物を出し入れできます。', [PEN.cell, yen(PEN.cellCost)]);
     return `<div class="gs-btns"><button data-act="pen-look" class="primary">${ib('eye', t('生け簀を見る'))}</button></div>
       <p class="gs-empty">${hint}</p>
       ${cellJob ? `<div class="gs-row"><div class="gs-info"><b>${cellJob.label}</b>${jobHtml(cellJob)}</div>${boostButton(cellJob)}</div>` : ''}${this._grid()}${this._pending()}${s ? this._section(s) : this._layoutTools()}`;
+  }
+
+  /** 進めている区画の工事（1区画・再区画整備） */
+  _job() {
+    return this.builder.job('penCell') ?? this.builder.job('penPlan');
   }
 
   _grid() {
@@ -87,7 +94,7 @@ export class SeaPenView {
   /** 区画を選んでいないとき：区切りをまとめて片づける */
   _layoutTools() {
     if (this.editing || this.anchor || !this.pen.sections.length) return '';
-    return `<div class="gs-btns"><button data-act="pen-clear" class="danger" ${confirmAttr({ title: t('{0}区画をすべて撤去しますか？', [this.pen.sections.length]), text: t('中の生き物は在庫に戻ります。網の費用は戻りません。'), ok: t('撤去する') })}>${ib('trashAll', t('区画をすべて撤去'))}</button></div>`;
+    return `<div class="gs-btns"><button data-act="pen-plan" class="primary" ${this._job() ? 'disabled' : ''}>${ib('plan', t('再区画整備'), t('再区画整備'))}</button><button data-act="pen-clear" class="danger" ${confirmAttr({ title: t('{0}区画をすべて撤去しますか？', [this.pen.sections.length]), text: t('中の生き物は在庫に戻ります。網の費用は戻りません。'), ok: t('撤去する') })}>${ib('trashAll', t('区画をすべて撤去'))}</button></div>`;
   }
 
   _section(s) {
@@ -137,11 +144,13 @@ export class SeaPenView {
       this.builder.boost(kind, jid);
       return true;
     }
+    if (act.startsWith('plan-')) return this.plan.act(act, id);
     if (this.list.act(act, id)) return true;
     if (!act.startsWith('pen-')) return false;
     const pen = this.pen;
     if (act === 'pen-unlock') this.builder.orderPen();
     else if (act === 'pen-look') this.onLook();
+    else if (act === 'pen-plan') this.plan.start();
     else if (act === 'pen-cancel') this.anchor = this.pending = this.editing = null;
     else if (act === 'pen-close') this.sel = null;
     else if (act === 'pen-cell') this._cell(id.split(':').map(Number));

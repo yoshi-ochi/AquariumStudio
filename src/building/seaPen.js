@@ -99,6 +99,43 @@ export class SeaPen extends EventTarget {
     return true;
   }
 
+  /** いくつかの区画の生き物を合わせる { id: 匹数 }（もう無い区画は飛ばす） */
+  gather(ids) {
+    const all = {};
+    for (const sid of ids) for (const [id, n] of Object.entries(this.getSection(sid)?.creatures ?? {})) all[id] = (all[id] ?? 0) + n;
+    return all;
+  }
+
+  /**
+   * 再区画整備の反映：区画をまるごと plots（penPlan.js の toData）に置き換える。生き物は from の区画から引き継ぐ。
+   * 引き継ぎ先の無い生き物と、工事中に増えて入りきらない生き物を返す { id: 匹数 }（呼び出し側で在庫へ戻す）
+   */
+  applyPlan(plots) {
+    const back = {};
+    const give = (id, n) => (back[id] = (back[id] ?? 0) + n);
+    const taken = new Set();
+    const next = [];
+    for (const p of plots) {
+      const from = p.from.filter((id) => this.getSection(id) && !taken.has(id));
+      from.forEach((id) => taken.add(id));
+      const s = { id: from[0] ?? ++this.state.seq, x0: p.x0, z0: p.z0, x1: p.x1, z1: p.z1, creatures: this.gather(from) };
+      for (const [id, n] of Object.entries(s.creatures).reverse()) {
+        const over = this.used(s) - this.capacity(s);
+        if (over <= 0) break;
+        const k = Math.min(n, Math.ceil(over / (getCreature(id)?.slots || 1)));
+        give(id, k);
+        if (k === n) delete s.creatures[id];
+        else s.creatures[id] = n - k;
+      }
+      next.push(s);
+    }
+    const gone = this.sections.filter((s) => !taken.has(s.id)).map((s) => s.id);
+    for (const [id, n] of Object.entries(this.gather(gone))) give(id, n);
+    this.state.sections = next;
+    this._emit();
+    return back;
+  }
+
   /** すべての区画を撤去し、中の生き物をまとめて返す { id: 匹数 } */
   removeAll() {
     const back = {};

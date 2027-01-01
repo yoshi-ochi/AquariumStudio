@@ -635,6 +635,12 @@ async function boot() {
       if (seaPen.rectOf([r.x0, r.z0], [r.x1, r.z1])) seaPen.addSection(r);
       toast(tr('生け簀の区画が完成しました'));
     },
+    onPenPlan: (plots) => {
+      const back = Object.entries(seaPen.applyPlan(plots));
+      for (const [id, n] of back) expeditions.give(id, n);
+      const n = back.reduce((sum, [, k]) => sum + k, 0);
+      toast(n ? tr('生け簀の再区画整備が完成しました（{0}匹は在庫へ戻しました）', [n.toLocaleString(LOCALE)]) : tr('生け簀の再区画整備が完成しました'));
+    },
     onChange: () => {
       shell.update();
       if (gameSheet.view) gameSheet.render();
