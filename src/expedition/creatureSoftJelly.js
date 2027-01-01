@@ -5,6 +5,8 @@ import { nettle } from './creatureSoftNettle.js';
 import { sanderia } from './creatureSoftSanderia.js';
 import { nemopilema } from './creatureSoftNemopilema.js';
 import { aurelia } from './creatureSoftAurelia.js';
+import { olindias } from './creatureSoftOlindias.js';
+import { blueJelly } from './creatureSoftBlueJelly.js';
 
 /**
  * 傘で泳がないクラゲの仲間（c.jelly.kind で選ぶ）。全長1に正規化、+Y が上。
@@ -13,6 +15,7 @@ import { aurelia } from './creatureSoftAurelia.js';
  *   cassiopea サカサクラゲ：傘を下にして、枝分かれした口腕を上へ広げる
  *   aequorea  オワンクラゲ：透きとおったお椀形の傘、放射管、縁の細い触手と緑の発光（作りは creatureSoftAequorea.js）
  *   nettle    アカクラゲ・パシフィックシーネットル（creatureSoftNettle.js）／sanderia アマクサクラゲ／nemopilema エチゼンクラゲ／aurelia ミズクラゲ（creatureSoftAurelia.js）
+ *   olindias  ハナガサクラゲ（creatureSoftOlindias.js）／blueJelly ブルージェリー（creatureSoftBlueJelly.js）
  */
 
 /**
@@ -191,7 +194,7 @@ export function bellMarks(J, bellAt, grid) {
   return parts;
 }
 
-const KINDS = { physalia, porpita, cassiopea, aequorea, nettle, sanderia, nemopilema, aurelia };
+const KINDS = { physalia, porpita, cassiopea, aequorea, nettle, sanderia, nemopilema, aurelia, olindias, blueJelly };
 
 /** c.jelly.kind がここの体形なら { parts, mode, opacity } を返す */
 export function jellyKindParts(c, helpers) {

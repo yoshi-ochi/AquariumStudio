@@ -142,7 +142,7 @@ export const CREATURES = [
   c('akakurage', 'アカクラゲ', 'jelly', 0.2, 2, 2, 2.5, 0xf0d2c0, 0xf3b9a4, 0x9c3a2a, { jelly: { kind: 'nettle', mark: 0xa8402a, arm: 0xf4dccb } }),
   c('takokurage', 'タコクラゲ', 'jelly', 0.15, 2, 2, 2.5, 0xe8c8a8, 0xf0dcc4, 0xd8c8a8, { jelly: { height: 0.5, spots: 0xfaf6ee, oral: { n: 8, frill: true, body: 0xf0e6d4, hex: 0xdcdccc, light: 0xfbfaf4, rod: 0xbcbcae, tip: 0xf6f2ea }, opacity: 0.88 } }),
   c('seanettle', 'パシフィックシーネットル', 'jelly', 0.3, 2, 3, 3, 0xd9953a, 0xecbd6a, 0x7c2a22, { jelly: { kind: 'nettle', mark: 0xa84c22, arm: 0xf3e2c6 } }),
-  c('bluejelly', 'ブルージェリー', 'jelly', 0.25, 2, 2, 2.5, 0x8ab8e8, 0xa8c8f0, 0xd8d8e0, { jelly: { height: 0.5, oral: { n: 8, len: 0.48, width: 0.07, hex: 0xd8d8e0, club: true }, opacity: 0.85 } }),
+  c('bluejelly', 'ブルージェリー', 'jelly', 0.25, 2, 2, 2.5, 0x8ab8e8, 0xa8c8f0, 0xd8d8e0, { jelly: { kind: 'blueJelly' } }),
   c('kabutogani', 'カブトガニ', 'horseshoe', 0.5, 3, 3, 6, 0x6a6246, 0xa89870, 0x5a4030, { mark: 0x8e7e58 }),
   c('kijihata', 'キジハタ', 'grouper', 0.3, 2, 2, 4, 0xa23c1c, 0xcf8236, 0x8a3c1a, { pat: 'spots', mark: 0xe8402e }),
   c('takanoha', 'タカノハダイ', 'perch', 0.3, 1, 2, 1.5, 0x948e86, 0xd2cec6, 0xe8822a, { pat: 'stripes', mark: 0x7a5232 }),
