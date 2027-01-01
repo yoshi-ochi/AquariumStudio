@@ -11,11 +11,11 @@
 | 海外の Instagram（英・韓・台・港・西・泰） | 作成済み（2026-12-27。まだ自動投稿につないでいない） | 日本語と同じ承認制の予約投稿（言語別に対応済み。SQL と Function は本番に未適用） | `docs/sns/overseas.md` |
 
 - 表示名「アクスタ｜水族館づくりゲーム」。アイコンは `docs/sns/headers/profile_icon_1024.png`。文面は `docs/sns/profiles.md`。
-- 生き物の話のシリーズ（Instagram リール＋Threads の画像）：Day 1〜14・17・18 は投稿済み（〜2026-12-31）。Day 15・16 は Threads だけ投稿済みで、Instagram の予約は記録が残っていない（投稿したかはユーザーに確かめる）。台本と裏取りは `docs/sns/reel-NN.md`、道具は `tools/reel/reelNN.js`（3種の共通は `reelTrio.js`）。Day 18 は「ペンギンの、いちばん」（コウテイ・コガタ・ジェンツー。`docs/sns/penguin-01.md`）。Day 19「海獣の、すごい3種」（1/1 10:00。`docs/sns/whale-01.md`）は承認済み。
+- 生き物の話のシリーズ（Instagram リール＋Threads の画像）：Day 1〜14・17〜19 は投稿済み（〜2027-01-01）。Day 15・16 は Threads だけ投稿済みで、Instagram の予約は記録が残っていない（投稿したかはユーザーに確かめる）。台本と裏取りは `docs/sns/reel-NN.md`、道具は `tools/reel/reelNN.js`（3種の共通は `reelTrio.js`）。Day 18 は「ペンギンの、いちばん」（コウテイ・コガタ・ジェンツー。`docs/sns/penguin-01.md`）。Day 19「海獣の、すごい3種」（`docs/sns/whale-01.md`）。
 - 「水辺の動物が、追加されました」第1〜3弾（各3種。`docs/sns/waterside.md`）は投稿済み（2026-12-31）。連続シリーズには数えない。
-- お正月の特別編「ひつじ年の、葉っぱのヒツジ」（ウミウシ3種。1/1 0:00。`docs/sns/newyear-01.md`）は承認済み。連続シリーズ（Day）には数えない。
+- お正月の特別編「ひつじ年の、葉っぱのヒツジ」（ウミウシ3種。`docs/sns/newyear-01.md`）は投稿済み（2027-01-01）。連続シリーズ（Day）には数えない。
 - 展示水槽のシリーズ（以前の Day 18〜40）と PR 動画20本は、予約を 2026-12-27 にすべて取り消した。台本と道具は残してある（`docs/sns/exhibit-series.md`・`docs/sns/pr20.md`）。使い直すときは、Day の番号と採取地（`methodsAt`）を見直す。
-- コメントの要望の回（題の頭に【リクエスト】を付け、連続シリーズの Day には数えない。2026-12-31 ユーザーの指示）：②「フサギンポとアブラボウズ」（`docs/sns/request-02.md`）は投稿済み（2026-12-31）、③「ミズヒキイカとコウモリダコ」（1/1 8:45。`docs/sns/request-03.md`）は承認済み。①「海牛類4種」は投稿済み（2026-12-18。`docs/sns/request-01.md`、道具は `request01.js`・`requestEdit.py`・`flagMap.py`・`commentCard.py`）。コメントした人の名前が入るスクショとカードは git に入れない。
+- コメントの要望の回（題の頭に【リクエスト】を付け、連続シリーズの Day には数えない。2026-12-31 ユーザーの指示）：②「フサギンポとアブラボウズ」（`docs/sns/request-02.md`）は投稿済み（2026-12-31）、③「ミズヒキイカとコウモリダコ」（`docs/sns/request-03.md`）も投稿済み（2027-01-01）。①「海牛類4種」は投稿済み（2026-12-18。`docs/sns/request-01.md`、道具は `request01.js`・`requestEdit.py`・`flagMap.py`・`commentCard.py`）。コメントした人の名前が入るスクショとカードは git に入れない。
 - お知らせ「ウミウシモード」（2026-12-20 作成。`docs/sns/slug-01.md`、道具は `tools/reel/slugMode.js`）：16種を1種ずつアップで映し、最後に本番の55種を並べる30秒。課金であることは出さない（ユーザーの指示）。投稿済み（2026-12-20）。
 - 漁法のアニメ ① サンマの棒受け網は投稿済み（2026-12-17。`docs/sns/gear-01.md`、道具は `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・`waveSound.py`）。
 - プレー画面の動画2本（2026-12-07）と「館内を歩く紹介」（X 用の 4:5。Instagram は 2026-12-15 に投稿済み、X も1本目として投稿済み）も出した。
