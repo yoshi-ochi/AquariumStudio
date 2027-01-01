@@ -11,13 +11,14 @@ import { t } from '../i18n/i18n.js';
  * 増築タブ・館内エリア・生け簀・拡張ボタンはここを通す。同時に進められる工事は1件。
  */
 export class Builder {
-  constructor({ construction, economy, seaPen, items, wallet, toast, getUnlocked, onZone, onStage, onPen, onPenCell, onReserve, onLongDone, onChange }) {
+  constructor({ construction, economy, seaPen, items, wallet, toast, getUnlocked, onZone, onStage, onPen, onPenCell, onPenPlan, onReserve, onLongDone, onChange }) {
     Object.assign(this, { construction, economy, seaPen, items, wallet, toast, getUnlocked, onChange });
     construction.onComplete = (job) => {
       if (job.kind === 'zone') onZone(job.id);
       else if (job.kind === 'stage') onStage(job.id);
       else if (job.kind === 'pen') onPen();
       else if (job.kind === 'penCell') onPenCell(job.data);
+      else if (job.kind === 'penPlan') onPenPlan(job.data.plots);
       else if (job.kind === 'reserve') onReserve?.(job.id);
       if (job.until && isLongJob(job)) onLongDone?.(job); // すぐ終わる工事（until なし）は知らせない
       this.onChange?.();
@@ -80,6 +81,11 @@ export class Builder {
     const { x0, z0, x1, z1 } = rect;
     const label = edit != null ? t('生け簀の区画の変更') : t('生け簀の区画');
     return this._order({ kind: 'penCell', id, label, cost: this.seaPen.buildCost(rect, edit), seconds: this.seaPen.newCells(rect, edit) * PEN_CELL_SECONDS, data: { x0, z0, x1, z1, ...(edit != null && { edit }) } });
+  }
+
+  /** 生け簀の再区画整備（下書き plan をまとめて1件の工事にする。費用と時間は新しく網を張るマスの分だけ） */
+  orderPenPlan(plan) {
+    return this._order({ kind: 'penPlan', id: 'plan', label: t('生け簀の再区画整備'), cost: plan.cost, seconds: plan.newCells * PEN_CELL_SECONDS, data: { plots: plan.toData() } });
   }
 
   /** 加速アイテムを選んで使う */

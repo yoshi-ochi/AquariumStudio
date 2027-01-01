@@ -800,6 +800,9 @@ button[data-repeat] { -webkit-touch-callout: none; -webkit-user-select: none; us
 .sp-cell.edit { background: hsl(var(--h) 45% 40%); }
 .sp-cell.pend { background: #ffd36b; }
 .sp-cell.anchor { background: #ffb020; outline: 2px solid #fff; outline-offset: -2px; }
+/* 再区画整備：新しく網を張るマス・入りきらない区画 */
+.sp-cell.fresh { background-image: radial-gradient(circle, rgb(255 255 255 / 85%) 0 24%, transparent 28%); }
+.sp-cell.over { outline: 2px solid #e0453a; outline-offset: -2px; }
 .sp-tools > button { flex: 1 1 auto; }
 
 /* レイアウト編集の「増築」タブ（expandPanel.js） */
