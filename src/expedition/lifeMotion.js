@@ -23,6 +23,7 @@ import { initHerp, herp, resetHerp } from './lifeHerp.js';
 import { applyPose, curlTail } from './lifePose.js';
 import { perch, stepPerch } from './lifePerch.js';
 import { initFloat, float, rideJelly } from './lifeFloat.js';
+import { freeJelly, initJelly, jelly, dressJelly, beatShift } from './lifeJelly.js';
 /**
  * 水槽内の生き物の動きの入口。行動の種類（behaviorData.js の mode）ごとに状態を持って毎フレーム進める。
  * 座標は水槽ローカル。向きは yaw（水平の向き）・pitch（頭の上下）・roll（体軸まわりの傾き）。
@@ -30,6 +31,7 @@ import { initFloat, float, rideJelly } from './lifeFloat.js';
  *   lifeHide.js 岩穴・砂の巣穴・海藻に掴まる          lifeDrift.js 拍動で漂う・縦の姿勢
  *   lifeHost.js 宿主（イソギンチャク代わりのサンゴ）の周りで暮らす（クマノミ）
  *   lifeSocial.js 生き物どうし：つがいの並走・捕食者の狩り・獲物の逃避と再集合
+ *   lifeJelly.js クラゲ：自由な向きで拍動し、水の流れ（lifeStream.js）に運ばれる（体の収め方は lifeJellyKeep.js）
  *   lifePerch.js 着底生物に乗って暮らす（ウミウシ。乗る相手が水槽にあるとき）
  *   lifeFloat.js 海面に浮かんで漂い、浮くクラゲにくっつく（アオミノウミウシ）
  *   半陸生：lifeDiver.js ペンギン  lifeSeal.js アザラシ  lifeRaft.js ラッコ  lifeWade.js フラミンゴ・ハシビロコウ  lifeBear.js ホッキョクグマ
@@ -57,12 +59,13 @@ const MODES = {
   bear: [initBear, bear],
   herp: [initHerp, herp],
   float: [initFloat, float],
+  jelly: [initJelly, jelly],
 };
 /** 体のつくり（姿勢）が要る動き方。違う体の種に指定されたら（管理者の上書き）うろつく動きにする */
 const NEEDS = { diver: 'penguin', raft: 'otter', wade: ['wader', 'bear'], herp: ['newt', 'axolotl', 'urodele', 'salamander', 'frog', 'lizard', 'tortoise', 'croc', 'capybara', 'beaver', 'platypus', 'smallotter', 'beast', 'pondturtle', 'seakrait'] };
 
-/** ホッキョクグマは、接触の決まり（lifeContact.js）は歩く鳥（wade）と同じで、動きだけ別に持つ */
-const moveOf = (m) => MODES[m.mode === 'wade' && m.c.kind === 'bear' ? 'bear' : m.mode];
+/** ホッキョクグマは、接触の決まり（lifeContact.js）は歩く鳥（wade）と同じで、動きだけ別に持つ。クラゲは漂う生き物（pulse）のうち、向きを自由に変える種 */
+const moveOf = (m) => MODES[m.mode === 'wade' && m.c.kind === 'bear' ? 'bear' : m.mode === 'pulse' && freeJelly(m.c, m.beh) ? 'jelly' : m.mode];
 
 /**
  * 1匹の動きを作る。L は水槽内での体長（m）、sh は同じ水槽の同じ種で共有する状態（群れ・コロニー）、
@@ -110,6 +113,7 @@ export function createMotion(c, L, ctx, r, sh, index) {
 
 /** 1フレーム進め、モデルに反映する */
 export function stepMotion(fish, m, ctx, dt, time) {
+  if (m.q) m.form ??= fish.userData.jelly;
   if (m.perch) stepPerch(m, dt);
   else if (m.mode !== 'float' || !rideJelly(m, ctx, dt)) {
     if (m.partner) followPartner(m, ctx, time);
@@ -117,13 +121,14 @@ export function stepMotion(fish, m, ctx, dt, time) {
     if (m.fly) flyPlace(m);
     else social(m, ctx, dt, time);
   }
-  if (m.fit && !m.wallAt && !m.fly) {
+  if (m.fit && !m.wallAt && !m.fly && !m.q) {
     const { rx, rz } = m;
     zoneKeep(m, ctx.box); // 体をガラスの内・水面の下・（トンネル水槽では）アーチの外に収める
     if (m.reaim && !m.air) (m.x += m.rx - rx), (m.z += m.rz - rz); // ガラスで止まった所から動く（見えない位置だけガラスへ食い込んでいかない。lifeSkirt.js）
   }
   fish.position.set(m.rx, m.ry, m.rz);
   fish.rotation.set(m.roll, m.ryaw, m.rpitch, 'YZX');
+  if (m.q) dressJelly(fish, m, ctx, dt); // クラゲ：位置を収め直し、向きは四元数で渡す
   if (ctx.waterAt) rideSwell(fish, m, ctx, dt, time);
   fish.visible = m.visible;
   if (m.pose || m.arch0 !== undefined) applyPose(fish, m);
@@ -133,6 +138,7 @@ export function stepMotion(fish, m, ctx, dt, time) {
   m.clock += dt * m.tempo * Math.max(m.tail, m.sw.idle ?? 0);
   const u = fish.userData.uni;
   u.uTime.value = m.clock;
+  if (m.q) u.uPose.value.w = beatShift(m);
   // 驚いているあいだ（lifePanic.js）は体のくねり・尾の振り幅（uKick）と旋回の体の曲がり（uBend）を大きくする
   const pk = m.panic ?? 0;
   if (u.uBend) u.uBend.value = (m.bend ?? 0) * (1 + PANIC.bend * pk);

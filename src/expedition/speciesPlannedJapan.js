@@ -72,7 +72,7 @@ export const PLANNED_JAPAN = [
   q('echizenkurage', 'エチゼンクラゲ', 'Nemopilema nomurai', 'jelly', 2.0, 3, 10, 0xe8d6cb, 0xeeddd2, 0x7c3524, 'setnet', 'oki toyama', '傘の直径が2mにもなる巨大なクラゲ。黄海で生まれ、対馬海流で日本海へ流れてくる。', { model: true, jelly: { kind: 'nemopilema', arm: 0xb9745c, mark: 0xb07c66 } }),
   q('kabutokurage', 'カブトクラゲ', 'Bolinopsis mikado', 'jelly', 0.1, 2, 2.5, 0xe8f0f4, 0xf4f8fa, 0xd8e8f0, 'diving', 'iso toyama', '刺胞を持たないクシクラゲ。体の櫛板が光を受けて虹色に光る。'),
   q('amakusakurage', 'アマクサクラゲ', 'Sanderia malayensis', 'jelly', 0.12, 2, 2.5, 0xf0dcd8, 0xf8f0ec, 0xe2b4aa, 'diving', 'iso', '傘の縁に16本の触手が並ぶ。刺されると強く痛む。', { model: true, jelly: { kind: 'sanderia', arm: 0xf6e6de, mark: 0xc0604c, gonad: 0xf0c8a8 } }),
-  q('hanagasakurage', 'ハナガサクラゲ', 'Olindias formosus', 'jelly', 0.15, 3, 4, 0xdfe4f2, 0xf0f2fa, 0xf04ec0, 'diving', 'iso', '色とりどりの触手を傘のように広げる美しいクラゲ。昼は海底でじっとしている。', { model: true, jelly: { height: 0.34, stripes: { n: 16, hex: 0x1c1c24 }, tufts: { n: 36, len: 0.15, hex: 0x26262e, tip: 0xf04ec0, rim: 44, rimHex: 0xf2ead0 }, tents: { n: 0, len: 0, hex: 0 }, opacity: 0.8 } }),
+  q('hanagasakurage', 'ハナガサクラゲ', 'Olindias formosus', 'jelly', 0.15, 3, 4, 0xdfe4f2, 0xf0f2fa, 0xf04ec0, 'diving', 'iso', '色とりどりの触手を傘のように広げる美しいクラゲ。昼は海底でじっとしている。', { model: true, jelly: { kind: 'olindias' } }),
   q('ishigani', 'イシガニ', 'Charybdis japonica', 'crab', 0.12, 1, 1.5, 0x6a5a38, 0xd8c8a8, 0x7a4a30, 'pots', 'iso', '岩場にすむワタリガニの仲間。はさみが大きく気が荒い。'),
   q('gazami', 'ガザミ', 'Portunus trituberculatus', 'crab', 0.25, 1, 3, 0x6a6a5a, 0xe8e0d0, 0x5a6a8a, 'pots gill', 'iso', '最後の脚がうちわのように平たく、泳ぐのが得意なカニ。'),
   q('asahigani', 'アサヒガニ', 'Ranina ranina', 'crab', 0.15, 2, 3, 0xe87050, 0xf8d0c0, 0xe06040, 'pots gill', 'iso', '甲羅が縦長の赤いカニ。後ろ向きに砂へ潜る。'),
