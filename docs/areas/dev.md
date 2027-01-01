@@ -29,7 +29,7 @@
 - **配布コード**（`src/promo/`、`supabase/promo_codes.sql`）：色違いか無償ダイヤ。Web版だけ。管理者ツールの「お知らせ」には無償ダイヤを添付できる。
 - **配信コンテンツ**（`docs/remote-content.md`、`src/content/`）：審査なしで新種をアプリへ届ける。
 - **ログインと購入**：Google・Apple（#163、`docs/social-login.md`）、アプリのゲスト（新規は廃止）、Web版の購入の案内、App Store へのリンク（`src/online/appLinks.js`）。**通知**は `src/notify/`。iOS 側は `docs/areas/ios.md`。認証メールは Resend（`noreply@miiol.com`）から送る（文面は `supabase/email_templates.md`）。ダイヤの支払いは `wallet.pay`（`docs/dev-notes.md`）。
-- **管理者ツール**：入口は「総合案内」（#594。画面を足すときは `src/admin/adminPages.js` にも書く）。「魚種」（図鑑と同じ一覧と詳細）、「内装一覧」（内装ガチャの景品）、「モデル一覧」（試し見と「再生成待ち」。Claude は `npm run model:redo` で読む）、「モデル待ち」（和名だけで仮登録。ゲームに加わった種は出さない）、「アクセス」（ページとログインの回数）、「売上」（App Store の課金を毎日取り込む。#576、`docs/admin-sales.md`）、「コメントの依頼」（#395。仕組みは `docs/sns/auto-post.md`。リール用のカードの保存）、分類のタブ（`src/expedition/speciesCategories.js`）。「SNS予約」は素材（動画・画像・表紙）をダウンロードでき（投稿後は素材が消える）、選んだ言語（複数・すべて）の承認待ちをまとめて承認できる。
+- **管理者ツール**：入口は「総合案内」（#594。画面を足すときは `src/admin/adminPages.js` にも書く）。「魚種」（図鑑と同じ一覧と詳細）、「内装一覧」（内装ガチャの景品）、「モデル一覧」（試し見と「再生成待ち」。Claude は `npm run model:redo` で読む）、「モデル待ち」（和名だけで仮登録。ゲームに加わった種は出さない）、「アクセス」（ページとログインの回数）、「売上」（App Store の課金を毎日取り込む。#576、`docs/admin-sales.md`）、「コメントの依頼」（#395。仕組みは `docs/sns/auto-post.md`。リール用のカードの保存）、分類のタブ（`src/expedition/speciesCategories.js`）。「SNS予約」は素材を保存でき（投稿後は消える）、選んだ言語をまとめて承認できる。
 
 ## 次にやること
 - 起動の繰り返しと横長の描画（#621）：公開後、ログで同じ人の `game_config` の読み込みが続かないか、iPhone 実機で画面を回しても絵が伸びないかを見る。
