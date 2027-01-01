@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-02T10:00+09:00",
+      "media": [
+        "docs/sns/birds-01/birds-01-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/birds-01/cover.jpg",
+      "caption": "鳥類が追加されました 特別編 第1弾｜オニオオハシ・ルリコンゴウインコ・キバタン🦜\n\n・オニオオハシ：大きなくちばしから熱を逃がして、体温を調節します。\n・ルリコンゴウインコ：固い木の実も、くちばしで割って食べます。\n・キバタン：頭の黄色い冠羽を立てて、気持ちを表します。\n\n撮影場所は、ゲームの環境保護区「熱帯雨林」。\n\n会える場所：生き物ガチャ（鳥類）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #オニオオハシ #インコ #鳥 #水族館",
+      "note": "birds-01（鳥類 特別編 第1弾：オニオオハシ・ルリコンゴウインコ・キバタン）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-02T10:00+09:00",
+      "media": [
+        "docs/sns/birds-01/threads.jpg"
+      ],
+      "caption": "鳥類が追加されました（特別編 第1弾）🦜\nオニオオハシの大きなくちばしは、体の熱を逃がすのに役立っています。\nルリコンゴウインコ、キバタンと一緒に、ゲームの熱帯雨林を飛んでいます。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "birds-01（鳥類 特別編 第1弾）（Threads）"
+    }
+  ]
+}

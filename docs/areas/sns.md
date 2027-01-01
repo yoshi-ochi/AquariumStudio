@@ -1,6 +1,6 @@
 # SNS
 
-最終更新：2026-12-31
+最終更新：2027-01-01
 
 ## いまの状態
 | SNS | アカウント | 投稿のしかた | 資料 |
@@ -12,7 +12,9 @@
 
 - 表示名「アクスタ｜水族館づくりゲーム」。アイコンは `docs/sns/headers/profile_icon_1024.png`。文面は `docs/sns/profiles.md`。
 - 生き物の話のシリーズ（Instagram リール＋Threads の画像）：Day 1〜14・17・18 は投稿済み（〜2026-12-31）。Day 15・16 は Threads だけ投稿済みで、Instagram の予約は記録が残っていない（投稿したかはユーザーに確かめる）。台本と裏取りは `docs/sns/reel-NN.md`、道具は `tools/reel/reelNN.js`（3種の共通は `reelTrio.js`）。Day 18 は「ペンギンの、いちばん」（コウテイ・コガタ・ジェンツー。`docs/sns/penguin-01.md`）。Day 19「海獣の、すごい3種」（1/1 10:00。`docs/sns/whale-01.md`）は承認済み。
+- Day 20「くっつく魚と、歩く魚」（1/2 10:00）と Day 21「南の海の、小さな3種」（1/3 10:00）は予約済み・承認待ち（`docs/sns/day-20.md`）。
 - 「水辺の動物が、追加されました」第1〜3弾（各3種。`docs/sns/waterside.md`）は投稿済み（2026-12-31）。連続シリーズには数えない。
+- 特別編「鳥類が、追加されました」第1〜6弾（各3種。`docs/sns/birds.md`）は予約済み・承認待ち（1/2〜1/4 の 10:00 と 19:00。1日2本はユーザーの指示）。連続シリーズには数えない。
 - お正月の特別編「ひつじ年の、葉っぱのヒツジ」（ウミウシ3種。1/1 0:00。`docs/sns/newyear-01.md`）は承認済み。連続シリーズ（Day）には数えない。
 - 展示水槽のシリーズ（以前の Day 18〜40）と PR 動画20本は、予約を 2026-12-27 にすべて取り消した。台本と道具は残してある（`docs/sns/exhibit-series.md`・`docs/sns/pr20.md`）。使い直すときは、Day の番号と採取地（`methodsAt`）を見直す。
 - コメントの要望の回（題の頭に【リクエスト】を付け、連続シリーズの Day には数えない。2026-12-31 ユーザーの指示）：②「フサギンポとアブラボウズ」（`docs/sns/request-02.md`）は投稿済み（2026-12-31）、③「ミズヒキイカとコウモリダコ」（1/1 8:45。`docs/sns/request-03.md`）は承認済み。①「海牛類4種」は投稿済み（2026-12-18。`docs/sns/request-01.md`、道具は `request01.js`・`requestEdit.py`・`flagMap.py`・`commentCard.py`）。コメントした人の名前が入るスクショとカードは git に入れない。
@@ -24,7 +26,7 @@
 
 ## 次にやること
 - ユーザー：Instagram（Threads にも出るか確かめる）と X のアイコンを `profile_icon_1024.png`（2026-12-27 にチンアナゴへ替えた）に設定し直す。替えるまで、管理者ツールのコメントカードのアイコンと実際のアカウントが食い違う。
-- Instagram・Threads：Day 20 から続ける。題材の候補はコメントの要望（シュモクザメ・トビエイの仲間、ムカシトカゲ、メダカなど。未公開の種はモデルが先）と、プレー画面の続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）。
+- Instagram・Threads：Day 22 から続ける（Day 20・21 と鳥類の6弾は、ユーザーの承認待ち）。題材の候補はコメントの要望（シュモクザメ・トビエイの仲間、ムカシトカゲ、メダカなど。未公開の種はモデルが先）と、プレー画面の続き（エサやり・掃除、水槽を買って置く、ガチャ、図鑑）。
 - 漁法のアニメの続き（まき網・定置網・一本釣りなど。漁法 id を替える）。要望の回の続き（`request01.js` を手本に）。コメントした人への返信をするかはユーザーが決める。
 - X：2本目の題材を決める。表示名・自己紹介・ヘッダーはユーザーが決める。
 - その他：ユーザーが TikTok のアカウントと YouTube のチャンネルを作る。最初の1本は非公開で上げ、文字の位置と音をスマホで確かめる。
@@ -46,11 +48,11 @@
 - iPhone 版の App Store リンクを `docs/sns/profiles.md` に追加済み。Instagram・Threads のプロフィール（2つ目のリンクと自己紹介）はユーザーが手で直す。
 
 ## 関連ファイル
-- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`reel-14.md`・`reel-16.md`・`gear-01.md`（漁法のアニメ）・`request-01.md`・`request-02.md`（コメントの要望）、`newyear-01.md`（お正月の特別編）・`penguin-01.md`（ペンギン）・`slug-01.md`（お知らせ：ウミウシモード）・`pr20.md`（PR 動画20本）、予約の下書き `docs/sns/posts/`
+- 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`reel-14.md`・`reel-16.md`・`gear-01.md`（漁法のアニメ）・`request-01.md`・`request-02.md`（コメントの要望）、`newyear-01.md`（お正月の特別編）・`penguin-01.md`（ペンギン）・`birds.md`（鳥類の特別編）・`day-20.md`（Day 20・21）・`slug-01.md`（お知らせ：ウミウシモード）・`pr20.md`（PR 動画20本）、予約の下書き `docs/sns/posts/`
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
 - コメントの依頼：`supabase/sns_comments.sql`、`supabase/functions/sns-publish/comments.ts`、`src/admin/adminComments.js`・`commentData.js`・`commentCard.js`・`commentCardPanel.js`（カード）
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）
-- 撮影の道具：`tools/reel/`（コマを画面を出さない Chrome で撮る `capture.mjs`、リール `reel01.js`〜`reel18.js`・3種の共通の組み立て `reelTrio.js`・展示水槽の `reelExhibit.js`/`exhibitLayouts.js`/`reel19.js`〜`reel41.js`/`exhibitDays.json`/`exhibitBuild.mjs`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`、コメントのカード `commentCard.py`、ウミウシを1種ずつアップで映す `slugMode.js`）、`tools/pr20/`（PR 動画20本と、保護区の海で撮る Day の回 `films/series.js`。ヘッドレスの Chrome で1コマずつ描き、声と音まで付ける）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
+- 撮影の道具：`tools/reel/`（コマを画面を出さない Chrome で撮る `capture.mjs`、リール `reel01.js`〜`reel18.js`・3種の共通の組み立て `reelTrio.js`・展示水槽の `reelExhibit.js`/`exhibitLayouts.js`/`reel19.js`〜`reel41.js`/`exhibitDays.json`/`exhibitBuild.mjs`、実画面の録画 `playRecord.mjs`、漁法のアニメ `gearReel.js`・`gearRecord.mjs`・`gearEdit.py`・波の音 `waveSound.py`、コメントのカード `commentCard.py`、ウミウシを1種ずつアップで映す `slugMode.js`）、`tools/pr20/`（PR 動画20本と、保護区の海で撮る Day の回 `films/series.js`、飛ぶ鳥の回 `films/birds.js`、小さな魚の回 `films/days.js`。ヘッドレスの Chrome で1コマずつ描き、声と音まで付ける）、`tools/adVideo/recordAd.js`、`tools/showcase/buildShowcase.js`
 
 ## 起動
 - `dev`（5173）か `dev-reel`（5178）を開き、ブラウザのコンソールから撮影の道具を読み込む（使い方は各ファイルの先頭）。

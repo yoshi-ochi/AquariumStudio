@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-04T19:00+09:00",
+      "media": [
+        "docs/sns/birds-06/birds-06-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/birds-06/cover.jpg",
+      "caption": "鳥類が追加されました 特別編 第6弾｜ブンチョウ・スズメ・ツバメ🐤\n\n・ブンチョウ：ふるさとはインドネシア。野生では数が減り、絶滅危惧種になっています。\n・スズメ：白いほおにある、黒い点が目印です。\n・ツバメ：泥と枯れ草で、家の軒下などに巣をつくります。\n\n撮影場所は、ゲームの環境保護区「熱帯雨林」「河川」。\n\n会える場所：生き物ガチャ（鳥類）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #文鳥 #スズメ #ツバメ #水族館",
+      "note": "birds-06（鳥類 特別編 第6弾：ブンチョウ・スズメ・ツバメ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-04T19:00+09:00",
+      "media": [
+        "docs/sns/birds-06/threads.jpg"
+      ],
+      "caption": "鳥類が追加されました（特別編 第6弾）🐤\n文鳥のふるさとはインドネシア。野生では数が減っています。\nスズメ、ツバメと一緒に、身近な小鳥がゲームに加わりました。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "birds-06（鳥類 特別編 第6弾）（Threads）"
+    }
+  ]
+}
