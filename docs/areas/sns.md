@@ -5,7 +5,7 @@
 ## いまの状態
 | SNS | アカウント | 投稿のしかた | 資料 |
 |---|---|---|---|
-| Instagram・Threads | @aqu.sta_aquarium（運用中） | Claude が下書き → ユーザーが「SNS予約」で承認 → Supabase（pg_cron ＋ `sns-publish`）が投稿 | `docs/sns/auto-post.md` |
+| Instagram・Threads | @aqu.sta_aquarium（運用中） | Claude が下書き → ユーザーが「SNS予約」で承認（言語を選んで一括でもできる） → Supabase（pg_cron ＋ `sns-publish`）が投稿 | `docs/sns/auto-post.md` |
 | X | @natureadvdev（運用中） | Claude が動画と文を用意 → ユーザーが手動で投稿 | `docs/sns/x.md` |
 | TikTok・YouTube ショート | まだない（2026-12-14 に始めると決めた） | 最初は手動 | `docs/sns/short-video.md` |
 | 海外の Instagram（英・韓・台・港・西・泰） | 作成済み（2026-12-27。まだ自動投稿につないでいない） | 日本語と同じ承認制の予約投稿（言語別に対応済み。SQL と Function は本番に未適用） | `docs/sns/overseas.md` |
