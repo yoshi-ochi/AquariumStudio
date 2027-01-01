@@ -11,7 +11,7 @@ description: AquariumStudio（アクスタ）の SNS 運用。Instagram リー�
 - セッションは3つ。自分の SNS の資料だけを足して読む：
   | セッション | 状態 | 足して読む資料 |
   |---|---|---|
-  | Instagram・Threads | 運用中（承認制の予約投稿）。海外の言語別アカウントは準備中 | `docs/sns/auto-post.md`、海外は `docs/sns/overseas.md` |
+  | Instagram・Threads | 運用中（承認制の予約投稿）。海外の言語別アカウント（6言語）も運用中 | `docs/sns/auto-post.md`、海外は `docs/sns/overseas.md` |
   | X（Twitter） | 運用中（`@natureadvdev`。投稿はユーザーが手動） | `docs/sns/x.md` |
   | その他（TikTok・YouTube ショート） | 始めると決めた。アカウントはまだない | `docs/sns/short-video.md` |
 - PR 用の動画を撮る前に `docs/sns/pr-video.md` を読む。水槽・展示・館内の紹介は俯瞰で撮らず、館内を歩いて見て回る視点で撮る。

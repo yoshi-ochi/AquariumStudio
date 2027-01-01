@@ -1,0 +1,90 @@
+; 海外版リールの字幕と声（tools/sns/overseasReel.mjs が読む。手順は docs/sns/overseas.md）
+; 「# 動画の名前 | 元の日本語の回（docs/sns/<回>/<回>.mp4 の音を使う）| 長さ（秒）」の下に、「始め 終わり 種類 | en | ko | zh-TW | zh-HK | es | th」を時刻順に書く
+; 種類：T＝題、N＝名前、F＝名前の下の一言、CARD＝コメントのカード（読まない）、ASK・REQ＝終わりの募集（下の決まり文句）、P1〜＝第n弾（読まない）
+; 「/」は改行、「=」は左と同じ（zh-HK は zh-TW と、say の行は字幕と）。say の行は、上の字幕の読み方だけを替える
+ASK T | Tell us which creature/you want next | 만나고 싶은 생물,/댓글로 모집 중 | 想看的生物，/留言告訴我們 | 想見到的生物，/留言告訴我們 | Cuéntanos qué animal/quieres ver | อยากเจอสัตว์ตัวไหน/บอกเราในคอมเมนต์
+REQ T | Comment your/next request | 다음 요청도/댓글로 남겨 주세요 | 下一個願望/也請留言 | = | Deja tu próxima petición/en los comentarios | คอมเมนต์คำขอ/ต่อไปได้เลย
+P T | Part # | 제#탄 | 第#彈 | = | Parte # | ชุดที่ #
+# 1231_penguins | penguin-01 | 24
+0.1 3.4 T | Penguin/record holders | 펭귄계의/‘최고’ 3종 | 企鵝界的/「之最」 | = | Los récords/de los pingüinos | ที่สุด/ของเพนกวิน
+3.7 6.1 N | The biggest:/emperor penguin | 가장 큰/황제펭귄 | 體型最大的/皇帝企鵝 | = | El más grande:/pingüino emperador | ตัวใหญ่ที่สุด/เพนกวินจักรพรรดิ
+6.2 8.1 N | Over 3 ft/(1 m) tall | 키가/1m를 넘어요 | 身高/超過1公尺 | 身高/超過1米 | Mide más/de 1 metro | สูงเกิน/1 เมตร
+say | Over three feet tall | = | = | = | = | =
+8.3 10.7 N | The smallest:/little penguin | 가장 작은/쇠푸른펭귄 | 體型最小的/小藍企鵝 | = | El más pequeño:/pingüino azul | ตัวเล็กที่สุด/เพนกวินน้อย
+10.8 12.7 N | About 1 ft/(30 cm) tall | 키는/약 30cm | 身高/約30公分 | 身高/約30厘米 | Mide unos/30 cm | สูงราว/30 เซนติเมตร
+say | About one foot tall | 키는 약 삼십 센티미터 | = | = | Mide unos treinta centímetros | =
+15.6 19.6 N | Said to be/the fastest swimmer:/gentoo penguin | 헤엄이 가장 빠르다는/젠투펭귄 | 據說游得最快的/巴布亞企鵝 | = | Dicen que es/el más rápido nadando:/pingüino juanito | ว่ากันว่าว่ายน้ำเร็วที่สุด/เพนกวินเจนทู
+20.1 23.8 ASK
+# 1231_waterside-1 | waterside-01 | 20
+0.1 3 T | New waterside/animals are here | 물가의 동물들이/찾아왔어요 | 水邊的動物/登場了 | = | Llegaron animales/de ribera | สัตว์ริมน้ำ/มาใหม่แล้ว
+0.1 3 P1
+3.3 7.5 N | Asian small-clawed otter | 작은발톱수달 | 亞洲小爪水獺 | = | Nutria enana asiática | นากเล็กเล็บสั้น
+4.8 7.5 F | The smallest otter/in the world | 세계에서 가장 작은 수달 | 世界上最小的水獺 | = | La nutria más pequeña/del mundo | นากที่ตัวเล็กที่สุดในโลก
+7.7 11.9 N | Platypus | 오리너구리 | 鴨嘴獸 | = | Ornitorrinco | ตุ่นปากเป็ด
+9.2 11.9 F | A mammal that lays eggs | 알을 낳는 포유류 | 會下蛋的哺乳類 | = | Un mamífero que pone huevos | สัตว์เลี้ยงลูกด้วยนมที่ออกไข่
+12.1 16.3 N | Sea otter | 해달 | 海獺 | = | Nutria marina | นากทะเล
+13.6 16.3 F | Cracks shellfish/on its belly | 배 위에서 조개를 깨 먹어요 | 在肚子上敲開貝殼 | = | Rompe conchas/sobre su vientre | ทุบหอยบนท้องตัวเอง
+16.6 19.8 ASK
+# 1231_waterside-2 | waterside-02 | 20
+0.1 3 T | New waterside/animals are here | 물가의 동물들이/찾아왔어요 | 水邊的動物/登場了 | = | Llegaron animales/de ribera | สัตว์ริมน้ำ/มาใหม่แล้ว
+0.1 3 P2
+3.3 7.5 N | Capybara | 카피바라 | 水豚 | = | Capibara | คาปิบารา
+4.8 7.5 F | The world's largest rodent | 세계에서 가장 큰 설치류 | 世界上最大的囓齒類 | = | El roedor más grande/del mundo | สัตว์ฟันแทะที่ใหญ่ที่สุดในโลก
+7.7 11.9 N | North American beaver | 아메리카비버 | 美洲河狸 | = | Castor americano | บีเวอร์อเมริกาเหนือ
+9.2 11.9 F | Gnaws down trees/to build dams | 나무를 갉아 댐을 만들어요 | 啃倒樹木來築水壩 | = | Roe árboles/para construir presas | แทะต้นไม้มาสร้างเขื่อน
+12.1 16.3 N | Pygmy hippopotamus | 피그미하마 | 侏儒河馬 | = | Hipopótamo pigmeo | ฮิปโปโปเตมัสแคระ
+say | = | = | = | = | = | ฮิปโปแคระ
+13.6 16.3 F | About one tenth/the weight of a hippo | 몸무게는 하마의 10분의 1쯤 | 體重約為河馬的十分之一 | = | Pesa unas 10 veces menos/que un hipopótamo | หนักราวหนึ่งในสิบของฮิปโป
+16.6 19.8 ASK
+# 1231_waterside-3 | waterside-03 | 20
+0.1 3 T | New waterside/animals are here | 물가의 동물들이/찾아왔어요 | 水邊的動物/登場了 | = | Llegaron animales/de ribera | สัตว์ริมน้ำ/มาใหม่แล้ว
+0.1 3 P3
+3.3 7.5 N | Spotted seal | 점박이물범 | 斑海豹 | = | Foca moteada | แมวน้ำลายจุด
+4.8 7.5 F | Spots like/scattered sesame seeds | 깨를 뿌린 듯한 점무늬 | 像撒了芝麻的斑點 | = | Manchas como/semillas de ajonjolí | ลายจุดเหมือนโรยเมล็ดงา
+7.7 11.9 N | Finless porpoise | 상괭이 | 江豚 | = | Marsopa sin aleta | โลมาหัวบาตรหลังเรียบ
+9.2 11.9 F | A small porpoise/with no dorsal fin | 등지느러미가 없는 작은 고래류 | 沒有背鰭的小型鯨豚 | = | Pequeña y sin aleta dorsal | โลมาตัวเล็กที่ไม่มีครีบหลัง
+12.1 16.3 N | Polar bear | 북극곰 | 北極熊 | = | Oso polar | หมีขาว
+13.6 16.3 F | Under the white fur,/its skin is black | 하얀 털 아래 피부는 검은색 | 白毛底下的皮膚是黑色的 | = | Bajo el pelo blanco,/su piel es negra | ใต้ขนสีขาว ผิวหนังเป็นสีดำ
+16.6 19.8 ASK
+# 1231_request-blenny-skilfish | request-02 | 20
+0.3 2.9 CARD | Could you also add the/fringed blenny and the skilfish? | 괴도라치랑 스킬피시도/추가해 주실 수 있나요? | 日本眉鳚和白斑裸蓋魚/也可以加入嗎？ | = | ¿Podrían agregar también el/blenio de flecos y el/pez bacalao gigante? | เพิ่มปลาฟุสะกิมโปะกับ/ปลาอาบูระโบสุด้วยได้ไหม
+0.5 2.6 T | We got a request | 요청이 도착했어요 | 收到許願留言了 | = | ¡Nos llegó una petición! | มีคำขอส่งมาถึงเรา
+3.2 5.0 T | Both are/in the game now | 두 종 모두/추가했어요 | 兩種都/加入了 | = | Ya están/los dos | เพิ่มให้แล้ว/ทั้งสองชนิด
+5.2 9.3 N | Fringed blenny | 괴도라치 | 日本眉鳚 | = | Blenio de flecos | ปลาฟุสะกิมโปะ
+6.7 9.3 F | Branching tufts/on its head | 머리에 술처럼/갈라진 돌기 | 頭上長著分枝的流蘇 | 頭上長着分枝的流蘇 | Penachos ramificados/en la cabeza | มีติ่งแตกแขนงเป็นพู่บนหัว
+10.8 15.9 N | Skilfish | 스킬피시 | 白斑裸蓋魚 | = | Pez bacalao gigante | ปลาอาบูระโบสุ
+12.3 15.9 F | A deep-sea fish/up to 6 ft (1.8 m) long | 최대 1.8m까지 자라는/심해어 | 最長可達1.8公尺的深海魚 | 最長可達1.8米的深海魚 | Un pez de aguas profundas/de hasta 1.8 m | ปลาน้ำลึก/ยาวได้ถึง 1.8 เมตร
+say | A deep-sea fish, up to six feet long | 최대 일 점 팔 미터까지 자라는 심해어 | = | = | Un pez de aguas profundas, de hasta un metro ochenta | =
+16.1 19.4 REQ
+# 0101_request-deep-sea | request-03 | 22
+0.3 2.9 CARD | Please add deep-sea/cephalopods like the bigfin/squid and the vampire squid. | 큰지느러미오징어나/흡혈오징어 같은 심해/두족류를 부탁드려요. | 希望能加入大鰭魷、/吸血鬼烏賊這類的/深海頭足類。 | = | Me gustaría ver cefalópodos/abisales como el calamar de/aletas grandes o el vampiro. | อยากได้หมึกทะเลลึก/อย่างหมึกครีบใหญ่/และหมึกแวมไพร์
+0.4 2.7 T | We got a request | 요청이 도착했어요 | 收到許願留言了 | = | ¡Nos llegó una petición! | มีคำขอส่งมาถึงเรา
+3.1 4.7 T | Both are/in the game now | 두 종 모두/추가했어요 | 兩種都/加入了 | = | Ya están/los dos | เพิ่มให้แล้ว/ทั้งสองชนิด
+4.9 10.4 N | Bigfin squid | 큰지느러미오징어 | 大鰭魷 | = | Calamar de aletas grandes | หมึกครีบใหญ่
+7 10.4 F | Its threadlike arm tips can reach/20 times its body length | 실 같은 팔 끝이/몸길이의 20배가 되기도 | 細線般的腕足末端，/可達體長的20倍 | = | Brazos como hilos: hasta/20 veces el largo del cuerpo | ปลายหนวดที่เหมือนเส้นด้าย/ยาวได้ถึง 20 เท่าของลำตัว
+10.8 17.8 N | Vampire squid | 흡혈오징어 | 吸血鬼烏賊 | = | Calamar vampiro | หมึกแวมไพร์
+12.2 14.7 F | Not a true squid,/and not an octopus | 오징어도 문어도 아닌/독자적인 무리 | 不是烏賊，也不是章魚，/自成一類 | 不是魷魚，也不是八爪魚，/自成一類 | Ni calamar ni pulpo:/un grupo aparte | ไม่ใช่หมึกกล้วยหรือหมึกยักษ์/แต่เป็นกลุ่มแยกต่างหาก
+say | = | = | 不是烏賊，也不是章魚 | 不是魷魚，也不是八爪魚 | = | ไม่ใช่ทั้งหมึกกล้วยและหมึกยักษ์
+14.9 17.8 F | Eats marine snow/drifting down from above | 위에서 내려오는/바다눈을 먹어요 | 吃從上方飄落的/海洋雪 | = | Come la nieve marina/que cae desde arriba | กินหิมะทะเล/ที่ร่วงลงมาจากด้านบน
+18.2 21.8 REQ
+# 0101_leaf-sheep | newyear-01 | 25.5
+0.3 2.4 T | There's a sheep/living in the sea | 2027년은/양의 해 | 羊年快樂 | = | Hay una oveja/que vive en el mar | ในทะเล/ก็มีแกะนะ
+2.5 4.2 T | It's a sea slug | 바다에도/양이 있어요 | 海裡也有/一隻羊 | 海裏也有/一隻羊 | Es una babosa/de mar | มันคือทากทะเล
+4.4 5.7 N | Leaf sheep | 양해조갯민숭달팽이 | 葉羊海蛞蝓 | = | Ovejita de hoja | ทากแกะใบไม้
+5.8 8.6 N | A sheep's face,/a leafy back | 양을 닮은 얼굴에/잎사귀 같은 등 | 臉像綿羊，/背上長滿「葉子」 | = | Cara de oveja/y lomo lleno de hojas | หน้าเหมือนแกะ/หลังเต็มไปด้วยใบไม้
+8.7 12.2 N | It stores chloroplasts/from the algae it eats | 먹은 해조류의 엽록체를/돌기에 저장해요 | 把吃下的海藻葉綠體，/存在「葉子」裡 | 把吃下的海藻葉綠體，/存在「葉子」裏 | Guarda los cloroplastos/de las algas que come | เก็บคลอโรพลาสต์/จากสาหร่ายที่กินไว้ในนั้น
+12.9 14.2 N | Costasiella usagi | 토끼해조갯민숭달팽이 | 跳躍天兔海蛞蝓 | = | Costasiella usagi | ทากกระต่ายสาหร่าย
+14.3 16.7 N | “Usagi” is Japanese/for “rabbit” | 더듬이가/토끼 귀 같아요 | 觸角就像兔耳朵 | = | “Usagi” es “conejo”/en japonés | หนวดเหมือนหูกระต่าย
+17.4 18.8 N | Costasiella formicaria | 큰개미갯민숭달팽이 | 大蟻藻海蛞蝓 | = | Costasiella formicaria | ทากทะเลมดใหญ่
+18.9 21.2 N | Named after ants | 학명은/개미에서 따왔어요 | 學名來自螞蟻 | = | Su nombre viene/de las hormigas | ชื่อวิทยาศาสตร์/มาจากมด
+21.8 25.2 ASK
+# 0101_ocean-giants | whale-01 | 24
+0.1 3.2 T | 3 amazing/sea mammals | 바다의 놀라운/포유류 3종 | 3種厲害的/海洋哺乳類 | = | 3 mamíferos marinos/increíbles | 3 สัตว์ทะเล/สุดทึ่ง
+3.6 8.6 N | Blue whale | 대왕고래 | 藍鯨 | = | Ballena azul | วาฬสีน้ำเงิน
+5.4 8.6 F | The largest animal on Earth | 지구에서 가장 큰 동물 | 地球上最大的動物 | = | El animal más grande/de la Tierra | สัตว์ที่ใหญ่ที่สุดในโลก
+9 14.4 N | Sperm whale | 향고래 | 抹香鯨 | = | Cachalote | วาฬหัวทุย
+10.7 14.4 F | Dives over 3,000 ft (1,000 m)/deep to eat squid | 1,000m보다 깊이 잠수해/오징어를 먹어요 | 潛到超過1000公尺深處，/吃烏賊維生 | 潛到超過1000米深處，/吃魷魚維生 | Bucea a más de 1000 m/para comer calamares | ดำน้ำลึกกว่า 1,000 เมตร/เพื่อกินหมึก
+say | It dives over three thousand feet deep to eat squid | 천 미터보다 깊이 잠수해 오징어를 먹어요 | = | = | Bucea a más de mil metros para comer calamares | ดำน้ำลึกกว่าหนึ่งพันเมตร เพื่อกินหมึก
+14.8 19.8 N | Narwhal | 일각고래 | 獨角鯨 | = | Narval | วาฬนาร์วาล
+16.3 19.8 F | That long “horn”/is really a tooth | 긴 ‘뿔’은 사실 길게 자란 이빨 | 長長的「角」其實是牙齒 | = | Su largo “cuerno”/es en realidad un diente | “เขา” ยาวนั้น ที่จริงคือฟัน
+20.3 23.8 ASK

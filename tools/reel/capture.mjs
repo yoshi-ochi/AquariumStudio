@@ -3,6 +3,8 @@
  *   node tools/reel/capture.mjs newyear01.js <出力フォルダ>                 … 全コマ（<出力>/f/f_0000.jpg〜）
  *   node tools/reel/capture.mjs newyear01.js <出力フォルダ> --still 3,7,11   … 確認用の静止画（<出力>/st/）
  *   node tools/reel/capture.mjs newyear01.js <出力フォルダ> --cover 24       … 表紙の元のコマ（<出力>/cover/raw.jpg）
+ *   --from 240 で、そのコマから続きを撮る。5分コマが来なければ終了コード 2 で止まる（生き物が初めて映るコマは、シェーダーの組み立てで1〜3分かかることがある）
+ *   --bare を付けると、字幕・紹介の文・カードを描かない（海外版の元。tools/sns/overseasReel.mjs）
  * 開発サーバー（オフライン）とコマの受け取り（5297番）はこの中で立てて、終わると閉じる。
  * 準備：playwright-core（PW_CORE で index.mjs の場所を渡せる）と Chrome。
  */
@@ -20,6 +22,7 @@ const PORT = Number(process.env.REEL_PORT ?? 5195);
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const { chromium } = await import(process.env.PW_CORE ? pathToFileURL(process.env.PW_CORE).href : 'playwright-core');
 
+let last = Date.now();
 const recv = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (req.method !== 'POST') return res.end();
@@ -29,6 +32,7 @@ const recv = http.createServer((req, res) => {
   req.on('data', (d) => (body += d)).on('end', () => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, Buffer.from(body, 'base64'));
+    last = Date.now();
     res.end('ok');
   });
 }).listen(5297);
@@ -43,14 +47,23 @@ try {
   page.on('pageerror', (e) => console.log('[page]', e.stack?.slice(0, 800)));
   await page.goto(`http://localhost:${PORT}/privacy.html`);
   const t0 = Date.now();
-  const n = await page.evaluate(async ([m, stills, cover]) => {
+  const guard = setInterval(() => {
+    if (Date.now() - last < 300e3) return;
+    clearInterval(guard);
+    console.log('固まったので止めます');
+    browser.close().finally(() => process.exit(2));
+    setTimeout(() => process.exit(2), 5000);
+  }, 2000);
+  const n = await page.evaluate(async ([m, stills, cover, bare, from]) => {
+    globalThis.REEL_BARE = bare;
     const { createReel } = await import(m);
     if (cover != null) return (await createReel({ cover: true })).still(Number(cover), 'cover/raw.jpg', []);
     const reel = await createReel();
-    if (!stills) return reel.capture('f/');
+    if (!stills) return reel.capture('f/', from);
     for (const t of stills.split(',')) await reel.still(Number(t), `st/${t.padStart(5, '0')}.jpg`);
     return stills;
-  }, [`/tools/reel/${path.basename(mod)}`, opt('--still'), opt('--cover')]);
+  }, [`/tools/reel/${path.basename(mod)}`, opt('--still'), opt('--cover'), rest.includes('--bare'), Number(opt('--from') ?? 0)]);
+  clearInterval(guard);
   console.log('done', n, `${((Date.now() - t0) / 1000).toFixed(0)}秒`);
 } catch (e) {
   console.log('ERR', e.message.slice(0, 1500));
