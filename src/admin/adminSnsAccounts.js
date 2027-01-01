@@ -27,10 +27,15 @@ export class SnsAccounts {
     return u ? `${this.label(key)} @${u}` : this.label(key);
   }
 
-  pickerHtml(sel) {
+  /** 言語の選択（いくつでも選べる。sel は選んだ key の Set、空はすべて）。数字は承認待ちの件数 */
+  pickerHtml(sel, posts = []) {
+    this.sel = sel;
     if (!this.rows.length) return '';
-    return `<div class="ad-bar"><select id="ad-sacc" aria-label="アカウント"><option value="all">すべてのアカウント</option>${this.rows
-      .map((a) => `<option value="${esc(a.key)}" ${a.key === sel ? 'selected' : ''}>${esc(this.name(a.key))}${a.username ? '' : '（未設定）'}</option>`).join('')}</select></div>`;
+    const wait = (key) => posts.filter((r) => r.status === 'draft' && (!key || r.account === key)).length;
+    const chip = (key, text, on, title) => `<button data-pick="${esc(key)}" class="${on ? 'active' : ''}" aria-pressed="${on}" title="${esc(title)}">${esc(text)} ${wait(key)}</button>`;
+    return `<div class="ad-bar ad-seg ad-langs" id="ad-saccs" role="group" aria-label="言語（複数選べます）">${chip('', 'すべての言語', !sel.size, 'すべてのアカウント')}${this.rows
+      .map((a) => chip(a.key, `${a.label}${a.username ? '' : '（未設定）'}`, sel.has(a.key), this.name(a.key))).join('')}</div>
+      <p class="ad-note">言語はいくつでも選べます。数字は承認待ちの件数です。</p>`;
   }
 
   /** 日本語以外のユーザー名の入力と、つながっているか（keys は Edge Function の status） */
@@ -48,7 +53,13 @@ export class SnsAccounts {
   }
 
   bind(root, onPick) {
-    root.querySelector('#ad-sacc')?.addEventListener('change', (e) => onPick(e.target.value));
+    root.querySelector('#ad-saccs')?.addEventListener('click', (e) => {
+      const key = e.target.closest('[data-pick]')?.dataset.pick;
+      if (key === undefined) return;
+      const next = new Set(key ? this.sel : []);
+      if (key && !next.delete(key)) next.add(key);
+      onPick(next.size === this.rows.length ? new Set() : next);
+    });
     root.querySelectorAll('[data-accsave]').forEach((b) => b.addEventListener('click', () => {
       const box = b.closest('[data-acc]');
       this._save(box.dataset.acc, box.querySelector('input').value);

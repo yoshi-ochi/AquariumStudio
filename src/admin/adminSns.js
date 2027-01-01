@@ -1,9 +1,10 @@
 import { esc, toast } from './adminUi.js';
 import { SnsAccounts } from './adminSnsAccounts.js';
+import { picked, bulkTargets, bulkKey, byAccount } from './adminSnsBulk.js';
 
 /**
- * SNS予約タブ：Claude が npm run sns:add で入れた下書きを、動画・画像・文面を見て1件ずつ承認する（supabase/sns.sql の sns_posts）。
- * 日本語以外のアカウントは、アカウントで絞ると、表示中の承認待ちをまとめて承認できる（_bulk）。
+ * SNS予約タブ：Claude が npm run sns:add で入れた下書きを、動画・画像・文面を見て承認する（supabase/sns.sql の sns_posts）。
+ * 1件ずつのほか、選んだ言語（1つ・複数・すべて）の承認待ちをまとめて承認できる（_bulk。対象は adminSnsBulk.js）。
  * 承認した予約だけが、決まった時刻に Edge Function sns-publish から投稿される。承認は DB のトリガーで管理者本人の操作に限っている。
  * 承認したあとに文面や時刻を変えると、承認は外れる（もう一度承認が要る）。
  */
@@ -34,7 +35,7 @@ export class SnsTab {
     this.rows = null;
     this.sel = null;
     this.filter = 'open';
-    this.acc = 'all'; // 表示するアカウント（sns_accounts の key）
+    this.accs = new Set(); // 表示する言語（sns_accounts の key。空はすべて）
     this.accounts = new SnsAccounts(sb, () => this.rerender());
     this.urls = new Map(); // path → 期限つき URL（選んだ予約の分だけ作る）
     this.keys = null; // 鍵の状態（Edge Function の status）
@@ -60,7 +61,7 @@ export class SnsTab {
       this._load();
       return `<section class="ad-card"><p class="ad-note">${esc(this.error || '読み込み中…')}</p></section>`;
     }
-    const mine = this.rows.filter((r) => this.acc === 'all' || r.account === this.acc);
+    const mine = this.rows.filter((r) => picked(this.accs, r.account));
     const shown = mine.filter((r) => inFilter(r, this.filter));
     const count = (f) => mine.filter((r) => inFilter(r, f)).length;
     const x = this.rows.find((r) => r.id === this.sel);
@@ -68,7 +69,7 @@ export class SnsTab {
       <h3>SNS予約 <small>承認したものだけが、予定の時刻に投稿されます</small></h3>
       <div class="ad-bar ad-seg" id="ad-sfilters">${FILTERS.map(([f, t]) => `<button data-filter="${f}" class="${this.filter === f ? 'active' : ''}">${t} ${count(f)}</button>`).join('')}
         <button id="ad-sreload">再読み込み</button></div>
-      ${this.accounts.pickerHtml(this.acc)}${this._bulkHtml()}
+      ${this.accounts.pickerHtml(this.accs, this.rows)}${this._bulkHtml()}
       <div class="ad-scroll"><table class="ad-table"><thead><tr><th>予定</th><th>SNS</th><th>状態</th><th>文面</th></tr></thead><tbody id="ad-slist">
       ${shown.map((r) => `<tr data-id="${r.id}" class="${r.id === this.sel ? 'sel' : ''}"><td>${esc(when(r.scheduled_at))}</td>
         <td>${PLAT[r.platform]}<small>${esc(this.accounts.label(r.account))}・${KIND[r.kind] ?? r.kind}</small></td>
@@ -139,7 +140,7 @@ export class SnsTab {
       if (b) (this.filter = b.dataset.filter), this.rerender();
     });
     root.querySelector('#ad-sreload')?.addEventListener('click', () => ((this.rows = null), this.rerender()));
-    this.accounts.bind(root, (key) => ((this.acc = key), (this.sel = null), this.rerender()));
+    this.accounts.bind(root, (accs) => (Object.assign(this, { accs, sel: null, armed: null }), this.rerender()));
     root.querySelector('#ad-sbulk')?.addEventListener('click', () => !this.busy && this._bulk(root));
     root.querySelector('#ad-skeys')?.addEventListener('click', () => this._checkKeys());
     root.querySelector('#ad-slist')?.addEventListener('click', (e) => {
@@ -187,44 +188,54 @@ export class SnsTab {
   }
 
   /** 確かめの2回押し（ブラウザによっては confirm が出ないため）。1回目はボタンの文字を変え、8秒以内の2回目で実行 */
-  _sure(root, act, text) {
-    if (this.armed?.act === act && this.armed.id === this.sel && Date.now() - this.armed.at < 8000) {
+  _sure(root, act, text, id = this.sel) {
+    if (this.armed?.act === act && this.armed.id === id && Date.now() - this.armed.at < 8000) {
       this.armed = null;
       return true;
     }
-    this.armed = { act, id: this.sel, at: Date.now() };
+    this.armed = { act, id, at: Date.now() };
     const b = root.querySelector(`[data-act="${act}"]`);
     if (b) b.textContent = text;
     setTimeout(() => this.armed?.act === act && ((this.armed = null), this.rerender()), 8000);
     return false;
   }
 
-  /** まとめて承認できるもの：日本語以外のアカウントを1つ選んでいるときの、時刻がこれからの承認待ち */
-  _bulkRows() {
-    if (this.acc === 'all' || this.acc === 'ja' || this.filter === 'posted') return [];
-    return this.rows.filter((r) => r.account === this.acc && r.status === 'draft' && new Date(r.scheduled_at) > new Date());
+  _bulkTargets() {
+    return bulkTargets(this.filter === 'posted' ? [] : this.rows, this.accs, this.accounts.rows);
+  }
+
+  _bulkText(ok) {
+    return `${ok.length}件（${byAccount(ok, this.accounts.rows)}）を、それぞれの時刻に投稿します。もう一度押して承認`;
   }
 
   _bulkHtml() {
-    const n = this._bulkRows().length;
-    return n ? `<div class="ad-acts"><button id="ad-sbulk" data-act="bulk" ${this.busy ? 'disabled' : ''}>承認待ち ${n}件をまとめて承認</button></div>` : '';
+    const { ok, late, noName } = this._bulkTargets();
+    const left = [late && `時刻を過ぎた ${late}件は、1件ずつ承認してください`, noName && `ユーザー名が未設定の ${noName}件は承認できません`].filter(Boolean).join('。');
+    if (!ok.length && !left) return '';
+    // 2回目を待っているあいだは、ほかの操作で描き直しても確かめの文を出しておく
+    const armed = this.armed?.act === 'bulk' && this.armed.id === bulkKey(ok);
+    const scope = this.accs.size ? '選んだ言語' : 'すべての言語';
+    return `<div class="ad-acts">${ok.length ? `<button id="ad-sbulk" class="primary" data-act="bulk" ${this.busy ? 'disabled' : ''}>${armed ? esc(this._bulkText(ok)) : `${scope}の承認待ち ${ok.length}件をまとめて承認`}</button>` : ''}</div>
+      ${ok.length ? `<p class="ad-note">${esc(byAccount(ok, this.accounts.rows))}</p>` : ''}${left ? `<p class="ad-note">${left}。</p>` : ''}`;
   }
 
   async _bulk(root) {
-    const rows = this._bulkRows();
-    if (!rows.length) return;
-    // 2回目を押すまでに中身が変わっていたら承認しない（更新時刻が同じ行だけを承認にする）
-    if (!this._sure(root, 'bulk', `${rows.length}件を ${this.accounts.name(this.acc)} へ、それぞれの時刻に投稿します。もう一度押して承認`)) return;
+    const { ok } = this._bulkTargets();
+    if (!ok.length) return;
+    // 1回目に見せた予約と中身（更新時刻）まで同じときだけ承認する
+    if (!this._sure(root, 'bulk', this._bulkText(ok), bulkKey(ok))) return;
     this.busy = true;
+    this.rerender();
     const errors = [];
-    for (const r of rows) {
+    const one = async (r) => {
       const res = await this.sb.from('sns_posts').update({ status: 'approved' }).eq('id', r.id).eq('updated_at', r.updated_at).select().maybeSingle();
       if (res.error) errors.push(res.error.message);
       else if (!res.data) errors.push('内容が変わった予約があります。再読み込みしてください');
       else this.rows = this.rows.map((x) => (x.id === r.id ? res.data : x));
-    }
+    };
+    for (let i = 0; i < ok.length; i += 5) await Promise.all(ok.slice(i, i + 5).map(one));
     this.busy = false;
-    toast(errors.length ? `${rows.length - errors.length}件を承認、${errors.length}件は承認できませんでした：${errors[0]}` : `${rows.length}件を承認しました。`, errors.length ? 'error' : undefined);
+    toast(errors.length ? `${ok.length - errors.length}件を承認、${errors.length}件は承認できませんでした：${errors[0]}` : `${ok.length}件を承認しました。`, errors.length ? 'error' : undefined);
     this.rerender();
   }
 
