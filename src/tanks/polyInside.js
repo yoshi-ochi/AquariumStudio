@@ -36,7 +36,7 @@ function nearestEdge(pts, x, z) {
     const d = Math.hypot(x - qx, z - qz);
     if (!best || d < best.d) {
       const l = Math.sqrt(l2);
-      best = { d, qx, qz, nx: (-dz / l) * s, nz: (dx / l) * s };
+      best = { d, qx, qz, nx: (-dz / l) * s, nz: (dx / l) * s, tip: t === 0 || t === 1 };
     }
   }
   return best;
@@ -52,6 +52,8 @@ export function clampPoly(pts, p, margin = 0) {
   for (let k = 0; k < 4; k++) {
     if (inPolyMargin(pts, p.x, p.z, margin)) return p;
     const e = nearestEdge(pts, p.x, p.z);
+    // 内角の頂点のそばでは、頂点から離れる向きへ（隣り合う2辺のどちらを選ぶかで位置が飛ばないように）
+    if (e.tip && e.d > 1e-6 && inPoly(pts, p.x, p.z)) (e.nx = (p.x - e.qx) / e.d), (e.nz = (p.z - e.qz) / e.d);
     p.x = e.qx + e.nx * margin;
     p.z = e.qz + e.nz * margin;
   }

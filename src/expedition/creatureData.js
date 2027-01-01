@@ -30,7 +30,7 @@ export const CREATURES = [
   c('tsunodashi', 'ツノダシ', 'moorish', 0.13, 3, 2, 3.5, 0xf5efd8, 0xffffff, 0xf0cf3e, { pat: 'bands', bands: 3, mark: 0x1f2226 }),
   // 小笠原
   c('maaji', 'マアジ', 'tuna', 0.2, 1, 2, 1.2, 0xd2b24a, 0xdcd8e0, 0xdcae34, { pat: 'lateral', mark: 0xd8c36a }),
-  c('mizukurage', 'ミズクラゲ', 'jelly', 0.16, 1, 2, 1.6, 0xdbe8f5, 0xf5d9e6, 0xeaf2fa),
+  c('mizukurage', 'ミズクラゲ', 'jelly', 0.16, 1, 2, 1.6, 0xdbe8f5, 0xf5d9e6, 0xeaf2fa, { jelly: { kind: 'aurelia' } }),
   c('shiira', 'シイラ', 'dolphin', 1.2, 2, 8, 6, 0x2fa58c, 0xe8d34e, 0x2467b0, { pat: 'spots', mark: 0x1d6f8a }),
   c('manta', 'オニイトマキエイ', 'ray', 4.5, 3, 24, 30, 0x27323d, 0xe9edf0, 0x1d262f),
   // 駿河湾
