@@ -13,6 +13,26 @@ import { Weather } from './fieldWeather.js';
 import { buildExtras } from './fieldExtras.js';
 import { coastFooting, onCoast } from './fieldCoast.js';
 
+/** 川の流れ（f.flow）の向きと速さを (x, z) の m/秒で */
+const flowOf = ({ flow }) => {
+  const a = ((flow?.dir ?? 0) * Math.PI) / 180;
+  return new THREE.Vector2(Math.cos(a), -Math.sin(a)).multiplyScalar(flow?.speed ?? 0);
+};
+
+/** 潮の高さ（m。f.tide = { high: 満潮の高さ, period: 1回りの秒数 }。干潮が f.depth） */
+const tideOf = ({ tide }, t) => (tide ? tide.high * (0.5 - 0.5 * Math.cos((t / tide.period) * Math.PI * 2)) : 0);
+
+/** 川の石と水に浸かった幹を、生き物がよける物として渡す。石は下流の陰にも付く（expedition/lifeAnchors.js・lifeStation.js） */
+function riverFooting(f, solids, heightAt) {
+  const rocks = solids.filter((s) => s.r > 0.35 && !s.tree).map((s) => {
+    const y0 = heightAt(s.x, s.z);
+    return { x: s.x, z: s.z, bx: s.x, bz: s.z, w: s.r * 2, d: s.r * 2, r: s.r, y0, h: Math.max(0.1, s.top - y0), id: 'boulder' };
+  });
+  const trunks = solids.filter((s) => s.tree && Math.max(Math.abs(s.x), Math.abs(s.z)) < f.land.r + 1 && heightAt(s.x, s.z) < f.depth - 1);
+  const balls = trunks.flatMap((s) => Array.from({ length: Math.ceil(f.depth / s.r / 1.5) }, (_, i) => ({ t: 'ball', x: s.x, y: s.r * (0.6 + i * 1.5), z: s.z, r: s.r })));
+  return { solids: [...rocks.map((a) => ({ t: 'ball', x: a.x, y: a.y0 + a.h - a.r, z: a.z, r: a.r })), ...balls], land: [], chunks: [], rocks };
+}
+
 /**
  * 保護区のフィールドの景色（底と陸・波の立つ水面・空・光の筋・漂う粒・岩やサンゴや海藻）。
  * 見ている人が水の上に出たら、かすみ・背景を空気のものに切り替える（update）。
@@ -27,11 +47,14 @@ export function buildFieldScene(f, seed = 1) {
   scene.add(new THREE.HemisphereLight(f.sky, f.deep, f.light * 1.15));
   const sun = new THREE.DirectionalLight(0xffffff, f.light * 0.9);
   sun.position.set(...f.air.sun).multiplyScalar(30);
-  scene.add(sun);
+  if (!f.sunless) scene.add(sun);
+  // 深海：泳ぐ人が持つライト（底の面は fieldLand.js の uLamp で同じように照らす）
+  const lamp = f.sunless ? new THREE.SpotLight(0xe6f3ff, 34, 40, 0.8, 0.75, 1) : null;
+  if (lamp) scene.add(lamp, lamp.target);
 
   // 底の起伏（中はなだらか）と、泳げる範囲の外の陸（fieldLand.js）
   const heightAt = groundHeight(f);
-  const uni = { uTime: { value: 0 }, uFog: { value: new THREE.Color(f.fog) }, uNear: { value: f.near }, uFar: { value: f.far } };
+  const uni = { uTime: { value: 0 }, uFog: { value: new THREE.Color(f.fog) }, uNear: { value: f.near }, uFar: { value: f.far }, uFlow: { value: flowOf(f) }, uLamp: { value: new THREE.Vector4(0, 0, -1, lamp ? 3.4 : 0) } };
   const waves = makeWaves(f.sea, seed);
   const dome = buildSkyDome(f);
   const shore = bakeShore(f, heightAt);
@@ -41,12 +64,13 @@ export function buildFieldScene(f, seed = 1) {
   const rays = buildRays(f, uni, seed);
   const snow = buildSnow(f, uni, seed);
   const parts = [dome, surface, rays, snow];
-  if (f.bed) parts.push(buildGround(f, uni, heightAt));
+  const ground = f.bed ? buildGround(f, uni, heightAt) : null;
+  if (ground) parts.push(ground);
   scene.add(...parts);
   // 水の下と上のかすみ（色・始まり・見えなくなる距離）
   const air = { color: new THREE.Color(f.air.horizon), near: f.air.haze[0], far: f.air.haze[1] };
   const water = { color: new THREE.Color(f.fog), near: f.near, far: f.far };
-  const waterAt = (x, z, t) => f.depth + waveHeight(waves, x, z, t);
+  const waterAt = (x, z, t) => f.depth + tideOf(f, t) + waveHeight(waves, x, z, t);
   let above = null;
   const setAbove = (on) => {
     if (on === above) return;
@@ -59,7 +83,8 @@ export function buildFieldScene(f, seed = 1) {
     [uni.uNear.value, uni.uFar.value] = [m.near, m.far];
     dome.material.uniforms.uAbove.value = on ? 1 : 0;
     snow.visible = !on;
-    rays.visible = !on;
+    rays.visible = !on && !f.sunless;
+    surface.visible = !f.sunless;
     // 上から見る間は水面を透ける物のあとに、下から見る間は先に描く（光の筋・粒が水面に隠れないように）
     surface.renderOrder = on ? 7 : 4;
   };
@@ -171,7 +196,7 @@ export function buildFieldScene(f, seed = 1) {
     scene,
     solids,
     /** 生き物の足場と当たり判定（L字の陸と流氷。expedition/lifeAnchors.js）。無ければ null */
-    footing: coast && { solids: [...coast.solids, ...extras.footing.solids], land: [...coast.land, ...extras.footing.land], chunks: extras.footing.chunks },
+    footing: f.flow ? riverFooting(f, solids, heightAt) : coast && { solids: [...coast.solids, ...extras.footing.solids], land: [...coast.land, ...extras.footing.land], chunks: extras.footing.chunks },
     heightAt,
     waves,
     waterAt,
@@ -195,6 +220,7 @@ export function buildFieldScene(f, seed = 1) {
       wind = weather.at(time);
       waves.windAmp = wind.amp;
       const su = surface.material.uniforms;
+      if (f.tide) su.uTop.value = ground.material.uniforms.uTop.value = f.depth + tideOf(f, time);
       su.uWindAmp.value = wind.amp;
       su.uFoamWind.value = wind.foam;
       su.uSurf.value = shore.any ? (f.sea.surf ?? 0) * Math.sqrt(wind.amp) : 0;
@@ -202,7 +228,12 @@ export function buildFieldScene(f, seed = 1) {
       su.uCloud.value = wind.cloud;
       rays.material.uniforms.uCloud.value = wind.cloud;
       rays.material.uniforms.uRough.value = wind.amp;
-      if (camera) setAbove(camera.position.y > waterAt(camera.position.x, camera.position.z, time) + 0.03);
+      if (camera && lamp) {
+        const d = camera.getWorldDirection(lamp.target.position);
+        uni.uLamp.value.set(d.x, d.y, d.z, uni.uLamp.value.w);
+        lamp.position.copy(camera.position);
+        d.add(camera.position);
+      } else if (camera) setAbove(camera.position.y > waterAt(camera.position.x, camera.position.z, time) + 0.03);
     },
     dispose() {
       // 置き物の形・材質は水槽と共有の物もあるので、まとめた入れ物（InstancedMesh）だけ捨てる

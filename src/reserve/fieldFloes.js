@@ -18,7 +18,10 @@ function shape(land, seed, size) {
   return g.children[0];
 }
 
-export function buildFloes(f, { n, r, ridge = 0 }, rand, heightAt) {
+/** 氷の板を置けない所：岸と、陸域（南極の氷原）では生き物が暮らす範囲 */
+const shut = (f, heightAt, x, z, gap) => (f.land ? Math.max(Math.abs(x), Math.abs(z)) < f.land.r + gap || [-gap, gap].some((d) => heightAt(x + d, z) > f.depth - 1.5) : onCoast(f, x, z, gap));
+
+export function buildFloes(f, { n, r, ridge = 0, glow = 0x2a4650 }, rand, heightAt) {
   const floes = Array.from({ length: 5 }, (_, i) => shape('floe', 11 + i * 7, UNIT));
   const chunks = Array.from({ length: 3 }, (_, i) => shape('chunk', 5 + i * 13, { w: 0.8, h: 0.44, d: 0.64 }));
   const list = [];
@@ -29,7 +32,7 @@ export function buildFloes(f, { n, r, ridge = 0 }, rand, heightAt) {
     const d = Math.sqrt(rand()) * r;
     const [x, z] = [Math.cos(a) * d, Math.sin(a) * d];
     if (Math.hypot(x, z - FIELD.half * 0.7) < w * 0.5 + 3) continue;
-    if (onCoast(f, x, z, w * 0.5 + 0.6)) continue;
+    if (shut(f, heightAt, x, z, w * 0.5 + 0.6)) continue;
     if (list.some((o) => Math.hypot(o.x - x, o.z - z) < (o.w + w) * 0.46)) continue;
     const t = 0.3 + w * 0.07 + rand() * 0.2; // 厚み m
     list.push({ x, z, w, t, yaw: rand() * Math.PI * 2, kind: Math.floor(rand() * floes.length), rubble: w > 3 && rand() < 0.55 ? Math.floor(rand() * chunks.length) : -1, ph: rand() * 6.28, ox: (rand() - 0.5) * w * 0.4, oz: (rand() - 0.5) * w * 0.4, cs: 0.5 + rand() * 1.1, calm: Math.hypot(x, z) < FIELD.half * 1.45 ? 0.25 : 1 });
@@ -41,8 +44,8 @@ export function buildFloes(f, { n, r, ridge = 0 }, rand, heightAt) {
     const [x, z] = rand() < 0.5 ? [d, t] : [t, d];
     return { x, z, s: 1.5 + rand() ** 2 * 5, yaw: rand() * 6.28, kind: Math.floor(rand() * chunks.length) };
   }).filter((o) => onCoast(f, o.x, o.z, -f.coast.shelf[0] - 2));
-  // 下から見た氷が黒い板にならないように、少しだけ自分で光らせる
-  for (const src of [...floes, ...chunks]) src.material.emissive?.set(0x2a4650);
+  // 下から見た氷が黒い板にならないように、少しだけ自分で光らせる（glow）
+  for (const src of [...floes, ...chunks]) src.material.emissive?.set(glow);
   const meshes = floes.map((src, k) => new THREE.InstancedMesh(src.geometry, src.material, Math.max(1, list.filter((o) => o.kind === k).length)));
   const tops = chunks.map((src, k) => new THREE.InstancedMesh(src.geometry, src.material, Math.max(1, list.filter((o) => o.rubble === k).length + piles.filter((o) => o.kind === k).length)));
   const all = [...meshes, ...tops];

@@ -55,6 +55,7 @@ export function lifeAnchors(tank) {
     out.solids.push(...foot.solids);
     out.land.push(...foot.land);
     out.chunks = [...foot.chunks];
+    out.rocks.push(...(foot.rocks ?? [])); // 川の石（渓流魚が下流の陰に付く）
   }
   const contents = tank.getObjectByName('contents');
   if (!contents) return out;

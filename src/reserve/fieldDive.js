@@ -34,6 +34,7 @@ export class FieldDive {
     this.rise = 0; // +1 浮上・-1 潜行
     this.keys = new Set();
     this.depth = 10;
+    this.top = 10 + AIR_TOP;
     this.above = false;
     this.solids = [];
     this.heightAt = () => 0;
@@ -74,8 +75,8 @@ export class FieldDive {
    * フィールドに入ったときの立ち位置：端のほうから中心を向く。
    * 陸域は from（立つ所）と to（向く先）で決め（y は水面からの高さ）、小さな生き物に寄れるように地面からの離れを小さくする
    */
-  start({ depth, solids, heightAt, view, startY }) {
-    Object.assign(this, { depth, solids, heightAt });
+  start({ depth, solids, heightAt, view, startY, ceil }) {
+    Object.assign(this, { depth, solids, heightAt, top: ceil ?? depth + AIR_TOP }); // ceil：水面の無い深海で上がれる高さ
     this.gap = view ? { floor: 0.3, air: 0.7 } : { floor: FIELD.floorGap, air: AIR_GAP };
     this.pos = { x: 0, y: startY ?? Math.min(depth * 0.45, 5), z: FIELD.half * 0.7 };
     this.vel = { x: 0, y: 0, z: 0 };
@@ -174,7 +175,7 @@ export class FieldDive {
     const ground = this.heightAt(p.x, p.z);
     const gap = ground > this.depth ? this.gap.air : this.gap.floor;
     const floor = Math.max(ground + gap, Math.min(this.gap.floor, FIELD.floorGap - 0.5));
-    p.y = Math.max(floor, Math.min(this.depth + AIR_TOP, p.y));
+    p.y = Math.max(floor, Math.min(this.top, p.y));
   }
 
   _apply() {

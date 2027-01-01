@@ -124,7 +124,7 @@ export function makeField({ id, creatures = {}, diver = false, wind = null }) {
   const nabura = new Nabura(stage, f, tank, seed);
   const birds = new Seabirds(stage, nabura, seed);
   syncLife(tank);
-  birds.set([...fly, ...Object.entries(f.birds ?? {}).map(([kind, n]) => ({ kind, n }))]);
+  birds.set(fly);
   if (wind != null) stage.weather.fixed = wind;
   stage.scene.traverse((o) => o.userData.setPixel?.(H / 700));
   let avoidAt = 0;

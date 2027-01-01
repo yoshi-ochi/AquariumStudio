@@ -5,14 +5,16 @@ import * as THREE from 'three';
  * 粒は広がりながら落ちて薄くなる。大きさは m なので、離れて見れば小さく写る
  */
 const MAX = 150;
+/** 保護区の海面（fieldSurface.js）は、上から見る間はほかの透ける物のあと（7）に描くので、しぶき・水煙・潮はそのあとに回す。海の中から見る間は元の順 */
+export const seaOrder = (obj, surf, base) => (_, __, camera) => (obj.renderOrder = camera.position.y > surf ? 8 : base);
 
 export class LeapMist {
-  constructor(surf) {
+  constructor(surf, max = MAX, field = false) {
     this.surf = surf;
     this.p = [];
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAX * 3), 3));
-    geo.setAttribute('aPuff', new THREE.BufferAttribute(new Float32Array(MAX * 3), 3)); // 半径・濃さ・粒ごとの乱数
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(max * 3), 3));
+    geo.setAttribute('aPuff', new THREE.BufferAttribute(new Float32Array(max * 3), 3)); // 半径・濃さ・粒ごとの乱数
     geo.setDrawRange(0, 0);
     const mat = new THREE.ShaderMaterial({
       uniforms: { uH: { value: 800 } },
@@ -34,7 +36,12 @@ export class LeapMist {
     this.points.renderOrder = 1.95;
     this.points.raycast = () => {};
     const size = new THREE.Vector2();
-    this.points.onBeforeRender = (renderer) => (mat.uniforms.uH.value = renderer.getDrawingBufferSize(size).y);
+    const order = field && seaOrder(this.points, surf, 1.95);
+    if (field) this.points.renderOrder = 8;
+    this.points.onBeforeRender = (renderer, scene, camera) => {
+      mat.uniforms.uH.value = renderer.getDrawingBufferSize(size).y;
+      if (order) order(renderer, scene, camera);
+    };
   }
 
   /** 体長 L の体が (x, z) に落ちた。k は量の倍率 */

@@ -228,7 +228,12 @@ export function updateLife(tank, time) {
     if (flow) faceFlow(fish, fish.userData.motion, flow, dt);
   }
   contact(group.children, ctx, dt); // 生き物どうしは触れ合っても食い込まない
-  for (const fish of group.children) if (fish.userData.motion.L >= minL) surfaceSplash(tank, ctx, fish.userData.motion, dt);
+  for (const fish of group.children) {
+    const m = fish.userData.motion;
+    if (m.L < minL) continue;
+    surfaceSplash(tank, ctx, m, dt);
+    if (m.whale) spout(tank, ctx, m, dt);
+  }
   ctx.fx?.update(dt);
   // 発光する生き物：水槽のライトが消えている・暗いほど強く光る（光量は 0.2〜4.0）
   const light = tank.userData.look?.light;
@@ -245,10 +250,17 @@ const DROP_H = 0.08;
 
 const DRIPS = 40; // 跳び上がったペンギンの体から落ちる滴（毎秒）
 
+/** 潮吹き（保護区のクジラ・イルカ）：lifeSurface.js が m.blowN を増やすたびに1回 */
+function spout(tank, ctx, m, dt) {
+  if ((m.blowN ?? 0) === (m.blown ?? 0) || dt <= 0) return;
+  m.blown = m.blowN;
+  if (m.visible && m.ry > ctx.box.surf - m.L * 0.3) splashFx(tank, ctx).spout(m, (m.rx - m.px) / dt, (m.rz - m.pz) / dt);
+}
+
 /** しぶきの部品（最初に要るときに作る） */
 function splashFx(tank, ctx) {
   if (!ctx.fx) {
-    ctx.fx = new LeapFx(ctx.box.surf, (x, z) => insideXZ(ctx.box.whole ?? ctx.box, x, z, 0));
+    ctx.fx = new LeapFx(ctx.box.surf, (x, z) => insideXZ(ctx.box.whole ?? ctx.box, x, z, 0), !!ctx.schools);
     ctx.fx.group.name = FX;
     tank.add(ctx.fx.group);
   }

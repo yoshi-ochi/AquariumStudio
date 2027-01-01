@@ -2,6 +2,9 @@ import { TAU, clamp, clampXZ, ease, kickFactor, randXZ, smooth, solidPush, span,
 import { choose, initUrge, urge } from './lifeMind.js';
 import { claim, depthOf, farPoint, floorY, glideY, groundY, joinShore, landSpots, pickSpot, slopeAt, startPoint } from './lifeShore.js';
 import { SEAL, SEAL_NEED } from './semiData.js';
+import { HERD } from './herdData.js';
+import { threatOf } from './lifeEvade.js';
+import { awayFrom, bearNear, lurking, quarry, seaThreat } from './lifeFlee.js';
 
 // ---- アザラシ：後ろ足を左右に振って泳ぎ、立って浮いて眠り、岩の上で寝そべる ------------------
 
@@ -37,6 +40,7 @@ const DOING = { ashore: 'land', mount: 'land', bottle: 'rest', sleep: 'sleep', b
 /** 上がる陸：前に居た所から離れた陸を先に選ぶ。空きが無ければ、いちばん飽きている先客に、ゆずってもらう */
 function haul(m, ctx) {
   const all = spots(m, ctx);
+  if (ctx.schools) return herdSpot(m, all, false);
   const far = m.was ? all.filter((s) => Math.hypot(s.x - m.was.x, s.z - m.was.z) > m.L * 1.2) : all;
   const spot = pickSpot(m, far, 0.6) ?? pickSpot(m, all, 0.6);
   if (!spot && all.length && m.need.dry > 0.6) {
@@ -44,6 +48,44 @@ function haul(m, ctx) {
     if (o) o.ask = true;
   }
   return spot;
+}
+
+/**
+ * 保護区：同じ種の仲間のそばに上がる（間隔は種ごと。herdData.js）。ほかの種とは体が触れない間をあける。
+ * hurry なら、逃げ込むので近さだけで選ぶ
+ */
+function herdSpot(m, all, hurry) {
+  const gap = HERD[m.c.id] ?? HERD.loose;
+  const near = (o, s) => Math.hypot(o.spot.x - s.x, o.spot.z - s.z) / ((m.L + o.L) / 2);
+  const up = m.shore.filter((o) => o !== m && o.spot);
+  const mates = up.filter((o) => o.sh === m.sh);
+  let best = null;
+  for (const s of all) {
+    if (up.some((o) => near(o, s) < (o.sh === m.sh && !hurry ? gap : 0.45))) continue;
+    const swim = Math.hypot(s.ex - m.x, s.ez - m.z) / m.L;
+    const mate = mates.length ? Math.min(...mates.map((o) => near(o, s))) - gap : 0;
+    const cost = hurry ? swim * (0.9 + 0.2 * m.r()) : mate * 1.5 + swim * 0.12 + m.r() * 0.8;
+    if (!best || cost < best.cost) best = { s, cost };
+  }
+  return best?.s ?? null;
+}
+
+/** 水の中で捕食者に気づいた（lifeFlee.js）：近くの氷・岸へ急いで上がる。空きが無ければ遠ざかる */
+const WET = new Set(['swim', 'breathe', 'bottle', 'sink', 'sleep', 'toLand']);
+function flee(m, ctx, time) {
+  const T = seaThreat(m, ctx, time);
+  if (!T) return;
+  m.rush = time + 3;
+  if (m.st === 'toLand') return;
+  const spot = herdSpot(m, spots(m, ctx), true);
+  if (spot) {
+    claim(m, spot);
+    return go(m, 'toLand', 20);
+  }
+  if (m.st === 'swim' && m.tt < 1.2) return;
+  const p = awayFrom(m, ctx, T.p, m.L * 5);
+  Object.assign(m, { tx: p.x, tz: p.z, ty: yIn(m, ctx, m.r()), tt: 0, over: false });
+  if (m.st !== 'swim') go(m, 'swim', span(m.r, m.S.swim) * 0.5);
 }
 
 /** 足場 s と水ぎわのあいだに、陸の仲間が寝ているか（上がるときは、いるあいだ水ぎわで待つ） */
@@ -57,10 +99,19 @@ function wayOut(m, ctx) {
   return list.sort((a, b) => Math.hypot(a.ex - m.x, a.ez - m.z) - Math.hypot(b.ex - m.x, b.ez - m.z))[0];
 }
 
+/** いちばん近い魚の群れ（3回に1回） */
+function shoal(m, ctx) {
+  if (m.r() > 0.35) return null;
+  const far = (s) => Math.hypot(s.rx - m.rx, s.rz - m.rz);
+  return ctx.schools().filter((s) => threatOf(s, m)).sort((a, b) => far(a) - far(b))[0] ?? null;
+}
+
 /** 次の行動 */
 function think(m, ctx) {
   const n = m.need;
   if (n.air > 0.8) return go(m, 'breathe', span(m.r, m.S.breathe));
+  // アシカの仲間（保護区）：泳いでいるペンギンを見つけると、追いかける。ときどき魚の群れにも突っ込む
+  if (ctx.schools && m.beh.hunt > 0 && !(m.chaseAt > m.now) && (m.prize = quarry(m, ctx, 16) ?? shoal(m, ctx))) return go(m, 'chase', span(m.r, [6, 11]));
   const spot = n.dry > 0.25 ? haul(m, ctx) : null;
   const next = choose(m, [
     spot && { st: 'toLand', score: (n.dry * 0.85 + n.tired * 0.15) * m.S.haul },
@@ -112,7 +163,8 @@ export function initSeal(m, ctx, sh) {
     m.fit = m.fits.free;
     return go(m, 'strand', span(m.r, [4, 20]));
   }
-  const spot = m.r() < 0.45 ? pickSpot(m, spots(m, ctx), 0.6) : null;
+  (sh.members ??= []).push(m);
+  const spot = ctx.schools ? (m.r() < 0.65 ? herdSpot(m, spots(m, ctx), false) : null) : m.r() < 0.45 ? pickSpot(m, spots(m, ctx), 0.6) : null;
   if (spot) {
     claim(m, spot);
     Object.assign(m, { x: spot.x, y: spot.y + m.low, z: spot.z, air: true, onLand: ctx.box.whole, still: true, margin: m.L * 0.3, fit: m.fits.free });
@@ -132,7 +184,8 @@ export function resetSeal(m, ctx) {
 }
 
 const spots = (m, ctx) => {
-  const all = landSpots(m, ctx, { climb: m.S.climb * m.L, deep: m.L * 0.25, flat: 0.34 });
+  // 保護区では、水ぎわの帯だけを細かく調べる（詰めて寝られるように）
+  const all = landSpots(m, ctx, { climb: m.S.climb * m.L, deep: m.L * 0.25, flat: 0.34, strip: ctx.schools ? m.L * 2.4 : undefined });
   return all.filter((s) => s.d < Math.max(m.L * 1.4, Math.min(m.L * 2.2, all.near * 1.3))); // 水ぎわに近い足場だけ
 };
 
@@ -207,7 +260,7 @@ const ST = {
     const f = sprintFactor(m, m.beh, dt, m.r) * kickFactor(m, m.beh, dt, 3.2); // 数回振っては滑る
     m.tt += dt;
     if (Math.hypot(m.tx - m.x, m.tz - m.z) < Math.min(m.L * 0.9, Math.max(ctx.box.hx, ctx.box.hz) * 0.35) || m.tt > 14) aim(m, ctx);
-    steer(m, ctx, dt, m.tx, m.ty, m.tz, m.cs * f, { turn: Math.max(0.9, (m.v / m.L) * 1.6) });
+    steer(m, ctx, dt, m.tx, m.ty, m.tz, m.cs * (m.hurry ? 2 : f), { turn: Math.max(0.9, (m.v / m.L) * 1.6) });
     m.roll = ease(m.roll, m.over ? Math.PI : 0, 1.6, dt); // 仰向けで泳ぎ、底や周りを見上げるように探る
     m.fit = m.fits.swim;
     if ((m.t -= dt) <= 0 || m.need.air >= 1) think(m, ctx);
@@ -243,6 +296,20 @@ const ST = {
     m.y = ease(m.y, noseUp(m, ctx, a) + Math.sin(time * 0.9 + m.ph) * m.L * 0.018, 1.8, dt);
     if ((m.t -= dt) <= 0) go(m, 'sink', 2.6);
   },
+  chase(m, ctx, dt) {
+    // 追いかける：相手が陸へ逃げるか、疲れるまで
+    const q = m.prize;
+    m.still = false;
+    m.fit = m.fits.swim;
+    m.arch0 = ease(m.arch0, 0, 4, dt);
+    m.roll = ease(m.roll, 0, 3, dt);
+    steer(m, ctx, dt, q.rx, Math.min(q.ry, ctx.box.surf - m.L * 0.14), q.rz, m.cs * 1.5, { turn: Math.max(1.8, (m.v / m.L) * 1.6) });
+    if ((m.t -= dt) > 0 && !q.air && !q.onLand && q.visible !== false) return;
+    m.prize = null;
+    m.chaseAt = m.now + span(m.r, [40, 90]);
+    aim(m, ctx);
+    go(m, 'breathe', span(m.r, m.S.breathe));
+  },
   sink(m, ctx, dt) {
     // 頭を上にしたまま、しっぽの方から静かに沈んで、向きを変えて泳ぎ出す
     settle(m, dt);
@@ -276,7 +343,7 @@ const ST = {
     m.roll = ease(m.roll, 0, 3, dt);
     const far = Math.hypot(s.ex - m.x, s.ez - m.z);
     m.pass = far < m.L * 1.5; // 水ぎわの浅い坂には、よけずに寄る
-    const near = steer(m, ctx, dt, s.ex, ctx.box.surf - m.L * 0.14, s.ez, m.cs, { turn: 1.8 });
+    const near = steer(m, ctx, dt, s.ex, ctx.box.surf - m.L * 0.14, s.ez, m.cs * (m.hurry ? 2 : 1), { turn: m.hurry ? 2.6 : 1.8 });
     const up = m.y > ctx.box.surf - m.L * 0.6; // 深い所から、氷を突き抜けて上がらない
     if ((near || (far < m.L * 0.35 && up)) && !taken(m, s)) Object.assign(go(m, 'mount', 0), { from: { x: m.x, y: m.y, z: m.z } });
     else if ((m.t -= dt) <= 0) {
@@ -286,15 +353,19 @@ const ST = {
     }
   },
   mount(m, ctx, dt) {
-    slide(m, ctx, dt, m.from, { x: m.spot.x, y: m.spot.y + m.low, z: m.spot.z }, 2.4, 0.55);
+    slide(m, ctx, dt, m.from, { x: m.spot.x, y: m.spot.y + m.low, z: m.spot.z }, m.hurry || m.fast ? 1.3 : 2.4, 0.55);
     if (m.p < 1) return;
     Object.assign(m, { wait: span(m.r, [6, 16]), crawl: null, ask: false });
     go(m, 'ashore', 0);
   },
   ashore(m, ctx, dt, time) {
     const { need } = m;
+    const bear = bearNear(m, ctx); // 熊が寄って来た：水へ
+    if (bear) (m.fast = true), (need.stay = 1);
     if (m.p === 0) {
       lounge(m, ctx, dt, time);
+      if (!bear && need.stay >= 1 && lurking(m, ctx, m.spot.ex, m.spot.ez)) need.stay = 0.7; // 水に捕食者がいる間は、陸にとどまる
+      if (bear) return void ((m.p = 1), (m.t = 0), (m.ask = false), (m.why = 'bear'));
       if (m.ask || (need.stay >= 1 && need.tired < 0.3)) (m.p = 1), (m.t = 0), (m.ask = false), (m.why = need.stay >= 1 ? 'bored' : 'yield');
       return;
     }
@@ -309,13 +380,14 @@ const ST = {
     m.roll = ease(m.roll, 0, 3, dt);
     glideY(m, groundY(ctx, m.x, m.z) + m.low, m.L, dt);
     const want = Math.atan2(-(m.spot.ez - m.z), m.spot.ex - m.x);
-    m.yaw = turnTo(m.yaw, want, 1.1 * dt);
+    m.yaw = turnTo(m.yaw, want, (m.fast ? 2.6 : 1.1) * dt);
     if (Math.abs(wrap(want - m.yaw)) < 0.15) Object.assign(go(m, 'slip', 0), { from: { x: m.x, y: m.y, z: m.z } });
   },
   slip(m, ctx, dt) {
-    slide(m, ctx, dt, m.from, { x: m.spot.ex, y: Math.max(floorY(ctx) + m.low, ctx.box.surf - m.L * 0.3), z: m.spot.ez }, 1.5, -0.6);
+    slide(m, ctx, dt, m.from, { x: m.spot.ex, y: Math.max(floorY(ctx) + m.low, ctx.box.surf - m.L * 0.3), z: m.spot.ez }, m.fast ? 0.9 : 1.5, -0.6);
     if (m.p < 1) return;
     m.was = { x: m.spot.x, z: m.spot.z };
+    m.fast = false;
     claim(m, null);
     Object.assign(m, { air: false, onLand: null, still: false, margin: m.wall0, fit: m.fits.swim, v: m.cs * 0.6 });
     aim(m, ctx);
@@ -344,6 +416,9 @@ function slide(m, ctx, dt, a, b, dur, lean) {
 export function seal(m, ctx, dt, time) {
   if (dt <= 0) return;
   urge(m, SEAL_NEED, DOING[m.st] ?? 'swim', dt * (m.S.slow ?? 1));
+  m.now = time;
+  if (WET.has(m.st)) flee(m, ctx, time);
+  m.hurry = (m.rush ?? 0) > time;
   ST[m.st](m, ctx, dt, time);
   clampXZ(m.onLand ?? ctx.box, m, m.margin);
 }

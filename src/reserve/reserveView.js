@@ -11,6 +11,7 @@ import { canProtect, fitText } from './parcelFit.js';
 import { LOCALE, t } from '../i18n/i18n.js';
 
 const num = (n) => Math.round(n).toLocaleString(LOCALE);
+const KIND = { sea: t('海域'), fresh: t('淡水域'), land: t('陸域') };
 const pct = (x) => `${Math.round(x * 100)}%`;
 
 /**
@@ -43,8 +44,8 @@ export class ReserveView {
       return `<button class="rv-cell ${p.kind} ${open ? 'open' : ''} ${this.sel === p.id ? 'sel' : ''}" data-act="rv-pick" data-id="${p.id}"><b>${p.name}</b><span class="rv-icons">${icons}</span><small>${job ? t('工事中') : open ? t('{0}匹{1}', [num(r.count(p.id)), p.field ? t(' ・ 入る') : '']) : t('未整備')}</small></button>`;
     };
     const row = (kind) => PARCELS.filter((p) => p.kind === kind).map(cell).join('');
-    const map = `<div class="rv-map"><div class="rv-sea">${row('sea')}</div><div class="rv-land">${row('land')}</div></div>`;
-    return `${sum}<p class="gs-empty">${t('上の8区画が海域、下の4区画が陸域です。区画をタップして整備します。整備が済んだ区画はタップで中に入れます（泳いで見て回り、中で生き物を追加します）。')}</p>${map}${this.sel ? this._parcel(getParcel(this.sel)) : ''}`;
+    const map = `<div class="rv-map"><div class="rv-sea">${row('sea')}</div><div class="rv-fresh">${row('fresh')}</div><div class="rv-land">${row('land')}</div></div>`;
+    return `${sum}<p class="gs-empty">${t('上から海域・淡水域・陸域です。区画をタップして整備します。整備が済んだ区画はタップで中に入れます（泳いで見て回り、中で生き物を追加します）。')}</p>${map}${this.sel ? this._parcel(getParcel(this.sel)) : ''}`;
   }
 
   /** フィールドの中で出す一覧：その区画の生き物と、在庫から入れられる生き物 */
@@ -57,7 +58,7 @@ export class ReserveView {
   _parcel(p, inField = false) {
     const r = this.reserve;
     const job = this.builder.job('reserve', p.id);
-    const head = inField ? '' : `<h4 class="gs-sub">${p.name}（${p.kind === 'sea' ? t('海域') : t('陸域')}）</h4><p class="gs-empty">${t('{0} ・ 維持費 毎時 {1}', [p.text, coin(p.upkeep)])}</p>`;
+    const head = inField ? '' : `<h4 class="gs-sub">${p.name}（${KIND[p.kind]}）</h4><p class="gs-empty">${t('{0} ・ 維持費 毎時 {1}', [p.text, coin(p.upkeep)])}</p>`;
     if (job) return `${head}<div class="gs-row"><div class="gs-info"><b>${t('整備中')}</b>${jobHtml(job)}</div>${boostButton(job)}</div>`;
     if (!r.isOpen(p.id)) {
       return `${head}<button data-act="rv-open" data-id="${p.id}" class="primary tv-wide" ${this.economy.canAfford(p.cost) ? '' : 'disabled'}>${ib('hammer', t('整備する'), `${coin(p.cost)}${timeNote(PARCEL_BUILD_SECONDS)}`)}</button>`;

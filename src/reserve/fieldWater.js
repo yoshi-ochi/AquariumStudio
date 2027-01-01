@@ -18,9 +18,9 @@ export function buildSnow(f, uni, seed) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const mat = new THREE.ShaderMaterial({
     uniforms: { ...uni, uBox: { value: BOX }, uTop: { value: f.depth }, uPx: { value: 1 } },
-    vertexShader: `uniform float uTime; uniform float uBox; uniform float uPx; varying float vA;
+    vertexShader: `uniform float uTime; uniform float uBox; uniform float uPx; uniform vec2 uFlow; varying float vA;
       void main() {
-        vec3 drift = vec3(uTime * 0.05, -uTime * 0.03, uTime * 0.035) + 0.15 * sin(position.yzx * 3.0 + uTime * 0.4);
+        vec3 drift = vec3(uTime * 0.05, -uTime * 0.03, uTime * 0.035) + 0.15 * sin(position.yzx * 3.0 + uTime * 0.4) + vec3(uFlow.x, 0.0, uFlow.y) * uTime * 0.5;
         vec3 p = mod(position + drift - cameraPosition + uBox * 0.5, uBox) - uBox * 0.5 + cameraPosition;
         vec4 mv = viewMatrix * vec4(p, 1.0);
         float d = -mv.z;

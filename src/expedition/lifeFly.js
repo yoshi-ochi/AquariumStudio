@@ -4,6 +4,7 @@ import { buildCreature } from './creatureBuilder.js';
 import { canFly, flyForm, hubOf } from './creatureBirdFly.js';
 import { FLIGHT } from './birdFlight.js';
 import { flyFloor } from './lifeFlyFloor.js';
+import { bearNear, birdAlarm } from './lifeFlee.js';
 
 /**
  * 飛ぶ鳥（保護区のフィールドだけ。水槽では飛ばない）。lifeWade.js の「歩く・浮く」と行き来する。
@@ -67,8 +68,10 @@ function start(m, st) {
 }
 
 /** 地上・水面にいる間：時間が来たら飛び立つ。群れの種は、1羽が飛ぶと続く */
-export function mayFly(m, ctx, dt) {
-  if (!m.wing || (m.flyIn -= dt) > 0) return false;
+export function mayFly(m, ctx, dt, time) {
+  if (!m.wing) return false;
+  const alarm = birdAlarm(m, ctx, time); // 捕食者が近い：すぐ飛び立ち、群れも続く
+  if ((m.flyIn -= dt) > 0 && !alarm) return false;
   const hub = hubOf(m.c.id) ?? flightOf(m);
   start(m, 'up');
   // 飛び立つ向き：いまの向きに近く、行く手に崖のないほう
@@ -79,7 +82,7 @@ export function mayFly(m, ctx, dt) {
   m.y += hub.y * m.L;
   m.pitch = hub.tilt;
   m.v = m.air0.v * 0.25;
-  if (m.wing.tags.has('g') || m.wing.tags.has('v')) for (const o of m.sh.members) if (o !== m && !o.fly && m.r() < 0.75) o.flyIn = Math.min(o.flyIn, 0.2 + m.r() * 3);
+  if (m.wing.tags.has('g') || m.wing.tags.has('v')) for (const o of m.sh.members) if (o !== m && !o.fly && (alarm || m.r() < 0.75)) o.flyIn = Math.min(o.flyIn, alarm ? 0.1 + m.r() * 0.9 : 0.2 + m.r() * 3);
   return true;
 }
 
@@ -102,8 +105,12 @@ function landing(m, ctx) {
   const { surf } = ctx.box;
   const { S } = m;
   let best = null;
+  const flock = m.wing.tags.has('g') || m.wing.tags.has('v');
+  const down = flock ? m.sh.members.filter((o) => o !== m && o.spot) : []; // 降りている・降りる途中の仲間
   for (let i = 0; i < 14; i++) {
-    const p = randXZ({ box: ctx.box.whole ?? ctx.box }, m);
+    // 群れの種は、まず仲間のそばを探す
+    const by = i < 9 && down.length ? down[Math.floor(m.r() * down.length)] : null;
+    const p = randXZ({ box: ctx.box.whole ?? ctx.box }, m, by?.spot, 0.3 + m.L * 5);
     const g = groundY(ctx, p.x, p.z);
     const float = surf - S.sink * m.L;
     if (g < float && (S.stand || S.still)) continue;
@@ -112,8 +119,8 @@ function landing(m, ctx) {
     if ([0.2, 0.4, 0.6, 0.8, 0.92].some((k) => floorAt(ctx, m.x + (p.x - m.x) * k, m.z + (p.z - m.z) * k) + 0.4 > m.y + (y + m.L * 0.5 - m.y) * k + 0.4 * k)) continue; // 途中に崖がある
     const near = Math.min(...m.shore.map((o) => (o.spot ? Math.hypot(o.spot.x - p.x, o.spot.z - p.z) / (m.L + o.L) : 9)), 9);
     if (near < 0.45) continue;
-    const mate = Math.min(...m.sh.members.map((o) => (o === m || o.fly ? 20 : Math.hypot(o.x - p.x, o.z - p.z))));
-    const cost = Math.hypot(p.x - m.x, p.z - m.z) * 0.3 + mate * 0.4 + m.r() * 5;
+    const mate = Math.min(20, ...(flock ? down.map((o) => Math.hypot(o.spot.x - p.x, o.spot.z - p.z)) : m.sh.members.filter((o) => o !== m && !o.fly).map((o) => Math.hypot(o.x - p.x, o.z - p.z))));
+    const cost = Math.hypot(p.x - m.x, p.z - m.z) * (flock ? 0.12 : 0.3) + mate * (flock ? 1 : 0.4) + m.r() * (flock ? 2.5 : 5) + (bearNear(m, ctx, p.x, p.z) ? 20 : 0);
     if (!best || cost < best.cost) best = { ...p, y, cost };
   }
   return best;
@@ -250,8 +257,11 @@ const STATES = {
       if (water && over > 1.5 && f.t < AIR[style][1] * 0.8) (f.st = 'dive'), (f.p = 0);
     }
     if ((f.t -= dt) > 0) return;
-    if ((f.spot = landing(m, ctx))) (f.st = 'down'), (f.p = 0), claim(m, { x: f.spot.x, z: f.spot.z });
-    else f.t = 5 + 5 * m.r();
+    if ((f.spot = landing(m, ctx))) {
+      (f.st = 'down'), (f.p = 0), claim(m, { x: f.spot.x, z: f.spot.z });
+      // 群れの種は、1羽が降りると続く
+      if (tags.has('g') || tags.has('v')) for (const o of m.sh.members) if (o.fly?.st === 'air' && m.r() < 0.75) o.fly.t = Math.min(o.fly.t, 1 + m.r() * 7);
+    } else f.t = 5 + 5 * m.r();
   },
 
   /** 飛び込み：翼をたたんで水面へ落ちる。泳ぐ鳥はそのまま浮き、ほかは水面からすぐ飛び立つ */

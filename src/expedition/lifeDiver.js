@@ -1,7 +1,9 @@
 import { TAU, clamp, clampXZ, ease, randXZ, smooth, span, sprintFactor, steer, turnTo, wrap, landFit } from './lifeKit.js';
 import { choose, initUrge, urge } from './lifeMind.js';
-import { arcY, bedY, claim, clearLine, depthOf, farPoint, floorY, glideY, joinShore, landPath, landSpots, pickSpot, spread, startPoint, stepOnto } from './lifeShore.js';
+import { arcY, bedY, claim, clearLine, depthOf, farPoint, floorY, glideY, groundY, joinShore, landPath, landSpots, pickSpot, spread, startPoint, stepOnto } from './lifeShore.js';
 import { DIVER, DIVER_NEED } from './semiData.js';
+import { awayFrom, seaThreat } from './lifeFlee.js';
+import { campSpot, colonyOf, colonyStep, seatFirst, shuffleTo } from './lifeColony.js';
 
 // ---- ペンギン：翼で「飛ぶ」ように泳ぎ、水面で休み、陸へ跳び上がって歩く --------------------
 
@@ -68,7 +70,10 @@ export function initDiver(m, ctx, sh) {
   clampXZ(box, m, m.margin);
   m.stand = 0;
   m.fit = m.fits.swim;
-  const spot = m.r() < 0.5 && pickSpot(m, spots(m, ctx));
+  // 保護区の広い陸では、同じ種が1つの群れになって立つ（lifeColony.js）
+  const C = colonyOf(m, ctx, sh, edges(m, ctx));
+  const own = C && m.r() < 0.78 ? seatFirst(m, C) : null;
+  const spot = C ? own && campSpot(own.x, groundY(ctx, own.x, own.z), own.z) : m.r() < 0.5 && pickSpot(m, spots(m, ctx));
   if (spot) {
     claim(m, spot);
     Object.assign(m, { x: spot.x, y: spot.y, z: spot.z, stand: 1, air: true, onLand: box.whole, fit: m.fits.land, margin: L * 0.22, gx: spot.x, gz: spot.z, wait: span(m.r, [1, 8]) });
@@ -89,8 +94,8 @@ export function resetDiver(m, ctx) {
   go(m, 'swim', span(m.r, m.S.swim));
 }
 
-/** 歩く。着いたら true。重心を左右の足へ乗せ替えるので、体が振り子のように揺れる */
-function waddle(m, dt, gx, gz) {
+/** 歩く。着いたら true。重心を左右の足へ乗せ替えるので、体が振り子のように揺れる。k は速さの倍率 */
+function waddle(m, dt, gx, gz, k = 1) {
   const S = m.S;
   const dx = gx - m.x;
   const dz = gz - m.z;
@@ -100,7 +105,7 @@ function waddle(m, dt, gx, gz) {
   if (!there) m.yaw = turnTo(m.yaw, want, 2.2 * dt);
   const off = there ? 0 : Math.abs(wrap(want - m.yaw));
   // 体の向いている方へだけ歩く。大きくずれている間は、その場で足踏みして向き直る
-  m.v = ease(m.v, there ? 0 : S.walk * m.L * Math.max(0, Math.cos(Math.min(off * 1.4, Math.PI / 2))), 5, dt);
+  m.v = ease(m.v, there ? 0 : S.walk * k * m.L * Math.max(0, Math.cos(Math.min(off * 1.4, Math.PI / 2))), 5, dt);
   const s = Math.min(m.v * dt, d);
   m.x += Math.cos(m.yaw) * s;
   m.z -= Math.sin(m.yaw) * s;
@@ -111,6 +116,27 @@ function waddle(m, dt, gx, gz) {
   m.pitch = ease(m.pitch, -0.06 * move, 4, dt);
   Object.assign(m.pose, { amp: S.step * Math.max(move, off > 0.1 ? 0.4 : 0), ph: m.step });
   return there;
+}
+
+/** 群れの中で、列を作って歩く・立つ（保護区。lifeColony.js）。群れの動きをしていなければ false */
+function troop(m, ctx, dt, time) {
+  const g = colonyStep(m, ctx, dt, time, edges(m, ctx));
+  if (!g) return false;
+  const d = Math.hypot(g.x - m.x, g.z - m.z);
+  // 立っている間は、少し押されたくらいでは歩き直さない
+  const still = m.rest ? d < m.L * 0.3 : d < m.L * 0.08;
+  m.rest = still;
+  if (still) {
+    m.v = ease(m.v, 0, 5, dt);
+    m.pitch = ease(m.pitch, 0, 4, dt);
+    if (g.yaw === undefined || !shuffleTo(m, g.yaw, dt)) (m.pose.amp = ease(m.pose.amp, 0, 6, dt)), (m.roll = ease(m.roll, 0, 5, dt));
+  } else waddle(m, dt, g.x, g.z, g.k);
+  m.bump = 0;
+  (m.gx = m.x), (m.gz = m.z);
+  if (m.spot) (m.spot.x = g.x), (m.spot.z = g.z);
+  m.stand = ease(m.stand, 1, 8, dt);
+  m.pose.a = ease(m.pose.a, 0, 6, dt);
+  return true;
 }
 
 /** 陸・浅い底で、立ち止まっては歩く */
@@ -139,7 +165,8 @@ function wings(m, dt, on, hz = 1) {
   m.roll = ease(m.roll, clamp(-w * 0.4, -0.9, 0.9), 4, dt);
 }
 
-const spots = (m, ctx) => landSpots(m, ctx, { climb: m.S.climb * m.L, deep: m.L * 0.35 });
+// 保護区の広い陸では、水ぎわの帯だけを細かく調べる（奥の居場所は lifeColony.js が決める）
+const spots = (m, ctx) => landSpots(m, ctx, { climb: m.S.climb * m.L, deep: m.L * 0.35, strip: ctx.schools ? Math.max(m.L * 3, 1.2) : undefined });
 /** 跳び上がる・飛び込むのは水ぎわの足場だけ（奥へは歩いて行く） */
 const EDGE = 1.2;
 /** 水ぎわまでの距離の上限。坂はなだらかなぶん、いちばん近い足場でも水ぎわから離れる */
@@ -187,6 +214,27 @@ function decide(m, ctx) {
   return go(m, 'swim', span(m.r, S.swim) * 0.7);
 }
 
+/** 水の中で捕食者に追われたら（保護区。lifeFlee.js）：いちばん近い岸へ、水面を跳ねながら逃げる。上がれる所が無ければ遠ざかる */
+function flee(m, ctx, time) {
+  const T = seaThreat(m, ctx, time);
+  if (!T) return;
+  m.rush = time + 3;
+  if (m.spot) return; // もう陸へ向かっている
+  const spot = pickSpot(m, edges(m, ctx), 0.3);
+  if (!spot) {
+    if (m.st === 'swim' && m.tt < 1) return;
+    const p = awayFrom(m, ctx, T.p, m.L * 8);
+    Object.assign(m, { tx: p.x, tz: p.z, ty: inLayer(m, ctx, 0.3, 0.95), tt: 0 });
+    return m.st === 'swim' ? undefined : go(m, 'swim', span(m.r, m.S.swim) * 0.5);
+  }
+  claim(m, spot);
+  const d = Math.hypot(spot.ex - m.x, spot.ez - m.z);
+  if (m.S.leaps && m.st !== 'leap' && d > m.L * 6 && clearLine(m, ctx, spot.ex, ctx.box.surf - m.L * 0.2, spot.ez)) return Object.assign(go(m, 'leap', 12), { tx: spot.ex, tz: spot.ez, run: 0, y1: m.y });
+  if (m.st === 'leap') return Object.assign(m, { tx: spot.ex, tz: spot.ez, t: 12 });
+  go(m, 'toLand', 14);
+}
+const WET = new Set(['swim', 'float', 'leap', 'toLand']);
+
 const ST = {
   walk(m, ctx, dt) {
     strut(m, ctx, dt, () => randXZ(ctx, m, { x: m.x, z: m.z }, m.L * 3));
@@ -202,7 +250,7 @@ const ST = {
     m.tt += dt;
     if (Math.hypot(m.tx - m.x, m.tz - m.z) < near(m, ctx) || m.tt > 9) aim(m, ctx);
     const R = clamp(Math.min(ctx.box.hx, ctx.box.hz) * 0.5, m.L * 0.35, m.L * 1.2); // 曲がりの半径
-    steer(m, ctx, dt, m.tx, m.ty, m.tz, m.cs * f * (slide ? 0.75 : 1), { turn: Math.max(1.2, m.v / R) });
+    steer(m, ctx, dt, m.tx, m.ty, m.tz, m.cs * (m.hurry ? 2 : f * (slide ? 0.75 : 1)), { turn: Math.max(1.2, m.v / R) });
     wings(m, dt, slide ? 0.08 : 1, 0.7 + 0.3 * f);
     m.fit = m.fits.swim;
     if ((m.t -= dt) <= 0) decide(m, ctx);
@@ -236,7 +284,7 @@ const ST = {
     // 速く泳ぎながら、息つぎのために水面を低く跳び越える。1回に体長の約4倍進み、空中は3割。跳び出す角度は約32°
     const { surf } = ctx.box;
     const { L } = m;
-    const v = m.cs * 1.5;
+    const v = m.cs * (m.hurry ? 2.2 : 1.5);
     steer(m, ctx, dt, m.tx, m.y, m.tz, v, { turn: 1.2 });
     m.run += m.v * dt;
     const q = (m.run / (L * 4)) % 1;
@@ -254,6 +302,7 @@ const ST = {
     if (Math.hypot(m.tx - m.x, m.tz - m.z) < L * 1.2 || (m.t -= dt) <= 0) {
       if (m.y > surf) return; // 空中では終えない
       m.air = false;
+      if (m.spot) return void go(m, 'toLand', 14); // 岸へ逃げてきた
       aim(m, ctx, 0.2, 0.7);
       go(m, 'swim', span(m.r, m.S.swim) * 0.5);
     }
@@ -262,7 +311,7 @@ const ST = {
     const s = m.spot;
     const far = Math.hypot(s.ex - m.x, s.ez - m.z);
     m.pass = far < m.L * 1.5; // 水ぎわの浅い坂には、よけずに寄る
-    const near = steer(m, ctx, dt, s.ex, Math.max(bedY(ctx, s.ex, s.ez) + m.L * 0.16, ctx.box.surf - m.L * 0.45), s.ez, m.cs * 1.15, { turn: Math.max(2, (m.v / m.L) * 2) });
+    const near = steer(m, ctx, dt, s.ex, Math.max(bedY(ctx, s.ex, s.ez) + m.L * 0.16, ctx.box.surf - m.L * 0.45), s.ez, m.cs * (m.hurry ? 2.2 : 1.15), { turn: Math.max(2, (m.v / m.L) * 2) });
     wings(m, dt, 1, 1.15);
     m.fit = m.fits.swim;
     if (near || far < m.L * 0.4) Object.assign(go(m, 'hop', 0), { from: { x: m.x, y: m.y, z: m.z }, dur: leapTime(m, m, s) });
@@ -294,10 +343,16 @@ const ST = {
     if (m.p >= 1) {
       Object.assign(m, { stand: 1, v: 0, gx: s.x, gz: s.z, wait: span(m.r, [1.5, 5]) });
       m.did = 'land';
+      (m.out = false), (m.rest = false), (m.rank = undefined);
+      if (m.sh.colony) claim(m, campSpot(s.x, s.y, s.z));
       go(m, 'ashore', Infinity);
     }
   },
   ashore(m, ctx, dt, time) {
+    if (troop(m, ctx, dt, time)) {
+      stepOnto(m, ctx, dt);
+      return void (m.air = true);
+    }
     const all = spots(m, ctx);
     strut(m, ctx, dt, () => {
       // 近くの空いた足場へ（あいだに段差や水が無い、続いた所だけ。並べた陸のブロックは渡って行ける）
@@ -364,6 +419,8 @@ export function diver(m, ctx, dt, time) {
   const st = DOING[m.st] ?? 'swim';
   urge(m, DIVER_NEED, st, dt);
   if (m.st === 'ashore') m.need.stay = Math.min(1, m.need.stay + (dt / DIVER_NEED.stay.land) * away(m, true) * 0.8); // 仲間が水にいると、自分も行きたくなる
+  if (WET.has(m.st)) flee(m, ctx, time);
+  m.hurry = (m.rush ?? 0) > time;
   ST[m.st](m, ctx, dt, time);
   m.yaw0 = m.yaw;
   clampXZ(m.onLand ?? ctx.box, m, m.margin);

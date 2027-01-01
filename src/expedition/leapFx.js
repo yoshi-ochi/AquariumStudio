@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { LeapMist } from './leapMist.js';
+import { LeapMist, seaOrder } from './leapMist.js';
+import { BlowFx } from './blowFx.js';
 
 /**
  * 水面のしぶき（跳躍・飛び込みで、生き物が水へ落ちたとき。ペンギンは陸へ跳び上がるときも）。座標は水槽ローカル。
@@ -18,19 +19,22 @@ const UP = new THREE.Vector3(0, 1, 0);
 
 export class LeapFx {
   /** surf は水面の高さ、inside(x, z) は水槽の中か */
-  constructor(surf, inside) {
+  constructor(surf, inside, field = false) {
     this.surf = surf;
+    this.field = field; // 保護区のフィールド
     this.inside = inside;
     this.group = new THREE.Group();
     this.group.name = 'leapFx';
     const dropMat = new THREE.MeshBasicMaterial({ color: 0xf2f9ff, transparent: true, opacity: 0.85, toneMapped: false, depthWrite: false });
     this.drops = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), dropMat, DROPS);
     this.drops.renderOrder = 1.9; // 水（1）の後・ガラス（2）の前：水面の色で沈まないように
+    if (field) this.drops.onBeforeRender = seaOrder(this.drops, surf, 1.9);
     this.drops.frustumCulled = false;
     this.drops.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.drops.count = 0;
     this.group.add(this.drops);
     this.mist = null; // 大きな生き物が跳んだときに作る
+    this.blow = null; // クジラ・イルカが潮を吹いたときに作る（保護区）
     this.d = []; // { x, y, z, vx, vy, vz, g, r }
   }
 
@@ -41,7 +45,7 @@ export class LeapFx {
   splash(x, z, L, v, { fx = 0, fz = 0, k = 1, up = 1 } = {}) {
     const g = Math.max(0.5, (v * v) / (L * 1.4)); // しぶきは体長の半分ほどまで上がる重力にする
     if (L >= BIG) {
-      if (!this.mist) this.group.add((this.mist = new LeapMist(this.surf)).points);
+      if (!this.mist) this.group.add((this.mist = new LeapMist(this.surf, undefined, this.field)).points);
       this.mist.burst(x, z, L, k);
       k *= 2;
     }
@@ -63,6 +67,15 @@ export class LeapFx {
     }
   }
 
+  /** 潮吹き。m はクジラ・イルカの動き（lifeMotion.js）、(vx, vz) は体の速さ */
+  spout(m, vx, vz) {
+    if (!this.blow) this.group.add((this.blow = new BlowFx(this.surf)).points);
+    const { kind, high } = m.whale;
+    const size = m.L / m.c.len;
+    const head = m.L * (kind === 'slant' ? 0.44 : 0.33); // 噴気孔の位置（マッコウクジラは頭の先）
+    this.blow.spout(m.rx + Math.cos(m.ryaw) * head, this.surf + m.L * 0.02, m.rz - Math.sin(m.ryaw) * head, m.ryaw, vx, vz, kind, high * Math.sqrt(size)); // 体を縮めて見せる種でも、潮は低くなりすぎないように
+  }
+
   /** ぬれた体から滴が落ちる。(x, y, z) は体の中心、(vx, vz) は体の速さ */
   drip(x, y, z, L, vx, vz) {
     if (this.d.length >= DROPS) return;
@@ -76,6 +89,7 @@ export class LeapFx {
 
   update(dt) {
     this.mist?.update(dt);
+    this.blow?.update(dt);
     if (!this.busy) return;
     // 水面より下へ落ちたら・ガラスまで飛んだら消える
     this.d = this.d.filter((p) => {

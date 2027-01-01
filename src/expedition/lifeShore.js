@@ -14,7 +14,7 @@ export const depthOf = (ctx) => Math.max(0, ctx.box.surf - floorY(ctx));
 /** 足の下の高さ：床・陸地・硬い置き物の上 */
 export function groundY(ctx, x, z, pad = 0) {
   const { land } = ctx.box;
-  return Math.max(land && x > land.x0 ? land.y : floorY(ctx), solidTop(ctx.anchors?.solids ?? [], x, z, pad));
+  return Math.max(land && x > land.x0 ? land.y + (land.relief?.(x, z) ?? 0) : floorY(ctx), solidTop(ctx.anchors?.solids ?? [], x, z, pad));
 }
 
 /** 泳ぐ生き物から見た底の高さ（浮いている流氷は、下をくぐれるので数えない） */
@@ -105,9 +105,10 @@ function entryOf(ctx, p, L, margin, deep) {
 
 /**
  * 上がれる場所の一覧 [{ x, y, z, ex, ez, d }]（ex, ez は水ぎわの水の中、d はそこまでの水平の距離）。置き物が変わるまで覚えておく。
+ *   strip 陸地（box.land）を調べる、水ぎわからの幅（m。無ければ奥まで）
  *   climb 水面からの高さの上限（m）・deep 水ぎわに要る水深（m）・flat 平らさを確かめる半径（体長の倍数。寝そべる生き物は広く）
  */
-export function landSpots(m, ctx, { climb, deep, flat = 0.14 }) {
+export function landSpots(m, ctx, { climb, deep, flat = 0.14, strip }) {
   const key = `${m.c.id}:${m.L.toFixed(3)}`;
   if (ctx.shoreSig !== ctx.sig) (ctx.shoreSig = ctx.sig), (ctx.shore = new Map());
   if (ctx.shore.has(key)) return ctx.shore.get(key);
@@ -116,7 +117,8 @@ export function landSpots(m, ctx, { climb, deep, flat = 0.14 }) {
   const { L } = m;
   const margin = Math.min(m.margin, L * 0.3);
   const { land } = box;
-  const deck = land && { x: (land.x0 + land.x1) / 2, z: 0, w: land.x1 - land.x0, d: land.hz * 2, y0: 0, h: land.y };
+  const wide = land && Math.min(land.x1 - land.x0, strip ?? Infinity);
+  const deck = land && { x: land.x0 + wide / 2, z: 0, w: wide, d: land.hz * 2, y0: 0, h: land.y };
   const list = [...(anchors?.rocks ?? []), ...(anchors?.land ?? []), ...(deck ? [deck] : [])].filter((a) => a.y0 + a.h >= box.surf + L * 0.02 && Math.min(a.w, a.d) >= L * 0.25);
   // 足場の間隔：陸が広いほどあける（全部で約200か所まで）
   const gap = Math.max(L * 0.2, Math.sqrt(list.reduce((s, a) => s + a.w * a.d, 0) / 200));

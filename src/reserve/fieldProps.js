@@ -1,90 +1,19 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { V, paint, limb, blade, dirOf, lump } from './fieldPropKit.js';
+import { WILD } from './fieldPropsWild.js';
+import { ICE } from './fieldPropsIce.js';
 
 /**
  * 保護区のフィールドに置く草木と物の形（三角形の組み立て・頂点の色）。原点が根元、+Y が上、単位は m。
  * 1種類は1つの形にまとめ、まとめて描く（fieldExtras.js の InstancedMesh）。
  *   mangrove ヤエヤマヒルギ（タコ足の支柱根）  spikes 呼吸根  pandanus アダン  reed ヨシ  cattail ガマ
- *   tuft 草の株  lily スイレンの葉と花  log 流木  nest ウミガメの産卵の跡  seanest 海鳥の巣  stack 海に立つ岩
+ *   tuft 草の株  lily スイレンの葉と花  broadleaf 広葉樹  conifer 針葉樹  willow 柳  fern シダ  chimney 熱水の煙突  log 流木  nest ウミガメの産卵の跡  seanest 海鳥の巣  stack 海に立つ岩
+ *   ほかに、熱帯の木・オオオニバス・鍾乳石・氷山など（fieldPropsWild.js）
  */
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-
-/** 形に色を塗る（頂点ごとに少しむらを付ける）。結合できるように属性をそろえる */
-function paint(geo, hex, r, jit = 0.12) {
-  const g = geo.index ? geo.toNonIndexed() : geo;
-  const n = g.attributes.position.count;
-  const base = new THREE.Color(hex);
-  const col = new Float32Array(n * 3);
-  let k = 1;
-  for (let i = 0; i < n; i++) {
-    if (i % 3 === 0) k = 1 + (r() - 0.5) * jit * 2;
-    col.set([base.r * k, base.g * k, base.b * k], i * 3);
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.deleteAttribute('uv');
-  if (!g.attributes.normal) g.computeVertexNormals();
-  return g;
-}
-
-/** 点列に沿う先細りの管 */
-function limb(pts, r0, r1, sides = 5) {
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const seg = Math.max(3, pts.length * 3);
-  const g = new THREE.TubeGeometry(curve, seg, 1, sides, false);
-  const p = g.attributes.position;
-  const c = new THREE.Vector3();
-  const v = new THREE.Vector3();
-  for (let i = 0; i <= seg; i++) {
-    curve.getPointAt(i / seg, c);
-    const rad = r0 + (r1 - r0) * (i / seg);
-    for (let j = 0; j <= sides; j++) {
-      const k = i * (sides + 1) + j;
-      v.fromBufferAttribute(p, k).sub(c).multiplyScalar(rad).add(c);
-      p.setXYZ(k, v.x, v.y, v.z);
-    }
-  }
-  g.computeVertexNormals();
-  return g;
-}
-
-/** 細い葉：根元 a から、向き d（水平）へ長さ len、立ち上がり up、先が droop だけ垂れる */
-function blade(a, d, len, up, droop, w) {
-  const pos = [];
-  const side = V(-d.z, 0, d.x);
-  const at = (t) => V(a.x + d.x * len * t, a.y + up * t - droop * t * t, a.z + d.z * len * t);
-  const N = 4;
-  for (let i = 0; i < N; i++) {
-    const [p, q] = [at(i / N), at((i + 1) / N)];
-    const [wp, wq] = [w * (1 - i / N), w * (1 - (i + 1) / N)];
-    const l0 = p.clone().addScaledVector(side, wp);
-    const r0 = p.clone().addScaledVector(side, -wp);
-    const l1 = q.clone().addScaledVector(side, wq);
-    const r1 = q.clone().addScaledVector(side, -wq);
-    pos.push(l0, r0, l1, r0, r1, l1);
-  }
-  const g = new THREE.BufferGeometry().setFromPoints(pos);
-  g.computeVertexNormals();
-  return g;
-}
-
-const dirOf = (a) => V(Math.cos(a), 0, Math.sin(a));
-
-/** でこぼこの球（葉の茂み・岩） */
-function lump(rx, ry, rz, r, rough = 0.25, detail = 1) {
-  const g = new THREE.IcosahedronGeometry(1, detail);
-  const p = g.attributes.position;
-  const seen = new Map();
-  for (let i = 0; i < p.count; i++) {
-    const key = `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`;
-    if (!seen.has(key)) seen.set(key, 1 + (r() - 0.5) * rough * 2);
-    const k = seen.get(key);
-    p.setXYZ(i, p.getX(i) * rx * k, p.getY(i) * ry * k, p.getZ(i) * rz * k);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-
 const BUILD = {
+  ...WILD,
+  ...ICE,
   mangrove(r) {
     const parts = [];
     const bark = 0x6b5440;
@@ -164,6 +93,59 @@ const BUILD = {
     }
     return parts;
   },
+  broadleaf(r) {
+    const bark = 0x6a5a48;
+    const parts = [paint(limb([V(0, -0.3, 0), V(0.1, 1.6, 0.05), V(0, 3.4, -0.1)], 0.2, 0.1, 6), bark, r)];
+    for (let i = 0; i < 5; i++) {
+      const d = dirOf((i / 5) * Math.PI * 2 + r());
+      const out = 0.9 + r() * 0.7;
+      const tip = V(d.x * out, 3 + r() * 1.6, d.z * out);
+      parts.push(paint(limb([V(0, 1.9 + r() * 0.8, 0), tip], 0.08, 0.03, 4), bark, r));
+      parts.push(paint(lump(1.05 + r() * 0.3, 0.75, 1.05 + r() * 0.3, r, 0.3).translate(tip.x, tip.y + 0.3, tip.z), i % 2 ? 0x4a7f35 : 0x5d9440, r, 0.3));
+    }
+    parts.push(paint(lump(1.2, 0.95, 1.2, r, 0.3).translate(0, 4.7, 0), 0x6aa148, r, 0.3));
+    return parts;
+  },
+  conifer(r) {
+    const parts = [paint(limb([V(0, -0.3, 0), V(0, 3, 0), V(0, 7.4, 0)], 0.19, 0.03, 6), 0x66503c, r)];
+    for (let i = 0; i < 7; i++) {
+      const w = 1.45 - i * 0.18;
+      parts.push(paint(new THREE.ConeGeometry(w, 1.5, 9, 1, true).rotateY(r() * 6).translate((r() - 0.5) * 0.1, 2 + i * 0.86, (r() - 0.5) * 0.1), i % 2 ? 0x2f5f38 : 0x386b3e, r, 0.28));
+    }
+    return parts;
+  },
+  willow(r) {
+    const bark = 0x72634e;
+    const parts = [paint(limb([V(0, -0.3, 0), V(0.25, 1.3, 0.1), V(0.1, 2.9, 0)], 0.26, 0.14, 6), bark, r)];
+    for (let i = 0; i < 6; i++) {
+      const d = dirOf((i / 6) * Math.PI * 2 + r() * 0.6);
+      const tip = V(d.x * (1.2 + r() * 0.6), 3.9 + r() * 0.8, d.z * (1.2 + r() * 0.6));
+      parts.push(paint(limb([V(0.1, 2.5, 0), V(tip.x * 0.5, 3.6, tip.z * 0.5), tip], 0.09, 0.03, 4), bark, r));
+      parts.push(paint(lump(0.85, 0.45, 0.85, r, 0.3).translate(tip.x, tip.y, tip.z), 0x86a24a, r, 0.25));
+      // 枝垂れる葉
+      for (let k = 0; k < 15; k++) parts.push(paint(blade(V(tip.x + (r() - 0.5) * 1.3, tip.y + 0.1, tip.z + (r() - 0.5) * 1.3), dirOf(Math.atan2(d.z, d.x) + (r() - 0.5) * 1.6), 0.25 + r() * 0.4, 0.15, 2 + r() * 1.3, 0.07), k % 3 ? 0x8fae52 : 0x769644, r, 0.2));
+    }
+    return parts;
+  },
+  fern(r) {
+    return Array.from({ length: 12 }, (_, i) => paint(blade(V(0, 0, 0), dirOf((i / 12) * Math.PI * 2 + r() * 0.4), 0.45 + r() * 0.25, 0.55 + r() * 0.2, 0.55, 0.075), i % 2 ? 0x4f8a38 : 0x619c45, r, 0.25));
+  },
+  chimney(r) {
+    // 硫化物が積もった、でこぼこの細い塔。先の口の縁は明るい
+    const parts = [];
+    let y = 0;
+    let [x, z] = [0, 0];
+    for (let i = 0; i < 9; i++) {
+      const w = 0.5 - i * 0.038 + (r() - 0.5) * 0.1;
+      parts.push(paint(lump(w, 0.34, w * (0.85 + r() * 0.3), r, 0.35).translate(x, y + 0.15, z), i % 3 === 1 ? 0x7d6a52 : 0x5b5750, r, 0.25));
+      if (i > 1 && r() < 0.45) parts.push(paint(lump(0.13, 0.3, 0.13, r, 0.3, 0).translate(x + w * 0.9 * (r() < 0.5 ? -1 : 1), y + 0.35, z), 0x8d7a5c, r, 0.2));
+      x += (r() - 0.5) * 0.12;
+      z += (r() - 0.5) * 0.12;
+      y += 0.35;
+    }
+    parts.push(paint(new THREE.CylinderGeometry(0.11, 0.17, 0.3, 7, 1, true).translate(x, y + 0.1, z), 0xb09a72, r, 0.2));
+    return parts;
+  },
   log(r) {
     const col = 0x8c806d;
     const parts = [paint(limb([V(-1.2, 0.12, 0), V(-0.3, 0.18, 0.12), V(0.5, 0.14, -0.05), V(1.3, 0.09, 0.1)], 0.17, 0.08, 7), col, r)];
@@ -184,7 +166,6 @@ const BUILD = {
   },
   seanest(r) {
     const parts = [paint(new THREE.TorusGeometry(0.2, 0.07, 5, 11).rotateX(Math.PI / 2).translate(0, 0.06, 0), 0x8c7750, r, 0.35)];
-    for (let i = 0; i < 1 + Math.floor(r() * 2.5); i++) parts.push(paint(new THREE.SphereGeometry(0.055, 7, 5).scale(1, 0.85, 0.8).translate((i - 0.8) * 0.1, 0.07, (r() - 0.5) * 0.1), 0xd9e2d6, r, 0.05));
     // 岩に付いた白いふん
     parts.push(paint(new THREE.CircleGeometry(0.5, 9).scale(1, 0.6 + r() * 0.4, 1).rotateX(-Math.PI / 2).translate(0, 0.008, 0), 0xdfdcd0, r, 0.1));
     return parts;

@@ -1,5 +1,6 @@
 import { TAU, clamp, wrap, span, smooth, settle } from './lifeKit.js';
 import { threatOf } from './lifeEvade.js';
+import { inWater, quarry } from './lifeFlee.js';
 
 /**
  * 保護区のフィールドの狩り（lifeSocial.js の hunt から、ctx.schools があるときだけ呼ぶ。水槽の狩りは今までどおり）。
@@ -31,6 +32,9 @@ const BOUT = {
 
 /** 獲物を選ぶ：群れ（インスタンス描画）を優先し、いなければ1匹ずつの魚（群れで泳ぐ種を優先） */
 function pickTarget(m, ctx) {
+  // シャチ・サメは、泳いでいるアザラシの仲間・ペンギンを追うことが多い（逃げ方は lifeFlee.js）
+  const q = m.r() < 0.75 ? quarry(m, ctx, 40) : null;
+  if (q) return q;
   const schools = ctx.schools().filter((s) => threatOf(s, m));
   if (schools.length) {
     // 近い群れほど選ばれやすい
@@ -59,7 +63,7 @@ function aimAt(B, ctx, time) {
 /** 突っ込む相手：群れが割れていれば、その小群の1つ（H.part）。もう無くなっていれば、いちばん大きい群れ */
 const partOf = (B, H, T) => B.target.parts?.find((p) => p.id === H.part) ?? T;
 
-const active = (B, ctx, time) => B && time < B.end && (B.target.school ? ctx.schools().includes(B.target) : ctx.agents.includes(B.target));
+const active = (B, ctx, time) => B && time < B.end && (B.target.school ? ctx.schools().includes(B.target) : ctx.agents.includes(B.target) && (B.target.prey || inWater(B.target, ctx))); // 陸へ逃げられたら、あきらめる
 
 /** 狩りに加わる：同じ種が始めたばかりの狩りがあればそれへ、なければ自分で始める */
 function start(m, ctx, time) {

@@ -58,7 +58,8 @@ function aim(m, ctx, radius) {
     const gap = Math.min(...mates.map((o) => (o === m ? 9 : Math.hypot((o.gx ?? o.x) - p.x, (o.gz ?? o.z) - p.z) / m.L)));
     const deep = footY(m, ctx, p.x, p.z) > groundY(ctx, p.x, p.z) + m.L * 0.02;
     const taken = m.shore.some((o) => o.sh !== m.sh && o.spot && Math.hypot(o.spot.x - p.x, o.spot.z - p.z) < (m.L + o.L) * 0.32); // 寝そべるアザラシなどの上へ行かない
-    const cost = (gap < 0.75 ? 2 : 0) + (taken ? 3 : 0) + (blocked(m, p) ? 2 : 0) + (deep ? 1 : 0) + Math.min(gap, 3) * 0.1 + m.r() * 0.3;
+    const stray = m.wing && mates.length > 1 && (m.wing.tags.has('g') || m.wing.tags.has('v')) ? Math.max(0, gap - 2.2) * 0.35 : 0; // 保護区の群れの鳥：仲間から離れない
+    const cost = stray + (gap < 0.75 ? 2 : 0) + (taken ? 3 : 0) + (blocked(m, p) ? 2 : 0) + (deep ? 1 : 0) + Math.min(gap, 3) * 0.1 + m.r() * 0.3;
     if (!best || cost < best.cost) best = { ...p, cost };
   }
   (m.gx = best?.x ?? m.x), (m.gz = best?.z ?? m.z);
@@ -271,7 +272,7 @@ export function wade(m, ctx, dt, time) {
     if (!m.fly) m.bird === 'shoebill' ? go(m, 'still', span(m.r, m.S.still)) : choose(m, ctx); // 着いた
     return;
   }
-  if (mayFly(m, ctx, dt)) return;
+  if (mayFly(m, ctx, dt, time)) return;
   if (m.S.march) marchClock(m, ctx, time);
   onBody(m, ctx, dt);
   const at = { x: m.x, z: m.z };

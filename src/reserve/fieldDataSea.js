@@ -1,7 +1,9 @@
 /**
- * 海域のフィールド（海山・クジラの回廊・流氷の海・海溝の縁）。項目の意味は fieldData.js の FIELDS の説明と同じ。足すもの：
+ * 海域のフィールド（海山・クジラの回廊・流氷の海・海溝の縁・深海）。項目の意味は fieldData.js の FIELDS の説明と同じ。足すもの：
  *   terrain：底の形を丸ごと決める（fieldTerrain.js）。abyss：深い所ほど溶け込む色（崖の下の暗がり）
  *   extras：景色の部品（fieldExtras.js）。skyline：水平線の山や島。startY：入るときの高さ（底から m。省くと 5 まで）
+ *   sunless：日の光が届かない（水面・光の筋・太陽を描かず、泳ぐ人のライトで照らす。深海の種だけが入る）。ceil：泳げる高さの上限（底から m）
+ *   room：洞窟の高さ（m）。生き物はこの高さに収まる、水から出ない種だけが入る（parcelFit.js）
  */
 export const SEA_FIELDS = {
   seamount: {
@@ -27,8 +29,7 @@ export const SEA_FIELDS = {
     air: { top: 0x3b86de, horizon: 0xd6e9f6, haze: [90, 380], shallow: 0x2269a0, deep: 0x0c3668, wind: [4, 11], clear: 0.92, sun: [0.45, 0.55, -0.7] },
     shore: null,
     decor: [],
-    extras: [{ kind: 'krill', swarms: 7, n: 520 }],
-    startY: 30, // クジラとオキアミのいる深さから始める
+    startY: 30, // クジラのいる深さから始める
     skyline: { color: 0x3d5f7a, snow: null, peaks: [[-0.5, 0.5, 12], [-0.34, 0.2, 7], [2.3, 0.35, 9]] },
   },
   icefloe: {
@@ -57,5 +58,34 @@ export const SEA_FIELDS = {
       { def: 'junceella', n: 50, scale: [3, 6], seeds: 2, at: 'rect', area: [[-25, -20, -24, 24], [-24, 24, -25, -20]] },
       { def: 'tubastraea', n: 40, scale: [2.5, 5], seeds: 3, at: 'rect', area: [[-25, -20, -24, 24], [-24, 24, -25, -20]] },
     ],
+  },
+  deep: {
+    sunless: true, ceil: 24,
+    depth: 60, bed: true, fog: 0x04121f, deep: 0x01050b, sky: 0x6ba6cc, near: 2, far: 30, sand: [0x8a8578, 0x5a5850], hill: 0.5, light: 0.5, rays: 0, snow: 520,
+    sea: { hs: 0.1, len: [5, 16], n: 1, wind: 0, spread: 0, steep: 0 },
+    air: { top: 0x04121f, horizon: 0x04121f, haze: [2, 30], shallow: 0x04121f, deep: 0x01050b, wind: [0, 1], clear: 1, sun: [0, 1, 0.1] },
+    shore: null,
+    startY: 3.5,
+    decor: [
+      { def: 'rock100_dark', n: 30, scale: [2, 6], seeds: 4, at: 'patch', patches: 6, pr: 5, r: [7, 23], solid: true, sink: 0.35 },
+      { def: 'rock100_lava', n: 36, scale: [1, 3.5], seeds: 4, at: 'any', r: [3, 28], solid: true, sink: 0.45 },
+      { def: 'rock50_dark', n: 60, scale: [0.6, 1.8], seeds: 3, at: 'any', r: [0, 28], solid: true, sink: 0.4 },
+    ],
+    extras: [{ kind: 'vents', groups: 4, n: 15, r: [8, 18], scale: [0.7, 1.9] }],
+  },
+  cave: {
+    sunless: true, ceil: 8.6, room: 9,
+    depth: 24, bed: true, fog: 0x0a1f26, deep: 0x020a0d, sky: 0x8fc4cf, near: 3, far: 40, sand: [0xb5a585, 0x857659], hill: 0.45, light: 0.75, rays: 0, snow: 160,
+    sea: { hs: 0.1, len: [5, 16], n: 1, wind: 0, spread: 0, steep: 0 },
+    air: { top: 0x0a1f26, horizon: 0x0a1f26, haze: [3, 40], shallow: 0x0a1f26, deep: 0x020a0d, wind: [0, 1], clear: 1, sun: [0, 1, 0.1] },
+    shore: null,
+    startY: 3.2,
+    terrain: { kind: 'cave', edge: 23.8, wall: 15 },
+    abyss: 0x0a1f26,
+    decor: [
+      { def: 'rock100_brown', n: 26, scale: [1.5, 4], seeds: 4, at: 'rect', area: [[-25, -19, -24, 24], [19, 25, -24, 24], [-20, 20, -25, -19]], solid: true, sink: 0.35 },
+      { def: 'rock50_brown', n: 26, scale: [0.6, 1.8], seeds: 3, at: 'any', r: [2, 24], solid: true, sink: 0.35 },
+    ],
+    extras: [{ kind: 'cave', roof: 9.4, n: 130, up: 46, pillars: 8, hole: [-6, -7, 3.2] }],
   },
 };
