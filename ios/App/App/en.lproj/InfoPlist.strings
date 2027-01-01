@@ -1,2 +1,4 @@
 /* Location purpose (Aquarium Stamps). Japanese: ja.lproj/InfoPlist.strings */
 "NSLocationWhenInUseUsageDescription" = "Aquarium Stamps uses your current location to check that you are actually at that aquarium. Your location is read only once, when you collect a stamp, and only which aquarium you visited and the date are recorded.";
+/* ホーム画面の名前。日本語以外は切れずに入る短い名前（docs/appstore-listing.md） */
+"CFBundleDisplayName" = "AquaStudio";

@@ -4,7 +4,7 @@ export default {
   '通知：赤ちゃんが育った': 'Aviso: crías crecidas',
   '通知：長い工事の完了': 'Aviso: obra larga lista',
   '通知：留守中の収入': 'Aviso: ingresos en ausencia',
-  '通知が許可されていません。iPhone の「設定」→「通知」→「アクスタ」で許可してください': 'Las notificaciones no están permitidas. Actívalas en Ajustes → Notificaciones → アクスタ en tu iPhone',
+  '通知が許可されていません。iPhone の「設定」→「通知」→「アクスタ」で許可してください': 'Las notificaciones no están permitidas. Actívalas en Ajustes → Notificaciones → AquaStudio en tu iPhone',
   '{0}の工事が完了しました': 'Obras terminadas: {0}',
   '{0}の工事が終わり、使えるようになりました。': 'La obra de {0} terminó y ya puedes usarla.',
   '{0}など、{1}つのカプセルの赤ちゃんが育ちました': 'Las crías de {1} cápsulas han crecido, incluidas las de {0}',
