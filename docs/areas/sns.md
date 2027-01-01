@@ -8,7 +8,7 @@
 | Instagram・Threads | @aqu.sta_aquarium（運用中） | Claude が下書き → ユーザーが「SNS予約」で承認 → Supabase（pg_cron ＋ `sns-publish`）が投稿 | `docs/sns/auto-post.md` |
 | X | @natureadvdev（運用中） | Claude が動画と文を用意 → ユーザーが手動で投稿 | `docs/sns/x.md` |
 | TikTok・YouTube ショート | まだない（2026-12-14 に始めると決めた） | 最初は手動 | `docs/sns/short-video.md` |
-| 海外の Instagram（英・韓・台・港・西・泰） | 作成済み（2026-12-27。まだ自動投稿につないでいない） | 日本語と同じ承認制の予約投稿（言語別に対応済み。SQL と Function は本番に未適用） | `docs/sns/overseas.md` |
+| 海外の Instagram（英・韓・台・港・西・泰） | 運用中（2026-12-27 から。6アカウントとも接続済み） | 日本語と同じ承認制の予約投稿（鍵は言語ごと） | `docs/sns/overseas.md` |
 
 - 表示名「アクスタ｜水族館づくりゲーム」。アイコンは `docs/sns/headers/profile_icon_1024.png`。文面は `docs/sns/profiles.md`。
 - 生き物の話のシリーズ（Instagram リール＋Threads の画像）：Day 1〜14・17〜19 は投稿済み（〜2027-01-01）。Day 15・16 は Threads だけ投稿済みで、Instagram の予約は記録が残っていない（投稿したかはユーザーに確かめる）。台本と裏取りは `docs/sns/reel-NN.md`、道具は `tools/reel/reelNN.js`（3種の共通は `reelTrio.js`）。Day 18 は「ペンギンの、いちばん」（コウテイ・コガタ・ジェンツー。`docs/sns/penguin-01.md`）。Day 19「海獣の、すごい3種」（`docs/sns/whale-01.md`）。
@@ -28,7 +28,7 @@
 - 漁法のアニメの続き（まき網・定置網・一本釣りなど。漁法 id を替える）。要望の回の続き（`request01.js` を手本に）。コメントした人への返信をするかはユーザーが決める。
 - X：2本目の題材を決める。表示名・自己紹介・ヘッダーはユーザーが決める。
 - その他：ユーザーが TikTok のアカウントと YouTube のチャンネルを作る。最初の1本は非公開で上げ、文字の位置と音をスマホで確かめる。
-- 海外の Instagram：`docs/sns/overseas.md` の「使い始める手順」（SQL・Function・アカウント作成は済み。残りは 鍵 → ユーザー名 → 試し投稿）。文面は最初の3本×6言語まで（残り19本はユーザーが文面の形を確かめてから）。
+- 海外の Instagram：1本目（`1205_empty-tank`）は6言語とも投稿済みだが表紙が無いので出し直す（元の投稿はユーザーが削除した。表紙つきの6件は 12/28 の下書き＝`docs/sns/posts/overseas-1205-again.json`）。2・3本目（`1206_clownfish`・`1207_tang-and-idol`）は 12/29・12/30 の下書き（表紙つき。時刻はどれも各国の朝 10:00、1日1本。ユーザーの承認待ち）。残り19本は文面と表紙を作った（予約にはまだ入れていない）。置き場は約855MBで上限（900MB）が近いので、日本語の取り消し分の素材を消すか、数日ずつ入れる。
 - コメントの依頼：溜まったコメントを管理者ツールで仕分ける。種類の推定（`src/admin/commentData.js`）が外れるものが多ければ調整する。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
 

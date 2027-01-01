@@ -12,10 +12,10 @@
 1. **SQL**（2026-12-27 に本番へ入れた）：Supabase の SQL Editor で `supabase/sns.sql` を Run（入っている予約と鍵はそのまま残る）。
 2. **Function を置き直す**（2026-12-27 に済み。日本語は接続済みのまま）：`npx supabase functions deploy sns-publish --no-verify-jwt --project-ref <プロジェクト>` → 管理者ツールの「SNS予約」→「確かめる」で日本語が接続済みのままか見る。
 3. **アカウントを作る**（6言語とも作成済み。プロアカウントで公開になっているかを確かめる）：Instagram アプリ → プロフィール → 上のユーザー名 →「アカウントを追加」→ 新しいアカウント。下の表のユーザー名・表示名・自己紹介・リンクを貼る。アイコンは `docs/sns/headers/profile_icon_1024.png`。「プロアカウントに切り替える」（カテゴリはゲーム）、公開のまま、2段階認証をオン。
-4. **鍵を作る**（7アカウントとも Meta のアプリに追加済み）：developers.facebook.com → 日本語で使っているアプリ → ユースケース「Instagram API」→「API setup with Unified login」→「アクセストークンを生成」の表で、言語ごとの行の「トークンを生成」を押す。**1回に選べるのは1アカウントだけ**（2026-12-27 にユーザーが確認）。権限は `instagram_basic`・`instagram_content_publish`・`instagram_manage_comments`、期限は「なし」。
+4. **鍵を作る**（2026-12-27 に済み。7アカウントとも Meta のアプリに追加済み）：developers.facebook.com → 日本語で使っているアプリ → ユースケース「Instagram API」→「API setup with Unified login」→「アクセストークンを生成」の表で、言語ごとの行の「トークンを生成」を押す。**1回に選べるのは1アカウントだけ**（2026-12-27 にユーザーが確認）。権限は `instagram_basic`・`instagram_content_publish`・`instagram_manage_comments`、期限は「なし」。
    - この表の鍵は1アカウント専用（2026-12-27 に韓国語の鍵で `me/assigned_instagram_accounts` を引き、韓国語だけ出た）。**鍵は言語ごとに分ける**：Supabase の Secrets に `IG_ACCESS_TOKEN_EN`・`_KO`・`_ZH_TW`・`_ZH_HK`・`_ES`・`_TH` を足す。日本語の `IG_ACCESS_TOKEN` は触らない。
-5. **ユーザー名を入れる**：管理者ツールの「SNS予約」→「海外のアカウント」に入れて保存 →「確かめる」で「接続済み」と出れば完了。
-6. **テスト**：1つの言語で1件だけ承認し、時刻どおりに出るかを見てから残りを承認する。
+5. **ユーザー名を入れる**（2026-12-27 に済み。6つとも接続済み）：管理者ツールの「SNS予約」→「海外のアカウント」に入れて保存 →「確かめる」で「接続済み」と出れば完了。
+6. **テスト**（2026-12-27 に6言語とも投稿できた）：1つの言語で1件だけ承認し、時刻どおりに出るかを見てから残りを承認する。
 
 アプリの審査は、自分のアカウントだけに投稿するなら要らない（公式の Instagram Platform「Overview」）。ビジネスポートフォリオに入れられるアカウント数の上限と、アプリに同時にログインできる数（5個という記事が多い）は、公式の記載を確かめられていない。
 
@@ -90,11 +90,12 @@ Gratis en la web ↓
 
 ## 投稿を入れる（Claude）
 1. 文面を `docs/sns/overseas-captions.json` に足す（必ず最後に。途中に入れると予約の番号がずれる）。元は投稿済みの日本語の文面。生き物の名前はゲームの訳（`src/i18n/<言語>/`）と同じにし、日本の地名は動画の字幕と同じ場所に合わせる。ハッシュタグは5個。
-2. `node tools/sns/overseas.mjs --start <初日> --only <作った言語>`：動画を軽くした写し（`D:/AquariumStudio_reels/light/`。約半分の大きさ）と `docs/sns/posts/overseas.json` を作る。1日1本、各地の 19:00（英語は米国東部、スペイン語はメキシコの冬の時刻）。
-3. `npm run sns:add -- docs/sns/posts/overseas.json --days 5 --check` → `--check` を外して入れる。続きは数日おきに同じ行で入れる（入っているものは変えない）。
+2. 表紙：同じ JSON の `cover`（秒・Day・題）を書き、`node tools/sns/overseasCover.mjs`（`D:/AquariumStudio_reels/cover/<言語>/`。見た目は日本語の `tools/reel/cover.py` と同じ。書き方は道具の先頭）。**リールの表紙は投稿したあと API では変えられない**ので、必ず先に作る。直すときは Instagram アプリの「…」→「編集」→「カバー」。
+3. `node tools/sns/overseas.mjs --start <初日> --only <作った言語>`：動画を軽くした写し（`D:/AquariumStudio_reels/light/`。約半分の大きさ）と `docs/sns/posts/overseas.json` を作る（表紙が無ければ止まる。`posted: true` の行は残る）。1日1本、各地の朝 10:00（英語は米国東部、スペイン語はメキシコの冬の時刻）。
+4. `npm run sns:add -- docs/sns/posts/overseas.json --days 5 --check` → `--check` を外して入れる。続きは数日おきに同じ行で入れる（入っているものは変えない）。
 - 素材の置き場は Supabase の無料プランで全部1GB。2026-12-27 の時点で、日本語の下書き66件だけで約786MB 使っている。6言語の1日分は約40MB なので、900MB を超える前に `sns:add` が止まる。投稿が済むと素材は消えて空く。
 - ウミウシモードの動画（`1220b`）には「無料」と書かない（有料の機能）。漁の2本は、ゲームに無い演出であることを書く。
 
 ## 次にやること
-- ユーザー：上の手順1〜5。最初の3本の文面（`docs/sns/overseas-captions.json`）を見て、形を決める。
-- Claude：残り19本の文面。作ったアカウントに合わせて予約に入れる。
+- ユーザー：出し直しの6件（`docs/sns/posts/overseas-1205-again.json`）と12件の下書きを承認する。残り19本の文面と表紙を見る。
+- Claude：確認がもらえたら、残り19本を予約に入れる（置き場を空けてから、数日分ずつ）。
