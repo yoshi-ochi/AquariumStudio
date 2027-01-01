@@ -222,7 +222,7 @@ async function record(id, { from = 0, to = durOf(find(id)), name = null, bitrate
     window.prog = k;
     if (ks.has(k)) {
       again(true); // 字幕なし（表紙用）
-      await post(`${name ?? film.id}-still.jpg`, await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.95)));
+      await post(`${name ?? film.id}-still${stills ? `-${t.toFixed(1)}` : ''}.jpg`, await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.95)));
     }
     while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 4));
     if (k % 15 === 0) await new Promise((r) => setTimeout(r, 0));

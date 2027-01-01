@@ -27,19 +27,25 @@ export const orbit = ({ c, r, az = [0, 30], y = [0, 0], fov = 40, look = [0, 0, 
 
 const _v = new THREE.Vector3();
 const _m = new THREE.Matrix4();
+/** 個体の中で、いま描かれている物か（鳥の、使っていないほうの形を除く） */
+function shown(o, fish) {
+  for (let p = o; p && p !== fish; p = p.parent) if (!p.visible) return false;
+  return true;
+}
 /** 体を囲む箱（個体の座標。触手・ひげも含む） */
 function bodyBox(fish) {
-  if (fish.userData.prBox) return fish.userData.prBox;
+  const key = fish.userData.motion?.wingsOn ? 'prBoxFly' : 'prBox'; // 鳥は、立つ形と飛ぶ形で箱が違う
+  if (fish.userData[key]) return fish.userData[key];
   fish.updateWorldMatrix(true, true);
   const inv = fish.matrixWorld.clone().invert();
   const box = new THREE.Box3();
   fish.traverse((o) => {
-    if (!o.isMesh || !o.geometry.attributes.position) return;
+    if (!o.isMesh || !o.geometry.attributes.position || !shown(o, fish)) return;
     o.geometry.boundingBox ?? o.geometry.computeBoundingBox();
     box.union(o.geometry.boundingBox.clone().applyMatrix4(_m.multiplyMatrices(inv, o.matrixWorld)));
   });
   if (box.isEmpty()) return new THREE.Box3(new THREE.Vector3(-0.1, -0.1, -0.1), new THREE.Vector3(0.1, 0.1, 0.1)); // モデルの用意がまだ
-  return (fish.userData.prBox = box);
+  return (fish.userData[key] = box);
 }
 /** 体の真ん中と、箱の8つの角（世界座標） */
 function bodyOf(fish) {
@@ -93,7 +99,11 @@ export function follow({ id, i = 0, d = 3, az = 90, el = 8, rel = true, fov = 40
   return (u, dt, ctx) => {
     if (!s) who = pick ? best(ctx.tank, id, pick) : typeof i === 'function' ? i(ctx) : i;
     const w = whereIs(ctx.tank, id, who) ?? [0, 1, 0];
-    s ??= { t: [...w], last: [...w], v: [0, 0, 0], h: null, n: 0 };
+    const air = s ? null : fishOf(ctx.tank, id, who)?.userData.motion; // 飛んでいる鳥は、はじめのコマから速さと向きを合わせる（画面の端から始めない）
+    const now = fishOf(ctx.tank, id, who)?.userData.motion;
+    if (now?.fly) [w[0], w[1], w[2]] = [w[0] + Math.cos(now.yaw) * now.v * dt, w[1] + now.fly.vy * dt, w[2] - Math.sin(now.yaw) * now.v * dt]; // カメラを決めたあとに1コマ進むぶん
+    const way = air?.fly ? { v: [Math.cos(air.yaw) * air.v, air.fly.vy, -Math.sin(air.yaw) * air.v], h: air.yaw + Math.PI / 2 } : { v: [0, 0, 0], h: null };
+    s ??= { t: [...w], last: [...w], ...way, n: 0 };
     const vx = w[0] - s.last[0];
     const vz = w[2] - s.last[2];
     // 遅れの補い：速さ ÷ lag のぶん先を狙う（一定の速さで泳ぐ相手が画面の真ん中に留まる）
@@ -107,8 +117,7 @@ export function follow({ id, i = 0, d = 3, az = 90, el = 8, rel = true, fov = 40
         s.h += dh * (1 - Math.exp(-0.8 * dt));
       }
     }
-    const k = s.n++ ? 1 - Math.exp(-lag * dt) : 1;
-    s.t = mix3(s.t, w.map((x, n) => x + s.v[n] / lag), k);
+    if (s.n++) s.t = mix3(s.t, w.map((x, n) => x + s.v[n] / lag), 1 - Math.exp(-lag * dt));
     let a = (rel ? (s.h ?? 0) : 0) + (at(az, u) * Math.PI) / 180;
     // 陸（西と北）を背にして撮る／水槽の正面のガラス側から撮る
     const base = sea ? SEAWARD : front ? 0 : null;

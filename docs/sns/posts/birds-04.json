@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-03T19:00+09:00",
+      "media": [
+        "docs/sns/birds-04/birds-04-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/birds-04/cover.jpg",
+      "caption": "鳥類が追加されました 特別編 第4弾｜オオハクチョウ・アオサギ・カルガモ🦢\n\n・オオハクチョウ：シベリアなどから渡ってきて、日本で冬を越します。\n・アオサギ：日本で見られるサギの仲間で、最大級です。\n・カルガモ：黒いくちばしの先だけが黄色いのが目印です。\n\n撮影場所は、ゲームの環境保護区「湖」「干潟」。\n\n会える場所：生き物ガチャ（鳥類）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #オオハクチョウ #アオサギ #カルガモ #水族館",
+      "note": "birds-04（鳥類 特別編 第4弾：オオハクチョウ・アオサギ・カルガモ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-03T19:00+09:00",
+      "media": [
+        "docs/sns/birds-04/threads.jpg"
+      ],
+      "caption": "鳥類が追加されました（特別編 第4弾）🦢\n冬の水辺の鳥、オオハクチョウがゲームに加わりました。\nアオサギ、カルガモと一緒に、湖と干潟で会えます。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "birds-04（鳥類 特別編 第4弾）（Threads）"
+    }
+  ]
+}

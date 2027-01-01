@@ -73,8 +73,9 @@ const sway = (rand, k = 0.25) => {
   return (t) => 1 + k * Math.sin(t * 0.83 + a) + k * 0.6 * Math.sin(t * 0.31 + b);
 };
 
-/** 場の音。sea：海の中、water：水槽の前、hum：夜の館内、deep：深海・クラゲ、wave：水面の波 */
+/** 場の音。sea：海の中、water：水槽の前、hum：夜の館内、deep：深海・クラゲ、wave：水面の波、wind：森や草原の風 */
 const AMB = {
+  wind(o, r) { noise(o, r, { lo: 120, hi: 700, db: -36, env: sway(r, 0.45), wide: 0.8 }); noise(o, r, { lo: 900, hi: 3200, db: -44, env: sway(r, 0.5), wide: 0.9 }); },
   sea(o, r) { noise(o, r, { hi: 260, db: -27, env: sway(r) }); noise(o, r, { lo: 300, hi: 800, db: -39, env: sway(r) }); bubbles(o, r, { rate: 2.4, r: [2, 7], db: -20 }); },
   water(o, r) { noise(o, r, { hi: 240, db: -29, env: sway(r, 0.15) }); noise(o, r, { lo: 300, hi: 900, db: -40, env: sway(r) }); bubbles(o, r, { rate: 4, r: [1.4, 4.5], db: -21 }); },
   hum(o, r) { noise(o, r, { hi: 170, db: -28, env: sway(r, 0.1) }); noise(o, r, { lo: 300, hi: 700, db: -43 }); bubbles(o, r, { rate: 1.2, r: [1.6, 5], db: -24 }); },

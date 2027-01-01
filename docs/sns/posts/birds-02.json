@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-02T19:00+09:00",
+      "media": [
+        "docs/sns/birds-02/birds-02-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/birds-02/cover.jpg",
+      "caption": "鳥類が追加されました 特別編 第2弾｜カワセミ・ヤマセミ・ヤツガシラ🐦\n\n・カワセミ：背中の青は、おもに羽の細かいつくりが生む色（構造色）です。\n・ヤマセミ：日本で見られるカワセミの仲間で、いちばん大きい種類です。\n・ヤツガシラ：頭の冠羽を、扇のように開きます。\n\n撮影場所は、ゲームの環境保護区「清流」「河川」。\n\n会える場所：生き物ガチャ（鳥類）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #カワセミ #ヤマセミ #野鳥 #水族館",
+      "note": "birds-02（鳥類 特別編 第2弾：カワセミ・ヤマセミ・ヤツガシラ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-02T19:00+09:00",
+      "media": [
+        "docs/sns/birds-02/threads.jpg"
+      ],
+      "caption": "鳥類が追加されました（特別編 第2弾）🐦\nカワセミの背中の青は、羽の細かいつくりが生む色です。\nヤマセミ、ヤツガシラと一緒に、ゲームの水辺にやってきました。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "birds-02（鳥類 特別編 第2弾）（Threads）"
+    }
+  ]
+}

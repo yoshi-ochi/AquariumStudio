@@ -1,0 +1,46 @@
+{
+  "speaker": "ずんだもん",
+  "style": "ノーマル",
+  "speed": 1.25,
+  "base": "docs/sns/birds-03/birds-03.mp4",
+  "bgm": "docs/sns/gear-01/bgm_loop.wav",
+  "out": "docs/sns/birds-03/birds-03-zundamon-bgm.mp4",
+  "lines": [
+    {
+      "at": 0.15,
+      "speed": 1.3,
+      "text": "鳥類が追加されました。第三弾。"
+    },
+    {
+      "at": 3.4,
+      "text": "シマエナガ。"
+    },
+    {
+      "at": 4.85,
+      "speed": 1.32,
+      "text": "北海道にすむ、顔の白いエナガ。"
+    },
+    {
+      "at": 7.8,
+      "text": "タンチョウ。"
+    },
+    {
+      "at": 9.25,
+      "speed": 1.32,
+      "text": "頭の赤は、羽ではなく、ひふ。"
+    },
+    {
+      "at": 12.2,
+      "text": "トキ。"
+    },
+    {
+      "at": 13.65,
+      "speed": 1.32,
+      "text": "日本で一度絶滅し、佐渡の空に戻った。"
+    },
+    {
+      "at": 16.8,
+      "text": "ほしい生き物、コメントで募集中。"
+    }
+  ]
+}

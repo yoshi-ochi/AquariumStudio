@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "platform": "instagram",
+      "kind": "reel",
+      "at": "2027-01-04T10:00+09:00",
+      "media": [
+        "docs/sns/birds-05/birds-05-zundamon-bgm.mp4"
+      ],
+      "cover": "docs/sns/birds-05/cover.jpg",
+      "caption": "鳥類が追加されました 特別編 第5弾｜ワタリアホウドリ・アオアシカツオドリ・ウミネコ🌊\n\n・ワタリアホウドリ：広げた翼は、大きいもので3mを超えます。いまいる鳥の中で最大級です。\n・アオアシカツオドリ：オスが青い足を交互に上げて踊り、メスに求愛します。\n・ウミネコ：ネコのような声で鳴くのが、名前の由来です。\n\n撮影場所は、ゲームの環境保護区「海鳥の断崖」。\n\n会える場所：生き物ガチャ（鳥類）\n\n水産系の大学院生が作っている、水族館づくりゲーム「アクスタ」\nWeb版は無料で遊べます（プロフィールのリンクから）\n\n次に追加してほしい生き物を、コメントで教えてください。\n\n音声：VOICEVOX:ずんだもん\n\n#アクスタ #アホウドリ #ウミネコ #海鳥 #水族館",
+      "note": "birds-05（鳥類 特別編 第5弾：ワタリアホウドリ・アオアシカツオドリ・ウミネコ）"
+    },
+    {
+      "platform": "threads",
+      "kind": "image",
+      "at": "2027-01-04T10:00+09:00",
+      "media": [
+        "docs/sns/birds-05/threads.jpg"
+      ],
+      "caption": "鳥類が追加されました（特別編 第5弾）🌊\nワタリアホウドリの翼は、広げると3mを超えることもあります。\nアオアシカツオドリ、ウミネコと一緒に、ゲームの断崖を飛んでいます。\nほしい生き物があれば、コメントで教えてください。\nhttps://yoshi-ochi.github.io/AquariumStudio/?utm_source=threads&utm_medium=social&utm_campaign=post",
+      "options": {
+        "topic_tag": "アクスタ"
+      },
+      "note": "birds-05（鳥類 特別編 第5弾）（Threads）"
+    }
+  ]
+}
