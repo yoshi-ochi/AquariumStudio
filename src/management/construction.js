@@ -1,6 +1,6 @@
 /**
  * 建築の工事。同時に進められるのは1件。
- * job = { kind: 'stage'|'zone'|'pen'|'penCell'|'reserve', id, label, start, until, seconds, data? }（seconds＝始めたときの長さ。加速しても変わらない）
+ * job = { kind: 'stage'|'zone'|'pen'|'penCell'|'penPlan'|'reserve', id, label, start, until, seconds, data? }（seconds＝始めたときの長さ。加速しても変わらない）
  * 完了したら onComplete(job) を呼ぶ（main.js が今までの解放処理をする）。始めたら 'started'（すぐ終わるものは除く）。
  */
 export const MAX_JOBS = 1;
