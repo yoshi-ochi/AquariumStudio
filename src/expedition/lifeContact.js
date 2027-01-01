@@ -13,6 +13,7 @@ export const CONTACT = {
   skin: 0.12, // 触れる手前で、ゆっくり離れ始める幅（太さの和に対する割合）
   rate: [16, 14], // 食い込みを戻す速さ（1/秒）。2つめは、近づく速さ（体長/秒）1あたりの足しぶん
   max: 1.6, // 押される速さの上限（体長/秒。泳ぐ速さのぶんを足す）
+  soft: 0.35, // クラゲ（lifeJelly.js）が押される速さの上限（体長/秒）
   look: [0.8, 1.7, 2.8, 4.2], // 大きな生き物が先を見る時間（秒）
   quick: [0.15, 0.35, 0.6], // 速く泳ぐペンギン・アザラシなどが先を見る時間（秒）
   big: 0.6, // 先を見る体長（m）
@@ -47,6 +48,7 @@ function shape(m) {
   b.z = m.rz + b.uz * c;
   b.y = m.ry + (own ? L * 0.46 * st : f.mid ?? 0);
   b.floor = FLOOR.has(m.mode) || (own && st > 0.5) || (m.mode === 'seal' && m.air);
+  if (m.q) (b.half = 0), (b.w = b.h = L * 0.42), (b.x = m.rx), (b.z = m.rz), (b.y = m.ry); // 傾いて泳ぐクラゲ：傘だけを見る（触手は触れ合ってもすり抜ける）
   // 上下によけられるのは水の中を泳いでいるときだけ（海面に浮く種は横へだけ）
   b.free = !b.floor && m.beh.afloat == null && (!m.st || !(m.mode === 'diver' || m.mode === 'seal' || m.mode === 'raft') || SWIM.has(m.st));
   b.mass = L ** 3 * (FLY.has(m.st) || m.perch ? 1e6 : 1); // 跳んでいる途中は進路を変えられず、着底生物に乗ったウミウシ（lifePerch.js）は動かないので、相手がよける
@@ -128,7 +130,7 @@ function part(a, b, ctx, dt) {
   const fast = ((a.m.v ?? 0) + (b.m.v ?? 0)) / (a.m.L + b.m.L);
   const k = (1 - Math.exp(-(CONTACT.rate[0] + CONTACT.rate[1] * fast) * dt)) * (n < 1 ? 1 : 0.15 * smooth((1 + CONTACT.skin - n) / CONTACT.skin));
   const share = b.mass / (a.mass + b.mass); // a が動く割合
-  const cap = (m) => (m.L * CONTACT.max + (m.v ?? 0) + Math.hypot(m.ovx, m.ovz)) * dt;
+  const cap = (m) => (m.L * (m.q ? CONTACT.soft : CONTACT.max) + (m.v ?? 0) + Math.hypot(m.ovx, m.ovz)) * dt;
   let left = 1; // 上下で戻しきれなかった割合
   if (a.free || b.free) {
     const need = (H * Math.sqrt(Math.max(0, 1 - Math.min(1, d / W) ** 2)) - e) * k;
