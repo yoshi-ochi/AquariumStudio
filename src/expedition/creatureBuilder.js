@@ -286,7 +286,7 @@ function fishParts(c, f) {
 }
 
 /**
- * クラゲ。c.jelly で種ごとに変える（無ければミズクラゲ）
+ * クラゲ。c.jelly で種ごとに変える（c.jelly.kind のある種は creatureSoftJelly.js）
  *   height: かさの高さ / stripes: { n, hex } 放射状の縞 / spots: 水玉の色
  *   oral: { n, len, width, hex, club } 口腕（club = 太いこぶ状、無ければひらひらの帯）。frill: true はタコクラゲ型（creatureJellyArms.js）
  *   tents: { n, len, hex } かさの縁の触手 / filaments: { n, len, hex } 口腕から伸びる透明な付属器
@@ -449,12 +449,12 @@ export function softParts(c) {
   return { parts, mode: 1 };
 }
 
-export const VERT_DECL = 'uniform float uTime;\n#ifdef SWIM_FISH\nconst float uMode = 0.0;\n#else\nuniform float uMode;\n#endif\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nuniform vec4 uPose;\n#ifdef HAS_FEET\nuniform vec3 uFeet[4];\n#endif\n#ifdef HAS_WING\nuniform vec4 uWing;\n#endif\nattribute float aFin;\nattribute float aFinT;\n#ifdef HAS_POSE_A\nattribute vec3 aPoseA;\n#else\nconst vec3 aPoseA = vec3(0.0);\n#endif\n#ifdef HAS_POSE_B\nattribute vec3 aPoseB;\n#else\nconst vec3 aPoseB = vec3(0.0);\n#endif\n#include <common>';
+export const VERT_DECL = 'uniform float uTime;\n#ifdef SWIM_FISH\nconst float uMode = 0.0;\n#else\nuniform float uMode;\n#endif\nuniform float uWave;\nuniform vec4 uSwimA;\nuniform vec4 uSwimB;\nuniform vec4 uSwimC;\nuniform float uBend;\nuniform float uArch;\nuniform float uKick;\nuniform vec4 uPose;\n#ifdef JELLY\nuniform vec4 uJelly;\n#endif\n#ifdef HAS_FEET\nuniform vec3 uFeet[4];\n#endif\n#ifdef HAS_WING\nuniform vec4 uWing;\n#endif\nattribute float aFin;\nattribute float aFinT;\n#ifdef HAS_POSE_A\nattribute vec3 aPoseA;\n#else\nconst vec3 aPoseA = vec3(0.0);\n#endif\n#ifdef HAS_POSE_B\nattribute vec3 aPoseB;\n#else\nconst vec3 aPoseB = vec3(0.0);\n#endif\n#include <common>';
 /**
  * 形に合わせたシェーダーの切り替え（材質の defines）。形に無い頂点属性を宣言したまま描くと、Android の一部の端末で
  * 不定の値が読まれ、頂点が遠くへ飛んで帯になる。持っている属性だけを宣言し、魚（mode 0）では使わない分岐も取り除く
  */
-export const swimDefines = (g, mode) => ({ ...(mode < 0.5 && { SWIM_FISH: 1 }), ...(g.attributes.aPoseA && { HAS_POSE_A: 1 }), ...(g.attributes.aPoseB && { HAS_POSE_B: 1 }), ...(mode > 9.5 && { HAS_FEET: 1 }), ...(mode === POSE_MODE.flyer && { HAS_WING: 1 }) });
+export const swimDefines = (g, mode) => ({ ...(mode < 0.5 && { SWIM_FISH: 1 }), ...(mode === 2 && { JELLY: 1 }), ...(g.attributes.aPoseA && { HAS_POSE_A: 1 }), ...(g.attributes.aPoseB && { HAS_POSE_B: 1 }), ...(mode > 9.5 && { HAS_FEET: 1 }), ...(mode === POSE_MODE.flyer && { HAS_WING: 1 }) });
 export const VERT_BODY = `#include <begin_vertex>
 if (uMode < 0.5) {
   // 魚：泳法ごとに、体の波（頭→尾へ進む）・尾びれ・背びれと尻びれ・胸びれを別々に動かす（swimStyles.js）
@@ -499,9 +499,31 @@ if (uMode < 0.5) {
 } else if (uMode < 1.5) {
   transformed.y += sin(uTime * 2.2 + position.x * 2.0) * 0.5 * abs(position.z) * abs(position.z) * 1.4;
 } else if (uMode < 2.5) {
-  float pulse = 1.0 + sin(uTime * 5.0) * 0.13 * smoothstep(-0.2, 0.3, position.y);
-  transformed.xz *= pulse;
-  transformed.y *= 2.0 - pulse;
+#ifdef JELLY
+  // クラゲ（動きは lifeJelly.js）：uJelly は傘の縁の高さ・頂の高さ・触手の長さ・触手を縮めた割合。uPose は xz 触手を曲げる向きと曲率・y なびきの強さ・w 拍動の位相のずれ
+  // 傘：3割の時間ですばやくすぼめ、残りでゆっくり開く。頂はほとんど動かず縁ほど大きく、縁と触手へは少し遅れて伝わる
+  float jd = max(0.0, uJelly.x - position.y);
+  float jw = clamp((uJelly.y - position.y) / max(0.05, uJelly.y - uJelly.x), 0.0, 1.0);
+  float jq = fract(uTime * 0.7957747 + uPose.w + 1.0 - 0.05 * jw - 0.16 * min(jd, 2.0));
+  float js = jq < 0.3 ? smoothstep(0.0, 0.3, jq) : 1.0 - smoothstep(0.3, 1.0, jq);
+  transformed.xz *= 1.05 - (0.03 + 0.25 * jw * jw) * js * exp(-1.4 * jd);
+  transformed.y += max(0.0, position.y - uJelly.x) * (0.2 * js - 0.05);
+  // 縁のひらひら
+  transformed.y += uPose.y * 0.022 * jw * jw * exp(-4.0 * jd) * sin(uTime * 2.3 + position.x * 7.0 - position.z * 6.0);
+  // 触手・口腕：根もとから先へ、遅れながらなびく
+  float ja = uPose.y * 0.075 * smoothstep(0.0, 0.9, jd) * (1.0 + 0.35 * min(jd, 2.0));
+  transformed.y += jd * uJelly.w;
+  transformed.x += ja * (sin(uTime * 1.7 - jd * 4.2 + position.z * 3.0) + 0.45 * sin(uTime * 2.9 - jd * 7.5 + position.x * 5.0));
+  transformed.z += ja * (cos(uTime * 1.5 - jd * 3.8 + position.x * 3.4) + 0.45 * sin(uTime * 2.6 - jd * 8.1 - position.z * 5.0));
+  // 進む向きの反対へ、弓なりに曲がる（長さは変えない）
+  float jk = length(uPose.xz);
+  if (jk > 0.0001 && jd > 0.0) {
+    float jl = jd * (1.0 - uJelly.w);
+    float jt = jk * jl;
+    transformed.xz += uPose.xz / jk * (1.0 - cos(jt)) / jk;
+    transformed.y += jl - sin(jt) / jk;
+  }
+#endif
 } else if (uMode < 3.5) {
   // 両生類・爬虫類（lifeHerp.js）：体の波（頭→尾）・尾の先を振る・首と尾の曲がり・脚の踏み出し。ほかの底の生き物は値が 0 なので動かない
   float bx = position.x;
@@ -652,8 +674,25 @@ export function shapeOf(c, variant = null) {
   const lite = ANATOMY[`${aid}__lite`];
   if (lite) s.lite = make(lite);
   s.wave = f?.wave ?? 1;
+  if (s.mode === 2) s.jelly = jellySpan(s);
   SHAPES.set(key, s);
   return s;
+}
+
+/** クラゲの傘の縁と頂の高さ、触手の長さ（縁から下。傘の直径が1）。傘が透ける部品に分かれている種は、傘の面の下の端を縁とする */
+function jellySpan({ geo, clearGeo }) {
+  let [rim, apex, low] = [clearGeo ? 0.5 : 0, -1, 0];
+  for (const g of [clearGeo, geo]) {
+    if (!g) continue;
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i);
+      apex = Math.max(apex, y);
+      low = Math.min(low, y);
+      if (g === clearGeo && y < rim && Math.hypot(p.getX(i), p.getZ(i)) > 0.35) rim = y;
+    }
+  }
+  return { rim, apex, tail: Math.max(0.1, rim - low) };
 }
 
 /** 体（透けるひれ・発光器を除く）の外接箱。全長1にそろえた寸法で、頭が +x。水槽の当たり判定の大きさに使う（lifeAvoid.js） */
@@ -672,10 +711,11 @@ export function buildCreature(c, variant = null) {
   root.userData.creature = c.id;
   if (variant) root.userData.variant = variant;
   const shape = shapeOf(c, variant);
+  if (shape.jelly) root.userData.jelly = shape.jelly;
   const { geo, clearGeo, glowGeo, mode, opacity } = shape;
   const sw = swimOf(c);
   // 水紋の uniform（uCauOn など）：水槽に入れたら、その水槽のものに差し替える（tankLife.js）
-  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uPose: { value: new THREE.Vector4(shape.rest) }, ...(mode > 9.5 && { uFeet: { value: Array.from({ length: 4 }, () => new THREE.Vector3()) } }), ...(shape.wing && { uWing: { value: new THREE.Vector4(...shape.wing) } }), uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
+  const uni = { uTime: { value: 0 }, uGlow: { value: 1 }, uMode: { value: mode }, uBend: { value: 0 }, uArch: { value: 0 }, uKick: { value: 1 }, uPose: { value: new THREE.Vector4(shape.rest) }, ...(shape.jelly && { uJelly: { value: new THREE.Vector4(shape.jelly.rim, shape.jelly.apex, shape.jelly.tail, 0) } }), ...(mode > 9.5 && { uFeet: { value: Array.from({ length: 4 }, () => new THREE.Vector3()) } }), ...(shape.wing && { uWing: { value: new THREE.Vector4(...shape.wing) } }), uWave: { value: shape.wave }, uSwimA: { value: new THREE.Vector4(...sw.a) }, uSwimB: { value: new THREE.Vector4(...sw.b) }, uSwimC: { value: new THREE.Vector4(...sw.c) }, ...causticUniforms(0) };
   // 色は焼き込み済みなので、館内の照明に左右されない
   const addMesh = (g, alpha, parent = root) => {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: shape.wing ? THREE.FrontSide : THREE.DoubleSide /* 広げた翼は、同じ位置に上の面と下の面がある */, transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1 });
