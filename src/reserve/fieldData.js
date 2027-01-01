@@ -3,6 +3,7 @@ import { isMobile, QUALITY } from '../core/quality.js';
 import { SEA_FIELDS } from './fieldDataSea.js';
 import { LAND_FIELDS } from './fieldDataLand.js';
 import { FRESH_FIELDS } from './fieldDataFresh.js';
+import { WILD_FIELDS } from './fieldDataWild.js';
 import { coastInterior } from './fieldCoast.js';
 
 /** フィールドは 50m 四方。泳げるのは端から MARGIN 内側まで、底から FLOOR_GAP・水面から TOP_GAP 離れた範囲 */
@@ -96,6 +97,7 @@ export const FIELDS = {
   ...SEA_FIELDS,
   ...LAND_FIELDS,
   ...FRESH_FIELDS,
+  ...WILD_FIELDS,
 };
 export const getField = (id) => FIELDS[id] ?? null;
 

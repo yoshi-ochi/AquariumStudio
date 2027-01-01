@@ -82,7 +82,7 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
       ...uni,
       uA: { value: new THREE.Color(f.sand[0]) }, uB: { value: new THREE.Color(f.sand[1]) }, uLight: { value: f.light },
       uDry: { value: new THREE.Color(land.sand) }, uGrass: { value: new THREE.Color(land.grass) }, uRock: { value: new THREE.Color(land.rock) },
-      uPatch: { value: f.patch ?? 0 }, uAbyss: { value: new THREE.Color(f.abyss ?? 0) }, uDeepen: { value: f.abyss === undefined ? 0 : 1 },
+      uPatch: { value: f.patch ?? 0 }, uMud: { value: f.land?.flat ? 1 : 0 }, uCrisp: { value: f.polar || f.room ? 1 : 0 }, uAbyss: { value: new THREE.Color(f.abyss ?? 0) }, uDeepen: { value: f.abyss === undefined ? 0 : 1 },
     },
     defines: f.coast ? { BANK: 1 } : {},
     vertexShader: `varying vec3 vW;
@@ -95,7 +95,7 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
       #endif
       vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform vec3 uFog; uniform float uNear; uniform float uFar; varying vec3 vW;
-      uniform vec3 uA; uniform vec3 uB; uniform vec3 uDry; uniform vec3 uGrass; uniform vec3 uRock; uniform float uTime; uniform float uLight; uniform float uTop; uniform float uAbove; uniform float uPatch; uniform vec3 uAbyss; uniform float uDeepen; uniform vec4 uLamp;
+      uniform vec3 uA; uniform vec3 uB; uniform vec3 uDry; uniform vec3 uGrass; uniform vec3 uRock; uniform float uTime; uniform float uLight; uniform float uTop; uniform float uAbove; uniform float uPatch; uniform float uMud; uniform float uCrisp; uniform vec3 uAbyss; uniform float uDeepen; uniform vec4 uLamp;
       #ifdef BANK
       varying float vBank;
       #endif
@@ -116,7 +116,7 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
           if (uDeepen > 0.0) {
             // 崖の面は岩肌（横じまの地層）、深いほど暗がりに溶ける
             float wall = smoothstep(0.2, 0.55, 1.0 - abs(normalize(cross(dFdx(vW), dFdy(vW))).y));
-            col = mix(col, uRock * (0.3 + 0.12 * sin(vW.y * 1.7 + n * 4.0) + 0.1 * n), wall);
+            col = mix(col, uRock * (0.3 + 0.12 * sin(vW.y * 1.7 + n * 4.0) + 0.1 * n + uCrisp * (0.09 * sin(vW.y * 5.3 + n * 9.0) + 0.06 * sin((p.x + p.y) * 2.7 + sin(vW.y * 1.9) * 1.6))), wall);
             col = mix(col, uAbyss, smoothstep(-1.0, -26.0, vW.y));
           }
         } else {
@@ -128,10 +128,27 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
           col = mix(dry, hill, smoothstep(1.0, 2.2, h + g * 0.8));
           // 崖の岩肌：横じまの地層と縦の割れ目
           float face = smoothstep(0.18, 0.45, steep);
-          col *= mix(1.0, 0.86 + 0.14 * sin(h * 2.3 + n * 5.0) + 0.1 * sin(p.x * 1.7 + p.y * 1.3 + sin(h * 0.9) * 2.0), face);
+          col *= mix(1.0, 0.86 + 0.14 * sin(h * 2.3 + n * 5.0) + 0.1 * sin(p.x * 1.7 + p.y * 1.3 + sin(h * 0.9) * 2.0), face * (1.0 - uCrisp));
+          if (uCrisp > 0.0) {
+            // 氷の崖：雪の積もった層の線、縦の割れ目（奥は青い）、下ほど青い
+            float along = atan(p.y, p.x) * 20.0; // 崖は陸を囲むので、まわりの角度で測る
+            float layer = smoothstep(0.55, 1.0, sin(h * 4.2 + sin(along * 0.23) * 1.5)) * 0.1 + smoothstep(0.7, 1.0, sin(h * 1.7 + sin(along * 0.31) * 2.0)) * 0.1;
+            float jag = 0.35 * sin(h * 1.3 + along) + 0.12 * sin(h * 4.7 + along * 2.0);
+            float crack = smoothstep(0.975, 1.0, sin(along * 1.3 + jag + sin(along * 0.37) * 2.0)) + 0.5 * smoothstep(0.985, 1.0, sin(along * 3.1 + jag * 2.0));
+            vec3 ice = mix(vec3(0.60, 0.80, 0.90), vec3(0.93, 0.98, 1.0), smoothstep(0.0, 9.0, h + n * 2.0)) * (1.0 - layer);
+            col = mix(col, mix(ice, vec3(0.30, 0.58, 0.74), min(1.0, crack) * 0.6 * (1.0 - smoothstep(3.0, 9.0, h) * 0.6)), face);
+          }
           // 平らな陸の草のまだら（陸域の区画）
           float tuft = 0.5 + 0.3 * sin(p.x * 0.9 + sin(p.y * 0.7) * 2.0) + 0.2 * sin(p.y * 1.3 - p.x * 0.4) + 0.12 * sin(p.x * 4.1) * sin(p.y * 3.7);
           if (uPatch > 0.0) col = mix(col, uGrass * (0.75 + 0.35 * n), smoothstep(1.0 - uPatch * 0.75, 1.12 - uPatch * 0.75, tuft) * smoothstep(0.02, 0.15, h) * (1.0 - smoothstep(0.05, 0.2, steep)));
+          if (uMud > 0.0) {
+            // 干潟：潮の引いた泥の砂紋と、空を映す浅い水たまり
+            float flat_ = 1.0 - smoothstep(0.1, 0.5, h);
+            float pool = 0.5 + 0.28 * sin(p.x * 0.55 + sin(p.y * 0.42) * 2.3) + 0.22 * sin(p.y * 0.8 - p.x * 0.27 + sin(p.x * 0.9) * 1.1);
+            float rib = sin(p.x * 9.0 + sin(p.y * 1.3) * 1.6 + sin(p.x * 0.7 + p.y * 0.4) * 2.0);
+            col *= 1.0 + flat_ * (0.09 * rib * (1.0 - smoothstep(6.0, 26.0, distance(vW, cameraPosition))) - 0.12 * n);
+            col = mix(col, uFog * 0.5, flat_ * smoothstep(0.8, 0.88, pool + 0.02 * rib) * 0.6);
+          }
           col *= 0.75 + 0.25 * uLight;
         }
         // 深海：泳ぐ人のライト（向き uLamp.xyz）の当たる所だけ明るい。明るさは距離で落ちる（fieldScenery.js の lamp とそろえる）

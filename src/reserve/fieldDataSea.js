@@ -3,6 +3,7 @@
  *   terrain：底の形を丸ごと決める（fieldTerrain.js）。abyss：深い所ほど溶け込む色（崖の下の暗がり）
  *   extras：景色の部品（fieldExtras.js）。skyline：水平線の山や島。startY：入るときの高さ（底から m。省くと 5 まで）
  *   sunless：日の光が届かない（水面・光の筋・太陽を描かず、泳ぐ人のライトで照らす。深海の種だけが入る）。ceil：泳げる高さの上限（底から m）
+ *   room：洞窟の高さ（m）。生き物はこの高さに収まる、水から出ない種だけが入る（parcelFit.js）
  */
 export const SEA_FIELDS = {
   seamount: {
@@ -71,5 +72,20 @@ export const SEA_FIELDS = {
       { def: 'rock50_dark', n: 60, scale: [0.6, 1.8], seeds: 3, at: 'any', r: [0, 28], solid: true, sink: 0.4 },
     ],
     extras: [{ kind: 'vents', groups: 4, n: 15, r: [8, 18], scale: [0.7, 1.9] }],
+  },
+  cave: {
+    sunless: true, ceil: 8.6, room: 9,
+    depth: 24, bed: true, fog: 0x0a1f26, deep: 0x020a0d, sky: 0x8fc4cf, near: 3, far: 40, sand: [0xb5a585, 0x857659], hill: 0.45, light: 0.75, rays: 0, snow: 160,
+    sea: { hs: 0.1, len: [5, 16], n: 1, wind: 0, spread: 0, steep: 0 },
+    air: { top: 0x0a1f26, horizon: 0x0a1f26, haze: [3, 40], shallow: 0x0a1f26, deep: 0x020a0d, wind: [0, 1], clear: 1, sun: [0, 1, 0.1] },
+    shore: null,
+    startY: 3.2,
+    terrain: { kind: 'cave', edge: 23.8, wall: 15 },
+    abyss: 0x0a1f26,
+    decor: [
+      { def: 'rock100_brown', n: 26, scale: [1.5, 4], seeds: 4, at: 'rect', area: [[-25, -19, -24, 24], [19, 25, -24, 24], [-20, 20, -25, -19]], solid: true, sink: 0.35 },
+      { def: 'rock50_brown', n: 26, scale: [0.6, 1.8], seeds: 3, at: 'any', r: [2, 24], solid: true, sink: 0.35 },
+    ],
+    extras: [{ kind: 'cave', roof: 9.4, n: 130, up: 46, pillars: 8, hole: [-6, -7, 3.2] }],
   },
 };

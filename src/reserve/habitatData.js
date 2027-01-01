@@ -24,9 +24,19 @@ export function isFresh(c, need) {
   return /^(river|herp)\./.test(sub) || RIVERS.has(c.id);
 }
 
+/** 南極の氷原で暮らせるか：海の生き物と、ペンギン・海獣・海鳥（淡水の魚・陸の動物・陸の鳥・爬虫類・ホッキョクグマ・暖かい海岸の種は入れない） */
+export function isPolar(c) {
+  const sub = subOf(c);
+  if (COAST.has(c.id) || /^(river|herp)\.|^mammal\.(land|water|sirenia)$/.test(sub) || RIVERS.has(c.id) || FRESH.has(c.id)) return false;
+  return !sub.startsWith('bird.') || ['bird.penguin', 'bird.sea'].includes(sub);
+}
+
 const ABYSS = caughtAt(['deep']);
 /** 駿河湾の深海のほかで捕れる（調査・交換などで手に入る）深海の種 */
 const DEEP = ids('ogusoku daiougusoku daiou hotaruika ooguchiboya satsumahaorimushi shiroebi zuwai benizuwai vampire mizuhikiika daioukurage yumenamako humboldtsquid glassoctopus tezurumozuru ankou madara');
 
+/** 海底洞窟で暮らせるか：水から出ずに、息つぎにも上がらない種 */
+export const isSunken = (c, need) => need === 'water' && !/^(mammal|bird|herp)\./.test(subOf(c));
+
 /** 深海の区画で暮らせるか。息つぎに上がる種（クジラなど）は、水面が無いので入れない */
-export const isDeep = (c, need) => need === 'water' && !/^(mammal|bird|herp)\./.test(subOf(c)) && (['sea.deep', 'shark.deep'].includes(subOf(c)) || ABYSS.has(c.id) || DEEP.has(c.id));
+export const isDeep = (c, need) => isSunken(c, need) && (['sea.deep', 'shark.deep'].includes(subOf(c)) || ABYSS.has(c.id) || DEEP.has(c.id));

@@ -4,6 +4,7 @@ import { buildProp } from './fieldProps.js';
 import { buildFloes } from './fieldFloes.js';
 import { buildSkyline } from './fieldSkyline.js';
 import { buildVents } from './fieldVents.js';
+import { buildCave } from './fieldCave.js';
 
 /**
  * 区画ごとの景色の部品（f.extras と f.skyline）。
@@ -26,6 +27,7 @@ export function buildExtras(f, seed, { heightAt, uni }) {
   for (const e of f.extras ?? []) {
     if (e.kind === 'floes') add(buildFloes(f, e, rand, heightAt));
     else if (e.kind === 'vents') add(buildVents(f, e, rand, heightAt, uni));
+    else if (e.kind === 'cave') add(buildCave(f, e, rand, heightAt, uni));
     else add(placeProps(f, e, rand, heightAt));
   }
   if (f.skyline) add(buildSkyline(f, rand));
@@ -38,9 +40,9 @@ export function buildExtras(f, seed, { heightAt, uni }) {
   };
 }
 
-/** 草木と物を area の中へ置く（3つの形を作って分けて並べる）。float は水面に浮かべる */
+/** 草木と物を area の中へ置く（3つの形を作って分けて並べる）。float は水面に浮かべる。solid は泳ぐ人が通り抜けない（true は海に立つ岩、'tree' は木の幹） */
 function placeProps(f, e, rand, heightAt) {
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide, emissive: e.glow ?? 0 }); // glow：氷の中で散る光（日陰の面も青白い）
   const kinds = 3;
   const per = Math.ceil(e.n / kinds);
   const solids = [];
@@ -70,7 +72,7 @@ function placeProps(f, e, rand, heightAt) {
       const yaw = e.kind === 'nest' ? (rand() - 0.5) * 0.4 : rand() * Math.PI * 2;
       m4.compose(pos.set(x, y, z), q.setFromAxisAngle(up, yaw), scl.setScalar(s));
       mesh.setMatrixAt(i, m4);
-      if (e.solid) solids.push({ x, z, r: 1.8 * s, top: y + 8.5 * s });
+      if (e.solid) solids.push(e.solid === 'tree' ? { x, z, r: 0.6 * s, top: y + 11 * s, tree: true } : { x, z, r: 1.8 * s, top: y + 8.5 * s });
     }
     mesh.instanceMatrix.needsUpdate = true;
     return mesh;

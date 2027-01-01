@@ -4,7 +4,7 @@ import { behaviorOf } from '../expedition/behaviorData.js';
 import { waterNeed } from '../expedition/waterNeed.js';
 import { FORMS } from '../expedition/creatureForms.js';
 import { getField } from './fieldData.js';
-import { isDeep, isFresh } from './habitatData.js';
+import { isDeep, isFresh, isPolar, isSunken } from './habitatData.js';
 import { t } from '../i18n/i18n.js';
 
 /** 沖の海面で休み、陸の無い海域でも暮らせる海鳥。ほかの鳥（岸で羽を乾かすウ・ペリカン、カモ・ハクチョウ、陸の鳥）は、陸のある区画だけ */
@@ -38,16 +38,20 @@ function roomy(c, depth) {
 export function canProtect(parcel, id) {
   const c = getCreature(id);
   const f = parcel && getField(parcel.id);
-  if (!c || !f || !roomy(c, f.depth)) return false;
+  if (!c || !f || !roomy(c, f.room ?? f.depth)) return false;
+  if (f.room) return isSunken(c, waterNeed(id));
   if (f.sunless) return isDeep(c, waterNeed(id));
   if (f.fresh) return isFresh(c, waterNeed(id));
+  if (f.polar) return isPolar(c);
   return !landless(f) || atSea(c);
 }
 
 /** 保護できる生き物の説明（一覧の上に出す） */
 export function fitText(parcel) {
   const f = getField(parcel.id);
+  if (f.room) return t('水から出ずに暮らす生き物を保護できます。天井が低いので、{0}mに収まらない大きな生き物は入れません。', [f.room]);
   if (f.sunless) return t('深海で暮らす生き物だけを保護できます。');
   if (f.fresh) return t('淡水で暮らす生き物と、陸・空の生き物を保護できます。水深{0}mに収まらない大きな生き物は入れません。', [f.depth]);
+  if (f.polar) return t('海の生き物と、ペンギン・海獣・海鳥を保護できます。水深{0}mに収まらない大きな生き物は入れません。', [f.depth]);
   return landless(f) ? t('海の中で暮らす生き物と、沖で暮らす海鳥を保護できます。') : t('海・陸・空の生き物を保護できます。水深{0}mに収まらない大きな生き物は入れません。', [f.depth]);
 }

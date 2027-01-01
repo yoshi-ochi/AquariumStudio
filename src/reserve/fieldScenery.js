@@ -19,13 +19,18 @@ const flowOf = ({ flow }) => {
   return new THREE.Vector2(Math.cos(a), -Math.sin(a)).multiplyScalar(flow?.speed ?? 0);
 };
 
-/** 川の石を、生き物がよけて、下流の陰に付く岩として渡す（expedition/lifeAnchors.js・lifeStation.js） */
-function boulderFooting(solids, heightAt) {
-  const rocks = solids.filter((s) => s.r > 0.35).map((s) => {
+/** 潮の高さ（m。f.tide = { high: 満潮の高さ, period: 1回りの秒数 }。干潮が f.depth） */
+const tideOf = ({ tide }, t) => (tide ? tide.high * (0.5 - 0.5 * Math.cos((t / tide.period) * Math.PI * 2)) : 0);
+
+/** 川の石と水に浸かった幹を、生き物がよける物として渡す。石は下流の陰にも付く（expedition/lifeAnchors.js・lifeStation.js） */
+function riverFooting(f, solids, heightAt) {
+  const rocks = solids.filter((s) => s.r > 0.35 && !s.tree).map((s) => {
     const y0 = heightAt(s.x, s.z);
     return { x: s.x, z: s.z, bx: s.x, bz: s.z, w: s.r * 2, d: s.r * 2, r: s.r, y0, h: Math.max(0.1, s.top - y0), id: 'boulder' };
   });
-  return { solids: rocks.map((a) => ({ t: 'ball', x: a.x, y: a.y0 + a.h - a.r, z: a.z, r: a.r })), land: [], chunks: [], rocks };
+  const trunks = solids.filter((s) => s.tree && Math.max(Math.abs(s.x), Math.abs(s.z)) < f.land.r + 1 && heightAt(s.x, s.z) < f.depth - 1);
+  const balls = trunks.flatMap((s) => Array.from({ length: Math.ceil(f.depth / s.r / 1.5) }, (_, i) => ({ t: 'ball', x: s.x, y: s.r * (0.6 + i * 1.5), z: s.z, r: s.r })));
+  return { solids: [...rocks.map((a) => ({ t: 'ball', x: a.x, y: a.y0 + a.h - a.r, z: a.z, r: a.r })), ...balls], land: [], chunks: [], rocks };
 }
 
 /**
@@ -59,12 +64,13 @@ export function buildFieldScene(f, seed = 1) {
   const rays = buildRays(f, uni, seed);
   const snow = buildSnow(f, uni, seed);
   const parts = [dome, surface, rays, snow];
-  if (f.bed) parts.push(buildGround(f, uni, heightAt));
+  const ground = f.bed ? buildGround(f, uni, heightAt) : null;
+  if (ground) parts.push(ground);
   scene.add(...parts);
   // 水の下と上のかすみ（色・始まり・見えなくなる距離）
   const air = { color: new THREE.Color(f.air.horizon), near: f.air.haze[0], far: f.air.haze[1] };
   const water = { color: new THREE.Color(f.fog), near: f.near, far: f.far };
-  const waterAt = (x, z, t) => f.depth + waveHeight(waves, x, z, t);
+  const waterAt = (x, z, t) => f.depth + tideOf(f, t) + waveHeight(waves, x, z, t);
   let above = null;
   const setAbove = (on) => {
     if (on === above) return;
@@ -190,7 +196,7 @@ export function buildFieldScene(f, seed = 1) {
     scene,
     solids,
     /** 生き物の足場と当たり判定（L字の陸と流氷。expedition/lifeAnchors.js）。無ければ null */
-    footing: f.flow ? boulderFooting(solids, heightAt) : coast && { solids: [...coast.solids, ...extras.footing.solids], land: [...coast.land, ...extras.footing.land], chunks: extras.footing.chunks },
+    footing: f.flow ? riverFooting(f, solids, heightAt) : coast && { solids: [...coast.solids, ...extras.footing.solids], land: [...coast.land, ...extras.footing.land], chunks: extras.footing.chunks },
     heightAt,
     waves,
     waterAt,
@@ -214,6 +220,7 @@ export function buildFieldScene(f, seed = 1) {
       wind = weather.at(time);
       waves.windAmp = wind.amp;
       const su = surface.material.uniforms;
+      if (f.tide) su.uTop.value = ground.material.uniforms.uTop.value = f.depth + tideOf(f, time);
       su.uWindAmp.value = wind.amp;
       su.uFoamWind.value = wind.foam;
       su.uSurf.value = shore.any ? (f.sea.surf ?? 0) * Math.sqrt(wind.amp) : 0;
