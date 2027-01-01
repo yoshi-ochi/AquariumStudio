@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FIELD } from './fieldData.js';
 import { terrainHeight } from './fieldTerrain.js';
+import { ICE_GLSL, iceLines, nestsOf } from './fieldIce.js';
 import { bankAt, coastHeight, coastLines } from './fieldCoast.js';
 
 /**
@@ -64,17 +65,21 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
   const warp = (u) => Math.sign(u) * Math.abs(u) ** 1.6 * half;
   const lines = Array.from({ length: seg + 1 }, (_, i) => warp((i / seg) * 2 - 1));
   if (f.coast) lines.push(...coastLines(f)), lines.sort((a, b) => a - b);
-  const N = lines.length;
-  const geo = new THREE.PlaneGeometry(2, 2, N - 1, N - 1).rotateX(-Math.PI / 2);
+  const ice = f.polar && !!f.land; // 氷の陸（fieldIce.js）
+  const more = ice ? iceLines(f) : { x: [], z: [] };
+  const [xs, zs] = [more.x, more.z].map((a) => (a.length ? [...lines, ...a].sort((p, q) => p - q) : lines));
+  const N = xs.length;
+  const geo = new THREE.PlaneGeometry(2, 2, N - 1, zs.length - 1).rotateX(-Math.PI / 2);
   const p = geo.attributes.position;
   const bank = f.coast ? new Float32Array(p.count) : null;
   for (let i = 0; i < p.count; i++) {
-    const x = lines[i % N];
-    const z = lines[Math.floor(i / N)];
+    const x = xs[i % N];
+    const z = zs[Math.floor(i / N)];
     p.setXYZ(i, x, heightAt(x, z), z);
     if (bank) bank[i] = bankAt(f, x, z);
   }
   if (bank) geo.setAttribute('aBank', new THREE.BufferAttribute(bank, 1));
+  if (ice) geo.computeVertexNormals();
   geo.computeBoundingSphere();
   const land = f.shore ?? { sand: f.sand[0], grass: f.sand[1], rock: f.sand[1] };
   const mat = new THREE.ShaderMaterial({
@@ -82,16 +87,22 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
       ...uni,
       uA: { value: new THREE.Color(f.sand[0]) }, uB: { value: new THREE.Color(f.sand[1]) }, uLight: { value: f.light },
       uDry: { value: new THREE.Color(land.sand) }, uGrass: { value: new THREE.Color(land.grass) }, uRock: { value: new THREE.Color(land.rock) },
-      uPatch: { value: f.patch ?? 0 }, uMud: { value: f.land?.flat ? 1 : 0 }, uCrisp: { value: f.polar || f.room ? 1 : 0 }, uAbyss: { value: new THREE.Color(f.abyss ?? 0) }, uDeepen: { value: f.abyss === undefined ? 0 : 1 },
+      uPatch: { value: f.patch ?? 0 }, uMud: { value: f.land?.flat ? 1 : 0 }, uCrisp: { value: f.room ? 1 : 0 }, ...(ice && { uSun: { value: new THREE.Vector3(...f.air.sun).normalize() }, uNest: { value: nestsOf(f) } }), uAbyss: { value: new THREE.Color(f.abyss ?? 0) }, uDeepen: { value: f.abyss === undefined ? 0 : 1 },
     },
-    defines: f.coast ? { BANK: 1 } : {},
+    defines: { ...(f.coast && { BANK: 1 }), ...(ice && { ICE: 1 }) },
     vertexShader: `varying vec3 vW;
       #ifdef BANK
       attribute float aBank; varying float vBank;
       #endif
+      #ifdef ICE
+      varying vec3 vN;
+      #endif
       void main() {
       #ifdef BANK
       vBank = aBank;
+      #endif
+      #ifdef ICE
+      vN = normal;
       #endif
       vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform vec3 uFog; uniform float uNear; uniform float uFar; varying vec3 vW;
@@ -99,6 +110,7 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
       #ifdef BANK
       varying float vBank;
       #endif
+      ${ice ? `varying vec3 vN; ${ICE_GLSL}` : ''}
       ${CAUSTIC_GLSL}
       void main() {
         vec2 p = vW.xz;
@@ -112,6 +124,12 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
           #ifdef BANK
           // 岸の斜面は岩肌
           col = mix(col, uRock * (0.42 + 0.1 * sin(vW.y * 2.1 + n * 4.0) + 0.14 * n), vBank * 0.85);
+          #endif
+          #ifdef ICE
+          // 氷の縁：水面の近くは光の通る青い氷、深い所は岩
+          float edge = 1.0 - smoothstep(0.35, 0.75, normalize(vN).y);
+          float rib = inoise(vec2(p.y * 1.7, vW.y * 0.3)).x;
+          col = mix(col, mix(vec3(0.16, 0.27, 0.33) * (0.7 + 0.5 * rib), mix(vec3(0.20, 0.56, 0.72), vec3(0.62, 0.88, 0.95), rib) * (0.65 + 0.35 * smoothstep(-4.0, 0.0, h)), smoothstep(-7.5, -3.0, h + rib * 2.0)), edge);
           #endif
           if (uDeepen > 0.0) {
             // 崖の面は岩肌（横じまの地層）、深いほど暗がりに溶ける
@@ -129,15 +147,6 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
           // 崖の岩肌：横じまの地層と縦の割れ目
           float face = smoothstep(0.18, 0.45, steep);
           col *= mix(1.0, 0.86 + 0.14 * sin(h * 2.3 + n * 5.0) + 0.1 * sin(p.x * 1.7 + p.y * 1.3 + sin(h * 0.9) * 2.0), face * (1.0 - uCrisp));
-          if (uCrisp > 0.0) {
-            // 氷の崖：雪の積もった層の線、縦の割れ目（奥は青い）、下ほど青い
-            float along = atan(p.y, p.x) * 20.0; // 崖は陸を囲むので、まわりの角度で測る
-            float layer = smoothstep(0.55, 1.0, sin(h * 4.2 + sin(along * 0.23) * 1.5)) * 0.1 + smoothstep(0.7, 1.0, sin(h * 1.7 + sin(along * 0.31) * 2.0)) * 0.1;
-            float jag = 0.35 * sin(h * 1.3 + along) + 0.12 * sin(h * 4.7 + along * 2.0);
-            float crack = smoothstep(0.975, 1.0, sin(along * 1.3 + jag + sin(along * 0.37) * 2.0)) + 0.5 * smoothstep(0.985, 1.0, sin(along * 3.1 + jag * 2.0));
-            vec3 ice = mix(vec3(0.60, 0.80, 0.90), vec3(0.93, 0.98, 1.0), smoothstep(0.0, 9.0, h + n * 2.0)) * (1.0 - layer);
-            col = mix(col, mix(ice, vec3(0.30, 0.58, 0.74), min(1.0, crack) * 0.6 * (1.0 - smoothstep(3.0, 9.0, h) * 0.6)), face);
-          }
           // 平らな陸の草のまだら（陸域の区画）
           float tuft = 0.5 + 0.3 * sin(p.x * 0.9 + sin(p.y * 0.7) * 2.0) + 0.2 * sin(p.y * 1.3 - p.x * 0.4) + 0.12 * sin(p.x * 4.1) * sin(p.y * 3.7);
           if (uPatch > 0.0) col = mix(col, uGrass * (0.75 + 0.35 * n), smoothstep(1.0 - uPatch * 0.75, 1.12 - uPatch * 0.75, tuft) * smoothstep(0.02, 0.15, h) * (1.0 - smoothstep(0.05, 0.2, steep)));
@@ -150,6 +159,9 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
             col = mix(col, uFog * 0.5, flat_ * smoothstep(0.8, 0.88, pool + 0.02 * rib) * 0.6);
           }
           col *= 0.75 + 0.25 * uLight;
+          #ifdef ICE
+          col = iceLand(vW, normalize(vN), h, distance(vW, cameraPosition));
+          #endif
         }
         // 深海：泳ぐ人のライト（向き uLamp.xyz）の当たる所だけ明るい。明るさは距離で落ちる（fieldScenery.js の lamp とそろえる）
         if (uLamp.w > 0.0) {

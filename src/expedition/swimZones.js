@@ -245,7 +245,7 @@ export function zoneKeep(m, box) {
   }
   // 跳躍・滑空・呼吸などのあいだは水面から出てよい（つがいの後ろの個体は、前の個体に合わせる）
   const lead = m.partner ?? m;
-  const swim = !m.air && !lead.air && !lead.ev;
+  const swim = !m.air && !lead.air && !lead.ev && !m.rise;
   const low = F.hill ? hillY(F.hill, m.rx, m.rz) : F.keel !== undefined ? box.y0 + F.keel : -Infinity;
   let sp = Math.abs(Math.sin(m.rpitch));
   let up = F.roof === undefined ? -Infinity : F.roof * cp + (m.rpitch > 0 ? F.fore : F.aft) * sp;

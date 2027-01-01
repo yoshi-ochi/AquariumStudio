@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { V, paint, limb, blade, dirOf, lump } from './fieldPropKit.js';
 import { WILD } from './fieldPropsWild.js';
+import { ICE } from './fieldPropsIce.js';
 
 /**
  * 保護区のフィールドに置く草木と物の形（三角形の組み立て・頂点の色）。原点が根元、+Y が上、単位は m。
@@ -12,6 +13,7 @@ import { WILD } from './fieldPropsWild.js';
  */
 const BUILD = {
   ...WILD,
+  ...ICE,
   mangrove(r) {
     const parts = [];
     const bark = 0x6b5440;

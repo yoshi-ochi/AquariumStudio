@@ -229,6 +229,7 @@ export function contact(fishes, ctx, dt) {
     const a = list[i];
     for (let j = i + 1; j < list.length; j++) {
       const b = list[j];
+      if (a.m.pod && a.m.pod === b.m.pod) continue; // 寄り添って泳ぐ小群（lifePod.js が間隔を決める）
       const R = (a.m.L + b.m.L) * 0.62;
       const dx = Math.abs(a.x - b.x);
       const dz = Math.abs(a.z - b.z);
@@ -254,7 +255,7 @@ export function contact(fishes, ctx, dt) {
   for (const b of list) {
     const { m, f } = b;
     // 高さをゆっくり変え、相手がいなくなったら、ゆっくりもとの高さへ戻る
-    const lim = m.L * CONTACT.climb;
+    const lim = m.whale ? Math.min(m.L * CONTACT.climb, m.cs * 0.9) : m.L * CONTACT.climb; // 保護区のクジラ・イルカは大きいので、泳ぐ速さまで
     if (m.reaim) {
       m.cvy = ease(m.cvy ?? 0, b.free ? clamp(b.vy, -m.L * 1.2, m.L * 1.2) : 0, 10, dt);
       if (b.free) m.y += m.cvy * dt;

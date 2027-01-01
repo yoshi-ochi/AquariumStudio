@@ -7,6 +7,8 @@
  *     干潟（land.flat）は、暮らす範囲の外も平らな泥が続き、水の筋（澪）が走る
  * 泳ぐ人と底の生き物がいる範囲（±25m）は平らにしておく（生き物は床の高さを1つしか持たない）
  */
+import { iceDeck } from './fieldIce.js';
+
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -72,7 +74,7 @@ const FIELD_EDGE = 26;
 
 /** f の底の形（このファイルで作る区画だけ。ほかは null） */
 export function terrainHeight(f) {
-  if (f.land) return deck(f);
+  if (f.land) return f.polar ? iceDeck(f) : deck(f); // 氷の陸は fieldIce.js
   if (f.terrain?.kind === 'guyot') return guyot(f);
   if (f.terrain?.kind === 'trench') return trench(f);
   if (f.terrain?.kind === 'cave') return cave(f);

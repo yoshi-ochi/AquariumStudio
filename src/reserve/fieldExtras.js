@@ -54,8 +54,8 @@ function placeProps(f, e, rand, heightAt) {
   const sizes = e.area.map(([x0, x1, z0, z1]) => (x1 - x0) * (z1 - z0));
   const total = sizes.reduce((s, a) => s + a, 0);
   let left = e.n;
-  const objects = Array.from({ length: kinds }, () => {
-    const geo = buildProp(e.kind, rand, e);
+  const objects = Array.from({ length: kinds }, (_, i) => {
+    const geo = buildProp(e.kind, rand, { ...e, i });
     const count = Math.min(per, left);
     left -= count;
     const mesh = new THREE.InstancedMesh(geo, mat, count);
@@ -64,8 +64,10 @@ function placeProps(f, e, rand, heightAt) {
       let pick = rand() * total;
       const k = sizes.findIndex((a) => (pick -= a) <= 0);
       const [x0, x1, z0, z1] = e.area[Math.max(0, k)];
-      const x = x0 + rand() * (x1 - x0);
-      const z = z0 + rand() * (z1 - z0);
+      let x = x0 + rand() * (x1 - x0);
+      let z = z0 + rand() * (z1 - z0);
+      // below：水面からこの高さより低い所だけに置く（崖の上には置かない）
+      for (let t = 0; t < 20 && e.below && heightAt(x, z) > f.depth + e.below; t++) (x = x0 + rand() * (x1 - x0)), (z = z0 + rand() * (z1 - z0));
       const s = e.scale[0] + rand() * (e.scale[1] - e.scale[0]);
       const y = e.float ? f.depth : heightAt(x, z) - 0.02;
       // 産卵の跡は水ぎわ（-x）へ向ける。ほかは向きを散らす

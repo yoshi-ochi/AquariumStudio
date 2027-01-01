@@ -9,6 +9,7 @@ import { hillLift } from './swimZones.js';
 import { lidAhead } from './lifeShore.js';
 import { laneCost, lanePos, pickLane } from './lanePath.js';
 import { initWill, stepWill, willDone, willEvent } from './lifeWill.js';
+import { surfaceStep } from './lifeSurface.js';
 
 // ---- 周回（外洋性・群れ） ------------------------------------------------
 
@@ -205,14 +206,16 @@ function glideEvent(m, ctx, p) {
 function cruiseEvent(m, ctx, dt) {
   if (!m.evs.length) return null;
   if (!m.ev) {
+    if (m.whale && (m.rejoin || m.hunt)) return null; // 道の高さへ戻りきってから・狩りを終えてから、次の行動へ
     if (!m.will && (m.evT -= dt) > 0) return null;
-    const type = m.will ? willEvent(m, dt) : m.evWant ?? m.evs[Math.floor(m.r() * m.evs.length)];
+    let type = m.will ? willEvent(m, dt) : m.evWant ?? m.evs[Math.floor(m.r() * m.evs.length)];
+    if (type === 'breathe' && m.whale) type = 'surface'; // 保護区：潮を吹き、背を丸めて潜る
     if (!type) return null;
     if (type === m.evWant || !m.will) m.evWant = null;
-    m.ev = { type, t: 0, dur: span(m.r, EVENTS[type][0]) };
+    m.ev = { type, t: 0, dur: span(m.r, (EVENTS[type] ?? EVENTS.breathe)[0]) };
   }
   const ev = m.ev;
-  if (ev.type === 'leap') return ev; // 進め方は cruise() の stepLeap
+  if (ev.type === 'leap' || ev.type === 'surface') return ev; // 進め方は cruise() の stepLeap・surfaceStep
   ev.t += dt;
   const p = ev.t / ev.dur;
   if (p >= 1) {
@@ -270,9 +273,10 @@ export function cruise(m, ctx, dt, time) {
   if (m.will && dt > 0) stepWill(m, dt, (_, layer) => reroute(m, ctx, layer));
   let ev = cruiseEvent(m, ctx, dt);
   const leap = ev?.type === 'leap' ? ev : null;
-  if (leap) ev = null;
+  const rise = ev?.type === 'surface' ? ev : null;
+  if (leap || rise) ev = null;
   else if (m.wall !== undefined) leapWall(m, 1, dt); // 跳躍のあいだ狭めた、ガラスから離す幅を戻す
-  let speedMul = (ev?.speed ?? 1) * (m.will?.k ?? 1);
+  let speedMul = (ev?.speed ?? rise?.speed ?? 1) * (m.will?.k ?? 1);
   if (m.beh.hover) speedMul *= 0.55 + 0.45 * Math.sin(time * 0.07 + m.ph);
   stepPath(P, m, dt, time, speedMul, ctx.box.cx);
   // 群れの魚：群れの中の位置（前後は道に沿わせ、曲がり角では群れも曲がる）
@@ -318,11 +322,30 @@ export function cruise(m, ctx, dt, time) {
     m.evT = span(m.r, [0.3, 0.9]);
     m.evTry = ((m.evTry ?? 0) + 1) % 20;
     if (m.evTry) m.evWant = 'leap';
-  } else if (leap) ({ y, pitch, v, tail } = leapStep(m, ctx, leap, dt, y, pitch, hx / hl, hz / hl, hl, EVENTS.leap[1]));
+  } else if (leap) ({ y, pitch, v, tail, roll } = leapStep(m, ctx, leap, dt, y, pitch, hx / hl, hz / hl, hl, EVENTS.leap[1]));
   else if (m.lphi) {
     // 跳んだあとは少しゆっくり泳いで群れの位置へ戻る
     const back = 0.35 * P.w * dt;
     m.lphi -= Math.sign(m.lphi) * Math.min(Math.abs(m.lphi), back);
+  }
+  if (rise) {
+    // 流氷の下では水面へ上がらない（上がりかけなら、やめて道へ戻る）
+    if (ctx.anchors?.land?.length) m.lid = ease(m.lid ?? 1, lidAhead(m, ctx, hx / hl, hz / hl, 1.5) ? 0 : 1, 2.5, dt);
+    const s = surfaceStep(m, ctx, rise, dt, y, P.v);
+    if (m.cy) m.cy = ease(m.cy, 0, 0.8, dt); // すれ違いで下がっていたぶんを戻す（lifeContact.js の yieldY）
+    const open = m.lid ?? 1;
+    y += (s.y - y) * open;
+    pitch += (s.pitch - pitch) * open;
+    rise.speed = 1 + (s.speed - 1) * open;
+    tail = s.tail;
+    m.kick = s.end ? 1 : s.kick;
+    m.archT = s.end ? 0 : s.arch * open;
+    if (s.end) {
+      // 潜り終えたら、ふだんの道の高さへ、急がずに下りる（上の rejoin）
+      (m.ev = null), (m.evT = span(m.r, EVENTS.breathe[1])), m.will && willDone(m, 'breathe');
+      m.rejoin = { x: m.x, y, z: m.z, T: clamp((1.5 * Math.abs(y - A.y)) / Math.max(P.v * 0.6, 0.05), 2, 40) };
+      y = A.y + u * k;
+    }
   }
   if (ev) {
     if (ev.y !== undefined) {

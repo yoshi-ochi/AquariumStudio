@@ -1,6 +1,7 @@
 import { TAU, wrap } from './lifeKit.js';
 import { groundY } from './lifeShore.js';
 import { WET, cellAt, nearCell, spotAt } from './lifeNav.js';
+import { scent } from './lifeFlee.js';
 
 /**
  * ホッキョクグマの行き先の選び方（lifeBear.js から）。地図（lifeNav.js）と、ほかの生き物の居場所を見て、
@@ -18,7 +19,7 @@ export function crowd(m, N, p) {
 export const full = (m, N, p) => crowd(m, N, p) > p.cap - 0.6;
 
 /** 歩く先：同じ陸で、体長の半分より遠く、なるべく前のほう。無ければ null（狭い陸では歩き回らない） */
-export function strollTo(m, N, P) {
+export function strollTo(m, N, P, hunt = false) {
   let best = null;
   for (let i = 0; i < 16; i++) {
     const p = spotAt(N, P.cells[Math.floor(m.r() * P.cells.length)]);
@@ -27,7 +28,7 @@ export function strollTo(m, N, P) {
     const back = Math.abs(wrap(heading(m, p.x, p.z) - m.yaw)) / Math.PI;
     if (P.roomy < 0.35 && back > 0.6) continue; // 狭い所で真後ろへ回るだけの歩きはしない
     if (others(m).some((o) => Math.hypot((o.spot ?? o).x - p.x, (o.spot ?? o).z - p.z) < (m.L + o.L) * 0.45)) continue;
-    const cost = back * 1.4 - Math.min(d, 3) * 0.35 + m.r() * 0.4;
+    const cost = back * 1.4 - Math.min(d, 3) * 0.35 + m.r() * 0.4 + (m.c.id === 'hokkyokuguma' && hunt ? scent(m, p.x, p.z) : 0);
     if (!best || cost < best.cost) best = { ...p, cost };
   }
   return best;

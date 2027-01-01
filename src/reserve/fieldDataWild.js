@@ -57,8 +57,8 @@ export const WILD_FIELDS = {
     sea: { hs: 0.08, len: [2.5, 9], n: 4, wind: 1.2, spread: 0.8, steep: 0.2 },
     air: { top: 0x5a9be0, horizon: 0xe3eff7, haze: [80, 330], shallow: 0x3f9db4, deep: 0x134a66, wind: [2, 8], clear: 0.82, sun: [-0.5, 0.4, 0.45] },
     shore: { kind: 'ice', sand: 0xf2f7fa, grass: 0xf0f6fa, rock: 0xd2e6ef },
-    land: { r: 16, x0: -2, rise: 0.3, back: 9, cliff: true, slope: 0.6 },
-    patch: 0,
+    // nests：ペンギンの営巣地（糞で赤茶けた地面）[x, z, 半径, 濃さ]
+    land: { r: 16, x0: -2, rise: 0.3, back: 9, cliff: true, slope: 0.6, nests: [[9.5, -9, 5.2, 1], [10.5, 9, 4.6, 0.9]] },
     start: { from: [-12, 3.2, 13], to: [7, 0.8, -5] },
     decor: [
       { def: 'rock100_dark', n: 16, scale: [1.5, 4], seeds: 4, at: 'rect', area: [[-24, -6, -24, 24]], solid: true, sink: 0.35 },
@@ -67,8 +67,11 @@ export const WILD_FIELDS = {
       { def: 'rock50_dark', n: 16, scale: [0.6, 1.6], seeds: 3, at: 'rect', area: [[5, 15.5, -15, -5], [6, 15.5, 5, 15]], solid: true, sink: 0.4 },
     ],
     extras: [
-      { kind: 'floes', n: 64, r: 80 },
-      { kind: 'iceberg', glow: 0x5d7a8a, n: 15, scale: [1.2, 4.2], float: true, area: [[-110, -42, -80, 80], [-42, -26, -75, -34], [-42, -26, 36, 75]] },
+      { kind: 'floes', n: 84, r: 80, glow: 0x9db9c6 },
+      { kind: 'iceberg', glow: 0x6d8794, n: 18, scale: [1.3, 5], float: true, area: [[-120, -44, -85, 85], [-44, -28, -75, -36], [-44, -28, 38, 75]] },
+      // 棚氷のすそに崩れた氷塊と、海氷に押されて立った氷の列（どちらも生き物の来ない端）
+      { kind: 'serac', glow: 0x6d8794, n: 42, scale: [0.5, 1.5], below: 1.4, area: [[16.6, 18.5, -17, 17], [0, 17, -18.5, -16.6], [0, 17, 16.6, 18.5]] },
+      { kind: 'pressure', glow: 0x6d8794, n: 12, scale: [0.6, 1.3], area: [[-1, 15, -17, -16.3], [-1, 15, 16.3, 17]] },
     ],
     skyline: { color: 0x8ba6b8, snow: 0xf7fbfd, peaks: [[1.6, 0.9, 40], [2.2, 0.8, 32], [0.9, 0.8, 30], [3, 0.5, 15]] },
   },

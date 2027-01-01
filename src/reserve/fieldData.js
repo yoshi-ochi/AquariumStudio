@@ -4,6 +4,7 @@ import { SEA_FIELDS } from './fieldDataSea.js';
 import { LAND_FIELDS } from './fieldDataLand.js';
 import { FRESH_FIELDS } from './fieldDataFresh.js';
 import { WILD_FIELDS } from './fieldDataWild.js';
+import { iceRelief } from './fieldIce.js';
 import { coastInterior } from './fieldCoast.js';
 
 /** フィールドは 50m 四方。泳げるのは端から MARGIN 内側まで、底から FLOOR_GAP・水面から TOP_GAP 離れた範囲 */
@@ -112,6 +113,6 @@ export function fieldInterior(f) {
   return {
     shape: 'box', halfW: r, halfD: r, floorY: 0.05, waterTop: f.depth,
     swim: { cx, halfW: (x0 - 0.05 - cx) / 0.86 },
-    land: { x0, x1: r, hz: r, y: f.depth + rise },
+    land: { x0, x1: r, hz: r, y: f.depth + rise, relief: f.polar ? iceRelief(f) : null, nests: f.land.nests ?? null }, // relief：陸の起伏（足の高さ）
   };
 }

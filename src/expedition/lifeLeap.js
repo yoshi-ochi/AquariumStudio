@@ -101,7 +101,7 @@ export function planLeap(m, ctx, y, v0, ahead) {
   const top = surfaceOf(box);
   if (box.shallow || box.disc || (y - box.y0) / Math.max(1e-3, top - box.y0) < LEAP_FROM) return null;
   if (Math.abs(wrap(m.yaw - m.ryaw)) > LAG) return null;
-  const H0 = m.L * Math.max(0.2, m.beh.leapH ?? 0.8);
+  const H0 = m.L * Math.max(0.2, m.beh.leapH ?? (m.whale?.breach ? 0.3 : 0.8));
   const D = Math.max(1e-3, top - y);
   let H = H0;
   let tan = Math.tan(0.7 + m.r() * 0.3); // 水面を抜ける角度（40〜57度）
@@ -191,7 +191,14 @@ export function stepLeap(m, ctx, ev, dt, b) {
   m.air = y > ctx.box.y1 - m.L * 0.3;
   // 頭は速度の向き。助走で沈むあいだだけは、下げすぎない（約35度まで）
   const lean = Math.atan2(dy, Math.max(h, ev.t < T1 ? -dy * 1.4 : 0, P.g / TIP));
-  const out = { y, pitch: b.pitch + (lean - b.pitch) * blend, vh: h, tail, kick, arch: 0, done: false };
+  const out = { y, pitch: b.pitch + (lean - b.pitch) * blend, vh: h, tail, kick, arch: 0, roll: 0, done: false };
+  // ブリーチング（保護区の大型のクジラ）：空中で体をひねって背を下にし、頭を下げずに倒れ込む。着水してから、ゆっくり元へ戻る
+  if (m.whale?.breach) {
+    P.twist ??= (m.r() < 0.8 ? 0.85 * Math.PI : 0.12) * (m.r() < 0.5 ? 1 : -1);
+    const u = clamp((ev.t - T1) / Ta, 0, 1);
+    out.roll = P.twist * smooth(u * 1.15) * (1 - smooth(ret * 1.4));
+    if (ev.t > T1) out.pitch = Math.max(out.pitch, -0.3 - 0.4 * ret);
+  }
   // 頭の上下の向きが変わる速さから、体を軌道の弧に沿って反らせる（頂点を越えるとき背中が丸く、引き起こすとき反る）
   if (dt > 0) {
     const [gain, max] = m.dv ? ARCH_DV : ARCH;
@@ -264,5 +271,5 @@ export function leapStep(m, ctx, ev, dt, y, pitch, dx, dz, hl, wait) {
     m.evT = span(m.r, wait);
     m.air = false;
   }
-  return { y: st.y, pitch: st.pitch, v: st.vh, tail: st.tail };
+  return { y: st.y, pitch: st.pitch, v: st.vh, tail: st.tail, roll: st.done ? 0 : st.roll };
 }

@@ -9,6 +9,8 @@ import { keel, keeled } from './lifeKeel.js';
 import { yieldY } from './lifeContact.js';
 import { hostTop } from './lifePerch.js';
 import { boutHunt } from './lifeBout.js';
+import { followPod, joinPod } from './lifePod.js';
+import { whaleOf } from './whaleData.js';
 
 /**
  * 水槽の中の生き物どうしの関わり。行動ごとの動き（lifeMotion.js の mode）の上に「ずれ」を重ねて表す。
@@ -30,7 +32,11 @@ export function initSocial(m, ctx, sh, index) {
   m.huntT = m.beh.hunt > 0 ? span(m.r, [0.3, 1]) * m.beh.hunt : Infinity;
   (ctx.agents ??= []).push(m);
   // つがい：2匹ずつ組にし、後の個体が先の個体の横に並ぶ（先の個体が先に動く）
-  if (m.beh.pair && sh) {
+  // 保護区のクジラ・イルカは、数頭の小群で寄り添う（lifePod.js）
+  m.whale = ctx.schools && m.mode === 'cruise' ? whaleOf(m.c) : null;
+  if (m.whale?.breach && !m.evs.includes('leap')) m.evs = [...m.evs, 'leap'];
+  if (m.whale && sh && !m.beh.school) joinPod(m, sh, index, m.whale);
+  else if (m.beh.pair && sh) {
     sh.pairs ??= [];
     if (index % 2 === 1 && sh.pairs[index - 1]) m.partner = sh.pairs[index - 1];
     sh.pairs[index] = m;
@@ -39,6 +45,7 @@ export function initSocial(m, ctx, sh, index) {
 
 /** 相手（描画の位置・向き）の横に並ぶ（少し後ろ・体長の gap 倍の間隔）。逃避・狩り・呼吸・跳躍も一緒にする */
 export function followPartner(m, ctx, time) {
+  if (m.slot) return followPod(m, ctx, time);
   const p = m.partner;
   const gap = m.L * (m.beh.gap ?? 0.9) * (1 + 0.15 * Math.sin(time * 0.4 + m.ph));
   const fx = Math.cos(p.ryaw);
@@ -214,6 +221,7 @@ function wallOff(m, ctx, dt) {
 export function social(m, ctx, dt, time) {
   if (dt <= 0) return;
   if (m.partner) settle(m, dt, 4); // つがいの後ろの個体は相手に合わせる
+  else if (ctx.schools && m.mode === 'seal') settle(m, dt); // 保護区のアシカの仲間は、泳いでいる間だけ自分で追う（lifeSeal.js の chase）
   else if (m.beh.hunt > 0) (ctx.schools ? boutHunt : hunt)(m, ctx, dt, time); // 保護区のフィールドは、群れを囲んで襲う（lifeBout.js）
   else if (m.prey) evade(m, ctx, dt, time);
   m.ox += m.ovx * dt;

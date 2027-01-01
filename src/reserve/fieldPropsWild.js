@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { V, paint, limb, blade, dirOf, lump } from './fieldPropKit.js';
 
 /**
- * 保護区のフィールドに置く形の続き（熱帯の大河・熱帯雨林・干潟・南極の氷原・海底洞窟）。決まりは fieldProps.js と同じ（根元が原点・+Y が上・単位 m）。
+ * 保護区のフィールドに置く形の続き（熱帯の大河・熱帯雨林・干潟・海底洞窟。南極の氷は fieldPropsIce.js）。決まりは fieldProps.js と同じ（根元が原点・+Y が上・単位 m）。
  *   kapok 板根の大木（つるが下がる。高さ約13m）  palm ヤシ  banana 大きな葉の草（バナナ・ヘリコニア）  victoria オオオニバス
- *   burrow カニの巣穴と砂団子  iceberg 氷山（水面が原点）  spire 鍾乳石・石筍（上へ細くなる。鍾乳石は逆さに置く）
+ *   burrow カニの巣穴と砂団子  spire 鍾乳石・石筍（上へ細くなる。鍾乳石は逆さに置く）
  */
 
 /** 三角形の並び（点の列）から形を作る */
@@ -103,27 +103,6 @@ export const WILD = {
         parts.push(paint(new THREE.TetrahedronGeometry(0.012 + r() * 0.01).translate(cx + d.x, 0.03, cz + d.z), 0x9d907a, r, 0.2));
       }
     }
-    return parts;
-  },
-  iceberg(r) {
-    // 平らな頂の氷山：水面の下まで続くひと塊と、崩れた肩
-    const parts = [];
-    const slab = (w, h, d, x, y, z, c) => {
-      const g = new THREE.BoxGeometry(w, h, d, 3, 2, 3).toNonIndexed();
-      const p = g.attributes.position;
-      const seen = new Map();
-      for (let i = 0; i < p.count; i++) {
-        const key = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 50)).join();
-        if (!seen.has(key)) seen.set(key, [(r() - 0.5) * w * 0.16, (r() - 0.5) * h * 0.1, (r() - 0.5) * d * 0.16]);
-        const [a, b, e] = seen.get(key);
-        p.setXYZ(i, p.getX(i) + a, p.getY(i) + b, p.getZ(i) + e);
-      }
-      g.computeVertexNormals();
-      parts.push(paint(g.translate(x, y, z), c, r, 0.05));
-    };
-    slab(5, 3.4, 4, 0, 0.5, 0, 0xe9f4fa);
-    slab(2.6, 2, 3, 3, -0.1, 0.5, 0xcfe6f2);
-    slab(2, 1.2, 2, -2.8, -0.1, -1.2, 0xbddcec);
     return parts;
   },
   spire(r) {

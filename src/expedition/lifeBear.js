@@ -110,7 +110,7 @@ function think(m, ctx) {
   const { S } = m;
   const asked = others(m).some((o) => o.ask === m.patch); // 仲間が上がりたがっている
   const packed = crowd(m, N, P) + 1 > P.cap;
-  const to = strollTo(m, N, P);
+  const to = strollTo(m, N, P, !!ctx.schools);
   const exit = P.gates.length > 0;
   const pick = choose(m, [
     { st: 'rest', score: n.tired * 1.25 + 0.05 },
