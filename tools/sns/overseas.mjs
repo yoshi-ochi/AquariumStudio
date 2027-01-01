@@ -2,9 +2,11 @@
  * 海外版リールの予約ファイルを作る（言語ごとの Instagram。手順は docs/sns/overseas.md）。
  *   node tools/sns/overseas.mjs --start 2027-01-10            … docs/sns/posts/overseas.json を作る（1日1本。各地の朝 10:00）
  *   node tools/sns/overseas.mjs --start 2027-01-10 --only en,ko … その言語だけ
+ *   node tools/sns/overseas.mjs --dated                        … 文面に "at"（日時）を書いた動画だけを docs/sns/posts/overseas-dated.json に作る
  *   npm run sns:add -- docs/sns/posts/overseas.json --days 5   … 5日先までを下書きとして入れる（続きは後日また同じ行で）
  *
  * 文面は docs/sns/overseas-captions.json（動画の順。続きは必ず最後に足す：並びが予約の目印になるため、途中に入れたり消したりしない）。
+ * 日を決めて出す動画は "at": "2027-01-02T10:00"（各地の時刻。言語で変えるなら { "default": …, "zh-TW": … }）を書く。1日1本の順番には入らない。
  * 動画は D:/AquariumStudio_reels/voice/<言語>/（SNS_REELS で変えられる）。置き場が1GBまでなので、軽くした写しを light/<言語>/ に作って使う（元は触らない）。
  * 表紙は先に node tools/sns/overseasCover.mjs で作っておく（無ければ止まる）。
  * いまの overseas.json で "posted": true の行は、そのまま残す（投稿済みの記録）。
@@ -23,7 +25,8 @@ const HOUR = '10:00';
 
 const args = process.argv.slice(2);
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
-const start = opt('--start');
+const dated = args.includes('--dated');
+const start = dated ? '2027-01-01' : opt('--start');
 const only = opt('--only')?.split(',') ?? TARGETS.map(([l]) => l);
 const unknown = only.filter((l) => !TARGETS.some(([x]) => x === l));
 if (!/^\d{4}-\d\d-\d\d$/.test(start ?? '') || Number.isNaN(Date.parse(start)) || unknown.length) {
@@ -62,8 +65,8 @@ function light(video, lang) {
   return dest;
 }
 
-const videos = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/sns/overseas-captions.json'), 'utf8'));
-const out = path.join(ROOT, 'docs/sns/posts/overseas.json');
+const videos = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/sns/overseas-captions.json'), 'utf8')).filter((v) => Boolean(v.at) === dated);
+const out = path.join(ROOT, `docs/sns/posts/overseas${dated ? '-dated' : ''}.json`);
 const before = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')).posts : [];
 const posts = [];
 /** 表紙の無いまま投稿されないよう、足りなければ止める */
@@ -72,9 +75,9 @@ function coverOf(video, lang) {
   if (!fs.existsSync(file)) throw new Error(`表紙がありません（node tools/sns/overseasCover.mjs ${video}）：${file}`);
   return file.replace(/\\/g, '/');
 }
-videos.forEach(({ video, captions }, i) => {
+videos.forEach(({ video, captions, at }, i) => {
   for (const [lang, tz] of TARGETS) {
-    const base = { platform: 'instagram', account: lang, kind: 'reel', at: `${day(i)}T${HOUR}${tz}` };
+    const base = { platform: 'instagram', account: lang, kind: 'reel', at: `${at ? (at[lang] ?? at.default ?? at) : `${day(i)}T${HOUR}`}${tz}` };
     const old = before[posts.length];
     // 使わない言語も場所だけ取っておく（番号がずれないように。posted の行は sns:add が飛ばす）
     if (old?.posted && old.media) posts.push(old);
@@ -84,4 +87,4 @@ videos.forEach(({ video, captions }, i) => {
   }
 });
 fs.writeFileSync(out, `${JSON.stringify({ posts }, null, 2)}\n`);
-console.log(`${videos.length}本 × ${only.length}言語を docs/sns/posts/overseas.json に書きました（${day(0)}〜${day(videos.length - 1)}）。`);
+console.log(`${videos.length}本 × ${only.length}言語を ${path.relative(ROOT, out).replace(/\\/g, '/')} に書きました${dated ? '' : `（${day(0)}〜${day(videos.length - 1)}）`}。`);

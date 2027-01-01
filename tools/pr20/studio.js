@@ -203,8 +203,8 @@ async function still(id, t, name, bare = true) {
   await play(film, { bare, want: (k) => k === k0, to: t + 2 * DT, each: async () => post(`${name}.jpg`, await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.95))) });
 }
 
-/** 本撮影：MP4（音なし）を受け取りサーバーへ送る */
-async function record(id, { from = 0, to = durOf(find(id)), name = null, bitrate = 16e6, stills = null } = {}) {
+/** 本撮影：MP4（音なし）を受け取りサーバーへ送る。bare は字幕なし（海外版の元。終わりの暗転も付かない） */
+async function record(id, { from = 0, to = durOf(find(id)), name = null, bitrate = 16e6, stills = null, bare = false } = {}) {
   const film = find(id);
   const target = new ArrayBufferTarget();
   const muxer = new Muxer({ target, fastStart: 'in-memory', video: { codec: 'avc', width: W, height: H, frameRate: FPS }, firstTimestampBehavior: 'offset' });
@@ -214,7 +214,7 @@ async function record(id, { from = 0, to = durOf(find(id)), name = null, bitrate
   const t0 = realNow();
   window.prog = 0;
   const ks = new Set((stills ?? [film.cover ?? 3]).map((s) => Math.round(s * FPS)));
-  const cues = await play(film, { from, to, each: async (k, t, s, again) => {
+  const cues = await play(film, { from, to, bare, each: async (k, t, s, again) => {
     if (err) throw err;
     const f = new VideoFrame(out, { timestamp: Math.round((k * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
     enc.encode(f, { keyFrame: k % 60 === 0 });

@@ -7,6 +7,7 @@
  * cover：{ "t": 秒, "day": 番号, "note": 募集の枠を出すなら true, "title": { "en": ["1行目", "2行目"], … } }
  *   札を「Day N」以外にするときは "tag"、募集の文を変えるときは "note" に、言語ごとの文を書く。
  *   "own": true … その言語の動画のコマをそのまま使う（字幕が題を兼ねる、プレー画面の回）
+ *   "master": true … 字幕なしの元（D:/AquariumStudio_reels/master/<動画>.mp4）のコマを使う（tools/sns/overseasReel.mjs で作った回）
  *   "wipe": "x=…:y=…:w=…:h=…" … 字幕に濃い下地がある動画で、下地ごと周りの色で埋める（ffmpeg の delogo）
  *   "shade": true … 背景が明るい回で、題のうしろを紺で暗くする
  * 絵は動画の t 秒のコマ。字幕は白い字で言語ごとに形が違うので、全言語の同じコマの暗いほうを取ると消える。
@@ -24,7 +25,7 @@ const EDGE = process.env.SNS_EDGE ?? 'C:/Program Files (x86)/Microsoft/Edge/Appl
 /** 字幕を消すのに重ねる言語（日本語版は下にも字幕があるので使わない） */
 const LAYERS = ['en', 'ko', 'zh-CN', 'zh-TW', 'zh-HK', 'es', 'th'];
 /** 紹介の文は動画の最後の字幕と同じ */
-const LOOK = {
+export const LOOK = {
   en: { font: 'Segoe UI', brand: 'Aquarium Studio: an aquarium-building game', note: 'Tell us which creature you want next' },
   ko: { font: 'Malgun Gothic', brand: '수족관을 만드는 게임 ‘Aquarium Studio’', note: '만나고 싶은 생물, 댓글로 모집 중' },
   'zh-TW': { font: 'Microsoft JhengHei', brand: '打造水族館的遊戲「Aquarium Studio」', note: '想看的生物，留言告訴我們' },
@@ -34,7 +35,11 @@ const LOOK = {
 };
 export const coverPath = (video, lang) => path.join(REELS, 'cover', lang, `${video}_${lang}.jpg`);
 
-function frame(video, { t, wipe }, out) {
+function frame(video, { t, wipe, master }, out) {
+  if (master) {
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(t), '-i', path.join(REELS, 'master', `${video}.mp4`), '-frames:v', '1', out]);
+    return;
+  }
   const inputs = LAYERS.flatMap((l) => ['-ss', String(t), '-i', path.join(REELS, l, `${video}_${l}.mp4`)]);
   const graph = LAYERS.map((_, i) => `[${i}:v]format=gbrp[a${i}]`);
   LAYERS.slice(1).forEach((_, i) => graph.push(`[${i ? `b${i}` : 'a0'}][a${i + 1}]blend=all_mode=darken[b${i + 1}]`));

@@ -186,7 +186,7 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', layou
         title.forEach((line, i) => ctx.fillText(line, W / 2, 385 + i * 96));
         return;
       }
-      for (const [a, b, s] of captions) {
+      if (!globalThis.REEL_BARE) for (const [a, b, s] of captions) {
         const al = Math.min(smooth(a, a + 0.25, t), 1 - smooth(b - 0.25, b, t));
         if (al <= 0) continue;
         ctx.globalAlpha = al;
@@ -194,13 +194,13 @@ export function createStage({ tank: tankSpec = 'round', layout = 'valley', layou
         s.split('\n').forEach((line, i) => ctx.fillText(line, W / 2, captionY + i * 84 - (1 - smooth(a, a + 0.25, t)) * 14));
       }
       const ta = smooth(tagline[0], tagline[0] + 0.4, t) * (1 - smooth(tagline[1] - 0.25, tagline[1], t));
-      if (ta > 0) {
+      if (ta > 0 && !globalThis.REEL_BARE) {
         ctx.globalAlpha = ta;
         ctx.fillStyle = '#bfe1ff';
         ctx.font = `700 46px ${FONT}`;
         ctx.fillText('水族館をつくるゲーム「アクスタ」', W / 2, captionY + 96);
       }
-      if (overlay) {
+      if (overlay && !globalThis.REEL_BARE) {
         ctx.globalAlpha = 1;
         overlay(ctx, t);
       }

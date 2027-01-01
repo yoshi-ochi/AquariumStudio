@@ -1,6 +1,6 @@
 # SNS
 
-最終更新：2026-12-31
+最終更新：2027-01-01
 
 ## いまの状態
 | SNS | アカウント | 投稿のしかた | 資料 |
@@ -28,7 +28,7 @@
 - 漁法のアニメの続き（まき網・定置網・一本釣りなど。漁法 id を替える）。要望の回の続き（`request01.js` を手本に）。コメントした人への返信をするかはユーザーが決める。
 - X：2本目の題材を決める。表示名・自己紹介・ヘッダーはユーザーが決める。
 - その他：ユーザーが TikTok のアカウントと YouTube のチャンネルを作る。最初の1本は非公開で上げ、文字の位置と音をスマホで確かめる。
-- 海外の Instagram：1本目（`1205_empty-tank`）は6言語とも投稿済みだが表紙が無いので出し直す（元の投稿はユーザーが削除した。表紙つきの6件は 12/28 の下書き＝`docs/sns/posts/overseas-1205-again.json`）。2・3本目（`1206_clownfish`・`1207_tang-and-idol`）は 12/29・12/30 の下書き（表紙つき。時刻はどれも各国の朝 10:00、1日1本。ユーザーの承認待ち）。残り19本は文面と表紙を作った（予約にはまだ入れていない）。置き場は約855MBで上限（900MB）が近いので、日本語の取り消し分の素材を消すか、数日ずつ入れる。
+- 海外の Instagram：Day 18 以降の8本の6言語版を予約の下書きに入れた（`docs/sns/posts/overseas-dated.json`。1月2〜5日、台湾・香港のひつじだけ旧正月の2月6日。ユーザーの承認待ち）。それより前の回は4本ずつ投稿済みで、残り19本は予約に入れていない（入れるかはユーザーが決める）。作り方は `docs/sns/overseas.md`。
 - コメントの依頼：溜まったコメントを管理者ツールで仕分ける。種類の推定（`src/admin/commentData.js`）が外れるものが多ければ調整する。
 - Threads の鍵の期限が「不明」のまま。週1の更新で記録されるかを見る（短い鍵だった場合は `THREADS_APP_SECRET` を入れて鍵を入れ直す）。
 
@@ -47,6 +47,7 @@
 
 ## 関連ファイル
 - 設定と台本：`docs/sns/profiles.md`、`docs/sns/pr-video.md`、`docs/sns/x.md`（X）、`docs/sns/reel-01.md`・`reel-02.md`・`reel-03.md`・`reel-05.md`・`reel-06.md`・`reel-09.md`・`reel-12.md`・`reel-14.md`・`reel-16.md`・`gear-01.md`（漁法のアニメ）・`request-01.md`・`request-02.md`（コメントの要望）、`newyear-01.md`（お正月の特別編）・`penguin-01.md`（ペンギン）・`slug-01.md`（お知らせ：ウミウシモード）・`pr20.md`（PR 動画20本）、予約の下書き `docs/sns/posts/`
+- 海外版の動画：台本 `docs/sns/overseas-lines.txt`、文面 `docs/sns/overseas-captions.json`、道具 `tools/sns/overseasReel.mjs`（字幕と声）・`overseasCover.mjs`（表紙）・`overseas.mjs`（予約ファイル）
 - 予約投稿：`docs/sns/auto-post.md`、`supabase/sns.sql`、`supabase/functions/sns-publish/`、`src/admin/adminSns.js`、`tools/sns/add.mjs`
 - コメントの依頼：`supabase/sns_comments.sql`、`supabase/functions/sns-publish/comments.ts`、`src/admin/adminComments.js`・`commentData.js`・`commentCard.js`・`commentCardPanel.js`（カード）
 - 素材：`docs/sns/headers/`、`docs/sns/icon-candidates/`（動画と音は git 管理外）

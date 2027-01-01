@@ -88,14 +88,29 @@ Gratis en la web ↓
 - リンク：`https://yoshi-ochi.github.io/AquariumStudio/?lang=th&utm_source=instagram_th&utm_medium=social&utm_campaign=profile`
 - App Store：`https://apps.apple.com/th/app/id6840069551?utm_source=instagram_th&utm_medium=social&utm_campaign=profile`
 
+## 動画を作る（2027-01-01 から。Day 18 以降の回）
+1. 字幕なしの元を撮る：`tools/pr20/run.mjs` の `/rec/<id>` に `{"bare":true}`、または `node tools/reel/capture.mjs <回>.js <出力> --bare` → `D:/AquariumStudio_reels/master/<動画>.mp4`。**ほかの重い作業と同時に撮らない**（メモリが足りないと、途中で黙って止まる）。
+2. 台本 `docs/sns/overseas-lines.txt` に、時刻・字幕・読みを6言語で書く（書き方はファイルの先頭）。時刻は日本語の動画と同じ。
+3. `node tools/sns/overseasReel.mjs voice <動画>` で声が時間に収まるか → `sheet` で全言語の字幕を1枚に並べて目で確かめる → `build` で `voice/<言語>/` に書き出す（字幕＋Google Cloud TTS の声＋日本語の動画の環境音＋曲。1本約30秒）。
+- リクエストの回のコメントは、名前を出さずに訳し、「日本語から翻訳」と添えたカードで出す。
+
+### 未年（ひつじどし）の見せ方（2027年。次の干支の回でも同じ考え方で決める）
+| 投稿先 | 見せ方 | 出す日 | 理由 |
+|---|---|---|---|
+| 英・西 | 干支に触れず「海にヒツジがいる」（leaf sheep / oveja de mar） | すぐ | 1月1日に干支の話はしない。2027年は Goat / Cabra と訳すほうが多く、羊とも合わない。leaf sheep は The Guardian の読者投票で2026年の「今年の無脊椎動物」になった名前 |
+| タイ | 同じ（แกะทะเล） | すぐ | タイの未年（ปีมะแม）は山羊で、羊（แกะ）ではない |
+| 韓国 | 「2027년은 양의 해」 | すぐ | 1月1日から「양의 해」と言う習慣がある（旧正月は2月7日） |
+| 台湾・香港 | 「羊年快樂」 | 旧正月の2月6日 | 羊年は旧正月から。1月に言うと早すぎる |
+
 ## 投稿を入れる（Claude）
 1. 文面を `docs/sns/overseas-captions.json` に足す（必ず最後に。途中に入れると予約の番号がずれる）。元は投稿済みの日本語の文面。生き物の名前はゲームの訳（`src/i18n/<言語>/`）と同じにし、日本の地名は動画の字幕と同じ場所に合わせる。ハッシュタグは5個。
 2. 表紙：同じ JSON の `cover`（秒・Day・題）を書き、`node tools/sns/overseasCover.mjs`（`D:/AquariumStudio_reels/cover/<言語>/`。見た目は日本語の `tools/reel/cover.py` と同じ。書き方は道具の先頭）。**リールの表紙は投稿したあと API では変えられない**ので、必ず先に作る。直すときは Instagram アプリの「…」→「編集」→「カバー」。
 3. `node tools/sns/overseas.mjs --start <初日> --only <作った言語>`：動画を軽くした写し（`D:/AquariumStudio_reels/light/`。約半分の大きさ）と `docs/sns/posts/overseas.json` を作る（表紙が無ければ止まる。`posted: true` の行は残る）。1日1本、各地の朝 10:00（英語は米国東部、スペイン語はメキシコの冬の時刻）。
+   日時を決めて出す動画は、文面に `at` を書いて `node tools/sns/overseas.mjs --dated`（→ `docs/sns/posts/overseas-dated.json`）。1日1本の順番には入らない。
 4. `npm run sns:add -- docs/sns/posts/overseas.json --days 5 --check` → `--check` を外して入れる。続きは数日おきに同じ行で入れる（入っているものは変えない）。
-- 素材の置き場は Supabase の無料プランで全部1GB。2026-12-27 の時点で、日本語の下書き66件だけで約786MB 使っている。6言語の1日分は約40MB なので、900MB を超える前に `sns:add` が止まる。投稿が済むと素材は消えて空く。
+- 素材の置き場は Supabase の無料プランで全部1GB。900MB を超える前に `sns:add` が止まる。投稿が済むと素材は消えて空く。
 - ウミウシモードの動画（`1220b`）には「無料」と書かない（有料の機能）。漁の2本は、ゲームに無い演出であることを書く。
 
 ## 次にやること
-- ユーザー：出し直しの6件（`docs/sns/posts/overseas-1205-again.json`）と12件の下書きを承認する。残り19本の文面と表紙を見る。
-- Claude：確認がもらえたら、残り19本を予約に入れる（置き場を空けてから、数日分ずつ）。
+- ユーザー：`overseas-dated.json` の48件（Day 18 以降の8本×6言語）を「SNS予約」で承認する。1月2〜5日の朝10時と夜7時、台湾・香港のひつじだけ2月6日。
+- 以前に作った残り19本（文面・表紙・動画とも出来ている）は、予約にまだ入れていない。入れるかはユーザーが決める。
