@@ -92,13 +92,14 @@ export class FieldView {
       creatures: {},
       interior: fieldInterior(f),
       field: { schoolMax: fieldSchoolMax(), footing: this.stage.footing, waterAt: this.stage.waterAt, heightAt: this.stage.heightAt },
+      flow: f.flow ?? null, // 川：渓流魚の定位と、頭を上流へ向ける向き（tankLife.js）
     };
     this.stage.scene.add(tank);
     this.nabura = new Nabura(this.stage, f, tank, seed);
     this.birds = new Seabirds(this.stage, this.nabura, seed);
     this.dive ??= new FieldDive(this.$('.rf-view'), this.camera);
     this.dive.camera = this.camera;
-    this.dive.start({ depth: f.depth, solids: this.stage.solids, heightAt: this.stage.heightAt, view: f.start, startY: f.startY });
+    this.dive.start({ depth: f.depth, solids: this.stage.solids, heightAt: this.stage.heightAt, view: f.start, startY: f.startY, ceil: f.ceil });
     this._bindStick();
     this._resize();
     this._changed();
@@ -143,8 +144,7 @@ export class FieldView {
       }
       this.tank.userData.creatures = swim;
       syncLife(this.tank);
-      const scenery = Object.entries(this.f.birds ?? {}).map(([kind, n]) => ({ kind, n })); // 景色の鳥（断崖）
-      this.birds.set([...fly, ...scenery, ...(this.demo ?? [])]);
+      this.birds.set([...fly, ...(this.demo ?? [])]);
     }
     const kinds = Object.keys(list).length;
     this.$('.rf-count').textContent = kinds ? tr('{0}種 {1}匹', [kinds, num(this.reserve.count(this.id))]) : tr('生き物はまだいません');
@@ -221,7 +221,7 @@ export class FieldView {
     this.faced = true;
     const ashore = (group?.children ?? []).filter((o) => o.position.y > this.f.depth && !o.userData.motion.fly); // 飛んでいる鳥は除く
     const fish = ashore.sort((a, b) => b.userData.motion.L - a.userData.motion.L)[0];
-    if (!fish || !this.dive.idle) return;
+    if (!fish || !this.dive.idle || (this.f.fresh && fish.userData.motion.L < 0.4)) return; // 川は、小さなカエルなどに寄るより川の全景から
     const { x, y, z } = fish.position;
     const d = fish.userData.motion.L * 1.8 + 2.5;
     const [sx, sz] = this.f.land ? [-0.85, 0.5] : [0.7, 0.7];

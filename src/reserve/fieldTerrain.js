@@ -2,7 +2,7 @@
  * 底と陸の形のうち、今までの「底＋外側の陸」（fieldLand.js）で作れないもの。heightAt(x, z) は m（水面は f.depth）。
  *   guyot  … 海山の平らな頂。edge より外はどの向きも深みへ落ちる
  *   trench … 海溝の縁。西と北の edge より先が段になって落ちる
- *   deck   … 陸域：x0 より東が平らな陸（生き物の interior.land と同じ高さ）。暮らす範囲の外で盛り上がる（断崖は切り立つ）
+ *   deck   … 陸域：x0 より東が平らな陸（生き物の interior.land と同じ高さ）。暮らす範囲の外で盛り上がる（断崖は切り立つ）。川（land.far）は西にも対岸がある
  * 泳ぐ人と底の生き物がいる範囲（±25m）は平らにしておく（生き物は床の高さを1つしか持たない）
  */
 const smooth = (a, b, x) => {
@@ -32,12 +32,18 @@ function trench(f) {
 }
 
 function deck(f) {
-  const { r, x0, rise, back, cliff, slope = 0.9 } = f.land; // slope：水底から陸へ上がる幅（m）
+  const { r, x0, rise, back, cliff, slope = 0.9, far, farBack = back } = f.land; // slope：水底から陸へ上がる幅（m）
   const top = f.depth + rise;
   return (x, z) => {
     // 暮らす範囲の外では、水ぎわが出入りする
     const coast = x0 + Math.sin(z * 0.16) * 3.5 * smooth(r, r + 8, Math.abs(z));
     const onLand = smooth(coast - slope, coast, x);
+    if (far && x < 0) {
+      // 川の対岸：水ぎわは東の岸と同じ向きに曲がる
+      const d = -far + Math.sin(z * 0.16) * 3.5 * smooth(r, r + 8, Math.abs(z)) - x; // 水ぎわから奥へ何 m
+      const on = smooth(-slope, 0, d);
+      return on * (top + farBack * smooth(1, 14, d) + bumps(x * 0.8, z * 0.8) * 0.4 * smooth(1, 6, d));
+    }
     if (onLand <= 0) return Math.max(0, x < -FIELD_EDGE ? (-FIELD_EDGE - x) * 0.02 : 0);
     // 陸：暮らす範囲（±r）は平ら。外は丘・崖
     const out = Math.max(x - r - 1, Math.abs(z) - r - 1, 0);

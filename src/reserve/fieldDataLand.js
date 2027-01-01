@@ -5,7 +5,6 @@
  *     生き物には水槽の陸（interior.land）として渡すので、歩く・上がる・泳ぐは水槽と同じ動き（fieldTerrain.js の地面と合わせる）
  *   start：入ったときの立ち位置と向く先 [x, y, z]（y は水面からの高さ）
  *   patch：平らな陸に生える草のまだらの量（0〜1）
- *   birds：景色として飛ぶ鳥（seabirdData.js の型と羽数。保護している生き物とは別）
  *   area は [x0, x1, z0, z1]
  */
 export const LAND_FIELDS = {
@@ -70,7 +69,6 @@ export const LAND_FIELDS = {
     land: { r: 15, x0: 2, rise: 0.25, back: 15, cliff: true },
     patch: 0.12,
     start: { from: [-13, 3.5, 12], to: [8, 1.5, -5] },
-    birds: { gull: 9, tern: 6, cormorant: 3 },
     decor: [
       // 崖の下の落石（崖の面に置くと浮いて見えるので、裾だけ）
       { def: 'rock100_gray', n: 36, scale: [1.4, 3.2], seeds: 4, at: 'rect', area: [[15, 16.5, -15, 15], [3, 15, -16.5, -15.5], [3, 15, 15.5, 16.5]], solid: true, sink: 0.4 },

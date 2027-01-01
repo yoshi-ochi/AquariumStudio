@@ -95,7 +95,7 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
       #endif
       vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform vec3 uFog; uniform float uNear; uniform float uFar; varying vec3 vW;
-      uniform vec3 uA; uniform vec3 uB; uniform vec3 uDry; uniform vec3 uGrass; uniform vec3 uRock; uniform float uTime; uniform float uLight; uniform float uTop; uniform float uAbove; uniform float uPatch; uniform vec3 uAbyss; uniform float uDeepen;
+      uniform vec3 uA; uniform vec3 uB; uniform vec3 uDry; uniform vec3 uGrass; uniform vec3 uRock; uniform float uTime; uniform float uLight; uniform float uTop; uniform float uAbove; uniform float uPatch; uniform vec3 uAbyss; uniform float uDeepen; uniform vec4 uLamp;
       #ifdef BANK
       varying float vBank;
       #endif
@@ -133,6 +133,12 @@ export function buildGround(f, uni, heightAt, { size = 340, seg = 150 } = {}) {
           float tuft = 0.5 + 0.3 * sin(p.x * 0.9 + sin(p.y * 0.7) * 2.0) + 0.2 * sin(p.y * 1.3 - p.x * 0.4) + 0.12 * sin(p.x * 4.1) * sin(p.y * 3.7);
           if (uPatch > 0.0) col = mix(col, uGrass * (0.75 + 0.35 * n), smoothstep(1.0 - uPatch * 0.75, 1.12 - uPatch * 0.75, tuft) * smoothstep(0.02, 0.15, h) * (1.0 - smoothstep(0.05, 0.2, steep)));
           col *= 0.75 + 0.25 * uLight;
+        }
+        // 深海：泳ぐ人のライト（向き uLamp.xyz）の当たる所だけ明るい。明るさは距離で落ちる（fieldScenery.js の lamp とそろえる）
+        if (uLamp.w > 0.0) {
+          vec3 L = vW - cameraPosition;
+          float ld = length(L);
+          col *= 0.16 + uLamp.w * smoothstep(0.7, 0.95, dot(L / ld, uLamp.xyz)) / (1.0 + ld * 0.22);
         }
         // 水の中の物は水の中のかすみ、水の上の物は空気のかすみ（見ている側と違う側の物は水面に隠れるので、見ている側に合わせる）
         col = mix(col, uFog, smoothstep(uNear, uFar, distance(vW, cameraPosition)));

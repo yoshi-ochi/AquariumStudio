@@ -41,6 +41,7 @@ export function buildWaterSurface(f, uni, set, shore) {
       uBank: { value: f.coast ? 1 : 0 },
       uWindAmp: { value: 1 }, uFoamWind: { value: 0 },
       uDepth: { value: shore.tex }, uShoreR: { value: SHORE_R }, uSurf: { value: shore.any ? (f.sea.surf ?? 0) : 0 },
+      uRiffle: { value: f.flow?.riffle ?? 0 },
       uSpot: { value: Array.from({ length: MAX_SPOTS }, () => new THREE.Vector4()) },
       uCloud: { value: 0.5 },
       uBed: { value: new THREE.Color(f.sand?.[0] ?? f.deep).multiplyScalar(0.55 * (f.light ?? 1)) },
@@ -65,7 +66,7 @@ export function buildWaterSurface(f, uni, set, shore) {
       uniform float uTime; uniform vec3 uFog; uniform float uNear; uniform float uFar;
       uniform vec3 uSky; uniform vec3 uDeepBelow; uniform vec3 uSkyTop; uniform vec3 uHorizon; uniform vec3 uShallow; uniform vec3 uDeep; uniform vec3 uSun;
       uniform float uSteep; uniform float uClear; uniform float uFoamWind; uniform vec4 uSpot[${MAX_SPOTS}];
-      uniform float uCloud; uniform vec3 uBed; uniform float uBedW;
+      uniform float uCloud; uniform vec3 uBed; uniform float uBedW; uniform vec2 uFlow; uniform float uRiffle;
       ${SKY_GLSL}
       varying vec3 vW; varying vec2 vP0; varying float vAmp;
       ${SHORE_GLSL}
@@ -94,16 +95,24 @@ export function buildWaterSurface(f, uni, set, shore) {
         gerstner(vP0, uTime, vAmp, d, N, crest);
         float dist = distance(vW, cameraPosition);
         // さざ波：遠くは画素より細かくなってちらつくので弱める。風が強いほど強い
-        vec2 rip = ripple(vP0, uTime) * (1.0 - smoothstep(6.0, 45.0, dist)) * (0.6 + 0.4 * uWindAmp);
+        vec2 fp = vP0 - uFlow * uTime; // 川は、さざ波と泡が流れに乗って下る
+        vec2 rip = ripple(fp, uTime) * (1.0 - smoothstep(6.0, 45.0, dist)) * (0.6 + 0.4 * uWindAmp);
         vec3 Nw = N; // さざ波を足す前（下から見た全反射の映り込みはこちら）
         N = normalize(N - vec3(rip.x, 0.0, rip.y) * 0.035);
         // 泡：白波（風が強いほど低い尖りから出る）・岸の砕け波・泡の点。どれも 2 つの細かさのまだらで縁を崩す
-        float grain = vnoise(vP0 * 0.9 + uTime * 0.3) * 0.6 + vnoise(vP0 * 3.1 - uTime * 0.2) * 0.4;
+        float grain = vnoise(fp * 0.9 + uTime * 0.3) * 0.6 + vnoise(fp * 3.1 - uTime * 0.2) * 0.4;
         float th = mix(0.95, 0.4, uFoamWind);
         // 白波は細かくちぎれた筋にする（大きなまだらだけだと、近くで白い塊に見える）
         float fine = vnoise(vP0 * 6.3 + vec2(uTime * 0.9, -uTime * 0.4)) * 0.6 + vnoise(vP0 * 13.0 - uTime * 0.7) * 0.4;
         float foam = smoothstep(th, th + 0.35, crest / uSteep) * smoothstep(0.62 - 0.22 * uFoamWind, 0.85 - 0.2 * uFoamWind, grain * 0.45 + fine * 0.55) * (0.35 + 0.65 * uFoamWind);
         foam = max(foam, shoreFoam(vP0, uTime, grain));
+        if (uRiffle > 0.0) {
+          // 早瀬：決まった所に、流れに沿って伸びた白い筋が下る
+          vec2 fd = normalize(uFlow);
+          float streak = vnoise(vec2(dot(fp, vec2(-fd.y, fd.x)) * 2.6, dot(fp, fd) * 0.55));
+          float where = smoothstep(0.5, 0.75, vnoise(vP0 * 0.16 + 7.0));
+          foam = max(foam, uRiffle * where * smoothstep(0.55, 0.85, streak) * smoothstep(0.3, 0.7, fine));
+        }
         for (int i = 0; i < ${MAX_SPOTS}; i++) {
           vec4 s = uSpot[i];
           if (s.w <= 0.0) continue;

@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { mulberry32 } from '../tanks/random.js';
 import { buildProp } from './fieldProps.js';
 import { buildFloes } from './fieldFloes.js';
-import { buildKrill } from './fieldKrill.js';
 import { buildSkyline } from './fieldSkyline.js';
+import { buildVents } from './fieldVents.js';
 
 /**
  * 区画ごとの景色の部品（f.extras と f.skyline）。
@@ -25,7 +25,7 @@ export function buildExtras(f, seed, { heightAt, uni }) {
   };
   for (const e of f.extras ?? []) {
     if (e.kind === 'floes') add(buildFloes(f, e, rand, heightAt));
-    else if (e.kind === 'krill') add(buildKrill(f, e, rand, uni));
+    else if (e.kind === 'vents') add(buildVents(f, e, rand, heightAt, uni));
     else add(placeProps(f, e, rand, heightAt));
   }
   if (f.skyline) add(buildSkyline(f, rand));
