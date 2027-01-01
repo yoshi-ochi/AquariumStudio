@@ -37,7 +37,7 @@ const day = (n) => new Date(Date.parse(`${start}T00:00:00Z`) + n * 86400e3).toIS
 
 /** Intel の GPU（1本 約10秒）。使えない PC では x264（約1分） */
 const CODECS = [
-  ['-c:v', 'h264_qsv', '-preset', 'slow', '-global_quality', '25', '-maxrate', '6M', '-bufsize', '12M'],
+  ['-c:v', 'h264_qsv', '-preset', 'slow', '-b:v', '5M', '-maxrate', '6M', '-bufsize', '12M'],
   ['-threads', '4', '-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-maxrate', '5M', '-bufsize', '10M', '-pix_fmt', 'yuv420p'],
 ];
 function encode(src, dest) {
@@ -57,7 +57,10 @@ function light(video, lang) {
   if (fs.existsSync(dest) && fs.statSync(dest).mtimeMs >= fs.statSync(src).mtimeMs) return dest;
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   const tmp = `${dest}.part.mp4`;
-  encode(src, tmp);
+  // もう軽い動画（overseasReel.mjs で作った物は、ほとんどが 5Mbps 以下）は、画質を落とさずそのまま写す
+  const sec = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], { encoding: 'utf8' }));
+  if ((fs.statSync(src).size * 8) / sec <= 5e6) fs.copyFileSync(src, tmp);
+  else encode(src, tmp);
   // 元のほうが小さければ元をそのまま写す
   if (fs.statSync(tmp).size >= fs.statSync(src).size) fs.copyFileSync(src, tmp);
   fs.renameSync(tmp, dest);

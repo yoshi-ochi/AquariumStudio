@@ -108,9 +108,10 @@ Gratis en la web ↓
 3. `node tools/sns/overseas.mjs --start <初日> --only <作った言語>`：動画を軽くした写し（`D:/AquariumStudio_reels/light/`。約半分の大きさ）と `docs/sns/posts/overseas.json` を作る（表紙が無ければ止まる。`posted: true` の行は残る）。1日1本、各地の朝 10:00（英語は米国東部、スペイン語はメキシコの冬の時刻）。
    日時を決めて出す動画は、文面に `at` を書いて `node tools/sns/overseas.mjs --dated`（→ `docs/sns/posts/overseas-dated.json`）。1日1本の順番には入らない。
 4. `npm run sns:add -- docs/sns/posts/overseas.json --days 5 --check` → `--check` を外して入れる。続きは数日おきに同じ行で入れる（入っているものは変えない）。
-- 素材の置き場は Supabase の無料プランで全部1GB。900MB を超える前に `sns:add` が止まる。投稿が済むと素材は消えて空く。
+- 素材の置き場は Supabase の無料プランで全部1GB。900MB を超える前に `sns:add` が止まる。投稿が済むと素材は消えて空く。 取り消した予約の素材は残る（2027-01-01 の時点で約769MB。PR 動画20本の 424MB は手元に同じ物があるが、`reel-19`〜`41` の動画は手元に見当たらない）。
 - ウミウシモードの動画（`1220b`）には「無料」と書かない（有料の機能）。漁の2本は、ゲームに無い演出であることを書く。
 
 ## 次にやること
-- ユーザー：`overseas-dated.json` の48件（Day 18 以降の8本×6言語）を「SNS予約」で承認する。1月2〜5日の朝10時と夜7時、台湾・香港のひつじだけ2月6日。
+- ユーザー：`overseas-dated.json`（Day 18 以降の8本×6言語）の下書きを「SNS予約」で承認する。1月2〜5日の朝10時と夜7時、台湾・香港のひつじだけ2月6日。
+- Claude：置き場が空いたら、残りを `node tools/sns/add.mjs docs/sns/posts/overseas-dated.json --days <日数>` で入れる（入っているものは変わらない）。
 - 以前に作った残り19本（文面・表紙・動画とも出来ている）は、予約にまだ入れていない。入れるかはユーザーが決める。
